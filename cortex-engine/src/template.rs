@@ -560,7 +560,7 @@ mod tests {
         engine.register(template);
 
         let result = engine.render("welcome", &HashMap::new()).unwrap();
-        assert_eq!(result, "Welcome to Fabric!");
+        assert_eq!(result, "Welcome to Cortex!");
     }
 
     #[test]

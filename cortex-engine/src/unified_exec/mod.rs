@@ -531,6 +531,10 @@ mod tests {
     }
 
     #[tokio::test]
+    #[cfg_attr(
+        windows,
+        ignore = "Unix shell variable syntax not available on Windows"
+    )]
     async fn test_exec_with_env() {
         let result = UnifiedExecutor::new()
             .execute(ExecRequest::new("echo $TEST_VAR").env("TEST_VAR", "hello"))

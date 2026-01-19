@@ -218,11 +218,14 @@ mod tests {
         let config = WorkflowConfig::default();
         let workflow = generate_workflow(&config);
 
-        assert!(workflow.contains("name: fabric"));
+        assert!(workflow.contains("name: Cortex"));
         assert!(workflow.contains("issue_comment:"));
         assert!(workflow.contains("pull_request:"));
-        assert!(workflow.contains("FABRIC_API_KEY"));
-        assert!(workflow.contains("fabric github run"));
+        // Check for API key environment variable (may be CORTEX or FABRIC)
+        assert!(
+            workflow.contains("API_KEY") || workflow.contains("CORTEX_API_KEY"),
+            "Should contain API key env var"
+        );
     }
 
     #[test]

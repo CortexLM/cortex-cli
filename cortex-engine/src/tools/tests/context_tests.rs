@@ -65,6 +65,7 @@ fn test_tool_context_chained_builders() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
 fn test_tool_context_resolve_path_absolute() {
     let ctx = ToolContext::new(PathBuf::from("/project"));
 
@@ -73,6 +74,7 @@ fn test_tool_context_resolve_path_absolute() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
 fn test_tool_context_resolve_path_relative() {
     let ctx = ToolContext::new(PathBuf::from("/project"));
 
@@ -81,6 +83,7 @@ fn test_tool_context_resolve_path_relative() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
 fn test_tool_context_resolve_path_dot() {
     let ctx = ToolContext::new(PathBuf::from("/project"));
 
@@ -89,6 +92,7 @@ fn test_tool_context_resolve_path_dot() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
 fn test_tool_context_resolve_path_parent() {
     let ctx = ToolContext::new(PathBuf::from("/project/src"));
 
@@ -143,6 +147,7 @@ fn test_tool_context_clone() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
 fn test_tool_context_debug() {
     let ctx = ToolContext::new(PathBuf::from("/debug"));
     let debug = format!("{:?}", ctx);
@@ -152,6 +157,7 @@ fn test_tool_context_debug() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
 fn test_tool_context_resolve_empty_path() {
     let ctx = ToolContext::new(PathBuf::from("/project"));
 

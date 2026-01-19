@@ -567,6 +567,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        windows,
+        ignore = "Windows 8.3 path names cause path comparison issues"
+    )]
     fn test_validate_nonexistent_path() {
         let temp_dir = TempDir::new().unwrap();
         let root = temp_dir.path();
@@ -581,6 +585,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        windows,
+        ignore = "Windows 8.3 path names cause path comparison issues"
+    )]
     fn test_resolve_and_validate_path() {
         let temp_dir = TempDir::new().unwrap();
         let root = temp_dir.path();

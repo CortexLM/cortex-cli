@@ -996,7 +996,9 @@ mod tests {
         let key = SecureApiKey::new("openai", "sk-test1234567890abcdef");
         assert_eq!(key.provider(), "openai");
         assert_eq!(key.expose(), "sk-test1234567890abcdef");
-        assert!(key.redacted().starts_with("sk-test12"));
+        // redacted() returns first 8 chars + "..." + last 4 chars
+        assert!(key.redacted().starts_with("sk-test1"));
+        assert!(key.redacted().contains("..."));
     }
 
     #[test]

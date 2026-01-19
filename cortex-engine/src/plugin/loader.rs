@@ -587,11 +587,22 @@ mod tests {
 
     #[test]
     fn test_is_native_library() {
-        assert!(is_native_library(Path::new("/path/to/lib.so")));
-        assert!(is_native_library(Path::new("/path/to/lib.dylib")));
-        assert!(is_native_library(Path::new("/path/to/lib.dll")));
-        assert!(!is_native_library(Path::new("/path/to/lib.wasm")));
-        assert!(!is_native_library(Path::new("/path/to/lib.js")));
+        // Use platform-appropriate paths for testing
+        #[cfg(unix)]
+        {
+            assert!(is_native_library(Path::new("/path/to/lib.so")));
+            assert!(is_native_library(Path::new("/path/to/lib.dylib")));
+        }
+        #[cfg(windows)]
+        {
+            assert!(is_native_library(Path::new("C:\\path\\to\\lib.dll")));
+        }
+        // These should work on all platforms
+        assert!(is_native_library(Path::new("lib.dll")));
+        assert!(is_native_library(Path::new("lib.so")));
+        assert!(is_native_library(Path::new("lib.dylib")));
+        assert!(!is_native_library(Path::new("lib.wasm")));
+        assert!(!is_native_library(Path::new("lib.js")));
     }
 
     #[tokio::test]
