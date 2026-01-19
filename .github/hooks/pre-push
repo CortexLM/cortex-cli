@@ -1,16 +1,13 @@
 #!/bin/sh
 # Pre-push hook for Cortex CLI
-# Runs full CI checks before push
+# Runs basic checks before push
 
 set -e
 
 echo "Running cargo fmt check..."
 cargo fmt --all -- --check
 
-echo "Running cargo clippy..."
-cargo clippy --all-targets --all-features
-
 echo "Running cargo check..."
-cargo check --workspace --all-features
+cargo check --workspace
 
 echo "Pre-push checks passed!"

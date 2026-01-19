@@ -121,7 +121,8 @@ fn test_shell_info_detect() {
 fn test_shell_command_new() {
     let cmd = ShellCommand::new(ShellType::Bash);
     let built = cmd.build();
-    assert!(built.is_empty() || built.len() >= 0); // Just ensure it builds
+    // Just verify it builds without panic
+    let _ = built.len();
 }
 
 #[test]
