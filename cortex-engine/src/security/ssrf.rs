@@ -708,11 +708,12 @@ mod tests {
     fn test_domain_allowlist() {
         let config = SsrfConfig::new()
             .allow_domain("example.com")
+            .allow_domain("sub.example.com")
             .allow_domain("api.github.com");
 
         let protection = SsrfProtection::with_config(config);
 
-        // Allowed domains
+        // Allowed domains (exact match required)
         assert!(protection.validate_url("https://example.com").is_ok());
         assert!(protection.validate_url("https://sub.example.com").is_ok());
         assert!(protection.validate_url("https://api.github.com").is_ok());

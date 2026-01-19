@@ -596,14 +596,15 @@ mod tests {
         cache.insert(1, vec![1.0]);
         cache.insert(2, vec![2.0]);
 
-        assert!(cache.get(1).is_some());
-        assert!(cache.get(2).is_some());
+        // Access 1 first, then 2 - makes 2 most recently used
+        assert!(cache.get(1).is_some()); // access_order: [2, 1]
+        assert!(cache.get(2).is_some()); // access_order: [1, 2]
 
-        // Insert third, should evict first (LRU)
+        // Insert third, should evict LRU (1 is now oldest)
         cache.insert(3, vec![3.0]);
 
-        // 1 was accessed more recently, so 2 should be evicted
-        assert!(cache.get(1).is_some());
+        // 2 was accessed more recently, so 1 should be evicted
+        assert!(cache.get(2).is_some());
         assert!(cache.get(3).is_some());
     }
 }

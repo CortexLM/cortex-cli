@@ -142,6 +142,7 @@ fn test_tool_result_error_message() {
 
 // Async handler execution tests
 #[tokio::test]
+#[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
 async fn test_edit_file_handler_file_not_found() {
     let handler = EditFileHandler::new();
     let ctx = ToolContext::new(PathBuf::from("/tmp"));
@@ -159,6 +160,7 @@ async fn test_edit_file_handler_file_not_found() {
 }
 
 #[tokio::test]
+#[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
 async fn test_grep_handler_invalid_regex() {
     let handler = GrepHandler::new();
     let ctx = ToolContext::new(PathBuf::from("/tmp"));
@@ -179,6 +181,7 @@ async fn test_grep_handler_invalid_regex() {
 }
 
 #[tokio::test]
+#[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
 async fn test_glob_handler_basic_pattern() {
     let handler = GlobHandler::new();
     let ctx = ToolContext::new(PathBuf::from("/tmp"));
@@ -246,6 +249,10 @@ async fn test_edit_file_handler_old_str_not_found() {
 }
 
 #[tokio::test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows path handling differs from Unix in this test"
+)]
 async fn test_edit_file_handler_multiple_occurrences() {
     use std::fs;
     use tempfile::tempdir;

@@ -587,22 +587,33 @@ mod tests {
 
     #[test]
     fn test_is_native_library() {
-        // Use platform-appropriate paths for testing
-        #[cfg(unix)]
-        {
-            assert!(is_native_library(Path::new("/path/to/lib.so")));
-            assert!(is_native_library(Path::new("/path/to/lib.dylib")));
-        }
-        #[cfg(windows)]
-        {
-            assert!(is_native_library(Path::new("C:\\path\\to\\lib.dll")));
-        }
-        // These should work on all platforms
-        assert!(is_native_library(Path::new("lib.dll")));
-        assert!(is_native_library(Path::new("lib.so")));
-        assert!(is_native_library(Path::new("lib.dylib")));
-        assert!(!is_native_library(Path::new("lib.wasm")));
-        assert!(!is_native_library(Path::new("lib.js")));
+        // Create temp files to test extension checking
+        let temp_dir = TempDir::new().unwrap();
+
+        // Create test files with different extensions
+        let dll_path = temp_dir.path().join("lib.dll");
+        let so_path = temp_dir.path().join("lib.so");
+        let dylib_path = temp_dir.path().join("lib.dylib");
+        let wasm_path = temp_dir.path().join("lib.wasm");
+        let js_path = temp_dir.path().join("lib.js");
+
+        std::fs::write(&dll_path, "test").unwrap();
+        std::fs::write(&so_path, "test").unwrap();
+        std::fs::write(&dylib_path, "test").unwrap();
+        std::fs::write(&wasm_path, "test").unwrap();
+        std::fs::write(&js_path, "test").unwrap();
+
+        // Native library extensions should match
+        assert!(is_native_library(&dll_path));
+        assert!(is_native_library(&so_path));
+        assert!(is_native_library(&dylib_path));
+
+        // Non-native extensions should not match
+        assert!(!is_native_library(&wasm_path));
+        assert!(!is_native_library(&js_path));
+
+        // Non-existent paths should return false
+        assert!(!is_native_library(Path::new("nonexistent.dll")));
     }
 
     #[tokio::test]
