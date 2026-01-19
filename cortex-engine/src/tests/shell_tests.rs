@@ -27,6 +27,7 @@ fn test_shell_type_from_name() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Unix shell paths not applicable on Windows")]
 fn test_shell_type_from_path() {
     assert_eq!(ShellType::from_path("/bin/bash"), ShellType::Bash);
     assert_eq!(ShellType::from_path("/usr/bin/zsh"), ShellType::Zsh);
@@ -155,6 +156,7 @@ fn test_shell_command_env() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Unix path /tmp not available on Windows")]
 fn test_shell_command_cwd() {
     let cmd = ShellCommand::new(ShellType::Bash).cwd("/tmp").arg("pwd");
 

@@ -115,13 +115,13 @@ impl HookExecutor {
 
         // Add context to environment
         if let Some(ref path) = context.file_path {
-            command.env("FABRIC_FILE", path.to_string_lossy().to_string());
+            command.env("CORTEX_FILE", path.to_string_lossy().to_string());
         }
         if let Some(ref session_id) = context.session_id {
-            command.env("FABRIC_SESSION_ID", session_id);
+            command.env("CORTEX_SESSION_ID", session_id);
         }
         if let Some(ref message_id) = context.message_id {
-            command.env("FABRIC_MESSAGE_ID", message_id);
+            command.env("CORTEX_MESSAGE_ID", message_id);
         }
 
         // Set working directory
@@ -180,12 +180,23 @@ impl HookExecutor {
 
     /// Check if command exists.
     pub async fn command_exists(cmd: &str) -> bool {
-        Command::new("which")
+        #[cfg(windows)]
+        let result = Command::new("where")
             .arg(cmd)
             .output()
             .await
             .map(|o| o.status.success())
-            .unwrap_or(false)
+            .unwrap_or(false);
+
+        #[cfg(not(windows))]
+        let result = Command::new("which")
+            .arg(cmd)
+            .output()
+            .await
+            .map(|o| o.status.success())
+            .unwrap_or(false);
+
+        result
     }
 }
 
@@ -212,12 +223,14 @@ mod tests {
 
         executor.register(hook).await;
 
-        let results = executor.on_file_edited("/tmp/test.txt").await;
+        let test_file = std::env::temp_dir().join("test.txt");
+        let results = executor.on_file_edited(test_file.to_str().unwrap()).await;
         assert_eq!(results.len(), 1);
         assert!(results[0].success);
     }
 
     #[tokio::test]
+    #[cfg_attr(windows, ignore = "Unix shell commands not available on Windows")]
     async fn test_hook_pattern_matching() {
         let executor = HookExecutor::new();
 
@@ -227,11 +240,17 @@ mod tests {
         executor.register(hook).await;
 
         // Should match .rs files
-        let results = executor.on_file_edited("/tmp/main.rs").await;
+        let test_rs_file = std::env::temp_dir().join("main.rs");
+        let results = executor
+            .on_file_edited(test_rs_file.to_str().unwrap())
+            .await;
         assert_eq!(results.len(), 1);
 
         // Should not match .py files
-        let results = executor.on_file_edited("/tmp/main.py").await;
+        let test_py_file = std::env::temp_dir().join("main.py");
+        let results = executor
+            .on_file_edited(test_py_file.to_str().unwrap())
+            .await;
         assert_eq!(results.len(), 0);
     }
 }

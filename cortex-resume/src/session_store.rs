@@ -53,8 +53,11 @@ async fn atomic_write(path: &Path, content: &[u8]) -> std::io::Result<()> {
     // Write content to temp file
     fs::write(&temp_path, content).await?;
 
-    // Sync to ensure durability
-    let file = std::fs::File::open(&temp_path)?;
+    // Sync to ensure durability (use OpenOptions for cross-platform compatibility)
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp_path)?;
     file.sync_all()?;
     drop(file);
 
@@ -360,11 +363,12 @@ mod tests {
     #[tokio::test]
     async fn test_session_store() {
         let dir = tempdir().unwrap();
-        let mut store = SessionStore::new(dir.path());
+        let store = SessionStore::new(dir.path());
         store.init().await.unwrap();
 
-        // Create and save a session
-        let meta = SessionMeta::new("test-session", "/tmp").with_title("Test Session");
+        // Create and save a session - use tempdir for cross-platform compatibility
+        let session_cwd = std::env::temp_dir();
+        let meta = SessionMeta::new("test-session", session_cwd).with_title("Test Session");
 
         store.save_session(&meta).await.unwrap();
 

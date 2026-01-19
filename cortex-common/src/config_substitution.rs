@@ -88,10 +88,13 @@ impl ConfigSubstitution {
     /// ```
     /// use cortex_common::ConfigSubstitution;
     ///
-    /// std::env::set_var("MY_VAR", "hello");
+    /// // SAFETY: Test-only example, no concurrent access to this env var
+    /// unsafe { std::env::set_var("MY_VAR", "hello") };
     /// let sub = ConfigSubstitution::new();
     /// let result = sub.substitute("{env:MY_VAR}").unwrap();
     /// assert_eq!(result, "hello");
+    /// // SAFETY: Test cleanup
+    /// unsafe { std::env::remove_var("MY_VAR") };
     /// ```
     pub fn substitute(&self, input: &str) -> Result<String, SubstitutionError> {
         let result = self.substitute_env(input)?;
@@ -222,11 +225,14 @@ impl ConfigSubstitution {
 /// ```
 /// use cortex_common::{ConfigSubstitution, substitute_toml_value};
 ///
-/// std::env::set_var("API_KEY", "secret123");
+/// // SAFETY: Test-only example, no concurrent access to this env var
+/// unsafe { std::env::set_var("API_KEY", "secret123") };
 /// let mut value = toml::Value::String("{env:API_KEY}".to_string());
 /// let sub = ConfigSubstitution::new();
 /// substitute_toml_value(&mut value, &sub).unwrap();
 /// assert_eq!(value.as_str(), Some("secret123"));
+/// // SAFETY: Test cleanup
+/// unsafe { std::env::remove_var("API_KEY") };
 /// ```
 pub fn substitute_toml_value(
     value: &mut toml::Value,
@@ -416,12 +422,18 @@ mod tests {
     #[test]
     fn test_file_not_found_error() {
         let sub = ConfigSubstitution::new();
-        let result = sub.substitute("{file:/nonexistent/path/to/file.txt}");
+        // Use a platform-agnostic path that won't exist
+        let nonexistent_path = if cfg!(windows) {
+            "C:\\nonexistent\\path\\to\\file.txt"
+        } else {
+            "/nonexistent/path/to/file.txt"
+        };
+        let result = sub.substitute(&format!("{{file:{}}}", nonexistent_path));
 
         assert!(result.is_err());
         match result {
             Err(SubstitutionError::FileNotFound(path)) => {
-                assert_eq!(path, PathBuf::from("/nonexistent/path/to/file.txt"));
+                assert_eq!(path, PathBuf::from(nonexistent_path));
             }
             _ => panic!("Expected FileNotFound error"),
         }

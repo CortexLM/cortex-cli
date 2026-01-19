@@ -1374,7 +1374,8 @@ mod tests {
 
     #[test]
     fn test_resolve_pattern() {
-        let downloader = LspDownloader::with_base_dir("/tmp/lsp").unwrap();
+        let temp_dir = std::env::temp_dir().join("lsp");
+        let downloader = LspDownloader::with_base_dir(&temp_dir).unwrap();
         let result = downloader.resolve_pattern("binary-{os}-{arch}{ext}", "1.0.0");
 
         #[cfg(target_os = "linux")]
@@ -1402,44 +1403,43 @@ mod tests {
 
     #[test]
     fn test_path_validation_safe_paths() {
-        let dest = Path::new("/tmp/test");
+        let dest = std::env::temp_dir().join("test");
 
         // Normal paths should be accepted
-        assert!(LspDownloader::validate_path_safe(dest, "file.txt").is_ok());
-        assert!(LspDownloader::validate_path_safe(dest, "subdir/file.txt").is_ok());
-        assert!(LspDownloader::validate_path_safe(dest, "a/b/c/file.txt").is_ok());
+        assert!(LspDownloader::validate_path_safe(&dest, "file.txt").is_ok());
+        assert!(LspDownloader::validate_path_safe(&dest, "subdir/file.txt").is_ok());
+        assert!(LspDownloader::validate_path_safe(&dest, "a/b/c/file.txt").is_ok());
     }
 
     #[test]
     fn test_path_validation_traversal_attacks() {
-        let dest = Path::new("/tmp/test");
+        let dest = std::env::temp_dir().join("test");
 
         // Parent directory traversal should be rejected
-        assert!(LspDownloader::validate_path_safe(dest, "../etc/passwd").is_err());
-        assert!(LspDownloader::validate_path_safe(dest, "foo/../../../etc/passwd").is_err());
-        assert!(LspDownloader::validate_path_safe(dest, "..").is_err());
-        assert!(LspDownloader::validate_path_safe(dest, "foo/..").is_err());
+        assert!(LspDownloader::validate_path_safe(&dest, "../etc/passwd").is_err());
+        assert!(LspDownloader::validate_path_safe(&dest, "foo/../../../etc/passwd").is_err());
+        assert!(LspDownloader::validate_path_safe(&dest, "..").is_err());
+        assert!(LspDownloader::validate_path_safe(&dest, "foo/..").is_err());
     }
 
     #[test]
     fn test_path_validation_absolute_paths() {
-        let dest = Path::new("/tmp/test");
+        let dest = std::env::temp_dir().join("test");
 
         // Absolute paths should be rejected
-        assert!(LspDownloader::validate_path_safe(dest, "/etc/passwd").is_err());
+        #[cfg(unix)]
+        assert!(LspDownloader::validate_path_safe(&dest, "/etc/passwd").is_err());
 
         #[cfg(windows)]
-        {
-            assert!(LspDownloader::validate_path_safe(dest, "C:\\Windows\\System32").is_err());
-        }
+        assert!(LspDownloader::validate_path_safe(&dest, "C:\\Windows\\System32").is_err());
     }
 
     #[test]
     fn test_path_validation_null_bytes() {
-        let dest = Path::new("/tmp/test");
+        let dest = std::env::temp_dir().join("test");
 
         // Null bytes should be rejected
-        assert!(LspDownloader::validate_path_safe(dest, "file\0.txt").is_err());
+        assert!(LspDownloader::validate_path_safe(&dest, "file\0.txt").is_err());
     }
 
     #[test]

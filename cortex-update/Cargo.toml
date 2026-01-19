@@ -54,3 +54,4 @@ libc = { workspace = true }
 
 [dev-dependencies]
 tokio-test = { workspace = true }
+tokio = { workspace = true, features = ["rt", "macros"] }

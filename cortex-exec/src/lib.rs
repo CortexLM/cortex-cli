@@ -1,6 +1,6 @@
-//! Fabric Exec - Headless execution mode.
+//! Cortex Exec - Headless execution mode.
 //!
-//! This module allows running Fabric in non-interactive mode for:
+//! This module allows running Cortex in non-interactive mode for:
 //! - Scripting and automation
 //! - CI/CD integration
 //! - Batch prompt execution

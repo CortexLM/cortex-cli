@@ -491,6 +491,7 @@ mod tests {
     use tempfile::TempDir;
 
     #[test]
+    #[cfg_attr(windows, ignore = "Unix path format not applicable on Windows")]
     fn test_normalize_path() {
         // Simple normalization
         let path = Path::new("/a/b/../c");
@@ -549,8 +550,13 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        windows,
+        ignore = "Windows canonicalization uses extended path prefix causing comparison issues"
+    )]
     fn test_validate_zip_entry_path() {
-        let dest = Path::new("/tmp/extract");
+        let temp_dir = TempDir::new().unwrap();
+        let dest = temp_dir.path();
 
         // Valid entries
         assert!(validate_zip_entry_path(Path::new("file.txt"), dest).is_ok());

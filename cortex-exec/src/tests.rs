@@ -1,4 +1,4 @@
-//! Tests for Fabric Exec module.
+//! Tests for Cortex Exec module.
 //!
 //! Command execution tests with:
 //! 1. Timeout handling
@@ -35,7 +35,7 @@ mod exec_options_tests {
     fn test_custom_options() {
         let opts = ExecOptions {
             prompt: "Create a Tailwind project".to_string(),
-            cwd: PathBuf::from("/tmp/test"),
+            cwd: PathBuf::from(std::env::temp_dir()).join("test"),
             model: Some("gpt-4".to_string()),
             output_format: OutputFormat::Json,
             full_auto: true,

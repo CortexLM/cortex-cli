@@ -228,8 +228,9 @@ mod tests {
 
     #[test]
     fn test_downloaded_update() {
-        let mut download =
-            DownloadedUpdate::new(PathBuf::from("/tmp/test.tar.gz"), "0.2.0".to_string());
+        // Use a cross-platform temp path
+        let temp_path = std::env::temp_dir().join("test.tar.gz");
+        let mut download = DownloadedUpdate::new(temp_path, "0.2.0".to_string());
 
         assert!(!download.verified);
         download.mark_verified();

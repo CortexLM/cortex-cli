@@ -1,6 +1,6 @@
 //! Headless execution runner.
 //!
-//! This module provides a complete implementation for running Fabric in headless/non-interactive
+//! This module provides a complete implementation for running Cortex in headless/non-interactive
 //! mode. It supports:
 //! - Full LLM conversation with tool calling
 //! - Timeout enforcement

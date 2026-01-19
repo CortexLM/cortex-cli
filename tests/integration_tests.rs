@@ -92,6 +92,7 @@ fn test_dangerous_command_detection() {
 
 /// Tests exit codes
 #[test]
+#[cfg_attr(windows, ignore = "Unix-specific shell commands")]
 fn test_exit_codes() {
     // Exit code 0 = success
     let success = Command::new("true")
@@ -110,6 +111,7 @@ fn test_exit_codes() {
 
 /// Tests environment variable isolation
 #[test]
+#[cfg_attr(windows, ignore = "Unix shell command")]
 fn test_environment_isolation() {
     let test_var = "FABRIC_TEST_VAR";
     let test_value = "test_value_12345";
@@ -134,6 +136,7 @@ fn test_environment_isolation() {
 
 /// Tests separate stdout and stderr capture
 #[test]
+#[cfg_attr(windows, ignore = "Unix shell command")]
 fn test_stdout_stderr_separation() {
     // Command that writes to both stdout and stderr
     let output = Command::new("sh")
@@ -210,9 +213,11 @@ mod npm_scenario_tests {
     /// Verifies npm is available
     #[test]
     fn test_npm_availability() {
-        let npm_check = Command::new("which")
-            .arg("npm")
-            .output();
+        // Use platform-appropriate command to find npm
+        #[cfg(windows)]
+        let npm_check = Command::new("where").arg("npm").output();
+        #[cfg(not(windows))]
+        let npm_check = Command::new("which").arg("npm").output();
 
         match npm_check {
             Ok(output) => {
@@ -223,16 +228,14 @@ mod npm_scenario_tests {
                     println!("npm not found in PATH - skipping npm tests");
                 }
             }
-            Err(_) => println!("which command failed - npm tests will be skipped"),
+            Err(_) => println!("which/where command failed - npm tests will be skipped"),
         }
     }
 
     /// Verifies node is available
     #[test]
     fn test_node_availability() {
-        let node_check = Command::new("node")
-            .arg("--version")
-            .output();
+        let node_check = Command::new("node").arg("--version").output();
 
         match node_check {
             Ok(output) => {
@@ -261,12 +264,15 @@ mod error_handling_tests {
     /// Tests handling of non-existent file
     #[test]
     fn test_file_not_found() {
-        let result = std::fs::read_to_string("/nonexistent/path/file.txt");
+        // Use a cross-platform non-existent path
+        let nonexistent = std::env::temp_dir().join("nonexistent_path_12345").join("file.txt");
+        let result = std::fs::read_to_string(nonexistent);
         assert!(result.is_err());
     }
 
     /// Tests permission error (simulation)
     #[test]
+    #[cfg_attr(windows, ignore = "Unix-specific permission test")]
     fn test_permission_error_simulation() {
         // Try to read a protected system file (if not root)
         if !nix_is_root() {
@@ -276,6 +282,7 @@ mod error_handling_tests {
         }
     }
 
+    #[allow(dead_code)]
     fn nix_is_root() -> bool {
         #[cfg(unix)]
         {

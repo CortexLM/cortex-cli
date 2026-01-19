@@ -442,14 +442,16 @@ mod tests {
 
     #[tokio::test]
     async fn test_lsp_manager_creation() {
-        let manager = LspManager::new("/tmp");
+        let temp_dir = std::env::temp_dir();
+        let manager = LspManager::new(&temp_dir);
         let servers = manager.available_servers().await;
         assert!(!servers.is_empty());
     }
 
     #[tokio::test]
     async fn test_find_config_for_extension() {
-        let manager = LspManager::new("/tmp");
+        let temp_dir = std::env::temp_dir();
+        let manager = LspManager::new(&temp_dir);
         let config = manager.find_config_for_extension("rs").await;
         assert!(config.is_some());
         assert_eq!(config.unwrap().id, "rust");

@@ -122,7 +122,9 @@ mod common_tests {
 
     #[test]
     fn test_path_normalization() {
-        let path = PathBuf::from("/tmp/test/../test2");
+        // Use cross-platform temp directory path
+        let temp_dir = std::env::temp_dir();
+        let path = temp_dir.join("test").join("..").join("test2");
         // Paths must be canonicalized before use
         let normalized = path.canonicalize();
         // May fail if path doesn't exist
