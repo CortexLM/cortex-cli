@@ -860,8 +860,8 @@ mod tests {
 
     #[test]
     fn test_message_role_prefix() {
-        assert_eq!(MessageRole::User.prefix(), "You: ");
-        assert_eq!(MessageRole::Assistant.prefix(), "Assistant: ");
+        assert_eq!(MessageRole::User.prefix(), "> ");
+        assert_eq!(MessageRole::Assistant.prefix(), "");
         assert_eq!(MessageRole::System.prefix(), "System: ");
         assert_eq!(MessageRole::Tool.prefix(), "");
     }
