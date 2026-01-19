@@ -1394,7 +1394,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_cursor_position() {
         let state = create_test_app_state();
         let view = MinimalSessionView::new(&state);

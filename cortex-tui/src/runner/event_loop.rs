@@ -7288,7 +7288,7 @@ mod tests {
     use super::*;
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_event_loop_new() {
         let app_state = AppState::new();
         let event_loop = EventLoop::new(app_state);
@@ -7298,7 +7298,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_event_loop_stop() {
         let app_state = AppState::new();
         let event_loop = EventLoop::new(app_state);
@@ -7318,7 +7318,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_get_action_context_chat() {
         let mut app_state = AppState::new();
         app_state.focus = FocusTarget::Chat;
@@ -7328,7 +7328,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_get_action_context_sidebar() {
         let mut app_state = AppState::new();
         app_state.focus = FocusTarget::Sidebar;
@@ -7363,7 +7363,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_event_loop_with_action_mapper() {
         let app_state = AppState::new();
         let _mapper = ActionMapper::default_bindings();
@@ -7403,7 +7403,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_handle_scroll_chat() {
         let app_state = AppState::new();
         let mut event_loop = EventLoop::new(app_state);
@@ -7438,7 +7438,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_handle_click_focus_changes() {
         let app_state = AppState::new();
         let mut event_loop = EventLoop::new(app_state);

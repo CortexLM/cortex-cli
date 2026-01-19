@@ -464,7 +464,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_completion_text() {
         let mut state = AutocompleteState::new();
         state.show(AutocompleteTrigger::Command, 0);

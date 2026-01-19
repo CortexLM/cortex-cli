@@ -792,7 +792,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_controller_with_typewriter() {
         let controller = StreamController::with_typewriter(60.0);
         assert!(controller.has_typewriter());

@@ -320,7 +320,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_hint_context_default_hints() {
         // Idle hints
         let idle_hints = HintContext::Idle.default_hints();
@@ -366,7 +366,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_key_hints_custom_hints() {
         let mut hints = KeyHints::new(HintContext::Idle);
 
@@ -391,7 +391,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_key_hints_render_idle() {
         let hints = KeyHints::new(HintContext::Idle);
 

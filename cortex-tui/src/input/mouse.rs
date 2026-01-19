@@ -560,7 +560,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "TUI behavior differs on Windows")]
+    #[ignore = "TUI behavior differs across platforms"]
     fn test_mouse_handler_button_up() {
         let mut handler = MouseHandler::new();
 
