@@ -32,7 +32,7 @@ jobs:
             artifact: cortex-windows-x64
             ext: .exe
           - os: windows-latest
-            target: aarch64-pc-windows-msvc
+            target: blacksmith-4vcpu-windows-2025
             artifact: cortex-windows-arm64
             ext: .exe
           # macOS
@@ -106,7 +106,7 @@ jobs:
   release:
     name: Create Release
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v4
 
