@@ -326,20 +326,20 @@ mod tests {
     fn test_parse_github_url_ssh() {
         let (owner, repo) = parse_github_url("git@github.com:fabric-ai/fabric.git").unwrap();
         assert_eq!(owner, "fabric-ai");
-        assert_eq!(repo, "Cortex");
+        assert_eq!(repo, "fabric");
     }
 
     #[test]
     fn test_parse_github_url_https() {
         let (owner, repo) = parse_github_url("https://github.com/fabric-ai/fabric.git").unwrap();
         assert_eq!(owner, "fabric-ai");
-        assert_eq!(repo, "Cortex");
+        assert_eq!(repo, "fabric");
     }
 
     #[test]
     fn test_parse_github_url_https_no_git() {
         let (owner, repo) = parse_github_url("https://github.com/fabric-ai/fabric").unwrap();
         assert_eq!(owner, "fabric-ai");
-        assert_eq!(repo, "Cortex");
+        assert_eq!(repo, "fabric");
     }
 }
