@@ -29,6 +29,3 @@ pub use runner::{SandboxBackend, SandboxRunner, SandboxedCommand, get_platform_s
 // Platform-specific exports
 #[cfg(target_os = "windows")]
 pub use windows::{apply_windows_sandbox, get_capabilities_info, spawn_sandboxed_process};
-
-#[cfg(not(target_os = "windows"))]
-pub use windows::{apply_windows_sandbox, get_capabilities_info, spawn_sandboxed_process};
