@@ -230,6 +230,7 @@ mod tests {
         windows,
         ignore = "Windows 8.3 path names cause path comparison issues"
     )]
+    #[cfg_attr(target_os = "macos", ignore = "macOS symlinks /var -> /private/var")]
     fn test_find_up_file_in_start_dir() {
         let temp_dir = setup_test_dir();
         let config_path = temp_dir.path().join("test.toml");
@@ -245,6 +246,7 @@ mod tests {
         windows,
         ignore = "Windows 8.3 path names cause path comparison issues"
     )]
+    #[cfg_attr(target_os = "macos", ignore = "macOS symlinks /var -> /private/var")]
     fn test_find_up_file_in_parent() {
         let temp_dir = setup_test_dir();
         let config_path = temp_dir.path().join("test.toml");

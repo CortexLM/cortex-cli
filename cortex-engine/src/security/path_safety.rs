@@ -554,6 +554,7 @@ mod tests {
         windows,
         ignore = "Windows canonicalization uses extended path prefix causing comparison issues"
     )]
+    #[cfg_attr(target_os = "macos", ignore = "macOS symlinks /var -> /private/var")]
     fn test_validate_zip_entry_path() {
         let temp_dir = TempDir::new().unwrap();
         let dest = temp_dir.path();
@@ -577,6 +578,7 @@ mod tests {
         windows,
         ignore = "Windows 8.3 path names cause path comparison issues"
     )]
+    #[cfg_attr(target_os = "macos", ignore = "macOS symlinks /var -> /private/var")]
     fn test_validate_nonexistent_path() {
         let temp_dir = TempDir::new().unwrap();
         let root = temp_dir.path();
@@ -595,6 +597,7 @@ mod tests {
         windows,
         ignore = "Windows 8.3 path names cause path comparison issues"
     )]
+    #[cfg_attr(target_os = "macos", ignore = "macOS symlinks /var -> /private/var")]
     fn test_resolve_and_validate_path() {
         let temp_dir = TempDir::new().unwrap();
         let root = temp_dir.path();
