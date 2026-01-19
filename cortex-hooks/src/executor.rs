@@ -200,6 +200,7 @@ mod tests {
     use super::*;
 
     #[tokio::test]
+    #[cfg_attr(windows, ignore = "Unix shell commands not available on Windows")]
     async fn test_hook_executor() {
         let executor = HookExecutor::new();
 
