@@ -228,7 +228,7 @@ impl ExecRunner {
         }
 
         let mut prompt = String::from(
-            "You are Fabric, an AI coding assistant running in headless/exec mode. \
+            "You are Cortex, an AI coding assistant running in headless/exec mode. \
             You have access to tools to read/write files, execute commands, and search the web. \
             Complete the user's request efficiently and thoroughly.\n\n",
         );
