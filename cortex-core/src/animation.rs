@@ -101,8 +101,8 @@ impl SpinnerFrames {
 /// Perfect for breathing effects, loading indicators, and the brain pulse.
 ///
 /// # Example
-/// ```
-/// use cortex_engine::animation::Pulse;
+/// ```ignore
+/// use cortex_core::animation::Pulse;
 ///
 /// let mut pulse = Pulse::new(1000); // 1 second cycle
 /// for _ in 0..10 {

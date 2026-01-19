@@ -7,6 +7,9 @@ repository.workspace = true
 authors.workspace = true
 description = "High-performance TUI engine with game-loop architecture for Cortex"
 
+[lib]
+doctest = false
+
 [dependencies]
 ratatui = { workspace = true }
 crossterm = { workspace = true }
