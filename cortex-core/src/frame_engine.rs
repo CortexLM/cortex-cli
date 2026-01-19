@@ -597,6 +597,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[ignore = "Requires terminal (crossterm EventStream) which is unavailable in CI"]
     async fn test_tick_increments_frame_count() {
         let (tx, mut rx) = create_event_channel();
         let running = Arc::new(AtomicBool::new(true));

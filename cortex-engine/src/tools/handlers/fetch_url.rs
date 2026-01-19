@@ -298,11 +298,7 @@ mod tests {
 
     #[test]
     fn test_domain_allowlist() {
-        let handler = FetchUrlHandler::with_allowed_domains([
-            "example.com",
-            "sub.example.com",
-            "api.github.com",
-        ]);
+        let handler = FetchUrlHandler::with_allowed_domains(["example.com", "api.github.com"]);
 
         // Allowed (exact match required)
         assert!(
@@ -312,11 +308,11 @@ mod tests {
         );
         assert!(
             handler
-                .validate_url_with_allowlist("https://sub.example.com", None)
+                .validate_url_with_allowlist("https://api.github.com", None)
                 .is_ok()
         );
 
-        // Not in allowlist
+        // Not in allowlist (subdomains not automatically included)
         assert!(
             handler
                 .validate_url_with_allowlist("https://other.com", None)
