@@ -10,21 +10,20 @@
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::Duration;
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::{Mutex, RwLock};
 use tracing::{debug, error, info, warn};
 
 use cortex_mcp_types::{
-    CallToolParams, CallToolResult, Content, InitializeParams, InitializeResult,
-    JsonRpcRequest, JsonRpcResponse, ListToolsResult, ListResourcesResult,
-    ReadResourceParams, ReadResourceResult, Tool, Resource, Implementation,
-    ClientCapabilities, methods, JSONRPC_VERSION,
+    CallToolParams, CallToolResult, ClientCapabilities, Content, Implementation, InitializeParams,
+    InitializeResult, JSONRPC_VERSION, JsonRpcRequest, JsonRpcResponse, ListResourcesResult,
+    ListToolsResult, ReadResourceParams, ReadResourceResult, Resource, Tool, methods,
 };
 
 use super::{McpServerConfig, TransportType};
@@ -129,25 +128,26 @@ impl McpClient {
         let result = match self.config.transport {
             TransportType::Stdio => self.connect_stdio().await,
             TransportType::Sse | TransportType::Http => self.connect_http().await,
-            TransportType::WebSocket => {
-                Err(anyhow!("WebSocket transport not yet implemented"))
-            }
+            TransportType::WebSocket => Err(anyhow!("WebSocket transport not yet implemented")),
         };
 
         match result {
             Ok(_) => {
                 *self.state.write().await = ConnectionState::Connected;
                 info!("Connected to MCP server: {}", self.config.name);
-                
+
                 // Refresh tools and resources
                 let _ = self.refresh_tools().await;
                 let _ = self.refresh_resources().await;
-                
+
                 Ok(())
             }
             Err(e) => {
                 *self.state.write().await = ConnectionState::Failed;
-                error!("Failed to connect to MCP server {}: {}", self.config.name, e);
+                error!(
+                    "Failed to connect to MCP server {}: {}",
+                    self.config.name, e
+                );
                 Err(e)
             }
         }
@@ -171,7 +171,8 @@ impl McpClient {
             cmd.current_dir(cwd);
         }
 
-        let child = cmd.spawn()
+        let child = cmd
+            .spawn()
             .with_context(|| format!("Failed to spawn MCP server: {}", self.config.command))?;
 
         *self.stdio_process.lock().await = Some(StdioTransport { child });
@@ -184,7 +185,10 @@ impl McpClient {
 
     /// Connect using HTTP/SSE transport.
     async fn connect_http(&self) -> Result<()> {
-        let url = self.config.sse_url.as_ref()
+        let url = self
+            .config
+            .sse_url
+            .as_ref()
             .ok_or_else(|| anyhow!("SSE URL not configured for HTTP transport"))?;
 
         // Test connection by sending initialize
@@ -196,11 +200,10 @@ impl McpClient {
     /// Send initialize request.
     async fn initialize(&self) -> Result<InitializeResult> {
         let params = InitializeParams::default();
-        
-        let response: InitializeResult = self.request(
-            methods::INITIALIZE,
-            Some(serde_json::to_value(&params)?),
-        ).await?;
+
+        let response: InitializeResult = self
+            .request(methods::INITIALIZE, Some(serde_json::to_value(&params)?))
+            .await?;
 
         *self.server_info.write().await = Some(response.clone());
 
@@ -247,7 +250,8 @@ impl McpClient {
             arguments,
         };
 
-        self.request(methods::TOOLS_CALL, Some(serde_json::to_value(&params)?)).await
+        self.request(methods::TOOLS_CALL, Some(serde_json::to_value(&params)?))
+            .await
     }
 
     /// Read a resource.
@@ -256,13 +260,21 @@ impl McpClient {
             uri: uri.to_string(),
         };
 
-        self.request(methods::RESOURCES_READ, Some(serde_json::to_value(&params)?)).await
+        self.request(
+            methods::RESOURCES_READ,
+            Some(serde_json::to_value(&params)?),
+        )
+        .await
     }
 
     /// Send a JSON-RPC request and wait for response.
-    async fn request<T: for<'de> Deserialize<'de>>(&self, method: &str, params: Option<Value>) -> Result<T> {
+    async fn request<T: for<'de> Deserialize<'de>>(
+        &self,
+        method: &str,
+        params: Option<Value>,
+    ) -> Result<T> {
         let id = self.request_id.fetch_add(1, Ordering::SeqCst);
-        
+
         let request = JsonRpcRequest {
             jsonrpc: JSONRPC_VERSION.to_string(),
             id: id.into(),
@@ -279,10 +291,16 @@ impl McpClient {
         };
 
         if let Some(error) = response.error {
-            return Err(anyhow!("MCP error: {} (code {})", error.message, error.code));
+            return Err(anyhow!(
+                "MCP error: {} (code {})",
+                error.message,
+                error.code
+            ));
         }
 
-        let result = response.result.ok_or_else(|| anyhow!("No result in response"))?;
+        let result = response
+            .result
+            .ok_or_else(|| anyhow!("No result in response"))?;
         serde_json::from_value(result).context("Failed to parse MCP response")
     }
 
@@ -295,27 +313,28 @@ impl McpClient {
         });
 
         match self.config.transport {
-            TransportType::Stdio => {
-                self.send_stdio_notification(&notification).await
-            }
+            TransportType::Stdio => self.send_stdio_notification(&notification).await,
             TransportType::Sse | TransportType::Http => {
                 self.send_http_notification(&notification).await
             }
-            TransportType::WebSocket => {
-                Err(anyhow!("WebSocket transport not yet implemented"))
-            }
+            TransportType::WebSocket => Err(anyhow!("WebSocket transport not yet implemented")),
         }
     }
 
     /// Send a request via stdio transport.
     async fn send_stdio_request(&self, request: &JsonRpcRequest) -> Result<JsonRpcResponse> {
         let mut process = self.stdio_process.lock().await;
-        let transport = process.as_mut()
-            .ok_or_else(|| anyhow!("Not connected"))?;
+        let transport = process.as_mut().ok_or_else(|| anyhow!("Not connected"))?;
 
-        let stdin = transport.child.stdin.as_mut()
+        let stdin = transport
+            .child
+            .stdin
+            .as_mut()
             .ok_or_else(|| anyhow!("No stdin"))?;
-        let stdout = transport.child.stdout.as_mut()
+        let stdout = transport
+            .child
+            .stdout
+            .as_mut()
             .ok_or_else(|| anyhow!("No stdout"))?;
 
         // Write request
@@ -334,10 +353,12 @@ impl McpClient {
     /// Send a notification via stdio transport.
     async fn send_stdio_notification(&self, notification: &Value) -> Result<()> {
         let mut process = self.stdio_process.lock().await;
-        let transport = process.as_mut()
-            .ok_or_else(|| anyhow!("Not connected"))?;
+        let transport = process.as_mut().ok_or_else(|| anyhow!("Not connected"))?;
 
-        let stdin = transport.child.stdin.as_mut()
+        let stdin = transport
+            .child
+            .stdin
+            .as_mut()
             .ok_or_else(|| anyhow!("No stdin"))?;
 
         let json = serde_json::to_string(notification)?;
@@ -349,11 +370,15 @@ impl McpClient {
 
     /// Send a request via HTTP transport.
     async fn send_http_request(&self, request: &JsonRpcRequest) -> Result<JsonRpcResponse> {
-        let url = self.config.sse_post_url.as_ref()
+        let url = self
+            .config
+            .sse_post_url
+            .as_ref()
             .or(self.config.sse_url.as_ref())
             .ok_or_else(|| anyhow!("No HTTP URL configured"))?;
 
-        let response = self.http_client
+        let response = self
+            .http_client
             .post(url)
             .json(request)
             .send()
@@ -364,16 +389,23 @@ impl McpClient {
             return Err(anyhow!("HTTP error: {}", response.status()));
         }
 
-        response.json().await.context("Failed to parse JSON-RPC response")
+        response
+            .json()
+            .await
+            .context("Failed to parse JSON-RPC response")
     }
 
     /// Send a notification via HTTP transport.
     async fn send_http_notification(&self, notification: &Value) -> Result<()> {
-        let url = self.config.sse_post_url.as_ref()
+        let url = self
+            .config
+            .sse_post_url
+            .as_ref()
             .or(self.config.sse_url.as_ref())
             .ok_or_else(|| anyhow!("No HTTP URL configured"))?;
 
-        let response = self.http_client
+        let response = self
+            .http_client
             .post(url)
             .json(notification)
             .send()
@@ -412,7 +444,7 @@ mod tests {
     async fn test_client_creation() {
         let config = McpServerConfig::new("test", "echo");
         let client = McpClient::new(config);
-        
+
         assert_eq!(client.name(), "test");
         assert_eq!(client.state().await, ConnectionState::Disconnected);
     }

@@ -5,6 +5,8 @@
 //! - Preventing ptrace attachment
 //! - Removing dangerous environment variables
 
+#![allow(unsafe_code, clippy::print_stderr)]
+
 /// Exit code when prctl fails on Linux.
 #[cfg(any(target_os = "linux", target_os = "android"))]
 const PRCTL_FAILED_EXIT_CODE: i32 = 5;

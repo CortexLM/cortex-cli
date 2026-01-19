@@ -26,11 +26,7 @@ impl WritableRoot {
 
     /// Create a writable root with standard protected subpaths (.git, .codex, .cortex).
     pub fn with_standard_protections(root: PathBuf) -> Self {
-        let read_only_subpaths = vec![
-            root.join(".git"),
-            root.join(".codex"),
-            root.join(".cortex"),
-        ];
+        let read_only_subpaths = vec![root.join(".git"), root.join(".codex"), root.join(".cortex")];
         Self {
             root,
             read_only_subpaths,
@@ -109,7 +105,10 @@ impl SandboxPolicyType {
             Self::DangerFullAccess => true,
             Self::ReadOnly => true,
             Self::WorkspaceWrite { .. } => true,
-            Self::Custom { allow_read_outside_workspace, .. } => *allow_read_outside_workspace,
+            Self::Custom {
+                allow_read_outside_workspace,
+                ..
+            } => *allow_read_outside_workspace,
         }
     }
 
@@ -136,10 +135,13 @@ impl SandboxPolicyType {
                 // No writable roots, but still allow /dev/null and temp
                 roots.push(WritableRoot::new(get_temp_dir()));
             }
-            Self::WorkspaceWrite { additional_writable, .. } => {
+            Self::WorkspaceWrite {
+                additional_writable,
+                ..
+            } => {
                 // Workspace with standard protections
                 roots.push(WritableRoot::with_standard_protections(cwd.to_path_buf()));
-                
+
                 // Temp directories
                 roots.push(WritableRoot::new(get_temp_dir()));
                 if let Some(tmpdir) = std::env::var_os("TMPDIR") {
@@ -217,8 +219,12 @@ impl ProtectedPaths {
                 // Sensitive credential directories
                 dirs::home_dir().map(|h| h.join(".ssh")).unwrap_or_default(),
                 dirs::home_dir().map(|h| h.join(".aws")).unwrap_or_default(),
-                dirs::home_dir().map(|h| h.join(".gnupg")).unwrap_or_default(),
-                dirs::home_dir().map(|h| h.join(".kube")).unwrap_or_default(),
+                dirs::home_dir()
+                    .map(|h| h.join(".gnupg"))
+                    .unwrap_or_default(),
+                dirs::home_dir()
+                    .map(|h| h.join(".kube"))
+                    .unwrap_or_default(),
             ],
         }
     }
@@ -244,7 +250,7 @@ mod tests {
     #[test]
     fn test_writable_root_is_path_writable() {
         let root = WritableRoot::with_standard_protections(PathBuf::from("/workspace"));
-        
+
         assert!(root.is_path_writable(Path::new("/workspace/src/main.rs")));
         assert!(!root.is_path_writable(Path::new("/workspace/.git/config")));
         assert!(!root.is_path_writable(Path::new("/workspace/.codex/state")));

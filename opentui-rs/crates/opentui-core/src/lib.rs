@@ -1,6 +1,15 @@
-//! Core types and traits for OpenTUI.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_lossless,
+    clippy::float_cmp,
+    clippy::missing_errors_doc,
+    clippy::uninlined_format_args
+)]
+
+//! Core types and traits for `OpenTUI`.
 //!
-//! This crate provides the fundamental building blocks for the OpenTUI terminal UI framework:
+//! This crate provides the fundamental building blocks for the `OpenTUI` terminal UI framework:
 //!
 //! - [`color`]: RGBA color representation with alpha blending and ANSI conversion
 //! - [`style`]: Text styling with colors and attributes (bold, italic, etc.)

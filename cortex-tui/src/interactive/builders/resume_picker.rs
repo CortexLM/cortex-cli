@@ -17,10 +17,7 @@ use chrono::{Duration, Utc};
 /// - F: Fork selected session (create copy)
 /// - N: Start new session
 /// - Esc: Start new session (same as N)
-pub fn build_resume_picker(
-    sessions: &[SessionSummary],
-    show_archived: bool,
-) -> InteractiveState {
+pub fn build_resume_picker(sessions: &[SessionSummary], show_archived: bool) -> InteractiveState {
     let mut items: Vec<InteractiveItem> = Vec::new();
 
     // Add "New Session" option at the top
@@ -28,7 +25,7 @@ pub fn build_resume_picker(
         InteractiveItem::new("__new__", "New Session")
             .with_icon('✨')
             .with_description("Start a fresh conversation")
-            .with_shortcut('n')
+            .with_shortcut('n'),
     );
 
     // Add separator if there are sessions
@@ -36,7 +33,7 @@ pub fn build_resume_picker(
         items.push(
             InteractiveItem::new("__sep_recent__", "─── Recent Sessions ───")
                 .with_icon(' ')
-                .as_separator()
+                .as_separator(),
         );
     }
 
@@ -49,7 +46,7 @@ pub fn build_resume_picker(
 
     for session in filtered_sessions {
         let time_ago = format_time_ago(session.updated_at);
-        
+
         // Format title with fallback
         let title = if session.title.is_empty() {
             "Untitled session"
@@ -67,9 +64,7 @@ pub fn build_resume_picker(
         // Format description with metadata
         let description = format!(
             "{} • {} messages • {}",
-            time_ago,
-            session.message_count,
-            session.model
+            time_ago, session.message_count, session.model
         );
 
         // Icon based on recency
@@ -87,7 +82,7 @@ pub fn build_resume_picker(
             InteractiveItem::new(&session.id, &display_title)
                 .with_icon(icon)
                 .with_description(description)
-                .with_metadata(format!("ID: {}", short_id(&session.id)))
+                .with_metadata(format!("ID: {}", short_id(&session.id))),
         );
     }
 
@@ -144,11 +139,7 @@ fn is_recent(timestamp: &chrono::DateTime<Utc>, hours: i64) -> bool {
 
 /// Get short ID (first 8 characters).
 fn short_id(id: &str) -> &str {
-    if id.len() >= 8 {
-        &id[..8]
-    } else {
-        id
-    }
+    if id.len() >= 8 { &id[..8] } else { id }
 }
 
 #[cfg(test)]
@@ -184,7 +175,7 @@ mod tests {
             create_test_session("ghi789", "Refactor database", 72),
         ];
         let state = build_resume_picker(&sessions, false);
-        
+
         // New Session + separator + 3 sessions = 5 items
         assert_eq!(state.items.len(), 5);
         assert_eq!(state.items[0].id, "__new__");
@@ -195,7 +186,7 @@ mod tests {
     #[test]
     fn test_format_time_ago() {
         let now = Utc::now();
-        
+
         assert_eq!(format_time_ago(now), "just now");
         assert_eq!(format_time_ago(now - Duration::minutes(30)), "30m ago");
         assert_eq!(format_time_ago(now - Duration::hours(2)), "2h ago");
@@ -206,7 +197,7 @@ mod tests {
     #[test]
     fn test_is_recent() {
         let now = Utc::now();
-        
+
         assert!(is_recent(&now, 1));
         assert!(is_recent(&(now - Duration::minutes(30)), 1));
         assert!(!is_recent(&(now - Duration::hours(2)), 1));

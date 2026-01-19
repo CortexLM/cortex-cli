@@ -261,8 +261,7 @@ pub fn build_settings_selector(snapshot: SettingsSnapshot) -> InteractiveState {
         items.push(item);
     }
 
-    InteractiveState::new("Settings", items, InteractiveAction::ToggleSetting)
-        .with_max_visible(25)
+    InteractiveState::new("Settings", items, InteractiveAction::ToggleSetting).with_max_visible(25)
 }
 
 #[cfg(test)]
@@ -281,9 +280,11 @@ mod tests {
     fn test_settings_categories() {
         let snapshot = SettingsSnapshot::default();
         let state = build_settings_selector(snapshot);
-        
+
         // Check that category separators exist
-        let categories: Vec<_> = state.items.iter()
+        let categories: Vec<_> = state
+            .items
+            .iter()
             .filter(|i| i.id.starts_with("__cat_"))
             .collect();
         assert!(!categories.is_empty());

@@ -190,7 +190,9 @@ impl CortexSession {
     pub fn add_message(&mut self, message: cortex_core::widgets::Message) {
         let stored = match message.role {
             cortex_core::widgets::MessageRole::User => StoredMessage::user(&message.content),
-            cortex_core::widgets::MessageRole::Assistant => StoredMessage::assistant(&message.content),
+            cortex_core::widgets::MessageRole::Assistant => {
+                StoredMessage::assistant(&message.content)
+            }
             cortex_core::widgets::MessageRole::System => StoredMessage::system(&message.content),
             cortex_core::widgets::MessageRole::Tool => StoredMessage::system(&message.content), // Treat tool as system
         };
@@ -205,7 +207,7 @@ impl CortexSession {
         }
 
         let mut result = Vec::new();
-        
+
         // Pop the last message (should be assistant)
         if let Some(last) = self.messages.pop() {
             let role = match last.role.as_str() {
@@ -229,19 +231,22 @@ impl CortexSession {
                 "user" => cortex_core::widgets::MessageRole::User,
                 _ => cortex_core::widgets::MessageRole::System,
             };
-            result.insert(0, cortex_core::widgets::Message {
-                role,
-                content: prev.content,
-                timestamp: None,
-                is_streaming: false,
-                tool_name: None,
-            });
+            result.insert(
+                0,
+                cortex_core::widgets::Message {
+                    role,
+                    content: prev.content,
+                    timestamp: None,
+                    is_streaming: false,
+                    tool_name: None,
+                },
+            );
         }
 
         // Update metadata
         self.meta.message_count = self.messages.len() as u32;
         self.modified = true;
-        
+
         // Save updated state (messages need to be rewritten)
         if let Err(e) = self.storage.rewrite_messages(&self.meta.id, &self.messages) {
             tracing::error!("Failed to rewrite messages after undo: {}", e);

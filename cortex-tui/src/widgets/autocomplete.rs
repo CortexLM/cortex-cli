@@ -18,7 +18,8 @@
 
 use crate::app::{AutocompleteItem, AutocompleteState, AutocompleteTrigger};
 use cortex_core::style::{
-    BORDER, BORDER_FOCUS, CYAN_PRIMARY, SURFACE_0, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM, TEXT_MUTED, VOID,
+    BORDER, BORDER_FOCUS, CYAN_PRIMARY, SURFACE_0, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM,
+    TEXT_MUTED, VOID,
 };
 use ratatui::prelude::*;
 use ratatui::symbols::border::Set as BorderSet;
@@ -232,7 +233,11 @@ impl Widget for AutocompletePopup<'_> {
         let title = self.get_title();
         let block = Block::default()
             .title(title)
-            .title_style(Style::default().fg(CYAN_PRIMARY).add_modifier(Modifier::BOLD))
+            .title_style(
+                Style::default()
+                    .fg(CYAN_PRIMARY)
+                    .add_modifier(Modifier::BOLD),
+            )
             .borders(Borders::ALL)
             .border_set(ROUNDED_BORDER)
             .border_style(Style::default().fg(CYAN_PRIMARY));

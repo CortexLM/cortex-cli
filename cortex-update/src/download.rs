@@ -77,11 +77,7 @@ impl Downloader {
         F: FnMut(DownloadProgress),
     {
         // Determine filename from URL
-        let filename = asset
-            .url
-            .rsplit('/')
-            .next()
-            .unwrap_or("cortex-update.bin");
+        let filename = asset.url.rsplit('/').next().unwrap_or("cortex-update.bin");
 
         let dest = self.temp_dir.join(format!("{}_{}", version, filename));
 

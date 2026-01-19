@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
 /// Installation method for Cortex CLI.
-/// 
+///
 /// Supported methods:
 /// - **macOS/Linux**: curl script, Homebrew
 /// - **Windows**: PowerShell script, WinGet
@@ -68,16 +68,14 @@ impl InstallMethod {
         }
 
         // WinGet paths (Windows)
-        if path_str.contains("\\windowsapps\\")
-            || path_str.contains("\\winget\\")
-        {
+        if path_str.contains("\\windowsapps\\") || path_str.contains("\\winget\\") {
             return Some(Self::WinGet);
         }
 
         // Cortex script install (default locations)
         // macOS/Linux: ~/.cortex/bin/cortex
         // Windows: %LOCALAPPDATA%\Cortex\bin\cortex.exe
-        if path_str.contains("/.cortex/bin/") 
+        if path_str.contains("/.cortex/bin/")
             || path_str.contains("\\.cortex\\bin\\")
             || path_str.contains("\\cortex\\bin\\")
         {
@@ -94,7 +92,7 @@ impl InstallMethod {
     /// Returns None if self-update should be used instead.
     pub fn update_command(&self, _version: &str) -> Option<Vec<String>> {
         match self {
-            Self::CurlScript => None, // Use self-update binary replacement
+            Self::CurlScript => None,       // Use self-update binary replacement
             Self::PowerShellScript => None, // Use self-update binary replacement
             Self::Homebrew => Some(vec![
                 "brew".to_string(),
@@ -113,7 +111,10 @@ impl InstallMethod {
 
     /// Check if this method supports self-update (direct binary replacement).
     pub fn supports_self_update(&self) -> bool {
-        matches!(self, Self::CurlScript | Self::PowerShellScript | Self::Unknown)
+        matches!(
+            self,
+            Self::CurlScript | Self::PowerShellScript | Self::Unknown
+        )
     }
 
     /// Check if this method uses a package manager.

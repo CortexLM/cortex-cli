@@ -4,11 +4,11 @@ use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+use crate::CURRENT_VERSION;
 use crate::api::ReleaseInfo;
 use crate::config::UpdateConfig;
 use crate::error::{UpdateError, UpdateResult};
 use crate::method::InstallMethod;
-use crate::CURRENT_VERSION;
 
 /// Cached version information.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -135,22 +135,10 @@ mod tests {
 
     #[test]
     fn test_compare_versions() {
-        assert_eq!(
-            compare_versions("0.1.0", "0.2.0"),
-            VersionComparison::Older
-        );
-        assert_eq!(
-            compare_versions("0.2.0", "0.2.0"),
-            VersionComparison::Equal
-        );
-        assert_eq!(
-            compare_versions("0.3.0", "0.2.0"),
-            VersionComparison::Newer
-        );
-        assert_eq!(
-            compare_versions("1.0.0", "0.9.9"),
-            VersionComparison::Newer
-        );
+        assert_eq!(compare_versions("0.1.0", "0.2.0"), VersionComparison::Older);
+        assert_eq!(compare_versions("0.2.0", "0.2.0"), VersionComparison::Equal);
+        assert_eq!(compare_versions("0.3.0", "0.2.0"), VersionComparison::Newer);
+        assert_eq!(compare_versions("1.0.0", "0.9.9"), VersionComparison::Newer);
     }
 
     #[test]

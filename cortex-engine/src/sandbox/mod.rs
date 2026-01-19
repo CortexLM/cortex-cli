@@ -20,15 +20,15 @@ mod runner;
 
 // Re-export main types
 pub use manager::{
-    SandboxManager, CORTEX_SANDBOX_CWD_ENV_VAR, CORTEX_SANDBOX_ENV_VAR,
-    CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR, CORTEX_SANDBOX_POLICY_ENV_VAR,
+    CORTEX_SANDBOX_CWD_ENV_VAR, CORTEX_SANDBOX_ENV_VAR, CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR,
+    CORTEX_SANDBOX_POLICY_ENV_VAR, SandboxManager,
 };
 pub use policy::{ProtectedPaths, SandboxAction, SandboxPolicyType, WritableRoot};
 pub use runner::{SandboxBackend, SandboxRunner, SandboxedCommand, get_platform_sandbox};
 
 // Platform-specific exports
 #[cfg(target_os = "windows")]
-pub use windows::{apply_windows_sandbox, spawn_sandboxed_process, get_capabilities_info};
+pub use windows::{apply_windows_sandbox, get_capabilities_info, spawn_sandboxed_process};
 
 #[cfg(not(target_os = "windows"))]
-pub use windows::{apply_windows_sandbox, spawn_sandboxed_process, get_capabilities_info};
+pub use windows::{apply_windows_sandbox, get_capabilities_info, spawn_sandboxed_process};

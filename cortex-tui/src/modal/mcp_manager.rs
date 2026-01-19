@@ -467,7 +467,7 @@ impl McpManagerModal {
                 Style::default().fg(TEXT)
             };
             let name_max_len = (area.width as usize)
-                .saturating_sub(5)  // selector + icon + space
+                .saturating_sub(5) // selector + icon + space
                 .saturating_sub(status_col_width as usize)
                 .saturating_sub(tools_col_width as usize)
                 .saturating_sub(right_status_width as usize);

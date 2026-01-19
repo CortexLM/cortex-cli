@@ -339,9 +339,9 @@ impl CommandExecutor {
         use crate::sandbox::SandboxManager;
 
         let cwd = config.cwd.clone().unwrap_or_else(|| {
-            self.default_cwd.clone().unwrap_or_else(|| {
-                std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
-            })
+            self.default_cwd
+                .clone()
+                .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")))
         });
 
         let manager = SandboxManager::new(sandbox_policy.clone(), cwd.clone());
@@ -380,10 +380,8 @@ impl CommandExecutor {
         command: &str,
         sandbox_policy: &crate::sandbox::SandboxPolicyType,
     ) -> Result<CommandOutput> {
-        self.execute_sandboxed(
-            CommandConfig::new(command).shell_mode(),
-            sandbox_policy,
-        ).await
+        self.execute_sandboxed(CommandConfig::new(command).shell_mode(), sandbox_policy)
+            .await
     }
 }
 

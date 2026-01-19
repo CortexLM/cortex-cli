@@ -1,0 +1,10 @@
+#!/bin/sh
+# Pre-commit hook for Cortex CLI
+# Runs format check before commit
+
+set -e
+
+echo "Running cargo fmt check..."
+cargo fmt --all -- --check
+
+echo "Pre-commit checks passed!"

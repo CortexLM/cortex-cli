@@ -391,12 +391,10 @@ pub fn sanitize_filename(filename: &str) -> String {
     filename
         .chars()
         .filter(|c| {
-            !matches!(c, '/' | '\\' | '\0')
-                && !c.is_control()
-                && *c != ':'  // Windows drive separator
+            !matches!(c, '/' | '\\' | '\0') && !c.is_control() && *c != ':' // Windows drive separator
         })
         .collect::<String>()
-        .trim_start_matches('.')  // Remove leading dots
+        .trim_start_matches('.') // Remove leading dots
         .to_string()
 }
 

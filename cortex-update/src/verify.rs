@@ -69,8 +69,8 @@ pub async fn calculate_sha256(path: &Path) -> UpdateResult<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tempfile::NamedTempFile;
     use std::io::Write;
+    use tempfile::NamedTempFile;
 
     #[tokio::test]
     async fn test_verify_sha256() {
@@ -79,7 +79,7 @@ mod tests {
 
         // SHA256 of "hello world"
         let expected = "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9";
-        
+
         verify_sha256(file.path(), expected).await.unwrap();
     }
 
@@ -89,7 +89,7 @@ mod tests {
         write!(file, "hello world").unwrap();
 
         let wrong = "0000000000000000000000000000000000000000000000000000000000000000";
-        
+
         let result = verify_sha256(file.path(), wrong).await;
         assert!(matches!(result, Err(UpdateError::ChecksumMismatch { .. })));
     }
@@ -100,6 +100,9 @@ mod tests {
         write!(file, "hello world").unwrap();
 
         let hash = calculate_sha256(file.path()).await.unwrap();
-        assert_eq!(hash, "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9");
+        assert_eq!(
+            hash,
+            "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"
+        );
     }
 }

@@ -9,11 +9,15 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 pub fn handle_interactive_key(state: &mut InteractiveState, key: KeyEvent) -> InteractiveResult {
     match key.code {
         // Navigation
-        KeyCode::Up | KeyCode::Char('k') if key.modifiers.is_empty() || key.modifiers == KeyModifiers::NONE => {
+        KeyCode::Up | KeyCode::Char('k')
+            if key.modifiers.is_empty() || key.modifiers == KeyModifiers::NONE =>
+        {
             state.select_prev();
             InteractiveResult::Continue
         }
-        KeyCode::Down | KeyCode::Char('j') if key.modifiers.is_empty() || key.modifiers == KeyModifiers::NONE => {
+        KeyCode::Down | KeyCode::Char('j')
+            if key.modifiers.is_empty() || key.modifiers == KeyModifiers::NONE =>
+        {
             state.select_next();
             InteractiveResult::Continue
         }
@@ -65,10 +69,8 @@ pub fn handle_interactive_key(state: &mut InteractiveState, key: KeyEvent) -> In
                     InteractiveResult::Continue
                 } else if state.multi_select && !state.checked.is_empty() {
                     // Return all checked items
-                    let item_ids: Vec<String> = state.checked_items()
-                        .iter()
-                        .map(|i| i.id.clone())
-                        .collect();
+                    let item_ids: Vec<String> =
+                        state.checked_items().iter().map(|i| i.id.clone()).collect();
                     InteractiveResult::Selected {
                         action: state.action.clone(),
                         item_id: item_ids.first().cloned().unwrap_or_default(),
@@ -95,8 +97,12 @@ pub fn handle_interactive_key(state: &mut InteractiveState, key: KeyEvent) -> In
 
         // Cancel (Esc, Ctrl+C, Ctrl+Q)
         KeyCode::Esc => InteractiveResult::Cancelled,
-        KeyCode::Char('c') if key.modifiers == KeyModifiers::CONTROL => InteractiveResult::Cancelled,
-        KeyCode::Char('q') if key.modifiers == KeyModifiers::CONTROL => InteractiveResult::Cancelled,
+        KeyCode::Char('c') if key.modifiers == KeyModifiers::CONTROL => {
+            InteractiveResult::Cancelled
+        }
+        KeyCode::Char('q') if key.modifiers == KeyModifiers::CONTROL => {
+            InteractiveResult::Cancelled
+        }
 
         // Search input (when searchable)
         KeyCode::Char(c) if state.searchable && key.modifiers.is_empty() => {
@@ -186,13 +192,13 @@ mod tests {
     #[test]
     fn test_navigation() {
         let mut state = create_test_state();
-        
+
         assert_eq!(state.selected, 0);
-        
+
         let key = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
         handle_interactive_key(&mut state, key);
         assert_eq!(state.selected, 1);
-        
+
         let key = KeyEvent::new(KeyCode::Up, KeyModifiers::NONE);
         handle_interactive_key(&mut state, key);
         assert_eq!(state.selected, 0);
@@ -202,10 +208,10 @@ mod tests {
     fn test_selection() {
         let mut state = create_test_state();
         state.selected = 1;
-        
+
         let key = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
         let result = handle_interactive_key(&mut state, key);
-        
+
         match result {
             InteractiveResult::Selected { item_id, .. } => {
                 assert_eq!(item_id, "2");
@@ -217,10 +223,10 @@ mod tests {
     #[test]
     fn test_shortcut() {
         let mut state = create_test_state();
-        
+
         let key = KeyEvent::new(KeyCode::Char('b'), KeyModifiers::NONE);
         let result = handle_interactive_key(&mut state, key);
-        
+
         match result {
             InteractiveResult::Selected { item_id, .. } => {
                 assert_eq!(item_id, "2");
@@ -232,10 +238,10 @@ mod tests {
     #[test]
     fn test_cancel() {
         let mut state = create_test_state();
-        
+
         let key = KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE);
         let result = handle_interactive_key(&mut state, key);
-        
+
         assert!(matches!(result, InteractiveResult::Cancelled));
     }
 }

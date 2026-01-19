@@ -10,9 +10,9 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use tokio::io::AsyncWriteExt;
 
+use crate::SOFTWARE_URL;
 use crate::config::ReleaseChannel;
 use crate::error::{UpdateError, UpdateResult};
-use crate::SOFTWARE_URL;
 
 /// Asset information for a specific platform.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -112,14 +112,14 @@ impl CortexSoftwareClient {
             channel.as_str()
         );
 
-        let response = self
-            .client
-            .get(&url)
-            .send()
-            .await
-            .map_err(|e| UpdateError::ConnectionFailed {
-                message: e.to_string(),
-            })?;
+        let response =
+            self.client
+                .get(&url)
+                .send()
+                .await
+                .map_err(|e| UpdateError::ConnectionFailed {
+                    message: e.to_string(),
+                })?;
 
         if !response.status().is_success() {
             let status = response.status().as_u16();
@@ -135,14 +135,14 @@ impl CortexSoftwareClient {
     pub async fn get_release(&self, version: &str) -> UpdateResult<ReleaseInfo> {
         let url = format!("{}/v1/releases/{}", self.base_url, version);
 
-        let response = self
-            .client
-            .get(&url)
-            .send()
-            .await
-            .map_err(|e| UpdateError::ConnectionFailed {
-                message: e.to_string(),
-            })?;
+        let response =
+            self.client
+                .get(&url)
+                .send()
+                .await
+                .map_err(|e| UpdateError::ConnectionFailed {
+                    message: e.to_string(),
+                })?;
 
         if response.status().as_u16() == 404 {
             return Err(UpdateError::VersionNotFound {
@@ -164,14 +164,14 @@ impl CortexSoftwareClient {
     pub async fn get_changelog(&self, since: &str) -> UpdateResult<Vec<ChangelogEntry>> {
         let url = format!("{}/v1/changelog?since={}", self.base_url, since);
 
-        let response = self
-            .client
-            .get(&url)
-            .send()
-            .await
-            .map_err(|e| UpdateError::ConnectionFailed {
-                message: e.to_string(),
-            })?;
+        let response =
+            self.client
+                .get(&url)
+                .send()
+                .await
+                .map_err(|e| UpdateError::ConnectionFailed {
+                    message: e.to_string(),
+                })?;
 
         if !response.status().is_success() {
             let status = response.status().as_u16();
@@ -193,14 +193,14 @@ impl CortexSoftwareClient {
     where
         F: FnMut(u64, u64), // (downloaded, total)
     {
-        let response = self
-            .client
-            .get(&asset.url)
-            .send()
-            .await
-            .map_err(|e| UpdateError::DownloadFailed {
-                message: e.to_string(),
-            })?;
+        let response =
+            self.client
+                .get(&asset.url)
+                .send()
+                .await
+                .map_err(|e| UpdateError::DownloadFailed {
+                    message: e.to_string(),
+                })?;
 
         if !response.status().is_success() {
             return Err(UpdateError::DownloadFailed {
@@ -232,14 +232,14 @@ impl CortexSoftwareClient {
 
     /// Download a signature file.
     pub async fn download_signature(&self, url: &str) -> UpdateResult<Vec<u8>> {
-        let response = self
-            .client
-            .get(url)
-            .send()
-            .await
-            .map_err(|e| UpdateError::DownloadFailed {
-                message: e.to_string(),
-            })?;
+        let response =
+            self.client
+                .get(url)
+                .send()
+                .await
+                .map_err(|e| UpdateError::DownloadFailed {
+                    message: e.to_string(),
+                })?;
 
         if !response.status().is_success() {
             return Err(UpdateError::DownloadFailed {

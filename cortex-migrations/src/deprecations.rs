@@ -118,6 +118,7 @@ fn format_deprecation_warning(model: &DeprecatedModel) -> String {
 }
 
 /// List of deprecated models.
+#[allow(clippy::type_complexity)]
 pub static DEPRECATED_MODELS: &[(&str, &str, Option<(i32, u32, u32)>)] = &[
     // OpenAI
     ("gpt-4-0314", "gpt-4", Some((2024, 6, 13))),

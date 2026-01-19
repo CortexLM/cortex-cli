@@ -1011,12 +1011,19 @@ impl<'a> MinimalSessionView<'a> {
             let accent = self.colors.accent;
             let dim = self.colors.text_dim;
             let line = Line::from(vec![
-                Span::styled("Cortex", Style::default().fg(accent).add_modifier(Modifier::BOLD)),
+                Span::styled(
+                    "Cortex",
+                    Style::default().fg(accent).add_modifier(Modifier::BOLD),
+                ),
                 Span::styled(" | ", Style::default().fg(dim)),
                 Span::styled(&self.app_state.provider, Style::default().fg(dim)),
                 Span::styled("/", Style::default().fg(dim)),
                 Span::styled(
-                    self.app_state.model.rsplit('/').next().unwrap_or(&self.app_state.model),
+                    self.app_state
+                        .model
+                        .rsplit('/')
+                        .next()
+                        .unwrap_or(&self.app_state.model),
                     Style::default().fg(self.colors.text),
                 ),
             ]);
@@ -1069,7 +1076,10 @@ impl<'a> MinimalSessionView<'a> {
             ]),
             Line::from(vec![
                 Span::styled("Provider: ", Style::default().fg(dim)),
-                Span::styled(self.app_state.provider.clone(), Style::default().fg(text_color)),
+                Span::styled(
+                    self.app_state.provider.clone(),
+                    Style::default().fg(text_color),
+                ),
             ]),
             Line::from(vec![
                 Span::styled("v", Style::default().fg(dim)),
@@ -1100,8 +1110,12 @@ impl<'a> MinimalSessionView<'a> {
         let actual_height = item_count + 2; // items + top/bottom border
 
         // Draw top border with rounded corners
-        buf.get_mut(area.x, area.y).set_char('╭').set_style(border_style);
-        buf.get_mut(area.right() - 1, area.y).set_char('╮').set_style(border_style);
+        buf.get_mut(area.x, area.y)
+            .set_char('╭')
+            .set_style(border_style);
+        buf.get_mut(area.right() - 1, area.y)
+            .set_char('╮')
+            .set_style(border_style);
         for x in (area.x + 1)..(area.right() - 1) {
             buf.get_mut(x, area.y).set_char('─').set_style(border_style);
         }
@@ -1109,16 +1123,24 @@ impl<'a> MinimalSessionView<'a> {
         // Draw side borders (only for actual content height)
         for y in (area.y + 1)..(area.y + actual_height - 1) {
             buf.get_mut(area.x, y).set_char('│').set_style(border_style);
-            buf.get_mut(area.right() - 1, y).set_char('│').set_style(border_style);
+            buf.get_mut(area.right() - 1, y)
+                .set_char('│')
+                .set_style(border_style);
         }
-        
+
         // Draw bottom border at actual content height (not at area.bottom)
         let bottom_y = area.y + actual_height - 1;
         if bottom_y > area.y {
-            buf.get_mut(area.x, bottom_y).set_char('╰').set_style(border_style);
-            buf.get_mut(area.right() - 1, bottom_y).set_char('╯').set_style(border_style);
+            buf.get_mut(area.x, bottom_y)
+                .set_char('╰')
+                .set_style(border_style);
+            buf.get_mut(area.right() - 1, bottom_y)
+                .set_char('╯')
+                .set_style(border_style);
             for x in (area.x + 1)..(area.right() - 1) {
-                buf.get_mut(x, bottom_y).set_char('─').set_style(border_style);
+                buf.get_mut(x, bottom_y)
+                    .set_char('─')
+                    .set_style(border_style);
             }
         }
 
@@ -1132,7 +1154,8 @@ impl<'a> MinimalSessionView<'a> {
             }
             let y = inner_y + i as u16;
 
-            let is_selected = self.app_state.autocomplete.scroll_offset + i == self.app_state.autocomplete.selected;
+            let is_selected = self.app_state.autocomplete.scroll_offset + i
+                == self.app_state.autocomplete.selected;
 
             // Selection indicator
             let indicator = if is_selected { "> " } else { "  " };
@@ -1146,7 +1169,9 @@ impl<'a> MinimalSessionView<'a> {
             // Icon
             let mut x = inner_x;
             if item.icon != '\0' {
-                buf.get_mut(x, y).set_char(item.icon).set_style(Style::default().fg(accent));
+                buf.get_mut(x, y)
+                    .set_char(item.icon)
+                    .set_style(Style::default().fg(accent));
                 x += 2;
             }
 
@@ -1188,9 +1213,10 @@ impl<'a> Widget for MinimalSessionView<'a> {
         }
 
         let is_task_running = self.is_task_running();
-        
+
         // Check if autocomplete is visible to reserve space below input
-        let autocomplete_visible = self.app_state.autocomplete.visible && self.app_state.autocomplete.has_items();
+        let autocomplete_visible =
+            self.app_state.autocomplete.visible && self.app_state.autocomplete.has_items();
         // Always reserve the same max height when autocomplete is visible
         // This keeps the top position stable regardless of item count
         let autocomplete_max_height: u16 = 10; // max 8 items + 2 for border
@@ -1244,18 +1270,18 @@ impl<'a> Widget for MinimalSessionView<'a> {
         // 3. Input area (or interactive widget)
         let input_area = chunks[chunk_idx];
         chunk_idx += 1;
-        
+
         if self.app_state.is_interactive_mode() {
             // Render interactive widget instead of normal input
             if let Some(state) = self.app_state.get_interactive_state() {
                 // Calculate required height based on items
                 let items_count = state.filtered_indices.len().min(state.max_visible);
                 let required_height = (items_count as u16) + 4; // items + border(2) + hints(1) + title(1)
-                
+
                 // Max height = 70% of terminal height, minimum 10
                 let max_height = (area.height * 70 / 100).max(10);
                 let widget_height = required_height.min(max_height);
-                
+
                 // Calculate area - extend upward from input position
                 let extra_height = widget_height.saturating_sub(input_area.height);
                 let interactive_area = Rect::new(
@@ -1264,7 +1290,7 @@ impl<'a> Widget for MinimalSessionView<'a> {
                     input_area.width,
                     widget_height,
                 );
-                
+
                 let widget = crate::interactive::InteractiveWidget::new(state);
                 widget.render(interactive_area, buf);
             }
@@ -1276,7 +1302,7 @@ impl<'a> Widget for MinimalSessionView<'a> {
         if autocomplete_visible {
             let autocomplete_area = chunks[chunk_idx];
             chunk_idx += 1;
-            
+
             // Render autocomplete list directly in the reserved area
             self.render_autocomplete_inline(autocomplete_area, buf);
         }

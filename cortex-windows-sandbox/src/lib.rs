@@ -25,7 +25,7 @@ pub use job::JobObject;
 #[cfg(windows)]
 pub use mitigation::ProcessMitigations;
 #[cfg(windows)]
-pub use policy::{SandboxPolicy, PolicyLevel};
+pub use policy::{PolicyLevel, SandboxPolicy};
 #[cfg(windows)]
 pub use sandbox::{SandboxConfig, WindowsSandbox};
 #[cfg(windows)]

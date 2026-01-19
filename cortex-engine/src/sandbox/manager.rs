@@ -54,7 +54,10 @@ impl SandboxManager {
 
     /// Check if sandboxing is available on this platform.
     pub fn is_available(&self) -> bool {
-        self.backend.as_ref().map(|b| b.is_available()).unwrap_or(false)
+        self.backend
+            .as_ref()
+            .map(|b| b.is_available())
+            .unwrap_or(false)
     }
 
     /// Get the backend name.
@@ -105,9 +108,7 @@ impl SandboxManager {
                 // Always allow execution (the sandbox restricts what the executed process can do)
                 true
             }
-            SandboxAction::NetworkConnect(_) => {
-                self.policy.has_full_network_access()
-            }
+            SandboxAction::NetworkConnect(_) => self.policy.has_full_network_access(),
         }
     }
 
@@ -129,7 +130,12 @@ impl SandboxManager {
         if let Some(backend) = &self.backend {
             if backend.is_available() {
                 info!("Sandbox: Using {} backend", backend.name());
-                return backend.prepare_command(command, &self.policy, &self.cwd, &self.writable_roots);
+                return backend.prepare_command(
+                    command,
+                    &self.policy,
+                    &self.cwd,
+                    &self.writable_roots,
+                );
             }
         }
 
@@ -143,11 +149,17 @@ impl SandboxManager {
         let mut env = Vec::new();
 
         if let Some(backend) = &self.backend {
-            env.push((CORTEX_SANDBOX_ENV_VAR.to_string(), backend.name().to_string()));
+            env.push((
+                CORTEX_SANDBOX_ENV_VAR.to_string(),
+                backend.name().to_string(),
+            ));
         }
 
         if !self.policy.has_full_network_access() {
-            env.push((CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR.to_string(), "1".to_string()));
+            env.push((
+                CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR.to_string(),
+                "1".to_string(),
+            ));
         }
 
         // Serialize policy for the wrapper
@@ -155,7 +167,10 @@ impl SandboxManager {
             env.push((CORTEX_SANDBOX_POLICY_ENV_VAR.to_string(), policy_json));
         }
 
-        env.push((CORTEX_SANDBOX_CWD_ENV_VAR.to_string(), self.cwd.display().to_string()));
+        env.push((
+            CORTEX_SANDBOX_CWD_ENV_VAR.to_string(),
+            self.cwd.display().to_string(),
+        ));
 
         env
     }
@@ -193,7 +208,7 @@ mod tests {
     #[test]
     fn test_sandbox_manager_creation() {
         let manager = SandboxManager::workspace_write(PathBuf::from("/workspace"));
-        
+
         assert!(!manager.writable_roots().is_empty());
         assert!(!manager.policy().has_full_disk_write_access());
         assert!(manager.policy().has_full_network_access());
@@ -204,14 +219,18 @@ mod tests {
         let manager = SandboxManager::workspace_write(PathBuf::from("/workspace"));
 
         // Write to workspace should be allowed
-        assert!(manager.is_action_allowed(&SandboxAction::WriteFile(
-            PathBuf::from("/workspace/src/main.rs")
-        )));
+        assert!(
+            manager.is_action_allowed(&SandboxAction::WriteFile(PathBuf::from(
+                "/workspace/src/main.rs"
+            )))
+        );
 
         // Write to .git should be denied
-        assert!(!manager.is_action_allowed(&SandboxAction::WriteFile(
-            PathBuf::from("/workspace/.git/config")
-        )));
+        assert!(
+            !manager.is_action_allowed(&SandboxAction::WriteFile(PathBuf::from(
+                "/workspace/.git/config"
+            )))
+        );
 
         // Network should be allowed
         assert!(manager.is_action_allowed(&SandboxAction::NetworkConnect(

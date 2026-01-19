@@ -1361,7 +1361,9 @@ impl AppState {
     }
 
     /// Get mutable interactive state if in interactive mode.
-    pub fn get_interactive_state_mut(&mut self) -> Option<&mut crate::interactive::InteractiveState> {
+    pub fn get_interactive_state_mut(
+        &mut self,
+    ) -> Option<&mut crate::interactive::InteractiveState> {
         self.input_mode.interactive_mut()
     }
 

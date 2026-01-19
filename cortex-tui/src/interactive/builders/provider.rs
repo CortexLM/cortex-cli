@@ -27,7 +27,10 @@ pub fn build_provider_selector(current_provider: Option<&str>) -> InteractiveSta
         let shortcut = provider.name.chars().next().and_then(|c| {
             let c = c.to_ascii_lowercase();
             // Avoid conflicts
-            if items.iter().any(|i: &InteractiveItem| i.shortcut == Some(c)) {
+            if items
+                .iter()
+                .any(|i: &InteractiveItem| i.shortcut == Some(c))
+            {
                 None
             } else {
                 Some(c)

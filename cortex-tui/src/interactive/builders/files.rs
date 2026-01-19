@@ -9,25 +9,27 @@ pub fn build_context_list(context_files: &[PathBuf]) -> InteractiveState {
         .iter()
         .enumerate()
         .map(|(idx, path)| {
-            let label = path.file_name()
+            let label = path
+                .file_name()
                 .and_then(|n| n.to_str())
                 .unwrap_or("unknown")
                 .to_string();
-            
-            let description = path.parent()
+
+            let description = path
+                .parent()
                 .and_then(|p| p.to_str())
                 .map(|s| s.to_string());
-            
+
             let icon = get_file_icon(path);
-            
+
             let mut item = InteractiveItem::new(idx.to_string(), label)
                 .with_icon(icon)
                 .with_path(path.clone());
-            
+
             if let Some(desc) = description {
                 item = item.with_description(desc);
             }
-            
+
             item
         })
         .collect();
@@ -36,8 +38,12 @@ pub fn build_context_list(context_files: &[PathBuf]) -> InteractiveState {
         let empty_item = InteractiveItem::new("empty", "No files in context")
             .with_description("Use /add to add files")
             .with_disabled(true);
-        
-        InteractiveState::new("Context Files", vec![empty_item], InteractiveAction::Custom("context".into()))
+
+        InteractiveState::new(
+            "Context Files",
+            vec![empty_item],
+            InteractiveAction::Custom("context".into()),
+        )
     } else {
         InteractiveState::new(
             format!("Context Files ({})", items.len()),
@@ -53,31 +59,35 @@ pub fn build_context_remove(context_files: &[PathBuf]) -> InteractiveState {
         .iter()
         .enumerate()
         .map(|(idx, path)| {
-            let label = path.file_name()
+            let label = path
+                .file_name()
                 .and_then(|n| n.to_str())
                 .unwrap_or("unknown")
                 .to_string();
-            
+
             let description = path.to_str().map(|s| s.to_string());
             let icon = get_file_icon(path);
-            
+
             let mut item = InteractiveItem::new(idx.to_string(), label)
                 .with_icon(icon)
                 .with_path(path.clone());
-            
+
             if let Some(desc) = description {
                 item = item.with_description(desc);
             }
-            
+
             item
         })
         .collect();
 
     if items.is_empty() {
-        let empty_item = InteractiveItem::new("empty", "No files to remove")
-            .with_disabled(true);
-        
-        InteractiveState::new("Remove Files", vec![empty_item], InteractiveAction::RemoveContextFiles)
+        let empty_item = InteractiveItem::new("empty", "No files to remove").with_disabled(true);
+
+        InteractiveState::new(
+            "Remove Files",
+            vec![empty_item],
+            InteractiveAction::RemoveContextFiles,
+        )
     } else {
         InteractiveState::new(
             format!("Remove Files ({})", items.len()),
@@ -91,75 +101,74 @@ pub fn build_context_remove(context_files: &[PathBuf]) -> InteractiveState {
 /// Build a file browser for adding files.
 pub fn build_file_browser(base_path: &Path) -> InteractiveState {
     let mut items = Vec::new();
-    
+
     // Add parent directory option if not at root
     if let Some(parent) = base_path.parent() {
         items.push(
             InteractiveItem::new("..", "..")
                 .with_icon('📁')
                 .with_description("Parent directory")
-                .with_path(parent.to_path_buf())
+                .with_path(parent.to_path_buf()),
         );
     }
-    
+
     // Read directory contents
     if let Ok(entries) = std::fs::read_dir(base_path) {
         let mut dirs = Vec::new();
         let mut files = Vec::new();
-        
+
         for entry in entries.flatten() {
             let path = entry.path();
             let name = entry.file_name().to_string_lossy().to_string();
-            
+
             // Skip hidden files
             if name.starts_with('.') {
                 continue;
             }
-            
+
             if path.is_dir() {
                 dirs.push((name, path));
             } else {
                 files.push((name, path));
             }
         }
-        
+
         // Sort alphabetically
         dirs.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
         files.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
-        
+
         // Add directories first
         for (name, path) in dirs {
             items.push(
                 InteractiveItem::new(&name, format!("{}/", name))
                     .with_icon('📁')
-                    .with_path(path)
+                    .with_path(path),
             );
         }
-        
+
         // Then files
         for (name, path) in files {
             let icon = get_file_icon(&path);
             items.push(
                 InteractiveItem::new(&name, &name)
                     .with_icon(icon)
-                    .with_path(path)
+                    .with_path(path),
             );
         }
     }
-    
+
     if items.is_empty() {
-        items.push(
-            InteractiveItem::new("empty", "(empty directory)")
-                .with_disabled(true)
-        );
+        items.push(InteractiveItem::new("empty", "(empty directory)").with_disabled(true));
     }
-    
+
     let title = format!("Browse: {}", base_path.display());
-    
+
     InteractiveState::new(
         title,
         items,
-        InteractiveAction::BrowseFiles { base_path: base_path.to_path_buf() },
+        InteractiveAction::BrowseFiles {
+            base_path: base_path.to_path_buf(),
+        },
     )
     .with_search()
     .with_multi_select()
@@ -168,10 +177,11 @@ pub fn build_file_browser(base_path: &Path) -> InteractiveState {
 
 /// Get an icon for a file based on its extension.
 fn get_file_icon(path: &Path) -> char {
-    let ext = path.extension()
+    let ext = path
+        .extension()
         .and_then(|e| e.to_str())
         .map(|e| e.to_lowercase());
-    
+
     match ext.as_deref() {
         Some("rs") => '🦀',
         Some("py") => '🐍',

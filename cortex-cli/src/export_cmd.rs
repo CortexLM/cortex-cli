@@ -213,7 +213,9 @@ fn derive_title(entries: &[cortex_engine::rollout::reader::RolloutEntry]) -> Opt
 }
 
 /// Extract messages from rollout entries.
-fn extract_messages(entries: &[cortex_engine::rollout::reader::RolloutEntry]) -> Vec<ExportMessage> {
+fn extract_messages(
+    entries: &[cortex_engine::rollout::reader::RolloutEntry],
+) -> Vec<ExportMessage> {
     let mut messages = Vec::new();
 
     for entry in entries {

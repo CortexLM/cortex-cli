@@ -9,15 +9,15 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use serde_json::Value;
 use tokio::sync::RwLock;
 use tracing::{debug, error, info, warn};
 
-use cortex_mcp_types::{CallToolResult, Tool, Resource};
+use cortex_mcp_types::{CallToolResult, Resource, Tool};
 
-use super::client::{ConnectionState, McpClient};
 use super::McpServerConfig;
+use super::client::{ConnectionState, McpClient};
 
 /// Delimiter used to create qualified tool names.
 const TOOL_NAME_DELIMITER: &str = "__";
@@ -51,8 +51,11 @@ impl McpConnectionManager {
     /// Add a server configuration.
     pub async fn add_server(&self, config: McpServerConfig) {
         let name = config.name.clone();
-        self.configs.write().await.insert(name.clone(), config.clone());
-        
+        self.configs
+            .write()
+            .await
+            .insert(name.clone(), config.clone());
+
         // Create client but don't connect yet
         let client = Arc::new(McpClient::new(config));
         self.clients.write().await.insert(name, client);
@@ -80,7 +83,10 @@ impl McpConnectionManager {
 
     /// Connect to a specific server.
     pub async fn connect(&self, name: &str) -> Result<()> {
-        let client = self.clients.read().await
+        let client = self
+            .clients
+            .read()
+            .await
             .get(name)
             .cloned()
             .ok_or_else(|| anyhow!("Server not found: {}", name))?;
@@ -90,7 +96,10 @@ impl McpConnectionManager {
 
     /// Disconnect from a specific server.
     pub async fn disconnect(&self, name: &str) -> Result<()> {
-        let client = self.clients.read().await
+        let client = self
+            .clients
+            .read()
+            .await
             .get(name)
             .cloned()
             .ok_or_else(|| anyhow!("Server not found: {}", name))?;
@@ -100,7 +109,10 @@ impl McpConnectionManager {
 
     /// Connect to all servers.
     pub async fn connect_all(&self) -> Vec<(String, Result<()>)> {
-        let clients: Vec<_> = self.clients.read().await
+        let clients: Vec<_> = self
+            .clients
+            .read()
+            .await
             .iter()
             .map(|(name, client)| (name.clone(), client.clone()))
             .collect();
@@ -116,7 +128,7 @@ impl McpConnectionManager {
     /// Disconnect from all servers.
     pub async fn disconnect_all(&self) -> Result<()> {
         let clients: Vec<_> = self.clients.read().await.values().cloned().collect();
-        
+
         for client in clients {
             if let Err(e) = client.disconnect().await {
                 warn!("Error disconnecting from {}: {}", client.name(), e);
@@ -129,11 +141,11 @@ impl McpConnectionManager {
     pub async fn status(&self) -> HashMap<String, ConnectionState> {
         let clients = self.clients.read().await;
         let mut status = HashMap::new();
-        
+
         for (name, client) in clients.iter() {
             status.insert(name.clone(), client.state().await);
         }
-        
+
         status
     }
 
@@ -184,11 +196,18 @@ impl McpConnectionManager {
     }
 
     /// Call a tool by its qualified name.
-    pub async fn call_tool(&self, qualified_name: &str, arguments: Option<Value>) -> Result<CallToolResult> {
+    pub async fn call_tool(
+        &self,
+        qualified_name: &str,
+        arguments: Option<Value>,
+    ) -> Result<CallToolResult> {
         let (server_name, tool_name) = parse_qualified_name(qualified_name)
             .ok_or_else(|| anyhow!("Invalid qualified tool name: {}", qualified_name))?;
 
-        let client = self.clients.read().await
+        let client = self
+            .clients
+            .read()
+            .await
             .get(&server_name)
             .cloned()
             .ok_or_else(|| anyhow!("MCP server not found: {}", server_name))?;
@@ -201,7 +220,10 @@ impl McpConnectionManager {
     }
 
     /// Read a resource by its qualified URI.
-    pub async fn read_resource(&self, qualified_uri: &str) -> Result<cortex_mcp_types::ReadResourceResult> {
+    pub async fn read_resource(
+        &self,
+        qualified_uri: &str,
+    ) -> Result<cortex_mcp_types::ReadResourceResult> {
         // Parse server://uri format
         let parts: Vec<&str> = qualified_uri.splitn(2, "://").collect();
         if parts.len() != 2 {
@@ -211,7 +233,10 @@ impl McpConnectionManager {
         let server_name = parts[0];
         let uri = parts[1];
 
-        let client = self.clients.read().await
+        let client = self
+            .clients
+            .read()
+            .await
             .get(server_name)
             .cloned()
             .ok_or_else(|| anyhow!("MCP server not found: {}", server_name))?;
@@ -248,14 +273,14 @@ impl McpConnectionManager {
 /// Parse a qualified tool name into (server_name, tool_name).
 pub fn parse_qualified_name(qualified_name: &str) -> Option<(String, String)> {
     let parts: Vec<&str> = qualified_name.split(TOOL_NAME_DELIMITER).collect();
-    
+
     if parts.len() < 3 || parts[0] != MCP_TOOL_PREFIX {
         return None;
     }
 
     let server_name = parts[1].to_string();
     let tool_name = parts[2..].join(TOOL_NAME_DELIMITER);
-    
+
     if tool_name.is_empty() {
         return None;
     }
@@ -267,11 +292,7 @@ pub fn parse_qualified_name(qualified_name: &str) -> Option<(String, String)> {
 pub fn create_qualified_name(server_name: &str, tool_name: &str) -> String {
     format!(
         "{}{}{}{}{}",
-        MCP_TOOL_PREFIX,
-        TOOL_NAME_DELIMITER,
-        server_name,
-        TOOL_NAME_DELIMITER,
-        tool_name
+        MCP_TOOL_PREFIX, TOOL_NAME_DELIMITER, server_name, TOOL_NAME_DELIMITER, tool_name
     )
 }
 
@@ -285,12 +306,12 @@ mod tests {
             parse_qualified_name("mcp__github__list_repos"),
             Some(("github".to_string(), "list_repos".to_string()))
         );
-        
+
         assert_eq!(
             parse_qualified_name("mcp__server__tool__with__delimiters"),
             Some(("server".to_string(), "tool__with__delimiters".to_string()))
         );
-        
+
         assert_eq!(parse_qualified_name("invalid"), None);
         assert_eq!(parse_qualified_name("mcp__server"), None);
         assert_eq!(parse_qualified_name("other__server__tool"), None);
@@ -313,12 +334,12 @@ mod tests {
     #[tokio::test]
     async fn test_add_remove_server() {
         let manager = McpConnectionManager::new();
-        
+
         let config = McpServerConfig::new("test", "echo");
         manager.add_server(config).await;
-        
+
         assert_eq!(manager.server_names().await, vec!["test".to_string()]);
-        
+
         manager.remove_server("test").await.unwrap();
         assert!(manager.server_names().await.is_empty());
     }

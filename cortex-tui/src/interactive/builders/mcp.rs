@@ -14,30 +14,26 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
                 McpStatus::Stopped => ('⚫', "stopped"),
                 McpStatus::Error => ('🔴', "error"),
             };
-            
-            let description = format!(
-                "{} - {} tools",
-                status_text,
-                server.tool_count
-            );
-            
+
+            let description = format!("{} - {} tools", status_text, server.tool_count);
+
             let shortcut = server.name.chars().next().and_then(|c| {
                 let c = c.to_ascii_lowercase();
                 Some(c)
             });
-            
+
             let mut item = InteractiveItem::new(&server.name, &server.name)
                 .with_icon(icon)
                 .with_description(description);
-            
+
             if let Some(s) = shortcut {
                 item = item.with_shortcut(s);
             }
-            
+
             if server.requires_auth {
                 item = item.with_metadata("requires_auth".to_string());
             }
-            
+
             item
         })
         .collect();
@@ -47,13 +43,14 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
         InteractiveItem::new("__add__", "+ Add MCP Server")
             .with_icon('➕')
             .with_description("Configure a new MCP server")
-            .with_shortcut('+')
+            .with_shortcut('+'),
     );
 
     let title = if servers.is_empty() {
         "MCP Servers".to_string()
     } else {
-        let running = servers.iter()
+        let running = servers
+            .iter()
             .filter(|s| matches!(s.status, McpStatus::Running))
             .count();
         format!("MCP Servers ({}/{})", running, servers.len())
@@ -65,48 +62,48 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
 /// Build an interactive state for MCP server actions (for a specific server).
 pub fn build_mcp_server_actions(server: &McpServerInfo) -> InteractiveState {
     let mut items = Vec::new();
-    
+
     match server.status {
         McpStatus::Running | McpStatus::Starting => {
             items.push(
                 InteractiveItem::new("stop", "Stop Server")
                     .with_icon('⏹')
-                    .with_shortcut('s')
+                    .with_shortcut('s'),
             );
             items.push(
                 InteractiveItem::new("restart", "Restart Server")
                     .with_icon('🔄')
-                    .with_shortcut('r')
+                    .with_shortcut('r'),
             );
         }
         McpStatus::Stopped | McpStatus::Error => {
             items.push(
                 InteractiveItem::new("start", "Start Server")
                     .with_icon('▶')
-                    .with_shortcut('s')
+                    .with_shortcut('s'),
             );
         }
     }
-    
+
     if server.requires_auth {
         items.push(
             InteractiveItem::new("auth", "Configure Authentication")
                 .with_icon('🔑')
-                .with_shortcut('a')
+                .with_shortcut('a'),
         );
     }
-    
+
     items.push(
         InteractiveItem::new("logs", "View Logs")
             .with_icon('📋')
-            .with_shortcut('l')
+            .with_shortcut('l'),
     );
-    
+
     items.push(
         InteractiveItem::new("remove", "Remove Server")
             .with_icon('🗑')
             .with_shortcut('d')
-            .with_description("Remove this server from configuration")
+            .with_description("Remove this server from configuration"),
     );
 
     InteractiveState::new(

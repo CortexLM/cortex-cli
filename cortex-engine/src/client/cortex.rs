@@ -149,12 +149,9 @@ impl CortexClient {
             data: Vec<CortexModel>,
         }
 
-        let data: ModelsResponse = resp
-            .json()
-            .await
-            .map_err(|e| CortexError::BackendError {
-                message: format!("Failed to parse models response: {}", e),
-            })?;
+        let data: ModelsResponse = resp.json().await.map_err(|e| CortexError::BackendError {
+            message: format!("Failed to parse models response: {}", e),
+        })?;
 
         Ok(data.data)
     }

@@ -68,7 +68,11 @@ pub struct InteractiveState {
 
 impl InteractiveState {
     /// Create a new interactive state.
-    pub fn new(title: impl Into<String>, items: Vec<InteractiveItem>, action: InteractiveAction) -> Self {
+    pub fn new(
+        title: impl Into<String>,
+        items: Vec<InteractiveItem>,
+        action: InteractiveAction,
+    ) -> Self {
         let filtered_indices: Vec<usize> = (0..items.len()).collect();
         Self {
             title: title.into(),
@@ -188,12 +192,15 @@ impl InteractiveState {
         if query.is_empty() {
             self.filtered_indices = (0..self.items.len()).collect();
         } else {
-            self.filtered_indices = self.items
+            self.filtered_indices = self
+                .items
                 .iter()
                 .enumerate()
                 .filter(|(_, item)| {
                     item.label.to_lowercase().contains(&query_lower)
-                        || item.description.as_ref()
+                        || item
+                            .description
+                            .as_ref()
                             .map(|d| d.to_lowercase().contains(&query_lower))
                             .unwrap_or(false)
                 })
@@ -381,7 +388,8 @@ mod tests {
             InteractiveItem::new("2", "Item 2"),
             InteractiveItem::new("3", "Item 3"),
         ];
-        let mut state = InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()));
+        let mut state =
+            InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()));
 
         assert_eq!(state.selected, 0);
         state.select_next();
@@ -401,8 +409,9 @@ mod tests {
             InteractiveItem::new("2", "Banana"),
             InteractiveItem::new("3", "Cherry"),
         ];
-        let mut state = InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()))
-            .with_search();
+        let mut state =
+            InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()))
+                .with_search();
 
         state.update_search("an");
         assert_eq!(state.filtered_indices.len(), 1);
@@ -416,8 +425,9 @@ mod tests {
             InteractiveItem::new("2", "Item 2"),
             InteractiveItem::new("3", "Item 3"),
         ];
-        let mut state = InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()))
-            .with_multi_select();
+        let mut state =
+            InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()))
+                .with_multi_select();
 
         state.toggle_check();
         assert!(state.is_checked(0));

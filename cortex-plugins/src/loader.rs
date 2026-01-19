@@ -171,7 +171,7 @@ mod tests {
     async fn test_plugin_loader() {
         let loader = PluginLoader::new().with_defaults();
         let plugins = loader.discover().await;
-        // May be empty if no plugins installed
-        assert!(plugins.len() >= 0);
+        // May be empty if no plugins installed - just verify it completes without panic
+        let _ = plugins.len();
     }
 }

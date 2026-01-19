@@ -136,7 +136,7 @@ impl AgentProfile {
                     perms.insert("SearchFiles".to_string(), ToolPermission::Allow);
                     perms.insert("WebSearch".to_string(), ToolPermission::Allow);
                     perms.insert("ViewImage".to_string(), ToolPermission::Allow);
-                    
+
                     // Deny write/edit tools
                     perms.insert("Edit".to_string(), ToolPermission::Deny);
                     perms.insert("Create".to_string(), ToolPermission::Deny);
@@ -164,7 +164,7 @@ impl AgentProfile {
                     perms.insert("LS".to_string(), ToolPermission::Allow);
                     perms.insert("Read".to_string(), ToolPermission::Allow);
                     perms.insert("SearchFiles".to_string(), ToolPermission::Allow);
-                    
+
                     // Deny others for speed and focus
                     perms.insert("Edit".to_string(), ToolPermission::Deny);
                     perms.insert("Create".to_string(), ToolPermission::Deny);

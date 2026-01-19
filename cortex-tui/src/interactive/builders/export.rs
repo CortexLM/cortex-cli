@@ -9,22 +9,35 @@ struct ExportFormat {
 }
 
 const FORMATS: &[ExportFormat] = &[
-    ExportFormat { id: "markdown", label: "Markdown", description: "Export as .md file" },
-    ExportFormat { id: "json", label: "JSON", description: "Export as .json file" },
-    ExportFormat { id: "txt", label: "Text", description: "Export as plain .txt file" },
+    ExportFormat {
+        id: "markdown",
+        label: "Markdown",
+        description: "Export as .md file",
+    },
+    ExportFormat {
+        id: "json",
+        label: "JSON",
+        description: "Export as .json file",
+    },
+    ExportFormat {
+        id: "txt",
+        label: "Text",
+        description: "Export as plain .txt file",
+    },
 ];
 
 /// Build an interactive state for export format selection.
 pub fn build_export_selector() -> InteractiveState {
     let items: Vec<InteractiveItem> = FORMATS
         .iter()
-        .map(|f| {
-            InteractiveItem::new(f.id, f.label)
-                .with_description(f.description)
-        })
+        .map(|f| InteractiveItem::new(f.id, f.label).with_description(f.description))
         .collect();
 
-    InteractiveState::new("Export Format", items, InteractiveAction::Custom("export".into()))
+    InteractiveState::new(
+        "Export Format",
+        items,
+        InteractiveAction::Custom("export".into()),
+    )
 }
 
 #[cfg(test)]

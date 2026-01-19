@@ -46,17 +46,13 @@
 //! }
 //! ```
 
-pub mod state;
-pub mod renderer;
-pub mod handlers;
 pub mod builders;
+pub mod handlers;
+pub mod renderer;
+pub mod state;
 
-pub use state::{
-    InputMode,
-    InteractiveState,
-    InteractiveItem,
-    InteractiveAction,
-    InteractiveResult,
-};
-pub use renderer::InteractiveWidget;
 pub use handlers::handle_interactive_key;
+pub use renderer::InteractiveWidget;
+pub use state::{
+    InputMode, InteractiveAction, InteractiveItem, InteractiveResult, InteractiveState,
+};

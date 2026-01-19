@@ -15,31 +15,27 @@ pub fn build_sessions_selector(
             let is_current = current_session_id
                 .map(|id| id == session.id)
                 .unwrap_or(false);
-            
+
             let title = if session.title.is_empty() {
                 "Untitled"
             } else {
                 &session.title
             };
-            
+
             // Format the date
             let date = session.updated_at.format("%m/%d %H:%M").to_string();
-            
-            let description = format!(
-                "{} - {} msgs",
-                date,
-                session.message_count
-            );
-            
+
+            let description = format!("{} - {} msgs", date, session.message_count);
+
             // Short ID for display
             let short_id = if session.id.len() >= 8 {
                 &session.id[..8]
             } else {
                 &session.id
             };
-            
+
             let icon = if is_current { '▶' } else { '📝' };
-            
+
             InteractiveItem::new(&session.id, title)
                 .with_icon(icon)
                 .with_description(description)
@@ -54,7 +50,7 @@ pub fn build_sessions_selector(
         InteractiveItem::new("__new__", "+ New Session")
             .with_icon('✨')
             .with_description("Start a fresh conversation")
-            .with_shortcut('n')
+            .with_shortcut('n'),
     );
 
     let title = if sessions.is_empty() {

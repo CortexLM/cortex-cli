@@ -403,8 +403,10 @@ impl RunCli {
 
         // Initialize custom command registry if not already initialized
         let project_root = self.cwd.clone().or_else(|| std::env::current_dir().ok());
-        let _custom_registry =
-            cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
+        let _custom_registry = cortex_engine::init_custom_command_registry(
+            &config.fabric_home,
+            project_root.as_deref(),
+        );
         if let Err(e) = _custom_registry.scan().await {
             tracing::warn!("Failed to scan custom commands: {}", e);
         }

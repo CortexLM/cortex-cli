@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use crate::CURRENT_VERSION;
 use crate::api::{CortexSoftwareClient, ReleaseAsset, ReleaseInfo};
 use crate::config::{ReleaseChannel, UpdateConfig};
 use crate::download::{DownloadProgress, Downloader};
@@ -10,7 +11,6 @@ use crate::install::{DownloadedUpdate, Installer};
 use crate::method::InstallMethod;
 use crate::verify::verify_sha256;
 use crate::version::{VersionCache, VersionComparison, compare_versions};
-use crate::CURRENT_VERSION;
 
 /// Information about an available update.
 #[derive(Debug, Clone)]
@@ -161,7 +161,11 @@ impl UpdateManager {
     }
 
     /// Verify a downloaded update.
-    pub async fn verify(&self, download: &mut DownloadedUpdate, expected_sha256: &str) -> UpdateResult<()> {
+    pub async fn verify(
+        &self,
+        download: &mut DownloadedUpdate,
+        expected_sha256: &str,
+    ) -> UpdateResult<()> {
         verify_sha256(&download.archive_path, expected_sha256).await?;
         download.mark_verified();
         Ok(())
@@ -217,8 +221,6 @@ impl UpdateManager {
         Ok(())
     }
 }
-
-
 
 #[cfg(test)]
 mod tests {

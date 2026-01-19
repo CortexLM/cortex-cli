@@ -1098,11 +1098,18 @@ async fn get_file_tree(Query(query): Query<FileTreeQuery>) -> AppResult<Json<Fil
                         .filter(|entry| {
                             let entry_name = entry.file_name().to_string_lossy().to_string();
                             // Skip hidden files and common ignored directories
-                            !entry_name.starts_with('.') &&
-                            !matches!(entry_name.as_str(),
-                                "node_modules" | "target" | "dist" | "build" |
-                                "__pycache__" | ".git" | "venv" | ".venv"
-                            )
+                            !entry_name.starts_with('.')
+                                && !matches!(
+                                    entry_name.as_str(),
+                                    "node_modules"
+                                        | "target"
+                                        | "dist"
+                                        | "build"
+                                        | "__pycache__"
+                                        | ".git"
+                                        | "venv"
+                                        | ".venv"
+                                )
                         })
                         .take(MAX_ENTRIES_PER_DIR + 1) // Take one extra to detect truncation
                         .collect();

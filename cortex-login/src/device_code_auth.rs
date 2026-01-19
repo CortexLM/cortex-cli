@@ -253,7 +253,7 @@ fn webbrowser_open(url: &str) -> Result<()> {
     #[cfg(target_os = "macos")]
     {
         std::process::Command::new("open")
-            .arg("--")  // End of options
+            .arg("--") // End of options
             .arg(safe_url)
             .spawn()
             .context("failed to open browser")?;

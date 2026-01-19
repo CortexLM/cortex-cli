@@ -1,19 +1,19 @@
 //! Builder for model selection.
 
 use crate::interactive::state::{InteractiveAction, InteractiveItem, InteractiveState};
-use crate::providers::models::{get_models_for_provider, ModelInfo};
+use crate::providers::models::{ModelInfo, get_models_for_provider};
 
 /// Build an interactive state for model selection.
 pub fn build_model_selector(provider: &str, current_model: Option<&str>) -> InteractiveState {
     let models = get_models_for_provider(provider);
-    
+
     let mut items: Vec<InteractiveItem> = models
         .iter()
         .map(|model| {
             let is_current = current_model.map(|c| c == model.id).unwrap_or(false);
-            
+
             let description = format_model_description(model);
-            
+
             InteractiveItem::new(&model.id, &model.name)
                 .with_description(description)
                 .with_current(is_current)
@@ -33,7 +33,7 @@ pub fn build_model_selector(provider: &str, current_model: Option<&str>) -> Inte
     });
 
     let title = format!("Select Model ({})", provider);
-    
+
     InteractiveState::new(title, items, InteractiveAction::SetModel)
         .with_search()
         .with_max_visible(15)
@@ -42,7 +42,7 @@ pub fn build_model_selector(provider: &str, current_model: Option<&str>) -> Inte
 /// Format a model description showing context window and other info.
 fn format_model_description(model: &ModelInfo) -> String {
     let mut parts = Vec::new();
-    
+
     // Context window
     let ctx = model.context_window;
     let ctx_str = if ctx >= 1_000_000 {
@@ -53,7 +53,7 @@ fn format_model_description(model: &ModelInfo) -> String {
         format!("{} ctx", ctx)
     };
     parts.push(ctx_str);
-    
+
     // Capabilities
     if model.vision {
         parts.push("vision".to_string());
@@ -61,7 +61,7 @@ fn format_model_description(model: &ModelInfo) -> String {
     if model.tools {
         parts.push("tools".to_string());
     }
-    
+
     parts.join(", ")
 }
 

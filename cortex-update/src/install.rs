@@ -61,11 +61,12 @@ impl Installer {
 
     /// Install using the package manager.
     async fn install_via_package_manager(&self, version: &str) -> UpdateResult<()> {
-        let args = self.method.update_command(version).ok_or_else(|| {
-            UpdateError::UnsupportedMethod {
-                method: self.method.description().to_string(),
-            }
-        })?;
+        let args =
+            self.method
+                .update_command(version)
+                .ok_or_else(|| UpdateError::UnsupportedMethod {
+                    method: self.method.description().to_string(),
+                })?;
 
         tracing::info!("Running: {}", args.join(" "));
 
@@ -93,7 +94,9 @@ impl Installer {
         let temp_dir = tempfile::tempdir().map_err(|_| UpdateError::TempDirFailed)?;
 
         // 2. Extract archive
-        let binary_path = self.extract_archive(&download.archive_path, temp_dir.path()).await?;
+        let binary_path = self
+            .extract_archive(&download.archive_path, temp_dir.path())
+            .await?;
 
         // 3. Replace current binary
         self.replace_binary(&binary_path).await?;
@@ -126,9 +129,11 @@ impl Installer {
         let gz = GzDecoder::new(file);
         let mut archive = Archive::new(gz);
 
-        archive.unpack(dest).map_err(|e| UpdateError::ExtractionFailed {
-            message: e.to_string(),
-        })?;
+        archive
+            .unpack(dest)
+            .map_err(|e| UpdateError::ExtractionFailed {
+                message: e.to_string(),
+            })?;
 
         self.find_binary(dest).await
     }
@@ -136,13 +141,16 @@ impl Installer {
     /// Extract a zip archive.
     async fn extract_zip(&self, archive: &Path, dest: &Path) -> UpdateResult<PathBuf> {
         let file = std::fs::File::open(archive)?;
-        let mut archive = zip::ZipArchive::new(file).map_err(|e| UpdateError::ExtractionFailed {
-            message: e.to_string(),
-        })?;
+        let mut archive =
+            zip::ZipArchive::new(file).map_err(|e| UpdateError::ExtractionFailed {
+                message: e.to_string(),
+            })?;
 
-        archive.extract(dest).map_err(|e| UpdateError::ExtractionFailed {
-            message: e.to_string(),
-        })?;
+        archive
+            .extract(dest)
+            .map_err(|e| UpdateError::ExtractionFailed {
+                message: e.to_string(),
+            })?;
 
         self.find_binary(dest).await
     }
@@ -195,9 +203,11 @@ impl Installer {
 /// Check if we have permission to write to the installation directory.
 pub fn check_write_permission() -> UpdateResult<()> {
     let exe_path = std::env::current_exe()?;
-    let parent = exe_path.parent().ok_or_else(|| UpdateError::PermissionDenied {
-        path: exe_path.clone(),
-    })?;
+    let parent = exe_path
+        .parent()
+        .ok_or_else(|| UpdateError::PermissionDenied {
+            path: exe_path.clone(),
+        })?;
 
     // Try to create a temp file to check write permission
     let test_path = parent.join(".cortex_update_test");
@@ -218,11 +228,9 @@ mod tests {
 
     #[test]
     fn test_downloaded_update() {
-        let mut download = DownloadedUpdate::new(
-            PathBuf::from("/tmp/test.tar.gz"),
-            "0.2.0".to_string(),
-        );
-        
+        let mut download =
+            DownloadedUpdate::new(PathBuf::from("/tmp/test.tar.gz"), "0.2.0".to_string());
+
         assert!(!download.verified);
         download.mark_verified();
         assert!(download.verified);

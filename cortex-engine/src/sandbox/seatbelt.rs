@@ -106,7 +106,10 @@ impl SeatbeltBackend {
                 let root_param = format!("WRITABLE_ROOT_{}", i);
 
                 // Canonicalize path if possible
-                let canonical_root = root.root.canonicalize().unwrap_or_else(|_| root.root.clone());
+                let canonical_root = root
+                    .root
+                    .canonicalize()
+                    .unwrap_or_else(|_| root.root.clone());
                 params.push((root_param.clone(), canonical_root.display().to_string()));
 
                 if root.read_only_subpaths.is_empty() {
@@ -121,10 +124,12 @@ impl SeatbeltBackend {
 
                     for (j, ro_path) in root.read_only_subpaths.iter().enumerate() {
                         let ro_param = format!("WRITABLE_ROOT_{}_RO_{}", i, j);
-                        let canonical_ro = ro_path.canonicalize().unwrap_or_else(|_| ro_path.clone());
+                        let canonical_ro =
+                            ro_path.canonicalize().unwrap_or_else(|_| ro_path.clone());
                         params.push((ro_param.clone(), canonical_ro.display().to_string()));
 
-                        require_parts.push(format!("(require-not (subpath (param \"{}\")))", ro_param));
+                        require_parts
+                            .push(format!("(require-not (subpath (param \"{}\")))", ro_param));
                     }
 
                     sbpl.push_str(&format!(
@@ -196,7 +201,10 @@ impl SandboxBackend for SeatbeltBackend {
         let mut env = vec![(CORTEX_SANDBOX_ENV_VAR.to_string(), "seatbelt".to_string())];
 
         if !policy.has_full_network_access() {
-            env.push((CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR.to_string(), "1".to_string()));
+            env.push((
+                CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR.to_string(),
+                "1".to_string(),
+            ));
         }
 
         Ok(SandboxedCommand {
@@ -213,7 +221,8 @@ fn get_darwin_cache_dir() -> Option<String> {
     use std::ffi::CStr;
 
     let mut buf = vec![0i8; (libc::PATH_MAX as usize) + 1];
-    let len = unsafe { libc::confstr(libc::_CS_DARWIN_USER_CACHE_DIR, buf.as_mut_ptr(), buf.len()) };
+    let len =
+        unsafe { libc::confstr(libc::_CS_DARWIN_USER_CACHE_DIR, buf.as_mut_ptr(), buf.len()) };
 
     if len == 0 {
         return None;

@@ -1,9 +1,9 @@
 //! Renderer for interactive selection in the input area.
 
-use super::state::{InteractiveState, InteractiveItem};
+use super::state::{InteractiveItem, InteractiveState};
 use crate::ui::consts::border;
 use cortex_core::style::{
-    BORDER, CYAN_PRIMARY, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, SUCCESS, WARNING,
+    BORDER, CYAN_PRIMARY, SUCCESS, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING,
 };
 use ratatui::{
     buffer::Buffer,
@@ -39,12 +39,16 @@ impl<'a> InteractiveWidget<'a> {
 
     /// Calculate the required height for this widget.
     pub fn required_height(&self) -> u16 {
-        let items_count = self.state.filtered_indices.len().min(self.state.max_visible);
+        let items_count = self
+            .state
+            .filtered_indices
+            .len()
+            .min(self.state.max_visible);
         let header_height = 1; // Title
         let search_height = if self.state.searchable { 1 } else { 0 };
         let hints_height = 1;
         let border_height = 2;
-        
+
         (items_count as u16) + header_height + search_height + hints_height + border_height
     }
 }
@@ -61,7 +65,9 @@ impl<'a> Widget for InteractiveWidget<'a> {
             .border_style(Style::default().fg(CYAN_PRIMARY))
             .title(Span::styled(
                 format!(" {} ", self.state.title),
-                Style::default().fg(CYAN_PRIMARY).add_modifier(Modifier::BOLD),
+                Style::default()
+                    .fg(CYAN_PRIMARY)
+                    .add_modifier(Modifier::BOLD),
             ));
 
         let inner = block.inner(area);
@@ -95,12 +101,12 @@ impl<'a> Widget for InteractiveWidget<'a> {
                     Style::default().fg(TEXT),
                 )
             };
-            
+
             let search_line = Line::from(vec![
                 Span::styled(" ", Style::default().fg(TEXT_DIM)),
                 search_text,
             ]);
-            
+
             Paragraph::new(search_line).render(search_area, buf);
         }
 
@@ -123,7 +129,12 @@ impl<'a> InteractiveWidget<'a> {
         let start = self.state.scroll_offset;
         let end = (start + area.height as usize).min(visible_items.len());
 
-        for (i, (real_idx, item)) in visible_items.iter().skip(start).take(end - start).enumerate() {
+        for (i, (real_idx, item)) in visible_items
+            .iter()
+            .skip(start)
+            .take(end - start)
+            .enumerate()
+        {
             let y = area.y + i as u16;
             if y >= area.y + area.height {
                 break;
@@ -182,7 +193,14 @@ impl<'a> InteractiveWidget<'a> {
 
         // Selection indicator
         let indicator = if is_selected { ">" } else { " " };
-        buf.set_string(x, area.y, indicator, Style::default().fg(CYAN_PRIMARY).add_modifier(Modifier::BOLD));
+        buf.set_string(
+            x,
+            area.y,
+            indicator,
+            Style::default()
+                .fg(CYAN_PRIMARY)
+                .add_modifier(Modifier::BOLD),
+        );
         x += 2;
 
         // Checkbox (multi-select)
@@ -211,7 +229,7 @@ impl<'a> InteractiveWidget<'a> {
         } else {
             Style::default().fg(fg)
         };
-        
+
         let max_label_len = (area.width as usize).saturating_sub((x - area.x) as usize + 2);
         let label = if item.label.len() > max_label_len {
             format!("{}...", &item.label[..max_label_len.saturating_sub(3)])
@@ -247,10 +265,7 @@ impl<'a> InteractiveWidget<'a> {
 
     /// Render the key hints at the bottom.
     fn render_hints(&self, area: Rect, buf: &mut Buffer) {
-        let mut hints = vec![
-            ("↑↓", "navigate"),
-            ("Enter", "select"),
-        ];
+        let mut hints = vec![("↑↓", "navigate"), ("Enter", "select")];
 
         if self.state.multi_select {
             hints.insert(1, ("Space", "toggle"));
@@ -264,7 +279,7 @@ impl<'a> InteractiveWidget<'a> {
 
         // Dark green color for hints
         let dark_green = Color::Rgb(0, 100, 0);
-        
+
         let mut spans = Vec::new();
         for (i, (key, action)) in hints.iter().enumerate() {
             if i > 0 {
@@ -299,7 +314,7 @@ mod tests {
         ];
         let state = InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()));
         let widget = InteractiveWidget::new(&state);
-        
+
         // 3 items + 1 title + 1 hints + 2 border = 7
         assert_eq!(widget.required_height(), 7);
     }
@@ -313,7 +328,7 @@ mod tests {
         let state = InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()))
             .with_search();
         let widget = InteractiveWidget::new(&state);
-        
+
         // 2 items + 1 title + 1 search + 1 hints + 2 border = 7
         assert_eq!(widget.required_height(), 7);
     }

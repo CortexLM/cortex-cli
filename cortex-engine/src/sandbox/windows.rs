@@ -15,7 +15,7 @@ use super::runner::{SandboxBackend, SandboxedCommand};
 use crate::error::Result;
 
 #[cfg(target_os = "windows")]
-use cortex_windows_sandbox::{SandboxConfig, WindowsSandbox, PolicyLevel};
+use cortex_windows_sandbox::{PolicyLevel, SandboxConfig, WindowsSandbox};
 
 /// Windows sandbox backend using Job Objects, Restricted Tokens, and Process Mitigations.
 pub struct WindowsBackend {
@@ -28,7 +28,7 @@ impl WindowsBackend {
     /// Create a new Windows backend.
     pub fn new() -> Self {
         let available = Self::check_availability();
-        
+
         #[cfg(target_os = "windows")]
         let sandbox = if available {
             // Create a moderate sandbox by default
@@ -74,10 +74,7 @@ impl WindowsBackend {
         policy: &SandboxPolicyType,
         writable_roots: &[WritableRoot],
     ) -> SandboxConfig {
-        let writable_paths: Vec<PathBuf> = writable_roots
-            .iter()
-            .map(|r| r.root.clone())
-            .collect();
+        let writable_paths: Vec<PathBuf> = writable_roots.iter().map(|r| r.root.clone()).collect();
 
         SandboxConfig::new()
             .with_network(policy.has_full_network_access())
@@ -118,7 +115,10 @@ impl SandboxBackend for WindowsBackend {
         let mut env = vec![(CORTEX_SANDBOX_ENV_VAR.to_string(), "windows".to_string())];
 
         if !policy.has_full_network_access() {
-            env.push((CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR.to_string(), "1".to_string()));
+            env.push((
+                CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR.to_string(),
+                "1".to_string(),
+            ));
         }
 
         // Serialize policy for debugging/logging
@@ -188,7 +188,10 @@ pub fn apply_windows_sandbox(
     match WindowsSandbox::new(config) {
         Ok(mut sandbox) => {
             if let Err(e) = sandbox.apply() {
-                warn!("Windows sandbox: Some restrictions could not be applied: {}", e);
+                warn!(
+                    "Windows sandbox: Some restrictions could not be applied: {}",
+                    e
+                );
                 // Continue anyway - partial sandbox is better than none
             } else {
                 info!(
@@ -243,10 +246,8 @@ pub async fn spawn_sandboxed_process(
     if policy.has_full_disk_write_access() {
         debug!("Windows sandbox: Spawning without restrictions (DangerFullAccess)");
         let mut cmd = Command::new(&command[0]);
-        cmd.args(&command[1..])
-            .current_dir(cwd)
-            .envs(env);
-        
+        cmd.args(&command[1..]).current_dir(cwd).envs(env);
+
         return cmd.spawn().map_err(|e| crate::error::CortexError::Io(e));
     }
 
@@ -266,9 +267,7 @@ pub async fn spawn_sandboxed_process(
             // CreateProcessAsUser with the restricted token. For now, we use
             // standard spawn with Job Object inheritance.
             let mut cmd = Command::new(&command[0]);
-            cmd.args(&command[1..])
-                .current_dir(cwd)
-                .envs(env);
+            cmd.args(&command[1..]).current_dir(cwd).envs(env);
 
             // Add sandbox indicator to child environment
             cmd.env(CORTEX_SANDBOX_ENV_VAR, "windows");
@@ -279,14 +278,15 @@ pub async fn spawn_sandboxed_process(
             cmd.spawn().map_err(|e| crate::error::CortexError::Io(e))
         }
         Err(e) => {
-            warn!("Windows sandbox: Failed to create sandbox, spawning without restrictions: {}", e);
-            
+            warn!(
+                "Windows sandbox: Failed to create sandbox, spawning without restrictions: {}",
+                e
+            );
+
             // Fallback: spawn without sandbox
             let mut cmd = Command::new(&command[0]);
-            cmd.args(&command[1..])
-                .current_dir(cwd)
-                .envs(env);
-            
+            cmd.args(&command[1..]).current_dir(cwd).envs(env);
+
             cmd.spawn().map_err(|e| crate::error::CortexError::Io(e))
         }
     }
@@ -309,10 +309,8 @@ pub async fn spawn_sandboxed_process(
     }
 
     let mut cmd = Command::new(&command[0]);
-    cmd.args(&command[1..])
-        .current_dir(cwd)
-        .envs(env);
-    
+    cmd.args(&command[1..]).current_dir(cwd).envs(env);
+
     cmd.spawn().map_err(|e| crate::error::CortexError::Io(e))
 }
 

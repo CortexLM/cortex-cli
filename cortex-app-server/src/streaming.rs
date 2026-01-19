@@ -34,7 +34,10 @@ pub fn routes() -> Router<Arc<AppState>> {
         .route("/cli/sessions", post(create_cli_session))
         .route("/cli/sessions", get(list_cli_sessions))
         .route("/cli/sessions/:id", get(get_cli_session))
-        .route("/cli/sessions/:id", axum::routing::delete(delete_cli_session))
+        .route(
+            "/cli/sessions/:id",
+            axum::routing::delete(delete_cli_session),
+        )
         // Message streaming
         .route("/cli/sessions/:id/chat", post(chat_stream))
         .route("/cli/sessions/:id/events", get(session_events_stream))

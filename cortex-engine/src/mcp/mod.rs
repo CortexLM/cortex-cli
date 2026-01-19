@@ -6,10 +6,10 @@
 //! - OAuth 2.0 authentication support for remote servers
 //! - Tool execution and resource reading
 
-pub mod oauth;
-pub mod oauth_callback;
 pub mod client;
 pub mod manager;
+pub mod oauth;
+pub mod oauth_callback;
 
 // OAuth exports - these are actively used by fabric-cli
 pub use oauth::{
@@ -23,7 +23,7 @@ pub use oauth_callback::{
 
 // Client exports
 pub use client::{ConnectionState, McpClient};
-pub use manager::{McpConnectionManager, parse_qualified_name, create_qualified_name};
+pub use manager::{McpConnectionManager, create_qualified_name, parse_qualified_name};
 
 use std::collections::HashMap;
 use std::path::PathBuf;

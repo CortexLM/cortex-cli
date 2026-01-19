@@ -40,7 +40,7 @@ pub mod border {
     pub const BOTTOM_RIGHT: char = '╯';
     pub const HORIZONTAL: char = '─';
     pub const VERTICAL: char = '│';
-    
+
     // Selection indicators (ASCII for compatibility)
     pub const ARROW_RIGHT: char = '>';
     pub const ARROW_LEFT: char = '<';

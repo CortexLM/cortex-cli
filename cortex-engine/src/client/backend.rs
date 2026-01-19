@@ -33,7 +33,7 @@ impl BackendClient {
     pub fn new(model: String, base_url: Option<String>) -> Self {
         // Configure client for real-time streaming (no buffering)
         let client = Client::builder()
-            .tcp_nodelay(true)  // Disable Nagle's algorithm for instant delivery
+            .tcp_nodelay(true) // Disable Nagle's algorithm for instant delivery
             .build()
             .unwrap_or_else(|_| Client::new());
 

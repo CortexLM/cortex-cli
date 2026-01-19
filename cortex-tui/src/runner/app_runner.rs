@@ -563,12 +563,12 @@ impl AppRunner {
         let tool_registry = {
             use cortex_engine::tools::ToolRegistry;
             use std::sync::Arc;
-            
+
             let registry = ToolRegistry::new();
             tracing::info!("Initialized ToolRegistry");
             Arc::new(registry)
         };
-        
+
         // Create event loop with provider manager, cortex session, and tool registry
         let mut event_loop = EventLoop::new(app_state)
             .with_provider_manager(provider_manager)
@@ -669,12 +669,12 @@ impl AppRunner {
         let tool_registry = {
             use cortex_engine::tools::ToolRegistry;
             use std::sync::Arc;
-            
+
             let registry = ToolRegistry::new();
             tracing::info!("Initialized ToolRegistry (legacy mode)");
             Arc::new(registry)
         };
-        
+
         // Create event loop with session bridge and tool registry
         let mut event_loop = EventLoop::new(app_state)
             .with_session(session_bridge)

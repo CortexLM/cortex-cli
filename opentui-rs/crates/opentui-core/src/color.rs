@@ -441,6 +441,7 @@ impl Color {
     /// let green = Color::from_hsv(120.0, 1.0, 1.0);
     /// let blue = Color::from_hsv(240.0, 1.0, 1.0);
     /// ```
+    #[allow(clippy::many_single_char_names)]
     pub fn from_hsv(h: f32, s: f32, v: f32) -> Self {
         let h = h.rem_euclid(360.0);
         let s = s.clamp(0.0, 1.0);

@@ -121,13 +121,22 @@ impl SandboxBackend for LandlockBackend {
         let mut env = vec![(CORTEX_SANDBOX_ENV_VAR.to_string(), "landlock".to_string())];
 
         if !policy.has_full_network_access() {
-            env.push((CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR.to_string(), "1".to_string()));
+            env.push((
+                CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR.to_string(),
+                "1".to_string(),
+            ));
         }
 
         // Serialize policy to JSON for the wrapper
         let policy_json = serde_json::to_string(policy).unwrap_or_default();
-        env.push((CORTEX_SANDBOX_POLICY_ENV_VAR.to_string(), policy_json.clone()));
-        env.push((CORTEX_SANDBOX_CWD_ENV_VAR.to_string(), cwd.display().to_string()));
+        env.push((
+            CORTEX_SANDBOX_POLICY_ENV_VAR.to_string(),
+            policy_json.clone(),
+        ));
+        env.push((
+            CORTEX_SANDBOX_CWD_ENV_VAR.to_string(),
+            cwd.display().to_string(),
+        ));
 
         // If we have the wrapper binary, use it
         if let Some(wrapper) = &self.wrapper_path {
@@ -163,9 +172,7 @@ impl SandboxBackend for LandlockBackend {
 
         // No wrapper available - pass through with environment variables
         // The environment variables can be used by the process if it understands them
-        tracing::warn!(
-            "Linux sandbox wrapper binary not found, executing without full isolation"
-        );
+        tracing::warn!("Linux sandbox wrapper binary not found, executing without full isolation");
 
         Ok(SandboxedCommand {
             program: command[0].clone(),

@@ -114,9 +114,9 @@ impl UpdateConfig {
 
     /// Save config to the standard location.
     pub fn save(&self) -> Result<(), std::io::Error> {
-        let config_dir = dirs::home_dir()
-            .map(|h| h.join(".cortex"))
-            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "No home directory"))?;
+        let config_dir = dirs::home_dir().map(|h| h.join(".cortex")).ok_or_else(|| {
+            std::io::Error::new(std::io::ErrorKind::NotFound, "No home directory")
+        })?;
 
         std::fs::create_dir_all(&config_dir)?;
 
