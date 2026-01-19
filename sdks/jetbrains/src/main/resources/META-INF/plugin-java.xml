@@ -1,0 +1,6 @@
+<idea-plugin>
+    <!-- Java-specific extensions -->
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Additional Java-specific intentions can be added here -->
+    </extensions>
+</idea-plugin>

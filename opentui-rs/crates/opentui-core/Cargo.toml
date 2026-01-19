@@ -1,0 +1,11 @@
+[package]
+name = "opentui-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Core types and traits for OpenTUI"
+
+[dependencies]
+bitflags = { workspace = true }
+thiserror = { workspace = true }
+smallvec = { workspace = true }

@@ -1,0 +1,432 @@
+//! Interactive input state management.
+//!
+//! Defines the state for interactive command selection within the input area.
+
+use std::path::PathBuf;
+
+/// Input mode - either normal text input or interactive selection.
+#[derive(Debug, Clone, Default)]
+pub enum InputMode {
+    /// Normal text input mode.
+    #[default]
+    Normal,
+    /// Interactive selection mode.
+    Interactive(InteractiveState),
+}
+
+impl InputMode {
+    /// Check if in interactive mode.
+    pub fn is_interactive(&self) -> bool {
+        matches!(self, InputMode::Interactive(_))
+    }
+
+    /// Get interactive state if in interactive mode.
+    pub fn interactive(&self) -> Option<&InteractiveState> {
+        match self {
+            InputMode::Interactive(state) => Some(state),
+            _ => None,
+        }
+    }
+
+    /// Get mutable interactive state if in interactive mode.
+    pub fn interactive_mut(&mut self) -> Option<&mut InteractiveState> {
+        match self {
+            InputMode::Interactive(state) => Some(state),
+            _ => None,
+        }
+    }
+}
+
+/// State for interactive selection mode.
+#[derive(Debug, Clone)]
+pub struct InteractiveState {
+    /// Title shown above the list.
+    pub title: String,
+    /// Items to select from.
+    pub items: Vec<InteractiveItem>,
+    /// Currently selected index.
+    pub selected: usize,
+    /// Action to perform when an item is selected.
+    pub action: InteractiveAction,
+    /// Whether search/filtering is enabled.
+    pub searchable: bool,
+    /// Current search query.
+    pub search_query: String,
+    /// Filtered item indices (if searching).
+    pub filtered_indices: Vec<usize>,
+    /// Whether multi-selection is enabled.
+    pub multi_select: bool,
+    /// Indices of checked items (for multi-select).
+    pub checked: Vec<usize>,
+    /// Maximum visible items.
+    pub max_visible: usize,
+    /// Scroll offset for long lists.
+    pub scroll_offset: usize,
+    /// Custom key hints (key, label) pairs.
+    pub hints: Option<Vec<(String, String)>>,
+}
+
+impl InteractiveState {
+    /// Create a new interactive state.
+    pub fn new(title: impl Into<String>, items: Vec<InteractiveItem>, action: InteractiveAction) -> Self {
+        let filtered_indices: Vec<usize> = (0..items.len()).collect();
+        Self {
+            title: title.into(),
+            items,
+            selected: 0,
+            action,
+            searchable: false,
+            search_query: String::new(),
+            filtered_indices,
+            multi_select: false,
+            checked: Vec::new(),
+            max_visible: 10,
+            scroll_offset: 0,
+            hints: None,
+        }
+    }
+
+    /// Enable search/filtering.
+    pub fn with_search(mut self) -> Self {
+        self.searchable = true;
+        self
+    }
+
+    /// Enable multi-selection.
+    pub fn with_multi_select(mut self) -> Self {
+        self.multi_select = true;
+        self
+    }
+
+    /// Set max visible items.
+    pub fn with_max_visible(mut self, max: usize) -> Self {
+        self.max_visible = max;
+        self
+    }
+
+    /// Set custom key hints.
+    pub fn with_hints(mut self, hints: Vec<(String, String)>) -> Self {
+        self.hints = Some(hints);
+        self
+    }
+
+    /// Get visible items based on current filter.
+    pub fn visible_items(&self) -> Vec<(usize, &InteractiveItem)> {
+        self.filtered_indices
+            .iter()
+            .filter_map(|&idx| self.items.get(idx).map(|item| (idx, item)))
+            .collect()
+    }
+
+    /// Get currently selected item.
+    pub fn selected_item(&self) -> Option<&InteractiveItem> {
+        self.filtered_indices
+            .get(self.selected)
+            .and_then(|&idx| self.items.get(idx))
+    }
+
+    /// Get the real index of the selected item.
+    pub fn selected_real_index(&self) -> Option<usize> {
+        self.filtered_indices.get(self.selected).copied()
+    }
+
+    /// Move selection up.
+    pub fn select_prev(&mut self) {
+        if self.filtered_indices.is_empty() {
+            return;
+        }
+        if self.selected == 0 {
+            self.selected = self.filtered_indices.len() - 1;
+        } else {
+            self.selected -= 1;
+        }
+        self.ensure_visible();
+    }
+
+    /// Move selection down.
+    pub fn select_next(&mut self) {
+        if self.filtered_indices.is_empty() {
+            return;
+        }
+        self.selected = (self.selected + 1) % self.filtered_indices.len();
+        self.ensure_visible();
+    }
+
+    /// Ensure selected item is visible (adjust scroll).
+    fn ensure_visible(&mut self) {
+        if self.selected < self.scroll_offset {
+            self.scroll_offset = self.selected;
+        } else if self.selected >= self.scroll_offset + self.max_visible {
+            self.scroll_offset = self.selected - self.max_visible + 1;
+        }
+    }
+
+    /// Toggle check state for current item (multi-select).
+    pub fn toggle_check(&mut self) {
+        if !self.multi_select {
+            return;
+        }
+        if let Some(real_idx) = self.selected_real_index() {
+            if let Some(pos) = self.checked.iter().position(|&x| x == real_idx) {
+                self.checked.remove(pos);
+            } else {
+                self.checked.push(real_idx);
+            }
+        }
+    }
+
+    /// Check if an item is checked.
+    pub fn is_checked(&self, idx: usize) -> bool {
+        self.checked.contains(&idx)
+    }
+
+    /// Update search query and filter items.
+    pub fn update_search(&mut self, query: &str) {
+        self.search_query = query.to_string();
+        let query_lower = query.to_lowercase();
+
+        if query.is_empty() {
+            self.filtered_indices = (0..self.items.len()).collect();
+        } else {
+            self.filtered_indices = self.items
+                .iter()
+                .enumerate()
+                .filter(|(_, item)| {
+                    item.label.to_lowercase().contains(&query_lower)
+                        || item.description.as_ref()
+                            .map(|d| d.to_lowercase().contains(&query_lower))
+                            .unwrap_or(false)
+                })
+                .map(|(idx, _)| idx)
+                .collect();
+        }
+
+        // Reset selection if out of bounds
+        if self.selected >= self.filtered_indices.len() {
+            self.selected = 0;
+        }
+        self.scroll_offset = 0;
+    }
+
+    /// Add a character to search query.
+    pub fn push_search_char(&mut self, c: char) {
+        let mut query = self.search_query.clone();
+        query.push(c);
+        self.update_search(&query);
+    }
+
+    /// Remove last character from search query.
+    pub fn pop_search_char(&mut self) {
+        let mut query = self.search_query.clone();
+        query.pop();
+        self.update_search(&query);
+    }
+
+    /// Get checked items.
+    pub fn checked_items(&self) -> Vec<&InteractiveItem> {
+        self.checked
+            .iter()
+            .filter_map(|&idx| self.items.get(idx))
+            .collect()
+    }
+}
+
+/// A single item in the interactive list.
+#[derive(Debug, Clone)]
+pub struct InteractiveItem {
+    /// Unique identifier for the item.
+    pub id: String,
+    /// Display label.
+    pub label: String,
+    /// Optional description shown below/beside the label.
+    pub description: Option<String>,
+    /// Optional keyboard shortcut.
+    pub shortcut: Option<char>,
+    /// Optional icon character.
+    pub icon: Option<char>,
+    /// Whether the item is disabled.
+    pub disabled: bool,
+    /// Whether this is the current/active item.
+    pub is_current: bool,
+    /// Optional path (for file items).
+    pub path: Option<PathBuf>,
+    /// Optional metadata.
+    pub metadata: Option<String>,
+    /// Whether this is a separator (non-selectable).
+    pub is_separator: bool,
+}
+
+impl InteractiveItem {
+    /// Create a new interactive item.
+    pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
+        let id = id.into();
+        Self {
+            label: label.into(),
+            id,
+            description: None,
+            shortcut: None,
+            icon: None,
+            disabled: false,
+            is_current: false,
+            path: None,
+            metadata: None,
+            is_separator: false,
+        }
+    }
+
+    /// Set description.
+    pub fn with_description(mut self, desc: impl Into<String>) -> Self {
+        self.description = Some(desc.into());
+        self
+    }
+
+    /// Set keyboard shortcut.
+    pub fn with_shortcut(mut self, shortcut: char) -> Self {
+        self.shortcut = Some(shortcut);
+        self
+    }
+
+    /// Set icon.
+    pub fn with_icon(mut self, icon: char) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// Mark as disabled.
+    pub fn with_disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// Mark as current.
+    pub fn with_current(mut self, current: bool) -> Self {
+        self.is_current = current;
+        self
+    }
+
+    /// Set path.
+    pub fn with_path(mut self, path: PathBuf) -> Self {
+        self.path = Some(path);
+        self
+    }
+
+    /// Set metadata.
+    pub fn with_metadata(mut self, metadata: impl Into<String>) -> Self {
+        self.metadata = Some(metadata.into());
+        self
+    }
+
+    /// Mark as separator (non-selectable visual divider).
+    pub fn as_separator(mut self) -> Self {
+        self.is_separator = true;
+        self.disabled = true;
+        self
+    }
+}
+
+/// Action to perform when an interactive selection is made.
+#[derive(Debug, Clone)]
+pub enum InteractiveAction {
+    /// Set the provider.
+    SetProvider,
+    /// Set the model.
+    SetModel,
+    /// Set approval mode.
+    SetApprovalMode,
+    /// Add files to context.
+    AddContextFiles,
+    /// Remove files from context.
+    RemoveContextFiles,
+    /// Select/resume a session.
+    SelectSession,
+    /// Resume session from picker (startup).
+    ResumeSession,
+    /// Fork a session (create copy).
+    ForkSession,
+    /// MCP server action (add/remove/toggle).
+    McpServerAction,
+    /// Set log level.
+    SetLogLevel,
+    /// Browse and select files.
+    BrowseFiles { base_path: PathBuf },
+    /// Toggle or set a setting.
+    ToggleSetting,
+    /// Custom action with identifier.
+    Custom(String),
+}
+
+/// Result of an interactive selection.
+#[derive(Debug, Clone)]
+pub enum InteractiveResult {
+    /// User selected an item.
+    Selected {
+        action: InteractiveAction,
+        item_id: String,
+        item_ids: Vec<String>, // For multi-select
+    },
+    /// User cancelled.
+    Cancelled,
+    /// Continue (no action yet).
+    Continue,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_interactive_state_navigation() {
+        let items = vec![
+            InteractiveItem::new("1", "Item 1"),
+            InteractiveItem::new("2", "Item 2"),
+            InteractiveItem::new("3", "Item 3"),
+        ];
+        let mut state = InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()));
+
+        assert_eq!(state.selected, 0);
+        state.select_next();
+        assert_eq!(state.selected, 1);
+        state.select_next();
+        assert_eq!(state.selected, 2);
+        state.select_next();
+        assert_eq!(state.selected, 0); // Wrap around
+        state.select_prev();
+        assert_eq!(state.selected, 2); // Wrap around backwards
+    }
+
+    #[test]
+    fn test_interactive_search() {
+        let items = vec![
+            InteractiveItem::new("1", "Apple"),
+            InteractiveItem::new("2", "Banana"),
+            InteractiveItem::new("3", "Cherry"),
+        ];
+        let mut state = InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()))
+            .with_search();
+
+        state.update_search("an");
+        assert_eq!(state.filtered_indices.len(), 1);
+        assert_eq!(state.filtered_indices[0], 1); // Banana
+    }
+
+    #[test]
+    fn test_multi_select() {
+        let items = vec![
+            InteractiveItem::new("1", "Item 1"),
+            InteractiveItem::new("2", "Item 2"),
+            InteractiveItem::new("3", "Item 3"),
+        ];
+        let mut state = InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()))
+            .with_multi_select();
+
+        state.toggle_check();
+        assert!(state.is_checked(0));
+        state.select_next();
+        state.toggle_check();
+        assert!(state.is_checked(1));
+        assert_eq!(state.checked.len(), 2);
+        state.toggle_check();
+        assert!(!state.is_checked(1));
+        assert_eq!(state.checked.len(), 1);
+    }
+}

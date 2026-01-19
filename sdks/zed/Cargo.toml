@@ -1,0 +1,30 @@
+[package]
+name = "cortex_zed_extension"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Zed editor extension for Cortex CLI integration"
+authors = ["Cortex Team <support@Cortex.dev>"]
+repository = "https://github.com/cortex-dev/cortex-cli"
+keywords = ["zed", "extension", "ai", "Cortex", "coding-assistant"]
+categories = ["development-tools", "text-editors"]
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Use published crate for standalone builds
+zed_extension_api = "0.8.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+opt-level = 1

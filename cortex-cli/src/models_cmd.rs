@@ -1,0 +1,401 @@
+//! Models command - list available AI models.
+//!
+//! Provides functionality to list all available models, grouped by provider,
+//! with their capabilities (vision, tools, etc.).
+
+use anyhow::Result;
+use clap::Parser;
+
+/// Models CLI.
+#[derive(Debug, Parser)]
+pub struct ModelsCli {
+    #[command(subcommand)]
+    pub subcommand: Option<ModelsSubcommand>,
+
+    /// Filter by provider name
+    #[arg(value_name = "PROVIDER")]
+    pub provider: Option<String>,
+
+    /// Output as JSON
+    #[arg(long)]
+    pub json: bool,
+}
+
+/// Models subcommands.
+#[derive(Debug, clap::Subcommand)]
+pub enum ModelsSubcommand {
+    /// List all available models
+    List(ListModelsArgs),
+}
+
+/// Arguments for list command.
+#[derive(Debug, Parser)]
+pub struct ListModelsArgs {
+    /// Filter by provider name
+    #[arg(value_name = "PROVIDER")]
+    pub provider: Option<String>,
+
+    /// Output as JSON
+    #[arg(long)]
+    pub json: bool,
+}
+
+/// Model information for display.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct ModelInfo {
+    pub id: String,
+    pub name: String,
+    pub provider: String,
+    pub capabilities: ModelCapabilities,
+}
+
+/// Model capabilities.
+#[derive(Debug, Clone, Default, serde::Serialize)]
+pub struct ModelCapabilities {
+    pub vision: bool,
+    pub tools: bool,
+    pub streaming: bool,
+    pub json_mode: bool,
+}
+
+impl ModelsCli {
+    /// Run the models command.
+    pub async fn run(self) -> Result<()> {
+        match self.subcommand {
+            Some(ModelsSubcommand::List(args)) => run_list(args.provider, args.json).await,
+            None => {
+                // Default: list models with optional provider filter
+                run_list(self.provider, self.json).await
+            }
+        }
+    }
+}
+
+/// Get all available models.
+fn get_available_models() -> Vec<ModelInfo> {
+    vec![
+        // Anthropic models
+        ModelInfo {
+            id: "claude-sonnet-4-20250514".to_string(),
+            name: "Claude Sonnet 4".to_string(),
+            provider: "anthropic".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "claude-opus-4-20250514".to_string(),
+            name: "Claude Opus 4".to_string(),
+            provider: "anthropic".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "claude-3-5-sonnet-20241022".to_string(),
+            name: "Claude 3.5 Sonnet".to_string(),
+            provider: "anthropic".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "claude-3-5-haiku-20241022".to_string(),
+            name: "Claude 3.5 Haiku".to_string(),
+            provider: "anthropic".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        // OpenAI models
+        ModelInfo {
+            id: "gpt-4o".to_string(),
+            name: "GPT-4o".to_string(),
+            provider: "openai".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "gpt-4o-mini".to_string(),
+            name: "GPT-4o Mini".to_string(),
+            provider: "openai".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "o1".to_string(),
+            name: "O1".to_string(),
+            provider: "openai".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "o1-mini".to_string(),
+            name: "O1 Mini".to_string(),
+            provider: "openai".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "o3-mini".to_string(),
+            name: "O3 Mini".to_string(),
+            provider: "openai".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        // Google models
+        ModelInfo {
+            id: "gemini-2.0-flash".to_string(),
+            name: "Gemini 2.0 Flash".to_string(),
+            provider: "google".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "gemini-2.0-flash-thinking".to_string(),
+            name: "Gemini 2.0 Flash Thinking".to_string(),
+            provider: "google".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "gemini-1.5-pro".to_string(),
+            name: "Gemini 1.5 Pro".to_string(),
+            provider: "google".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        // Groq models
+        ModelInfo {
+            id: "llama-3.3-70b-versatile".to_string(),
+            name: "Llama 3.3 70B".to_string(),
+            provider: "groq".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "llama-3.1-8b-instant".to_string(),
+            name: "Llama 3.1 8B".to_string(),
+            provider: "groq".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        // Mistral models
+        ModelInfo {
+            id: "mistral-large-latest".to_string(),
+            name: "Mistral Large".to_string(),
+            provider: "mistral".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "codestral-latest".to_string(),
+            name: "Codestral".to_string(),
+            provider: "mistral".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        // xAI models
+        ModelInfo {
+            id: "grok-2".to_string(),
+            name: "Grok 2".to_string(),
+            provider: "xai".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        // DeepSeek models
+        ModelInfo {
+            id: "deepseek-chat".to_string(),
+            name: "DeepSeek Chat".to_string(),
+            provider: "deepseek".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "deepseek-reasoner".to_string(),
+            name: "DeepSeek Reasoner".to_string(),
+            provider: "deepseek".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        // Local/OSS models (Ollama)
+        ModelInfo {
+            id: "qwen2.5-coder:32b".to_string(),
+            name: "Qwen 2.5 Coder 32B".to_string(),
+            provider: "ollama".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+        ModelInfo {
+            id: "llama3.3:70b".to_string(),
+            name: "Llama 3.3 70B".to_string(),
+            provider: "ollama".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+        },
+    ]
+}
+
+async fn run_list(provider_filter: Option<String>, json: bool) -> Result<()> {
+    let models = get_available_models();
+
+    // Filter by provider if specified
+    let filtered: Vec<_> = if let Some(ref provider) = provider_filter {
+        let provider_lower = provider.to_lowercase();
+        models
+            .into_iter()
+            .filter(|m| m.provider.to_lowercase().contains(&provider_lower))
+            .collect()
+    } else {
+        models
+    };
+
+    if json {
+        let json_output = serde_json::to_string_pretty(&filtered)?;
+        println!("{json_output}");
+        return Ok(());
+    }
+
+    if filtered.is_empty() {
+        if let Some(provider) = provider_filter {
+            println!("No models found for provider '{provider}'.");
+        } else {
+            println!("No models available.");
+        }
+        return Ok(());
+    }
+
+    // Group by provider
+    let mut by_provider: std::collections::BTreeMap<String, Vec<&ModelInfo>> =
+        std::collections::BTreeMap::new();
+
+    for model in &filtered {
+        by_provider
+            .entry(model.provider.clone())
+            .or_default()
+            .push(model);
+    }
+
+    // Print header
+    println!("Available Models:");
+    println!("{}", "=".repeat(80));
+
+    for (provider, models) in by_provider {
+        println!("\n{} ({} models)", provider.to_uppercase(), models.len());
+        println!("{}", "-".repeat(40));
+        println!(
+            "{:<35} {:^6} {:^6} {:^8} {:^6}",
+            "Model ID", "Vision", "Tools", "Stream", "JSON"
+        );
+        println!("{}", "-".repeat(70));
+
+        for model in models {
+            let vision = if model.capabilities.vision {
+                "✓"
+            } else {
+                "-"
+            };
+            let tools = if model.capabilities.tools { "✓" } else { "-" };
+            let streaming = if model.capabilities.streaming {
+                "✓"
+            } else {
+                "-"
+            };
+            let json_mode = if model.capabilities.json_mode {
+                "✓"
+            } else {
+                "-"
+            };
+
+            println!(
+                "{:<35} {:^6} {:^6} {:^8} {:^6}",
+                model.id, vision, tools, streaming, json_mode
+            );
+        }
+    }
+
+    println!();
+    println!("Use `fabric --model <model-id>` to use a specific model.");
+
+    Ok(())
+}

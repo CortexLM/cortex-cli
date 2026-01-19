@@ -1,0 +1,36 @@
+[package]
+name = "cortex-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "High-performance TUI engine with game-loop architecture for Cortex"
+
+[dependencies]
+ratatui = { workspace = true }
+crossterm = { workspace = true }
+tokio = { workspace = true, features = ["full", "sync", "time", "macros", "rt-multi-thread"] }
+unicode-width = { workspace = true }
+pulldown-cmark = { workspace = true }
+image = { workspace = true }
+tui-textarea = "0.7"
+anyhow = { workspace = true }
+futures = { workspace = true }
+tracing = { workspace = true }
+
+# Markdown rendering dependencies
+opentui-syntax = { workspace = true }
+opentui-text = { workspace = true }
+once_cell = { workspace = true }
+ahash = { workspace = true }
+
+# Tree-sitter grammars (optional features)
+tree-sitter = { workspace = true }
+tree-sitter-bash = { workspace = true }
+
+[dev-dependencies]
+tokio-test = { workspace = true }
+
+[lints]
+workspace = true

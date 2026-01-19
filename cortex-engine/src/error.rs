@@ -1,0 +1,271 @@
+//! Error types for Cortex Engine.
+
+use std::path::PathBuf;
+
+use thiserror::Error;
+
+/// Result type alias for Fabric operations.
+pub type Result<T> = std::result::Result<T, CortexError>;
+
+/// Main error type for Cortex Engine.
+#[derive(Debug, Error)]
+pub enum CortexError {
+    // Configuration errors
+    #[error("Configuration error: {0}")]
+    Config(String),
+
+    #[error("Configuration file not found: {path}")]
+    ConfigNotFound { path: PathBuf },
+
+    #[error("Invalid configuration: {field} - {message}")]
+    InvalidConfig { field: String, message: String },
+
+    // Authentication errors
+    #[error("Authentication failed: {0}")]
+    Auth(String),
+
+    #[error("API key not found for provider: {provider}")]
+    ApiKeyNotFound { provider: String },
+
+    #[error("Token expired")]
+    TokenExpired,
+
+    // Network errors
+    #[error("Network error: {0}")]
+    Network(#[from] reqwest::Error),
+
+    #[error("Connection failed to {endpoint}: {message}")]
+    ConnectionFailed { endpoint: String, message: String },
+
+    #[error("Request timeout")]
+    Timeout,
+
+    // Provider errors
+    #[error("Provider error: {0}")]
+    Provider(String),
+
+    #[error("Provider error: {message}")]
+    ProviderError { message: String },
+
+    #[error("Backend unavailable: {0}")]
+    BackendUnavailable(String),
+
+    #[error("Backend error: {message}")]
+    BackendError { message: String },
+
+    #[error("Authentication error: {message}")]
+    AuthenticationError { message: String },
+
+    #[error("Rate limit: {0}")]
+    RateLimit(String),
+
+    // Model errors
+    #[error("Model error: {0}")]
+    Model(String),
+
+    #[error("Model not found: {model}")]
+    ModelNotFound { model: String },
+
+    #[error("Provider not found: {provider}")]
+    ProviderNotFound { provider: String },
+
+    #[error("Context window exceeded: {used} / {limit} tokens")]
+    ContextWindowExceeded { used: i64, limit: i64 },
+
+    #[error("Rate limit exceeded")]
+    RateLimitExceeded,
+
+    // Tool errors
+    #[error("Tool execution failed: {tool} - {message}")]
+    ToolExecution { tool: String, message: String },
+
+    #[error("Unknown tool: {name}")]
+    UnknownTool { name: String },
+
+    #[error("Tool timeout: {tool} after {timeout_ms}ms")]
+    ToolTimeout { tool: String, timeout_ms: u64 },
+
+    // Sandbox errors
+    #[error("Sandbox error: {0}")]
+    Sandbox(String),
+
+    #[error("Sandbox not available on this platform")]
+    SandboxNotAvailable,
+
+    #[error("Command denied by sandbox: {command}")]
+    SandboxDenied { command: String },
+
+    // File system errors
+    #[error("IO error: {0}")]
+    Io(#[from] std::io::Error),
+
+    #[error("File not found: {path}")]
+    FileNotFound { path: PathBuf },
+
+    #[error("Permission denied: {path}")]
+    PermissionDenied { path: PathBuf },
+
+    // Serialization errors
+    #[error("JSON error: {0}")]
+    Json(#[from] serde_json::Error),
+
+    #[error("TOML parse error: {0}")]
+    TomlParse(#[from] toml::de::Error),
+
+    // MCP errors
+    #[error("MCP error: {server} - {message}")]
+    Mcp { server: String, message: String },
+
+    #[error("MCP server not found: {server}")]
+    McpServerNotFound { server: String },
+
+    // mDNS errors
+    #[error("mDNS error: {0}")]
+    MdnsError(String),
+
+    // Internal errors
+    #[error("Internal error: {0}")]
+    Internal(String),
+
+    #[error("Channel closed")]
+    ChannelClosed,
+
+    #[error("Operation cancelled")]
+    Cancelled,
+
+    #[error("Snapshot error: {0}")]
+    Snapshot(String),
+
+    // Validation errors
+    #[error("Invalid input: {0}")]
+    InvalidInput(String),
+
+    // Not found error
+    #[error("Not found: {0}")]
+    NotFound(String),
+
+    // Serialization error
+    #[error("Serialization error: {0}")]
+    Serialization(String),
+
+    // Generic
+    #[error("{0}")]
+    Other(#[from] anyhow::Error),
+}
+
+impl CortexError {
+    /// Create an invalid input error.
+    pub fn invalid_input(message: impl Into<String>) -> Self {
+        Self::InvalidInput(message.into())
+    }
+}
+
+impl CortexError {
+    /// Create a configuration error.
+    pub fn config(message: impl Into<String>) -> Self {
+        Self::Config(message.into())
+    }
+
+    /// Create a model error.
+    pub fn model(message: impl Into<String>) -> Self {
+        Self::Model(message.into())
+    }
+
+    /// Create a sandbox error.
+    pub fn sandbox(message: impl Into<String>) -> Self {
+        Self::Sandbox(message.into())
+    }
+
+    /// Create an internal error.
+    pub fn internal(message: impl Into<String>) -> Self {
+        Self::Internal(message.into())
+    }
+
+    /// Create a tool execution error.
+    pub fn tool_execution(tool: impl Into<String>, message: impl Into<String>) -> Self {
+        Self::ToolExecution {
+            tool: tool.into(),
+            message: message.into(),
+        }
+    }
+
+    /// Create an MCP error.
+    pub fn mcp_error(message: impl Into<String>) -> Self {
+        Self::Mcp {
+            server: "unknown".into(),
+            message: message.into(),
+        }
+    }
+
+    /// Create an MCP error with server name.
+    pub fn mcp(server: impl Into<String>, message: impl Into<String>) -> Self {
+        Self::Mcp {
+            server: server.into(),
+            message: message.into(),
+        }
+    }
+
+    /// Create an mDNS error.
+    pub fn mdns(message: impl Into<String>) -> Self {
+        Self::MdnsError(message.into())
+    }
+
+    /// Check if this error is retriable.
+    pub fn is_retriable(&self) -> bool {
+        matches!(
+            self,
+            Self::Network(_)
+                | Self::Timeout
+                | Self::RateLimitExceeded
+                | Self::RateLimit(_)
+                | Self::ConnectionFailed { .. }
+                | Self::BackendUnavailable(_)
+        )
+    }
+
+    /// Check if this error indicates authentication issues.
+    pub fn is_auth_error(&self) -> bool {
+        matches!(
+            self,
+            Self::Auth(_) | Self::ApiKeyNotFound { .. } | Self::TokenExpired
+        )
+    }
+}
+
+/// Convert protocol error info to CortexError.
+impl From<cortex_protocol::CortexErrorInfo> for CortexError {
+    fn from(info: cortex_protocol::CortexErrorInfo) -> Self {
+        match info {
+            cortex_protocol::CortexErrorInfo::ContextWindowExceeded => {
+                Self::ContextWindowExceeded { used: 0, limit: 0 }
+            }
+            cortex_protocol::CortexErrorInfo::UsageLimitExceeded => Self::RateLimitExceeded,
+            cortex_protocol::CortexErrorInfo::Unauthorized => Self::Auth("Unauthorized".into()),
+            cortex_protocol::CortexErrorInfo::SandboxError => Self::Sandbox("Sandbox error".into()),
+            _ => Self::Internal("Unknown error".into()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_error_display() {
+        let err = CortexError::config("Missing API key");
+        assert_eq!(err.to_string(), "Configuration error: Missing API key");
+    }
+
+    #[test]
+    fn test_error_retriable() {
+        assert!(CortexError::RateLimitExceeded.is_retriable());
+        assert!(!CortexError::config("test").is_retriable());
+    }
+
+    #[test]
+    fn test_error_auth() {
+        assert!(CortexError::TokenExpired.is_auth_error());
+        assert!(!CortexError::model("test").is_auth_error());
+    }
+}

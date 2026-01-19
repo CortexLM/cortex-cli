@@ -1,0 +1,38 @@
+[package]
+name = "cortex-login"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Login and authentication for Cortex CLI"
+
+[lints]
+workspace = true
+
+[dependencies]
+cortex-protocol = { workspace = true }
+
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+reqwest = { workspace = true, features = ["json"] }
+axum = { workspace = true, features = ["http1", "tokio", "query"] }
+base64 = { workspace = true }
+sha2 = { workspace = true }
+url = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+dirs = { workspace = true }
+keyring = { workspace = true, features = ["linux-native"] }
+urlencoding = { workspace = true }
+rand = { workspace = true }
+
+# Security - credential encryption
+secrecy = { version = "0.10", features = ["serde"] }
+aes-gcm = "0.10"
+zeroize = { version = "1.8", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -1,0 +1,257 @@
+*fabric.txt*  Fabric CLI integration for Neovim
+
+==============================================================================
+CONTENTS                                                      *fabric-contents*
+
+    1. Introduction .......................... |fabric-introduction|
+    2. Requirements .......................... |fabric-requirements|
+    3. Installation .......................... |fabric-installation|
+    4. Configuration ......................... |fabric-configuration|
+    5. Commands .............................. |fabric-commands|
+    6. Keymaps ............................... |fabric-keymaps|
+    7. API ................................... |fabric-api|
+    8. Telescope ............................. |fabric-telescope|
+    9. Statusline ............................ |fabric-statusline|
+
+==============================================================================
+1. INTRODUCTION                                           *fabric-introduction*
+
+Fabric.nvim is a Neovim plugin that integrates with the Fabric CLI to provide
+AI-powered coding assistance directly in your editor.
+
+Features:
+- Interactive chat window
+- Code explanation, fixing, and refactoring
+- Streaming responses
+- Inline diff view for code changes
+- Telescope integration
+- Customizable keybindings
+
+==============================================================================
+2. REQUIREMENTS                                           *fabric-requirements*
+
+- Neovim >= 0.8
+- Fabric CLI running (default: http://localhost:3000)
+- curl (for HTTP requests)
+- Optional: telescope.nvim for enhanced UI
+
+==============================================================================
+3. INSTALLATION                                           *fabric-installation*
+
+Using lazy.nvim: >lua
+    {
+      "fabric/fabric.nvim",
+      config = function()
+        require("fabric").setup({
+          api_url = "http://localhost:3000",
+          model = "claude-3.5-sonnet",
+        })
+      end,
+    }
+<
+
+Using packer.nvim: >lua
+    use {
+      "fabric/fabric.nvim",
+      config = function()
+        require("fabric").setup()
+      end,
+    }
+<
+
+==============================================================================
+4. CONFIGURATION                                         *fabric-configuration*
+
+Call `require("fabric").setup(opts)` with your configuration: >lua
+
+    require("fabric").setup({
+      -- API endpoint for Fabric CLI
+      api_url = "http://localhost:3000",
+
+      -- Default model to use
+      model = "claude-3.5-sonnet",
+
+      -- Request timeout in milliseconds
+      timeout = 60000,
+
+      -- Enable streaming responses
+      stream = true,
+
+      -- Keymap configuration (set to false to disable)
+      keymaps = {
+        chat = "<leader>fc",      -- Toggle chat window
+        ask = "<leader>fa",       -- Quick ask prompt
+        explain = "<leader>fe",   -- Explain selection (visual)
+        fix = "<leader>fx",       -- Fix selection (visual)
+        refactor = "<leader>fr",  -- Refactor selection (visual)
+        review = "<leader>fv",    -- Review buffer
+      },
+
+      -- UI configuration
+      ui = {
+        chat_width = 80,
+        chat_height = 0.8,       -- Fraction of screen for float
+        chat_position = "right", -- "right", "left", "bottom", "float"
+        border = "rounded",      -- Border style
+
+        icons = {
+          user = ">",
+          assistant = "<",
+          thinking = "...",
+          error = "!",
+        },
+      },
+    })
+<
+
+==============================================================================
+5. COMMANDS                                                   *fabric-commands*
+
+*:FabricChat* [position]
+    Open the chat window. Optional position: float, right, left, bottom, top.
+
+*:FabricAsk* [prompt]
+    Ask a quick question. Opens input prompt if no argument given.
+
+*:FabricExplain*
+    Explain the visually selected code.
+
+*:FabricFix*
+    Fix bugs in the visually selected code. Shows diff view.
+
+*:FabricRefactor*
+    Refactor the visually selected code. Prompts for instructions.
+
+*:FabricReview*
+    Review the current buffer for bugs, performance, and style issues.
+
+*:FabricModel* [model]
+    Switch the AI model. Shows picker if no argument given.
+
+*:FabricHistory*
+    Browse and load previous chat conversations.
+
+*:FabricGenerate* [prompt]
+    Generate code from a description. Inserts at cursor.
+
+*:FabricClear*
+    Clear the current chat conversation.
+
+*:FabricCancel*
+    Cancel the current streaming request.
+
+==============================================================================
+6. KEYMAPS                                                     *fabric-keymaps*
+
+Default keymaps (can be customized in setup):
+
+Normal mode:
+    <leader>fc    Toggle chat window
+    <leader>fa    Quick ask prompt
+    <leader>fv    Review current buffer
+
+Visual mode:
+    <leader>fe    Explain selected code
+    <leader>fx    Fix selected code
+    <leader>fr    Refactor selected code
+
+Chat buffer keymaps:
+    q, <Esc>      Close chat
+    i, <CR>       New message
+    <C-c>         Cancel current request
+    C             Clear conversation
+    y             Copy last response
+
+Diff view keymaps:
+    a, <CR>       Accept changes
+    r             Reject changes
+    q, <Esc>      Close diff
+
+==============================================================================
+7. API                                                             *fabric-api*
+
+The plugin exposes Lua modules for programmatic access:
+
+>lua
+    local fabric = require("fabric")
+
+    -- Access submodules
+    fabric.config   -- Configuration
+    fabric.api      -- HTTP client
+    fabric.chat     -- Chat window
+    fabric.ui       -- UI components
+    fabric.diff     -- Diff view
+    fabric.commands -- Command implementations
+<
+
+API client: >lua
+    local api = require("fabric.api")
+
+    -- Send chat message (non-streaming)
+    api.chat(messages, function(response, err)
+      if err then print(err) return end
+      print(response.content)
+    end)
+
+    -- Send chat message (streaming)
+    api.chat_stream(messages,
+      function(chunk) io.write(chunk) end,
+      function(err) if err then print(err) end end
+    )
+
+    -- List models
+    api.list_models(function(models, err)
+      vim.print(models)
+    end)
+<
+
+Chat module: >lua
+    local chat = require("fabric.chat")
+
+    chat.open()           -- Open chat window
+    chat.close()          -- Close chat window
+    chat.toggle()         -- Toggle chat window
+    chat.send(message)    -- Send message
+    chat.clear()          -- Clear conversation
+    chat.cancel()         -- Cancel current request
+    chat.get_messages()   -- Get conversation history
+    chat.set_messages(m)  -- Set conversation history
+<
+
+==============================================================================
+8. TELESCOPE                                                 *fabric-telescope*
+
+If telescope.nvim is installed, additional pickers are available:
+
+>lua
+    :Telescope fabric          -- Action picker
+    :Telescope fabric models   -- Model picker
+    :Telescope fabric history  -- History picker
+<
+
+Or via Lua: >lua
+    require("fabric.telescope").actions()
+    require("fabric.telescope").models()
+    require("fabric.telescope").history()
+<
+
+==============================================================================
+9. STATUSLINE                                               *fabric-statusline*
+
+Add Fabric status to your statusline: >lua
+
+    -- lualine.nvim
+    require("lualine").setup({
+      sections = {
+        lualine_x = {
+          { require("fabric").statusline },
+        },
+      },
+    })
+
+    -- Manual statusline
+    vim.o.statusline = "%{%v:lua.require('fabric').statusline()%}"
+<
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:

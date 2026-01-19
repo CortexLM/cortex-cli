@@ -1,0 +1,16 @@
+[package]
+name = "cortex-keyring-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Keyring-based credential storage for Cortex CLI"
+
+[lints]
+workspace = true
+
+[dependencies]
+keyring = { workspace = true, features = ["linux-native"] }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]

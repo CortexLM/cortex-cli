@@ -1,0 +1,11 @@
+[package]
+name = "opentui-input"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Input handling for OpenTUI"
+
+[dependencies]
+crossterm = { workspace = true }
+bitflags = { workspace = true }
+smallvec = { workspace = true }

@@ -1,0 +1,780 @@
+//! Fabric Login - Authentication module for Cortex CLI.
+//!
+//! Provides various authentication methods:
+//! - API key authentication
+//! - Device code OAuth flow
+//! - PKCE OAuth flow
+//!
+//! Security features:
+//! - OS keychain integration (Windows Credential Manager, macOS Keychain, Linux Secret Service)
+//! - Encrypted file storage with AES-256-GCM
+//! - Secure memory handling with secrecy crate
+//! - File permissions enforcement (0600)
+
+pub mod device_code_auth;
+pub mod pkce;
+mod server;
+
+pub use device_code_auth::run_device_code_login;
+pub use server::{LoginServer, ServerOptions, ShutdownHandle, run_login_server};
+
+use anyhow::{Context, Result};
+use secrecy::{ExposeSecret, SecretString};
+use std::path::Path;
+use zeroize::Zeroize;
+
+/// Client ID for OAuth authentication.
+pub const CLIENT_ID: &str = "fabric-cli";
+
+/// Default OAuth issuer URL.
+pub const DEFAULT_ISSUER: &str = "https://auth.fabric.ai";
+
+/// Environment variable for API key.
+pub const API_KEY_ENV_VAR: &str = "FABRIC_API_KEY";
+
+/// Alternative environment variable for API key (OpenAI compatible).
+pub const OPENAI_API_KEY_ENV_VAR: &str = "OPENAI_API_KEY";
+
+/// Alternative environment variable for API key (Anthropic).
+pub const ANTHROPIC_API_KEY_ENV_VAR: &str = "ANTHROPIC_API_KEY";
+
+/// Service name for keyring storage.
+pub const KEYRING_SERVICE: &str = "fabric-cli";
+
+/// Account name for keyring storage.
+pub const KEYRING_ACCOUNT: &str = "auth";
+
+/// Authentication mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum AuthMode {
+    /// API key authentication.
+    ApiKey,
+    /// OAuth authentication.
+    OAuth,
+}
+
+impl std::fmt::Display for AuthMode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            AuthMode::ApiKey => write!(f, "api_key"),
+            AuthMode::OAuth => write!(f, "oauth"),
+        }
+    }
+}
+
+/// Authentication data stored locally (metadata only - secrets in keyring).
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AuthData {
+    /// Authentication mode.
+    pub mode: AuthMode,
+    /// Whether API key exists (actual key in keyring).
+    #[serde(default)]
+    pub has_api_key: bool,
+    /// Whether access token exists (actual token in keyring).
+    #[serde(default)]
+    pub has_access_token: bool,
+    /// Whether refresh token exists (actual token in keyring).
+    #[serde(default)]
+    pub has_refresh_token: bool,
+    /// Token expiration timestamp.
+    pub expires_at: Option<i64>,
+    /// Account ID.
+    pub account_id: Option<String>,
+}
+
+/// Secure auth data wrapper for runtime use.
+pub struct SecureAuthData {
+    /// Authentication mode.
+    pub mode: AuthMode,
+    /// API key (protected in memory).
+    api_key: Option<SecretString>,
+    /// Access token (protected in memory).
+    access_token: Option<SecretString>,
+    /// Refresh token (protected in memory).
+    refresh_token: Option<SecretString>,
+    /// Token expiration timestamp.
+    pub expires_at: Option<i64>,
+    /// Account ID.
+    pub account_id: Option<String>,
+}
+
+impl SecureAuthData {
+    /// Create new secure auth data with API key.
+    pub fn with_api_key(api_key: String) -> Self {
+        Self {
+            mode: AuthMode::ApiKey,
+            api_key: Some(SecretString::from(api_key)),
+            access_token: None,
+            refresh_token: None,
+            expires_at: None,
+            account_id: None,
+        }
+    }
+
+    /// Create new secure auth data with OAuth tokens.
+    pub fn with_oauth(
+        access_token: String,
+        refresh_token: Option<String>,
+        expires_at: Option<i64>,
+    ) -> Self {
+        Self {
+            mode: AuthMode::OAuth,
+            api_key: None,
+            access_token: Some(SecretString::from(access_token)),
+            refresh_token: refresh_token.map(SecretString::from),
+            expires_at,
+            account_id: None,
+        }
+    }
+
+    /// Check if the token is expired.
+    pub fn is_expired(&self) -> bool {
+        match self.expires_at {
+            Some(expires_at) => {
+                let now = chrono::Utc::now().timestamp();
+                now >= expires_at
+            }
+            None => false,
+        }
+    }
+
+    /// Get the current token (exposes the secret - use sparingly).
+    pub fn get_token(&self) -> Option<&str> {
+        match self.mode {
+            AuthMode::ApiKey => self.api_key.as_ref().map(|s| s.expose_secret().as_ref()),
+            AuthMode::OAuth => self
+                .access_token
+                .as_ref()
+                .map(|s| s.expose_secret().as_ref()),
+        }
+    }
+
+    /// Get the refresh token if available.
+    pub fn get_refresh_token(&self) -> Option<&str> {
+        self.refresh_token
+            .as_ref()
+            .map(|s| s.expose_secret().as_ref())
+    }
+
+    /// Convert to metadata for storage.
+    pub fn to_metadata(&self) -> AuthData {
+        AuthData {
+            mode: self.mode,
+            has_api_key: self.api_key.is_some(),
+            has_access_token: self.access_token.is_some(),
+            has_refresh_token: self.refresh_token.is_some(),
+            expires_at: self.expires_at,
+            account_id: self.account_id.clone(),
+        }
+    }
+}
+
+impl AuthData {
+    /// Create new auth data with API key (legacy compatibility).
+    pub fn with_api_key(api_key: String) -> Self {
+        // This is for migration - actual key stored separately
+        let _ = api_key;
+        Self {
+            mode: AuthMode::ApiKey,
+            has_api_key: true,
+            has_access_token: false,
+            has_refresh_token: false,
+            expires_at: None,
+            account_id: None,
+        }
+    }
+
+    /// Create new auth data with OAuth tokens (legacy compatibility).
+    pub fn with_oauth(
+        _access_token: String,
+        refresh_token: Option<String>,
+        expires_at: Option<i64>,
+    ) -> Self {
+        Self {
+            mode: AuthMode::OAuth,
+            has_api_key: false,
+            has_access_token: true,
+            has_refresh_token: refresh_token.is_some(),
+            expires_at,
+            account_id: None,
+        }
+    }
+
+    /// Check if the token is expired.
+    pub fn is_expired(&self) -> bool {
+        match self.expires_at {
+            Some(expires_at) => {
+                let now = chrono::Utc::now().timestamp();
+                now >= expires_at
+            }
+            None => false,
+        }
+    }
+
+    /// Get the current token - returns None as actual tokens are in keyring.
+    pub fn get_token(&self) -> Option<&str> {
+        // Actual tokens are stored in keyring, not in AuthData
+        None
+    }
+}
+
+/// Credential store mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CredentialsStoreMode {
+    /// Store credentials in the keyring (preferred).
+    #[default]
+    Keyring,
+    /// Store credentials in an encrypted file.
+    EncryptedFile,
+    /// Legacy: Store credentials in a file (deprecated).
+    File,
+}
+
+/// Load authentication data from storage.
+pub fn load_auth(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<Option<SecureAuthData>> {
+    match mode {
+        CredentialsStoreMode::Keyring => load_from_keyring(),
+        CredentialsStoreMode::EncryptedFile => load_from_encrypted_file(fabric_home),
+        CredentialsStoreMode::File => load_from_file_legacy(fabric_home),
+    }
+}
+
+/// Save authentication data to storage.
+pub fn save_auth(
+    fabric_home: &Path,
+    data: &SecureAuthData,
+    mode: CredentialsStoreMode,
+) -> Result<()> {
+    match mode {
+        CredentialsStoreMode::Keyring => save_to_keyring(data),
+        CredentialsStoreMode::EncryptedFile => save_to_encrypted_file(fabric_home, data),
+        CredentialsStoreMode::File => save_to_file_legacy(fabric_home, data),
+    }
+}
+
+/// Delete authentication data from storage.
+pub fn delete_auth(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
+    match mode {
+        CredentialsStoreMode::Keyring => delete_from_keyring(),
+        CredentialsStoreMode::EncryptedFile => delete_from_encrypted_file(fabric_home),
+        CredentialsStoreMode::File => delete_from_file_legacy(fabric_home),
+    }
+}
+
+/// Login with API key (stores securely).
+pub fn login_with_api_key(
+    fabric_home: &Path,
+    api_key: &str,
+    mode: CredentialsStoreMode,
+) -> Result<()> {
+    let data = SecureAuthData::with_api_key(api_key.to_string());
+    save_auth(fabric_home, &data, mode)?;
+    Ok(())
+}
+
+/// Logout and remove stored credentials.
+pub fn logout(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
+    delete_auth(fabric_home, mode)
+}
+
+// === Keyring storage (secure) ===
+
+/// Keyring keys for different credential types.
+const KEYRING_KEY_API: &str = "api_key";
+const KEYRING_KEY_ACCESS: &str = "access_token";
+const KEYRING_KEY_REFRESH: &str = "refresh_token";
+const KEYRING_KEY_METADATA: &str = "metadata";
+
+fn get_keyring_entry(account: &str) -> Result<keyring::Entry> {
+    keyring::Entry::new(KEYRING_SERVICE, account).context("Failed to access keyring")
+}
+
+fn load_from_keyring() -> Result<Option<SecureAuthData>> {
+    // Load metadata first
+    let metadata_entry = get_keyring_entry(KEYRING_KEY_METADATA)?;
+
+    let metadata: AuthData = match metadata_entry.get_password() {
+        Ok(json) => serde_json::from_str(&json).context("Failed to parse auth metadata")?,
+        Err(keyring::Error::NoEntry) => return Ok(None),
+        Err(e) => return Err(anyhow::anyhow!("Keyring error: {e}")),
+    };
+
+    // Load actual secrets based on metadata
+    let api_key = if metadata.has_api_key {
+        match get_keyring_entry(KEYRING_KEY_API)?.get_password() {
+            Ok(key) => Some(SecretString::from(key)),
+            Err(_) => None,
+        }
+    } else {
+        None
+    };
+
+    let access_token = if metadata.has_access_token {
+        match get_keyring_entry(KEYRING_KEY_ACCESS)?.get_password() {
+            Ok(token) => Some(SecretString::from(token)),
+            Err(_) => None,
+        }
+    } else {
+        None
+    };
+
+    let refresh_token = if metadata.has_refresh_token {
+        match get_keyring_entry(KEYRING_KEY_REFRESH)?.get_password() {
+            Ok(token) => Some(SecretString::from(token)),
+            Err(_) => None,
+        }
+    } else {
+        None
+    };
+
+    Ok(Some(SecureAuthData {
+        mode: metadata.mode,
+        api_key,
+        access_token,
+        refresh_token,
+        expires_at: metadata.expires_at,
+        account_id: metadata.account_id,
+    }))
+}
+
+fn save_to_keyring(data: &SecureAuthData) -> Result<()> {
+    // Save secrets
+    if let Some(ref api_key) = data.api_key {
+        get_keyring_entry(KEYRING_KEY_API)?
+            .set_password(api_key.expose_secret())
+            .context("Failed to save API key to keyring")?;
+    }
+
+    if let Some(ref access_token) = data.access_token {
+        get_keyring_entry(KEYRING_KEY_ACCESS)?
+            .set_password(access_token.expose_secret())
+            .context("Failed to save access token to keyring")?;
+    }
+
+    if let Some(ref refresh_token) = data.refresh_token {
+        get_keyring_entry(KEYRING_KEY_REFRESH)?
+            .set_password(refresh_token.expose_secret())
+            .context("Failed to save refresh token to keyring")?;
+    }
+
+    // Save metadata
+    let metadata = data.to_metadata();
+    let metadata_json = serde_json::to_string(&metadata).context("Failed to serialize metadata")?;
+
+    get_keyring_entry(KEYRING_KEY_METADATA)?
+        .set_password(&metadata_json)
+        .context("Failed to save metadata to keyring")?;
+
+    Ok(())
+}
+
+fn delete_from_keyring() -> Result<bool> {
+    let mut deleted = false;
+
+    // Delete all keyring entries
+    for key in &[
+        KEYRING_KEY_API,
+        KEYRING_KEY_ACCESS,
+        KEYRING_KEY_REFRESH,
+        KEYRING_KEY_METADATA,
+    ] {
+        if let Ok(entry) = get_keyring_entry(key) {
+            match entry.delete_credential() {
+                Ok(()) => deleted = true,
+                Err(keyring::Error::NoEntry) => {}
+                Err(e) => return Err(anyhow::anyhow!("Keyring error: {e}")),
+            }
+        }
+    }
+
+    Ok(deleted)
+}
+
+// === Encrypted file storage ===
+
+use aes_gcm::{
+    Aes256Gcm, KeyInit, Nonce,
+    aead::{Aead, OsRng, rand_core::RngCore},
+};
+
+const ENCRYPTED_AUTH_FILE: &str = "auth.enc";
+const NONCE_SIZE: usize = 12;
+const KEY_SIZE: usize = 32;
+
+/// Get or create encryption key from keyring.
+fn get_encryption_key() -> Result<[u8; KEY_SIZE]> {
+    let entry = keyring::Entry::new(KEYRING_SERVICE, "encryption-key")
+        .context("Failed to access keyring for encryption key")?;
+
+    match entry.get_password() {
+        Ok(key_b64) => {
+            let key_bytes =
+                base64::Engine::decode(&base64::engine::general_purpose::STANDARD, &key_b64)
+                    .context("Invalid encryption key")?;
+            if key_bytes.len() != KEY_SIZE {
+                return Err(anyhow::anyhow!("Invalid encryption key length"));
+            }
+            let mut key = [0u8; KEY_SIZE];
+            key.copy_from_slice(&key_bytes);
+            Ok(key)
+        }
+        Err(keyring::Error::NoEntry) => {
+            // Generate new key
+            let mut key = [0u8; KEY_SIZE];
+            OsRng.fill_bytes(&mut key);
+
+            let key_b64 = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &key);
+            entry
+                .set_password(&key_b64)
+                .context("Failed to store encryption key")?;
+
+            Ok(key)
+        }
+        Err(e) => Err(anyhow::anyhow!("Keyring error: {e}")),
+    }
+}
+
+fn encrypted_auth_path(fabric_home: &Path) -> std::path::PathBuf {
+    fabric_home.join(ENCRYPTED_AUTH_FILE)
+}
+
+fn load_from_encrypted_file(fabric_home: &Path) -> Result<Option<SecureAuthData>> {
+    let path = encrypted_auth_path(fabric_home);
+
+    if !path.exists() {
+        return Ok(None);
+    }
+
+    let encrypted_data = std::fs::read(&path)
+        .with_context(|| format!("Failed to read encrypted auth file: {}", path.display()))?;
+
+    if encrypted_data.len() < NONCE_SIZE {
+        return Err(anyhow::anyhow!("Invalid encrypted auth file"));
+    }
+
+    // Extract nonce and ciphertext
+    let nonce_bytes = &encrypted_data[..NONCE_SIZE];
+    let ciphertext = &encrypted_data[NONCE_SIZE..];
+
+    // Get encryption key
+    let key = get_encryption_key()?;
+
+    // Decrypt
+    let cipher =
+        Aes256Gcm::new_from_slice(&key).map_err(|e| anyhow::anyhow!("Cipher init failed: {e}"))?;
+    let nonce = Nonce::from_slice(nonce_bytes);
+
+    let plaintext = cipher
+        .decrypt(nonce, ciphertext)
+        .map_err(|e| anyhow::anyhow!("Decryption failed: {e}"))?;
+
+    let mut json_str = String::from_utf8(plaintext).context("Invalid UTF-8 in decrypted data")?;
+
+    // Parse the stored data
+    let stored: StoredSecureAuth =
+        serde_json::from_str(&json_str).context("Failed to parse decrypted auth data")?;
+
+    // Clear the plaintext from memory
+    json_str.zeroize();
+
+    Ok(Some(SecureAuthData {
+        mode: stored.mode,
+        api_key: stored.api_key.map(SecretString::from),
+        access_token: stored.access_token.map(SecretString::from),
+        refresh_token: stored.refresh_token.map(SecretString::from),
+        expires_at: stored.expires_at,
+        account_id: stored.account_id,
+    }))
+}
+
+fn save_to_encrypted_file(fabric_home: &Path, data: &SecureAuthData) -> Result<()> {
+    let path = encrypted_auth_path(fabric_home);
+
+    // Create directory if needed
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)
+            .with_context(|| format!("Failed to create directory: {}", parent.display()))?;
+    }
+
+    // Convert to storable format
+    let stored = StoredSecureAuth {
+        mode: data.mode,
+        api_key: data.api_key.as_ref().map(|s| s.expose_secret().to_string()),
+        access_token: data
+            .access_token
+            .as_ref()
+            .map(|s| s.expose_secret().to_string()),
+        refresh_token: data
+            .refresh_token
+            .as_ref()
+            .map(|s| s.expose_secret().to_string()),
+        expires_at: data.expires_at,
+        account_id: data.account_id.clone(),
+    };
+
+    let mut json = serde_json::to_string(&stored).context("Failed to serialize auth data")?;
+
+    // Get encryption key
+    let key = get_encryption_key()?;
+
+    // Generate nonce
+    let mut nonce_bytes = [0u8; NONCE_SIZE];
+    OsRng.fill_bytes(&mut nonce_bytes);
+    let nonce = Nonce::from_slice(&nonce_bytes);
+
+    // Encrypt
+    let cipher =
+        Aes256Gcm::new_from_slice(&key).map_err(|e| anyhow::anyhow!("Cipher init failed: {e}"))?;
+
+    let ciphertext = cipher
+        .encrypt(nonce, json.as_bytes())
+        .map_err(|e| anyhow::anyhow!("Encryption failed: {e}"))?;
+
+    // Clear plaintext
+    json.zeroize();
+
+    // Write nonce + ciphertext
+    let mut output = Vec::with_capacity(NONCE_SIZE + ciphertext.len());
+    output.extend_from_slice(&nonce_bytes);
+    output.extend_from_slice(&ciphertext);
+
+    std::fs::write(&path, &output)
+        .with_context(|| format!("Failed to write encrypted auth file: {}", path.display()))?;
+
+    // Set restrictive permissions
+    set_file_permissions(&path)?;
+
+    Ok(())
+}
+
+fn delete_from_encrypted_file(fabric_home: &Path) -> Result<bool> {
+    let path = encrypted_auth_path(fabric_home);
+
+    if !path.exists() {
+        return Ok(false);
+    }
+
+    // Overwrite with random data before deleting (secure deletion)
+    if let Ok(metadata) = std::fs::metadata(&path) {
+        let size = metadata.len() as usize;
+        let mut random_data = vec![0u8; size];
+        OsRng.fill_bytes(&mut random_data);
+        let _ = std::fs::write(&path, &random_data);
+    }
+
+    std::fs::remove_file(&path)
+        .with_context(|| format!("Failed to delete encrypted auth file: {}", path.display()))?;
+
+    Ok(true)
+}
+
+/// Stored secure auth data format.
+#[derive(serde::Serialize, serde::Deserialize)]
+struct StoredSecureAuth {
+    mode: AuthMode,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    api_key: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    access_token: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    refresh_token: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    expires_at: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    account_id: Option<String>,
+}
+
+// === Legacy file storage (deprecated) ===
+
+fn auth_file_path(fabric_home: &Path) -> std::path::PathBuf {
+    fabric_home.join("auth.json")
+}
+
+fn load_from_file_legacy(fabric_home: &Path) -> Result<Option<SecureAuthData>> {
+    let path = auth_file_path(fabric_home);
+
+    if !path.exists() {
+        return Ok(None);
+    }
+
+    tracing::warn!(
+        "Loading from legacy unencrypted auth.json - please re-login to migrate to secure storage"
+    );
+
+    let content = std::fs::read_to_string(&path)
+        .with_context(|| format!("Failed to read auth file: {}", path.display()))?;
+
+    let legacy: LegacyAuthData =
+        serde_json::from_str(&content).context("Failed to parse legacy auth data")?;
+
+    Ok(Some(SecureAuthData {
+        mode: legacy.mode,
+        api_key: legacy.api_key.map(SecretString::from),
+        access_token: legacy.access_token.map(SecretString::from),
+        refresh_token: legacy.refresh_token.map(SecretString::from),
+        expires_at: legacy.expires_at,
+        account_id: legacy.account_id,
+    }))
+}
+
+fn save_to_file_legacy(fabric_home: &Path, data: &SecureAuthData) -> Result<()> {
+    tracing::warn!("Saving to legacy unencrypted auth.json - this is deprecated");
+
+    let path = auth_file_path(fabric_home);
+
+    // Create directory if needed
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)
+            .with_context(|| format!("Failed to create directory: {}", parent.display()))?;
+    }
+
+    let legacy = LegacyAuthData {
+        mode: data.mode,
+        api_key: data.api_key.as_ref().map(|s| s.expose_secret().to_string()),
+        access_token: data
+            .access_token
+            .as_ref()
+            .map(|s| s.expose_secret().to_string()),
+        refresh_token: data
+            .refresh_token
+            .as_ref()
+            .map(|s| s.expose_secret().to_string()),
+        expires_at: data.expires_at,
+        account_id: data.account_id.clone(),
+    };
+
+    let json = serde_json::to_string_pretty(&legacy).context("Failed to serialize auth data")?;
+
+    std::fs::write(&path, json)
+        .with_context(|| format!("Failed to write auth file: {}", path.display()))?;
+
+    // Set restrictive permissions
+    set_file_permissions(&path)?;
+
+    Ok(())
+}
+
+fn delete_from_file_legacy(fabric_home: &Path) -> Result<bool> {
+    let path = auth_file_path(fabric_home);
+
+    if !path.exists() {
+        return Ok(false);
+    }
+
+    std::fs::remove_file(&path)
+        .with_context(|| format!("Failed to delete auth file: {}", path.display()))?;
+
+    Ok(true)
+}
+
+/// Legacy auth data format for migration.
+#[derive(serde::Serialize, serde::Deserialize)]
+struct LegacyAuthData {
+    mode: AuthMode,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    api_key: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    access_token: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    refresh_token: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    expires_at: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    account_id: Option<String>,
+}
+
+/// Set restrictive file permissions (0600 on Unix).
+fn set_file_permissions(path: &Path) -> Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let perms = std::fs::Permissions::from_mode(0o600);
+        std::fs::set_permissions(path, perms)
+            .with_context(|| format!("Failed to set permissions on {}", path.display()))?;
+    }
+
+    #[cfg(not(unix))]
+    {
+        let _ = path; // Suppress unused warning on Windows
+    }
+
+    Ok(())
+}
+
+/// Mask an API key for safe display.
+pub fn safe_format_key(key: &str) -> String {
+    if key.len() <= 13 {
+        return "***".to_string();
+    }
+    let prefix = &key[..8];
+    let suffix = &key[key.len() - 5..];
+    format!("{prefix}***{suffix}")
+}
+
+/// Migrate from legacy storage to secure storage.
+pub fn migrate_to_secure_storage(fabric_home: &Path) -> Result<bool> {
+    // Try to load from legacy file
+    if let Ok(Some(data)) = load_from_file_legacy(fabric_home) {
+        // Save to keyring (primary secure storage)
+        save_to_keyring(&data)?;
+
+        // Delete legacy file (secure deletion)
+        let legacy_path = auth_file_path(fabric_home);
+        if legacy_path.exists() {
+            // Overwrite with random data
+            if let Ok(metadata) = std::fs::metadata(&legacy_path) {
+                let size = metadata.len() as usize;
+                let mut random_data = vec![0u8; size];
+                OsRng.fill_bytes(&mut random_data);
+                let _ = std::fs::write(&legacy_path, &random_data);
+            }
+            std::fs::remove_file(&legacy_path)?;
+        }
+
+        tracing::info!("Migrated credentials from legacy file to secure keyring storage");
+        return Ok(true);
+    }
+
+    Ok(false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_safe_format_key_long() {
+        let key = "sk-proj-1234567890ABCDE";
+        assert_eq!(safe_format_key(key), "sk-proj-***ABCDE");
+    }
+
+    #[test]
+    fn test_safe_format_key_short() {
+        let key = "sk-proj-12345";
+        assert_eq!(safe_format_key(key), "***");
+    }
+
+    #[test]
+    fn test_secure_auth_data_api_key() {
+        let data = SecureAuthData::with_api_key("test-key".to_string());
+        assert_eq!(data.mode, AuthMode::ApiKey);
+        assert_eq!(data.get_token(), Some("test-key"));
+    }
+
+    #[test]
+    fn test_secure_auth_data_oauth() {
+        let data =
+            SecureAuthData::with_oauth("access".to_string(), Some("refresh".to_string()), None);
+        assert_eq!(data.mode, AuthMode::OAuth);
+        assert_eq!(data.get_token(), Some("access"));
+        assert_eq!(data.get_refresh_token(), Some("refresh"));
+    }
+
+    #[test]
+    fn test_auth_data_metadata() {
+        let data = SecureAuthData::with_api_key("test".to_string());
+        let metadata = data.to_metadata();
+        assert!(metadata.has_api_key);
+        assert!(!metadata.has_access_token);
+    }
+}

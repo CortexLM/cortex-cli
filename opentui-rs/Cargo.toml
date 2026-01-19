@@ -1,0 +1,25 @@
+[package]
+name = "opentui-rs"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "A high-performance terminal UI framework for Rust"
+repository = "https://github.com/example/opentui-rs"
+authors = ["OpenTUI Contributors"]
+
+[dependencies]
+opentui-core = { path = "crates/opentui-core" }
+opentui-buffer = { path = "crates/opentui-buffer" }
+opentui-terminal = { path = "crates/opentui-terminal" }
+opentui-layout = { path = "crates/opentui-layout" }
+opentui-widgets = { path = "crates/opentui-widgets" }
+opentui-input = { path = "crates/opentui-input" }
+opentui-text = { path = "crates/opentui-text" }
+opentui-syntax = { path = "crates/opentui-syntax" }
+
+# Part of parent orion workspace - no local [workspace] section
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3

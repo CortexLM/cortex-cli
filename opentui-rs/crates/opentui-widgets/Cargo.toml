@@ -1,0 +1,16 @@
+[package]
+name = "opentui-widgets"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Widget library for OpenTUI"
+
+[dependencies]
+opentui-core = { path = "../opentui-core" }
+opentui-buffer = { path = "../opentui-buffer" }
+unicode-segmentation = { workspace = true }
+unicode-width = { workspace = true }
+smallvec = { workspace = true }
+
+[dev-dependencies]
+# For testing

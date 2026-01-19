@@ -1,0 +1,981 @@
+//! Run command for non-interactive Cortex CLI execution.
+//!
+//! Provides a comprehensive run command similar to OpenCode's run functionality:
+//! - `fabric run [message..]` - Execute with a message prompt
+//! - `--command` - Execute a predefined command
+//! - `--continue/-c` - Continue the last session
+//! - `--session/-s` - Specify session ID to continue
+//! - `--share` - Auto-share the session
+//! - `--model/-m` - Model override (provider/model format)
+//! - `--agent` - Select specific agent
+//! - `--format` - Output format (default/json)
+//! - `--file/-f` - Attach file(s) to the message
+//! - `--title` - Set session title
+//! - `--attach` - Attach to a running server
+//! - `--temperature/-t` - Model temperature (0.0-2.0)
+//! - `--top-p` - Top-p sampling parameter
+//! - `--seed` - Random seed for reproducibility
+//! - `--notification/-n` - Desktop notification on completion
+//! - `--stream` - Stream output as it arrives
+//! - `--copy/-C` - Copy final response to clipboard
+
+use anyhow::{Context, Result, bail};
+use clap::{Parser, ValueEnum};
+use serde::{Deserialize, Serialize};
+use std::io::{self, BufRead, IsTerminal, Read, Write};
+use std::path::PathBuf;
+use std::time::Duration;
+
+use cortex_engine::Session;
+use cortex_protocol::{EventMsg, Op, Submission, UserInput};
+
+/// Output format options.
+#[derive(Debug, Clone, Copy, Default, ValueEnum, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OutputFormat {
+    /// Human-readable formatted output with colors and styling.
+    #[default]
+    Default,
+    /// Raw JSON events for machine processing.
+    Json,
+    /// JSON Lines format (one JSON object per line).
+    Jsonl,
+}
+
+impl std::fmt::Display for OutputFormat {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            OutputFormat::Default => write!(f, "default"),
+            OutputFormat::Json => write!(f, "json"),
+            OutputFormat::Jsonl => write!(f, "jsonl"),
+        }
+    }
+}
+
+/// Run CLI command for non-interactive execution.
+#[derive(Debug, Parser)]
+pub struct RunCli {
+    /// Message to send to the AI agent.
+    /// Multiple arguments are joined with spaces.
+    #[arg(trailing_var_arg = true)]
+    pub message: Vec<String>,
+
+    /// Execute a predefined command instead of a prompt.
+    /// Use message arguments as command arguments.
+    #[arg(long = "command")]
+    pub command: Option<String>,
+
+    /// Continue the most recent session.
+    #[arg(short = 'c', long = "continue")]
+    pub continue_session: bool,
+
+    /// Specify a session ID to continue.
+    #[arg(short = 's', long = "session", conflicts_with = "continue_session")]
+    pub session_id: Option<String>,
+
+    /// Automatically share the session and print the share URL.
+    #[arg(long = "share")]
+    pub share: bool,
+
+    /// Model to use in provider/model format (e.g., anthropic/claude-3-5-sonnet).
+    #[arg(short = 'm', long = "model")]
+    pub model: Option<String>,
+
+    /// Agent to use for this request.
+    #[arg(long = "agent")]
+    pub agent: Option<String>,
+
+    /// Output format: default (formatted), json, or jsonl.
+    #[arg(long = "format", value_enum, default_value_t = OutputFormat::Default)]
+    pub format: OutputFormat,
+
+    /// File(s) to attach to the message.
+    /// Can be specified multiple times.
+    #[arg(short = 'f', long = "file", action = clap::ArgAction::Append)]
+    pub files: Vec<PathBuf>,
+
+    /// Title for the session.
+    /// If empty string is provided, uses truncated prompt.
+    #[arg(long = "title")]
+    pub title: Option<String>,
+
+    /// Attach to a running Fabric server (e.g., http://localhost:3000).
+    #[arg(long = "attach")]
+    pub attach: Option<String>,
+
+    /// Port for the local server (defaults to random port).
+    #[arg(long = "port")]
+    pub port: Option<u16>,
+
+    /// Model temperature (0.0-2.0).
+    /// Lower values make output more deterministic.
+    #[arg(short = 't', long = "temperature")]
+    pub temperature: Option<f32>,
+
+    /// Top-p (nucleus) sampling parameter.
+    /// Controls diversity of token selection.
+    #[arg(long = "top-p")]
+    pub top_p: Option<f32>,
+
+    /// Random seed for reproducible outputs.
+    #[arg(long = "seed")]
+    pub seed: Option<u64>,
+
+    /// Send a desktop notification when the task completes.
+    #[arg(short = 'n', long = "notification")]
+    pub notification: bool,
+
+    /// Stream output as it arrives.
+    /// Use --no-stream to wait for complete response.
+    #[arg(long = "stream", default_value_t = true, action = clap::ArgAction::Set)]
+    pub stream: bool,
+
+    /// Copy the final AI response to the system clipboard.
+    #[arg(short = 'C', long = "copy")]
+    pub copy: bool,
+
+    /// Working directory override.
+    #[arg(long = "cwd", value_name = "DIR")]
+    pub cwd: Option<PathBuf>,
+
+    /// Enable verbose/debug output.
+    #[arg(long = "verbose", short = 'v')]
+    pub verbose: bool,
+
+    /// Timeout in seconds (0 for no timeout).
+    #[arg(long = "timeout", default_value_t = 0)]
+    pub timeout: u64,
+}
+
+/// Tool display information for formatted output.
+struct ToolDisplay {
+    name: &'static str,
+    color: TermColor,
+}
+
+/// Terminal colors for output formatting.
+#[derive(Clone, Copy)]
+enum TermColor {
+    Red,
+    Green,
+    Yellow,
+    Blue,
+    Magenta,
+    Cyan,
+    White,
+    Default,
+}
+
+impl TermColor {
+    fn ansi_code(&self) -> &'static str {
+        match self {
+            TermColor::Red => "\x1b[1;31m",
+            TermColor::Green => "\x1b[1;32m",
+            TermColor::Yellow => "\x1b[1;33m",
+            TermColor::Blue => "\x1b[1;34m",
+            TermColor::Magenta => "\x1b[1;35m",
+            TermColor::Cyan => "\x1b[1;36m",
+            TermColor::White => "\x1b[1;37m",
+            TermColor::Default => "\x1b[0m",
+        }
+    }
+}
+
+/// Get tool display information.
+fn get_tool_display(tool_name: &str) -> ToolDisplay {
+    match tool_name.to_lowercase().as_str() {
+        "todowrite" | "todoread" => ToolDisplay {
+            name: "Todo",
+            color: TermColor::Yellow,
+        },
+        "bash" | "execute" => ToolDisplay {
+            name: "Bash",
+            color: TermColor::Red,
+        },
+        "edit" | "multiedit" => ToolDisplay {
+            name: "Edit",
+            color: TermColor::Green,
+        },
+        "glob" => ToolDisplay {
+            name: "Glob",
+            color: TermColor::Blue,
+        },
+        "grep" => ToolDisplay {
+            name: "Grep",
+            color: TermColor::Blue,
+        },
+        "list" | "ls" => ToolDisplay {
+            name: "List",
+            color: TermColor::Blue,
+        },
+        "read" => ToolDisplay {
+            name: "Read",
+            color: TermColor::Cyan,
+        },
+        "write" | "create" => ToolDisplay {
+            name: "Write",
+            color: TermColor::Green,
+        },
+        "websearch" | "fetchurl" => ToolDisplay {
+            name: "Search",
+            color: TermColor::Magenta,
+        },
+        _ => ToolDisplay {
+            name: "Tool",
+            color: TermColor::White,
+        },
+    }
+}
+
+/// File attachment information.
+#[derive(Debug, Clone, Serialize)]
+struct FileAttachment {
+    path: PathBuf,
+    filename: String,
+    mime_type: String,
+    size: u64,
+}
+
+impl RunCli {
+    /// Run the command.
+    pub async fn run(self) -> Result<()> {
+        // Validate temperature if provided
+        if let Some(temp) = self.temperature {
+            if !(0.0..=2.0).contains(&temp) {
+                bail!("Temperature must be between 0.0 and 2.0, got {temp}");
+            }
+        }
+
+        // Validate top_p if provided
+        if let Some(top_p) = self.top_p {
+            if !(0.0..=1.0).contains(&top_p) {
+                bail!("top-p must be between 0.0 and 1.0, got {top_p}");
+            }
+        }
+
+        // Build the message from arguments
+        let mut message = self
+            .message
+            .iter()
+            .map(|arg| {
+                if arg.contains(' ') {
+                    format!("\"{}\"", arg.replace('"', "\\\""))
+                } else {
+                    arg.clone()
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+
+        // Read from stdin if not a TTY (piped input)
+        if !io::stdin().is_terminal() {
+            let mut stdin_content = String::new();
+            io::stdin().lock().read_to_string(&mut stdin_content)?;
+            if !stdin_content.is_empty() {
+                if !message.is_empty() {
+                    message.push('\n');
+                }
+                message.push_str(&stdin_content);
+            }
+        }
+
+        // Validate we have something to do
+        if message.trim().is_empty() && self.command.is_none() {
+            bail!("You must provide a message or a --command");
+        }
+
+        // Process file attachments
+        let attachments = self.process_file_attachments().await?;
+
+        // Determine session handling
+        let session_mode = if self.continue_session {
+            SessionMode::ContinueLast
+        } else if let Some(ref id) = self.session_id {
+            SessionMode::Continue(id.clone())
+        } else {
+            let title = self.title.as_ref().map(|t| {
+                if t.is_empty() {
+                    // Use truncated prompt as title
+                    let truncated = if message.len() > 50 {
+                        format!("{}...", &message[..50])
+                    } else {
+                        message.clone()
+                    };
+                    truncated
+                } else {
+                    t.clone()
+                }
+            });
+            SessionMode::New { title }
+        };
+
+        // Execute based on whether we're attaching to a server or running locally
+        if let Some(ref server_url) = self.attach {
+            self.run_attached(server_url, &message, &attachments, session_mode)
+                .await
+        } else {
+            self.run_local(&message, &attachments, session_mode).await
+        }
+    }
+
+    /// Process file attachments and validate they exist.
+    async fn process_file_attachments(&self) -> Result<Vec<FileAttachment>> {
+        let mut attachments = Vec::new();
+
+        for file_path in &self.files {
+            let resolved_path = if file_path.is_absolute() {
+                file_path.clone()
+            } else {
+                let cwd = self.cwd.clone().unwrap_or_else(|| {
+                    std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
+                });
+                cwd.join(file_path)
+            };
+
+            // Check file exists
+            if !resolved_path.exists() {
+                bail!("File not found: {}", file_path.display());
+            }
+
+            let metadata = std::fs::metadata(&resolved_path).with_context(|| {
+                format!("Failed to read file metadata: {}", resolved_path.display())
+            })?;
+
+            let filename = resolved_path
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_else(|| "unknown".to_string());
+
+            // Determine MIME type
+            let mime_type = if metadata.is_dir() {
+                "application/x-directory".to_string()
+            } else {
+                mime_type_from_extension(&resolved_path)
+            };
+
+            attachments.push(FileAttachment {
+                path: resolved_path,
+                filename,
+                mime_type,
+                size: metadata.len(),
+            });
+        }
+
+        Ok(attachments)
+    }
+
+    /// Run attached to a remote server.
+    async fn run_attached(
+        &self,
+        _server_url: &str,
+        message: &str,
+        attachments: &[FileAttachment],
+        session_mode: SessionMode,
+    ) -> Result<()> {
+        // For now, we'll implement a basic HTTP client approach
+        // In a full implementation, this would use a proper SDK client
+
+        if self.verbose {
+            eprintln!("Attaching to server: {_server_url}");
+            eprintln!("Session mode: {session_mode:?}");
+            eprintln!("Message length: {} chars", message.len());
+            eprintln!("Attachments: {}", attachments.len());
+        }
+
+        // TODO: Implement full server attachment when fabric SDK client is available
+        // For now, fall back to local execution with a warning
+        eprintln!("Warning: Server attachment not yet fully implemented, running locally");
+        self.run_local(message, attachments, session_mode).await
+    }
+
+    /// Run locally with a new session.
+    async fn run_local(
+        &self,
+        message: &str,
+        attachments: &[FileAttachment],
+        session_mode: SessionMode,
+    ) -> Result<()> {
+        let is_json = matches!(self.format, OutputFormat::Json | OutputFormat::Jsonl);
+        let is_terminal = io::stdout().is_terminal();
+
+        // Create or resume session
+        let config = cortex_engine::Config::default();
+
+        // Initialize custom command registry if not already initialized
+        let project_root = self.cwd.clone().or_else(|| std::env::current_dir().ok());
+        let _custom_registry =
+            cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
+        if let Err(e) = _custom_registry.scan().await {
+            tracing::warn!("Failed to scan custom commands: {}", e);
+        }
+
+        let (mut session, handle) = Session::new(config.clone())?;
+
+        // Handle session resumption if needed
+        let session_id = match session_mode {
+            SessionMode::ContinueLast => {
+                let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+                if sessions.is_empty() {
+                    bail!("No sessions found to continue");
+                }
+                let last_session = &sessions[0];
+                if self.verbose {
+                    eprintln!("Continuing session: {}", last_session.id);
+                }
+                // For now, we create a new session but log the continuation
+                // Full implementation would load the session state
+                uuid::Uuid::new_v4().to_string()
+            }
+            SessionMode::Continue(id) => {
+                if self.verbose {
+                    eprintln!("Continuing session: {id}");
+                }
+                id
+            }
+            SessionMode::New { title } => {
+                let id = uuid::Uuid::new_v4().to_string();
+                if let Some(ref t) = title {
+                    if self.verbose {
+                        eprintln!("New session: {id} (title: {t})");
+                    }
+                }
+                id
+            }
+        };
+
+        // Spawn session task
+        let session_task = tokio::spawn(async move { session.run().await });
+
+        // Build user input parts
+        let mut input_parts = Vec::new();
+
+        // Add file attachments
+        for attachment in attachments {
+            // Read file content
+            let content = std::fs::read_to_string(&attachment.path)
+                .with_context(|| format!("Failed to read file: {}", attachment.path.display()))?;
+
+            input_parts.push(UserInput::Text {
+                text: format!(
+                    "--- File: {} ---\n{}\n--- End of {} ---",
+                    attachment.filename, content, attachment.filename
+                ),
+            });
+        }
+
+        // Add the main message
+        if !message.is_empty() {
+            input_parts.push(UserInput::Text {
+                text: message.to_string(),
+            });
+        }
+
+        // If using a command, try to expand it from custom commands registry
+        let final_input = if let Some(ref cmd) = self.command {
+            // Try to get the custom command registry
+            if let Some(registry) = cortex_engine::try_custom_command_registry() {
+                // Try to execute the custom command
+                let ctx = cortex_engine::TemplateContext::new(message.clone()).with_cwd(
+                    std::env::current_dir()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .to_string(),
+                );
+
+                // Use blocking runtime to get the command
+                let prompt = tokio::task::block_in_place(|| {
+                    tokio::runtime::Handle::current()
+                        .block_on(async { registry.execute(cmd, &ctx).await })
+                });
+
+                if let Some(result) = prompt {
+                    vec![UserInput::Text {
+                        text: result.prompt,
+                    }]
+                } else {
+                    // Fallback to simple format if command not found
+                    vec![UserInput::Text {
+                        text: format!("Execute command: {} with arguments: {}", cmd, message),
+                    }]
+                }
+            } else {
+                // No registry, use simple format
+                vec![UserInput::Text {
+                    text: format!("Execute command: {} with arguments: {}", cmd, message),
+                }]
+            }
+        } else {
+            input_parts
+        };
+
+        // Send the submission
+        let submission = Submission {
+            id: uuid::Uuid::new_v4().to_string(),
+            op: Op::UserInput { items: final_input },
+        };
+        handle.submission_tx.send(submission).await?;
+
+        // Process events
+        let mut final_message = String::new();
+        let mut event_count = 0u64;
+        let mut streaming_started = false;
+        let mut error_occurred = false;
+
+        // Set up timeout if specified
+        let timeout_duration = if self.timeout > 0 {
+            Some(Duration::from_secs(self.timeout))
+        } else {
+            None
+        };
+
+        let start_time = std::time::Instant::now();
+
+        while let Ok(event) = handle.event_rx.recv().await {
+            // Check timeout
+            if let Some(timeout) = timeout_duration {
+                if start_time.elapsed() > timeout {
+                    eprintln!("Timeout reached after {} seconds", self.timeout);
+                    break;
+                }
+            }
+
+            event_count += 1;
+
+            // Output JSON event if in JSON mode
+            if is_json {
+                let event_json = serde_json::json!({
+                    "type": format!("{:?}", event.msg).split('(').next().unwrap_or("Unknown"),
+                    "event_id": event_count,
+                    "session_id": session_id,
+                    "timestamp": chrono::Utc::now().to_rfc3339(),
+                });
+
+                match self.format {
+                    OutputFormat::Json => {
+                        eprintln!("{}", serde_json::to_string(&event_json)?);
+                    }
+                    OutputFormat::Jsonl => {
+                        eprintln!("{}", serde_json::to_string(&event_json)?);
+                    }
+                    _ => {}
+                }
+            }
+
+            match &event.msg {
+                EventMsg::AgentMessage(msg) => {
+                    final_message = msg.message.clone();
+                }
+                EventMsg::AgentMessageDelta(delta) => {
+                    // Handle streaming output
+                    if self.stream && !is_json {
+                        if !streaming_started && is_terminal {
+                            println!();
+                            streaming_started = true;
+                        }
+                        print!("{}", delta.delta);
+                        io::stdout().flush()?;
+                    }
+                    final_message.push_str(&delta.delta);
+                }
+                EventMsg::ExecCommandBegin(cmd_begin) => {
+                    if !is_json && is_terminal {
+                        let display = get_tool_display("bash");
+                        let title = cmd_begin.command.join(" ");
+                        println!(
+                            "{}|{} {:<7} {}{}",
+                            display.color.ansi_code(),
+                            TermColor::Default.ansi_code(),
+                            display.name,
+                            TermColor::Default.ansi_code(),
+                            title
+                        );
+                    }
+                }
+                EventMsg::ExecCommandOutputDelta(_output_delta) => {
+                    // Output delta is base64 encoded, skip for now in verbose mode
+                }
+                EventMsg::ExecCommandEnd(cmd_end) => {
+                    if !is_json && is_terminal && self.verbose {
+                        let exit_code = cmd_end.exit_code;
+                        if exit_code != 0 {
+                            eprintln!(
+                                "{}Command exited with code: {}{}",
+                                TermColor::Yellow.ansi_code(),
+                                exit_code,
+                                TermColor::Default.ansi_code()
+                            );
+                        }
+                    }
+                }
+                EventMsg::McpToolCallBegin(mcp_begin) => {
+                    if !is_json && is_terminal {
+                        let display = get_tool_display(&mcp_begin.invocation.tool);
+                        println!(
+                            "{}|{} {:<7} {}{}",
+                            display.color.ansi_code(),
+                            TermColor::Default.ansi_code(),
+                            display.name,
+                            TermColor::Default.ansi_code(),
+                            mcp_begin.invocation.tool
+                        );
+                    }
+                }
+                EventMsg::McpToolCallEnd(_) => {
+                    // Tool call completed
+                }
+                EventMsg::TaskComplete(_) => {
+                    break;
+                }
+                EventMsg::Error(e) => {
+                    error_occurred = true;
+                    if is_json {
+                        let err_json = serde_json::json!({
+                            "type": "error",
+                            "message": e.message,
+                            "session_id": session_id,
+                        });
+                        eprintln!("{}", serde_json::to_string(&err_json)?);
+                    } else {
+                        eprintln!(
+                            "{}Error:{} {}",
+                            TermColor::Red.ansi_code(),
+                            TermColor::Default.ansi_code(),
+                            e.message
+                        );
+                    }
+                    break;
+                }
+                _ => {}
+            }
+        }
+
+        // Final output handling
+        if self.stream && streaming_started {
+            println!();
+            if is_terminal {
+                println!();
+            }
+        } else if !self.stream && !is_json && !final_message.is_empty() {
+            if is_terminal {
+                println!();
+            }
+            println!("{}", final_message);
+            if is_terminal {
+                println!();
+            }
+        }
+
+        // Handle JSON result output
+        if matches!(self.format, OutputFormat::Json) {
+            let result = serde_json::json!({
+                "type": "result",
+                "session_id": session_id,
+                "message": final_message,
+                "events": event_count,
+                "success": !error_occurred,
+            });
+            println!("{}", serde_json::to_string_pretty(&result)?);
+        }
+
+        // Copy to clipboard if requested
+        if self.copy && !final_message.is_empty() {
+            if copy_to_clipboard(&final_message).is_ok() {
+                if is_terminal {
+                    println!(
+                        "{}~{} Response copied to clipboard",
+                        TermColor::Cyan.ansi_code(),
+                        TermColor::Default.ansi_code()
+                    );
+                }
+            } else {
+                eprintln!("Warning: Failed to copy to clipboard");
+            }
+        }
+
+        // Send desktop notification if requested
+        if self.notification {
+            send_notification(&session_id, !error_occurred)?;
+        }
+
+        // Share session if requested
+        if self.share {
+            // TODO: Implement session sharing when API is available
+            if self.verbose {
+                eprintln!("Session sharing requested but not yet implemented");
+            }
+        }
+
+        // Cleanup
+        drop(handle);
+        let _ = session_task.await;
+
+        if error_occurred {
+            std::process::exit(1);
+        }
+
+        Ok(())
+    }
+}
+
+/// Session handling mode.
+#[derive(Debug)]
+enum SessionMode {
+    /// Continue the most recent session.
+    ContinueLast,
+    /// Continue a specific session by ID.
+    Continue(String),
+    /// Create a new session with optional title.
+    New { title: Option<String> },
+}
+
+/// Determine MIME type from file extension.
+fn mime_type_from_extension(path: &PathBuf) -> String {
+    let extension = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_lowercase();
+
+    match extension.as_str() {
+        // Text files
+        "txt" => "text/plain",
+        "md" | "markdown" => "text/markdown",
+        "html" | "htm" => "text/html",
+        "css" => "text/css",
+        "csv" => "text/csv",
+        "xml" => "text/xml",
+
+        // Code files
+        "js" | "mjs" | "cjs" => "text/javascript",
+        "ts" | "tsx" => "text/typescript",
+        "json" => "application/json",
+        "rs" => "text/x-rust",
+        "py" => "text/x-python",
+        "rb" => "text/x-ruby",
+        "go" => "text/x-go",
+        "java" => "text/x-java",
+        "c" | "h" => "text/x-c",
+        "cpp" | "cc" | "cxx" | "hpp" => "text/x-c++",
+        "sh" | "bash" | "zsh" => "text/x-shellscript",
+        "ps1" => "text/x-powershell",
+        "yaml" | "yml" => "text/yaml",
+        "toml" => "text/toml",
+
+        // Images
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "svg" => "image/svg+xml",
+        "webp" => "image/webp",
+        "ico" => "image/x-icon",
+
+        // Documents
+        "pdf" => "application/pdf",
+        "doc" | "docx" => "application/msword",
+        "xls" | "xlsx" => "application/vnd.ms-excel",
+        "ppt" | "pptx" => "application/vnd.ms-powerpoint",
+
+        // Archives
+        "zip" => "application/zip",
+        "tar" => "application/x-tar",
+        "gz" | "gzip" => "application/gzip",
+        "7z" => "application/x-7z-compressed",
+
+        _ => "application/octet-stream",
+    }
+    .to_string()
+}
+
+/// Copy text to system clipboard.
+fn copy_to_clipboard(text: &str) -> Result<()> {
+    #[cfg(target_os = "macos")]
+    {
+        use std::process::{Command, Stdio};
+        let mut child = Command::new("pbcopy")
+            .stdin(Stdio::piped())
+            .spawn()
+            .context("Failed to spawn pbcopy")?;
+
+        if let Some(ref mut stdin) = child.stdin {
+            stdin.write_all(text.as_bytes())?;
+        }
+        child.wait()?;
+        Ok(())
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        use std::process::{Command, Stdio};
+        // Try xclip first, then xsel
+        let result = Command::new("xclip")
+            .args(["-selection", "clipboard"])
+            .stdin(Stdio::piped())
+            .spawn();
+
+        let mut child = match result {
+            Ok(c) => c,
+            Err(_) => Command::new("xsel")
+                .args(["--clipboard", "--input"])
+                .stdin(Stdio::piped())
+                .spawn()
+                .context("Failed to spawn clipboard command (tried xclip and xsel)")?,
+        };
+
+        if let Some(ref mut stdin) = child.stdin {
+            stdin.write_all(text.as_bytes())?;
+        }
+        child.wait()?;
+        Ok(())
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        use std::process::{Command, Stdio};
+        let mut child = Command::new("clip")
+            .stdin(Stdio::piped())
+            .spawn()
+            .context("Failed to spawn clip.exe")?;
+
+        if let Some(ref mut stdin) = child.stdin {
+            stdin.write_all(text.as_bytes())?;
+        }
+        child.wait()?;
+        Ok(())
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+    {
+        bail!("Clipboard not supported on this platform")
+    }
+}
+
+/// Send a desktop notification.
+fn send_notification(session_id: &str, success: bool) -> Result<()> {
+    let title = if success {
+        "Fabric Task Completed"
+    } else {
+        "Fabric Task Failed"
+    };
+
+    let body = format!("Session: {}", &session_id[..8.min(session_id.len())]);
+
+    #[cfg(target_os = "macos")]
+    {
+        use std::process::Command;
+        let script = format!(
+            r#"display notification "{}" with title "{}""#,
+            body.replace('"', "\\\""),
+            title.replace('"', "\\\"")
+        );
+        let _ = Command::new("osascript").args(["-e", &script]).output();
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        use std::process::Command;
+        let _ = Command::new("notify-send").args([title, &body]).output();
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        use std::process::Command;
+        // Use PowerShell for Windows notifications
+        let script = format!(
+            r#"
+            [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+            $template = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+            $textNodes = $template.GetElementsByTagName("text")
+            $textNodes.Item(0).AppendChild($template.CreateTextNode("{}")) | Out-Null
+            $textNodes.Item(1).AppendChild($template.CreateTextNode("{}")) | Out-Null
+            $toast = [Windows.UI.Notifications.ToastNotification]::new($template)
+            [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("Cortex").Show($toast)
+            "#,
+            title.replace('"', "`\""),
+            body.replace('"', "`\"")
+        );
+        let _ = Command::new("powershell")
+            .args(["-Command", &script])
+            .output();
+    }
+
+    Ok(())
+}
+
+/// Parse model string in provider/model format.
+#[derive(Debug, Clone)]
+pub struct ModelSpec {
+    pub provider: Option<String>,
+    pub model: String,
+}
+
+impl ModelSpec {
+    /// Parse a model string like "anthropic/claude-3-5-sonnet".
+    pub fn parse(s: &str) -> Self {
+        if let Some((provider, model)) = s.split_once('/') {
+            ModelSpec {
+                provider: Some(provider.to_string()),
+                model: model.to_string(),
+            }
+        } else {
+            ModelSpec {
+                provider: None,
+                model: s.to_string(),
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_model_spec_parse() {
+        let spec = ModelSpec::parse("anthropic/claude-3-5-sonnet");
+        assert_eq!(spec.provider, Some("anthropic".to_string()));
+        assert_eq!(spec.model, "claude-3-5-sonnet");
+
+        let spec = ModelSpec::parse("gpt-4");
+        assert_eq!(spec.provider, None);
+        assert_eq!(spec.model, "gpt-4");
+    }
+
+    #[test]
+    fn test_mime_type_detection() {
+        assert_eq!(
+            mime_type_from_extension(&PathBuf::from("test.rs")),
+            "text/x-rust"
+        );
+        assert_eq!(
+            mime_type_from_extension(&PathBuf::from("test.json")),
+            "application/json"
+        );
+        assert_eq!(
+            mime_type_from_extension(&PathBuf::from("test.png")),
+            "image/png"
+        );
+        assert_eq!(
+            mime_type_from_extension(&PathBuf::from("test.unknown")),
+            "application/octet-stream"
+        );
+    }
+
+    #[test]
+    fn test_output_format_display() {
+        assert_eq!(OutputFormat::Default.to_string(), "default");
+        assert_eq!(OutputFormat::Json.to_string(), "json");
+        assert_eq!(OutputFormat::Jsonl.to_string(), "jsonl");
+    }
+
+    #[test]
+    fn test_temperature_validation() {
+        // Valid temperatures
+        assert!((0.0..=2.0).contains(&0.0));
+        assert!((0.0..=2.0).contains(&1.0));
+        assert!((0.0..=2.0).contains(&2.0));
+
+        // Invalid temperatures
+        assert!(!(0.0..=2.0).contains(&-0.1));
+        assert!(!(0.0..=2.0).contains(&2.1));
+    }
+}

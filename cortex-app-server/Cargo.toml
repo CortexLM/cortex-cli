@@ -1,0 +1,83 @@
+[package]
+name = "cortex-app-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "HTTP API server for Cortex - provides REST and WebSocket APIs"
+
+[lib]
+name = "cortex_app_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cortex-server"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+# Internal
+cortex-engine = { path = "../cortex-engine" }
+cortex-protocol = { path = "../cortex-protocol" }
+cortex-common = { path = "../cortex-common" }
+
+# Web framework
+axum = { version = "0.7", features = ["ws", "multipart", "macros"] }
+axum-extra = { version = "0.9", features = ["typed-header"] }
+tower = { version = "0.4", features = ["full"] }
+tower-http = { version = "0.5", features = ["cors", "trace", "compression-gzip", "limit", "request-id"] }
+
+# Async
+tokio = { workspace = true, features = ["full"] }
+tokio-stream = { workspace = true }
+async-trait = { workspace = true }
+futures = { workspace = true }
+async-stream = { workspace = true }
+async-channel = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = "0.9"
+
+# HTTP client
+reqwest = { workspace = true }
+
+# Error handling
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# CLI
+clap = { workspace = true }
+
+# Utilities
+uuid = { workspace = true }
+chrono = { workspace = true }
+url = { workspace = true }
+bytes = { workspace = true }
+base64 = { workspace = true }
+dirs = "5"
+
+# Authentication
+jsonwebtoken = "9"
+argon2 = "0.5"
+
+# Rate limiting
+governor = "0.6"
+
+# File watching
+notify = "6"
+notify-debouncer-mini = "0.4"
+
+# mDNS/Bonjour service discovery
+mdns-sd = "0.11"
+if-addrs = "0.13"
+gethostname = "0.5"
+
+[dev-dependencies]
+tokio-test = { workspace = true }

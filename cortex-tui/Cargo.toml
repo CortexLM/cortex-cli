@@ -1,0 +1,54 @@
+[package]
+name = "cortex-tui"
+description = "Cortex CLI terminal user interface built on Cortex engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+# Cortex TUI core (the TUI engine)
+cortex-core = { path = "../cortex-core" }
+
+# Cortex business logic
+cortex-engine = { workspace = true }
+cortex-protocol = { workspace = true }
+cortex-storage = { workspace = true }
+cortex-common = { workspace = true }
+
+# TUI framework
+ratatui = { workspace = true }
+crossterm = { workspace = true }
+
+# Async runtime
+tokio = { workspace = true, features = ["full", "sync", "time", "macros"] }
+tokio-stream = { workspace = true }
+async-channel = { workspace = true }
+async-trait = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Error handling
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+
+# Utilities
+unicode-width = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+base64 = { workspace = true }
+dirs = { workspace = true }
+
+# Clipboard
+arboard = { workspace = true }
+
+[dev-dependencies]
+tokio-test = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true
