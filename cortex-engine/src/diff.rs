@@ -85,20 +85,12 @@ impl UnifiedDiff {
 
         Ok(result)
     }
-
-    /// Convert to unified diff format string.
-    pub fn to_string(&self) -> String {
-        self.files
-            .iter()
-            .map(FileDiff::to_string)
-            .collect::<Vec<_>>()
-            .join("\n")
-    }
 }
 
 impl fmt::Display for UnifiedDiff {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.to_string())
+        let result: Vec<String> = self.files.iter().map(|f| f.to_string()).collect();
+        write!(f, "{}", result.join("\n"))
     }
 }
 
@@ -321,28 +313,21 @@ impl FileDiff {
 
         Ok(lines.join("\n"))
     }
-
-    /// Convert to unified diff format.
-    pub fn to_string(&self) -> String {
-        let mut result = String::new();
-
-        // Header
-        let old_path = self.original_path.as_ref().unwrap_or(&self.path);
-        result.push_str(&format!("--- a/{}\n", old_path.display()));
-        result.push_str(&format!("+++ b/{}\n", self.path.display()));
-
-        // Hunks
-        for hunk in &self.hunks {
-            result.push_str(&hunk.to_string());
-        }
-
-        result
-    }
 }
 
 impl fmt::Display for FileDiff {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.to_string())
+        // Header
+        let old_path = self.original_path.as_ref().unwrap_or(&self.path);
+        writeln!(f, "--- a/{}", old_path.display())?;
+        writeln!(f, "+++ b/{}", self.path.display())?;
+
+        // Hunks
+        for hunk in &self.hunks {
+            write!(f, "{hunk}")?;
+        }
+
+        Ok(())
     }
 }
 
@@ -424,26 +409,21 @@ impl Hunk {
             context_after: self.context_before.clone(),
         }
     }
-
-    /// Convert to unified diff format.
-    pub fn to_string(&self) -> String {
-        let mut result = format!(
-            "@@ -{},{} +{},{} @@\n",
-            self.old_start, self.old_count, self.new_start, self.new_count
-        );
-
-        for line in &self.lines {
-            result.push_str(&line.to_string());
-            result.push('\n');
-        }
-
-        result
-    }
 }
 
 impl fmt::Display for Hunk {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.to_string())
+        writeln!(
+            f,
+            "@@ -{},{} +{},{} @@",
+            self.old_start, self.old_count, self.new_start, self.new_count
+        )?;
+
+        for line in &self.lines {
+            writeln!(f, "{line}")?;
+        }
+
+        Ok(())
     }
 }
 

@@ -536,7 +536,7 @@ mod tests {
         assert_eq!(parse_env_value("true"), serde_json::json!(true));
         assert_eq!(parse_env_value("false"), serde_json::json!(false));
         assert_eq!(parse_env_value("42"), serde_json::json!(42));
-        assert_eq!(parse_env_value("3.14"), serde_json::json!(3.14));
+        assert_eq!(parse_env_value("2.5"), serde_json::json!(2.5));
         assert_eq!(parse_env_value("hello"), serde_json::json!("hello"));
         assert_eq!(parse_env_value("[1,2,3]"), serde_json::json!([1, 2, 3]));
     }

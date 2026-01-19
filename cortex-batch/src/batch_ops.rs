@@ -54,43 +54,27 @@ async fn atomic_write(path: &Path, content: &[u8]) -> std::io::Result<()> {
     // Write content to temp file
     fs::write(&temp_path, content).await?;
 
-    // Sync to ensure durability
-    let file = std::fs::File::open(&temp_path)?;
-    file.sync_all()?;
-    drop(file);
-
-    // Atomic rename
-    #[cfg(unix)]
-    {
-        fs::rename(&temp_path, path).await.map_err(|e| {
-            let _ = std::fs::remove_file(&temp_path);
-            e
-        })?;
-    }
-
-    #[cfg(windows)]
-    {
-        // Windows may need target removed first
+    // Atomic rename - on Windows, we may need retries due to file locking
+    let mut retries = 5;
+    loop {
+        // On Windows, we may need to remove the target first
+        #[cfg(windows)]
         if path.exists() {
-            let mut retries = 3;
-            loop {
-                match fs::remove_file(path).await {
-                    Ok(()) => break,
-                    Err(_) if retries > 0 => {
-                        retries -= 1;
-                        tokio::time::sleep(tokio::time::Duration::from_millis(50)).await;
-                    }
-                    Err(e) => {
-                        let _ = fs::remove_file(&temp_path).await;
-                        return Err(e);
-                    }
-                }
+            let _ = fs::remove_file(path).await;
+        }
+
+        match fs::rename(&temp_path, path).await {
+            Ok(()) => break,
+            Err(e) if retries > 0 => {
+                retries -= 1;
+                tokio::time::sleep(tokio::time::Duration::from_millis(50)).await;
+                continue;
+            }
+            Err(e) => {
+                let _ = fs::remove_file(&temp_path).await;
+                return Err(e);
             }
         }
-        fs::rename(&temp_path, path).await.map_err(|e| {
-            let _ = std::fs::remove_file(&temp_path);
-            e
-        })?;
     }
 
     Ok(())
@@ -489,7 +473,11 @@ mod tests {
             .await
             .unwrap();
 
-        assert!(result.is_success());
+        assert!(
+            result.is_success(),
+            "Batch create failed: {:?}",
+            result.results
+        );
         assert_eq!(fs::read_to_string(&file).await.unwrap(), "Hello World");
     }
 

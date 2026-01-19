@@ -3,6 +3,8 @@
 //! Provides structured logging, log rotation, and log formatting
 //! for the Cortex CLI.
 
+#![allow(clippy::print_stderr)]
+
 use std::collections::HashMap;
 use std::fs::{self, File, OpenOptions};
 use std::io::{BufWriter, Write};

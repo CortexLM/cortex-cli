@@ -6,6 +6,8 @@
 //! - stream-json: Streaming JSONL for real-time processing
 //! - stream-jsonrpc: JSON-RPC for SDK integration
 
+#![allow(clippy::print_stdout, clippy::print_stderr)]
+
 use serde::{Deserialize, Serialize};
 use std::io::Write;
 

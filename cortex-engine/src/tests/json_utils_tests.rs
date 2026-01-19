@@ -184,11 +184,11 @@ fn test_json_merge() {
 #[test]
 fn test_json_number_types() {
     let int = json!(42i64);
-    let float = json!(2.718f64); // Use e instead of pi to avoid clippy::approx_constant
+    let float = json!(2.5f64);
     let negative = json!(-100);
 
     assert_eq!(int.as_i64(), Some(42));
-    assert_eq!(float.as_f64(), Some(2.718));
+    assert_eq!(float.as_f64(), Some(2.5));
     assert_eq!(negative.as_i64(), Some(-100));
 }
 
