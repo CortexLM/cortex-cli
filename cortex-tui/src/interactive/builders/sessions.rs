@@ -74,6 +74,7 @@ mod tests {
             id: id.to_string(),
             title: title.to_string(),
             message_count: 5,
+            created_at: Utc::now(),
             updated_at: Utc::now(),
             archived: false,
             provider: "test".to_string(),

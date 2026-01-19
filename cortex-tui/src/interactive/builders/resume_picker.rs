@@ -152,6 +152,7 @@ mod tests {
             id: id.to_string(),
             title: title.to_string(),
             message_count: 5,
+            created_at: Utc::now() - Duration::hours(hours_ago),
             updated_at: Utc::now() - Duration::hours(hours_ago),
             archived: false,
             provider: "anthropic".to_string(),
