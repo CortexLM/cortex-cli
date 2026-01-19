@@ -152,20 +152,12 @@ jobs:
         run: |
           .\wingetcreate.exe validate ${{ env.MANIFEST_DIR }}
 
-      - name: Submit to winget-pkgs (manual step)
+      - name: Submit to winget-pkgs
         shell: pwsh
         run: |
-          Write-Host "==============================================="
-          Write-Host "Winget manifests generated successfully!"
-          Write-Host "==============================================="
-          Write-Host ""
-          Write-Host "To submit to winget-pkgs repository:"
-          Write-Host "1. Fork https://github.com/microsoft/winget-pkgs"
-          Write-Host "2. Copy the manifests from: ${{ env.MANIFEST_DIR }}"
-          Write-Host "3. Create a PR to microsoft/winget-pkgs"
-          Write-Host ""
-          Write-Host "Or use wingetcreate with a GitHub token:"
-          Write-Host ".\wingetcreate.exe submit ${{ env.MANIFEST_DIR }} --token <PAT>"
+          .\wingetcreate.exe submit ${{ env.MANIFEST_DIR }} --token ${{ secrets.WINGET_PAT }}
+        env:
+          WINGET_PAT: ${{ secrets.WINGET_PAT }}
 
       - name: Upload manifests as artifact
         uses: actions/upload-artifact@v4
