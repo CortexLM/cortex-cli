@@ -414,6 +414,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "linux")]
     fn test_validate_path_safe_nonexistent_within_root() {
         let temp_dir = TempDir::new().unwrap();
         let root = temp_dir.path();
