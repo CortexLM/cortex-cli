@@ -79,6 +79,9 @@ jobs:
   audit:
     name: Security Audit
     runs-on: blacksmith-32vcpu-ubuntu-2404
+    permissions:
+      checks: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: rustsec/audit-check@v2
