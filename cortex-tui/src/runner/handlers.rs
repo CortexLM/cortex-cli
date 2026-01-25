@@ -198,10 +198,10 @@ impl<'a> ActionHandler<'a> {
         }
 
         // Shutdown session if active
-        if let Some(session) = self.session {
-            if let Err(e) = session.shutdown().await {
-                tracing::warn!("Error during session shutdown: {}", e);
-            }
+        if let Some(session) = self.session
+            && let Err(e) = session.shutdown().await
+        {
+            tracing::warn!("Error during session shutdown: {}", e);
         }
 
         self.state.running = false;
@@ -225,10 +225,10 @@ impl<'a> ActionHandler<'a> {
         if self.state.pending_approval.is_some() {
             self.handle_reject().await?;
         } else if self.state.streaming.is_streaming {
-            if let Some(session) = self.session {
-                if let Err(e) = session.interrupt().await {
-                    tracing::warn!("Error interrupting session: {}", e);
-                }
+            if let Some(session) = self.session
+                && let Err(e) = session.interrupt().await
+            {
+                tracing::warn!("Error interrupting session: {}", e);
             }
             self.stream.interrupt();
             self.state.stop_streaming();

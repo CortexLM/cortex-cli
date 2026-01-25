@@ -236,10 +236,10 @@ impl LoginServer {
 /// - Server times out after 60 seconds
 pub fn run_login_server(opts: ServerOptions) -> std::io::Result<LoginServer> {
     // SECURITY: Validate issuer URL uses HTTPS (except for default which is already HTTPS)
-    if opts.issuer != DEFAULT_ISSUER {
-        if let Err(e) = validate_issuer_url(&opts.issuer) {
-            return Err(std::io::Error::other(e));
-        }
+    if opts.issuer != DEFAULT_ISSUER
+        && let Err(e) = validate_issuer_url(&opts.issuer)
+    {
+        return Err(std::io::Error::other(e));
     }
 
     // Find an available port

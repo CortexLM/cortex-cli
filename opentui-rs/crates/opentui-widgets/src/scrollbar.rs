@@ -298,8 +298,7 @@ impl Scrollbar {
     /// Returns the thumb size in cells.
     pub fn thumb_size(&self) -> u16 {
         let virtual_size = self.virtual_thumb_size();
-        ((virtual_size + self.virtual_resolution as u32 - 1) / self.virtual_resolution as u32)
-            as u16
+        virtual_size.div_ceil(self.virtual_resolution as u32) as u16
     }
 
     /// Returns the thumb start position in cells.
@@ -309,8 +308,8 @@ impl Scrollbar {
 
     /// Returns the thumb end position in cells (exclusive).
     pub fn thumb_end(&self) -> u16 {
-        ((self.virtual_thumb_end() + self.virtual_resolution as u32 - 1)
-            / self.virtual_resolution as u32) as u16
+        self.virtual_thumb_end()
+            .div_ceil(self.virtual_resolution as u32) as u16
     }
 
     // -------------------------------------------------------------------------

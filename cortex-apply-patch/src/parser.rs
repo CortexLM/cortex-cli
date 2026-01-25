@@ -114,10 +114,10 @@ pub fn parse_unified_diff(patch: &str) -> PatchResult<Vec<FileChange>> {
         // Detect hunk header: @@ -start,count +start,count @@
         if line.starts_with("@@ ") {
             // Save previous hunk
-            if let Some(ref mut change) = current_change {
-                if let Some(hunk) = current_hunk.take() {
-                    change.hunks.push(hunk);
-                }
+            if let Some(ref mut change) = current_change
+                && let Some(hunk) = current_hunk.take()
+            {
+                change.hunks.push(hunk);
             }
 
             current_hunk = parse_hunk_header(line);
@@ -287,10 +287,10 @@ pub fn parse_git_diff(patch: &str) -> PatchResult<Vec<FileChange>> {
 
         // Hunk header
         if line.starts_with("@@ ") {
-            if let Some(ref mut change) = current_change {
-                if let Some(hunk) = current_hunk.take() {
-                    change.hunks.push(hunk);
-                }
+            if let Some(ref mut change) = current_change
+                && let Some(hunk) = current_hunk.take()
+            {
+                change.hunks.push(hunk);
             }
             current_hunk = parse_hunk_header(line);
             i += 1;

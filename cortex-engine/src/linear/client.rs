@@ -230,13 +230,14 @@ impl RateLimiter {
         let now = Instant::now();
 
         // Remove requests outside the window
-        self.requests.retain(|&time| now.duration_since(time) < self.window);
+        self.requests
+            .retain(|&time| now.duration_since(time) < self.window);
 
         // Check if we've hit the limit
         if self.requests.len() >= self.max_requests as usize {
             let oldest = self.requests[0];
             let wait_time = self.window.saturating_sub(now.duration_since(oldest));
-            
+
             if !wait_time.is_zero() {
                 tokio::time::sleep(wait_time).await;
                 // Clear old requests after waiting

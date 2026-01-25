@@ -415,6 +415,7 @@ pub struct EventIterator<'a> {
 
 impl<'a> EventIterator<'a> {
     /// Creates a new event iterator over the given reader.
+    #[must_use]
     pub fn new(reader: &'a InputReader) -> Self {
         Self { reader }
     }

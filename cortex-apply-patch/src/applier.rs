@@ -7,7 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Options for patch application.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct PatchOptions {
     /// If true, don't actually modify files.
     pub dry_run: bool,
@@ -21,19 +21,6 @@ pub struct PatchOptions {
     pub force: bool,
     /// Strip prefix from paths (like `patch -p1`).
     pub strip_prefix: usize,
-}
-
-impl Default for PatchOptions {
-    fn default() -> Self {
-        Self {
-            dry_run: false,
-            create_backup: false,
-            fuzzy_config: FuzzyConfig::default(),
-            fail_fast: false,
-            force: false,
-            strip_prefix: 0,
-        }
-    }
 }
 
 impl PatchOptions {
@@ -293,13 +280,11 @@ fn apply_file_deletion(
     let full_path = resolve_path(cwd, path, options.strip_prefix);
     let path_str = path.display().to_string();
 
-    if !options.dry_run {
-        if full_path.exists() {
-            fs::remove_file(&full_path).map_err(|e| PatchError::DeleteError {
-                path: full_path.clone(),
-                source: e,
-            })?;
-        }
+    if !options.dry_run && full_path.exists() {
+        fs::remove_file(&full_path).map_err(|e| PatchError::DeleteError {
+            path: full_path.clone(),
+            source: e,
+        })?;
     }
 
     Ok(FileReport {

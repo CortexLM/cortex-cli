@@ -269,28 +269,27 @@ async fn collect_stats(sessions_dir: &PathBuf, cli: &StatsCli) -> Result<UsageSt
         // Try to parse the session
         if let Ok(session_data) = parse_session_file(&path) {
             // Check if session is within date range
-            if let Some(ref timestamp) = session_data.timestamp {
-                if let Ok(session_date) = chrono::DateTime::parse_from_rfc3339(timestamp) {
-                    if session_date < start_date {
-                        continue;
-                    }
-                }
+            if let Some(ref timestamp) = session_data.timestamp
+                && let Ok(session_date) = chrono::DateTime::parse_from_rfc3339(timestamp)
+                && session_date < start_date
+            {
+                continue;
             }
 
             let model = session_data.model.as_deref().unwrap_or("unknown");
             let provider = infer_provider(model);
 
             // Apply filters
-            if let Some(ref filter_provider) = cli.provider {
-                if !provider.eq_ignore_ascii_case(filter_provider) {
-                    continue;
-                }
+            if let Some(ref filter_provider) = cli.provider
+                && !provider.eq_ignore_ascii_case(filter_provider)
+            {
+                continue;
             }
 
-            if let Some(ref filter_model) = cli.model {
-                if !model.to_lowercase().contains(&filter_model.to_lowercase()) {
-                    continue;
-                }
+            if let Some(ref filter_model) = cli.model
+                && !model.to_lowercase().contains(&filter_model.to_lowercase())
+            {
+                continue;
             }
 
             // Aggregate statistics

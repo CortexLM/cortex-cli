@@ -450,22 +450,14 @@ fn parse_fabric_command(text: &str) -> String {
     // Look for /fabric <command> pattern
     if let Some(pos) = text.find("/fabric") {
         let after_fabric = &text[pos + 7..];
-        let command = after_fabric
-            .trim()
-            .split_whitespace()
-            .next()
-            .unwrap_or("help");
+        let command = after_fabric.split_whitespace().next().unwrap_or("help");
         return command.to_string();
     }
 
     // Look for @fabric <command> pattern
     if let Some(pos) = text.find("@fabric") {
         let after_fabric = &text[pos + 7..];
-        let command = after_fabric
-            .trim()
-            .split_whitespace()
-            .next()
-            .unwrap_or("help");
+        let command = after_fabric.split_whitespace().next().unwrap_or("help");
         return command.to_string();
     }
 

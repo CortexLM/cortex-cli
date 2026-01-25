@@ -173,7 +173,7 @@ pub fn hints(template: &str) -> Vec<String> {
     // Match $1, $2, ..., $9, $10, etc.
     let re = Regex::new(r"\$(\d+)").unwrap_or_else(|_| {
         // Fallback simple check if regex fails
-        return Regex::new(r"\$\d").unwrap_or_else(|_| panic!("Regex compilation failed"));
+        Regex::new(r"\$\d").unwrap_or_else(|_| panic!("Regex compilation failed"))
     });
 
     let mut numbered: Vec<u32> = re
@@ -245,7 +245,7 @@ fn parse_arguments(input: &str) -> Vec<&str> {
 /// Find the highest numbered placeholder in the template.
 fn find_max_placeholder(template: &str) -> u32 {
     let re = Regex::new(r"\$(\d+)").unwrap_or_else(|_| {
-        return Regex::new(r"\$\d").unwrap_or_else(|_| panic!("Regex compilation failed"));
+        Regex::new(r"\$\d").unwrap_or_else(|_| panic!("Regex compilation failed"))
     });
 
     re.captures_iter(template)

@@ -21,7 +21,7 @@ use cortex_core::style::{
 };
 use ratatui::prelude::*;
 use ratatui::widgets::{
-    Block, Borders, Clear, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState, Widget,
+    Block, Borders, Clear, Scrollbar, ScrollbarOrientation, ScrollbarState, Widget,
 };
 
 // ============================================================
@@ -411,7 +411,7 @@ impl ProviderPicker<'_> {
         buf.set_string(
             x,
             y,
-            &format!("ID: {}", provider.id),
+            format!("ID: {}", provider.id),
             Style::default().fg(TEXT_DIM),
         );
         y += 2;

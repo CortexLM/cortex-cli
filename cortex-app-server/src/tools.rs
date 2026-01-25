@@ -609,13 +609,13 @@ impl ToolExecutor {
         }
 
         // Check Content-Length before reading
-        if let Some(content_length) = response.content_length() {
-            if content_length as usize > DEFAULT_MAX_RESPONSE_SIZE {
-                return ToolResult::error(format!(
-                    "Response too large: {} bytes exceeds limit of {} bytes",
-                    content_length, DEFAULT_MAX_RESPONSE_SIZE
-                ));
-            }
+        if let Some(content_length) = response.content_length()
+            && content_length as usize > DEFAULT_MAX_RESPONSE_SIZE
+        {
+            return ToolResult::error(format!(
+                "Response too large: {} bytes exceeds limit of {} bytes",
+                content_length, DEFAULT_MAX_RESPONSE_SIZE
+            ));
         }
 
         // Read response with size limit

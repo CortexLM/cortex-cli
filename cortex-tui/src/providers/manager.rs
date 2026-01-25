@@ -7,12 +7,10 @@
 //! - Sending completion requests
 
 use anyhow::{Context, Result, anyhow};
-use std::pin::Pin;
-use tokio_stream::Stream;
 
 use cortex_engine::client::{
-    CompletionRequest, CompletionResponse, Message, ModelCapabilities, ModelClient, ResponseEvent,
-    ResponseStream, TokenUsage, ToolDefinition, create_client,
+    CompletionRequest, CompletionResponse, Message, ModelCapabilities, ModelClient, ResponseStream,
+    ToolDefinition, create_client,
 };
 
 use super::config::{CortexConfig, PROVIDERS};
@@ -127,7 +125,7 @@ impl ProviderManager {
                 // Extract name from model ID
                 self.current_model
                     .split('/')
-                    .last()
+                    .next_back()
                     .unwrap_or(&self.current_model)
                     .to_string()
             })
@@ -219,7 +217,7 @@ impl ProviderManager {
             let model_id = self
                 .current_model
                 .split('/')
-                .last()
+                .next_back()
                 .unwrap_or(&self.current_model)
                 .to_string();
             (self.current_provider.as_str(), model_id)
@@ -371,7 +369,7 @@ impl ProviderManager {
         let model_name = self
             .current_model
             .split('/')
-            .last()
+            .next_back()
             .unwrap_or(&self.current_model);
 
         // Shorten common model names

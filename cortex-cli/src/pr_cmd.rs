@@ -128,17 +128,17 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
         "Base: {} ← Head: {}",
         pr_info.base_branch, pr_info.head_branch
     );
-    if let Some(ref body) = pr_info.body {
-        if !body.is_empty() {
-            println!();
-            println!("Description:");
-            // Truncate long descriptions
-            let preview: String = body.chars().take(500).collect();
-            if body.len() > 500 {
-                println!("  {}...", preview);
-            } else {
-                println!("  {}", preview);
-            }
+    if let Some(ref body) = pr_info.body
+        && !body.is_empty()
+    {
+        println!();
+        println!("Description:");
+        // Truncate long descriptions
+        let preview: String = body.chars().take(500).collect();
+        if body.len() > 500 {
+            println!("  {}...", preview);
+        } else {
+            println!("  {}", preview);
         }
     }
     println!();

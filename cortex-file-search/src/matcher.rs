@@ -320,15 +320,14 @@ fn glob_match_recursive(pattern: &str, text: &str) -> bool {
                         Some('-') => {
                             // Range
                             if let (Some(start), Some(end)) = (prev_char, pat_chars.peek().copied())
+                                && end != ']'
                             {
-                                if end != ']' {
-                                    pat_chars.next();
-                                    if txt_c >= start && txt_c <= end {
-                                        matched = true;
-                                    }
-                                    prev_char = None;
-                                    continue;
+                                pat_chars.next();
+                                if txt_c >= start && txt_c <= end {
+                                    matched = true;
                                 }
+                                prev_char = None;
+                                continue;
                             }
                             // Literal -
                             if txt_c == '-' {

@@ -170,11 +170,11 @@ impl CardView for ProvidersCard {
             KeyCode::Esc => CardResult::Close,
             KeyCode::Enter => {
                 // First let the list handle it to get the selection
-                if let SelectionResult::Selected(idx) = self.list.handle_key(key) {
-                    if let Some(provider) = self.providers.get(idx) {
-                        self.completed = true;
-                        return CardResult::Action(CardAction::SelectProvider(provider.id.clone()));
-                    }
+                if let SelectionResult::Selected(idx) = self.list.handle_key(key)
+                    && let Some(provider) = self.providers.get(idx)
+                {
+                    self.completed = true;
+                    return CardResult::Action(CardAction::SelectProvider(provider.id.clone()));
                 }
                 CardResult::Continue
             }

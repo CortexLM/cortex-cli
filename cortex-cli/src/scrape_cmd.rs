@@ -233,18 +233,18 @@ fn extract_main_content(document: &Html) -> String {
     ];
 
     for selector_str in content_selectors {
-        if let Ok(selector) = Selector::parse(selector_str) {
-            if let Some(element) = document.select(&selector).next() {
-                return element.html();
-            }
+        if let Ok(selector) = Selector::parse(selector_str)
+            && let Some(element) = document.select(&selector).next()
+        {
+            return element.html();
         }
     }
 
     // Fallback: get body and clean it
-    if let Ok(body_selector) = Selector::parse("body") {
-        if let Some(body) = document.select(&body_selector).next() {
-            return body.html();
-        }
+    if let Ok(body_selector) = Selector::parse("body")
+        && let Some(body) = document.select(&body_selector).next()
+    {
+        return body.html();
     }
 
     // Last resort: return the whole document
@@ -253,7 +253,7 @@ fn extract_main_content(document: &Html) -> String {
 
 /// Convert HTML to clean markdown.
 fn html_to_markdown(html: &str, no_images: bool, no_links: bool) -> String {
-    let document = Html::parse_fragment(html);
+    let _document = Html::parse_fragment(html);
     let mut output = String::new();
     let mut list_depth = 0;
     let mut in_pre = false;
@@ -622,7 +622,7 @@ fn process_node_to_markdown(
                                 no_images,
                                 no_links,
                             );
-                            output.push_str("\n");
+                            output.push('\n');
                         }
                         "th" | "td" => {
                             process_node_to_markdown(
@@ -714,12 +714,12 @@ fn clean_html(html: &str, no_images: bool, no_links: bool) -> String {
     if no_images {
         // Remove img tags
         let document = Html::parse_fragment(&cleaned);
-        let mut result = String::new();
+        let _result = String::new();
         for node in document.root_element().descendants() {
-            if let Some(element) = node.value().as_element() {
-                if element.name.local.as_ref() != "img" {
-                    // Keep non-img elements
-                }
+            if let Some(element) = node.value().as_element()
+                && element.name.local.as_ref() != "img"
+            {
+                // Keep non-img elements
             }
         }
         // Simple regex-like removal

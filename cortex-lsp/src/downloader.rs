@@ -205,7 +205,7 @@ impl LspDownloader {
         let server_dir = self.base_dir.join(&server.id);
         fs::create_dir_all(&server_dir)
             .await
-            .map_err(|e| LspError::Io(e))?;
+            .map_err(LspError::Io)?;
 
         // Fetch latest release info
         let release = self.fetch_latest_release(&server.github_repo).await?;
@@ -242,7 +242,7 @@ impl LspDownloader {
             let final_path = server_dir.join(&binary_name);
             fs::rename(&download_path, &final_path)
                 .await
-                .map_err(|e| LspError::Io(e))?;
+                .map_err(LspError::Io)?;
             final_path
         };
 
@@ -252,12 +252,12 @@ impl LspDownloader {
             use std::os::unix::fs::PermissionsExt;
             let mut perms = fs::metadata(&binary_path)
                 .await
-                .map_err(|e| LspError::Io(e))?
+                .map_err(LspError::Io)?
                 .permissions();
             perms.set_mode(0o755);
             fs::set_permissions(&binary_path, perms)
                 .await
-                .map_err(|e| LspError::Io(e))?;
+                .map_err(LspError::Io)?;
         }
 
         info!(
@@ -373,10 +373,10 @@ impl LspDownloader {
         let server_dir = self.base_dir.join(&server.id);
         fs::create_dir_all(&server_dir)
             .await
-            .map_err(|e| LspError::Io(e))?;
+            .map_err(LspError::Io)?;
 
         let url = self.resolve_pattern(url_pattern, "latest");
-        let file_name = url.split('/').last().unwrap_or("download");
+        let file_name = url.split('/').next_back().unwrap_or("download");
         let download_path = server_dir.join(file_name);
 
         info!("Downloading from: {}", url);
@@ -401,7 +401,7 @@ impl LspDownloader {
             let final_path = server_dir.join(&binary_name);
             fs::rename(&download_path, &final_path)
                 .await
-                .map_err(|e| LspError::Io(e))?;
+                .map_err(LspError::Io)?;
             final_path
         };
 
@@ -411,12 +411,12 @@ impl LspDownloader {
             use std::os::unix::fs::PermissionsExt;
             let mut perms = fs::metadata(&binary_path)
                 .await
-                .map_err(|e| LspError::Io(e))?
+                .map_err(LspError::Io)?
                 .permissions();
             perms.set_mode(0o755);
             fs::set_permissions(&binary_path, perms)
                 .await
-                .map_err(|e| LspError::Io(e))?;
+                .map_err(LspError::Io)?;
         }
 
         info!(
@@ -482,7 +482,7 @@ impl LspDownloader {
         let total_size = response.content_length().unwrap_or(0);
         let mut downloaded: u64 = 0;
 
-        let mut file = fs::File::create(path).await.map_err(|e| LspError::Io(e))?;
+        let mut file = fs::File::create(path).await.map_err(LspError::Io)?;
 
         let mut stream = response.bytes_stream();
 
@@ -490,7 +490,7 @@ impl LspDownloader {
             let chunk = chunk
                 .map_err(|e| LspError::Communication(format!("Failed to read chunk: {}", e)))?;
 
-            file.write_all(&chunk).await.map_err(|e| LspError::Io(e))?;
+            file.write_all(&chunk).await.map_err(LspError::Io)?;
 
             downloaded += chunk.len() as u64;
 
@@ -633,13 +633,13 @@ impl LspDownloader {
 
         tokio::task::spawn_blocking(move || {
             let file = std::fs::File::open(&archive_path)?;
-            let mut archive = zip::ZipArchive::new(file)
-                .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e.to_string()))?;
+            let mut archive =
+                zip::ZipArchive::new(file).map_err(|e| std::io::Error::other(e.to_string()))?;
 
             for i in 0..archive.len() {
                 let mut file = archive
                     .by_index(i)
-                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e.to_string()))?;
+                    .map_err(|e| std::io::Error::other(e.to_string()))?;
 
                 let entry_name = file.name().to_string();
 
@@ -671,7 +671,7 @@ impl LspDownloader {
         })
         .await
         .map_err(|e| LspError::Communication(format!("Join error: {}", e)))?
-        .map_err(|e| LspError::Io(e))
+        .map_err(LspError::Io)
     }
 
     /// Safely extract a tar archive with path validation.
@@ -750,7 +750,7 @@ impl LspDownloader {
         })
         .await
         .map_err(|e| LspError::Communication(format!("Join error: {}", e)))?
-        .map_err(|e| LspError::Io(e))
+        .map_err(LspError::Io)
     }
 
     /// Extract a tar.xz archive.
@@ -767,7 +767,7 @@ impl LspDownloader {
         })
         .await
         .map_err(|e| LspError::Communication(format!("Join error: {}", e)))?
-        .map_err(|e| LspError::Io(e))
+        .map_err(LspError::Io)
     }
 
     /// Find a binary recursively in a directory.
@@ -776,9 +776,9 @@ impl LspDownloader {
         dir: &Path,
         binary_name: &str,
     ) -> Result<Option<PathBuf>> {
-        let mut entries = fs::read_dir(dir).await.map_err(|e| LspError::Io(e))?;
+        let mut entries = fs::read_dir(dir).await.map_err(LspError::Io)?;
 
-        while let Some(entry) = entries.next_entry().await.map_err(|e| LspError::Io(e))? {
+        while let Some(entry) = entries.next_entry().await.map_err(LspError::Io)? {
             let path = entry.path();
             let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
 
@@ -849,12 +849,10 @@ impl LspDownloader {
                     if !remaining.ends_with(part) {
                         return false;
                     }
+                } else if let Some(pos) = remaining.find(part) {
+                    remaining = &remaining[pos + part.len()..];
                 } else {
-                    if let Some(pos) = remaining.find(part) {
-                        remaining = &remaining[pos + part.len()..];
-                    } else {
-                        return false;
-                    }
+                    return false;
                 }
             }
             true
@@ -898,12 +896,10 @@ pub mod servers {
             } else {
                 "x86_64-apple-darwin"
             }
+        } else if cfg!(target_arch = "aarch64") {
+            "aarch64-unknown-linux-gnu"
         } else {
-            if cfg!(target_arch = "aarch64") {
-                "aarch64-unknown-linux-gnu"
-            } else {
-                "x86_64-unknown-linux-gnu"
-            }
+            "x86_64-unknown-linux-gnu"
         };
 
         DownloadableServer {
@@ -984,12 +980,10 @@ pub mod servers {
             } else {
                 "darwin-x64"
             }
+        } else if cfg!(target_arch = "aarch64") {
+            "linux-arm64"
         } else {
-            if cfg!(target_arch = "aarch64") {
-                "linux-arm64"
-            } else {
-                "linux-x64"
-            }
+            "linux-x64"
         };
 
         DownloadableServer {
@@ -1018,12 +1012,10 @@ pub mod servers {
             } else {
                 "x86_64-macos"
             }
+        } else if cfg!(target_arch = "aarch64") {
+            "aarch64-linux"
         } else {
-            if cfg!(target_arch = "aarch64") {
-                "aarch64-linux"
-            } else {
-                "x86_64-linux"
-            }
+            "x86_64-linux"
         };
 
         DownloadableServer {
@@ -1074,12 +1066,10 @@ pub mod servers {
             } else {
                 "darwin-x64"
             }
+        } else if cfg!(target_arch = "aarch64") {
+            "linux-arm64"
         } else {
-            if cfg!(target_arch = "aarch64") {
-                "linux-arm64"
-            } else {
-                "linux-x64"
-            }
+            "linux-x64"
         };
 
         DownloadableServer {
@@ -1151,9 +1141,7 @@ pub mod servers {
             is_archive: true,
             archive_binary_path: Some("bin/jdtls".to_string()),
             install_method: Some(InstallMethod::CustomUrl {
-                url_pattern: format!(
-                    "https://www.eclipse.org/downloads/download.php?file=/jdtls/snapshots/jdt-language-server-latest.tar.gz&r=1"
-                ),
+                url_pattern: "https://www.eclipse.org/downloads/download.php?file=/jdtls/snapshots/jdt-language-server-latest.tar.gz&r=1".to_string(),
                 is_archive: true,
                 archive_binary_path: Some("bin/jdtls".to_string()),
             }),
@@ -1249,12 +1237,10 @@ pub mod servers {
             } else {
                 "x86_64-macos"
             }
+        } else if cfg!(target_arch = "aarch64") {
+            "aarch64-linux"
         } else {
-            if cfg!(target_arch = "aarch64") {
-                "aarch64-linux"
-            } else {
-                "x86_64-linux"
-            }
+            "x86_64-linux"
         };
 
         DownloadableServer {
@@ -1279,12 +1265,10 @@ pub mod servers {
             } else {
                 "x86_64-apple-darwin"
             }
+        } else if cfg!(target_arch = "aarch64") {
+            "aarch64-unknown-linux-gnu"
         } else {
-            if cfg!(target_arch = "aarch64") {
-                "aarch64-unknown-linux-gnu"
-            } else {
-                "x86_64-unknown-linux-gnu"
-            }
+            "x86_64-unknown-linux-gnu"
         };
 
         DownloadableServer {

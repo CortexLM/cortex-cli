@@ -286,15 +286,14 @@ impl MouseHandler {
 
                 // Check for double-click (left button only)
                 if btn == MouseButton::Left {
-                    if let Some((lx, ly, time)) = self.last_click {
-                        if lx == pos.0
-                            && ly == pos.1
-                            && time.elapsed().as_millis() < self.double_click_threshold_ms as u128
-                        {
-                            self.last_click = None;
-                            self.drag_start = None;
-                            return Some(MouseAction::DoubleClick { x: pos.0, y: pos.1 });
-                        }
+                    if let Some((lx, ly, time)) = self.last_click
+                        && lx == pos.0
+                        && ly == pos.1
+                        && time.elapsed().as_millis() < self.double_click_threshold_ms as u128
+                    {
+                        self.last_click = None;
+                        self.drag_start = None;
+                        return Some(MouseAction::DoubleClick { x: pos.0, y: pos.1 });
                     }
                     self.last_click = Some((pos.0, pos.1, Instant::now()));
                 }

@@ -64,9 +64,10 @@ use tracing;
 /// This enum captures the different ways the TUI can terminate, which is
 /// useful for downstream handling (e.g., displaying appropriate messages,
 /// setting exit codes, or cleaning up resources).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ExitReason {
     /// User quit normally (e.g., via quit command or Ctrl+Q).
+    #[default]
     Normal,
     /// User interrupted the application (e.g., via Ctrl+C).
     Interrupted,
@@ -74,12 +75,6 @@ pub enum ExitReason {
     Error,
     /// The session ended (e.g., backend disconnected).
     SessionEnded,
-}
-
-impl Default for ExitReason {
-    fn default() -> Self {
-        Self::Normal
-    }
 }
 
 impl std::fmt::Display for ExitReason {
@@ -475,7 +470,7 @@ impl AppRunner {
             CortexSession::new(&provider, &model)?
         };
 
-        let session_id = cortex_session.id().to_string();
+        let _session_id = cortex_session.id().to_string();
 
         // Create app state
         let mut app_state = AppState::new()
@@ -628,7 +623,7 @@ impl AppRunner {
             SessionBridge::new(self.config.clone()).await?
         };
 
-        let conversation_id = session_bridge.conversation_id().clone();
+        let conversation_id = *session_bridge.conversation_id();
 
         // Create app state with configuration
         let mut app_state = AppState::new()

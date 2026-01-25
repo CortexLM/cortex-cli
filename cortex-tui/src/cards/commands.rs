@@ -248,11 +248,11 @@ impl CardView for CommandsCard {
             KeyCode::Esc => CardResult::Close,
             KeyCode::Enter => {
                 // First let the list handle it to get the selection
-                if let SelectionResult::Selected(idx) = self.list.handle_key(key) {
-                    if let Some(cmd) = self.commands.get(idx) {
-                        self.completed = true;
-                        return CardResult::Action(CardAction::ExecuteCommand(cmd.name.clone()));
-                    }
+                if let SelectionResult::Selected(idx) = self.list.handle_key(key)
+                    && let Some(cmd) = self.commands.get(idx)
+                {
+                    self.completed = true;
+                    return CardResult::Action(CardAction::ExecuteCommand(cmd.name.clone()));
                 }
                 CardResult::Continue
             }

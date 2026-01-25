@@ -141,19 +141,14 @@ impl SecureAuthData {
     /// Get the current token (exposes the secret - use sparingly).
     pub fn get_token(&self) -> Option<&str> {
         match self.mode {
-            AuthMode::ApiKey => self.api_key.as_ref().map(|s| s.expose_secret().as_ref()),
-            AuthMode::OAuth => self
-                .access_token
-                .as_ref()
-                .map(|s| s.expose_secret().as_ref()),
+            AuthMode::ApiKey => self.api_key.as_ref().map(|s| s.expose_secret()),
+            AuthMode::OAuth => self.access_token.as_ref().map(|s| s.expose_secret()),
         }
     }
 
     /// Get the refresh token if available.
     pub fn get_refresh_token(&self) -> Option<&str> {
-        self.refresh_token
-            .as_ref()
-            .map(|s| s.expose_secret().as_ref())
+        self.refresh_token.as_ref().map(|s| s.expose_secret())
     }
 
     /// Convert to metadata for storage.
@@ -423,7 +418,7 @@ fn get_encryption_key() -> Result<[u8; KEY_SIZE]> {
             let mut key = [0u8; KEY_SIZE];
             OsRng.fill_bytes(&mut key);
 
-            let key_b64 = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &key);
+            let key_b64 = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, key);
             entry
                 .set_password(&key_b64)
                 .context("Failed to store encryption key")?;

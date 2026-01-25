@@ -52,8 +52,7 @@ use cortex_protocol::{
     ApplyPatchApprovalRequestEvent, ErrorEvent, Event, EventMsg, ExecApprovalRequestEvent,
     ExecCommandBeginEvent, ExecCommandEndEvent, ExecCommandOutputDeltaEvent, McpStartupStatus,
     McpToolCallBeginEvent, McpToolCallEndEvent, SessionConfiguredEvent, TaskCompleteEvent,
-    TaskStartedEvent, TokenCountEvent, TurnAbortedEvent, TurnDiffEvent, UserMessageEvent,
-    WarningEvent,
+    TokenCountEvent, TurnAbortedEvent, TurnDiffEvent, UserMessageEvent, WarningEvent,
 };
 
 // ============================================================================

@@ -1,6 +1,6 @@
 //! Geometry types for terminal UI layout and positioning.
 //!
-//! This module provides fundamental geometry primitives used throughout OpenTUI:
+//! This module provides fundamental geometry primitives used throughout `OpenTUI`:
 //! - [`Point`]: A 2D point with signed coordinates
 //! - [`Size`]: A 2D size with unsigned dimensions
 //! - [`Rect`]: A rectangle combining position and size
@@ -95,8 +95,8 @@ impl Point {
     /// Use this for distance comparisons to avoid the cost of square root.
     #[inline]
     pub fn distance_squared(self, other: Self) -> i64 {
-        let dx = (self.x - other.x) as i64;
-        let dy = (self.y - other.y) as i64;
+        let dx = i64::from(self.x - other.x);
+        let dy = i64::from(self.y - other.y);
         dx * dx + dy * dy
     }
 
@@ -412,8 +412,8 @@ impl Rect {
         let max_y = p1.y.max(p2.y);
 
         // Calculate dimensions, handling potential overflow
-        let width = (max_x - min_x).min(u16::MAX as i32) as u16;
-        let height = (max_y - min_y).min(u16::MAX as i32) as u16;
+        let width = (max_x - min_x).min(i32::from(u16::MAX)) as u16;
+        let height = (max_y - min_y).min(i32::from(u16::MAX)) as u16;
 
         Self {
             x: min_x,
@@ -426,8 +426,8 @@ impl Rect {
     /// Creates a rectangle from left, top, right, bottom coordinates.
     #[inline]
     pub fn from_ltrb(left: i32, top: i32, right: i32, bottom: i32) -> Self {
-        let width = (right - left).max(0).min(u16::MAX as i32) as u16;
-        let height = (bottom - top).max(0).min(u16::MAX as i32) as u16;
+        let width = (right - left).max(0).min(i32::from(u16::MAX)) as u16;
+        let height = (bottom - top).max(0).min(i32::from(u16::MAX)) as u16;
         Self {
             x: left,
             y: top,
@@ -610,8 +610,8 @@ impl Rect {
         Self {
             x,
             y,
-            width: (right - x).min(u16::MAX as i32) as u16,
-            height: (bottom - y).min(u16::MAX as i32) as u16,
+            width: (right - x).min(i32::from(u16::MAX)) as u16,
+            height: (bottom - y).min(i32::from(u16::MAX)) as u16,
         }
     }
 

@@ -65,7 +65,7 @@ fn test_fuzzy_score_partial_match_in_order() {
 #[test]
 fn test_fuzzy_score_partial_match_out_of_order() {
     // Characters out of order should score 0
-    let score = fuzzy_score("set", "test");
+    let _score = fuzzy_score("set", "test");
     // 's' before 'e' before 't' - not in order in "test"
     // Actually "test" has 't' 'e' 's' 't', so 'set' matches!
     // Let's use a better example
@@ -79,7 +79,7 @@ fn test_fuzzy_score_scoring_comparison() {
     let exact = fuzzy_score("test", "test");
     let starts = fuzzy_score("te", "test");
     let contains = fuzzy_score("es", "test");
-    let fuzzy = fuzzy_score("tt", "test");
+    let _fuzzy = fuzzy_score("tt", "test");
 
     assert!(
         exact > starts,

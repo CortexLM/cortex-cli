@@ -209,12 +209,11 @@ impl SessionStorage {
         if let Ok(entries) = fs::read_dir(&self.base_dir) {
             for entry in entries.flatten() {
                 let path = entry.path();
-                if path.is_dir() {
-                    if let Some(session_id) = path.file_name().and_then(|n| n.to_str()) {
-                        if let Ok(meta) = self.load_meta(session_id) {
-                            summaries.push(SessionSummary::from(&meta));
-                        }
-                    }
+                if path.is_dir()
+                    && let Some(session_id) = path.file_name().and_then(|n| n.to_str())
+                    && let Ok(meta) = self.load_meta(session_id)
+                {
+                    summaries.push(SessionSummary::from(&meta));
                 }
             }
         }

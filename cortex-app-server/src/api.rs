@@ -26,10 +26,8 @@ fn normalize_path(path: &std::path::Path) -> std::path::PathBuf {
     for component in path.components() {
         match component {
             Component::ParentDir => {
-                if !normalized.pop() {
-                    if !path.is_absolute() {
-                        normalized.push("..");
-                    }
+                if !normalized.pop() && !path.is_absolute() {
+                    normalized.push("..");
                 }
             }
             Component::CurDir => {}
@@ -88,40 +86,38 @@ fn validate_path_safe(path: &std::path::Path) -> Result<std::path::PathBuf, Stri
     }
 
     // Check symlinks for existing paths
-    if path.exists() {
-        if let Ok(metadata) = std::fs::symlink_metadata(path) {
-            if metadata.file_type().is_symlink() {
-                if let Ok(target) = std::fs::read_link(path) {
-                    let absolute_target = if target.is_absolute() {
-                        target
-                    } else {
-                        path.parent().map(|p| p.join(&target)).unwrap_or(target)
-                    };
+    if path.exists()
+        && let Ok(metadata) = std::fs::symlink_metadata(path)
+        && metadata.file_type().is_symlink()
+        && let Ok(target) = std::fs::read_link(path)
+    {
+        let absolute_target = if target.is_absolute() {
+            target
+        } else {
+            path.parent().map(|p| p.join(&target)).unwrap_or(target)
+        };
 
-                    let target_canonical = if absolute_target.exists() {
-                        absolute_target
-                            .canonicalize()
-                            .map_err(|e| format!("Failed to canonicalize symlink target: {}", e))?
-                    } else {
-                        normalize_path(&absolute_target)
-                    };
+        let target_canonical = if absolute_target.exists() {
+            absolute_target
+                .canonicalize()
+                .map_err(|e| format!("Failed to canonicalize symlink target: {}", e))?
+        } else {
+            normalize_path(&absolute_target)
+        };
 
-                    let target_is_safe = allowed_roots.iter().any(|root| {
-                        if let Ok(canonical_root) = root.canonicalize() {
-                            target_canonical.starts_with(&canonical_root)
-                        } else {
-                            target_canonical.starts_with(root)
-                        }
-                    });
-
-                    if !target_is_safe {
-                        return Err(format!(
-                            "Symlink '{}' points outside allowed directories",
-                            path.display()
-                        ));
-                    }
-                }
+        let target_is_safe = allowed_roots.iter().any(|root| {
+            if let Ok(canonical_root) = root.canonicalize() {
+                target_canonical.starts_with(&canonical_root)
+            } else {
+                target_canonical.starts_with(root)
             }
+        });
+
+        if !target_is_safe {
+            return Err(format!(
+                "Symlink '{}' points outside allowed directories",
+                path.display()
+            ));
         }
     }
 
@@ -219,10 +215,10 @@ fn validate_path_for_delete(path: &std::path::Path) -> Result<std::path::PathBuf
     let normalized = normalize_path(path);
 
     // Prevent deletion of home directory
-    if let Some(home) = dirs::home_dir() {
-        if normalized == home || validated == home {
-            return Err("Cannot delete home directory".to_string());
-        }
+    if let Some(home) = dirs::home_dir()
+        && (normalized == home || validated == home)
+    {
+        return Err("Cannot delete home directory".to_string());
     }
 
     // Prevent deletion of root directories
@@ -1233,7 +1229,7 @@ async fn write_file(Json(req): Json<WriteFileRequest>) -> AppResult<Json<WriteFi
     let path = std::path::Path::new(&req.path);
 
     // Validate path to prevent traversal attacks
-    let validated_path = validate_path_for_write(path).map_err(|e| AppError::BadRequest(e))?;
+    let validated_path = validate_path_for_write(path).map_err(AppError::BadRequest)?;
 
     // Create parent directories if needed
     if let Some(parent) = validated_path.parent()
@@ -1273,7 +1269,7 @@ async fn delete_file(Json(req): Json<DeleteFileRequest>) -> AppResult<Json<Delet
     let path = std::path::Path::new(&req.path);
 
     // Validate path to prevent traversal attacks
-    let validated_path = validate_path_for_delete(path).map_err(|e| AppError::BadRequest(e))?;
+    let validated_path = validate_path_for_delete(path).map_err(AppError::BadRequest)?;
 
     if !validated_path.exists() {
         return Err(AppError::NotFound(format!("Path not found: {}", req.path)));
@@ -1509,12 +1505,12 @@ async fn list_agents() -> AppResult<Json<Vec<AgentDefinition>>> {
 
     // Project agents (.factory/droids/)
     let project_dir = std::path::Path::new(".factory/droids");
-    if project_dir.exists() {
-        if let Ok(entries) = std::fs::read_dir(project_dir) {
-            for entry in entries.flatten() {
-                if let Some(agent) = read_agent_file(&entry.path(), "project") {
-                    agents.push(agent);
-                }
+    if project_dir.exists()
+        && let Ok(entries) = std::fs::read_dir(project_dir)
+    {
+        for entry in entries.flatten() {
+            if let Some(agent) = read_agent_file(&entry.path(), "project") {
+                agents.push(agent);
             }
         }
     }
@@ -1522,12 +1518,12 @@ async fn list_agents() -> AppResult<Json<Vec<AgentDefinition>>> {
     // User agents (~/.factory/droids/)
     if let Some(home) = dirs::home_dir() {
         let user_dir = home.join(".factory/droids");
-        if user_dir.exists() {
-            if let Ok(entries) = std::fs::read_dir(&user_dir) {
-                for entry in entries.flatten() {
-                    if let Some(agent) = read_agent_file(&entry.path(), "user") {
-                        agents.push(agent);
-                    }
+        if user_dir.exists()
+            && let Ok(entries) = std::fs::read_dir(&user_dir)
+        {
+            for entry in entries.flatten() {
+                if let Some(agent) = read_agent_file(&entry.path(), "user") {
+                    agents.push(agent);
                 }
             }
         }
@@ -1547,34 +1543,34 @@ fn read_agent_file(path: &std::path::Path, scope: &str) -> Option<AgentDefinitio
     // Parse YAML frontmatter
     if content.starts_with("---") {
         let parts: Vec<&str> = content.splitn(3, "---").collect();
-        if parts.len() >= 3 {
-            if let Ok(frontmatter) = serde_yaml::from_str::<serde_json::Value>(parts[1]) {
-                return Some(AgentDefinition {
-                    name,
-                    description: frontmatter["description"]
-                        .as_str()
-                        .unwrap_or("")
-                        .to_string(),
-                    tools: frontmatter["tools"]
-                        .as_array()
-                        .map(|a| {
-                            a.iter()
-                                .filter_map(|v| v.as_str().map(String::from))
-                                .collect()
-                        })
-                        .unwrap_or_default(),
-                    model: frontmatter["model"]
-                        .as_str()
-                        .unwrap_or("inherit")
-                        .to_string(),
-                    permission_mode: frontmatter["permissionMode"]
-                        .as_str()
-                        .unwrap_or("default")
-                        .to_string(),
-                    prompt: parts[2].trim().to_string(),
-                    scope: scope.to_string(),
-                });
-            }
+        if parts.len() >= 3
+            && let Ok(frontmatter) = serde_yaml::from_str::<serde_json::Value>(parts[1])
+        {
+            return Some(AgentDefinition {
+                name,
+                description: frontmatter["description"]
+                    .as_str()
+                    .unwrap_or("")
+                    .to_string(),
+                tools: frontmatter["tools"]
+                    .as_array()
+                    .map(|a| {
+                        a.iter()
+                            .filter_map(|v| v.as_str().map(String::from))
+                            .collect()
+                    })
+                    .unwrap_or_default(),
+                model: frontmatter["model"]
+                    .as_str()
+                    .unwrap_or("inherit")
+                    .to_string(),
+                permission_mode: frontmatter["permissionMode"]
+                    .as_str()
+                    .unwrap_or("default")
+                    .to_string(),
+                prompt: parts[2].trim().to_string(),
+                scope: scope.to_string(),
+            });
         }
     }
 
@@ -2014,34 +2010,32 @@ async fn search_project(Query(query): Query<SearchQuery>) -> AppResult<Json<Sear
                 std::collections::HashMap::new();
 
             for line in stdout.lines() {
-                if let Ok(json) = serde_json::from_str::<serde_json::Value>(line) {
-                    if json["type"] == "match" {
-                        if let (Some(path), Some(line_num), Some(text)) = (
-                            json["data"]["path"]["text"].as_str(),
-                            json["data"]["line_number"].as_u64(),
-                            json["data"]["lines"]["text"].as_str(),
-                        ) {
-                            let rel_path = path
-                                .strip_prefix(&format!("{}/", query.path))
-                                .unwrap_or(path)
-                                .to_string();
+                if let Ok(json) = serde_json::from_str::<serde_json::Value>(line)
+                    && json["type"] == "match"
+                    && let (Some(path), Some(line_num), Some(text)) = (
+                        json["data"]["path"]["text"].as_str(),
+                        json["data"]["line_number"].as_u64(),
+                        json["data"]["lines"]["text"].as_str(),
+                    )
+                {
+                    let rel_path = path
+                        .strip_prefix(&format!("{}/", query.path))
+                        .unwrap_or(path)
+                        .to_string();
 
-                            let column = json["data"]["submatches"][0]["start"]
-                                .as_u64()
-                                .unwrap_or(0) as usize;
-                            let match_end =
-                                json["data"]["submatches"][0]["end"].as_u64().unwrap_or(0) as usize;
+                    let column =
+                        json["data"]["submatches"][0]["start"].as_u64().unwrap_or(0) as usize;
+                    let match_end =
+                        json["data"]["submatches"][0]["end"].as_u64().unwrap_or(0) as usize;
 
-                            let entry = results.entry(rel_path.clone()).or_insert_with(Vec::new);
-                            entry.push(SearchMatch {
-                                line: line_num as usize,
-                                column,
-                                text: text.trim_end().to_string(),
-                                match_start: column,
-                                match_end,
-                            });
-                        }
-                    }
+                    let entry = results.entry(rel_path.clone()).or_default();
+                    entry.push(SearchMatch {
+                        line: line_num as usize,
+                        column,
+                        text: text.trim_end().to_string(),
+                        match_start: column,
+                        match_end,
+                    });
                 }
             }
 
@@ -2093,7 +2087,7 @@ async fn git_status(Query(query): Query<GitPathQuery>) -> AppResult<Json<GitStat
     use std::process::Command;
 
     let output = Command::new("git")
-        .args(&["-C", &query.path, "status", "--porcelain=v2", "-b"])
+        .args(["-C", &query.path, "status", "--porcelain=v2", "-b"])
         .output();
 
     match output {
@@ -2216,7 +2210,7 @@ async fn git_branch(Query(query): Query<GitPathQuery>) -> AppResult<Json<serde_j
     use std::process::Command;
 
     let output = Command::new("git")
-        .args(&["-C", &query.path, "branch", "--show-current"])
+        .args(["-C", &query.path, "branch", "--show-current"])
         .output();
 
     match output {
@@ -2249,7 +2243,7 @@ async fn git_branches(Query(query): Query<GitPathQuery>) -> AppResult<Json<serde
 
     // Get local branches with verbose info
     let output = Command::new("git")
-        .args(&["-C", &query.path, "branch", "-vv", "--format=%(HEAD)%(refname:short)|%(upstream:short)|%(upstream:track)|%(objectname:short)|%(subject)"])
+        .args(["-C", &query.path, "branch", "-vv", "--format=%(HEAD)%(refname:short)|%(upstream:short)|%(upstream:track)|%(objectname:short)|%(subject)"])
         .output();
 
     match output {
@@ -2266,7 +2260,7 @@ async fn git_branches(Query(query): Query<GitPathQuery>) -> AppResult<Json<serde
                 let line = line.trim_start_matches('*').trim_start_matches(' ');
                 let parts: Vec<&str> = line.splitn(5, '|').collect();
 
-                if parts.len() >= 1 {
+                if !parts.is_empty() {
                     let name = parts[0].to_string();
                     let upstream = if parts.len() > 1 && !parts[1].is_empty() {
                         Some(parts[1].to_string())
@@ -2301,7 +2295,7 @@ async fn git_branches(Query(query): Query<GitPathQuery>) -> AppResult<Json<serde
 
             // Also get remote branches
             let remote_output = Command::new("git")
-                .args(&[
+                .args([
                     "-C",
                     &query.path,
                     "branch",
@@ -2318,7 +2312,7 @@ async fn git_branches(Query(query): Query<GitPathQuery>) -> AppResult<Json<serde
                     }
 
                     let parts: Vec<&str> = line.splitn(2, '|').collect();
-                    if parts.len() >= 1 {
+                    if !parts.is_empty() {
                         let name = parts[0].to_string();
                         let remote_name = name.split('/').next().map(|s| s.to_string());
 
@@ -2495,7 +2489,7 @@ async fn git_blame(Query(query): Query<GitBlameQuery>) -> AppResult<Json<serde_j
     use std::process::Command;
 
     let output = Command::new("git")
-        .args(&["-C", &query.path, "blame", "--porcelain", &query.file])
+        .args(["-C", &query.path, "blame", "--porcelain", &query.file])
         .output();
 
     match output {
@@ -2588,7 +2582,7 @@ async fn git_log(Query(query): Query<GitLogQuery>) -> AppResult<Json<serde_json:
 
     // Get detailed commit information
     let output = Command::new("git")
-        .args(&[
+        .args([
             "-C",
             &query.path,
             "log",
@@ -2680,7 +2674,7 @@ async fn git_stage(Json(req): Json<GitStageRequest>) -> AppResult<Json<serde_jso
 
     for file in &req.files {
         let _ = Command::new("git")
-            .args(&["-C", &req.path, "add", file])
+            .args(["-C", &req.path, "add", file])
             .output();
     }
 
@@ -2692,7 +2686,7 @@ async fn git_unstage(Json(req): Json<GitStageRequest>) -> AppResult<Json<serde_j
 
     for file in &req.files {
         let _ = Command::new("git")
-            .args(&["-C", &req.path, "restore", "--staged", file])
+            .args(["-C", &req.path, "restore", "--staged", file])
             .output();
     }
 
@@ -2708,7 +2702,7 @@ async fn git_stage_all(Json(req): Json<GitPathRequest>) -> AppResult<Json<serde_
     use std::process::Command;
 
     let _ = Command::new("git")
-        .args(&["-C", &req.path, "add", "-A"])
+        .args(["-C", &req.path, "add", "-A"])
         .output();
 
     Ok(Json(serde_json::json!({ "success": true })))
@@ -2718,7 +2712,7 @@ async fn git_unstage_all(Json(req): Json<GitPathRequest>) -> AppResult<Json<serd
     use std::process::Command;
 
     let _ = Command::new("git")
-        .args(&["-C", &req.path, "reset", "HEAD"])
+        .args(["-C", &req.path, "reset", "HEAD"])
         .output();
 
     Ok(Json(serde_json::json!({ "success": true })))
@@ -2734,7 +2728,7 @@ async fn git_commit(Json(req): Json<GitCommitRequest>) -> AppResult<Json<serde_j
     use std::process::Command;
 
     let output = Command::new("git")
-        .args(&["-C", &req.path, "commit", "-m", &req.message])
+        .args(["-C", &req.path, "commit", "-m", &req.message])
         .output();
 
     match output {
@@ -2756,7 +2750,7 @@ async fn git_checkout(Json(req): Json<GitCheckoutRequest>) -> AppResult<Json<ser
     use std::process::Command;
 
     let output = Command::new("git")
-        .args(&["-C", &req.path, "checkout", &req.branch])
+        .args(["-C", &req.path, "checkout", &req.branch])
         .output();
 
     match output {
@@ -2777,9 +2771,7 @@ async fn git_checkout(Json(req): Json<GitCheckoutRequest>) -> AppResult<Json<ser
 async fn git_push(Json(req): Json<GitPathRequest>) -> AppResult<Json<serde_json::Value>> {
     use std::process::Command;
 
-    let output = Command::new("git")
-        .args(&["-C", &req.path, "push"])
-        .output();
+    let output = Command::new("git").args(["-C", &req.path, "push"]).output();
 
     match output {
         Ok(output) => {
@@ -2802,9 +2794,7 @@ async fn git_push(Json(req): Json<GitPathRequest>) -> AppResult<Json<serde_json:
 async fn git_pull(Json(req): Json<GitPathRequest>) -> AppResult<Json<serde_json::Value>> {
     use std::process::Command;
 
-    let output = Command::new("git")
-        .args(&["-C", &req.path, "pull"])
-        .output();
+    let output = Command::new("git").args(["-C", &req.path, "pull"]).output();
 
     match output {
         Ok(output) => {
@@ -2828,7 +2818,7 @@ async fn git_fetch(Json(req): Json<GitPathRequest>) -> AppResult<Json<serde_json
     use std::process::Command;
 
     let output = Command::new("git")
-        .args(&["-C", &req.path, "fetch", "--all", "--prune"])
+        .args(["-C", &req.path, "fetch", "--all", "--prune"])
         .output();
 
     match output {
@@ -2855,7 +2845,7 @@ async fn git_discard(Json(req): Json<GitStageRequest>) -> AppResult<Json<serde_j
     for file in &req.files {
         // First try to restore tracked files
         let restore_output = Command::new("git")
-            .args(&["-C", &req.path, "checkout", "--", file])
+            .args(["-C", &req.path, "checkout", "--", file])
             .output();
 
         // If that fails (e.g., untracked file), try to clean
@@ -2863,13 +2853,13 @@ async fn git_discard(Json(req): Json<GitStageRequest>) -> AppResult<Json<serde_j
             if !output.status.success() {
                 // Try removing untracked file
                 let clean_output = Command::new("git")
-                    .args(&["-C", &req.path, "clean", "-fd", "--", file])
+                    .args(["-C", &req.path, "clean", "-fd", "--", file])
                     .output();
 
-                if let Ok(clean_out) = clean_output {
-                    if !clean_out.status.success() {
-                        errors.push(format!("Failed to discard {}", file));
-                    }
+                if let Ok(clean_out) = clean_output
+                    && !clean_out.status.success()
+                {
+                    errors.push(format!("Failed to discard {}", file));
                 }
             }
         } else {
@@ -2945,7 +2935,7 @@ async fn git_delete_branch(
     let delete_flag = if req.force { "-D" } else { "-d" };
 
     let output = Command::new("git")
-        .args(&["-C", &req.path, "branch", delete_flag, &req.name])
+        .args(["-C", &req.path, "branch", delete_flag, &req.name])
         .output();
 
     match output {
@@ -3019,7 +3009,7 @@ async fn git_stash_list(Query(query): Query<GitPathQuery>) -> AppResult<Json<ser
     use std::process::Command;
 
     let output = Command::new("git")
-        .args(&["-C", &query.path, "stash", "list", "--format=%gd|%H|%s|%aI"])
+        .args(["-C", &query.path, "stash", "list", "--format=%gd|%H|%s|%aI"])
         .output();
 
     match output {
@@ -3139,7 +3129,7 @@ async fn git_stash_apply(
     let stash_ref = format!("stash@{{{}}}", req.index);
 
     let output = Command::new("git")
-        .args(&["-C", &req.path, "stash", "apply", &stash_ref])
+        .args(["-C", &req.path, "stash", "apply", &stash_ref])
         .output();
 
     match output {
@@ -3169,7 +3159,7 @@ async fn git_stash_pop(
     let stash_ref = format!("stash@{{{}}}", req.index);
 
     let output = Command::new("git")
-        .args(&["-C", &req.path, "stash", "pop", &stash_ref])
+        .args(["-C", &req.path, "stash", "pop", &stash_ref])
         .output();
 
     match output {
@@ -3199,7 +3189,7 @@ async fn git_stash_drop(
     let stash_ref = format!("stash@{{{}}}", req.index);
 
     let output = Command::new("git")
-        .args(&["-C", &req.path, "stash", "drop", &stash_ref])
+        .args(["-C", &req.path, "stash", "drop", &stash_ref])
         .output();
 
     match output {
@@ -3229,7 +3219,7 @@ pub struct AiInlineRequest {
 }
 
 async fn ai_inline(
-    State(state): State<Arc<AppState>>,
+    State(_state): State<Arc<AppState>>,
     Json(req): Json<AiInlineRequest>,
 ) -> AppResult<Json<serde_json::Value>> {
     // TODO: Implement actual AI call
@@ -3248,8 +3238,8 @@ pub struct AiPredictRequest {
 }
 
 async fn ai_predict(
-    State(state): State<Arc<AppState>>,
-    Json(req): Json<AiPredictRequest>,
+    State(_state): State<Arc<AppState>>,
+    Json(_req): Json<AiPredictRequest>,
 ) -> AppResult<Json<serde_json::Value>> {
     // TODO: Implement actual AI prediction
     // For now, return empty prediction

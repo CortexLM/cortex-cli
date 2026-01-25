@@ -367,12 +367,12 @@ fn syntax_highlight_json(json: &str) -> Vec<Line<'static>> {
 
     for line in json.lines() {
         let mut spans = Vec::new();
-        let mut chars = line.chars().peekable();
+        let chars = line.chars().peekable();
         let mut current_str = String::new();
         let mut in_string = false;
         let mut after_colon = false;
 
-        while let Some(ch) = chars.next() {
+        for ch in chars {
             match ch {
                 '"' => {
                     if !current_str.is_empty() {

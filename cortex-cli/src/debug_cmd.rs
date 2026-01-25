@@ -10,7 +10,7 @@
 //! - Path inspection
 //! - Wait for conditions
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use clap::Parser;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -305,7 +305,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
     let mime_type = if exists && path.is_file() {
         path.extension()
             .and_then(|ext| ext.to_str())
-            .map(|ext| guess_mime_type(ext))
+            .map(guess_mime_type)
     } else {
         None
     };
@@ -926,54 +926,52 @@ async fn run_skill(args: SkillArgs) -> Result<()> {
     let mut definition = None;
     let mut valid = false;
 
-    if let Some(ref path) = skill_path {
-        if path.exists() {
-            match std::fs::read_to_string(path) {
-                Ok(content) => {
-                    // Try YAML first, then TOML
-                    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-                    let parse_result: Result<SkillDefinition, String> = match ext {
-                        "yaml" | "yml" => serde_yaml::from_str(&content).map_err(|e| e.to_string()),
-                        "toml" => toml::from_str(&content).map_err(|e| e.to_string()),
-                        _ => {
-                            // Try YAML first, then TOML
-                            serde_yaml::from_str(&content)
-                                .map_err(|e| e.to_string())
-                                .or_else(|_| toml::from_str(&content).map_err(|e| e.to_string()))
-                        }
-                    };
+    if let Some(ref path) = skill_path
+        && path.exists()
+    {
+        match std::fs::read_to_string(path) {
+            Ok(content) => {
+                // Try YAML first, then TOML
+                let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+                let parse_result: Result<SkillDefinition, String> = match ext {
+                    "yaml" | "yml" => serde_yaml::from_str(&content).map_err(|e| e.to_string()),
+                    "toml" => toml::from_str(&content).map_err(|e| e.to_string()),
+                    _ => {
+                        // Try YAML first, then TOML
+                        serde_yaml::from_str(&content)
+                            .map_err(|e| e.to_string())
+                            .or_else(|_| toml::from_str(&content).map_err(|e| e.to_string()))
+                    }
+                };
 
-                    match parse_result {
-                        Ok(def) => {
-                            // Validate the definition
-                            if def.name.is_empty() {
-                                warnings.push("Skill name is empty".to_string());
-                            }
-                            if def.description.is_empty() {
-                                warnings.push("Skill description is empty".to_string());
-                            }
-                            if def.commands.is_empty() {
-                                warnings.push("Skill has no commands".to_string());
-                            }
-                            for cmd in &def.commands {
-                                if cmd.command.is_none() {
-                                    warnings.push(format!(
-                                        "Command '{}' has no command defined",
-                                        cmd.name
-                                    ));
-                                }
-                            }
-                            valid = errors.is_empty();
-                            definition = Some(def);
+                match parse_result {
+                    Ok(def) => {
+                        // Validate the definition
+                        if def.name.is_empty() {
+                            warnings.push("Skill name is empty".to_string());
                         }
-                        Err(e) => {
-                            errors.push(format!("Parse error: {}", e));
+                        if def.description.is_empty() {
+                            warnings.push("Skill description is empty".to_string());
                         }
+                        if def.commands.is_empty() {
+                            warnings.push("Skill has no commands".to_string());
+                        }
+                        for cmd in &def.commands {
+                            if cmd.command.is_none() {
+                                warnings
+                                    .push(format!("Command '{}' has no command defined", cmd.name));
+                            }
+                        }
+                        valid = errors.is_empty();
+                        definition = Some(def);
+                    }
+                    Err(e) => {
+                        errors.push(format!("Parse error: {}", e));
                     }
                 }
-                Err(e) => {
-                    errors.push(format!("Read error: {}", e));
-                }
+            }
+            Err(e) => {
+                errors.push(format!("Read error: {}", e));
             }
         }
     }
@@ -1106,20 +1104,20 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
             if let Ok(entries) = std::fs::read_dir(&snapshots_dir) {
                 for entry in entries.flatten() {
                     let filename = entry.file_name().to_string_lossy().to_string();
-                    if filename.contains(session_id) {
-                        if let Ok(meta) = entry.metadata() {
-                            let modified = meta
-                                .modified()
-                                .ok()
-                                .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339())
-                                .unwrap_or_else(|| "unknown".to_string());
+                    if filename.contains(session_id)
+                        && let Ok(meta) = entry.metadata()
+                    {
+                        let modified = meta
+                            .modified()
+                            .ok()
+                            .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339())
+                            .unwrap_or_else(|| "unknown".to_string());
 
-                            snapshots.push(SnapshotInfo {
-                                id: filename,
-                                timestamp: modified,
-                                size_bytes: meta.len(),
-                            });
-                        }
+                        snapshots.push(SnapshotInfo {
+                            id: filename,
+                            timestamp: modified,
+                            size_bytes: meta.len(),
+                        });
                     }
                 }
             }
@@ -1305,10 +1303,10 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
                 path_display
             };
             println!("{:<20} {:<40} {:>8}", name, path_truncated, status);
-            if let Some(size) = info.size_bytes {
-                if size > 0 {
-                    println!("{:>62}", format!("({} )", format_size(size)));
-                }
+            if let Some(size) = info.size_bytes
+                && size > 0
+            {
+                println!("{:>62}", format!("({} )", format_size(size)));
             }
         }
     }

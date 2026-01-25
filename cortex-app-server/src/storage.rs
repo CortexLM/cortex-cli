@@ -7,7 +7,7 @@ use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use tracing::{debug, error, info, warn};
+use tracing::{debug, info, warn};
 
 /// Stored session metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -83,8 +83,7 @@ impl SessionStorage {
         let path = self.session_path(&session.id);
         let file = fs::File::create(&path)?;
         let writer = BufWriter::new(file);
-        serde_json::to_writer_pretty(writer, session)
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+        serde_json::to_writer_pretty(writer, session).map_err(std::io::Error::other)?;
         debug!("Saved session {} to {:?}", session.id, path);
         Ok(())
     }
@@ -148,8 +147,7 @@ impl SessionStorage {
             .append(true)
             .open(&path)?;
 
-        let json = serde_json::to_string(message)
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+        let json = serde_json::to_string(message).map_err(std::io::Error::other)?;
         writeln!(file, "{}", json)?;
 
         debug!("Appended message to session {} history", session_id);

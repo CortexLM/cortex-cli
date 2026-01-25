@@ -17,10 +17,7 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
 
             let description = format!("{} - {} tools", status_text, server.tool_count);
 
-            let shortcut = server.name.chars().next().and_then(|c| {
-                let c = c.to_ascii_lowercase();
-                Some(c)
-            });
+            let shortcut = server.name.chars().next().map(|c| c.to_ascii_lowercase());
 
             let mut item = InteractiveItem::new(&server.name, &server.name)
                 .with_icon(icon)

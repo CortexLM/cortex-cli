@@ -460,8 +460,8 @@ impl FocusManager {
     /// Sorts elements by tab index while preserving document order for equal indices.
     fn sort_by_tab_index(&self, elements: &mut [FocusId]) {
         elements.sort_by(|&a, &b| {
-            let ta = self.nodes.get(&a).map(|n| n.tab_index).unwrap_or(0);
-            let tb = self.nodes.get(&b).map(|n| n.tab_index).unwrap_or(0);
+            let ta = self.nodes.get(&a).map_or(0, |n| n.tab_index);
+            let tb = self.nodes.get(&b).map_or(0, |n| n.tab_index);
             ta.cmp(&tb)
         });
     }

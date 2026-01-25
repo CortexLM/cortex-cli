@@ -94,7 +94,7 @@ impl CommandParser {
         // First character after / should be alphanumeric or valid command char
         rest.chars()
             .next()
-            .map_or(false, |c| c.is_alphanumeric() || c == '?' || c == '_')
+            .is_some_and(|c| c.is_alphanumeric() || c == '?' || c == '_')
     }
 
     /// Check if a command name is valid.

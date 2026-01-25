@@ -188,7 +188,7 @@ impl ProjectMarker {
 
     /// Check if a file/directory matches this marker.
     pub fn matches(&self, name: &str) -> bool {
-        self.filenames().iter().any(|f| *f == name)
+        self.filenames().contains(&name)
     }
 
     /// Get the priority of this marker (higher = more specific/preferred).

@@ -485,21 +485,20 @@ impl InitCommand {
 
         // Look for src directory structure
         let src_dir = cwd.join("src");
-        if src_dir.is_dir() {
-            if let Ok(entries) = std::fs::read_dir(&src_dir) {
-                for entry in entries.flatten().take(5) {
-                    if let Some(name) = entry.file_name().to_str() {
-                        if name.ends_with(".rs")
-                            || name.ends_with(".ts")
-                            || name.ends_with(".py")
-                            || name.ends_with(".go")
-                        {
-                            key_files.push(KeyFile::new(
-                                format!("src/{name}"),
-                                "Source file".to_string(),
-                            ));
-                        }
-                    }
+        if src_dir.is_dir()
+            && let Ok(entries) = std::fs::read_dir(&src_dir)
+        {
+            for entry in entries.flatten().take(5) {
+                if let Some(name) = entry.file_name().to_str()
+                    && (name.ends_with(".rs")
+                        || name.ends_with(".ts")
+                        || name.ends_with(".py")
+                        || name.ends_with(".go"))
+                {
+                    key_files.push(KeyFile::new(
+                        format!("src/{name}"),
+                        "Source file".to_string(),
+                    ));
                 }
             }
         }

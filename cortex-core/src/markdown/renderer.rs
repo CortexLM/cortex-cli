@@ -415,10 +415,10 @@ impl<'a> RenderState<'a> {
     }
 
     fn start_table_row(&mut self) {
-        if let Some(ref mut builder) = self.table_builder {
-            if !self.in_table_header {
-                builder.start_row();
-            }
+        if let Some(ref mut builder) = self.table_builder
+            && !self.in_table_header
+        {
+            builder.start_row();
         }
     }
 
@@ -539,7 +539,7 @@ impl<'a> RenderState<'a> {
             spans.push(Span::styled(marker, marker_style));
 
             // Add content
-            spans.extend(self.current_list_item.drain(..));
+            spans.append(&mut self.current_list_item);
 
             self.lines.push(Line::from(spans));
         }
@@ -617,10 +617,10 @@ impl<'a> RenderState<'a> {
     }
 
     fn end_table_row(&mut self) {
-        if let Some(ref mut builder) = self.table_builder {
-            if !self.in_table_header {
-                builder.end_row();
-            }
+        if let Some(ref mut builder) = self.table_builder
+            && !self.in_table_header
+        {
+            builder.end_row();
         }
     }
 
@@ -734,7 +734,7 @@ impl<'a> RenderState<'a> {
         }
 
         let mut spans = self.get_blockquote_prefix();
-        spans.extend(self.current_spans.drain(..));
+        spans.append(&mut self.current_spans);
         self.lines.push(Line::from(spans));
     }
 

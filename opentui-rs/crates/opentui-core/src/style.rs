@@ -127,7 +127,7 @@ impl TextAttributes {
             return String::new();
         }
 
-        codes.iter().map(|code| format!("\x1b[{}m", code)).collect()
+        codes.iter().map(|code| format!("\x1b[{code}m")).collect()
     }
 
     /// Writes the ANSI escape sequences to the provided buffer.
@@ -595,7 +595,7 @@ impl Style {
 
         if let Some(fg) = self.fg {
             let (r, g, b, _) = fg.to_rgba_u8();
-            let _ = write!(buf, "\x1b[38;2;{};{};{}m", r, g, b);
+            let _ = write!(buf, "\x1b[38;2;{r};{g};{b}m");
         }
 
         if let Some(bg) = self.bg {
@@ -603,7 +603,7 @@ impl Style {
                 buf.extend_from_slice(b"\x1b[49m");
             } else {
                 let (r, g, b, _) = bg.to_rgba_u8();
-                let _ = write!(buf, "\x1b[48;2;{};{};{}m", r, g, b);
+                let _ = write!(buf, "\x1b[48;2;{r};{g};{b}m");
             }
         }
 
@@ -637,7 +637,7 @@ impl Style {
         if fg_changed {
             if let Some(fg) = target.fg {
                 let (r, g, b, _) = fg.to_rgba_u8();
-                let _ = write!(buf, "\x1b[38;2;{};{};{}m", r, g, b);
+                let _ = write!(buf, "\x1b[38;2;{r};{g};{b}m");
             } else {
                 buf.extend_from_slice(b"\x1b[39m"); // Default fg
             }
@@ -657,7 +657,7 @@ impl Style {
                     buf.extend_from_slice(b"\x1b[49m");
                 } else {
                     let (r, g, b, _) = bg.to_rgba_u8();
-                    let _ = write!(buf, "\x1b[48;2;{};{};{}m", r, g, b);
+                    let _ = write!(buf, "\x1b[48;2;{r};{g};{b}m");
                 }
             } else {
                 buf.extend_from_slice(b"\x1b[49m"); // Default bg
@@ -666,7 +666,7 @@ impl Style {
 
         // Add new attributes (we've already handled removal above)
         let added_attrs = target.attributes - self.attributes;
-        TextAttributes::from(added_attrs).write_ansi(buf);
+        added_attrs.write_ansi(buf);
     }
 }
 

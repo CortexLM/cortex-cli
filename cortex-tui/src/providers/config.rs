@@ -149,17 +149,17 @@ impl ProviderInfo {
     /// Gets the API key from environment or config.
     pub fn get_api_key(&self, config_key: Option<&str>) -> Option<String> {
         // First check config
-        if let Some(key) = config_key {
-            if !key.is_empty() {
-                // Handle env var reference
-                if key.starts_with('$') {
-                    return std::env::var(&key[1..]).ok();
-                }
-                if key.starts_with("env:") {
-                    return std::env::var(&key[4..]).ok();
-                }
-                return Some(key.to_string());
+        if let Some(key) = config_key
+            && !key.is_empty()
+        {
+            // Handle env var reference
+            if key.starts_with('$') {
+                return std::env::var(&key[1..]).ok();
             }
+            if key.starts_with("env:") {
+                return std::env::var(&key[4..]).ok();
+            }
+            return Some(key.to_string());
         }
 
         // Fall back to default env var
@@ -380,10 +380,10 @@ impl CortexConfig {
     /// Gets the base URL for a provider.
     pub fn get_base_url(&self, provider_id: &str) -> Option<String> {
         // First check config override
-        if let Some(config) = self.providers.get(provider_id) {
-            if let Some(url) = &config.base_url {
-                return Some(url.clone());
-            }
+        if let Some(config) = self.providers.get(provider_id)
+            && let Some(url) = &config.base_url
+        {
+            return Some(url.clone());
         }
 
         // Fall back to default

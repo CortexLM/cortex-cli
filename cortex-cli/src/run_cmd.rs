@@ -240,17 +240,17 @@ impl RunCli {
     /// Run the command.
     pub async fn run(self) -> Result<()> {
         // Validate temperature if provided
-        if let Some(temp) = self.temperature {
-            if !(0.0..=2.0).contains(&temp) {
-                bail!("Temperature must be between 0.0 and 2.0, got {temp}");
-            }
+        if let Some(temp) = self.temperature
+            && !(0.0..=2.0).contains(&temp)
+        {
+            bail!("Temperature must be between 0.0 and 2.0, got {temp}");
         }
 
         // Validate top_p if provided
-        if let Some(top_p) = self.top_p {
-            if !(0.0..=1.0).contains(&top_p) {
-                bail!("top-p must be between 0.0 and 1.0, got {top_p}");
-            }
+        if let Some(top_p) = self.top_p
+            && !(0.0..=1.0).contains(&top_p)
+        {
+            bail!("top-p must be between 0.0 and 1.0, got {top_p}");
         }
 
         // Build the message from arguments
@@ -296,12 +296,12 @@ impl RunCli {
             let title = self.title.as_ref().map(|t| {
                 if t.is_empty() {
                     // Use truncated prompt as title
-                    let truncated = if message.len() > 50 {
+
+                    if message.len() > 50 {
                         format!("{}...", &message[..50])
                     } else {
                         message.clone()
-                    };
-                    truncated
+                    }
                 } else {
                     t.clone()
                 }
@@ -436,10 +436,10 @@ impl RunCli {
             }
             SessionMode::New { title } => {
                 let id = uuid::Uuid::new_v4().to_string();
-                if let Some(ref t) = title {
-                    if self.verbose {
-                        eprintln!("New session: {id} (title: {t})");
-                    }
+                if let Some(ref t) = title
+                    && self.verbose
+                {
+                    eprintln!("New session: {id} (title: {t})");
                 }
                 id
             }
@@ -477,7 +477,7 @@ impl RunCli {
             // Try to get the custom command registry
             if let Some(registry) = cortex_engine::try_custom_command_registry() {
                 // Try to execute the custom command
-                let ctx = cortex_engine::TemplateContext::new(message.clone()).with_cwd(
+                let ctx = cortex_engine::TemplateContext::new(message).with_cwd(
                     std::env::current_dir()
                         .unwrap_or_default()
                         .to_string_lossy()
@@ -534,11 +534,11 @@ impl RunCli {
 
         while let Ok(event) = handle.event_rx.recv().await {
             // Check timeout
-            if let Some(timeout) = timeout_duration {
-                if start_time.elapsed() > timeout {
-                    eprintln!("Timeout reached after {} seconds", self.timeout);
-                    break;
-                }
+            if let Some(timeout) = timeout_duration
+                && start_time.elapsed() > timeout
+            {
+                eprintln!("Timeout reached after {} seconds", self.timeout);
+                break;
             }
 
             event_count += 1;

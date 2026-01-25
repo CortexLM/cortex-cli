@@ -411,10 +411,10 @@ impl HelpBrowserState {
     /// # Arguments
     /// * `topic` - Optional topic id to navigate to
     pub fn with_topic(mut self, topic: Option<&str>) -> Self {
-        if let Some(topic) = topic {
-            if let Some(idx) = self.sections.iter().position(|s| s.id == topic) {
-                self.selected_section = idx;
-            }
+        if let Some(topic) = topic
+            && let Some(idx) = self.sections.iter().position(|s| s.id == topic)
+        {
+            self.selected_section = idx;
         }
         self
     }

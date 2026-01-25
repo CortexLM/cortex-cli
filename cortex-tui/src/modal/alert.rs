@@ -3,18 +3,15 @@
 //! Provides interactive alerts when a provider is not configured,
 //! allowing users to configure API keys or switch providers.
 
-use super::{CancelBehavior, Modal, ModalAction, ModalResult};
+use super::{Modal, ModalAction, ModalResult};
 use crate::widgets::ActionBar;
-use cortex_core::style::{
-    BORDER, CYAN_PRIMARY, ERROR, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING,
-};
+use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING};
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Layout, Rect},
-    style::{Modifier, Style},
-    text::{Line, Span},
-    widgets::{Block, Borders, Clear, Paragraph, Widget},
+    style::Style,
+    widgets::{Block, Borders, Clear, Widget},
 };
 
 // ============================================================================
@@ -113,7 +110,7 @@ impl Modal for ProviderAlertModal {
 
         // Options
         let options = self.options();
-        for (i, (label, desc, key)) in options.iter().enumerate() {
+        for (i, (label, _desc, key)) in options.iter().enumerate() {
             let y = chunks[2].y + i as u16;
             let is_selected = i == self.selected_option;
 
@@ -280,7 +277,7 @@ impl Modal for ApiKeyFormModal {
         buf.set_string(
             chunks[1].x + 2,
             chunks[1].y,
-            &format!("[{}]", display),
+            format!("[{}]", display),
             input_style,
         );
 

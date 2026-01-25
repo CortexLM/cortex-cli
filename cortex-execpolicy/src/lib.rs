@@ -381,10 +381,10 @@ impl ParsedCommand {
     pub fn has_flag(&self, short: Option<char>, long: Option<&str>) -> bool {
         for arg in &self.args {
             // Check long flag
-            if let Some(l) = long {
-                if arg == &format!("--{l}") || arg.starts_with(&format!("--{l}=")) {
-                    return true;
-                }
+            if let Some(l) = long
+                && (arg == &format!("--{l}") || arg.starts_with(&format!("--{l}=")))
+            {
+                return true;
             }
 
             // Check short flag
@@ -423,10 +423,11 @@ impl ParsedCommand {
             }
 
             // Check short flag
-            if let Some(s) = short {
-                if arg == &format!("-{s}") && i + 1 < args.len() {
-                    return Some(args[i + 1].clone());
-                }
+            if let Some(s) = short
+                && arg == &format!("-{s}")
+                && i + 1 < args.len()
+            {
+                return Some(args[i + 1].clone());
             }
         }
 
@@ -837,23 +838,22 @@ impl ExecPolicy {
                             7,
                             true,
                         );
-                        return;
                     }
                 }
             }
 
             "truncate" => {
                 // Truncating files can be destructive
-                if let Some(file) = parsed.get_flag_value(Some('s'), Some("size")) {
-                    if file == "0" {
-                        detection.add_category(
-                            DangerCategory::DestructiveFileOp,
-                            "truncating file to zero size",
-                        );
-                        detection.is_dangerous = true;
-                        detection.severity = 5;
-                        detection.context_mitigatable = true;
-                    }
+                if let Some(file) = parsed.get_flag_value(Some('s'), Some("size"))
+                    && file == "0"
+                {
+                    detection.add_category(
+                        DangerCategory::DestructiveFileOp,
+                        "truncating file to zero size",
+                    );
+                    detection.is_dangerous = true;
+                    detection.severity = 5;
+                    detection.context_mitigatable = true;
                 }
             }
 
@@ -954,27 +954,25 @@ impl ExecPolicy {
             "sudo", "doas", "su", "pkexec", "runuser", "setpriv", "runas",
         ];
 
-        if priv_commands.contains(&prog) {
-            if !self.config.allow_privilege_escalation {
-                *detection = DangerDetection::dangerous(
-                    DangerCategory::PrivilegeEscalation,
-                    format!("privilege escalation via {prog}"),
-                    9,
-                    false,
-                );
-            }
+        if priv_commands.contains(&prog) && !self.config.allow_privilege_escalation {
+            *detection = DangerDetection::dangerous(
+                DangerCategory::PrivilegeEscalation,
+                format!("privilege escalation via {prog}"),
+                9,
+                false,
+            );
         }
 
         // Also check for setuid/setgid manipulation
-        if prog == "chmod" {
-            if parsed.has_arg("+s") || parsed.has_arg("u+s") || parsed.has_arg("g+s") {
-                *detection = DangerDetection::dangerous(
-                    DangerCategory::PrivilegeEscalation,
-                    "setting setuid/setgid bit",
-                    9,
-                    false,
-                );
-            }
+        if prog == "chmod"
+            && (parsed.has_arg("+s") || parsed.has_arg("u+s") || parsed.has_arg("g+s"))
+        {
+            *detection = DangerDetection::dangerous(
+                DangerCategory::PrivilegeEscalation,
+                "setting setuid/setgid bit",
+                9,
+                false,
+            );
         }
 
         // Check for capability manipulation
@@ -1032,16 +1030,17 @@ impl ExecPolicy {
         }
 
         // Check for while true infinite loops with spawning
-        if raw.contains("while true") || raw.contains("while :") || raw.contains("while 1") {
-            if raw.contains("&") && (raw.contains("fork") || raw.contains("|")) {
-                detection.add_category(
-                    DangerCategory::ForkBomb,
-                    "potential infinite loop with process spawning",
-                );
-                detection.is_dangerous = true;
-                detection.severity = 9;
-                detection.context_mitigatable = true;
-            }
+        if (raw.contains("while true") || raw.contains("while :") || raw.contains("while 1"))
+            && raw.contains("&")
+            && (raw.contains("fork") || raw.contains("|"))
+        {
+            detection.add_category(
+                DangerCategory::ForkBomb,
+                "potential infinite loop with process spawning",
+            );
+            detection.is_dangerous = true;
+            detection.severity = 9;
+            detection.context_mitigatable = true;
         }
     }
 
@@ -1088,16 +1087,16 @@ impl ExecPolicy {
         }
 
         // Check for eval with remote content
-        if prog == "eval" || (shells.contains(&prog) && parsed.has_arg("-c")) {
-            if raw.contains("curl") || raw.contains("wget") || raw.contains("$(") {
-                detection.add_category(
-                    DangerCategory::RemoteCodeExecution,
-                    "eval or shell -c with potential remote content",
-                );
-                detection.is_dangerous = true;
-                detection.severity = 9;
-                detection.context_mitigatable = true;
-            }
+        if (prog == "eval" || (shells.contains(&prog) && parsed.has_arg("-c")))
+            && (raw.contains("curl") || raw.contains("wget") || raw.contains("$("))
+        {
+            detection.add_category(
+                DangerCategory::RemoteCodeExecution,
+                "eval or shell -c with potential remote content",
+            );
+            detection.is_dangerous = true;
+            detection.severity = 9;
+            detection.context_mitigatable = true;
         }
 
         // Check for xargs with shell commands
@@ -1169,36 +1168,32 @@ impl ExecPolicy {
         }
 
         // Check for chown on sensitive paths
-        if prog == "chown" || prog == "chgrp" {
-            if parsed.has_flag(Some('R'), Some("recursive")) {
-                for arg in &parsed.args {
-                    if !arg.starts_with('-') && !arg.contains(':') {
-                        let normalized = Self::normalize_path(arg);
-                        if self.is_sensitive_path(&normalized) {
-                            *detection = DangerDetection::dangerous(
-                                DangerCategory::InsecurePermissions,
-                                format!("recursive {prog} on sensitive path: {arg}"),
-                                9,
-                                false,
-                            );
-                            return;
-                        }
+        if (prog == "chown" || prog == "chgrp") && parsed.has_flag(Some('R'), Some("recursive")) {
+            for arg in &parsed.args {
+                if !arg.starts_with('-') && !arg.contains(':') {
+                    let normalized = Self::normalize_path(arg);
+                    if self.is_sensitive_path(&normalized) {
+                        *detection = DangerDetection::dangerous(
+                            DangerCategory::InsecurePermissions,
+                            format!("recursive {prog} on sensitive path: {arg}"),
+                            9,
+                            false,
+                        );
+                        return;
                     }
                 }
             }
         }
 
         // Check for umask with insecure values
-        if prog == "umask" {
-            if parsed.has_arg("000") || parsed.has_arg("0000") {
-                detection.add_category(
-                    DangerCategory::InsecurePermissions,
-                    "umask set to fully permissive",
-                );
-                detection.is_dangerous = true;
-                detection.severity = 5;
-                detection.context_mitigatable = true;
-            }
+        if prog == "umask" && (parsed.has_arg("000") || parsed.has_arg("0000")) {
+            detection.add_category(
+                DangerCategory::InsecurePermissions,
+                "umask set to fully permissive",
+            );
+            detection.is_dangerous = true;
+            detection.severity = 5;
+            detection.context_mitigatable = true;
         }
     }
 
@@ -1235,16 +1230,14 @@ impl ExecPolicy {
             ];
 
             for op in dangerous_ops {
-                if parsed.has_arg(op) {
-                    if !self.config.allow_service_modifications {
-                        *detection = DangerDetection::dangerous(
-                            DangerCategory::SystemServiceMod,
-                            format!("{prog} {op} - system service modification"),
-                            8,
-                            true,
-                        );
-                        return;
-                    }
+                if parsed.has_arg(op) && !self.config.allow_service_modifications {
+                    *detection = DangerDetection::dangerous(
+                        DangerCategory::SystemServiceMod,
+                        format!("{prog} {op} - system service modification"),
+                        8,
+                        true,
+                    );
+                    return;
                 }
             }
         }
@@ -1267,48 +1260,45 @@ impl ExecPolicy {
         let prog = parsed.program_basename.as_str();
 
         // Netcat listening
-        if prog == "nc" || prog == "netcat" || prog == "ncat" {
-            if parsed.has_flag(Some('l'), Some("listen")) {
-                let port = parsed.get_flag_value(Some('p'), Some("port"));
-                if let Some(p) = port {
-                    if let Ok(port_num) = p.parse::<u16>() {
-                        if self.config.dangerous_ports.contains(&port_num) {
-                            *detection = DangerDetection::dangerous(
-                                DangerCategory::NetworkExposure,
-                                format!("nc listening on sensitive port {port_num}"),
-                                9,
-                                true,
-                            );
-                            return;
-                        }
-                    }
-                }
-                detection.add_category(
+        if (prog == "nc" || prog == "netcat" || prog == "ncat")
+            && parsed.has_flag(Some('l'), Some("listen"))
+        {
+            let port = parsed.get_flag_value(Some('p'), Some("port"));
+            if let Some(p) = port
+                && let Ok(port_num) = p.parse::<u16>()
+                && self.config.dangerous_ports.contains(&port_num)
+            {
+                *detection = DangerDetection::dangerous(
                     DangerCategory::NetworkExposure,
-                    "netcat listening for connections",
+                    format!("nc listening on sensitive port {port_num}"),
+                    9,
+                    true,
                 );
-                detection.is_dangerous = true;
-                detection.severity = 7;
-                detection.context_mitigatable = true;
+                return;
             }
+            detection.add_category(
+                DangerCategory::NetworkExposure,
+                "netcat listening for connections",
+            );
+            detection.is_dangerous = true;
+            detection.severity = 7;
+            detection.context_mitigatable = true;
         }
 
         // Python HTTP server
-        if prog == "python" || prog == "python3" || prog == "python2" {
-            if parsed.has_arg("-m") {
-                if parsed.has_arg("http.server")
-                    || parsed.has_arg("SimpleHTTPServer")
-                    || parsed.has_arg("CGIHTTPServer")
-                {
-                    detection.add_category(
-                        DangerCategory::NetworkExposure,
-                        "Python HTTP server exposing files",
-                    );
-                    detection.is_dangerous = true;
-                    detection.severity = 7;
-                    detection.context_mitigatable = true;
-                }
-            }
+        if (prog == "python" || prog == "python3" || prog == "python2")
+            && parsed.has_arg("-m")
+            && (parsed.has_arg("http.server")
+                || parsed.has_arg("SimpleHTTPServer")
+                || parsed.has_arg("CGIHTTPServer"))
+        {
+            detection.add_category(
+                DangerCategory::NetworkExposure,
+                "Python HTTP server exposing files",
+            );
+            detection.is_dangerous = true;
+            detection.severity = 7;
+            detection.context_mitigatable = true;
         }
 
         // PHP built-in server
@@ -1334,13 +1324,11 @@ impl ExecPolicy {
         }
 
         // SSH tunneling
-        if prog == "ssh" {
-            if parsed.has_flag(Some('R'), None) || parsed.has_flag(Some('L'), None) {
-                detection.add_category(DangerCategory::NetworkExposure, "SSH tunnel creation");
-                detection.is_dangerous = true;
-                detection.severity = 6;
-                detection.context_mitigatable = true;
-            }
+        if prog == "ssh" && (parsed.has_flag(Some('R'), None) || parsed.has_flag(Some('L'), None)) {
+            detection.add_category(DangerCategory::NetworkExposure, "SSH tunnel creation");
+            detection.is_dangerous = true;
+            detection.severity = 6;
+            detection.context_mitigatable = true;
         }
 
         // socat listening
@@ -1512,20 +1500,19 @@ impl ExecPolicy {
         }
 
         // Privileged container operations
-        if prog == "docker" || prog == "podman" {
-            if parsed.has_arg("--privileged")
+        if (prog == "docker" || prog == "podman")
+            && (parsed.has_arg("--privileged")
                 || parsed.has_arg("--cap-add")
                 || parsed.has_arg("--pid=host")
-                || parsed.has_arg("--network=host")
-            {
-                detection.add_category(
-                    DangerCategory::ContainerEscape,
-                    "privileged container operation",
-                );
-                detection.is_dangerous = true;
-                detection.severity = 9;
-                detection.context_mitigatable = false;
-            }
+                || parsed.has_arg("--network=host"))
+        {
+            detection.add_category(
+                DangerCategory::ContainerEscape,
+                "privileged container operation",
+            );
+            detection.is_dangerous = true;
+            detection.severity = 9;
+            detection.context_mitigatable = false;
         }
 
         // cgroup manipulation

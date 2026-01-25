@@ -364,10 +364,8 @@ impl WritableRoot {
         for component in path.components() {
             match component {
                 Component::ParentDir => {
-                    if !normalized.pop() {
-                        if !path.is_absolute() {
-                            normalized.push("..");
-                        }
+                    if !normalized.pop() && !path.is_absolute() {
+                        normalized.push("..");
                     }
                 }
                 Component::CurDir => {}
@@ -447,31 +445,29 @@ impl WritableRoot {
         }
 
         // Additional check: verify symlinks don't escape the root
-        if path.exists() {
-            if let Ok(metadata) = std::fs::symlink_metadata(path) {
-                if metadata.file_type().is_symlink() {
-                    if let Ok(target) = std::fs::read_link(path) {
-                        let absolute_target = if target.is_absolute() {
-                            target
-                        } else {
-                            path.parent().map(|p| p.join(&target)).unwrap_or(target)
-                        };
+        if path.exists()
+            && let Ok(metadata) = std::fs::symlink_metadata(path)
+            && metadata.file_type().is_symlink()
+            && let Ok(target) = std::fs::read_link(path)
+        {
+            let absolute_target = if target.is_absolute() {
+                target
+            } else {
+                path.parent().map(|p| p.join(&target)).unwrap_or(target)
+            };
 
-                        let target_canonical = if absolute_target.exists() {
-                            match absolute_target.canonicalize() {
-                                Ok(p) => p,
-                                Err(_) => Self::normalize_path(&absolute_target),
-                            }
-                        } else {
-                            Self::normalize_path(&absolute_target)
-                        };
-
-                        // Symlink target must also be within root
-                        if !target_canonical.starts_with(&canonical_root) {
-                            return false;
-                        }
-                    }
+            let target_canonical = if absolute_target.exists() {
+                match absolute_target.canonicalize() {
+                    Ok(p) => p,
+                    Err(_) => Self::normalize_path(&absolute_target),
                 }
+            } else {
+                Self::normalize_path(&absolute_target)
+            };
+
+            // Symlink target must also be within root
+            if !target_canonical.starts_with(&canonical_root) {
+                return false;
             }
         }
 
@@ -1156,11 +1152,10 @@ impl MessageWithParts {
                 state,
                 ..
             } = &mut part.part
+                && cid == call_id
             {
-                if cid == call_id {
-                    *state = new_state;
-                    return true;
-                }
+                *state = new_state;
+                return true;
             }
         }
         false
@@ -1181,19 +1176,18 @@ impl MessageWithParts {
                 output: out,
                 ..
             } = &mut part.part
+                && cid == call_id
             {
-                if cid == call_id {
-                    *state = ToolState::Completed {
-                        title,
-                        metadata,
-                        attachments: None,
-                    };
-                    *out = Some(output);
-                    if let Some(timing) = &mut part.timing {
-                        timing.complete();
-                    }
-                    return true;
+                *state = ToolState::Completed {
+                    title,
+                    metadata,
+                    attachments: None,
+                };
+                *out = Some(output);
+                if let Some(timing) = &mut part.timing {
+                    timing.complete();
                 }
+                return true;
             }
         }
         false
@@ -1208,18 +1202,17 @@ impl MessageWithParts {
                 error,
                 ..
             } = &mut part.part
+                && cid == call_id
             {
-                if cid == call_id {
-                    *state = ToolState::Error {
-                        message: error_msg.clone(),
-                        metadata: None,
-                    };
-                    *error = Some(error_msg);
-                    if let Some(timing) = &mut part.timing {
-                        timing.complete();
-                    }
-                    return true;
+                *state = ToolState::Error {
+                    message: error_msg.clone(),
+                    metadata: None,
+                };
+                *error = Some(error_msg);
+                if let Some(timing) = &mut part.timing {
+                    timing.complete();
                 }
+                return true;
             }
         }
         false

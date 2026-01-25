@@ -1,10 +1,7 @@
 //! Renderer for interactive selection in the input area.
 
 use super::state::{InteractiveItem, InteractiveState};
-use crate::ui::consts::border;
-use cortex_core::style::{
-    BORDER, CYAN_PRIMARY, SUCCESS, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING,
-};
+use cortex_core::style::{CYAN_PRIMARY, SUCCESS, TEXT, TEXT_DIM, TEXT_MUTED};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Layout, Rect},

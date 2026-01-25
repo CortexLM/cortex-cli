@@ -10,6 +10,7 @@ use std::path::PathBuf;
 /// - **Windows**: PowerShell script, WinGet
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum InstallMethod {
     /// curl -fsSL https://cortex.foundation/install.sh | bash (macOS/Linux)
     CurlScript,
@@ -20,6 +21,7 @@ pub enum InstallMethod {
     /// winget install Cortex.CLI (Windows)
     WinGet,
     /// Manual installation or unknown method
+    #[default]
     Unknown,
 }
 
@@ -27,10 +29,10 @@ impl InstallMethod {
     /// Detect the installation method based on environment and paths.
     pub fn detect() -> Self {
         // 1. Check executable path first
-        if let Ok(exe_path) = std::env::current_exe() {
-            if let Some(method) = Self::detect_from_path(&exe_path) {
-                return method;
-            }
+        if let Ok(exe_path) = std::env::current_exe()
+            && let Some(method) = Self::detect_from_path(&exe_path)
+        {
+            return method;
         }
 
         // 2. Platform-specific defaults
@@ -49,7 +51,7 @@ impl InstallMethod {
             if which_exists("brew") {
                 return Self::Homebrew;
             }
-            return Self::CurlScript;
+            Self::CurlScript
         }
     }
 
@@ -176,12 +178,6 @@ fn which_exists(cmd: &str) -> bool {
 impl std::fmt::Display for InstallMethod {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(self.description())
-    }
-}
-
-impl Default for InstallMethod {
-    fn default() -> Self {
-        Self::Unknown
     }
 }
 

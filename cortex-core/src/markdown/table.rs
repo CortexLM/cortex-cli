@@ -158,7 +158,7 @@ const MIN_COLUMN_WIDTH: usize = 3;
 const CELL_PADDING: usize = 1;
 
 /// A complete table with headers, rows, alignments, and calculated widths.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Table {
     /// Header cells
     pub headers: Vec<TableCell>,
@@ -293,17 +293,6 @@ impl Table {
         } else {
             // Not enough space even for minimums, use minimums anyway
             self.column_widths = min_widths;
-        }
-    }
-}
-
-impl Default for Table {
-    fn default() -> Self {
-        Self {
-            headers: Vec::new(),
-            rows: Vec::new(),
-            alignments: Vec::new(),
-            column_widths: Vec::new(),
         }
     }
 }
@@ -515,9 +504,7 @@ fn render_horizontal_line(
     for (i, &width) in widths.iter().enumerate() {
         // Each column segment: padding + content + padding
         let segment_width = width + 2 * CELL_PADDING;
-        let segment: String = std::iter::repeat(border::HORIZONTAL)
-            .take(segment_width)
-            .collect();
+        let segment: String = std::iter::repeat_n(border::HORIZONTAL, segment_width).collect();
         spans.push(Span::styled(segment, border_style));
 
         if i < widths.len() - 1 {
@@ -661,7 +648,7 @@ fn truncate_with_ellipsis(text: &str, max_width: usize) -> String {
 /// Words are split by whitespace. This is used for minimum column width calculation.
 fn longest_word_width(text: &str) -> usize {
     text.split_whitespace()
-        .map(|word| UnicodeWidthStr::width(word))
+        .map(UnicodeWidthStr::width)
         .max()
         .unwrap_or(MIN_COLUMN_WIDTH)
         .max(MIN_COLUMN_WIDTH)

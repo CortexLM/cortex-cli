@@ -605,23 +605,23 @@ async fn run_get(args: GetArgs) -> Result<()> {
                         println!("  Args: {}", args_str.join(" "));
                     }
                 }
-                if let Some(env) = transport.get("env").and_then(|v| v.as_table()) {
-                    if !env.is_empty() {
-                        println!("  Environment:");
-                        for (key, value) in env {
-                            let val_str = value.as_str().unwrap_or("***");
-                            // Mask sensitive values
-                            let masked = if key.to_lowercase().contains("key")
-                                || key.to_lowercase().contains("secret")
-                                || key.to_lowercase().contains("token")
-                                || key.to_lowercase().contains("password")
-                            {
-                                "***"
-                            } else {
-                                val_str
-                            };
-                            println!("    {key}={masked}");
-                        }
+                if let Some(env) = transport.get("env").and_then(|v| v.as_table())
+                    && !env.is_empty()
+                {
+                    println!("  Environment:");
+                    for (key, value) in env {
+                        let val_str = value.as_str().unwrap_or("***");
+                        // Mask sensitive values
+                        let masked = if key.to_lowercase().contains("key")
+                            || key.to_lowercase().contains("secret")
+                            || key.to_lowercase().contains("token")
+                            || key.to_lowercase().contains("password")
+                        {
+                            "***"
+                        } else {
+                            val_str
+                        };
+                        println!("    {key}={masked}");
                     }
                 }
             }
@@ -646,13 +646,13 @@ async fn run_get(args: GetArgs) -> Result<()> {
             .get("type")
             .and_then(|v| v.as_str())
             .unwrap_or("unknown");
-        if transport_type == "http" {
-            if let Some(url) = transport.get("url").and_then(|v| v.as_str()) {
-                println!("\nOAuth Status:");
-                match get_auth_status_for_display(&args.name, url).await {
-                    Ok(status) => println!("  {status}"),
-                    Err(_) => println!("  Unknown"),
-                }
+        if transport_type == "http"
+            && let Some(url) = transport.get("url").and_then(|v| v.as_str())
+        {
+            println!("\nOAuth Status:");
+            match get_auth_status_for_display(&args.name, url).await {
+                Ok(status) => println!("  {status}"),
+                Err(_) => println!("  Unknown"),
             }
         }
     }

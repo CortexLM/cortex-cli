@@ -33,7 +33,7 @@ pub enum FocusTarget {
 }
 
 /// State for streaming responses
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct StreamingState {
     pub is_streaming: bool,
     pub current_tool: Option<String>,
@@ -45,20 +45,6 @@ pub struct StreamingState {
     pub executing_tool: Option<String>,
     /// When the tool started executing (for elapsed time display)
     pub tool_started_at: Option<Instant>,
-}
-
-impl Default for StreamingState {
-    fn default() -> Self {
-        Self {
-            is_streaming: false,
-            current_tool: None,
-            tool_status: None,
-            thinking: false,
-            task_started_at: None,
-            executing_tool: None,
-            tool_started_at: None,
-        }
-    }
 }
 
 impl StreamingState {
@@ -858,10 +844,10 @@ impl AppState {
 
     /// Tick the scrollbar visibility timer
     pub fn tick_scrollbar(&mut self) {
-        if let Some(until) = self.scrollbar_visible_until {
-            if Instant::now() >= until {
-                self.scrollbar_visible_until = None;
-            }
+        if let Some(until) = self.scrollbar_visible_until
+            && Instant::now() >= until
+        {
+            self.scrollbar_visible_until = None;
         }
     }
 
@@ -1031,11 +1017,11 @@ impl AppState {
     /// Handle Ctrl+C press (double-tap to quit)
     pub fn handle_ctrl_c(&mut self) -> bool {
         let now = Instant::now();
-        if let Some(last) = self.last_ctrl_c {
-            if now.duration_since(last) < Duration::from_millis(500) {
-                self.quit();
-                return true;
-            }
+        if let Some(last) = self.last_ctrl_c
+            && now.duration_since(last) < Duration::from_millis(500)
+        {
+            self.quit();
+            return true;
         }
         self.last_ctrl_c = Some(now);
         false

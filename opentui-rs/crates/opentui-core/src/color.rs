@@ -237,10 +237,10 @@ impl Color {
     pub fn from_rgba_u8(r: u8, g: u8, b: u8, a: u8) -> Self {
         const INV_255: f32 = 1.0 / 255.0;
         Self {
-            r: r as f32 * INV_255,
-            g: g as f32 * INV_255,
-            b: b as f32 * INV_255,
-            a: a as f32 * INV_255,
+            r: f32::from(r) * INV_255,
+            g: f32::from(g) * INV_255,
+            b: f32::from(b) * INV_255,
+            a: f32::from(a) * INV_255,
         }
     }
 
@@ -339,9 +339,9 @@ impl Color {
     pub fn to_hex(&self) -> String {
         let (r, g, b, a) = self.to_rgba_u8();
         if a == 255 {
-            format!("#{:02X}{:02X}{:02X}", r, g, b)
+            format!("#{r:02X}{g:02X}{b:02X}")
         } else {
-            format!("#{:02X}{:02X}{:02X}{:02X}", r, g, b, a)
+            format!("#{r:02X}{g:02X}{b:02X}{a:02X}")
         }
     }
 }
@@ -569,7 +569,7 @@ impl Color {
         let (r, g, b, _) = self.to_rgba_u8();
 
         // Check if the color is approximately grayscale
-        let avg = ((r as u16 + g as u16 + b as u16) / 3) as u8;
+        let avg = ((u16::from(r) + u16::from(g) + u16::from(b)) / 3) as u8;
         let max_diff = r.abs_diff(avg).max(g.abs_diff(avg)).max(b.abs_diff(avg));
 
         if max_diff < 10 {
@@ -736,12 +736,12 @@ impl Color {
         let (r, g, b, _) = self.to_rgba_u8();
 
         // Calculate luminance to determine if bright variant
-        let luma = (r as f32 * 0.299 + g as f32 * 0.587 + b as f32 * 0.114) / 255.0;
+        let luma = (f32::from(r) * 0.299 + f32::from(g) * 0.587 + f32::from(b) * 0.114) / 255.0;
         let is_bright = luma > 0.5;
 
         // Find dominant channel(s)
         let max_val = r.max(g).max(b);
-        let threshold = (max_val as f32 * 0.7) as u8;
+        let threshold = (f32::from(max_val) * 0.7) as u8;
 
         let has_r = r >= threshold && r > 30;
         let has_g = g >= threshold && g > 30;
@@ -778,7 +778,7 @@ impl Color {
     /// Uses 24-bit true color format: `\x1b[38;2;R;G;Bm`
     pub fn to_ansi_fg(&self) -> String {
         let (r, g, b, _) = self.to_rgba_u8();
-        format!("\x1b[38;2;{};{};{}m", r, g, b)
+        format!("\x1b[38;2;{r};{g};{b}m")
     }
 
     /// Generates the ANSI escape sequence for setting this color as background.
@@ -790,7 +790,7 @@ impl Color {
             return "\x1b[49m".to_string();
         }
         let (r, g, b, _) = self.to_rgba_u8();
-        format!("\x1b[48;2;{};{};{}m", r, g, b)
+        format!("\x1b[48;2;{r};{g};{b}m")
     }
 
     /// Generates the ANSI escape sequence for setting this color as foreground
@@ -851,7 +851,7 @@ impl Color {
     #[inline]
     pub fn to_u32(&self) -> u32 {
         let (r, g, b, a) = self.to_rgba_u8();
-        ((r as u32) << 24) | ((g as u32) << 16) | ((b as u32) << 8) | (a as u32)
+        (u32::from(r) << 24) | (u32::from(g) << 16) | (u32::from(b) << 8) | u32::from(a)
     }
 
     /// Creates a color from a packed u32 value (0xRRGGBBAA).
@@ -1359,7 +1359,7 @@ mod tests {
         fn test_to_ansi_256_color() {
             let idx = Color::RED.to_ansi_256();
             // Should map to the color cube, not grayscale
-            assert!(idx >= 16 && idx <= 231);
+            assert!((16..=231).contains(&idx));
         }
 
         #[test]

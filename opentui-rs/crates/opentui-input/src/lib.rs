@@ -1,4 +1,4 @@
-//! # OpenTUI Input
+//! # `OpenTUI` Input
 //!
 //! Input handling for terminal UI applications.
 //!

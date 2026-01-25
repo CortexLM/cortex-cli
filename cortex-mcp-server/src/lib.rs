@@ -421,10 +421,10 @@ impl McpServer {
                 info!("Server initialized and ready");
             }
             methods::CANCELLED => {
-                if let Some(params) = notification.params {
-                    if let Ok(cancelled) = serde_json::from_value::<CancelledNotification>(params) {
-                        self.handle_cancellation(cancelled).await;
-                    }
+                if let Some(params) = notification.params
+                    && let Ok(cancelled) = serde_json::from_value::<CancelledNotification>(params)
+                {
+                    self.handle_cancellation(cancelled).await;
                 }
             }
             methods::ROOTS_LIST_CHANGED => {

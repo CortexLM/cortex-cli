@@ -218,16 +218,15 @@ impl BackupManager {
             let path = entry.path();
             if path.is_dir() {
                 let metadata_path = path.join("metadata.json");
-                if metadata_path.exists() {
-                    if let Ok(content) = fs::read_to_string(&metadata_path) {
-                        if let Ok(metadata) = serde_json::from_str::<BackupMetadata>(&content) {
-                            backups.push(BackupInfo {
-                                backup_id: metadata.backup_id,
-                                timestamp: metadata.timestamp,
-                                files_count: metadata.file_backups.len(),
-                            });
-                        }
-                    }
+                if metadata_path.exists()
+                    && let Ok(content) = fs::read_to_string(&metadata_path)
+                    && let Ok(metadata) = serde_json::from_str::<BackupMetadata>(&content)
+                {
+                    backups.push(BackupInfo {
+                        backup_id: metadata.backup_id,
+                        timestamp: metadata.timestamp,
+                        files_count: metadata.file_backups.len(),
+                    });
                 }
             }
         }

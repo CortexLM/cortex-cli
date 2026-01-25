@@ -815,12 +815,8 @@ impl ProgressBar {
         let filled_count = ((pct / 100.0) * self.width as f64).round() as usize;
         let empty_count = self.width as usize - filled_count;
 
-        let filled: String = std::iter::repeat(self.filled_char)
-            .take(filled_count)
-            .collect();
-        let empty: String = std::iter::repeat(self.empty_char)
-            .take(empty_count)
-            .collect();
+        let filled: String = std::iter::repeat_n(self.filled_char, filled_count).collect();
+        let empty: String = std::iter::repeat_n(self.empty_char, empty_count).collect();
 
         format!("[{}{}] {:>3.0}%", filled, empty, pct)
     }
@@ -1108,14 +1104,14 @@ mod tests {
     fn test_pulse_progress_bounds() {
         let pulse = Pulse::new(1000);
         let progress = pulse.progress();
-        assert!(progress >= 0.0 && progress <= 1.0);
+        assert!((0.0..=1.0).contains(&progress));
     }
 
     #[test]
     fn test_pulse_intensity_bounds() {
         let pulse = Pulse::new(1000);
         let intensity = pulse.intensity();
-        assert!(intensity >= 0.0 && intensity <= 1.0);
+        assert!((0.0..=1.0).contains(&intensity));
     }
 
     #[test]

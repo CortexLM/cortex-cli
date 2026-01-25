@@ -87,11 +87,11 @@ impl FileCache {
 
         if let Some(entry) = self.entries.get(&path_buf) {
             // Check TTL
-            if let Some(ttl_secs) = self.config.ttl_seconds {
-                if entry.is_expired(Duration::from_secs(ttl_secs)) {
-                    self.misses.fetch_add(1, Ordering::Relaxed);
-                    return None;
-                }
+            if let Some(ttl_secs) = self.config.ttl_seconds
+                && entry.is_expired(Duration::from_secs(ttl_secs))
+            {
+                self.misses.fetch_add(1, Ordering::Relaxed);
+                return None;
             }
 
             // Update access order for LRU

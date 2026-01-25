@@ -156,10 +156,10 @@ impl Executor {
             }
 
             // Parse the number from $N
-            if let Some(n) = hint.strip_prefix('$').and_then(|s| s.parse::<usize>().ok()) {
-                if n > args.len() {
-                    missing.push(hint);
-                }
+            if let Some(n) = hint.strip_prefix('$').and_then(|s| s.parse::<usize>().ok())
+                && n > args.len()
+            {
+                missing.push(hint);
             }
         }
 

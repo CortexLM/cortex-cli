@@ -155,10 +155,10 @@ impl FileSearch {
 
             if file_type.is_dir() {
                 // Check if directory should be excluded
-                if let Some(name) = entry.file_name().to_str() {
-                    if self.config.should_exclude_dir(name) {
-                        continue;
-                    }
+                if let Some(name) = entry.file_name().to_str()
+                    && self.config.should_exclude_dir(name)
+                {
+                    continue;
                 }
                 continue;
             }
@@ -171,10 +171,10 @@ impl FileSearch {
             let path = entry.path();
 
             // Check extension filter
-            if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
-                if !self.config.should_include_extension(ext) {
-                    continue;
-                }
+            if let Some(ext) = path.extension().and_then(|e| e.to_str())
+                && !self.config.should_include_extension(ext)
+            {
+                continue;
             }
 
             // Get file metadata
@@ -277,10 +277,10 @@ impl FileSearch {
             let path = entry.path();
 
             // Check extension filter
-            if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
-                if !self.config.should_include_extension(ext) {
-                    continue;
-                }
+            if let Some(ext) = path.extension().and_then(|e| e.to_str())
+                && !self.config.should_include_extension(ext)
+            {
+                continue;
             }
 
             let (size, mtime) = match path.metadata() {

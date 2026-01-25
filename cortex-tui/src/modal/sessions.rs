@@ -503,12 +503,12 @@ impl SessionsModal {
             } else {
                 // Render session
                 let session_idx = visible_idx - 1;
-                if let Some(&actual_idx) = self.filtered_indices.get(session_idx) {
-                    if let Some(session) = self.sessions.get(actual_idx) {
-                        let is_selected = self.selected_idx == visible_idx;
-                        self.render_session_row(session, is_selected, row_area, buf);
-                        y += 1;
-                    }
+                if let Some(&actual_idx) = self.filtered_indices.get(session_idx)
+                    && let Some(session) = self.sessions.get(actual_idx)
+                {
+                    let is_selected = self.selected_idx == visible_idx;
+                    self.render_session_row(session, is_selected, row_area, buf);
+                    y += 1;
                 }
             }
         }
@@ -637,12 +637,12 @@ impl Modal for SessionsModal {
             match key.code {
                 KeyCode::Char('y') | KeyCode::Char('Y') => {
                     // Execute the confirmed action
-                    if let SessionAction::Delete = *action {
-                        if let Some(session) = self.selected_session() {
-                            return ModalResult::Action(ModalAction::DeleteSession(
-                                session.path.clone(),
-                            ));
-                        }
+                    if let SessionAction::Delete = *action
+                        && let Some(session) = self.selected_session()
+                    {
+                        return ModalResult::Action(ModalAction::DeleteSession(
+                            session.path.clone(),
+                        ));
                     }
                     return ModalResult::Continue;
                 }

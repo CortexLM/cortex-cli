@@ -301,15 +301,13 @@ impl CommandsModal {
             }
 
             // Render category header if multiple categories
-            if self.show_category_headers {
-                if y < area.bottom() {
-                    render_section_header(
-                        Rect::new(area.x, y, area.width, 1),
-                        buf,
-                        category.display_name(),
-                    );
-                    y += 1;
-                }
+            if self.show_category_headers && y < area.bottom() {
+                render_section_header(
+                    Rect::new(area.x, y, area.width, 1),
+                    buf,
+                    category.display_name(),
+                );
+                y += 1;
             }
 
             // Render commands in this group
@@ -519,10 +517,10 @@ impl Modal for CommandsModal {
             }
             KeyCode::Enter => {
                 // First let the list handle it to get the selection
-                if let SelectionResult::Selected(idx) = self.list.handle_key(key) {
-                    if let Some(cmd) = self.commands.get(idx) {
-                        return ModalResult::Action(ModalAction::ExecuteCommand(cmd.name.clone()));
-                    }
+                if let SelectionResult::Selected(idx) = self.list.handle_key(key)
+                    && let Some(cmd) = self.commands.get(idx)
+                {
+                    return ModalResult::Action(ModalAction::ExecuteCommand(cmd.name.clone()));
                 }
                 ModalResult::Continue
             }

@@ -81,20 +81,17 @@ impl FuzzyMatcher {
 
             // Try after suggested position
             let pos = suggested_start + offset;
-            if pos < file_lines.len() {
-                if self.matches_exactly(file_lines, match_lines, pos) {
-                    return Some((pos, MatchQuality::Offset(offset as isize)));
-                }
+            if pos < file_lines.len() && self.matches_exactly(file_lines, match_lines, pos) {
+                return Some((pos, MatchQuality::Offset(offset as isize)));
             }
         }
 
         // If no exact match, try fuzzy matching
-        if self.config.min_similarity < 1.0 {
-            if let Some((pos, quality)) =
+        if self.config.min_similarity < 1.0
+            && let Some((pos, quality)) =
                 self.find_fuzzy_position(file_lines, match_lines, suggested_start)
-            {
-                return Some((pos, quality));
-            }
+        {
+            return Some((pos, quality));
         }
 
         None

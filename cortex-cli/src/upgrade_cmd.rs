@@ -36,10 +36,11 @@ fn get_github_repo(explicit_repo: Option<&str>) -> String {
         return repo.to_string();
     }
 
-    if let Ok(repo) = std::env::var(GITHUB_REPO_ENV_VAR) {
-        if !repo.is_empty() && repo.contains('/') {
-            return repo;
-        }
+    if let Ok(repo) = std::env::var(GITHUB_REPO_ENV_VAR)
+        && !repo.is_empty()
+        && repo.contains('/')
+    {
+        return repo;
     }
 
     DEFAULT_GITHUB_REPO.to_string()

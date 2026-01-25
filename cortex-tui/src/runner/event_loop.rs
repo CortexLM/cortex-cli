@@ -56,8 +56,8 @@ use tokio_stream::StreamExt;
 
 use crate::actions::{ActionContext, ActionMapper, KeyAction};
 use crate::app::{
-    AppState, AppView, ApprovalMode, ApprovalState, AutocompleteItem, AutocompleteTrigger,
-    FocusTarget, PendingToolResult, SubagentDisplayStatus, SubagentTaskDisplay,
+    AppState, AppView, ApprovalMode, AutocompleteItem, AutocompleteTrigger, FocusTarget,
+    PendingToolResult, SubagentDisplayStatus, SubagentTaskDisplay,
 };
 use crate::bridge::{SessionBridge, StreamController, adapt_event};
 use crate::commands::{CommandExecutor, CommandResult, FormRegistry, ModalType, ViewType};
@@ -72,15 +72,10 @@ use crate::runner::terminal::CortexTerminal;
 use crate::session::{CortexSession, ExportFormat, StoredToolCall, export_session};
 use crate::views::tool_call::{ToolStatus, format_result_summary};
 use crate::views::{ApprovalView, QuestionClickZones, QuestionHit, QuestionPromptView};
-use cortex_engine::AgentRegistry;
-use cortex_engine::client::{
-    Message, ResponseEvent, TokenUsage, ToolDefinition as ClientToolDefinition,
-};
+use cortex_engine::client::{Message, ResponseEvent, ToolDefinition as ClientToolDefinition};
 use cortex_engine::streaming::StreamEvent;
-use cortex_engine::tools::handlers::subagent::{
-    ProgressEvent, SubagentConfig, SubagentExecutor, SubagentType,
-};
-use cortex_engine::tools::{ExecutorConfig, ToolRegistry, ToolResult, UnifiedToolExecutor};
+use cortex_engine::tools::handlers::subagent::{ProgressEvent, SubagentExecutor};
+use cortex_engine::tools::{ToolRegistry, UnifiedToolExecutor};
 
 use crate::agent::build_system_prompt;
 
@@ -1256,12 +1251,9 @@ impl EventLoop {
 
                 // Check modal stack first (new unified modal system)
                 if self.modal_stack.is_active() {
-                    let result = self.modal_stack.handle_key(key_event.clone());
-                    match result {
-                        ModalResult::Action(action) => {
-                            self.process_modal_action(action);
-                        }
-                        _ => {}
+                    let result = self.modal_stack.handle_key(key_event);
+                    if let ModalResult::Action(action) = result {
+                        self.process_modal_action(action);
                     }
                     self.render(terminal)?;
                     return Ok(());
@@ -1270,8 +1262,7 @@ impl EventLoop {
                 // Check if in interactive mode and handle its input first
                 if self.app_state.is_interactive_mode() {
                     if let Some(state) = self.app_state.get_interactive_state_mut() {
-                        let result =
-                            crate::interactive::handle_interactive_key(state, key_event.clone());
+                        let result = crate::interactive::handle_interactive_key(state, key_event);
                         match result {
                             crate::interactive::InteractiveResult::Selected {
                                 action,
@@ -1296,29 +1287,25 @@ impl EventLoop {
                 }
 
                 // Check if a card is active and handle its input first
-                if self.card_handler.is_active() {
-                    if self.card_handler.handle_key(key_event.clone()) {
-                        // Process any pending card actions
-                        self.process_card_actions();
-                        self.render(terminal)?;
-                        return Ok(());
-                    }
+                if self.card_handler.is_active() && self.card_handler.handle_key(key_event) {
+                    // Process any pending card actions
+                    self.process_card_actions();
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 // Check if a modal is open and handle its input first
-                if self.app_state.has_modal() {
-                    if self.handle_modal_key(key_event.clone())? {
-                        self.render(terminal)?;
-                        return Ok(());
-                    }
+                if self.app_state.has_modal() && self.handle_modal_key(key_event)? {
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 // Handle Questions view input
-                if self.app_state.view == AppView::Questions {
-                    if self.handle_question_key(key_event.clone()).await? {
-                        self.render(terminal)?;
-                        return Ok(());
-                    }
+                if self.app_state.view == AppView::Questions
+                    && self.handle_question_key(key_event).await?
+                {
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 // Handle Ctrl+C with contextual behavior
@@ -1368,7 +1355,7 @@ impl EventLoop {
                 self.app_state.reset_ctrl_c();
 
                 let context = self.get_action_context();
-                let action = self.action_mapper.get_action(key_event.clone(), context);
+                let action = self.action_mapper.get_action(key_event, context);
 
                 // Check if autocomplete is visible and handle its navigation
                 if self.app_state.autocomplete.visible {
@@ -1889,11 +1876,11 @@ impl EventLoop {
         if self.app_state.streaming.is_streaming {
             let display_text = self.stream_controller.display_text();
             // Update app_state typewriter with current streaming content
-            if let Some(ref mut typewriter) = self.app_state.typewriter {
-                if typewriter.visible_text() != display_text {
-                    typewriter.set_text(display_text.to_string());
-                    typewriter.skip_to_end();
-                }
+            if let Some(ref mut typewriter) = self.app_state.typewriter
+                && typewriter.visible_text() != display_text
+            {
+                typewriter.set_text(display_text.to_string());
+                typewriter.skip_to_end();
             }
         }
 
@@ -2493,41 +2480,40 @@ impl EventLoop {
                 // Add assistant message to session (always, if there's content OR tool calls)
                 // IMPORTANT: This must happen BEFORE continue_with_tool_results() so the LLM
                 // sees its own tool_calls in the conversation history.
-                if !content.is_empty() || has_tool_calls {
-                    if let Some(ref mut session) = self.cortex_session {
-                        // Create assistant message with tool calls
-                        let mut stored_msg = crate::session::StoredMessage::assistant(&content);
+                if (!content.is_empty() || has_tool_calls)
+                    && let Some(ref mut session) = self.cortex_session
+                {
+                    // Create assistant message with tool calls
+                    let mut stored_msg = crate::session::StoredMessage::assistant(&content);
 
-                        // Add tool calls to the message
-                        for tc in &tool_calls_for_message {
-                            let tool_call =
-                                StoredToolCall::new(&tc.id, &tc.name, tc.arguments.clone());
-                            stored_msg = stored_msg.with_tool_call(tool_call);
-                        }
+                    // Add tool calls to the message
+                    for tc in &tool_calls_for_message {
+                        let tool_call = StoredToolCall::new(&tc.id, &tc.name, tc.arguments.clone());
+                        stored_msg = stored_msg.with_tool_call(tool_call);
+                    }
 
-                        // Add reasoning if present
-                        if !reasoning.is_empty() {
-                            stored_msg = stored_msg.with_reasoning(&reasoning);
-                        }
+                    // Add reasoning if present
+                    if !reasoning.is_empty() {
+                        stored_msg = stored_msg.with_reasoning(&reasoning);
+                    }
 
-                        // Add tokens
-                        if let Some(ref t) = tokens {
-                            stored_msg = stored_msg
-                                .with_tokens(t.prompt_tokens as i64, t.completion_tokens as i64);
-                        }
+                    // Add tokens
+                    if let Some(ref t) = tokens {
+                        stored_msg = stored_msg
+                            .with_tokens(t.prompt_tokens as i64, t.completion_tokens as i64);
+                    }
 
-                        // Add to session via internal method
-                        session.add_message_raw(stored_msg);
+                    // Add to session via internal method
+                    session.add_message_raw(stored_msg);
 
-                        // Update token counts in metadata
-                        if let Some(ref t) = tokens {
-                            session.add_tokens(t.prompt_tokens as i64, t.completion_tokens as i64);
-                        }
+                    // Update token counts in metadata
+                    if let Some(ref t) = tokens {
+                        session.add_tokens(t.prompt_tokens as i64, t.completion_tokens as i64);
+                    }
 
-                        // Auto-generate title from first message
-                        if session.message_count() <= 2 {
-                            session.auto_title();
-                        }
+                    // Auto-generate title from first message
+                    if session.message_count() <= 2 {
+                        session.auto_title();
                     }
                 }
 
@@ -2541,7 +2527,7 @@ impl EventLoop {
 
                 // Reset continuation flag after stream completes
                 // This ensures next user message will clear tool calls normally
-                let was_continuation = self.is_continuation;
+                let _was_continuation = self.is_continuation;
                 self.is_continuation = false;
 
                 // Now check if we need to continue the agentic loop.
@@ -2585,14 +2571,14 @@ impl EventLoop {
                     .add_tool_call(id.clone(), name.clone(), arguments.clone());
 
                 // Special handling for Questions tool - show interactive TUI
-                if name == "Questions" || name == "question" {
-                    if let Some(request) = QuestionRequest::from_tool_args(&id, &arguments) {
-                        let state = QuestionState::new(request);
-                        self.app_state.start_question_prompt(state);
-                        self.app_state.update_tool_status(&id, ToolStatus::Running);
-                        // Don't execute the tool yet - wait for user answers
-                        return;
-                    }
+                if (name == "Questions" || name == "question")
+                    && let Some(request) = QuestionRequest::from_tool_args(&id, &arguments)
+                {
+                    let state = QuestionState::new(request);
+                    self.app_state.start_question_prompt(state);
+                    self.app_state.update_tool_status(&id, ToolStatus::Running);
+                    // Don't execute the tool yet - wait for user answers
+                    return;
                 }
 
                 // Special handling for Task and Batch tools - use UnifiedToolExecutor
@@ -3134,23 +3120,23 @@ impl EventLoop {
         match key_event.code {
             KeyCode::Esc => {
                 self.cancel_question_prompt().await?;
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Up | KeyCode::Char('k') => {
                 q_state.move_up();
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Down | KeyCode::Char('j') => {
                 q_state.move_down();
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Left | KeyCode::Char('h') => {
                 q_state.prev_tab();
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Right | KeyCode::Char('l') => {
                 q_state.next_tab();
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Enter => {
                 q_state.toggle_current();
@@ -3161,7 +3147,7 @@ impl EventLoop {
                 {
                     self.submit_question_answers().await?;
                 }
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Char(c) if c.is_ascii_digit() => {
                 // Quick select by number (1-9)
@@ -3177,9 +3163,9 @@ impl EventLoop {
                         self.submit_question_answers().await?;
                     }
                 }
-                return Ok(true);
+                Ok(true)
             }
-            _ => return Ok(true),
+            _ => Ok(true),
         }
     }
 
@@ -3289,21 +3275,21 @@ impl EventLoop {
                                 .selected_provider()
                                 .map(|p| p.env_var.clone());
 
-                            if let Some(env_var) = env_var {
-                                if !api_key.is_empty() {
-                                    // Set environment variable (safe wrapper)
-                                    // SAFETY: We're only setting our own env vars in a single-threaded context
-                                    unsafe {
-                                        std::env::set_var(&env_var, &api_key);
-                                    }
-                                    self.app_state
-                                        .provider_picker
-                                        .set_status("API key saved for this session", false);
-                                    self.app_state.provider_picker.clear_input();
-                                    // Reload providers to update status
-                                    let current = self.app_state.provider.clone();
-                                    self.app_state.provider_picker.load_providers(&current);
+                            if let Some(env_var) = env_var
+                                && !api_key.is_empty()
+                            {
+                                // Set environment variable (safe wrapper)
+                                // SAFETY: We're only setting our own env vars in a single-threaded context
+                                unsafe {
+                                    std::env::set_var(&env_var, &api_key);
                                 }
+                                self.app_state
+                                    .provider_picker
+                                    .set_status("API key saved for this session", false);
+                                self.app_state.provider_picker.clear_input();
+                                // Reload providers to update status
+                                let current = self.app_state.provider.clone();
+                                self.app_state.provider_picker.load_providers(&current);
                             }
                         } else {
                             // Select provider - extract data first
@@ -3319,10 +3305,10 @@ impl EventLoop {
                                     self.app_state.provider = provider_id.clone();
 
                                     // Update provider manager
-                                    if let Some(pm) = &self.provider_manager {
-                                        if let Ok(mut manager) = pm.try_write() {
-                                            let _ = manager.set_provider(&provider_id);
-                                        }
+                                    if let Some(pm) = &self.provider_manager
+                                        && let Ok(mut manager) = pm.try_write()
+                                    {
+                                        let _ = manager.set_provider(&provider_id);
                                     }
 
                                     self.app_state.close_modal();
@@ -3371,10 +3357,10 @@ impl EventLoop {
                             self.app_state.model = model_id.clone();
 
                             // Update provider manager
-                            if let Some(pm) = &self.provider_manager {
-                                if let Ok(mut manager) = pm.try_write() {
-                                    let _ = manager.set_model(&model_id);
-                                }
+                            if let Some(pm) = &self.provider_manager
+                                && let Ok(mut manager) = pm.try_write()
+                            {
+                                let _ = manager.set_model(&model_id);
                             }
 
                             // Save last used model to config
@@ -3707,7 +3693,7 @@ impl EventLoop {
                     } else {
                         "hidden"
                     };
-                    self.app_state.toasts.info(&format!("Sidebar {}", state));
+                    self.app_state.toasts.info(format!("Sidebar {}", state));
                 }
                 "compact" => {
                     self.app_state.toggle_compact();
@@ -3718,7 +3704,7 @@ impl EventLoop {
                     };
                     self.app_state
                         .toasts
-                        .info(&format!("Compact mode: {}", state));
+                        .info(format!("Compact mode: {}", state));
                 }
                 "favorite" => {
                     if self.cortex_session.is_some() {
@@ -3747,9 +3733,7 @@ impl EventLoop {
                     } else {
                         "off"
                     };
-                    self.app_state
-                        .toasts
-                        .info(&format!("Debug mode: {}", state));
+                    self.app_state.toasts.info(format!("Debug mode: {}", state));
                 }
                 "sandbox" => {
                     self.app_state.toggle_sandbox();
@@ -3760,7 +3744,7 @@ impl EventLoop {
                     };
                     self.app_state
                         .toasts
-                        .info(&format!("Sandbox mode: {}", state));
+                        .info(format!("Sandbox mode: {}", state));
                 }
                 "auto" => {
                     // Toggle auto-approve mode
@@ -3779,7 +3763,7 @@ impl EventLoop {
                 _ => {
                     self.app_state
                         .toasts
-                        .error(&format!("Unknown toggle: {}", feature));
+                        .error(format!("Unknown toggle: {}", feature));
                 }
             },
 
@@ -3915,7 +3899,7 @@ impl EventLoop {
                                         "eval" => "/eval <expression>",
                                         _ => &cmd_name,
                                     };
-                                    self.app_state.toasts.info(&format!("Usage: {}", usage));
+                                    self.app_state.toasts.info(format!("Usage: {}", usage));
                                 }
                             }
                         }
@@ -3953,7 +3937,7 @@ impl EventLoop {
                             let fork_name = format!("{} (fork)", session.title());
                             self.app_state
                                 .toasts
-                                .success(&format!("Forked: {}", fork_name));
+                                .success(format!("Forked: {}", fork_name));
                             // TODO: Actually create forked session
                         } else {
                             self.app_state.toasts.error("No active session to fork");
@@ -3981,7 +3965,7 @@ impl EventLoop {
                                 _ => {
                                     self.app_state
                                         .toasts
-                                        .error(&format!("Unknown format: {}", fmt));
+                                        .error(format!("Unknown format: {}", fmt));
                                 }
                             }
                         } else {
@@ -3997,7 +3981,7 @@ impl EventLoop {
                     _ => {
                         self.app_state
                             .toasts
-                            .error(&format!("Not implemented: {:?}", modal_type));
+                            .error(format!("Not implemented: {:?}", modal_type));
                     }
                 }
             }
@@ -4359,19 +4343,19 @@ impl EventLoop {
         match key {
             "model" => {
                 self.app_state.model = value.to_string();
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_model(value);
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_model(value);
                 }
                 self.add_system_message(&format!("Model set to: {}", value));
             }
             "provider" => {
                 self.app_state.provider = value.to_string();
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_provider(value);
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_provider(value);
                 }
                 self.add_system_message(&format!("Provider set to: {}", value));
             }
@@ -4379,9 +4363,7 @@ impl EventLoop {
                 if let Some(ref mut session) = self.cortex_session {
                     session.set_title(value);
                 }
-                self.app_state
-                    .toasts
-                    .success(&format!("Renamed: {}", value));
+                self.app_state.toasts.success(format!("Renamed: {}", value));
             }
             "theme" => {
                 // Currently only Ocean theme is supported
@@ -4402,7 +4384,7 @@ impl EventLoop {
                 self.app_state.sandbox_mode = enabled;
                 self.app_state
                     .toasts
-                    .info(&format!("Sandbox: {}", if enabled { "on" } else { "off" }));
+                    .info(format!("Sandbox: {}", if enabled { "on" } else { "off" }));
             }
             "auto_approve" => {
                 let enabled = value == "on" || value == "true";
@@ -4420,7 +4402,7 @@ impl EventLoop {
                     self.app_state.temperature = temp;
                     self.app_state
                         .toasts
-                        .success(&format!("Temperature: {:.1}", temp));
+                        .success(format!("Temperature: {:.1}", temp));
                 } else {
                     self.app_state.toasts.error("Invalid temperature value");
                 }
@@ -4430,7 +4412,7 @@ impl EventLoop {
                     self.app_state.max_tokens = Some(tokens);
                     self.app_state
                         .toasts
-                        .success(&format!("Max tokens: {}", tokens));
+                        .success(format!("Max tokens: {}", tokens));
                 } else {
                     self.app_state.toasts.error("Invalid max_tokens value");
                 }
@@ -4440,7 +4422,7 @@ impl EventLoop {
                 self.app_state.debug_mode = enabled;
                 self.app_state
                     .toasts
-                    .info(&format!("Debug: {}", if enabled { "on" } else { "off" }));
+                    .info(format!("Debug: {}", if enabled { "on" } else { "off" }));
             }
             "auto" => {
                 // Alias for auto_approve
@@ -4473,7 +4455,7 @@ impl EventLoop {
                 _ => {
                     self.app_state
                         .toasts
-                        .error(&format!("Unknown approval mode: {}", value));
+                        .error(format!("Unknown approval mode: {}", value));
                 }
             },
             "scroll" => match value {
@@ -4490,7 +4472,7 @@ impl EventLoop {
                         self.app_state.scroll_chat(lines);
                         self.app_state
                             .toasts
-                            .info(&format!("Scrolled {} lines", lines));
+                            .info(format!("Scrolled {} lines", lines));
                     } else {
                         self.app_state.toasts.error("Invalid scroll value");
                     }
@@ -4507,11 +4489,11 @@ impl EventLoop {
                         self.app_state.chat_scroll_pinned_bottom = false;
                         self.app_state
                             .toasts
-                            .info(&format!("Jumped to message {}", msg_num));
+                            .info(format!("Jumped to message {}", msg_num));
                     } else {
                         self.app_state
                             .toasts
-                            .error(&format!("Message {} not found (have {})", msg_num, total));
+                            .error(format!("Message {} not found (have {})", msg_num, total));
                     }
                 } else {
                     self.app_state.toasts.error("Invalid message number");
@@ -4522,10 +4504,10 @@ impl EventLoop {
                     // Rewind by removing last N exchanges
                     let mut rewound = 0;
                     for _ in 0..steps {
-                        if let Some(ref mut session) = self.cortex_session {
-                            if session.pop_last_exchange().is_some() {
-                                rewound += 1;
-                            }
+                        if let Some(ref mut session) = self.cortex_session
+                            && session.pop_last_exchange().is_some()
+                        {
+                            rewound += 1;
                         }
                     }
                     if rewound > 0 {
@@ -4550,7 +4532,7 @@ impl EventLoop {
                         }
                         self.app_state
                             .toasts
-                            .success(&format!("Rewound {} step(s)", rewound));
+                            .success(format!("Rewound {} step(s)", rewound));
                     } else {
                         self.app_state.toasts.info("Nothing to rewind");
                     }
@@ -4611,19 +4593,19 @@ impl EventLoop {
 
         match action {
             InteractiveAction::SetProvider => {
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_provider(&item_id);
-                        self.app_state.provider = item_id.clone();
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_provider(&item_id);
+                    self.app_state.provider = item_id.clone();
                 }
             }
             InteractiveAction::SetModel => {
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_model(&item_id);
-                        self.app_state.model = item_id.clone();
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_model(&item_id);
+                    self.app_state.model = item_id.clone();
                 }
             }
             InteractiveAction::SetApprovalMode => match item_id.as_str() {
@@ -4945,7 +4927,7 @@ impl EventLoop {
     /// Handles the /transcript command - shows the full conversation.
     fn handle_transcript(&mut self) {
         if let Some(ref session) = self.cortex_session {
-            let mut output = format!("=== Session Transcript ===\n");
+            let mut output = "=== Session Transcript ===\n".to_string();
             output.push_str(&format!("Title: {}\n", session.title()));
             output.push_str(&format!("Messages: {}\n\n", session.message_count()));
 
@@ -4975,15 +4957,14 @@ impl EventLoop {
             for msg in session.messages() {
                 if msg.role == "assistant" {
                     // Check for file modification patterns in content
-                    if msg.content.contains("```diff")
+                    if (msg.content.contains("```diff")
                         || msg.content.contains("Edit:")
-                        || msg.content.contains("Create:")
+                        || msg.content.contains("Create:"))
+                        && (file.is_empty() || msg.content.contains(file))
                     {
-                        if file.is_empty() || msg.content.contains(file) {
-                            output.push_str(&msg.content);
-                            output.push_str("\n---\n");
-                            found_diffs = true;
-                        }
+                        output.push_str(&msg.content);
+                        output.push_str("\n---\n");
+                        found_diffs = true;
                     }
                 }
             }
@@ -5738,11 +5719,12 @@ impl EventLoop {
                 }
 
                 // Handle clicks in Questions view
-                if self.app_state.view == AppView::Questions && button == MouseButton::Left {
-                    if self.handle_question_click(x, y) {
-                        self.render(terminal)?;
-                        return Ok(());
-                    }
+                if self.app_state.view == AppView::Questions
+                    && button == MouseButton::Left
+                    && self.handle_question_click(x, y)
+                {
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 if let Some(zone_id) = self.click_zones.find(x, y) {
@@ -6174,10 +6156,10 @@ impl EventLoop {
             };
 
             for col in col_start..=col_end {
-                if col < buf_area.width {
-                    if let Some(cell) = buf.cell_mut(ratatui::layout::Position::new(col, row)) {
-                        cell.set_bg(selection_bg);
-                    }
+                if col < buf_area.width
+                    && let Some(cell) = buf.cell_mut(ratatui::layout::Position::new(col, row))
+                {
+                    cell.set_bg(selection_bg);
                 }
             }
         }
@@ -6339,10 +6321,10 @@ impl EventLoop {
                     // Update the model in app state
                     self.app_state.model = model_id.clone();
                     // Update provider manager
-                    if let Some(pm) = &self.provider_manager {
-                        if let Ok(mut manager) = pm.try_write() {
-                            let _ = manager.set_model(&model_id);
-                        }
+                    if let Some(pm) = &self.provider_manager
+                        && let Ok(mut manager) = pm.try_write()
+                    {
+                        let _ = manager.set_model(&model_id);
                     }
                     // Save last used model to config
                     if let Ok(mut config) = crate::providers::config::CortexConfig::load() {
@@ -6352,14 +6334,13 @@ impl EventLoop {
                 CardAction::SelectProvider(provider_id) => {
                     // Implement provider switching
                     self.app_state.provider = provider_id.clone();
-                    if let Some(pm) = &self.provider_manager {
-                        if let Ok(mut manager) = pm.try_write() {
-                            if manager.set_provider(&provider_id).is_ok() {
-                                let new_model = manager.current_model().to_string();
-                                self.app_state.model = new_model;
-                                tracing::info!("Provider switched to: {}", provider_id);
-                            }
-                        }
+                    if let Some(pm) = &self.provider_manager
+                        && let Ok(mut manager) = pm.try_write()
+                        && manager.set_provider(&provider_id).is_ok()
+                    {
+                        let new_model = manager.current_model().to_string();
+                        self.app_state.model = new_model;
+                        tracing::info!("Provider switched to: {}", provider_id);
                     }
                 }
                 CardAction::SelectSession(path) => {
@@ -6523,11 +6504,9 @@ impl EventLoop {
                 CardAction::Custom(data) => {
                     tracing::debug!("Custom card action: {}", data);
                     // Parse custom actions (e.g., "fork:session_path", "delete:session_path")
-                    if data.starts_with("fork:") {
-                        let path = &data[5..];
+                    if let Some(path) = data.strip_prefix("fork:") {
                         self.add_system_message(&format!("Forking session: {}", path));
-                    } else if data.starts_with("delete:") {
-                        let path = &data[7..];
+                    } else if let Some(path) = data.strip_prefix("delete:") {
                         self.add_system_message(&format!("Deleting session: {}", path));
                     }
                 }
@@ -6543,10 +6522,10 @@ impl EventLoop {
                     // Integrate with permission manager to mark tool as approved
                     self.permission_manager.approve_once(&id);
                     // Clear pending approval in app state
-                    if let Some(ref pending) = self.app_state.pending_approval {
-                        if pending.tool_call_id == id {
-                            self.app_state.approve();
-                        }
+                    if let Some(ref pending) = self.app_state.pending_approval
+                        && pending.tool_call_id == id
+                    {
+                        self.app_state.approve();
                     }
                     self.add_system_message(&format!("Approved: {}", id));
                 }
@@ -6554,20 +6533,20 @@ impl EventLoop {
                     tracing::info!("Approval granted for session: {}", id);
                     // Mark as approved for the entire session
                     self.permission_manager.approve_for_session(&id);
-                    if let Some(ref pending) = self.app_state.pending_approval {
-                        if pending.tool_call_id == id {
-                            self.app_state.approve();
-                        }
+                    if let Some(ref pending) = self.app_state.pending_approval
+                        && pending.tool_call_id == id
+                    {
+                        self.app_state.approve();
                     }
                     self.add_system_message(&format!("Approved for session: {}", id));
                 }
                 ApprovalDecision::Rejected => {
                     tracing::info!("Approval rejected for: {}", id);
                     self.permission_manager.reject(&id);
-                    if let Some(ref pending) = self.app_state.pending_approval {
-                        if pending.tool_call_id == id {
-                            self.app_state.reject();
-                        }
+                    if let Some(ref pending) = self.app_state.pending_approval
+                        && pending.tool_call_id == id
+                    {
+                        self.app_state.reject();
                     }
                     self.add_system_message(&format!("Rejected: {}", id));
                 }
@@ -6595,10 +6574,10 @@ impl EventLoop {
             ModalAction::SelectModel(model_id) => {
                 self.app_state.model = model_id.clone();
                 // Update provider manager
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_model(&model_id);
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_model(&model_id);
                 }
                 // Save last used model to config
                 if let Ok(mut config) = crate::providers::config::CortexConfig::load() {
@@ -6707,11 +6686,11 @@ impl EventLoop {
                 match CortexSession::delete(&session_id) {
                     Ok(_) => {
                         // If we're deleting the current session, clear it
-                        if let Some(ref session) = self.cortex_session {
-                            if session.id() == session_id {
-                                self.cortex_session = None;
-                                self.app_state.new_session();
-                            }
+                        if let Some(ref session) = self.cortex_session
+                            && session.id() == session_id
+                        {
+                            self.cortex_session = None;
+                            self.app_state.new_session();
                         }
                         // Remove from session history
                         self.app_state
@@ -6727,25 +6706,27 @@ impl EventLoop {
             ModalAction::RestartMcpServer(name) => {
                 // Implement MCP server restart
                 // Stop and then start the server
-                self.app_state
+                if let Some(s) = self
+                    .app_state
                     .mcp_servers
                     .iter_mut()
                     .find(|s| s.name == name)
-                    .map(|s| {
-                        s.status = crate::modal::mcp_manager::McpStatus::Starting;
-                    });
+                {
+                    s.status = crate::modal::mcp_manager::McpStatus::Starting;
+                }
                 // Simulate restart by setting to starting then running after a delay
                 // In a real implementation, this would call the MCP runtime
                 tracing::info!("MCP server restart requested: {}", name);
                 self.add_system_message(&format!("Restarting MCP server: {}", name));
                 // After some time, mark as running (simulated)
-                self.app_state
+                if let Some(s) = self
+                    .app_state
                     .mcp_servers
                     .iter_mut()
                     .find(|s| s.name == name)
-                    .map(|s| {
-                        s.status = crate::modal::mcp_manager::McpStatus::Running;
-                    });
+                {
+                    s.status = crate::modal::mcp_manager::McpStatus::Running;
+                }
             }
             ModalAction::StartMcpServer(name) => {
                 // Implement MCP server start
@@ -6819,7 +6800,7 @@ impl EventLoop {
                     self.add_system_message(&format!("MCP server not found: {}", name));
                 }
             }
-            ModalAction::AuthMcpServer { name, api_key } => {
+            ModalAction::AuthMcpServer { name, api_key: _ } => {
                 // Implement MCP server auth
                 if let Some(server) = self
                     .app_state
@@ -6977,13 +6958,12 @@ impl EventLoop {
                 } else {
                     self.add_system_message(&format!("API key saved for provider '{}'", provider));
                     // Reload provider manager configuration
-                    if let Some(pm) = &self.provider_manager {
-                        if let Ok(mut manager) = pm.try_write() {
-                            if manager.reload_config().is_ok() {
-                                self.app_state.provider = manager.current_provider().to_string();
-                                self.app_state.model = manager.current_model().to_string();
-                            }
-                        }
+                    if let Some(pm) = &self.provider_manager
+                        && let Ok(mut manager) = pm.try_write()
+                        && manager.reload_config().is_ok()
+                    {
+                        self.app_state.provider = manager.current_provider().to_string();
+                        self.app_state.model = manager.current_model().to_string();
                     }
                     // Reload provider picker to show updated status
                     self.app_state
@@ -7208,7 +7188,7 @@ impl EventLoop {
                 let new_str = arguments.get("new_str")?.as_str()?;
 
                 // Read current file content
-                let current_content = std::fs::read_to_string(file_path).ok()?;
+                let _current_content = std::fs::read_to_string(file_path).ok()?;
 
                 // Generate a simple unified diff preview
                 let preview = format!(

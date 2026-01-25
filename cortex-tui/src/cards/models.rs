@@ -164,11 +164,11 @@ impl CardView for ModelsCard {
             KeyCode::Esc => CardResult::Close,
             KeyCode::Enter => {
                 // First let the list handle it to get the selection
-                if let SelectionResult::Selected(idx) = self.list.handle_key(key) {
-                    if let Some(model) = self.models.get(idx) {
-                        self.completed = true;
-                        return CardResult::Action(CardAction::SelectModel(model.id.clone()));
-                    }
+                if let SelectionResult::Selected(idx) = self.list.handle_key(key)
+                    && let Some(model) = self.models.get(idx)
+                {
+                    self.completed = true;
+                    return CardResult::Action(CardAction::SelectModel(model.id.clone()));
                 }
                 CardResult::Continue
             }

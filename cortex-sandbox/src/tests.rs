@@ -9,7 +9,7 @@
 //! Note: Some tests require specific kernel features (Landlock ABI V1+).
 
 use super::*;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 #[cfg(target_os = "linux")]
 mod linux_tests {
@@ -41,8 +41,8 @@ mod linux_tests {
 
         // Test with temporary directory
         let temp_dir = std::env::temp_dir();
-        let writable_roots = vec![temp_dir.as_path()];
-        let read_only_roots: Vec<&Path> = vec![];
+        let writable_roots = [temp_dir.as_path()];
+        let _read_only_roots: Vec<&Path> = vec![];
 
         // Do not apply in main test as it's irreversible
         // Just verify the config is valid

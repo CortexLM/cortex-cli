@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::api::{CortexSoftwareClient, ReleaseAsset};
-use crate::error::{UpdateError, UpdateResult};
+use crate::error::UpdateResult;
 
 /// Progress information during download.
 #[derive(Debug, Clone, Copy)]

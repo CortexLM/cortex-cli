@@ -267,8 +267,8 @@ impl<B: TerminalBackend> Renderer<B> {
                 }
 
                 // Check if style needs update
-                let fg_match = current_fg.map_or(false, |c| c.approx_eq(&cell.fg, COLOR_EPSILON));
-                let bg_match = current_bg.map_or(false, |c| c.approx_eq(&cell.bg, COLOR_EPSILON));
+                let fg_match = current_fg.is_some_and(|c| c.approx_eq(&cell.fg, COLOR_EPSILON));
+                let bg_match = current_bg.is_some_and(|c| c.approx_eq(&cell.bg, COLOR_EPSILON));
                 let attr_match = current_attrs == Some(cell.attributes);
 
                 if !fg_match || !bg_match || !attr_match {
