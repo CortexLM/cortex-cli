@@ -150,15 +150,16 @@ impl ToolHandler for PlanHandler {
 
         // Tech Stack
         if let Some(stack) = tech_stack.as_array()
-            && !stack.is_empty() {
-                output.push_str("## Tech Stack\n\n");
-                for tech in stack {
-                    if let Some(t) = tech.as_str() {
-                        output.push_str(&format!("- {}\n", t));
-                    }
+            && !stack.is_empty()
+        {
+            output.push_str("## Tech Stack\n\n");
+            for tech in stack {
+                if let Some(t) = tech.as_str() {
+                    output.push_str(&format!("- {}\n", t));
                 }
-                output.push('\n');
             }
+            output.push('\n');
+        }
 
         // Tasks
         if let Some(tasks_arr) = tasks.as_array() {
@@ -195,110 +196,114 @@ impl ToolHandler for PlanHandler {
 
         // Use Cases
         if let Some(cases) = use_cases.as_array()
-            && !cases.is_empty() {
-                output.push_str("## Use Cases\n\n");
-                for case in cases {
-                    if let Some(c) = case.as_str() {
-                        output.push_str(&format!("- {}\n", c));
-                    } else if let Some(obj) = case.as_object() {
-                        let name = obj.get("name").and_then(|v| v.as_str()).unwrap_or("Case");
-                        let desc = obj
-                            .get("description")
-                            .and_then(|v| v.as_str())
-                            .unwrap_or("");
-                        output.push_str(&format!("- **{}**: {}\n", name, desc));
-                    }
+            && !cases.is_empty()
+        {
+            output.push_str("## Use Cases\n\n");
+            for case in cases {
+                if let Some(c) = case.as_str() {
+                    output.push_str(&format!("- {}\n", c));
+                } else if let Some(obj) = case.as_object() {
+                    let name = obj.get("name").and_then(|v| v.as_str()).unwrap_or("Case");
+                    let desc = obj
+                        .get("description")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+                    output.push_str(&format!("- **{}**: {}\n", name, desc));
                 }
-                output.push('\n');
             }
+            output.push('\n');
+        }
 
         // Agent Analyses
         if let Some(analyses) = agent_analyses.as_array()
-            && !analyses.is_empty() {
-                output.push_str("## Expert Analyses\n\n");
-                for analysis in analyses {
-                    let agent = analysis
-                        .get("agent")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("Agent");
-                    let role = analysis.get("role").and_then(|v| v.as_str()).unwrap_or("");
-                    let risk = analysis.get("risk_level").and_then(|v| v.as_str());
+            && !analyses.is_empty()
+        {
+            output.push_str("## Expert Analyses\n\n");
+            for analysis in analyses {
+                let agent = analysis
+                    .get("agent")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("Agent");
+                let role = analysis.get("role").and_then(|v| v.as_str()).unwrap_or("");
+                let risk = analysis.get("risk_level").and_then(|v| v.as_str());
 
-                    output.push_str(&format!("### {} ({})\n", agent, role));
-                    if let Some(r) = risk {
-                        output.push_str(&format!("*Risk Level: {}*\n\n", r));
-                    }
-
-                    if let Some(findings) = analysis.get("findings").and_then(|v| v.as_array()) {
-                        output.push_str("**Findings:**\n");
-                        for f in findings {
-                            if let Some(s) = f.as_str() {
-                                output.push_str(&format!("- {}\n", s));
-                            }
-                        }
-                    }
-
-                    if let Some(recs) = analysis.get("recommendations").and_then(|v| v.as_array()) {
-                        output.push_str("\n**Recommendations:**\n");
-                        for r in recs {
-                            if let Some(s) = r.as_str() {
-                                output.push_str(&format!("- {}\n", s));
-                            }
-                        }
-                    }
-                    output.push('\n');
+                output.push_str(&format!("### {} ({})\n", agent, role));
+                if let Some(r) = risk {
+                    output.push_str(&format!("*Risk Level: {}*\n\n", r));
                 }
+
+                if let Some(findings) = analysis.get("findings").and_then(|v| v.as_array()) {
+                    output.push_str("**Findings:**\n");
+                    for f in findings {
+                        if let Some(s) = f.as_str() {
+                            output.push_str(&format!("- {}\n", s));
+                        }
+                    }
+                }
+
+                if let Some(recs) = analysis.get("recommendations").and_then(|v| v.as_array()) {
+                    output.push_str("\n**Recommendations:**\n");
+                    for r in recs {
+                        if let Some(s) = r.as_str() {
+                            output.push_str(&format!("- {}\n", s));
+                        }
+                    }
+                }
+                output.push('\n');
             }
+        }
 
         // Risks
         if let Some(risk_list) = risks.as_array()
-            && !risk_list.is_empty() {
-                output.push_str("## Risks & Mitigations\n\n");
-                for risk in risk_list {
-                    if let Some(r) = risk.as_str() {
-                        output.push_str(&format!("- {}\n", r));
-                    } else if let Some(obj) = risk.as_object() {
-                        let name = obj.get("risk").and_then(|v| v.as_str()).unwrap_or("Risk");
-                        let mitigation =
-                            obj.get("mitigation").and_then(|v| v.as_str()).unwrap_or("");
-                        let level = obj
-                            .get("level")
-                            .and_then(|v| v.as_str())
-                            .unwrap_or("medium");
-                        output.push_str(&format!(
-                            "- **[{}]** {}\n  *Mitigation:* {}\n",
-                            level.to_uppercase(),
-                            name,
-                            mitigation
-                        ));
-                    }
+            && !risk_list.is_empty()
+        {
+            output.push_str("## Risks & Mitigations\n\n");
+            for risk in risk_list {
+                if let Some(r) = risk.as_str() {
+                    output.push_str(&format!("- {}\n", r));
+                } else if let Some(obj) = risk.as_object() {
+                    let name = obj.get("risk").and_then(|v| v.as_str()).unwrap_or("Risk");
+                    let mitigation = obj.get("mitigation").and_then(|v| v.as_str()).unwrap_or("");
+                    let level = obj
+                        .get("level")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("medium");
+                    output.push_str(&format!(
+                        "- **[{}]** {}\n  *Mitigation:* {}\n",
+                        level.to_uppercase(),
+                        name,
+                        mitigation
+                    ));
                 }
-                output.push('\n');
             }
+            output.push('\n');
+        }
 
         // Files to Modify
         if let Some(files) = files_to_modify.as_array()
-            && !files.is_empty() {
-                output.push_str("## Files to Modify\n\n");
-                for file in files {
-                    if let Some(f) = file.as_str() {
-                        output.push_str(&format!("- `{}`\n", f));
-                    }
+            && !files.is_empty()
+        {
+            output.push_str("## Files to Modify\n\n");
+            for file in files {
+                if let Some(f) = file.as_str() {
+                    output.push_str(&format!("- `{}`\n", f));
                 }
-                output.push('\n');
             }
+            output.push('\n');
+        }
 
         // Success Criteria
         if let Some(criteria) = success_criteria.as_array()
-            && !criteria.is_empty() {
-                output.push_str("## Success Criteria\n\n");
-                for c in criteria {
-                    if let Some(s) = c.as_str() {
-                        output.push_str(&format!("- [ ] {}\n", s));
-                    }
+            && !criteria.is_empty()
+        {
+            output.push_str("## Success Criteria\n\n");
+            for c in criteria {
+                if let Some(s) = c.as_str() {
+                    output.push_str(&format!("- [ ] {}\n", s));
                 }
-                output.push('\n');
             }
+            output.push('\n');
+        }
 
         // Timeline and estimates
         if !timeline.is_empty() || !estimated_changes.is_empty() {

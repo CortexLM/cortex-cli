@@ -39,9 +39,7 @@ fn default_timeout() -> u64 {
     30
 }
 
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[derive(Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct WorkspaceScriptsConfig {
     #[serde(default)]
     pub scripts: Vec<WorkspaceScript>,
@@ -66,7 +64,6 @@ impl WorkspaceScriptsConfig {
         self.scripts.iter().find(|s| s.script_type == script_type)
     }
 }
-
 
 #[cfg(test)]
 mod tests {

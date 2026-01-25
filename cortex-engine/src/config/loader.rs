@@ -37,19 +37,21 @@ pub const FABRIC_CONFIG_DIR_ENV: &str = "FABRIC_CONFIG_DIR";
 pub fn find_fabric_home() -> std::io::Result<PathBuf> {
     // Check FABRIC_CONFIG_DIR environment variable first (new)
     if let Ok(val) = std::env::var(FABRIC_CONFIG_DIR_ENV)
-        && !val.is_empty() {
-            let path = PathBuf::from(&val);
-            debug!(path = %path.display(), "Using FABRIC_CONFIG_DIR");
-            return Ok(path);
-        }
+        && !val.is_empty()
+    {
+        let path = PathBuf::from(&val);
+        debug!(path = %path.display(), "Using FABRIC_CONFIG_DIR");
+        return Ok(path);
+    }
 
     // Check FABRIC_HOME environment variable
     if let Ok(val) = std::env::var("FABRIC_HOME")
-        && !val.is_empty() {
-            let path = PathBuf::from(&val);
-            debug!(path = %path.display(), "Using FABRIC_HOME");
-            return Ok(path);
-        }
+        && !val.is_empty()
+    {
+        let path = PathBuf::from(&val);
+        debug!(path = %path.display(), "Using FABRIC_HOME");
+        return Ok(path);
+    }
 
     // Default to ~/.fabric
     let mut home = dirs::home_dir().ok_or_else(|| {
@@ -66,11 +68,12 @@ pub fn find_fabric_home() -> std::io::Result<PathBuf> {
 pub fn get_config_path(fabric_home: &Path) -> PathBuf {
     // Check FABRIC_CONFIG environment variable
     if let Ok(val) = std::env::var(FABRIC_CONFIG_ENV)
-        && !val.is_empty() {
-            let path = PathBuf::from(&val);
-            debug!(path = %path.display(), "Using FABRIC_CONFIG");
-            return path;
-        }
+        && !val.is_empty()
+    {
+        let path = PathBuf::from(&val);
+        debug!(path = %path.display(), "Using FABRIC_CONFIG");
+        return path;
+    }
 
     fabric_home.join(CONFIG_FILE)
 }

@@ -2574,7 +2574,7 @@ pub fn fs_convert_eol(path: String, target_eol: String) -> Result<(), String> {
 
     // Normalize to LF first by replacing all line endings
     let normalized = content
-        .replace("\r\n", "\n")  // CRLF -> LF
+        .replace("\r\n", "\n") // CRLF -> LF
         .replace('\r', "\n"); // CR -> LF
 
     // Convert to target line ending

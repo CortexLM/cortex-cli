@@ -297,10 +297,7 @@ impl WorkflowExecutor {
                     .and_then(|v| v.as_str())
                     .ok_or("Shell action requires 'command' in config")?;
 
-                let cwd = node
-                    .config
-                    .get("cwd")
-                    .and_then(|v| v.as_str());
+                let cwd = node.config.get("cwd").and_then(|v| v.as_str());
 
                 let timeout_ms = node
                     .config
@@ -419,7 +416,9 @@ impl WorkflowExecutor {
                 if metadata.is_dir() {
                     tokio::fs::remove_dir_all(&resolved_path)
                         .await
-                        .map_err(|e| format!("Failed to delete directory '{}': {}", resolved_path, e))?;
+                        .map_err(|e| {
+                            format!("Failed to delete directory '{}': {}", resolved_path, e)
+                        })?;
                 } else {
                     tokio::fs::remove_file(&resolved_path)
                         .await
@@ -461,7 +460,9 @@ impl WorkflowExecutor {
                 let resolved_url = Self::substitute_variables(url, &execution.variables);
 
                 // Execute HTTP request
-                let response = Self::execute_http_request(&resolved_url, method, &headers, body.as_deref()).await?;
+                let response =
+                    Self::execute_http_request(&resolved_url, method, &headers, body.as_deref())
+                        .await?;
 
                 // Store response in variables
                 execution.variables.insert(
@@ -497,10 +498,7 @@ impl WorkflowExecutor {
                     .and_then(|v| v.as_str())
                     .ok_or("AiCall action requires 'prompt' in config")?;
 
-                let system_prompt = node
-                    .config
-                    .get("system_prompt")
-                    .and_then(|v| v.as_str());
+                let system_prompt = node.config.get("system_prompt").and_then(|v| v.as_str());
 
                 let temperature = node
                     .config
@@ -516,7 +514,8 @@ impl WorkflowExecutor {
 
                 // Substitute variables in prompt
                 let resolved_prompt = Self::substitute_variables(prompt, &execution.variables);
-                let resolved_system = system_prompt.map(|s| Self::substitute_variables(s, &execution.variables));
+                let resolved_system =
+                    system_prompt.map(|s| Self::substitute_variables(s, &execution.variables));
 
                 // Execute AI call (uses internal AI provider)
                 let response = Self::execute_ai_call(
@@ -525,7 +524,8 @@ impl WorkflowExecutor {
                     resolved_system.as_deref(),
                     temperature,
                     max_tokens,
-                ).await?;
+                )
+                .await?;
 
                 // Store response in variables
                 execution.variables.insert(
@@ -557,13 +557,13 @@ impl WorkflowExecutor {
                     .unwrap_or(serde_json::Value::Object(serde_json::Map::new()));
 
                 // Execute tool (MCP/ACP tools integration)
-                let result = Self::execute_tool(tool_name, &tool_input, &execution.variables).await?;
+                let result =
+                    Self::execute_tool(tool_name, &tool_input, &execution.variables).await?;
 
                 // Store result in variables
-                execution.variables.insert(
-                    format!("{}_result", node.id),
-                    result.clone(),
-                );
+                execution
+                    .variables
+                    .insert(format!("{}_result", node.id), result.clone());
 
                 Ok(serde_json::json!({
                     "action": "tool",
@@ -634,16 +634,19 @@ impl WorkflowExecutor {
     // =========================================================================
 
     /// Substitute variables in a string using {{variable_name}} syntax
-    fn substitute_variables(template: &str, variables: &HashMap<String, serde_json::Value>) -> String {
+    fn substitute_variables(
+        template: &str,
+        variables: &HashMap<String, serde_json::Value>,
+    ) -> String {
         let mut result = template.to_string();
-        
+
         // Find all {{variable}} patterns
         let re = regex::Regex::new(r"\{\{([^}]+)\}\}").unwrap();
-        
+
         for cap in re.captures_iter(template) {
             let full_match = &cap[0];
             let var_name = cap[1].trim();
-            
+
             if let Some(value) = variables.get(var_name) {
                 let replacement = match value {
                     serde_json::Value::String(s) => s.clone(),
@@ -655,7 +658,7 @@ impl WorkflowExecutor {
                 result = result.replace(full_match, &replacement);
             }
         }
-        
+
         result
     }
 
@@ -667,9 +670,9 @@ impl WorkflowExecutor {
     ) -> Result<ShellOutput, String> {
         use std::process::Stdio;
         use tokio::process::Command;
-        
+
         let start = std::time::Instant::now();
-        
+
         // Determine shell based on OS
         #[cfg(target_os = "windows")]
         let (shell, flag) = ("cmd", "/C");
@@ -680,12 +683,13 @@ impl WorkflowExecutor {
         cmd.arg(flag).arg(command);
         cmd.stdout(Stdio::piped());
         cmd.stderr(Stdio::piped());
-        
+
         if let Some(dir) = cwd {
             cmd.current_dir(dir);
         }
 
-        let child = cmd.spawn()
+        let child = cmd
+            .spawn()
             .map_err(|e| format!("Failed to spawn command: {}", e))?;
 
         // Wait with timeout
@@ -713,9 +717,9 @@ impl WorkflowExecutor {
         body: Option<&str>,
     ) -> Result<HttpResponse, String> {
         let start = std::time::Instant::now();
-        
+
         let client = reqwest::Client::new();
-        
+
         let mut request = match method.to_uppercase().as_str() {
             "GET" => client.get(url),
             "POST" => client.post(url),
@@ -740,7 +744,8 @@ impl WorkflowExecutor {
             request = request.body(b.to_string());
         }
 
-        let response = request.send()
+        let response = request
+            .send()
             .await
             .map_err(|e| format!("HTTP request failed: {}", e))?;
 
@@ -751,7 +756,8 @@ impl WorkflowExecutor {
             .map(|(k, v)| (k.to_string(), v.to_str().unwrap_or("").to_string()))
             .collect();
 
-        let body = response.text()
+        let body = response
+            .text()
             .await
             .map_err(|e| format!("Failed to read response body: {}", e))?;
 
@@ -774,17 +780,17 @@ impl WorkflowExecutor {
         max_tokens: u32,
     ) -> Result<AiResponse, String> {
         let start = std::time::Instant::now();
-        
+
         // Build messages
         let mut messages = Vec::new();
-        
+
         if let Some(system) = system_prompt {
             messages.push(serde_json::json!({
                 "role": "system",
                 "content": system
             }));
         }
-        
+
         messages.push(serde_json::json!({
             "role": "user",
             "content": prompt
@@ -818,7 +824,7 @@ impl WorkflowExecutor {
         };
 
         let client = reqwest::Client::new();
-        
+
         let request_body = if is_anthropic {
             serde_json::json!({
                 "model": model,
@@ -834,22 +840,24 @@ impl WorkflowExecutor {
             })
         };
 
-        let mut req = client.post(api_url)
-            .json(&request_body);
-        
+        let mut req = client.post(api_url).json(&request_body);
+
         if is_anthropic {
-            req = req.header("x-api-key", &api_key)
+            req = req
+                .header("x-api-key", &api_key)
                 .header("anthropic-version", "2023-06-01");
         } else {
             req = req.header("Authorization", format!("Bearer {}", api_key));
         }
 
-        let response = req.send()
+        let response = req
+            .send()
             .await
             .map_err(|e| format!("AI API request failed: {}", e))?;
 
         let status = response.status();
-        let response_text = response.text()
+        let response_text = response
+            .text()
             .await
             .map_err(|e| format!("Failed to read AI response: {}", e))?;
 
@@ -874,8 +882,8 @@ impl WorkflowExecutor {
         };
 
         let tokens_used = if is_anthropic {
-            json["usage"]["input_tokens"].as_u64().unwrap_or(0) +
-            json["usage"]["output_tokens"].as_u64().unwrap_or(0)
+            json["usage"]["input_tokens"].as_u64().unwrap_or(0)
+                + json["usage"]["output_tokens"].as_u64().unwrap_or(0)
         } else {
             json["usage"]["total_tokens"].as_u64().unwrap_or(0)
         } as u32;
@@ -898,53 +906,57 @@ impl WorkflowExecutor {
         // Built-in tools
         match tool_name {
             "json_parse" => {
-                let text = input.get("text")
+                let text = input
+                    .get("text")
                     .and_then(|v| v.as_str())
                     .ok_or("json_parse requires 'text' input")?;
-                serde_json::from_str(text)
-                    .map_err(|e| format!("JSON parse error: {}", e))
+                serde_json::from_str(text).map_err(|e| format!("JSON parse error: {}", e))
             }
             "json_stringify" => {
-                let data = input.get("data")
+                let data = input
+                    .get("data")
                     .ok_or("json_stringify requires 'data' input")?;
-                let pretty = input.get("pretty")
+                let pretty = input
+                    .get("pretty")
                     .and_then(|v| v.as_bool())
                     .unwrap_or(false);
                 if pretty {
                     Ok(serde_json::Value::String(
                         serde_json::to_string_pretty(data)
-                            .map_err(|e| format!("JSON stringify error: {}", e))?
+                            .map_err(|e| format!("JSON stringify error: {}", e))?,
                     ))
                 } else {
                     Ok(serde_json::Value::String(
                         serde_json::to_string(data)
-                            .map_err(|e| format!("JSON stringify error: {}", e))?
+                            .map_err(|e| format!("JSON stringify error: {}", e))?,
                     ))
                 }
             }
             "regex_match" => {
-                let text = input.get("text")
+                let text = input
+                    .get("text")
                     .and_then(|v| v.as_str())
                     .ok_or("regex_match requires 'text' input")?;
-                let pattern = input.get("pattern")
+                let pattern = input
+                    .get("pattern")
                     .and_then(|v| v.as_str())
                     .ok_or("regex_match requires 'pattern' input")?;
-                let re = regex::Regex::new(pattern)
-                    .map_err(|e| format!("Invalid regex: {}", e))?;
-                let matches: Vec<String> = re.find_iter(text)
-                    .map(|m| m.as_str().to_string())
-                    .collect();
+                let re = regex::Regex::new(pattern).map_err(|e| format!("Invalid regex: {}", e))?;
+                let matches: Vec<String> =
+                    re.find_iter(text).map(|m| m.as_str().to_string()).collect();
                 Ok(serde_json::json!({ "matches": matches }))
             }
             "env_get" => {
-                let key = input.get("key")
+                let key = input
+                    .get("key")
                     .and_then(|v| v.as_str())
                     .ok_or("env_get requires 'key' input")?;
                 let value = std::env::var(key).ok();
                 Ok(serde_json::json!({ "value": value }))
             }
             "timestamp" => {
-                let format = input.get("format")
+                let format = input
+                    .get("format")
                     .and_then(|v| v.as_str())
                     .unwrap_or("iso");
                 let now = chrono::Utc::now();
@@ -956,9 +968,7 @@ impl WorkflowExecutor {
                 };
                 Ok(serde_json::Value::String(formatted))
             }
-            "uuid" => {
-                Ok(serde_json::Value::String(uuid::Uuid::new_v4().to_string()))
-            }
+            "uuid" => Ok(serde_json::Value::String(uuid::Uuid::new_v4().to_string())),
             _ => {
                 // Unknown tool - could be extended via MCP servers
                 Err(format!("Unknown tool: {}", tool_name))
@@ -967,15 +977,11 @@ impl WorkflowExecutor {
     }
 
     /// Send a notification
-    async fn send_notification(
-        title: &str,
-        message: &str,
-        _channel: &str,
-    ) -> Result<(), String> {
+    async fn send_notification(title: &str, message: &str, _channel: &str) -> Result<(), String> {
         // Use tauri notification plugin if available
         // For now, just log the notification
-        tracing::info!(target: "factory", 
-            "Notification [{}]: {} - {}", 
+        tracing::info!(target: "factory",
+            "Notification [{}]: {} - {}",
             _channel, title, message
         );
         Ok(())

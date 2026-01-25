@@ -162,7 +162,6 @@ pub enum MemoryScope {
     Project(String),
 }
 
-
 impl std::fmt::Display for MemoryScope {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -535,49 +534,59 @@ impl InMemoryStorage {
 
     fn matches_filter(&self, memory: &Memory, filter: &MemoryFilter) -> bool {
         if let Some(types) = &filter.types
-            && !types.contains(&memory.memory_type) {
-                return false;
-            }
+            && !types.contains(&memory.memory_type)
+        {
+            return false;
+        }
         if let Some(scope) = &filter.scope
-            && &memory.scope != scope {
-                return false;
-            }
+            && &memory.scope != scope
+        {
+            return false;
+        }
         if let Some(min_age) = filter.min_age_hours
-            && memory.age_hours() < min_age {
-                return false;
-            }
+            && memory.age_hours() < min_age
+        {
+            return false;
+        }
         if let Some(max_relevance) = filter.max_relevance
-            && memory.relevance_score > max_relevance {
-                return false;
-            }
+            && memory.relevance_score > max_relevance
+        {
+            return false;
+        }
         if let Some(tags) = &filter.tags
-            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
-                return false;
-            }
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t))
+        {
+            return false;
+        }
         true
     }
 
     fn matches_query(&self, memory: &Memory, query: &MemoryQuery) -> bool {
         if let Some(types) = &query.types
-            && !types.contains(&memory.memory_type) {
-                return false;
-            }
+            && !types.contains(&memory.memory_type)
+        {
+            return false;
+        }
         if let Some(scope) = &query.scope
-            && &memory.scope != scope {
-                return false;
-            }
+            && &memory.scope != scope
+        {
+            return false;
+        }
         if let Some(min_relevance) = query.min_relevance
-            && memory.relevance_score < min_relevance {
-                return false;
-            }
+            && memory.relevance_score < min_relevance
+        {
+            return false;
+        }
         if let Some(max_age) = query.max_age_hours
-            && memory.age_hours() > max_age {
-                return false;
-            }
+            && memory.age_hours() > max_age
+        {
+            return false;
+        }
         if let Some(tags) = &query.tags
-            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
-                return false;
-            }
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t))
+        {
+            return false;
+        }
         if let Some(prefix) = &query.file_path_prefix {
             if let Some(path) = &memory.metadata.file_path {
                 if !path.starts_with(prefix) {
@@ -823,49 +832,59 @@ impl JsonFileStorage {
 
     fn matches_filter(&self, memory: &Memory, filter: &MemoryFilter) -> bool {
         if let Some(types) = &filter.types
-            && !types.contains(&memory.memory_type) {
-                return false;
-            }
+            && !types.contains(&memory.memory_type)
+        {
+            return false;
+        }
         if let Some(scope) = &filter.scope
-            && &memory.scope != scope {
-                return false;
-            }
+            && &memory.scope != scope
+        {
+            return false;
+        }
         if let Some(min_age) = filter.min_age_hours
-            && memory.age_hours() < min_age {
-                return false;
-            }
+            && memory.age_hours() < min_age
+        {
+            return false;
+        }
         if let Some(max_relevance) = filter.max_relevance
-            && memory.relevance_score > max_relevance {
-                return false;
-            }
+            && memory.relevance_score > max_relevance
+        {
+            return false;
+        }
         if let Some(tags) = &filter.tags
-            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
-                return false;
-            }
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t))
+        {
+            return false;
+        }
         true
     }
 
     fn matches_query(&self, memory: &Memory, query: &MemoryQuery) -> bool {
         if let Some(types) = &query.types
-            && !types.contains(&memory.memory_type) {
-                return false;
-            }
+            && !types.contains(&memory.memory_type)
+        {
+            return false;
+        }
         if let Some(scope) = &query.scope
-            && &memory.scope != scope {
-                return false;
-            }
+            && &memory.scope != scope
+        {
+            return false;
+        }
         if let Some(min_relevance) = query.min_relevance
-            && memory.relevance_score < min_relevance {
-                return false;
-            }
+            && memory.relevance_score < min_relevance
+        {
+            return false;
+        }
         if let Some(max_age) = query.max_age_hours
-            && memory.age_hours() > max_age {
-                return false;
-            }
+            && memory.age_hours() > max_age
+        {
+            return false;
+        }
         if let Some(tags) = &query.tags
-            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
-                return false;
-            }
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t))
+        {
+            return false;
+        }
         if let Some(prefix) = &query.file_path_prefix {
             if let Some(path) = &memory.metadata.file_path {
                 if !path.starts_with(prefix) {
@@ -1140,49 +1159,59 @@ impl SqliteStorage {
 
     fn matches_filter(&self, memory: &Memory, filter: &MemoryFilter) -> bool {
         if let Some(types) = &filter.types
-            && !types.contains(&memory.memory_type) {
-                return false;
-            }
+            && !types.contains(&memory.memory_type)
+        {
+            return false;
+        }
         if let Some(scope) = &filter.scope
-            && &memory.scope != scope {
-                return false;
-            }
+            && &memory.scope != scope
+        {
+            return false;
+        }
         if let Some(min_age) = filter.min_age_hours
-            && memory.age_hours() < min_age {
-                return false;
-            }
+            && memory.age_hours() < min_age
+        {
+            return false;
+        }
         if let Some(max_relevance) = filter.max_relevance
-            && memory.relevance_score > max_relevance {
-                return false;
-            }
+            && memory.relevance_score > max_relevance
+        {
+            return false;
+        }
         if let Some(tags) = &filter.tags
-            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
-                return false;
-            }
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t))
+        {
+            return false;
+        }
         true
     }
 
     fn matches_query(&self, memory: &Memory, query: &MemoryQuery) -> bool {
         if let Some(types) = &query.types
-            && !types.contains(&memory.memory_type) {
-                return false;
-            }
+            && !types.contains(&memory.memory_type)
+        {
+            return false;
+        }
         if let Some(scope) = &query.scope
-            && &memory.scope != scope {
-                return false;
-            }
+            && &memory.scope != scope
+        {
+            return false;
+        }
         if let Some(min_relevance) = query.min_relevance
-            && memory.relevance_score < min_relevance {
-                return false;
-            }
+            && memory.relevance_score < min_relevance
+        {
+            return false;
+        }
         if let Some(max_age) = query.max_age_hours
-            && memory.age_hours() > max_age {
-                return false;
-            }
+            && memory.age_hours() > max_age
+        {
+            return false;
+        }
         if let Some(tags) = &query.tags
-            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
-                return false;
-            }
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t))
+        {
+            return false;
+        }
         if let Some(prefix) = &query.file_path_prefix {
             if let Some(path) = &memory.metadata.file_path {
                 if !path.starts_with(prefix) {

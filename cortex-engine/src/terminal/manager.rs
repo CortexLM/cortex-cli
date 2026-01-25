@@ -216,9 +216,10 @@ impl TerminalManager {
 
         // Check if stopped
         if let Some(terminal) = terminals.get_mut(terminal_id)
-            && terminal.running {
-                return Err("Cannot remove running terminal. Kill it first.".to_string());
-            }
+            && terminal.running
+        {
+            return Err("Cannot remove running terminal. Kill it first.".to_string());
+        }
 
         terminals
             .remove(terminal_id)

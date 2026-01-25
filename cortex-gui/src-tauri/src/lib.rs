@@ -491,7 +491,9 @@ pub fn run() {
         .manage(LogState(Arc::new(Mutex::new(VecDeque::new()))))
         .manage(PortState(Arc::new(Mutex::new(0))))
         // Extensions - deferred loading until requested
-        .manage(ExtensionsState(Arc::new(Mutex::new(ExtensionsManager::new()))))
+        .manage(ExtensionsState(Arc::new(Mutex::new(
+            ExtensionsManager::new(),
+        ))))
         // Remote - profiles loaded async in setup
         .manage(remote_manager.clone())
         // LSP - creates channel but no servers started yet
@@ -537,7 +539,9 @@ pub fn run() {
         // Batch cache for IPC optimization
         .manage(Arc::new(batch::BatchCacheState::new()))
         // MCP (Model Context Protocol) for AI agent debugging
-        .manage(mcp::McpState::<tauri::Wry>::new(mcp::McpConfig::new("Fabric Desktop").tcp("127.0.0.1", 4000)))
+        .manage(mcp::McpState::<tauri::Wry>::new(
+            mcp::McpConfig::new("Fabric Desktop").tcp("127.0.0.1", 4000),
+        ))
         // WSL - Windows Subsystem for Linux integration
         .manage(wsl::WSLState::new())
         // SSH Terminal - remote SSH PTY sessions
@@ -1212,9 +1216,9 @@ pub fn run() {
         ])
         .setup(move |app| {
             app.manage(window::WindowManagerState::new());
-            
+
             let app_handle = app.handle().clone();
-            
+
             // NOTE: window::restore_windows is now async and called in the parallel init block below
 
             // ========== DEEP LINK HANDLING ==========
@@ -1222,16 +1226,17 @@ pub fn run() {
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             {
                 use tauri_plugin_deep_link::DeepLinkExt;
-                
+
                 // Handle any URLs that were used to launch the app
                 let app_handle_for_deep_link = app_handle.clone();
                 tauri::async_runtime::spawn(async move {
                     // Small delay to ensure frontend is ready
                     tokio::time::sleep(std::time::Duration::from_millis(500)).await;
-                    
+
                     if let Ok(urls) = app_handle_for_deep_link.deep_link().get_current() {
                         if let Some(urls) = urls {
-                            let url_strings: Vec<String> = urls.iter().map(|u| u.to_string()).collect();
+                            let url_strings: Vec<String> =
+                                urls.iter().map(|u| u.to_string()).collect();
                             if !url_strings.is_empty() {
                                 info!("Handling initial deep links: {:?}", url_strings);
                                 deep_link::handle_deep_link(&app_handle_for_deep_link, url_strings);
@@ -1239,7 +1244,7 @@ pub fn run() {
                         }
                     }
                 });
-                
+
                 // Register listener for future deep links while app is running
                 let app_handle_for_listener = app_handle.clone();
                 app.deep_link().on_open_url(move |event| {
@@ -1250,12 +1255,12 @@ pub fn run() {
             }
 
             let remote_manager_for_setup = remote_manager.clone();
-            
+
             // ========== PARALLEL INITIALIZATION ==========
             // Use tokio::spawn to run initialization tasks concurrently
             // This significantly reduces startup time by parallelizing independent operations
             // All tasks run in parallel using tokio::join! for maximum performance
-            
+
             tauri::async_runtime::spawn(async move {
                 // Run all independent initialization tasks in parallel using tokio::join!
                 let (
@@ -1266,37 +1271,36 @@ pub fn run() {
                     _profiles_result,
                     _update_result,
                     _ai_result,
-                    _mcp_result
+                    _mcp_result,
                 ) = tokio::join!(
                     // Task 1: Restore windows (async file I/O)
                     async {
                         window::restore_windows(&app_handle).await;
                         info!("Windows restored");
                     },
-                    
                     // Task 2: Preload settings from disk (async file I/O)
                     async {
                         if let Err(e) = settings::preload_settings(&app_handle).await {
                             warn!("Failed to preload settings: {}", e);
                         }
                     },
-                    
                     // Task 3: Preload extensions (sync but wrapped)
                     async {
                         let app_for_ext = app_handle.clone();
                         if let Err(e) = tokio::task::spawn_blocking(move || {
                             extensions::preload_extensions(&app_for_ext)
-                        }).await.unwrap_or_else(|e| Err(format!("Task join error: {}", e))) {
+                        })
+                        .await
+                        .unwrap_or_else(|e| Err(format!("Task join error: {}", e)))
+                        {
                             warn!("Failed to preload extensions: {}", e);
                         }
                     },
-                    
                     // Task 4: Setup LSP event listeners (fast, just wires up channels)
                     async {
                         lsp::setup_lsp_events(&app_handle);
                         info!("LSP event listeners initialized");
                     },
-                    
                     // Task 5: Load SSH profiles from disk (may involve I/O)
                     async {
                         if let Err(e) = remote_manager_for_setup.load_profiles().await {
@@ -1305,13 +1309,11 @@ pub fn run() {
                             info!("SSH profiles loaded");
                         }
                     },
-                    
                     // Task 6: Initialize auto-update and check for updates (network I/O, NO delay)
                     async {
                         auto_update::init_auto_update(&app_handle, true);
                         info!("Auto-update initialized");
                     },
-                    
                     // Task 7: Initialize AI providers from saved settings
                     async {
                         let ai_state = app_handle.state::<AIState>();
@@ -1321,7 +1323,6 @@ pub fn run() {
                             info!("AI providers initialized");
                         }
                     },
-                    
                     // Task 8: Start MCP socket server for AI agent debugging
                     async {
                         #[cfg(debug_assertions)]
@@ -1335,24 +1336,27 @@ pub fn run() {
                         }
                     }
                 );
-                
+
                 // Log parallel initialization completion
                 info!("Parallel initialization completed");
-                
+
                 // Emit backend:ready event to signal frontend that preloading is complete
                 // This allows the frontend to skip redundant IPC calls
-                if let Err(e) = app_handle.emit("backend:ready", serde_json::json!({
-                    "preloaded": ["settings", "extensions", "ai_providers", "windows"]
-                })) {
+                if let Err(e) = app_handle.emit(
+                    "backend:ready",
+                    serde_json::json!({
+                        "preloaded": ["settings", "extensions", "ai_providers", "windows"]
+                    }),
+                ) {
                     warn!("Failed to emit backend:ready event: {}", e);
                 } else {
                     info!("Backend ready - all data preloaded");
                 }
             });
-            
+
             // Log startup time for performance monitoring
             info!("Setup phase completed in {:?}", startup_time.elapsed());
-            
+
             // Show window after setup is complete (if using visible: false in config)
             if let Some(window) = app.get_webview_window("main") {
                 // Vibrancy disabled - using solid JetBrains-style background
@@ -1366,7 +1370,7 @@ pub fn run() {
                         Err(e) => error!("Failed to apply acrylic effect: {:?}", e),
                     }
                 }
-                
+
                 #[cfg(target_os = "macos")]
                 {
                     use window_vibrancy::{apply_vibrancy, NSVisualEffectMaterial};
@@ -1377,10 +1381,10 @@ pub fn run() {
                     }
                 }
                 */
-                
+
                 show_main_window(&window);
             }
-            
+
             Ok(())
         })
         .on_window_event(|window, event| {

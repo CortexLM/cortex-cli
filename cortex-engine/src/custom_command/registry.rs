@@ -52,13 +52,14 @@ impl CustomCommandRegistry {
 
         // Load project commands first (higher priority)
         if let Some(ref project_dir) = self.project_dir
-            && project_dir.exists() {
-                let commands = scan_directory(project_dir, CommandSource::Project)?;
-                for cmd in commands {
-                    loaded_names.insert(cmd.name.clone(), cmd.clone());
-                    all_commands.push(cmd);
-                }
+            && project_dir.exists()
+        {
+            let commands = scan_directory(project_dir, CommandSource::Project)?;
+            for cmd in commands {
+                loaded_names.insert(cmd.name.clone(), cmd.clone());
+                all_commands.push(cmd);
             }
+        }
 
         // Load personal commands (lower priority, won't override project)
         if self.personal_dir.exists() {

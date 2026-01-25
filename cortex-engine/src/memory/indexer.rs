@@ -157,33 +157,37 @@ impl FileIndexer {
 
         // Check file size
         if let Ok(metadata) = std::fs::metadata(path)
-            && metadata.len() > self.config.max_file_size {
-                return false;
-            }
+            && metadata.len() > self.config.max_file_size
+        {
+            return false;
+        }
 
         // Check hidden files
         if !self.config.include_hidden
             && let Some(name) = path.file_name()
-                && name.to_string_lossy().starts_with('.') {
-                    return false;
-                }
+            && name.to_string_lossy().starts_with('.')
+        {
+            return false;
+        }
 
         let path_str = path.to_string_lossy();
 
         // Check exclude patterns
         for pattern in &self.config.exclude_patterns {
             if let Ok(glob) = glob::Pattern::new(pattern)
-                && glob.matches(&path_str) {
-                    return false;
-                }
+                && glob.matches(&path_str)
+            {
+                return false;
+            }
         }
 
         // Check include patterns
         for pattern in &self.config.include_patterns {
             if let Ok(glob) = glob::Pattern::new(pattern)
-                && glob.matches(&path_str) {
-                    return true;
-                }
+                && glob.matches(&path_str)
+            {
+                return true;
+            }
         }
 
         false
@@ -315,9 +319,9 @@ impl FileIndexer {
                 && let Some(name) = trimmed
                     .strip_prefix("impl ")
                     .and_then(|s| s.split_whitespace().next())
-                {
-                    current_impl = Some(name.trim_end_matches('{').to_string());
-                }
+            {
+                current_impl = Some(name.trim_end_matches('{').to_string());
+            }
 
             // Track function definitions
             if (trimmed.starts_with("pub fn ")
@@ -660,9 +664,11 @@ impl CodeIndexer {
                 // Skip hidden directories
                 if !include_hidden
                     && let Some(name) = e.file_name().to_str()
-                        && name.starts_with('.') && e.file_type().is_dir() {
-                            return false;
-                        }
+                    && name.starts_with('.')
+                    && e.file_type().is_dir()
+                {
+                    return false;
+                }
                 true
             })
             .filter_map(|e| e.ok())
@@ -694,9 +700,10 @@ impl CodeIndexer {
         // Check if file needs reindexing
         let modified = std::fs::metadata(&path)?.modified()?;
         if let Some(&last_indexed) = self.indexed_files.get(&path)
-            && modified <= last_indexed {
-                return Ok(0); // Already indexed and not modified
-            }
+            && modified <= last_indexed
+        {
+            return Ok(0); // Already indexed and not modified
+        }
 
         // Read file content
         let content = tokio::fs::read_to_string(&path).await?;

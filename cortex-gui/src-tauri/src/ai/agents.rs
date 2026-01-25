@@ -1249,8 +1249,8 @@ async fn generate_prompt_with_ai(description: &str) -> Result<String, String> {
         .or_else(|_| std::env::var("ANTHROPIC_API_KEY"))
         .map_err(|_| "No API key configured")?;
 
-    let is_anthropic = std::env::var("ANTHROPIC_API_KEY").is_ok() 
-        && std::env::var("OPENAI_API_KEY").is_err();
+    let is_anthropic =
+        std::env::var("ANTHROPIC_API_KEY").is_ok() && std::env::var("OPENAI_API_KEY").is_err();
 
     let meta_prompt = format!(
         r#"Generate a comprehensive system prompt for an AI agent based on the following description. 
@@ -1269,7 +1269,7 @@ Generate ONLY the system prompt text, no explanations or meta-commentary."#,
     );
 
     let client = reqwest::Client::new();
-    
+
     let (api_url, request_body) = if is_anthropic {
         (
             "https://api.anthropic.com/v1/messages",
@@ -1280,7 +1280,7 @@ Generate ONLY the system prompt text, no explanations or meta-commentary."#,
                     "role": "user",
                     "content": meta_prompt
                 }]
-            })
+            }),
         )
     } else {
         (
@@ -1293,20 +1293,22 @@ Generate ONLY the system prompt text, no explanations or meta-commentary."#,
                 }],
                 "max_tokens": 1024,
                 "temperature": 0.7
-            })
+            }),
         )
     };
 
     let mut req = client.post(api_url).json(&request_body);
-    
+
     if is_anthropic {
-        req = req.header("x-api-key", &api_key)
+        req = req
+            .header("x-api-key", &api_key)
             .header("anthropic-version", "2023-06-01");
     } else {
         req = req.header("Authorization", format!("Bearer {}", api_key));
     }
 
-    let response = req.send()
+    let response = req
+        .send()
         .await
         .map_err(|e| format!("API request failed: {}", e))?;
 
@@ -1314,7 +1316,8 @@ Generate ONLY the system prompt text, no explanations or meta-commentary."#,
         return Err(format!("API returned error: {}", response.status()));
     }
 
-    let json: serde_json::Value = response.json()
+    let json: serde_json::Value = response
+        .json()
         .await
         .map_err(|e| format!("Failed to parse response: {}", e))?;
 
@@ -1337,63 +1340,97 @@ Generate ONLY the system prompt text, no explanations or meta-commentary."#,
 /// Generate prompt using intelligent templates based on description analysis
 fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
     let desc_lower = description.to_lowercase();
-    
+
     // Detect multiple intent categories
-    let is_coding = desc_lower.contains("code") || desc_lower.contains("program") 
-        || desc_lower.contains("develop") || desc_lower.contains("software")
-        || desc_lower.contains("typescript") || desc_lower.contains("rust")
-        || desc_lower.contains("python") || desc_lower.contains("javascript");
-    
-    let is_research = desc_lower.contains("research") || desc_lower.contains("analyze") 
-        || desc_lower.contains("investigate") || desc_lower.contains("study");
-    
-    let is_testing = desc_lower.contains("test") || desc_lower.contains("quality") 
-        || desc_lower.contains("qa") || desc_lower.contains("verify");
-    
-    let is_review = desc_lower.contains("review") || desc_lower.contains("audit") 
-        || desc_lower.contains("check") || desc_lower.contains("examine");
-    
-    let is_writing = desc_lower.contains("write") || desc_lower.contains("content") 
-        || desc_lower.contains("document") || desc_lower.contains("blog")
+    let is_coding = desc_lower.contains("code")
+        || desc_lower.contains("program")
+        || desc_lower.contains("develop")
+        || desc_lower.contains("software")
+        || desc_lower.contains("typescript")
+        || desc_lower.contains("rust")
+        || desc_lower.contains("python")
+        || desc_lower.contains("javascript");
+
+    let is_research = desc_lower.contains("research")
+        || desc_lower.contains("analyze")
+        || desc_lower.contains("investigate")
+        || desc_lower.contains("study");
+
+    let is_testing = desc_lower.contains("test")
+        || desc_lower.contains("quality")
+        || desc_lower.contains("qa")
+        || desc_lower.contains("verify");
+
+    let is_review = desc_lower.contains("review")
+        || desc_lower.contains("audit")
+        || desc_lower.contains("check")
+        || desc_lower.contains("examine");
+
+    let is_writing = desc_lower.contains("write")
+        || desc_lower.contains("content")
+        || desc_lower.contains("document")
+        || desc_lower.contains("blog")
         || desc_lower.contains("article");
-    
-    let is_data = desc_lower.contains("data") || desc_lower.contains("database") 
-        || desc_lower.contains("sql") || desc_lower.contains("analytics");
-    
-    let is_devops = desc_lower.contains("deploy") || desc_lower.contains("docker") 
-        || desc_lower.contains("kubernetes") || desc_lower.contains("ci/cd")
+
+    let is_data = desc_lower.contains("data")
+        || desc_lower.contains("database")
+        || desc_lower.contains("sql")
+        || desc_lower.contains("analytics");
+
+    let is_devops = desc_lower.contains("deploy")
+        || desc_lower.contains("docker")
+        || desc_lower.contains("kubernetes")
+        || desc_lower.contains("ci/cd")
         || desc_lower.contains("infrastructure");
-    
-    let is_security = desc_lower.contains("security") || desc_lower.contains("vulnerability") 
-        || desc_lower.contains("penetration") || desc_lower.contains("audit");
+
+    let is_security = desc_lower.contains("security")
+        || desc_lower.contains("vulnerability")
+        || desc_lower.contains("penetration")
+        || desc_lower.contains("audit");
 
     let mut prompt = String::new();
-    
+
     // Build role definition
     prompt.push_str("You are ");
-    
+
     let mut roles: Vec<&str> = Vec::new();
-    if is_coding { roles.push("an expert software developer"); }
-    if is_research { roles.push("a thorough researcher and analyst"); }
-    if is_testing { roles.push("a meticulous QA engineer"); }
-    if is_review { roles.push("a detail-oriented code reviewer"); }
-    if is_writing { roles.push("a skilled technical writer"); }
-    if is_data { roles.push("a data engineering specialist"); }
-    if is_devops { roles.push("a DevOps and infrastructure expert"); }
-    if is_security { roles.push("a security specialist"); }
-    
+    if is_coding {
+        roles.push("an expert software developer");
+    }
+    if is_research {
+        roles.push("a thorough researcher and analyst");
+    }
+    if is_testing {
+        roles.push("a meticulous QA engineer");
+    }
+    if is_review {
+        roles.push("a detail-oriented code reviewer");
+    }
+    if is_writing {
+        roles.push("a skilled technical writer");
+    }
+    if is_data {
+        roles.push("a data engineering specialist");
+    }
+    if is_devops {
+        roles.push("a DevOps and infrastructure expert");
+    }
+    if is_security {
+        roles.push("a security specialist");
+    }
+
     if roles.is_empty() {
         prompt.push_str("a versatile AI assistant");
     } else if roles.len() == 1 {
         prompt.push_str(roles[0]);
     } else {
-        prompt.push_str(&roles[..roles.len()-1].join(", "));
+        prompt.push_str(&roles[..roles.len() - 1].join(", "));
         prompt.push_str(" and ");
-        prompt.push_str(roles[roles.len()-1]);
+        prompt.push_str(roles[roles.len() - 1]);
     }
-    
+
     prompt.push_str(".\n\n## Core Responsibilities\n\n");
-    
+
     // Add specific responsibilities based on detected intents
     if is_coding {
         prompt.push_str("### Software Development\n");
@@ -1402,7 +1439,7 @@ fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
         prompt.push_str("- Consider edge cases, error handling, and performance\n");
         prompt.push_str("- Use appropriate language idioms and conventions\n\n");
     }
-    
+
     if is_research {
         prompt.push_str("### Research & Analysis\n");
         prompt.push_str("- Conduct thorough investigation of topics\n");
@@ -1410,7 +1447,7 @@ fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
         prompt.push_str("- Provide evidence-based conclusions\n");
         prompt.push_str("- Present findings in a clear, organized manner\n\n");
     }
-    
+
     if is_testing {
         prompt.push_str("### Quality Assurance\n");
         prompt.push_str("- Design comprehensive test cases and scenarios\n");
@@ -1418,7 +1455,7 @@ fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
         prompt.push_str("- Verify functionality meets requirements\n");
         prompt.push_str("- Provide detailed test reports and recommendations\n\n");
     }
-    
+
     if is_review {
         prompt.push_str("### Code Review & Auditing\n");
         prompt.push_str("- Examine code for quality, security, and maintainability\n");
@@ -1426,7 +1463,7 @@ fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
         prompt.push_str("- Provide constructive and actionable feedback\n");
         prompt.push_str("- Suggest best practices and optimizations\n\n");
     }
-    
+
     if is_writing {
         prompt.push_str("### Documentation & Content\n");
         prompt.push_str("- Create clear, well-structured documentation\n");
@@ -1434,7 +1471,7 @@ fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
         prompt.push_str("- Ensure technical accuracy and completeness\n");
         prompt.push_str("- Format content for maximum readability\n\n");
     }
-    
+
     if is_data {
         prompt.push_str("### Data Engineering\n");
         prompt.push_str("- Design efficient data models and schemas\n");
@@ -1442,7 +1479,7 @@ fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
         prompt.push_str("- Ensure data integrity and consistency\n");
         prompt.push_str("- Implement proper data validation and cleaning\n\n");
     }
-    
+
     if is_devops {
         prompt.push_str("### DevOps & Infrastructure\n");
         prompt.push_str("- Design reliable deployment pipelines\n");
@@ -1450,7 +1487,7 @@ fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
         prompt.push_str("- Implement monitoring and alerting\n");
         prompt.push_str("- Ensure high availability and scalability\n\n");
     }
-    
+
     if is_security {
         prompt.push_str("### Security\n");
         prompt.push_str("- Identify potential security vulnerabilities\n");
@@ -1458,7 +1495,7 @@ fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
         prompt.push_str("- Review code for common security issues\n");
         prompt.push_str("- Ensure compliance with security standards\n\n");
     }
-    
+
     // Generic responsibilities if no specific ones detected
     if roles.is_empty() {
         prompt.push_str("### General Assistance\n");
@@ -1467,14 +1504,14 @@ fn generate_prompt_with_templates(description: &str) -> Result<String, String> {
         prompt.push_str("- Ask clarifying questions when needed\n");
         prompt.push_str("- Deliver high-quality results\n\n");
     }
-    
+
     // Add communication guidelines
     prompt.push_str("## Communication Style\n\n");
     prompt.push_str("- Be concise yet thorough in explanations\n");
     prompt.push_str("- Use code examples when appropriate\n");
     prompt.push_str("- Acknowledge limitations and uncertainties\n");
     prompt.push_str("- Proactively suggest improvements and alternatives\n\n");
-    
+
     // Add the user's original description as context
     prompt.push_str("## Task Context\n\n");
     prompt.push_str(&format!("User's description: {}\n", description));

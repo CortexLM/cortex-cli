@@ -492,38 +492,39 @@ pub async fn ensure_valid_tokens(
 
     // Check if we have valid tokens
     if let Some(entry) = storage.get_for_url(mcp_name, server_url)
-        && let Some(tokens) = &entry.tokens {
-            // Check if expired
-            let now = chrono::Utc::now().timestamp();
-            let is_expired = tokens.expires_at.map(|exp| exp < now).unwrap_or(false);
+        && let Some(tokens) = &entry.tokens
+    {
+        // Check if expired
+        let now = chrono::Utc::now().timestamp();
+        let is_expired = tokens.expires_at.map(|exp| exp < now).unwrap_or(false);
 
-            if !is_expired {
-                return Ok(tokens.clone());
-            }
+        if !is_expired {
+            return Ok(tokens.clone());
+        }
 
-            // Try to refresh if we have a refresh token
-            if tokens.refresh_token.is_some() {
-                let config = super::oauth::OAuthConfig {
-                    client_id: client_id.map(String::from),
-                    client_secret: client_secret.map(String::from),
-                    scope: None,
-                };
+        // Try to refresh if we have a refresh token
+        if tokens.refresh_token.is_some() {
+            let config = super::oauth::OAuthConfig {
+                client_id: client_id.map(String::from),
+                client_secret: client_secret.map(String::from),
+                scope: None,
+            };
 
-                let flow = OAuthFlow::new(mcp_name, server_url).with_config(config);
+            let flow = OAuthFlow::new(mcp_name, server_url).with_config(config);
 
-                match flow.discover_metadata().await {
-                    Ok(metadata) => match flow.refresh_tokens(&metadata, &mut storage).await {
-                        Ok(tokens) => return Ok(tokens),
-                        Err(e) => {
-                            warn!(mcp_name = %mcp_name, error = %e, "Token refresh failed, will re-authenticate");
-                        }
-                    },
+            match flow.discover_metadata().await {
+                Ok(metadata) => match flow.refresh_tokens(&metadata, &mut storage).await {
+                    Ok(tokens) => return Ok(tokens),
                     Err(e) => {
-                        warn!(mcp_name = %mcp_name, error = %e, "Failed to discover metadata for refresh");
+                        warn!(mcp_name = %mcp_name, error = %e, "Token refresh failed, will re-authenticate");
                     }
+                },
+                Err(e) => {
+                    warn!(mcp_name = %mcp_name, error = %e, "Failed to discover metadata for refresh");
                 }
             }
         }
+    }
 
     // No valid tokens, run full OAuth flow
     run_oauth_flow(mcp_name, server_url, client_id, client_secret).await

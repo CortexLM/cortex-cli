@@ -19,9 +19,9 @@ use tokio::sync::{Mutex, RwLock};
 use tracing::{error, info, warn};
 
 use cortex_mcp_types::{
-    CallToolParams, CallToolResult, InitializeParams,
-    InitializeResult, JSONRPC_VERSION, JsonRpcRequest, JsonRpcResponse, ListResourcesResult,
-    ListToolsResult, ReadResourceParams, ReadResourceResult, Resource, Tool, methods,
+    CallToolParams, CallToolResult, InitializeParams, InitializeResult, JSONRPC_VERSION,
+    JsonRpcRequest, JsonRpcResponse, ListResourcesResult, ListToolsResult, ReadResourceParams,
+    ReadResourceResult, Resource, Tool, methods,
 };
 
 use super::{McpServerConfig, TransportType};
@@ -422,9 +422,10 @@ impl Drop for McpClient {
     fn drop(&mut self) {
         // Kill child process if running
         if let Ok(mut process) = self.stdio_process.try_lock()
-            && let Some(mut transport) = process.take() {
-                let _ = transport.child.kill();
-            }
+            && let Some(mut transport) = process.take()
+        {
+            let _ = transport.child.kill();
+        }
     }
 }
 

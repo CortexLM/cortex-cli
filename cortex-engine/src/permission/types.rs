@@ -19,7 +19,6 @@ pub enum PermissionResponse {
     Deny,
 }
 
-
 /// Scope of a permission grant.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -33,7 +32,6 @@ pub enum PermissionScope {
     /// Permission is persisted and applies always.
     Always,
 }
-
 
 /// Risk level for operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]

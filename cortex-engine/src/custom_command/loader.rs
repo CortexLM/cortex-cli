@@ -42,9 +42,7 @@ pub fn load_command_file(path: &Path, source: CommandSource) -> Result<CustomCom
         source_path: Some(path.to_path_buf()),
     };
 
-    command
-        .validate()
-        .map_err(CortexError::InvalidInput)?;
+    command.validate().map_err(CortexError::InvalidInput)?;
 
     Ok(command)
 }

@@ -100,11 +100,13 @@ impl MemorySystem {
             config.retriever.clone(),
         ));
 
-        let indexer = config.indexer.as_ref().map(|indexer_config| Arc::new(RwLock::new(CodeIndexer::new(
+        let indexer = config.indexer.as_ref().map(|indexer_config| {
+            Arc::new(RwLock::new(CodeIndexer::new(
                 store.clone(),
                 embedder.clone(),
                 indexer_config.clone(),
-            ))));
+            )))
+        });
 
         let context_assembler = ContextAssembler::new(retriever.clone(), config.context.clone());
 

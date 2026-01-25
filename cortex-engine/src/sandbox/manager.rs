@@ -128,15 +128,11 @@ impl SandboxManager {
         }
 
         if let Some(backend) = &self.backend
-            && backend.is_available() {
-                info!("Sandbox: Using {} backend", backend.name());
-                return backend.prepare_command(
-                    command,
-                    &self.policy,
-                    &self.cwd,
-                    &self.writable_roots,
-                );
-            }
+            && backend.is_available()
+        {
+            info!("Sandbox: Using {} backend", backend.name());
+            return backend.prepare_command(command, &self.policy, &self.cwd, &self.writable_roots);
+        }
 
         // No sandbox available - pass through with warning
         warn!("Sandbox: No sandbox backend available, executing without isolation");
@@ -202,7 +198,6 @@ impl Default for SandboxManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
 
     #[test]
     fn test_sandbox_manager_creation() {

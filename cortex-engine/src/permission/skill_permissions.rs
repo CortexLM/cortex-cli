@@ -219,22 +219,23 @@ impl SkillPermissionChecker {
     pub async fn can_skill_use_tool(&self, skill_name: &str, tool_name: &str) -> Result<bool> {
         // First check skill-specific restrictions
         if let Some(restrictions) = self.get_skill_restrictions(skill_name).await
-            && !restrictions.allows_tool(tool_name) {
-                let decision = SkillPermissionDecision::new(
-                    skill_name,
-                    Some(tool_name.to_string()),
-                    PermissionResponse::Deny,
-                    format!("Tool '{}' not in skill's allowed tools list", tool_name),
-                );
-                self.log_decision(decision).await;
+            && !restrictions.allows_tool(tool_name)
+        {
+            let decision = SkillPermissionDecision::new(
+                skill_name,
+                Some(tool_name.to_string()),
+                PermissionResponse::Deny,
+                format!("Tool '{}' not in skill's allowed tools list", tool_name),
+            );
+            self.log_decision(decision).await;
 
-                warn!(
-                    skill = skill_name,
-                    tool = tool_name,
-                    "Tool blocked by skill restrictions"
-                );
-                return Ok(false);
-            }
+            warn!(
+                skill = skill_name,
+                tool = tool_name,
+                "Tool blocked by skill restrictions"
+            );
+            return Ok(false);
+        }
 
         // Check permission manager
         let response = self

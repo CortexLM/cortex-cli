@@ -276,28 +276,29 @@ impl AgentRegistry {
         // Scan OS-specific agents directory (custom agents from IDE/desktop)
         // This takes priority over other sources for custom agents
         if let Some(os_agents_dir) = get_os_agents_dir()
-            && os_agents_dir.exists() {
-                tracing::debug!(path = %os_agents_dir.display(), "Scanning OS agents directory");
-                match self.scan_directory(&os_agents_dir, AgentSource::Personal) {
-                    Ok(agents) => {
-                        // Only include enabled agents
-                        let enabled_agents: Vec<_> =
-                            agents.into_iter().filter(|a| a.metadata.enabled).collect();
-                        tracing::info!(
-                            count = enabled_agents.len(),
-                            "Loaded custom agents from OS directory"
-                        );
-                        all_agents.extend(enabled_agents);
-                    }
-                    Err(e) => {
-                        tracing::warn!(
-                            path = %os_agents_dir.display(),
-                            error = %e,
-                            "Failed to scan OS agents directory"
-                        );
-                    }
+            && os_agents_dir.exists()
+        {
+            tracing::debug!(path = %os_agents_dir.display(), "Scanning OS agents directory");
+            match self.scan_directory(&os_agents_dir, AgentSource::Personal) {
+                Ok(agents) => {
+                    // Only include enabled agents
+                    let enabled_agents: Vec<_> =
+                        agents.into_iter().filter(|a| a.metadata.enabled).collect();
+                    tracing::info!(
+                        count = enabled_agents.len(),
+                        "Loaded custom agents from OS directory"
+                    );
+                    all_agents.extend(enabled_agents);
+                }
+                Err(e) => {
+                    tracing::warn!(
+                        path = %os_agents_dir.display(),
+                        error = %e,
+                        "Failed to scan OS agents directory"
+                    );
                 }
             }
+        }
 
         // Scan personal agents (~/.fabric/agents)
         if self.personal_dir.exists() {

@@ -249,15 +249,11 @@ fn create_window_internal(
         url.push_str(&format!("&project={}", url_encode(&normalized)));
     }
 
-    let mut builder = WebviewWindowBuilder::new(
-        app,
-        label,
-        WebviewUrl::App(url.into())
-    )
-    .title("Cortex")
-    .decorations(false)
-    .transparent(true)  // Enable for vibrancy/glassmorphism
-    .visible(false); // Hidden until frontend signals UI shell is ready
+    let mut builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+        .title("Cortex")
+        .decorations(false)
+        .transparent(true) // Enable for vibrancy/glassmorphism
+        .visible(false); // Hidden until frontend signals UI shell is ready
 
     let is_max = if let Some(b) = bounds {
         builder = builder.inner_size(b.width, b.height).position(b.x, b.y);
@@ -312,18 +308,14 @@ pub async fn create_new_window(app: AppHandle, path: Option<String>) -> Result<(
         url.push_str(&format!("&project={}", url_encode(&normalized)));
     }
 
-    let window = WebviewWindowBuilder::new(
-        &app,
-        label,
-        WebviewUrl::App(url.into())
-    )
-    .title("Cortex")
-    .inner_size(1200.0, 800.0)
-    .decorations(false) // Custom title bar is used
-    .transparent(true)  // Enable for vibrancy/glassmorphism
-    .visible(false)  // Hidden until frontend signals UI shell is ready
-    .build()
-    .map_err(|e| format!("Failed to create window: {}", e))?;
+    let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::App(url.into()))
+        .title("Cortex")
+        .inner_size(1200.0, 800.0)
+        .decorations(false) // Custom title bar is used
+        .transparent(true) // Enable for vibrancy/glassmorphism
+        .visible(false) // Hidden until frontend signals UI shell is ready
+        .build()
+        .map_err(|e| format!("Failed to create window: {}", e))?;
 
     // Apply vibrancy effect for glassmorphism
     apply_window_vibrancy(&window);
@@ -360,18 +352,14 @@ pub async fn create_auxiliary_window(
         label, window_type
     );
 
-    let window = WebviewWindowBuilder::new(
-        &app,
-        label,
-        WebviewUrl::App(url.into())
-    )
-    .title(title)
-    .inner_size(width, height)
-    .decorations(true)
-    .transparent(true)  // Enable for vibrancy/glassmorphism
-    .visible(false)  // Hidden until frontend signals UI shell is ready
-    .build()
-    .map_err(|e| format!("Failed to create auxiliary window: {}", e))?;
+    let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::App(url.into()))
+        .title(title)
+        .inner_size(width, height)
+        .decorations(true)
+        .transparent(true) // Enable for vibrancy/glassmorphism
+        .visible(false) // Hidden until frontend signals UI shell is ready
+        .build()
+        .map_err(|e| format!("Failed to create auxiliary window: {}", e))?;
 
     // Apply vibrancy effect for glassmorphism
     apply_window_vibrancy(&window);

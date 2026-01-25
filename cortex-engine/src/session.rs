@@ -406,9 +406,10 @@ impl Session {
                 self.config.current_agent = Some(name);
                 // Update system prompt in existing message history
                 if let Some(msg) = self.messages.first_mut()
-                    && matches!(msg.role, crate::client::MessageRole::System) {
-                        *msg = Message::system(build_system_prompt(&self.config));
-                    }
+                    && matches!(msg.role, crate::client::MessageRole::System)
+                {
+                    *msg = Message::system(build_system_prompt(&self.config));
+                }
             }
             Op::Share => {
                 let url = self
@@ -549,17 +550,19 @@ impl Session {
                 &self.config.fabric_home,
                 &self.conversation_id.to_string(),
                 self.config.cwd.clone(),
-            ) {
-                // Get diff for display
-                if let Ok(diff_text) = gs.diff(&hash)
-                    && !diff_text.is_empty() {
-                        use cortex_protocol::TurnDiffEvent;
-                        self.emit(EventMsg::TurnDiff(TurnDiffEvent {
-                            unified_diff: diff_text,
-                        }))
-                        .await;
-                    }
+            )
+        {
+            // Get diff for display
+            if let Ok(diff_text) = gs.diff(&hash)
+                && !diff_text.is_empty()
+            {
+                use cortex_protocol::TurnDiffEvent;
+                self.emit(EventMsg::TurnDiff(TurnDiffEvent {
+                    unified_diff: diff_text,
+                }))
+                .await;
             }
+        }
 
         // Create undo task
         let undo_task = crate::tasks::undo::UndoTask::new(
@@ -900,39 +903,39 @@ impl Session {
                 // Handle PatchApply events
                 if tool_name == "ApplyPatch"
                     && let Some(patch) = args.get("patch").and_then(|p| p.as_str())
-                        && let Ok(file_changes) =
-                            crate::tools::handlers::apply_patch::parse_unified_diff(patch)
-                        {
-                            let mut protocol_changes = std::collections::HashMap::new();
-                            for change in file_changes {
-                                if let Some(path) = change.new_path.or(change.old_path) {
-                                    let protocol_change = if change.is_new_file {
-                                        cortex_protocol::FileChange::Add {
-                                            content: String::new(),
-                                        }
-                                    } else if change.is_deleted {
-                                        cortex_protocol::FileChange::Delete {
-                                            content: String::new(),
-                                        }
-                                    } else {
-                                        cortex_protocol::FileChange::Update {
-                                            unified_diff: String::new(),
-                                            move_path: None,
-                                        }
-                                    };
-                                    protocol_changes.insert(path, protocol_change);
+                    && let Ok(file_changes) =
+                        crate::tools::handlers::apply_patch::parse_unified_diff(patch)
+                {
+                    let mut protocol_changes = std::collections::HashMap::new();
+                    for change in file_changes {
+                        if let Some(path) = change.new_path.or(change.old_path) {
+                            let protocol_change = if change.is_new_file {
+                                cortex_protocol::FileChange::Add {
+                                    content: String::new(),
                                 }
-                            }
-                            self.emit(EventMsg::PatchApplyBegin(
-                                cortex_protocol::PatchApplyBeginEvent {
-                                    call_id: tool_call.id.clone(),
-                                    turn_id: self.turn_id.to_string(),
-                                    auto_approved: true,
-                                    changes: protocol_changes,
-                                },
-                            ))
-                            .await;
+                            } else if change.is_deleted {
+                                cortex_protocol::FileChange::Delete {
+                                    content: String::new(),
+                                }
+                            } else {
+                                cortex_protocol::FileChange::Update {
+                                    unified_diff: String::new(),
+                                    move_path: None,
+                                }
+                            };
+                            protocol_changes.insert(path, protocol_change);
                         }
+                    }
+                    self.emit(EventMsg::PatchApplyBegin(
+                        cortex_protocol::PatchApplyBeginEvent {
+                            call_id: tool_call.id.clone(),
+                            turn_id: self.turn_id.to_string(),
+                            auto_approved: true,
+                            changes: protocol_changes,
+                        },
+                    ))
+                    .await;
+                }
 
                 // Get command for event (for shell tools, parse the command array)
                 let command_for_event: Vec<String> = if tool_name == "Execute" {
@@ -1167,10 +1170,11 @@ impl Session {
         if let Some(redo_task) = self.redo_history.pop() {
             // 1. Re-apply file changes if we have a forward diff
             if let Some(diff) = &redo_task.forward_diff
-                && let Err(e) = diff.apply(&self.config.cwd).await {
-                    tracing::error!("Redo action error: {}", e);
-                    // Continue anyway? For now, yes, but log it.
-                }
+                && let Err(e) = diff.apply(&self.config.cwd).await
+            {
+                tracing::error!("Redo action error: {}", e);
+                // Continue anyway? For now, yes, but log it.
+            }
 
             // 2. Re-apply messages
             let turn_messages = redo_task.messages.clone();
@@ -1237,9 +1241,10 @@ impl Session {
         } else if let Some(id) = &fork_point_message_id {
             // Try to parse as index first
             if let Ok(idx) = id.parse::<usize>()
-                && idx < self.messages.len() {
-                    fork_index = idx + 1;
-                }
+                && idx < self.messages.len()
+            {
+                fork_index = idx + 1;
+            }
         }
 
         // Truncate messages
@@ -1741,16 +1746,17 @@ fn build_system_prompt(config: &Config) -> String {
         };
 
         if let Some(path) = path_to_try
-            && let Ok(content) = std::fs::read_to_string(path) {
-                // If it starts with frontmatter, try to parse it
-                if content.starts_with("---") {
-                    if let Ok((_meta, agent_prompt)) = crate::agents::parse_agent_md(&content) {
-                        p = agent_prompt;
-                    }
-                } else {
-                    p = content;
+            && let Ok(content) = std::fs::read_to_string(path)
+        {
+            // If it starts with frontmatter, try to parse it
+            if content.starts_with("---") {
+                if let Ok((_meta, agent_prompt)) = crate::agents::parse_agent_md(&content) {
+                    p = agent_prompt;
                 }
+            } else {
+                p = content;
             }
+        }
         p
     } else {
         SYSTEM_PROMPT.to_string()

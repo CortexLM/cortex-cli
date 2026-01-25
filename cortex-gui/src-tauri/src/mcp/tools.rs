@@ -380,10 +380,7 @@ async fn capture_linux_screenshot<R: Runtime>(
     }
 
     // Try maim (another common option) - capture full screen since we can't get window handle
-    if let Ok(status) = Command::new("maim")
-        .args([output_path])
-        .status()
-    {
+    if let Ok(status) = Command::new("maim").args([output_path]).status() {
         if status.success() {
             return Ok(());
         }
