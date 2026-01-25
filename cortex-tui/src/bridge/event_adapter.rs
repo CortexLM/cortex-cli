@@ -51,8 +51,8 @@ use cortex_protocol::{
     AgentMessageDeltaEvent, AgentMessageEvent, AgentReasoningDeltaEvent,
     ApplyPatchApprovalRequestEvent, ErrorEvent, Event, EventMsg, ExecApprovalRequestEvent,
     ExecCommandBeginEvent, ExecCommandEndEvent, ExecCommandOutputDeltaEvent, McpStartupStatus,
-    McpToolCallBeginEvent, McpToolCallEndEvent, SessionConfiguredEvent, TaskCompleteEvent,
-    TokenCountEvent, TurnAbortedEvent, TurnDiffEvent, UserMessageEvent, WarningEvent,
+    McpToolCallBeginEvent, McpToolCallEndEvent, SessionConfiguredEvent, TaskCompleteEvent, TokenCountEvent, TurnAbortedEvent, TurnDiffEvent, UserMessageEvent,
+    WarningEvent,
 };
 
 // ============================================================================
