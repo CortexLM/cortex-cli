@@ -22,8 +22,9 @@ Thumbs.db
 *.log
 logs/
 
-# Debug
-debug/
+# Debug build artifacts (not source directories)
+/debug/
+**/target/debug/
 
 # Test coverage
 *.profraw

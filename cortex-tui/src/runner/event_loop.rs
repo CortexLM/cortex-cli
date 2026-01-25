@@ -7266,6 +7266,7 @@ impl AppState {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::{ApprovalMode, ApprovalState};
 
     #[test]
     #[ignore = "TUI behavior differs across platforms"]

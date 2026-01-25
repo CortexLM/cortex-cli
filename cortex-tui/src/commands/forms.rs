@@ -456,6 +456,7 @@ impl FormRegistry {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::widgets::FieldKind;
 
     #[test]
     fn test_session_commands_have_forms() {
