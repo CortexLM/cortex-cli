@@ -37,7 +37,7 @@ impl FetchUrlHandler {
         let ssrf_protection = SsrfProtection::new();
         let client = ssrf_protection
             .create_http_client()
-            .unwrap_or_else(|_| reqwest::Client::new());
+            .expect("HTTP client");
 
         Self {
             ssrf_protection,
@@ -51,7 +51,7 @@ impl FetchUrlHandler {
         let ssrf_protection = SsrfProtection::with_config(config);
         let client = ssrf_protection
             .create_http_client()
-            .unwrap_or_else(|_| reqwest::Client::new());
+            .expect("HTTP client");
 
         Self {
             ssrf_protection,
@@ -64,7 +64,7 @@ impl FetchUrlHandler {
         let ssrf_protection = SsrfProtection::with_config(config);
         let client = ssrf_protection
             .create_http_client()
-            .unwrap_or_else(|_| reqwest::Client::new());
+            .expect("HTTP client");
 
         Self {
             ssrf_protection,
@@ -153,7 +153,7 @@ impl Default for FetchUrlHandler {
 #[async_trait]
 impl ToolHandler for FetchUrlHandler {
     fn name(&self) -> &str {
-        "FetchUrl"
+        "Fetch"
     }
 
     async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
@@ -202,7 +202,7 @@ mod tests {
     #[test]
     fn test_handler_creation() {
         let handler = FetchUrlHandler::new();
-        assert_eq!(handler.name(), "FetchUrl");
+        assert_eq!(handler.name(), "Fetch");
     }
 
     #[test]
@@ -277,7 +277,9 @@ mod tests {
 
     #[test]
     fn test_allowed_urls() {
-        let handler = FetchUrlHandler::new();
+        // Skip DNS resolution in tests (no network access)
+        let config = SsrfConfig::new().skip_dns_resolution();
+        let handler = FetchUrlHandler::with_config(config);
 
         assert!(
             handler
@@ -298,7 +300,12 @@ mod tests {
 
     #[test]
     fn test_domain_allowlist() {
-        let handler = FetchUrlHandler::with_allowed_domains(["example.com", "api.github.com"]);
+        // Skip DNS resolution in tests (no network access)
+        let config = SsrfConfig::new()
+            .allow_domain("example.com")
+            .allow_domain("api.github.com")
+            .skip_dns_resolution();
+        let handler = FetchUrlHandler::with_config(config);
 
         // Allowed (exact match required)
         assert!(
@@ -322,7 +329,9 @@ mod tests {
 
     #[test]
     fn test_per_request_allowlist() {
-        let handler = FetchUrlHandler::new();
+        // Skip DNS resolution in tests (no network access)
+        let config = SsrfConfig::new().skip_dns_resolution();
+        let handler = FetchUrlHandler::with_config(config);
         let allowed = vec!["specific.com".to_string()];
 
         // With per-request allowlist

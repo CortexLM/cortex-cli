@@ -35,3 +35,9 @@ tarpaulin-report.html
 *.tmp
 *.temp
 .cache/
+
+# GUI build artifacts
+cortex-gui/node_modules/
+cortex-gui/dist/
+cortex-gui/src-tauri/target/
+cortex-gui/src-tauri/gen/schemas/

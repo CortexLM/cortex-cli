@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light theme */
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    /* Deep Night Palette - Eye-care optimized dark theme */
+    --background: 220 13% 5%; /* #0B0C0E - Main background (not pure black) */
+    --foreground: 0 0% 93%; /* #EDEDED - Primary text (not pure white) */
+    --card: 220 14% 8%; /* #131417 - Surface/panels */
+    --card-foreground: 0 0% 93%; /* #EDEDED - Card text */
+    --popover: 220 14% 8%; /* #131417 - Popover background */
+    --popover-foreground: 0 0% 93%; /* #EDEDED - Popover text */
+    --primary: 160 84% 39%; /* #10B981 - Accent color (emerald) */
+    --primary-foreground: 0 0% 100%; /* White text on accent */
+    --secondary: 225 9% 15%; /* #24262B - Secondary surface */
+    --secondary-foreground: 0 0% 93%; /* #EDEDED - Secondary text */
+    --muted: 225 9% 15%; /* #24262B - Muted backgrounds */
+    --muted-foreground: 240 2% 57%; /* #919193 - Secondary/muted text */
+    --accent: 160 84% 39%; /* #10B981 - Accent highlights */
+    --accent-foreground: 0 0% 100%; /* White on accent */
+    --destructive: 0 62.8% 30.6%; /* Keep existing red for errors */
+    --destructive-foreground: 0 0% 98%;
+    --border: 225 9% 15%; /* #24262B - Subtle borders */
+    --input: 225 9% 15%; /* #24262B - Input borders */
+    --ring: 160 84% 39%; /* #10B981 - Focus rings match accent */
+
+    /* Sidebar colors for Deep Night */
+    --sidebar-background: 220 14% 8%; /* #131417 - Surface color */
+    --sidebar-foreground: 0 0% 93%; /* #EDEDED - Sidebar text */
+    --sidebar-primary: 160 84% 39%; /* #10B981 - Accent for active items */
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 225 9% 15%; /* #24262B - Hover states */
+    --sidebar-accent-foreground: 0 0% 93%;
+    --sidebar-border: 225 9% 15%; /* #24262B - Sidebar borders */
+    --sidebar-ring: 160 84% 39%; /* #10B981 - Focus ring */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-muted-foreground/20;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/30;
+  }
+}
+
+/* Focus visible styles for accessibility */
+@layer utilities {
+  .focus-ring {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  .focus-visible-ring:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+/* Screen reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.not-sr-only {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  :root {
+    --border: 240 10% 50%;
+  }
+  .dark {
+    --border: 240 10% 50%;
+  }
+}
+
+/* Shimmer loading animation */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite linear;
+  background: linear-gradient(
+    to right,
+    hsl(var(--muted)) 0%,
+    hsl(var(--muted-foreground) / 0.1) 50%,
+    hsl(var(--muted)) 100%
+  );
+  background-size: 1000px 100%;
+}

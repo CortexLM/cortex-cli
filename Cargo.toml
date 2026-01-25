@@ -14,6 +14,7 @@ members = [
     # MCP
     "cortex-mcp-server",
     "cortex-mcp-types",
+    "cortex-mcp-client",
     
     # Tools
     "cortex-apply-patch",
@@ -77,12 +78,16 @@ members = [
     "opentui-rs/crates/opentui-input",
     "opentui-rs/crates/opentui-text",
     "opentui-rs/crates/opentui-syntax",
+    
+    # GUI
+    "cortex-gui/src-tauri",
 ]
 resolver = "2"
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.85"
 license = "Apache-2.0"
 repository = "https://github.com/CortexLM/cortex"
 authors = ["Cortex Team"]

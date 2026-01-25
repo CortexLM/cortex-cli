@@ -106,7 +106,7 @@ fn test_local_shell_handler_name() {
 #[test]
 fn test_fetch_url_handler_name() {
     let handler = FetchUrlHandler::new();
-    assert_eq!(handler.name(), "FetchUrl");
+    assert_eq!(handler.name(), "Fetch");
 }
 
 #[test]

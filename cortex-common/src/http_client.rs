@@ -1,0 +1,177 @@
+//! Centralized HTTP client factory for all Cortex services.
+//!
+//! Provides factory functions to create HTTP clients with consistent configuration:
+//! - `create_default_client()` - Standard 30s timeout
+//! - `create_streaming_client()` - 5min timeout for LLM streaming
+//! - `create_client_with_timeout(duration)` - Custom timeout
+//!
+//! All clients include: User-Agent, tcp_nodelay, and proper error handling.
+
+use reqwest::Client;
+use std::time::Duration;
+
+/// User-Agent string for all HTTP requests
+pub const USER_AGENT: &str = concat!("cortex-cli/", env!("CARGO_PKG_VERSION"));
+
+/// Default timeout for standard API requests (30 seconds)
+pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Extended timeout for LLM streaming requests (5 minutes)
+pub const STREAMING_TIMEOUT: Duration = Duration::from_secs(300);
+
+/// Short timeout for health checks (5 seconds)
+pub const HEALTH_CHECK_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Creates an HTTP client with default configuration (30s timeout).
+///
+/// Includes: User-Agent, tcp_nodelay, 30s timeout.
+///
+/// # Example
+/// ```ignore
+/// let client = create_default_client().expect("HTTP client");
+/// let resp = client.get("https://api.example.com/data").send().await.ok();
+/// ```
+pub fn create_default_client() -> Result<Client, String> {
+    create_client_with_timeout(DEFAULT_TIMEOUT)
+}
+
+/// Creates an HTTP client for LLM streaming (5min timeout).
+///
+/// Use this for endpoints that stream responses (SSE, chunked transfer).
+///
+/// # Example
+/// ```ignore
+/// let client = create_streaming_client().expect("HTTP client");
+/// let resp = client.post("https://api.example.com/chat").send().await.ok();
+/// ```
+pub fn create_streaming_client() -> Result<Client, String> {
+    create_client_with_timeout(STREAMING_TIMEOUT)
+}
+
+/// Creates an HTTP client for health checks (5s timeout).
+pub fn create_health_check_client() -> Result<Client, String> {
+    create_client_with_timeout(HEALTH_CHECK_TIMEOUT)
+}
+
+/// Creates an HTTP client with a custom timeout.
+///
+/// All clients include:
+/// - User-Agent: `cortex-cli/{version}`
+/// - tcp_nodelay: true (for lower latency)
+/// - Specified timeout
+pub fn create_client_with_timeout(timeout: Duration) -> Result<Client, String> {
+    Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(timeout)
+        .tcp_nodelay(true)
+        .build()
+        .map_err(|e| format!("Failed to build HTTP client: {e}"))
+}
+
+/// Creates an HTTP client builder with standard configuration.
+///
+/// Use this when you need to customize the client further before building.
+///
+/// # Example
+/// ```ignore
+/// let client = create_client_builder()
+///     .redirect(reqwest::redirect::Policy::none())
+///     .build()
+///     .expect("HTTP client");
+/// ```
+pub fn create_client_builder() -> reqwest::ClientBuilder {
+    Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(DEFAULT_TIMEOUT)
+        .tcp_nodelay(true)
+}
+
+/// Creates a blocking HTTP client with default configuration.
+pub fn create_blocking_client() -> Result<reqwest::blocking::Client, String> {
+    reqwest::blocking::Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(DEFAULT_TIMEOUT)
+        .build()
+        .map_err(|e| format!("Failed to build blocking HTTP client: {e}"))
+}
+
+/// Creates a blocking HTTP client with custom timeout.
+pub fn create_blocking_client_with_timeout(
+    timeout: Duration,
+) -> Result<reqwest::blocking::Client, String> {
+    reqwest::blocking::Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(timeout)
+        .build()
+        .map_err(|e| format!("Failed to build blocking HTTP client: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_create_default_client_succeeds() {
+        let result = create_default_client();
+        assert!(result.is_ok(), "create_default_client should succeed");
+    }
+
+    #[test]
+    fn test_create_streaming_client_succeeds() {
+        let result = create_streaming_client();
+        assert!(result.is_ok(), "create_streaming_client should succeed");
+    }
+
+    #[test]
+    fn test_create_health_check_client_succeeds() {
+        let result = create_health_check_client();
+        assert!(result.is_ok(), "create_health_check_client should succeed");
+    }
+
+    #[test]
+    fn test_create_client_with_timeout_succeeds() {
+        let result = create_client_with_timeout(Duration::from_secs(60));
+        assert!(result.is_ok(), "create_client_with_timeout should succeed");
+    }
+
+    #[test]
+    fn test_create_blocking_client_succeeds() {
+        let result = create_blocking_client();
+        assert!(result.is_ok(), "create_blocking_client should succeed");
+    }
+
+    #[test]
+    fn test_create_blocking_client_with_timeout_succeeds() {
+        let result = create_blocking_client_with_timeout(Duration::from_secs(60));
+        assert!(
+            result.is_ok(),
+            "create_blocking_client_with_timeout should succeed"
+        );
+    }
+
+    #[test]
+    fn test_create_client_builder_returns_builder() {
+        let builder = create_client_builder();
+        let result = builder.build();
+        assert!(
+            result.is_ok(),
+            "create_client_builder should return valid builder"
+        );
+    }
+
+    #[test]
+    fn test_user_agent_constant_is_set() {
+        assert!(!USER_AGENT.is_empty(), "USER_AGENT should not be empty");
+        assert!(
+            USER_AGENT.contains("cortex-cli"),
+            "USER_AGENT should contain cortex-cli"
+        );
+    }
+
+    #[test]
+    fn test_timeout_constants_are_correct() {
+        assert_eq!(DEFAULT_TIMEOUT, Duration::from_secs(30));
+        assert_eq!(STREAMING_TIMEOUT, Duration::from_secs(300));
+        assert_eq!(HEALTH_CHECK_TIMEOUT, Duration::from_secs(5));
+    }
+}
