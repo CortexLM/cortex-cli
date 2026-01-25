@@ -1,6 +1,6 @@
-use anyhow::Result;
-use cortex_mcp_types::{Tool, CallToolParams, CallToolResult, InitializeParams, Implementation};
 use crate::transport::Transport;
+use anyhow::Result;
+use cortex_mcp_types::{CallToolParams, CallToolResult, Implementation, InitializeParams, Tool};
 
 pub struct McpClient {
     transport: Box<dyn Transport>,

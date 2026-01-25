@@ -35,9 +35,7 @@ impl FetchUrlHandler {
     /// Create a new FetchUrlHandler with default SSRF protection.
     pub fn new() -> Self {
         let ssrf_protection = SsrfProtection::new();
-        let client = ssrf_protection
-            .create_http_client()
-            .expect("HTTP client");
+        let client = ssrf_protection.create_http_client().expect("HTTP client");
 
         Self {
             ssrf_protection,
@@ -49,9 +47,7 @@ impl FetchUrlHandler {
     pub fn with_allowed_domains(domains: impl IntoIterator<Item = impl Into<String>>) -> Self {
         let config = SsrfConfig::new().allow_domains(domains);
         let ssrf_protection = SsrfProtection::with_config(config);
-        let client = ssrf_protection
-            .create_http_client()
-            .expect("HTTP client");
+        let client = ssrf_protection.create_http_client().expect("HTTP client");
 
         Self {
             ssrf_protection,
@@ -62,9 +58,7 @@ impl FetchUrlHandler {
     /// Create a new FetchUrlHandler with custom SSRF config.
     pub fn with_config(config: SsrfConfig) -> Self {
         let ssrf_protection = SsrfProtection::with_config(config);
-        let client = ssrf_protection
-            .create_http_client()
-            .expect("HTTP client");
+        let client = ssrf_protection.create_http_client().expect("HTTP client");
 
         Self {
             ssrf_protection,

@@ -1,5 +1,5 @@
 use cortex_mcp_types::Tool;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::HashMap;
 
 pub struct ToolDiscovery {

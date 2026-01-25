@@ -21,8 +21,8 @@ pub use file_locking::{
     FileLockError, FileLockGuard, FileLockManager, FileLockResult, LockConfig, LockMode,
     acquire_lock, atomic_write, global_lock_manager, locked_read_modify_write, try_acquire_lock,
 };
-pub use model_presets::*;
 pub use http_client::create_default_client;
+pub use model_presets::*;
 
 #[cfg(feature = "cli")]
 pub use config_override::{CliConfigOverrides, ConfigOverride};

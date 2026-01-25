@@ -13,9 +13,9 @@ use async_trait::async_trait;
 use cortex_common::create_default_client;
 use cortex_mcp_types::{
     CallToolParams, CallToolResult, GetPromptParams, GetPromptResult, InitializeParams,
-    InitializeResult, JsonRpcNotification, JsonRpcRequest, JsonRpcResponse,
-    ListPromptsResult, ListResourcesResult, ListToolsResult, ReadResourceParams,
-    ReadResourceResult, RequestId, methods,
+    InitializeResult, JsonRpcNotification, JsonRpcRequest, JsonRpcResponse, ListPromptsResult,
+    ListResourcesResult, ListToolsResult, ReadResourceParams, ReadResourceResult, RequestId,
+    methods,
 };
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, Command};
@@ -172,7 +172,8 @@ impl StdioTransport {
                     }
                 }
                 // Try to parse as notification
-                else if let Ok(notification) = serde_json::from_str::<JsonRpcNotification>(trimmed)
+                else if let Ok(notification) =
+                    serde_json::from_str::<JsonRpcNotification>(trimmed)
                 {
                     debug!(method = %notification.method, "Received notification");
                 }
@@ -209,7 +210,11 @@ impl StdioTransport {
 
         while attempt < self.reconnect_config.max_attempts {
             attempt += 1;
-            info!(attempt, max = self.reconnect_config.max_attempts, "Attempting reconnection");
+            info!(
+                attempt,
+                max = self.reconnect_config.max_attempts,
+                "Attempting reconnection"
+            );
 
             match self.connect().await {
                 Ok(()) => {
@@ -473,7 +478,8 @@ impl HttpTransport {
             ));
         }
 
-        let json_response: JsonRpcResponse = response.json().await.context("Failed to parse response")?;
+        let json_response: JsonRpcResponse =
+            response.json().await.context("Failed to parse response")?;
         Ok(json_response)
     }
 
@@ -500,7 +506,11 @@ impl HttpTransport {
 
         while attempt < self.reconnect_config.max_attempts {
             attempt += 1;
-            info!(attempt, max = self.reconnect_config.max_attempts, "Attempting HTTP reconnection");
+            info!(
+                attempt,
+                max = self.reconnect_config.max_attempts,
+                "Attempting HTTP reconnection"
+            );
 
             match self.test_connection().await {
                 Ok(()) => {

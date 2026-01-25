@@ -33,34 +33,46 @@ jobs:
       - run: cargo clippy --all-targets --all-features
 
   test:
-    name: Test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: Test (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        os: [blacksmith-32vcpu-ubuntu-2404, blacksmith-32vcpu-windows-2025, macos-latest]
+        include:
+          - name: ubuntu
+            runner: blacksmith-32vcpu-ubuntu-2404
+          - name: macos
+            runner: macos-latest
+          - name: windows
+            runner: [self-hosted, windows-64-cli]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.os }}
+          key: ${{ matrix.name }}
       - name: Run tests
         run: cargo test --workspace --all-features
 
   build-check:
-    name: Build Check (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: Build Check (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        os: [blacksmith-32vcpu-ubuntu-2404, blacksmith-32vcpu-windows-2025, macos-latest]
+        include:
+          - name: ubuntu
+            runner: blacksmith-32vcpu-ubuntu-2404
+          - name: macos
+            runner: macos-latest
+          - name: windows
+            runner: [self-hosted, windows-64-cli]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.os }}
+          key: ${{ matrix.name }}
       - name: Check build
         run: cargo check --workspace --all-features
 
