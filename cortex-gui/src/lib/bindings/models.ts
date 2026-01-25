@@ -1,5 +1,5 @@
 // Auto-generated TypeScript bindings for model response types
-// Source: cortex-protocol/src/models.rs
+// Source: /root/cortex-app/crates/cli/cortex-protocol/src/models.rs
 
 /**
  * Items that can appear in a model response.

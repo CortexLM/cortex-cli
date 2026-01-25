@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
 
-use crate::api_client::create_default_client;
+use cortex_common::create_default_client;
 
 /// Linear GraphQL endpoint.
 const LINEAR_GRAPHQL_ENDPOINT: &str = "https://api.linear.app/graphql";
@@ -32,7 +32,7 @@ pub struct LinearClient {
 impl LinearClient {
     /// Create a new authenticated Linear client.
     pub fn new(token: &str) -> Result<Self> {
-        let client = create_default_client().context("Failed to create HTTP client")?;
+        let client = create_default_client().map_err(|e| anyhow::anyhow!(e))?;
 
         Ok(Self {
             client,

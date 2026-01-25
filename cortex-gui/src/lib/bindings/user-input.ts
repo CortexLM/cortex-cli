@@ -1,5 +1,5 @@
 // Auto-generated TypeScript bindings for user input types
-// Source: cortex-protocol/src/user_input.rs
+// Source: /root/cortex-app/crates/cli/cortex-protocol/src/user_input.rs
 
 /** Maximum text input size in bytes - aligned with Rust cortex-protocol */
 export const MAX_TEXT_SIZE = 10 * 1024 * 1024; // 10 MB

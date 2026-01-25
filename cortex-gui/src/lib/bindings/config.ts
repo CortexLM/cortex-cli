@@ -1,5 +1,5 @@
 // Auto-generated TypeScript bindings for configuration types
-// Source: cortex-protocol/src/config_types.rs
+// Source: /root/cortex-app/crates/cli/cortex-protocol/src/config_types.rs
 
 import type { ReasoningEffort, ReasoningSummary } from "./protocol";
 

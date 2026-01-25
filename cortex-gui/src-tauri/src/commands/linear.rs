@@ -1,90 +1,206 @@
-//! Linear integration commands - DISABLED
-//!
-//! This module is disabled because cortex_engine::linear is not available in cortex-cli.
-//! The linear module exists in cortex-app but was not migrated to cortex-cli.
-//! 
-//! To re-enable this feature, the linear module would need to be copied from cortex-app
-//! and all its dependencies resolved in cortex-cli's cortex-engine.
+//! Linear integration commands.
+
+use cortex_engine::linear::client::{Issue, IssueDetails, LinearClient, Team};
+use keyring::Entry;
+use serde::Deserialize;
+use std::env;
+use tauri::State;
 
 use crate::error::CommandError;
+use crate::state::AppState;
 
-/// Placeholder for linear_set_token - feature disabled
-#[tauri::command]
-pub async fn linear_set_token(_token: String) -> Result<(), CommandError> {
-    Err(CommandError::EngineError(
-        "Linear integration is not available in this build".to_string(),
-    ))
+const SERVICE_NAME: &str = "cortex-linear";
+const USER_NAME: &str = "auth-token";
+
+/// Get Linear token from keychain or environment.
+fn get_linear_token() -> Result<String, CommandError> {
+    if let Ok(token) = env::var("LINEAR_API_KEY") {
+        return Ok(token);
+    }
+
+    let entry = Entry::new(SERVICE_NAME, USER_NAME)
+        .map_err(|e| CommandError::EngineError(format!("Failed to access keychain: {}", e)))?;
+
+    match entry.get_password() {
+        Ok(token) => Ok(token),
+        Err(keyring::Error::NoEntry) => Err(CommandError::ValidationError(
+            "Linear token not found. Please sign in.".to_string(),
+        )),
+        Err(e) => Err(CommandError::EngineError(format!(
+            "Failed to retrieve token: {}",
+            e
+        ))),
+    }
 }
 
-/// Placeholder for linear_logout - feature disabled
+/// Store Linear token in keychain.
+#[tauri::command]
+pub async fn linear_set_token(token: String) -> Result<(), CommandError> {
+    let entry = Entry::new(SERVICE_NAME, USER_NAME)
+        .map_err(|e| CommandError::EngineError(format!("Failed to access keychain: {}", e)))?;
+
+    entry
+        .set_password(&token)
+        .map_err(|e| CommandError::EngineError(format!("Failed to store token: {}", e)))?;
+
+    Ok(())
+}
+
+/// Remove Linear token from keychain.
 #[tauri::command]
 pub async fn linear_logout() -> Result<(), CommandError> {
-    Err(CommandError::EngineError(
-        "Linear integration is not available in this build".to_string(),
-    ))
+    let entry = Entry::new(SERVICE_NAME, USER_NAME)
+        .map_err(|e| CommandError::EngineError(format!("Failed to access keychain: {}", e)))?;
+
+    match entry.delete_credential() {
+        Ok(_) => Ok(()),
+        Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(CommandError::EngineError(format!(
+            "Failed to delete token: {}",
+            e
+        ))),
+    }
 }
 
-/// Placeholder for linear_check_auth - feature disabled
+/// Check if user is authenticated with Linear.
 #[tauri::command]
 pub async fn linear_check_auth() -> Result<bool, CommandError> {
-    Err(CommandError::EngineError(
-        "Linear integration is not available in this build".to_string(),
-    ))
+    match get_linear_token() {
+        Ok(_) => Ok(true),
+        Err(_) => Ok(false),
+    }
 }
 
-/// Placeholder for linear_auth_url - feature disabled
+/// Get Linear OAuth URL.
 #[tauri::command]
 pub async fn linear_auth_url(
-    _client_id: String,
-    _redirect_uri: String,
-    _state: String,
+    client_id: String,
+    redirect_uri: String,
+    state: String,
 ) -> Result<String, CommandError> {
-    Err(CommandError::EngineError(
-        "Linear integration is not available in this build".to_string(),
+    Ok(format!(
+        "{}?client_id={}&redirect_uri={}&response_type=code&state={}&scope=read,write",
+        cortex_engine::linear::client::LINEAR_OAUTH_AUTHORIZE,
+        client_id,
+        redirect_uri,
+        state
     ))
 }
 
-/// Placeholder for linear_exchange_token - feature disabled
+/// Exchange OAuth code for token.
 #[tauri::command]
 pub async fn linear_exchange_token(
-    _code: String,
-    _client_id: String,
-    _client_secret: String,
-    _redirect_uri: String,
+    code: String,
+    client_id: String,
+    client_secret: String,
+    redirect_uri: String,
 ) -> Result<String, CommandError> {
-    Err(CommandError::EngineError(
-        "Linear integration is not available in this build".to_string(),
-    ))
+    let client = reqwest::Client::new();
+
+    let params = [
+        ("code", code),
+        ("client_id", client_id),
+        ("client_secret", client_secret),
+        ("redirect_uri", redirect_uri),
+        ("grant_type", "authorization_code".to_string()),
+    ];
+
+    let response = client
+        .post(cortex_engine::linear::client::LINEAR_OAUTH_TOKEN)
+        .form(&params)
+        .send()
+        .await
+        .map_err(|e| CommandError::EngineError(format!("Failed to send token request: {}", e)))?;
+
+    if !response.status().is_success() {
+        let body = response.text().await.unwrap_or_default();
+        return Err(CommandError::EngineError(format!(
+            "Token exchange failed: {}",
+            body
+        )));
+    }
+
+    #[derive(Deserialize)]
+    struct TokenResponse {
+        access_token: String,
+    }
+
+    let token_res: TokenResponse = response
+        .json()
+        .await
+        .map_err(|e| CommandError::EngineError(format!("Failed to parse token response: {}", e)))?;
+
+    linear_set_token(token_res.access_token.clone()).await?;
+
+    Ok(token_res.access_token)
 }
 
-/// Placeholder for linear_get_teams - feature disabled
+/// Get all teams.
 #[tauri::command]
-pub async fn linear_get_teams() -> Result<Vec<String>, CommandError> {
-    Err(CommandError::EngineError(
-        "Linear integration is not available in this build".to_string(),
-    ))
+pub async fn linear_get_teams(_state: State<'_, AppState>) -> Result<Vec<Team>, CommandError> {
+    let token = get_linear_token()?;
+    let client = LinearClient::new(&token)
+        .map_err(|e| CommandError::EngineError(format!("Failed to create Linear client: {}", e)))?;
+
+    client
+        .get_teams()
+        .await
+        .map_err(|e| CommandError::EngineError(format!("Failed to get teams: {}", e)))
 }
 
-/// Placeholder for linear_get_issues - feature disabled
+/// Get issues for a team.
 #[tauri::command]
-pub async fn linear_get_issues(_team_id: String) -> Result<Vec<String>, CommandError> {
-    Err(CommandError::EngineError(
-        "Linear integration is not available in this build".to_string(),
-    ))
+pub async fn linear_get_issues(
+    _state: State<'_, AppState>,
+    team_id: String,
+) -> Result<Vec<Issue>, CommandError> {
+    let token = get_linear_token()?;
+    let client = LinearClient::new(&token)
+        .map_err(|e| CommandError::EngineError(format!("Failed to create Linear client: {}", e)))?;
+
+    client
+        .get_issues(&team_id)
+        .await
+        .map_err(|e| CommandError::EngineError(format!("Failed to get issues: {}", e)))
 }
 
-/// Placeholder for linear_get_issue_details - feature disabled
+/// Get issue details.
 #[tauri::command]
-pub async fn linear_get_issue_details(_issue_id: String) -> Result<String, CommandError> {
-    Err(CommandError::EngineError(
-        "Linear integration is not available in this build".to_string(),
-    ))
+pub async fn linear_get_issue_details(
+    _state: State<'_, AppState>,
+    issue_id: String,
+) -> Result<IssueDetails, CommandError> {
+    let token = get_linear_token()?;
+    let client = LinearClient::new(&token)
+        .map_err(|e| CommandError::EngineError(format!("Failed to create Linear client: {}", e)))?;
+
+    client
+        .get_issue_details(&issue_id)
+        .await
+        .map_err(|e| CommandError::EngineError(format!("Failed to get issue details: {}", e)))
 }
 
-/// Placeholder for linear_create_session_from_issue - feature disabled
+/// Create a session from a Linear issue.
 #[tauri::command]
-pub async fn linear_create_session_from_issue(_issue_id: String) -> Result<String, CommandError> {
-    Err(CommandError::EngineError(
-        "Linear integration is not available in this build".to_string(),
-    ))
+pub async fn linear_create_session_from_issue(
+    _state: State<'_, AppState>,
+    issue_id: String,
+) -> Result<String, CommandError> {
+    let token = get_linear_token()?;
+    let client = LinearClient::new(&token)
+        .map_err(|e| CommandError::EngineError(format!("Failed to create Linear client: {}", e)))?;
+
+    let issue = client
+        .get_issue_details(&issue_id)
+        .await
+        .map_err(|e| CommandError::EngineError(format!("Failed to get issue details: {}", e)))?;
+
+    let prompt = format!(
+        "I'm working on Linear issue {}: {}\n\nDescription:\n{}\n\nPlease help me implement this.",
+        issue.identifier,
+        issue.title,
+        issue.description.unwrap_or_default()
+    );
+
+    Ok(prompt)
 }

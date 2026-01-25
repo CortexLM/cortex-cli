@@ -45,6 +45,7 @@ pub mod summarization;
 pub mod acp;
 pub mod api_client;
 pub mod github;
+pub mod linear;
 pub mod mcp;
 
 // === NETWORK DISCOVERY ===
@@ -119,6 +120,7 @@ pub mod unified_exec;
 pub mod validation;
 pub mod version_utils;
 pub mod workspace;
+pub mod workspace_scripts;
 
 // Background terminal management (different from TUI terminal)
 pub mod terminal;

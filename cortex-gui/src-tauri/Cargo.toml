@@ -26,8 +26,8 @@ tauri-plugin-fs = "2"
 tauri-plugin-shell = "2"
 
 # Workspace dependencies
-cortex-engine = { workspace = true }
-cortex-protocol = { workspace = true }
+cortex-engine = { path = "../../cortex-engine" }
+cortex-protocol = { path = "../../cortex-protocol" }
 
 # Async runtime
 tokio.workspace = true

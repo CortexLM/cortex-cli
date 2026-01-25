@@ -1,5 +1,5 @@
 // Auto-generated TypeScript bindings for approval types
-// Source: cortex-protocol/src/approvals.rs
+// Source: /root/cortex-app/crates/cli/cortex-protocol/src/approvals.rs
 
 import type { SandboxRiskLevel } from "./protocol";
 

@@ -1,5 +1,5 @@
 // Auto-generated TypeScript bindings for cortex-protocol
-// Source: cortex-protocol/src/protocol.rs
+// Source: /root/cortex-app/crates/cli/cortex-protocol/src/protocol.rs
 
 import type { UserInput } from "./user-input";
 import type { TurnItem } from "./items";
