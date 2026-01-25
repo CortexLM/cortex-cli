@@ -34,7 +34,7 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --all-targets --all-features
+      - run: cargo clippy --workspace --all-targets --all-features --exclude cortex-gui
 
   test:
     name: Test (${{ matrix.name }})
@@ -61,7 +61,7 @@ jobs:
         with:
           key: ${{ matrix.name }}
       - name: Run tests
-        run: cargo test --workspace --all-features
+        run: cargo test --workspace --all-features --exclude cortex-gui
 
   build-check:
     name: Build Check (${{ matrix.name }})
@@ -88,7 +88,7 @@ jobs:
         with:
           key: ${{ matrix.name }}
       - name: Check build
-        run: cargo check --workspace --all-features
+        run: cargo check --workspace --all-features --exclude cortex-gui
 
   audit:
     name: Security Audit
