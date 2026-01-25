@@ -586,7 +586,6 @@ impl HookResponse {
     }
 }
 
-
 /// Plugin instance wrapper with state.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PluginInstance {

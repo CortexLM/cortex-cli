@@ -49,10 +49,11 @@ pub fn find_up(start_dir: &Path, filename: &str) -> Option<PathBuf> {
 
     // Check cache first
     if let Ok(cache) = CONFIG_CACHE.read()
-        && let Some(cached) = cache.get(&cache_key) {
-            trace!(key = %cache_key.display(), "Using cached config lookup");
-            return cached.clone();
-        }
+        && let Some(cached) = cache.get(&cache_key)
+    {
+        trace!(key = %cache_key.display(), "Using cached config lookup");
+        return cached.clone();
+    }
 
     let result = find_up_uncached(start_dir, filename);
 
@@ -130,10 +131,11 @@ fn is_root_directory(dir: &Path) -> bool {
 pub fn find_project_root(start_dir: &Path) -> Option<PathBuf> {
     // Check cache first
     if let Ok(cache) = PROJECT_ROOT_CACHE.read()
-        && let Some(cached) = cache.get(start_dir) {
-            trace!(start = %start_dir.display(), "Using cached project root");
-            return cached.clone();
-        }
+        && let Some(cached) = cache.get(start_dir)
+    {
+        trace!(start = %start_dir.display(), "Using cached project root");
+        return cached.clone();
+    }
 
     let result = find_project_root_uncached(start_dir);
 

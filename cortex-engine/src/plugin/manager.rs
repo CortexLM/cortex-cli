@@ -317,9 +317,10 @@ impl PluginManager {
         // Check granted permissions
         let granted = self.granted_permissions.read().await;
         if let Some(perms) = granted.get(plugin_name)
-            && perms.contains(&permission) {
-                return true;
-            }
+            && perms.contains(&permission)
+        {
+            return true;
+        }
 
         // Check plugin's declared permissions
         let plugins = self.plugins.read().await;

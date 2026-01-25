@@ -405,9 +405,10 @@ impl ModelClient for CortexClient {
                                 };
 
                                 if let Some(event) = response_event
-                                    && tx.send(Ok(event)).await.is_err() {
-                                        break;
-                                    }
+                                    && tx.send(Ok(event)).await.is_err()
+                                {
+                                    break;
+                                }
                             }
                             Err(e) => {
                                 tracing::debug!(

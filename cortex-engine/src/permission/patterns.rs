@@ -293,7 +293,10 @@ impl PatternMatcher {
             a_wildcards.cmp(&b_wildcards)
         });
 
-        sorted.into_iter().find(|&pattern| glob_match(&pattern.pattern, command)).map(|v| v as _)
+        sorted
+            .into_iter()
+            .find(|&pattern| glob_match(&pattern.pattern, command))
+            .map(|v| v as _)
     }
 
     /// Match a path against patterns.
@@ -376,9 +379,10 @@ impl PatternMatcher {
 
             // Extract the skill part after "skill:"
             if let Some(pattern_skill) = pattern.pattern.strip_prefix("skill:")
-                && glob_match(pattern_skill, skill_name) {
-                    return Some(pattern);
-                }
+                && glob_match(pattern_skill, skill_name)
+            {
+                return Some(pattern);
+            }
         }
         None
     }

@@ -191,15 +191,17 @@ impl ImageGenerateHandler {
     fn get_api_key(&self) -> Option<String> {
         // Try environment variable first
         if let Ok(key) = std::env::var("OPENAI_API_KEY")
-            && !key.is_empty() {
-                return Some(key);
-            }
+            && !key.is_empty()
+        {
+            return Some(key);
+        }
 
         // Try FABRIC_OPENAI_API_KEY
         if let Ok(key) = std::env::var("FABRIC_OPENAI_API_KEY")
-            && !key.is_empty() {
-                return Some(key);
-            }
+            && !key.is_empty()
+        {
+            return Some(key);
+        }
 
         None
     }

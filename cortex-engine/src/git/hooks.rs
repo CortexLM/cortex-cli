@@ -949,23 +949,25 @@ impl HookManager {
 
         // Validate subject line length
         if let Some(subject) = message.lines().next()
-            && subject.len() > config.max_subject_length {
-                issues.push(HookIssue::new(
-                    IssueCategory::CommitMessage,
-                    IssueSeverity::Warning,
-                    format!(
-                        "Subject line too long ({} chars, max {})",
-                        subject.len(),
-                        config.max_subject_length
-                    ),
-                ));
-            }
+            && subject.len() > config.max_subject_length
+        {
+            issues.push(HookIssue::new(
+                IssueCategory::CommitMessage,
+                IssueSeverity::Warning,
+                format!(
+                    "Subject line too long ({} chars, max {})",
+                    subject.len(),
+                    config.max_subject_length
+                ),
+            ));
+        }
 
         // Validate conventional commits format
         if config.conventional_commits
-            && let Some(issue) = self.validate_conventional_commit(&message) {
-                issues.push(issue);
-            }
+            && let Some(issue) = self.validate_conventional_commit(&message)
+        {
+            issues.push(issue);
+        }
 
         // Check required sections
         for section in &config.required_sections {

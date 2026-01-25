@@ -39,10 +39,7 @@ impl HookDispatcher {
 
     /// Register a hook handler.
     pub fn register(&mut self, registration: HookRegistration) {
-        let handlers = self
-            .registrations
-            .entry(registration.hook)
-            .or_default();
+        let handlers = self.registrations.entry(registration.hook).or_default();
 
         handlers.push(registration);
 

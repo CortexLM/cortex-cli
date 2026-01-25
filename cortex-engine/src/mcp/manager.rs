@@ -254,9 +254,10 @@ impl McpConnectionManager {
 
         for client in clients {
             if client.state().await == ConnectionState::Connected
-                && let Err(e) = client.refresh_tools().await {
-                    warn!("Failed to refresh tools for {}: {}", client.name(), e);
-                }
+                && let Err(e) = client.refresh_tools().await
+            {
+                warn!("Failed to refresh tools for {}: {}", client.name(), e);
+            }
         }
         Ok(())
     }

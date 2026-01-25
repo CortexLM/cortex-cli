@@ -571,22 +571,21 @@ impl ToolHandler for ListSubagentsHandler {
         }
 
         // Custom agents
-        if include_custom
-            && let Some(ref executor) = self.executor {
-                let custom_agents = executor.custom_agents().await;
-                if !custom_agents.is_empty() {
-                    output.push_str("\n## Custom Agents\n\n");
-                    output.push_str("| Name | Description | Source |\n");
-                    output.push_str("|------|-------------|--------|\n");
+        if include_custom && let Some(ref executor) = self.executor {
+            let custom_agents = executor.custom_agents().await;
+            if !custom_agents.is_empty() {
+                output.push_str("\n## Custom Agents\n\n");
+                output.push_str("| Name | Description | Source |\n");
+                output.push_str("|------|-------------|--------|\n");
 
-                    for agent in custom_agents {
-                        output.push_str(&format!(
-                            "| `{}` | {} | {} |\n",
-                            agent.metadata.name, agent.metadata.description, agent.source
-                        ));
-                    }
+                for agent in custom_agents {
+                    output.push_str(&format!(
+                        "| `{}` | {} | {} |\n",
+                        agent.metadata.name, agent.metadata.description, agent.source
+                    ));
                 }
             }
+        }
 
         output.push_str("\n## Usage Example\n\n");
         output.push_str("```json\n");

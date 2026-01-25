@@ -352,9 +352,10 @@ impl ContextAssembler {
         let mut output = String::new();
 
         if self.config.include_sources
-            && let Some(path) = &result.file_path {
-                output.push_str(&format!("[Source: {}]\n", path.display()));
-            }
+            && let Some(path) = &result.file_path
+        {
+            output.push_str(&format!("[Source: {}]\n", path.display()));
+        }
 
         output.push_str(&result.content);
         output

@@ -125,12 +125,11 @@ impl PatchTool {
             && let Some(ref old_path) = change.old_path
         {
             let full_path = cwd.join(old_path);
-            if !dry_run
-                && full_path.exists() {
-                    fs::remove_file(&full_path)
-                        .await
-                        .map_err(|e| format!("Failed to delete {}: {}", old_path.display(), e))?;
-                }
+            if !dry_run && full_path.exists() {
+                fs::remove_file(&full_path)
+                    .await
+                    .map_err(|e| format!("Failed to delete {}: {}", old_path.display(), e))?;
+            }
             return Ok(format!("  D {}", old_path.display()));
         }
 
@@ -454,10 +453,9 @@ fn find_hunk_position(
             }
         }
         let pos = suggested_start + offset;
-        if pos < lines.len()
-            && matches_at_position(lines, &match_lines, pos) {
-                return Ok(pos);
-            }
+        if pos < lines.len() && matches_at_position(lines, &match_lines, pos) {
+            return Ok(pos);
+        }
     }
 
     Err(())
