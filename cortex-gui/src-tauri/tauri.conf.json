@@ -1,43 +1,39 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Cortex",
+  "productName": "Fabric Desktop",
+  "identifier": "ai.fabric.desktop",
   "version": "0.1.0",
-  "identifier": "ai.cortex.gui",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist"
   },
   "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:"
+    },
     "windows": [
       {
-        "title": "Cortex",
+        "title": "Fabric Desktop",
         "width": 1200,
         "height": 800,
         "minWidth": 800,
         "minHeight": 600,
         "resizable": true,
         "fullscreen": false,
-        "decorations": true,
+        "center": true,
+        "decorations": false,
         "transparent": false,
-        "center": true
+        "visible": false
       }
     ],
-    "security": {
-      "csp": {
-        "default-src": "'self' customprotocol: asset:",
-        "connect-src": "ipc: http://ipc.localhost ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:* https://api.anthropic.com https://api.openai.com https://api.linear.app https://linear.app",
-        "script-src": "'self'",
-        "style-src": "'self' 'unsafe-inline'",
-        "img-src": "'self' asset: http://asset.localhost blob: data: https:",
-        "font-src": "'self' data:"
-      }
-    }
+    "macOSPrivateApi": true
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["app", "dmg", "deb", "rpm", "nsis"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -46,23 +42,42 @@
       "icons/icon.ico"
     ],
     "category": "DeveloperTool",
-    "shortDescription": "AI-powered coding assistant",
-    "longDescription": "Cortex is an AI-powered coding assistant that helps you write, understand, and maintain code.",
+    "shortDescription": "Modern AI coding agent",
+    "longDescription": "Fabric Desktop is a modern AI coding agent with a beautiful GUI interface. It helps you write, edit, and understand code with powerful AI assistance.",
+
     "macOS": {
-      "minimumSystemVersion": "10.15",
-      "exceptionDomain": "",
-      "signingIdentity": null,
-      "entitlements": null
+      "entitlements": null,
+      "minimumSystemVersion": "10.15"
     },
     "windows": {
       "certificateThumbprint": null,
       "digestAlgorithm": "sha256",
-      "timestampUrl": ""
+      "timestampUrl": "",
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": false
+      }
     }
   },
   "plugins": {
     "shell": {
       "open": true
+    },
+    "updater": {
+      "active": false,
+      "endpoints": [
+        "https://github.com/CortexLM/fabric/releases/latest/download/latest.json"
+      ],
+      "pubkey": "CONFIGURE_YOUR_PUBLIC_KEY_HERE"
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": ["fabric"]
+      }
     }
   }
 }
