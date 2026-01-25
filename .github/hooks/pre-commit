@@ -1,10 +1,25 @@
 #!/bin/sh
 # Pre-commit hook for Cortex CLI
-# Runs format check before commit
+# Auto-formats code and runs checks before commit
 
 set -e
 
-echo "Running cargo fmt check..."
+echo "=== Pre-commit Hook ==="
+
+# Auto-format Rust code
+echo "Running cargo fmt..."
+cargo fmt --all
+
+# Run clippy with auto-fix (allow warnings to not block commit)
+echo "Running cargo clippy --fix..."
+cargo clippy --workspace --all-targets --fix --allow-dirty --allow-staged 2>/dev/null || true
+
+# Re-add any files that were modified by formatting/fixes
+echo "Re-staging formatted files..."
+git add -u
+
+# Final format check (should pass after auto-format)
+echo "Verifying formatting..."
 cargo fmt --all -- --check
 
-echo "Pre-commit checks passed!"
+echo "=== Pre-commit checks passed! ==="

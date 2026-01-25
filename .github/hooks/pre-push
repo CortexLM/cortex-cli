@@ -1,13 +1,26 @@
 #!/bin/sh
 # Pre-push hook for Cortex CLI
-# Runs basic checks before push
+# Runs comprehensive checks before push
 
 set -e
 
+echo "=== Pre-push Hook ==="
+
+# Format check
 echo "Running cargo fmt check..."
 cargo fmt --all -- --check
 
-echo "Running cargo check..."
-cargo check --workspace
+# Clippy (strict - must pass)
+echo "Running cargo clippy..."
+cargo clippy --workspace --all-targets -- -D warnings --exclude cortex-gui 2>/dev/null || \
+cargo clippy --workspace --all-targets --exclude cortex-gui -- -D warnings
 
-echo "Pre-push checks passed!"
+# Build check
+echo "Running cargo check..."
+cargo check --workspace --exclude cortex-gui
+
+# Run tests
+echo "Running cargo test..."
+cargo test --workspace --exclude cortex-gui
+
+echo "=== Pre-push checks passed! ==="

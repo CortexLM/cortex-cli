@@ -1,23 +1,34 @@
-#!/bin/bash
+#!/bin/sh
 # Install git hooks for Cortex CLI development
 
+set -e
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO_ROOT="$(dirname "$SCRIPT_DIR")"
-HOOKS_DIR="$REPO_ROOT/.github/hooks"
-GIT_HOOKS_DIR="$REPO_ROOT/.git/hooks"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+HOOKS_SOURCE="$PROJECT_ROOT/.github/hooks"
+HOOKS_TARGET="$PROJECT_ROOT/.git/hooks"
 
 echo "Installing git hooks..."
 
-# Create symbolic links
-ln -sf "$HOOKS_DIR/pre-commit" "$GIT_HOOKS_DIR/pre-commit"
-ln -sf "$HOOKS_DIR/pre-push" "$GIT_HOOKS_DIR/pre-push"
+# Create hooks directory if it doesn't exist
+mkdir -p "$HOOKS_TARGET"
 
-# Make executable
-chmod +x "$GIT_HOOKS_DIR/pre-commit"
-chmod +x "$GIT_HOOKS_DIR/pre-push"
+# Install pre-commit hook
+if [ -f "$HOOKS_SOURCE/pre-commit" ]; then
+    cp "$HOOKS_SOURCE/pre-commit" "$HOOKS_TARGET/pre-commit"
+    chmod +x "$HOOKS_TARGET/pre-commit"
+    echo "  - Installed pre-commit hook"
+fi
+
+# Install pre-push hook
+if [ -f "$HOOKS_SOURCE/pre-push" ]; then
+    cp "$HOOKS_SOURCE/pre-push" "$HOOKS_TARGET/pre-push"
+    chmod +x "$HOOKS_TARGET/pre-push"
+    echo "  - Installed pre-push hook"
+fi
 
 echo "Git hooks installed successfully!"
 echo ""
-echo "Hooks installed:"
-echo "  - pre-commit: Runs cargo fmt check"
-echo "  - pre-push: Runs cargo fmt, clippy, and check"
+echo "Hooks will now run automatically:"
+echo "  - pre-commit: Auto-formats code with rustfmt and clippy --fix"
+echo "  - pre-push: Runs fmt check, clippy, cargo check, and tests"
