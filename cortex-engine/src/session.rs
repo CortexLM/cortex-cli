@@ -235,7 +235,7 @@ impl Session {
             event_tx,
             turn_id: 0,
             total_usage: TokenUsage::default(),
-            token_counter: Arc::new(TokenCounter::default()),
+            token_counter: Arc::new(TokenCounter),
             running: true,
             recorder: Some(recorder),
             pending_approvals: std::collections::HashMap::new(),
@@ -405,11 +405,10 @@ impl Session {
                 info!("Switching agent to: {}", name);
                 self.config.current_agent = Some(name);
                 // Update system prompt in existing message history
-                if let Some(msg) = self.messages.first_mut() {
-                    if matches!(msg.role, crate::client::MessageRole::System) {
+                if let Some(msg) = self.messages.first_mut()
+                    && matches!(msg.role, crate::client::MessageRole::System) {
                         *msg = Message::system(build_system_prompt(&self.config));
                     }
-                }
             }
             Op::Share => {
                 let url = self
@@ -478,7 +477,7 @@ impl Session {
         tracing::debug!("User message: {}", user_text);
 
         // Track messages for redo
-        let msg_start_idx = self.messages.len();
+        let _msg_start_idx = self.messages.len();
 
         // Emit user message event
         self.emit(EventMsg::UserMessage(UserMessageEvent {
@@ -545,24 +544,22 @@ impl Session {
         tracing::info!("Agent loop completed for turn {}", turn_id);
 
         // Fast git-based diff (if we have a pre-snapshot)
-        if let Some(hash) = pre_snapshot_hash {
-            if let Ok(gs) = crate::git_snapshot::GitSnapshot::new(
+        if let Some(hash) = pre_snapshot_hash
+            && let Ok(gs) = crate::git_snapshot::GitSnapshot::new(
                 &self.config.fabric_home,
                 &self.conversation_id.to_string(),
                 self.config.cwd.clone(),
             ) {
                 // Get diff for display
-                if let Ok(diff_text) = gs.diff(&hash) {
-                    if !diff_text.is_empty() {
+                if let Ok(diff_text) = gs.diff(&hash)
+                    && !diff_text.is_empty() {
                         use cortex_protocol::TurnDiffEvent;
                         self.emit(EventMsg::TurnDiff(TurnDiffEvent {
                             unified_diff: diff_text,
                         }))
                         .await;
                     }
-                }
             }
-        }
 
         // Create undo task
         let undo_task = crate::tasks::undo::UndoTask::new(
@@ -901,9 +898,9 @@ impl Session {
                 tracing::info!("Tool {} does NOT require approval, executing", tool_name);
 
                 // Handle PatchApply events
-                if tool_name == "ApplyPatch" {
-                    if let Some(patch) = args.get("patch").and_then(|p| p.as_str()) {
-                        if let Ok(file_changes) =
+                if tool_name == "ApplyPatch"
+                    && let Some(patch) = args.get("patch").and_then(|p| p.as_str())
+                        && let Ok(file_changes) =
                             crate::tools::handlers::apply_patch::parse_unified_diff(patch)
                         {
                             let mut protocol_changes = std::collections::HashMap::new();
@@ -936,8 +933,6 @@ impl Session {
                             ))
                             .await;
                         }
-                    }
-                }
 
                 // Get command for event (for shell tools, parse the command array)
                 let command_for_event: Vec<String> = if tool_name == "Execute" {
@@ -1171,12 +1166,11 @@ impl Session {
         let mut success = false;
         if let Some(redo_task) = self.redo_history.pop() {
             // 1. Re-apply file changes if we have a forward diff
-            if let Some(diff) = &redo_task.forward_diff {
-                if let Err(e) = diff.apply(&self.config.cwd).await {
+            if let Some(diff) = &redo_task.forward_diff
+                && let Err(e) = diff.apply(&self.config.cwd).await {
                     tracing::error!("Redo action error: {}", e);
                     // Continue anyway? For now, yes, but log it.
                 }
-            }
 
             // 2. Re-apply messages
             let turn_messages = redo_task.messages.clone();
@@ -1242,11 +1236,10 @@ impl Session {
             }
         } else if let Some(id) = &fork_point_message_id {
             // Try to parse as index first
-            if let Ok(idx) = id.parse::<usize>() {
-                if idx < self.messages.len() {
+            if let Ok(idx) = id.parse::<usize>()
+                && idx < self.messages.len() {
                     fork_index = idx + 1;
                 }
-            }
         }
 
         // Truncate messages
@@ -1446,7 +1439,7 @@ impl Session {
             event_tx,
             turn_id: 0,
             total_usage: TokenUsage::default(),
-            token_counter: Arc::new(TokenCounter::default()),
+            token_counter: Arc::new(TokenCounter),
             running: true,
             recorder: Some(recorder),
             pending_approvals: std::collections::HashMap::new(),
@@ -1610,7 +1603,7 @@ impl Session {
             event_tx,
             turn_id: user_msg_count as u64,
             total_usage: TokenUsage::default(),
-            token_counter: Arc::new(TokenCounter::default()),
+            token_counter: Arc::new(TokenCounter),
             running: true,
             recorder: Some(recorder),
             pending_approvals: std::collections::HashMap::new(),
@@ -1747,8 +1740,8 @@ fn build_system_prompt(config: &Config) -> String {
             None
         };
 
-        if let Some(path) = path_to_try {
-            if let Ok(content) = std::fs::read_to_string(path) {
+        if let Some(path) = path_to_try
+            && let Ok(content) = std::fs::read_to_string(path) {
                 // If it starts with frontmatter, try to parse it
                 if content.starts_with("---") {
                     if let Ok((_meta, agent_prompt)) = crate::agents::parse_agent_md(&content) {
@@ -1758,7 +1751,6 @@ fn build_system_prompt(config: &Config) -> String {
                     p = content;
                 }
             }
-        }
         p
     } else {
         SYSTEM_PROMPT.to_string()

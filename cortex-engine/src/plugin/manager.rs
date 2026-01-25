@@ -316,11 +316,10 @@ impl PluginManager {
     pub async fn has_permission(&self, plugin_name: &str, permission: PluginPermission) -> bool {
         // Check granted permissions
         let granted = self.granted_permissions.read().await;
-        if let Some(perms) = granted.get(plugin_name) {
-            if perms.contains(&permission) {
+        if let Some(perms) = granted.get(plugin_name)
+            && perms.contains(&permission) {
                 return true;
             }
-        }
 
         // Check plugin's declared permissions
         let plugins = self.plugins.read().await;

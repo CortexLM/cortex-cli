@@ -270,7 +270,7 @@ impl Retriever {
                 *score >= min_similarity
                     && query
                         .max_age_hours
-                        .map_or(true, |max| memory.age_hours() <= max)
+                        .is_none_or(|max| memory.age_hours() <= max)
             })
             .map(|(memory, score)| SearchResult::from_memory(memory, score, &self.config))
             .collect();

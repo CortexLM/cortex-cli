@@ -351,11 +351,10 @@ impl ContextAssembler {
     fn format_plain(&self, result: &SearchResult) -> String {
         let mut output = String::new();
 
-        if self.config.include_sources {
-            if let Some(path) = &result.file_path {
+        if self.config.include_sources
+            && let Some(path) = &result.file_path {
                 output.push_str(&format!("[Source: {}]\n", path.display()));
             }
-        }
 
         output.push_str(&result.content);
         output

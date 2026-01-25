@@ -67,7 +67,7 @@ impl LspDiagnosticsTool {
                 }
                 output.push_str(&format!("  {}\n", diag.format()));
             }
-            output.push_str("\n");
+            output.push('\n');
         }
 
         if total_errors == 0 && total_warnings == 0 {

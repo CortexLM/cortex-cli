@@ -145,8 +145,8 @@ impl PermissionPrompt {
         let mut output = String::new();
 
         // Header
-        output.push_str(&format!("🔐 Permission Request\n"));
-        output.push_str(&format!("─────────────────────\n"));
+        output.push_str(&"🔐 Permission Request\n".to_string());
+        output.push_str(&"─────────────────────\n".to_string());
 
         // Tool and action
         output.push_str(&format!("Tool: {}\n", self.tool));
@@ -174,14 +174,14 @@ impl PermissionPrompt {
             output.push_str(&format!("Path: {}\n", path.display()));
         }
 
-        output.push_str("\n");
+        output.push('\n');
         output.push_str("Options:\n");
         output.push_str("  [y] Yes - allow this once\n");
         output.push_str("  [n] No - deny this once\n");
         output.push_str("  [a] Always - always allow this pattern\n");
         output.push_str("  [s] Session - allow for this session\n");
         output.push_str("  [e] Never - always deny this pattern\n");
-        output.push_str("\n");
+        output.push('\n');
         output.push_str(&format!("Pattern: {}\n", self.pattern));
 
         output

@@ -338,27 +338,23 @@ impl PermissionManager {
         let patterns = self.patterns.read().await;
 
         // Check command patterns
-        if let Some(ref cmd) = context.command {
-            if let Some(pattern) = patterns.match_command(cmd) {
+        if let Some(ref cmd) = context.command
+            && let Some(pattern) = patterns.match_command(cmd) {
                 return Some(pattern.response);
             }
-        }
 
         // Check path patterns
-        if let Some(ref path) = context.file_path {
-            if let Some(pattern) = patterns.match_path(path) {
+        if let Some(ref path) = context.file_path
+            && let Some(pattern) = patterns.match_path(path) {
                 return Some(pattern.response);
             }
-        }
 
         // For shell/bash, check if it's a dangerous command
-        if tool == "bash" || tool == "shell" {
-            if let Some(ref cmd) = context.command {
-                if patterns.is_dangerous_command(cmd) {
+        if (tool == "bash" || tool == "shell")
+            && let Some(ref cmd) = context.command
+                && patterns.is_dangerous_command(cmd) {
                     return Some(PermissionResponse::Deny);
                 }
-            }
-        }
 
         None
     }
@@ -422,8 +418,8 @@ impl PermissionManager {
         }
 
         // If we have a prompt callback, use it
-        if let Some(ref callback) = self.prompt_callback {
-            if let Some(response) = callback(prompt.clone()) {
+        if let Some(ref callback) = self.prompt_callback
+            && let Some(response) = callback(prompt.clone()) {
                 // Process the response
                 let perm_response = response.to_permission_response();
                 let scope = response.to_scope();
@@ -454,7 +450,6 @@ impl PermissionManager {
                     ));
                 }
             }
-        }
 
         // No callback or callback returned None - return needs_asking
         Ok(PermissionCheckResult::needs_asking())

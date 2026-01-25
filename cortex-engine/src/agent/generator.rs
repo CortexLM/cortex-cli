@@ -371,11 +371,10 @@ fn validate_agent(mut agent: GeneratedAgent) -> Result<GeneratedAgent> {
     }
 
     // Validate temperature
-    if let Some(temp) = agent.temperature {
-        if !(0.0..=2.0).contains(&temp) {
+    if let Some(temp) = agent.temperature
+        && !(0.0..=2.0).contains(&temp) {
             agent.temperature = Some(temp.clamp(0.0, 2.0));
         }
-    }
 
     // Validate tools - filter to known tools
     let known_tools = [

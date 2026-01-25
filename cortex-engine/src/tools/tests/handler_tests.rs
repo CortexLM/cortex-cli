@@ -69,7 +69,7 @@ fn test_edit_file_handler_name() {
 
 #[test]
 fn test_edit_file_handler_default() {
-    let handler = EditFileHandler::default();
+    let handler = EditFileHandler;
     assert_eq!(handler.name(), "Edit");
 }
 
@@ -81,7 +81,7 @@ fn test_grep_handler_name() {
 
 #[test]
 fn test_grep_handler_default() {
-    let handler = GrepHandler::default();
+    let handler = GrepHandler;
     assert_eq!(handler.name(), "Grep");
 }
 
@@ -93,7 +93,7 @@ fn test_glob_handler_name() {
 
 #[test]
 fn test_glob_handler_default() {
-    let handler = GlobHandler::default();
+    let handler = GlobHandler;
     assert_eq!(handler.name(), "Glob");
 }
 

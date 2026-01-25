@@ -51,15 +51,14 @@ impl CustomCommandRegistry {
         let mut loaded_names: HashMap<String, CustomCommand> = HashMap::new();
 
         // Load project commands first (higher priority)
-        if let Some(ref project_dir) = self.project_dir {
-            if project_dir.exists() {
+        if let Some(ref project_dir) = self.project_dir
+            && project_dir.exists() {
                 let commands = scan_directory(project_dir, CommandSource::Project)?;
                 for cmd in commands {
                     loaded_names.insert(cmd.name.clone(), cmd.clone());
                     all_commands.push(cmd);
                 }
             }
-        }
 
         // Load personal commands (lower priority, won't override project)
         if self.personal_dir.exists() {
@@ -119,7 +118,7 @@ impl CustomCommandRegistry {
     pub async fn register(&self, command: CustomCommand) -> Result<()> {
         command
             .validate()
-            .map_err(|e| crate::error::CortexError::InvalidInput(e))?;
+            .map_err(crate::error::CortexError::InvalidInput)?;
 
         let mut registry = self.commands.write().await;
         let mut aliases = self.aliases.write().await;

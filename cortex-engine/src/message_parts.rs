@@ -513,7 +513,7 @@ mod tests {
         let session_id = test_session_id();
         let mut builder = MessagePartsBuilder::assistant(
             "msg_2".to_string(),
-            session_id.clone(),
+            session_id,
             "msg_1".to_string(),
             "gpt-4".to_string(),
             "openai".to_string(),

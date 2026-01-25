@@ -271,11 +271,10 @@ impl BrowserHandler {
         let mut guard = self.browser.write().await;
 
         // Double-check after acquiring write lock
-        if let Some(browser) = &*guard {
-            if browser.new_page("about:blank").await.is_ok() {
+        if let Some(browser) = &*guard
+            && browser.new_page("about:blank").await.is_ok() {
                 return Ok(Arc::clone(browser));
             }
-        }
 
         // Configure browser
         let config = BrowserConfig::builder()
@@ -365,13 +364,11 @@ impl BrowserHandler {
         }
 
         // Check for private IPs
-        if self.security_config.block_private_ips {
-            if let Ok(ip) = host.parse::<std::net::IpAddr>() {
-                if is_private_ip(&ip) {
+        if self.security_config.block_private_ips
+            && let Ok(ip) = host.parse::<std::net::IpAddr>()
+                && is_private_ip(&ip) {
                     return Err(format!("Private IP address '{}' is blocked", ip));
                 }
-            }
-        }
 
         Ok(url)
     }
@@ -1157,11 +1154,10 @@ impl ToolHandler for BrowserHandler {
         };
 
         // Set custom user agent if provided
-        if let Some(user_agent) = &request.user_agent {
-            if let Err(e) = page.set_user_agent(user_agent).await {
+        if let Some(user_agent) = &request.user_agent
+            && let Err(e) = page.set_user_agent(user_agent).await {
                 tracing::warn!("Failed to set user agent: {}", e);
             }
-        }
 
         // Wait for page load if requested
         if request.wait_for_js {

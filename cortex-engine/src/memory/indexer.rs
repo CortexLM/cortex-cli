@@ -156,39 +156,34 @@ impl FileIndexer {
         }
 
         // Check file size
-        if let Ok(metadata) = std::fs::metadata(path) {
-            if metadata.len() > self.config.max_file_size {
+        if let Ok(metadata) = std::fs::metadata(path)
+            && metadata.len() > self.config.max_file_size {
                 return false;
             }
-        }
 
         // Check hidden files
-        if !self.config.include_hidden {
-            if let Some(name) = path.file_name() {
-                if name.to_string_lossy().starts_with('.') {
+        if !self.config.include_hidden
+            && let Some(name) = path.file_name()
+                && name.to_string_lossy().starts_with('.') {
                     return false;
                 }
-            }
-        }
 
         let path_str = path.to_string_lossy();
 
         // Check exclude patterns
         for pattern in &self.config.exclude_patterns {
-            if let Ok(glob) = glob::Pattern::new(pattern) {
-                if glob.matches(&path_str) {
+            if let Ok(glob) = glob::Pattern::new(pattern)
+                && glob.matches(&path_str) {
                     return false;
                 }
-            }
         }
 
         // Check include patterns
         for pattern in &self.config.include_patterns {
-            if let Ok(glob) = glob::Pattern::new(pattern) {
-                if glob.matches(&path_str) {
+            if let Ok(glob) = glob::Pattern::new(pattern)
+                && glob.matches(&path_str) {
                     return true;
                 }
-            }
         }
 
         false
@@ -316,14 +311,13 @@ impl FileIndexer {
             let trimmed = line.trim();
 
             // Track impl blocks
-            if trimmed.starts_with("impl ") {
-                if let Some(name) = trimmed
+            if trimmed.starts_with("impl ")
+                && let Some(name) = trimmed
                     .strip_prefix("impl ")
                     .and_then(|s| s.split_whitespace().next())
                 {
                     current_impl = Some(name.trim_end_matches('{').to_string());
                 }
-            }
 
             // Track function definitions
             if (trimmed.starts_with("pub fn ")
@@ -664,13 +658,11 @@ impl CodeIndexer {
             .into_iter()
             .filter_entry(|e| {
                 // Skip hidden directories
-                if !include_hidden {
-                    if let Some(name) = e.file_name().to_str() {
-                        if name.starts_with('.') && e.file_type().is_dir() {
+                if !include_hidden
+                    && let Some(name) = e.file_name().to_str()
+                        && name.starts_with('.') && e.file_type().is_dir() {
                             return false;
                         }
-                    }
-                }
                 true
             })
             .filter_map(|e| e.ok())
@@ -701,11 +693,10 @@ impl CodeIndexer {
     pub async fn index_file(&mut self, path: PathBuf) -> Result<usize> {
         // Check if file needs reindexing
         let modified = std::fs::metadata(&path)?.modified()?;
-        if let Some(&last_indexed) = self.indexed_files.get(&path) {
-            if modified <= last_indexed {
+        if let Some(&last_indexed) = self.indexed_files.get(&path)
+            && modified <= last_indexed {
                 return Ok(0); // Already indexed and not modified
             }
-        }
 
         // Read file content
         let content = tokio::fs::read_to_string(&path).await?;
@@ -820,7 +811,7 @@ mod tests {
     #[test]
     fn test_file_indexer_should_index() {
         let config = IndexerConfig::default();
-        let indexer = FileIndexer::new(config);
+        let _indexer = FileIndexer::new(config);
 
         // These patterns should match (if files existed)
         // We can't test actual files without creating them

@@ -725,12 +725,12 @@ impl HookManager {
         let result = match hook {
             GitHook::PreCommit => self.run_pre_commit(&config).await,
             GitHook::PrepareCommitMsg => {
-                let msg_file = args.first().map(|s| PathBuf::from(s));
+                let msg_file = args.first().map(PathBuf::from);
                 self.run_prepare_commit_msg(&config, msg_file.as_ref())
                     .await
             }
             GitHook::CommitMsg => {
-                let msg_file = args.first().map(|s| PathBuf::from(s));
+                let msg_file = args.first().map(PathBuf::from);
                 self.run_commit_msg(&config, msg_file.as_ref()).await
             }
             GitHook::PostCommit => self.run_post_commit(&config).await,
@@ -948,8 +948,8 @@ impl HookManager {
         }
 
         // Validate subject line length
-        if let Some(subject) = message.lines().next() {
-            if subject.len() > config.max_subject_length {
+        if let Some(subject) = message.lines().next()
+            && subject.len() > config.max_subject_length {
                 issues.push(HookIssue::new(
                     IssueCategory::CommitMessage,
                     IssueSeverity::Warning,
@@ -960,14 +960,12 @@ impl HookManager {
                     ),
                 ));
             }
-        }
 
         // Validate conventional commits format
-        if config.conventional_commits {
-            if let Some(issue) = self.validate_conventional_commit(&message) {
+        if config.conventional_commits
+            && let Some(issue) = self.validate_conventional_commit(&message) {
                 issues.push(issue);
             }
-        }
 
         // Check required sections
         for section in &config.required_sections {

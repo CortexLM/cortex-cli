@@ -479,7 +479,7 @@ impl RateLimitInfo {
             reset_requests_seconds: headers
                 .get("x-ratelimit-reset-requests")
                 .and_then(|v| v.to_str().ok())
-                .and_then(|v| parse_duration_to_seconds(v)),
+                .and_then(parse_duration_to_seconds),
             limit_tokens: headers
                 .get("x-ratelimit-limit-tokens")
                 .and_then(|v| v.to_str().ok())

@@ -64,11 +64,10 @@ impl YoutubeTranscriptHandler {
     /// Extract video ID from various YouTube URL formats
     fn extract_video_id(url: &str) -> Option<String> {
         for pattern in VIDEO_ID_PATTERNS.iter() {
-            if let Some(captures) = pattern.captures(url) {
-                if let Some(id) = captures.get(1) {
+            if let Some(captures) = pattern.captures(url)
+                && let Some(id) = captures.get(1) {
                     return Some(id.as_str().to_string());
                 }
-            }
         }
         None
     }
@@ -91,26 +90,23 @@ impl YoutubeTranscriptHandler {
         let caption_regex = Regex::new(r#""captionTracks"\s*:\s*(\[.*?\])"#)
             .map_err(|e| CortexError::Internal(format!("Regex error: {e}")))?;
 
-        if let Some(captures) = caption_regex.captures(&html) {
-            if let Some(json_str) = captures.get(1) {
+        if let Some(captures) = caption_regex.captures(&html)
+            && let Some(json_str) = captures.get(1) {
                 // Parse the JSON array of caption tracks
                 if let Ok(tracks) = serde_json::from_str::<Vec<CaptionTrack>>(json_str.as_str()) {
                     return Ok(tracks);
                 }
             }
-        }
 
         // Alternative: try to find captions in different format
         let alt_regex =
             Regex::new(r#"playerCaptionsTracklistRenderer.*?"captionTracks"\s*:\s*(\[.*?\])"#)
                 .map_err(|e| CortexError::Internal(format!("Regex error: {e}")))?;
-        if let Some(captures) = alt_regex.captures(&html) {
-            if let Some(json_str) = captures.get(1) {
-                if let Ok(tracks) = serde_json::from_str::<Vec<CaptionTrack>>(json_str.as_str()) {
+        if let Some(captures) = alt_regex.captures(&html)
+            && let Some(json_str) = captures.get(1)
+                && let Ok(tracks) = serde_json::from_str::<Vec<CaptionTrack>>(json_str.as_str()) {
                     return Ok(tracks);
                 }
-            }
-        }
 
         Ok(vec![])
     }

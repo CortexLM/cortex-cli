@@ -511,8 +511,10 @@ impl HookContext {
 /// Response from a hook handler.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "action")]
+#[derive(Default)]
 pub enum HookResponse {
     /// Continue with default behavior.
+    #[default]
     Continue,
     /// Continue with modified data.
     ContinueWith {
@@ -584,11 +586,6 @@ impl HookResponse {
     }
 }
 
-impl Default for HookResponse {
-    fn default() -> Self {
-        Self::Continue
-    }
-}
 
 /// Plugin instance wrapper with state.
 #[derive(Debug, Clone, Serialize, Deserialize)]

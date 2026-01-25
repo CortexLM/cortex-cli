@@ -15,8 +15,7 @@ use tokio_stream::wrappers::ReceiverStream;
 
 use super::{
     CompletionRequest, CompletionResponse, FinishReason, Message, MessageContent, MessageRole,
-    ModelCapabilities, ModelClient, ResponseEvent, ResponseStream, TokenUsage, ToolCall,
-    ToolCallEvent,
+    ModelCapabilities, ModelClient, ResponseEvent, ResponseStream, TokenUsage,
 };
 use crate::error::{CortexError, Result};
 
@@ -405,11 +404,10 @@ impl ModelClient for CortexClient {
                                     _ => None,
                                 };
 
-                                if let Some(event) = response_event {
-                                    if tx.send(Ok(event)).await.is_err() {
+                                if let Some(event) = response_event
+                                    && tx.send(Ok(event)).await.is_err() {
                                         break;
                                     }
-                                }
                             }
                             Err(e) => {
                                 tracing::debug!(

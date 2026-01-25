@@ -618,7 +618,7 @@ mod tests {
 
     #[test]
     fn test_autonomy_manager() {
-        let mut manager = AutonomyManager::new(AutonomyLevel::Low);
+        let manager = AutonomyManager::new(AutonomyLevel::Low);
 
         // Low autonomy should auto-approve read-only
         let analysis = SafetyAnalysis {

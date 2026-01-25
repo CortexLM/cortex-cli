@@ -491,8 +491,8 @@ pub async fn ensure_valid_tokens(
     let mut storage = OAuthStorage::load().await?;
 
     // Check if we have valid tokens
-    if let Some(entry) = storage.get_for_url(mcp_name, server_url) {
-        if let Some(tokens) = &entry.tokens {
+    if let Some(entry) = storage.get_for_url(mcp_name, server_url)
+        && let Some(tokens) = &entry.tokens {
             // Check if expired
             let now = chrono::Utc::now().timestamp();
             let is_expired = tokens.expires_at.map(|exp| exp < now).unwrap_or(false);
@@ -524,7 +524,6 @@ pub async fn ensure_valid_tokens(
                 }
             }
         }
-    }
 
     // No valid tokens, run full OAuth flow
     run_oauth_flow(mcp_name, server_url, client_id, client_secret).await

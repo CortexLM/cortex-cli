@@ -81,9 +81,8 @@ fn atomic_write_file(path: &Path, content: &str) -> std::io::Result<()> {
     // Atomic rename (on Unix) or replace (on Windows)
     #[cfg(unix)]
     {
-        fs::rename(&temp_path, path).map_err(|e| {
+        fs::rename(&temp_path, path).inspect_err(|e| {
             let _ = fs::remove_file(&temp_path);
-            e
         })?;
     }
 

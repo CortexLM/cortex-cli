@@ -42,7 +42,7 @@ impl HookDispatcher {
         let handlers = self
             .registrations
             .entry(registration.hook)
-            .or_insert_with(Vec::new);
+            .or_default();
 
         handlers.push(registration);
 

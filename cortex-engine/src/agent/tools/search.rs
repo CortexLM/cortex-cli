@@ -187,23 +187,20 @@ impl ToolHandler for WebSearchTool {
         // Parse SSE response (Exa MCP returns SSE)
         let mut output = String::new();
         for line in response_text.lines() {
-            if let Some(data) = line.strip_prefix("data: ") {
-                if let Ok(mcp_resp) = serde_json::from_str::<McpSearchResponse>(data) {
-                    if let Some(content) = mcp_resp.result.content.first() {
+            if let Some(data) = line.strip_prefix("data: ")
+                && let Ok(mcp_resp) = serde_json::from_str::<McpSearchResponse>(data)
+                    && let Some(content) = mcp_resp.result.content.first() {
                         output = content.text.clone();
                         break;
                     }
-                }
-            }
         }
 
         if output.is_empty() {
             // Try parsing as direct JSON if not SSE
-            if let Ok(mcp_resp) = serde_json::from_str::<McpSearchResponse>(&response_text) {
-                if let Some(content) = mcp_resp.result.content.first() {
+            if let Ok(mcp_resp) = serde_json::from_str::<McpSearchResponse>(&response_text)
+                && let Some(content) = mcp_resp.result.content.first() {
                     output = content.text.clone();
                 }
-            }
         }
 
         if output.is_empty() {

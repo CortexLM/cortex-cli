@@ -293,12 +293,7 @@ impl PatternMatcher {
             a_wildcards.cmp(&b_wildcards)
         });
 
-        for pattern in sorted {
-            if glob_match(&pattern.pattern, command) {
-                return Some(pattern);
-            }
-        }
-        None
+        sorted.into_iter().find(|&pattern| glob_match(&pattern.pattern, command)).map(|v| v as _)
     }
 
     /// Match a path against patterns.
@@ -364,7 +359,7 @@ impl PatternMatcher {
     ///
     /// Skill names are matched using the `skill:` prefix format.
     pub fn match_skill(&self, skill_name: &str) -> Option<&PermissionPattern> {
-        let skill_pattern = format!("skill:{}", skill_name);
+        let _skill_pattern = format!("skill:{}", skill_name);
 
         let mut sorted: Vec<_> = self.skill_patterns.iter().collect();
         sorted.sort_by(|a, b| {
@@ -380,11 +375,10 @@ impl PatternMatcher {
             }
 
             // Extract the skill part after "skill:"
-            if let Some(pattern_skill) = pattern.pattern.strip_prefix("skill:") {
-                if glob_match(pattern_skill, skill_name) {
+            if let Some(pattern_skill) = pattern.pattern.strip_prefix("skill:")
+                && glob_match(pattern_skill, skill_name) {
                     return Some(pattern);
                 }
-            }
         }
         None
     }

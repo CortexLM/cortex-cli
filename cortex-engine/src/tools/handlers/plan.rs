@@ -149,8 +149,8 @@ impl ToolHandler for PlanHandler {
         }
 
         // Tech Stack
-        if let Some(stack) = tech_stack.as_array() {
-            if !stack.is_empty() {
+        if let Some(stack) = tech_stack.as_array()
+            && !stack.is_empty() {
                 output.push_str("## Tech Stack\n\n");
                 for tech in stack {
                     if let Some(t) = tech.as_str() {
@@ -159,7 +159,6 @@ impl ToolHandler for PlanHandler {
                 }
                 output.push('\n');
             }
-        }
 
         // Tasks
         if let Some(tasks_arr) = tasks.as_array() {
@@ -195,8 +194,8 @@ impl ToolHandler for PlanHandler {
         }
 
         // Use Cases
-        if let Some(cases) = use_cases.as_array() {
-            if !cases.is_empty() {
+        if let Some(cases) = use_cases.as_array()
+            && !cases.is_empty() {
                 output.push_str("## Use Cases\n\n");
                 for case in cases {
                     if let Some(c) = case.as_str() {
@@ -212,11 +211,10 @@ impl ToolHandler for PlanHandler {
                 }
                 output.push('\n');
             }
-        }
 
         // Agent Analyses
-        if let Some(analyses) = agent_analyses.as_array() {
-            if !analyses.is_empty() {
+        if let Some(analyses) = agent_analyses.as_array()
+            && !analyses.is_empty() {
                 output.push_str("## Expert Analyses\n\n");
                 for analysis in analyses {
                     let agent = analysis
@@ -251,11 +249,10 @@ impl ToolHandler for PlanHandler {
                     output.push('\n');
                 }
             }
-        }
 
         // Risks
-        if let Some(risk_list) = risks.as_array() {
-            if !risk_list.is_empty() {
+        if let Some(risk_list) = risks.as_array()
+            && !risk_list.is_empty() {
                 output.push_str("## Risks & Mitigations\n\n");
                 for risk in risk_list {
                     if let Some(r) = risk.as_str() {
@@ -278,11 +275,10 @@ impl ToolHandler for PlanHandler {
                 }
                 output.push('\n');
             }
-        }
 
         // Files to Modify
-        if let Some(files) = files_to_modify.as_array() {
-            if !files.is_empty() {
+        if let Some(files) = files_to_modify.as_array()
+            && !files.is_empty() {
                 output.push_str("## Files to Modify\n\n");
                 for file in files {
                     if let Some(f) = file.as_str() {
@@ -291,11 +287,10 @@ impl ToolHandler for PlanHandler {
                 }
                 output.push('\n');
             }
-        }
 
         // Success Criteria
-        if let Some(criteria) = success_criteria.as_array() {
-            if !criteria.is_empty() {
+        if let Some(criteria) = success_criteria.as_array()
+            && !criteria.is_empty() {
                 output.push_str("## Success Criteria\n\n");
                 for c in criteria {
                     if let Some(s) = c.as_str() {
@@ -304,7 +299,6 @@ impl ToolHandler for PlanHandler {
                 }
                 output.push('\n');
             }
-        }
 
         // Timeline and estimates
         if !timeline.is_empty() || !estimated_changes.is_empty() {

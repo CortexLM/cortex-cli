@@ -567,7 +567,7 @@ mod tests {
             .default("enabled", true);
 
         assert_eq!(loader.get_i64_or("timeout", 0), 30);
-        assert_eq!(loader.get_bool_or("enabled", false), true);
+        assert!(loader.get_bool_or("enabled", false));
         assert_eq!(loader.get_string_or("missing", "default"), "default");
     }
 

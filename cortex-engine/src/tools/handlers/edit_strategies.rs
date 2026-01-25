@@ -1192,7 +1192,7 @@ impl FuzzyMatcher {
             }),
             Err(EditError::MultipleMatches {
                 count,
-                strategy,
+                strategy: _,
                 hint,
             }) => Err(MatchError::MultipleMatches {
                 count,
@@ -1269,7 +1269,7 @@ pub fn fuzzy_replace(
         }),
         Err(EditError::MultipleMatches {
             count,
-            strategy,
+            strategy: _,
             hint,
         }) => Err(MatchError::MultipleMatches {
             count,
@@ -1638,7 +1638,7 @@ mod tests {
         // For single-character differences in line-based diff, similarity might vary
         let sim = calculate_text_similarity("abc", "abd");
         assert!(
-            sim >= 0.0 && sim <= 1.0,
+            (0.0..=1.0).contains(&sim),
             "Similarity should be between 0 and 1: {}",
             sim
         );

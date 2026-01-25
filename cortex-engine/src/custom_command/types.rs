@@ -266,7 +266,7 @@ mod tests {
         assert!(cmd.validate().is_err());
 
         // Name too long
-        let cmd = CustomCommand::new(&"a".repeat(65), "Test", "Template");
+        let cmd = CustomCommand::new("a".repeat(65), "Test", "Template");
         assert!(cmd.validate().is_err());
 
         // Empty template

@@ -44,7 +44,7 @@ pub fn load_command_file(path: &Path, source: CommandSource) -> Result<CustomCom
 
     command
         .validate()
-        .map_err(|e| CortexError::InvalidInput(e))?;
+        .map_err(CortexError::InvalidInput)?;
 
     Ok(command)
 }

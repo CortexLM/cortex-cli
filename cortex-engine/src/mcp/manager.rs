@@ -12,7 +12,7 @@ use std::sync::Arc;
 use anyhow::{Result, anyhow};
 use serde_json::Value;
 use tokio::sync::RwLock;
-use tracing::{debug, error, info, warn};
+use tracing::warn;
 
 use cortex_mcp_types::{CallToolResult, Resource, Tool};
 
@@ -253,11 +253,10 @@ impl McpConnectionManager {
         let clients: Vec<_> = self.clients.read().await.values().cloned().collect();
 
         for client in clients {
-            if client.state().await == ConnectionState::Connected {
-                if let Err(e) = client.refresh_tools().await {
+            if client.state().await == ConnectionState::Connected
+                && let Err(e) = client.refresh_tools().await {
                     warn!("Failed to refresh tools for {}: {}", client.name(), e);
                 }
-            }
         }
         Ok(())
     }

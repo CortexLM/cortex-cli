@@ -216,14 +216,13 @@ impl SkillLoader {
         }
 
         // 2. Check project skills
-        if let Some(ref project_dir) = self.project_dir {
-            if let Some(skill) = self
+        if let Some(ref project_dir) = self.project_dir
+            && let Some(skill) = self
                 .find_skill_in_dir(project_dir, name, SkillSource::Project)
                 .await?
             {
                 return Ok(skill);
             }
-        }
 
         // 3. Check personal skills
         if let Some(skill) = self
@@ -275,13 +274,11 @@ impl SkillLoader {
                 let path = entry.path();
                 if path.is_dir() {
                     let skill_md = path.join("SKILL.md");
-                    if skill_md.exists() {
-                        if let Ok(skill) = self.load_skill_file(&skill_md, source).await {
-                            if skill.definition.name == name {
+                    if skill_md.exists()
+                        && let Ok(skill) = self.load_skill_file(&skill_md, source).await
+                            && skill.definition.name == name {
                                 return Ok(Some(skill));
                             }
-                        }
-                    }
                 }
             }
         }
@@ -310,19 +307,17 @@ impl SkillLoader {
 
         // Check local SKILL.md
         let local_skill = self.cwd.join("SKILL.md");
-        if local_skill.exists() {
-            if let Ok(skill) = self.load_skill_file(&local_skill, SkillSource::Local).await {
+        if local_skill.exists()
+            && let Ok(skill) = self.load_skill_file(&local_skill, SkillSource::Local).await {
                 skills.push(skill);
             }
-        }
 
         // Scan project skills
-        if let Some(ref project_dir) = self.project_dir {
-            if let Ok(project_skills) = self.scan_directory(project_dir, SkillSource::Project).await
+        if let Some(ref project_dir) = self.project_dir
+            && let Ok(project_skills) = self.scan_directory(project_dir, SkillSource::Project).await
             {
                 skills.extend(project_skills);
             }
-        }
 
         // Scan personal skills
         if let Ok(personal_skills) = self
@@ -353,16 +348,14 @@ impl SkillLoader {
 
             if path.is_dir() {
                 let skill_md = path.join("SKILL.md");
-                if skill_md.exists() {
-                    if let Ok(skill) = self.load_skill_file(&skill_md, source).await {
+                if skill_md.exists()
+                    && let Ok(skill) = self.load_skill_file(&skill_md, source).await {
                         skills.push(skill);
                     }
-                }
-            } else if path.extension().is_some_and(|e| e == "md") {
-                if let Ok(skill) = self.load_skill_file(&path, source).await {
+            } else if path.extension().is_some_and(|e| e == "md")
+                && let Ok(skill) = self.load_skill_file(&path, source).await {
                     skills.push(skill);
                 }
-            }
         }
 
         Ok(skills)
@@ -610,7 +603,7 @@ impl ToolHandler for SkillHandler {
         "Skill"
     }
 
-    async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
+    async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
         let name = arguments
             .get("name")
             .and_then(|n| n.as_str())

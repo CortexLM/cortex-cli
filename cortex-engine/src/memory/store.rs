@@ -151,8 +151,10 @@ impl std::fmt::Display for MemoryType {
 /// Memory scope.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum MemoryScope {
     /// Global memory (persists across sessions).
+    #[default]
     Global,
     /// Session-specific memory.
     Session(String),
@@ -160,11 +162,6 @@ pub enum MemoryScope {
     Project(String),
 }
 
-impl Default for MemoryScope {
-    fn default() -> Self {
-        Self::Global
-    }
-}
 
 impl std::fmt::Display for MemoryScope {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -537,60 +534,50 @@ impl InMemoryStorage {
     }
 
     fn matches_filter(&self, memory: &Memory, filter: &MemoryFilter) -> bool {
-        if let Some(types) = &filter.types {
-            if !types.contains(&memory.memory_type) {
+        if let Some(types) = &filter.types
+            && !types.contains(&memory.memory_type) {
                 return false;
             }
-        }
-        if let Some(scope) = &filter.scope {
-            if &memory.scope != scope {
+        if let Some(scope) = &filter.scope
+            && &memory.scope != scope {
                 return false;
             }
-        }
-        if let Some(min_age) = filter.min_age_hours {
-            if memory.age_hours() < min_age {
+        if let Some(min_age) = filter.min_age_hours
+            && memory.age_hours() < min_age {
                 return false;
             }
-        }
-        if let Some(max_relevance) = filter.max_relevance {
-            if memory.relevance_score > max_relevance {
+        if let Some(max_relevance) = filter.max_relevance
+            && memory.relevance_score > max_relevance {
                 return false;
             }
-        }
-        if let Some(tags) = &filter.tags {
-            if !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
+        if let Some(tags) = &filter.tags
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
                 return false;
             }
-        }
         true
     }
 
     fn matches_query(&self, memory: &Memory, query: &MemoryQuery) -> bool {
-        if let Some(types) = &query.types {
-            if !types.contains(&memory.memory_type) {
+        if let Some(types) = &query.types
+            && !types.contains(&memory.memory_type) {
                 return false;
             }
-        }
-        if let Some(scope) = &query.scope {
-            if &memory.scope != scope {
+        if let Some(scope) = &query.scope
+            && &memory.scope != scope {
                 return false;
             }
-        }
-        if let Some(min_relevance) = query.min_relevance {
-            if memory.relevance_score < min_relevance {
+        if let Some(min_relevance) = query.min_relevance
+            && memory.relevance_score < min_relevance {
                 return false;
             }
-        }
-        if let Some(max_age) = query.max_age_hours {
-            if memory.age_hours() > max_age {
+        if let Some(max_age) = query.max_age_hours
+            && memory.age_hours() > max_age {
                 return false;
             }
-        }
-        if let Some(tags) = &query.tags {
-            if !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
+        if let Some(tags) = &query.tags
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
                 return false;
             }
-        }
         if let Some(prefix) = &query.file_path_prefix {
             if let Some(path) = &memory.metadata.file_path {
                 if !path.starts_with(prefix) {
@@ -616,8 +603,8 @@ impl MemoryStorage for InMemoryStorage {
     }
 
     async fn update(&mut self, memory: Memory) -> Result<()> {
-        if self.memories.contains_key(&memory.id) {
-            self.memories.insert(memory.id, memory);
+        if let std::collections::hash_map::Entry::Occupied(mut e) = self.memories.entry(memory.id) {
+            e.insert(memory);
             Ok(())
         } else {
             Err(CortexError::NotFound(format!(
@@ -835,60 +822,50 @@ impl JsonFileStorage {
     }
 
     fn matches_filter(&self, memory: &Memory, filter: &MemoryFilter) -> bool {
-        if let Some(types) = &filter.types {
-            if !types.contains(&memory.memory_type) {
+        if let Some(types) = &filter.types
+            && !types.contains(&memory.memory_type) {
                 return false;
             }
-        }
-        if let Some(scope) = &filter.scope {
-            if &memory.scope != scope {
+        if let Some(scope) = &filter.scope
+            && &memory.scope != scope {
                 return false;
             }
-        }
-        if let Some(min_age) = filter.min_age_hours {
-            if memory.age_hours() < min_age {
+        if let Some(min_age) = filter.min_age_hours
+            && memory.age_hours() < min_age {
                 return false;
             }
-        }
-        if let Some(max_relevance) = filter.max_relevance {
-            if memory.relevance_score > max_relevance {
+        if let Some(max_relevance) = filter.max_relevance
+            && memory.relevance_score > max_relevance {
                 return false;
             }
-        }
-        if let Some(tags) = &filter.tags {
-            if !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
+        if let Some(tags) = &filter.tags
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
                 return false;
             }
-        }
         true
     }
 
     fn matches_query(&self, memory: &Memory, query: &MemoryQuery) -> bool {
-        if let Some(types) = &query.types {
-            if !types.contains(&memory.memory_type) {
+        if let Some(types) = &query.types
+            && !types.contains(&memory.memory_type) {
                 return false;
             }
-        }
-        if let Some(scope) = &query.scope {
-            if &memory.scope != scope {
+        if let Some(scope) = &query.scope
+            && &memory.scope != scope {
                 return false;
             }
-        }
-        if let Some(min_relevance) = query.min_relevance {
-            if memory.relevance_score < min_relevance {
+        if let Some(min_relevance) = query.min_relevance
+            && memory.relevance_score < min_relevance {
                 return false;
             }
-        }
-        if let Some(max_age) = query.max_age_hours {
-            if memory.age_hours() > max_age {
+        if let Some(max_age) = query.max_age_hours
+            && memory.age_hours() > max_age {
                 return false;
             }
-        }
-        if let Some(tags) = &query.tags {
-            if !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
+        if let Some(tags) = &query.tags
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
                 return false;
             }
-        }
         if let Some(prefix) = &query.file_path_prefix {
             if let Some(path) = &memory.metadata.file_path {
                 if !path.starts_with(prefix) {
@@ -915,8 +892,8 @@ impl MemoryStorage for JsonFileStorage {
     }
 
     async fn update(&mut self, memory: Memory) -> Result<()> {
-        if self.memories.contains_key(&memory.id) {
-            self.memories.insert(memory.id, memory);
+        if let std::collections::hash_map::Entry::Occupied(mut e) = self.memories.entry(memory.id) {
+            e.insert(memory);
             self.dirty = true;
             Ok(())
         } else {
@@ -1162,60 +1139,50 @@ impl SqliteStorage {
     }
 
     fn matches_filter(&self, memory: &Memory, filter: &MemoryFilter) -> bool {
-        if let Some(types) = &filter.types {
-            if !types.contains(&memory.memory_type) {
+        if let Some(types) = &filter.types
+            && !types.contains(&memory.memory_type) {
                 return false;
             }
-        }
-        if let Some(scope) = &filter.scope {
-            if &memory.scope != scope {
+        if let Some(scope) = &filter.scope
+            && &memory.scope != scope {
                 return false;
             }
-        }
-        if let Some(min_age) = filter.min_age_hours {
-            if memory.age_hours() < min_age {
+        if let Some(min_age) = filter.min_age_hours
+            && memory.age_hours() < min_age {
                 return false;
             }
-        }
-        if let Some(max_relevance) = filter.max_relevance {
-            if memory.relevance_score > max_relevance {
+        if let Some(max_relevance) = filter.max_relevance
+            && memory.relevance_score > max_relevance {
                 return false;
             }
-        }
-        if let Some(tags) = &filter.tags {
-            if !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
+        if let Some(tags) = &filter.tags
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
                 return false;
             }
-        }
         true
     }
 
     fn matches_query(&self, memory: &Memory, query: &MemoryQuery) -> bool {
-        if let Some(types) = &query.types {
-            if !types.contains(&memory.memory_type) {
+        if let Some(types) = &query.types
+            && !types.contains(&memory.memory_type) {
                 return false;
             }
-        }
-        if let Some(scope) = &query.scope {
-            if &memory.scope != scope {
+        if let Some(scope) = &query.scope
+            && &memory.scope != scope {
                 return false;
             }
-        }
-        if let Some(min_relevance) = query.min_relevance {
-            if memory.relevance_score < min_relevance {
+        if let Some(min_relevance) = query.min_relevance
+            && memory.relevance_score < min_relevance {
                 return false;
             }
-        }
-        if let Some(max_age) = query.max_age_hours {
-            if memory.age_hours() > max_age {
+        if let Some(max_age) = query.max_age_hours
+            && memory.age_hours() > max_age {
                 return false;
             }
-        }
-        if let Some(tags) = &query.tags {
-            if !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
+        if let Some(tags) = &query.tags
+            && !tags.iter().any(|t| memory.metadata.tags.contains(t)) {
                 return false;
             }
-        }
         if let Some(prefix) = &query.file_path_prefix {
             if let Some(path) = &memory.metadata.file_path {
                 if !path.starts_with(prefix) {
@@ -1242,8 +1209,8 @@ impl MemoryStorage for SqliteStorage {
     }
 
     async fn update(&mut self, memory: Memory) -> Result<()> {
-        if self.memories.contains_key(&memory.id) {
-            self.memories.insert(memory.id, memory);
+        if let std::collections::hash_map::Entry::Occupied(mut e) = self.memories.entry(memory.id) {
+            e.insert(memory);
             self.dirty = true;
             Ok(())
         } else {

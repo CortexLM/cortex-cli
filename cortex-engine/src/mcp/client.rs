@@ -7,21 +7,19 @@
 //! - Resource reading
 //! - Prompt retrieval
 
-use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, Command, Stdio};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{Value, json};
 use tokio::sync::{Mutex, RwLock};
-use tracing::{debug, error, info, warn};
+use tracing::{error, info, warn};
 
 use cortex_mcp_types::{
-    CallToolParams, CallToolResult, ClientCapabilities, Content, Implementation, InitializeParams,
+    CallToolParams, CallToolResult, InitializeParams,
     InitializeResult, JSONRPC_VERSION, JsonRpcRequest, JsonRpcResponse, ListResourcesResult,
     ListToolsResult, ReadResourceParams, ReadResourceResult, Resource, Tool, methods,
 };
@@ -185,7 +183,7 @@ impl McpClient {
 
     /// Connect using HTTP/SSE transport.
     async fn connect_http(&self) -> Result<()> {
-        let url = self
+        let _url = self
             .config
             .sse_url
             .as_ref()
@@ -423,11 +421,10 @@ impl McpClient {
 impl Drop for McpClient {
     fn drop(&mut self) {
         // Kill child process if running
-        if let Ok(mut process) = self.stdio_process.try_lock() {
-            if let Some(mut transport) = process.take() {
+        if let Ok(mut process) = self.stdio_process.try_lock()
+            && let Some(mut transport) = process.take() {
                 let _ = transport.child.kill();
             }
-        }
     }
 }
 

@@ -275,8 +275,8 @@ impl AgentRegistry {
 
         // Scan OS-specific agents directory (custom agents from IDE/desktop)
         // This takes priority over other sources for custom agents
-        if let Some(os_agents_dir) = get_os_agents_dir() {
-            if os_agents_dir.exists() {
+        if let Some(os_agents_dir) = get_os_agents_dir()
+            && os_agents_dir.exists() {
                 tracing::debug!(path = %os_agents_dir.display(), "Scanning OS agents directory");
                 match self.scan_directory(&os_agents_dir, AgentSource::Personal) {
                     Ok(agents) => {
@@ -298,7 +298,6 @@ impl AgentRegistry {
                     }
                 }
             }
-        }
 
         // Scan personal agents (~/.fabric/agents)
         if self.personal_dir.exists() {

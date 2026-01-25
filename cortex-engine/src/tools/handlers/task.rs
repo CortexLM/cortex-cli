@@ -220,7 +220,7 @@ impl TaskHandler {
         let timeout_seconds = arguments
             .get("timeout_seconds")
             .and_then(|n| n.as_u64())
-            .map(|n| n as u64);
+            .map(|n| n);
 
         let context = arguments
             .get("context")
@@ -387,7 +387,7 @@ impl ToolHandler for SimpleTaskHandler {
         "Task"
     }
 
-    async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
+    async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
         // Extract parameters
         let description = arguments
             .get("description")
@@ -571,8 +571,8 @@ impl ToolHandler for ListSubagentsHandler {
         }
 
         // Custom agents
-        if include_custom {
-            if let Some(ref executor) = self.executor {
+        if include_custom
+            && let Some(ref executor) = self.executor {
                 let custom_agents = executor.custom_agents().await;
                 if !custom_agents.is_empty() {
                     output.push_str("\n## Custom Agents\n\n");
@@ -587,7 +587,6 @@ impl ToolHandler for ListSubagentsHandler {
                     }
                 }
             }
-        }
 
         output.push_str("\n## Usage Example\n\n");
         output.push_str("```json\n");

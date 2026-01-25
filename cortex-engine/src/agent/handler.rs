@@ -1,7 +1,7 @@
 //! Message handler for processing model responses.
 
 use super::{AgentEvent, AgentProfile, RiskLevel, ToolPermission};
-use crate::client::types::{Message, MessageContent, MessageRole, ToolCall};
+use crate::client::types::{Message, MessageContent, ToolCall};
 use crate::error::{CortexError, Result};
 use std::path::Path;
 use tokio::sync::mpsc;

@@ -26,6 +26,12 @@ struct WebFetchArgs {
     timeout: Option<u64>,
 }
 
+impl Default for WebFetchTool {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl WebFetchTool {
     pub fn new() -> Self {
         let client = Client::builder()
