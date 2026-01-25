@@ -74,7 +74,7 @@ impl WindowsBackend {
         policy: &SandboxPolicyType,
         writable_roots: &[WritableRoot],
     ) -> SandboxConfig {
-        let writable_paths: Vec<PathBuf> = writable_roots.iter().map(|r| r.root.clone()).collect();
+        let _writable_paths: Vec<PathBuf> = writable_roots.iter().map(|r| r.root.clone()).collect();
 
         SandboxConfig::new()
             .with_network(policy.has_full_network_access())
@@ -258,7 +258,7 @@ pub async fn spawn_sandboxed_process(
         Ok(sandbox) => {
             // Apply sandbox mitigations to current process first
             // (Job Object will be inherited by child)
-            if let Some(job) = sandbox.job_object() {
+            if let Some(_job) = sandbox.job_object() {
                 debug!("Windows sandbox: Job Object created for child process");
             }
 

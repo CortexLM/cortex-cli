@@ -255,7 +255,6 @@ impl FileIndexer {
         let overlap_lines = self.config.chunk_overlap / 80;
 
         let mut start = 0;
-        let mut chunk_idx = 0;
 
         while start < lines.len() {
             let end = (start + lines_per_chunk).min(lines.len());
@@ -282,7 +281,6 @@ impl FileIndexer {
             } else {
                 end
             };
-            chunk_idx += 1;
         }
 
         chunks
