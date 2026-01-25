@@ -42,10 +42,10 @@ use cortex_common::CliConfigOverrides;
 #[derive(Parser)]
 #[command(name = "Cortex")]
 #[command(author, version)]
-#[command(about = "Fabric - AI Coding Agent", long_about = None)]
+#[command(about = "Cortex - AI Coding Agent", long_about = None)]
 #[command(
     subcommand_negates_reqs = true,
-    override_usage = "fabric [OPTIONS] [PROMPT]\n       fabric [OPTIONS] <COMMAND> [ARGS]"
+    override_usage = "Cortex [OPTIONS] [PROMPT]\n       Cortex [OPTIONS] <COMMAND> [ARGS]"
 )]
 struct Cli {
     #[clap(flatten)]
@@ -121,11 +121,11 @@ struct InteractiveArgs {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Run Fabric non-interactively with advanced options
+    /// Run Cortex non-interactively with advanced options
     #[command(visible_alias = "r")]
     Run(RunCli),
 
-    /// Run Fabric non-interactively (simple mode)
+    /// Run Cortex non-interactively (simple mode)
     #[command(visible_alias = "e")]
     Exec(ExecCommand),
 
@@ -147,7 +147,7 @@ enum Commands {
     /// Generate shell completion scripts
     Completion(CompletionCommand),
 
-    /// Run commands within a Fabric-provided sandbox
+    /// Run commands within a Cortex-provided sandbox
     #[command(visible_alias = "sb")]
     Sandbox(SandboxArgs),
 
@@ -200,7 +200,7 @@ enum Commands {
     /// Debug and diagnostic commands
     Debug(DebugCli),
 
-    /// Discover Fabric servers on the local network
+    /// Discover Cortex servers on the local network
     Servers(ServersCommand),
 }
 
@@ -378,7 +378,7 @@ struct ServeCommand {
     mdns_name: Option<String>,
 }
 
-/// Servers command - discover Fabric servers on the network.
+/// Servers command - discover Cortex servers on the network.
 #[derive(Args)]
 struct ServersCommand {
     /// Timeout for discovery in seconds
@@ -517,7 +517,7 @@ async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Resu
     // Initialize custom command registry
     let project_root = std::env::current_dir().ok();
     let _custom_registry =
-        cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
+        cortex_engine::init_custom_command_registry(&config.cortex_home, project_root.as_deref());
 
     // Scan and load custom commands
     if let Err(e) = _custom_registry.scan().await {
@@ -553,7 +553,7 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
     // Initialize custom command registry
     let project_root = std::env::current_dir().ok();
     let _custom_registry =
-        cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
+        cortex_engine::init_custom_command_registry(&config.cortex_home, project_root.as_deref());
     if let Err(e) = _custom_registry.scan().await {
         tracing::warn!("Failed to scan custom commands: {}", e);
     }
@@ -647,7 +647,7 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     let id_str = match (resume_cli.session_id, resume_cli.last) {
         (Some(id), _) => id,
         (None, true) | (None, false) => {
-            let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+            let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
             if sessions.is_empty() {
                 println!("No sessions found to resume.");
                 return Ok(());
@@ -678,13 +678,13 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
 
 async fn list_sessions(show_all: bool) -> Result<()> {
     let config = cortex_engine::Config::default();
-    let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+    let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
 
     if sessions.is_empty() {
         println!("No sessions found.");
         println!(
             "Sessions are stored in: {}",
-            config.fabric_home.join("sessions").display()
+            config.cortex_home.join("sessions").display()
         );
         return Ok(());
     }
@@ -736,10 +736,10 @@ async fn list_sessions(show_all: bool) -> Result<()> {
         println!("\n... and {} more sessions", display_sessions.len() - 15);
     }
 
-    println!("\nTo resume: fabric resume <session-id>");
-    println!("          fabric resume --last");
+    println!("\nTo resume: Cortex resume <session-id>");
+    println!("          Cortex resume --last");
     if !show_all {
-        println!("          fabric sessions --all  (show all directories)");
+        println!("          Cortex sessions --all  (show all directories)");
     }
     Ok(())
 }
@@ -752,17 +752,17 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
             "model": config.model,
             "provider": config.model_provider_id,
             "cwd": config.cwd,
-            "fabric_home": config.fabric_home,
+            "cortex_home": config.cortex_home,
         });
         println!("{}", serde_json::to_string_pretty(&json)?);
     } else if config_cli.edit {
-        let config_path = config.fabric_home.join("config.toml");
+        let config_path = config.cortex_home.join("config.toml");
         let editor = std::env::var("EDITOR").unwrap_or_else(|_| "nano".to_string());
 
         if !config_path.exists() {
             // Create default config
             let default_config = r#"# Cortex CLI Configuration
-# See https://docs.fabric.ai/config for all options
+# See https://docs.cortex.ai/config for all options
 
 [model]
 # default = "claude-sonnet-4-20250514"
@@ -788,11 +788,11 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
             eprintln!("Editor exited with error");
         }
     } else {
-        println!("Fabric Configuration:");
+        println!("Cortex Configuration:");
         println!("  Model: {}", config.model);
         println!("  Provider: {}", config.model_provider_id);
         println!("  CWD: {}", config.cwd.display());
-        println!("  Fabric Home: {}", config.fabric_home.display());
+        println!("  Cortex Home: {}", config.cortex_home.display());
         println!("\nUse --json for machine-readable output");
         println!("Use --edit to open config in your editor");
     }
@@ -829,7 +829,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     };
 
     println!(
-        "Starting Fabric server on {}:{}",
+        "Starting Cortex server on {}:{}",
         serve_cli.host, serve_cli.port
     );
 
@@ -839,7 +839,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         let service_name = serve_cli.mdns_name.unwrap_or_else(|| {
             hostname::get()
                 .map(|h| h.to_string_lossy().to_string())
-                .unwrap_or_else(|_| "fabric-server".to_string())
+                .unwrap_or_else(|_| "Cortex-server".to_string())
         });
 
         match mdns.advertise(serve_cli.port, &service_name).await {
@@ -873,17 +873,17 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
     use cortex_engine::MdnsBrowser;
     use std::time::Duration;
 
-    println!("Discovering Fabric servers on local network...");
+    println!("Discovering Cortex servers on local network...");
     println!();
 
     let browser = MdnsBrowser::with_timeout(Duration::from_secs(servers_cli.timeout)).await?;
     let services = browser.browse().await?;
 
     if services.is_empty() {
-        println!("No Fabric servers found on the local network.");
+        println!("No Cortex servers found on the local network.");
         println!();
         println!("Tip: Start a server with mDNS advertising:");
-        println!("  fabric serve --mdns");
+        println!("  Cortex serve --mdns");
         return Ok(());
     }
 
@@ -906,7 +906,7 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
             .collect();
         println!("{}", serde_json::to_string_pretty(&json_services)?);
     } else {
-        println!("Found {} Fabric server(s):", services.len());
+        println!("Found {} Cortex server(s):", services.len());
         println!("{:-<70}", "");
 
         for service in &services {

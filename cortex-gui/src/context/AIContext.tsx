@@ -21,8 +21,8 @@ import { aiLogger } from "../utils/logger";
 // Storage Keys
 // ============================================================================
 
-const STORAGE_KEY_SELECTED_MODEL = "fabric_ai_selected_model";
-const STORAGE_KEY_ACTIVE_THREAD = "fabric_ai_active_thread";
+const STORAGE_KEY_SELECTED_MODEL = "cortex_ai_selected_model";
+const STORAGE_KEY_ACTIVE_THREAD = "cortex_ai_active_thread";
 
 // ============================================================================
 // Types - Re-exported from centralized types for backward compatibility

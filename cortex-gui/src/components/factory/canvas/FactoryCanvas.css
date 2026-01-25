@@ -139,13 +139,13 @@
 
 .factory-port--valid-target {
   transform: scale(1.4);
-  box-shadow: 0 0 0 6px var(--fabric-success, #22C55E);
-  background: var(--fabric-success, #22C55E);
+  box-shadow: 0 0 0 6px var(--cortex-success, #22C55E);
+  background: var(--cortex-success, #22C55E);
 }
 
 .factory-port--invalid-target {
-  background: var(--fabric-error, #EF4444);
-  border-color: var(--fabric-error, #EF4444);
+  background: var(--cortex-error, #EF4444);
+  border-color: var(--cortex-error, #EF4444);
 }
 
 /* ============================================================================

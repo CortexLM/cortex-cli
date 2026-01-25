@@ -1,6 +1,6 @@
-//! Bridge module for fabric-core integration.
+//! Bridge module for Cortex-core integration.
 //!
-//! This module provides bridge types that wrap fabric-core APIs to provide
+//! This module provides bridge types that wrap Cortex-core APIs to provide
 //! clean async interfaces for cortex-tui.
 //!
 //! ## Architecture
@@ -22,7 +22,7 @@
 //! └──────────────┼─────────────────────┼────────────────────────────┘
 //!                │                     │
 //! ┌──────────────▼─────────────────────▼────────────────────────────┐
-//! │                        fabric-core                              │
+//! │                        Cortex-core                              │
 //! │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐  │
 //! │  │     Session     │  │   ToolRouter    │  │      MCP        │  │
 //! │  └─────────────────┘  └─────────────────┘  └─────────────────┘  │
@@ -31,7 +31,7 @@
 //!
 //! ## Modules
 //!
-//! - [`session_bridge`] - Bridge to fabric-core's Session API
+//! - [`session_bridge`] - Bridge to Cortex-core's Session API
 //! - [`submission_builder`] - Fluent builder for protocol Submission messages
 //! - [`streaming`] - State machine for managing streaming response state
 //! - [`event_adapter`] - Converts cortex_protocol events to cortex-tui AppEvents

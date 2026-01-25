@@ -39,14 +39,14 @@
   --focus-border: var(--accent-primary);
   
   /* Find/Replace colors */
-  --editor-find-match-background: color-mix(in srgb, var(--fabric-warning) 33%, transparent);
-  --editor-find-match-highlight-background: color-mix(in srgb, var(--fabric-warning) 22%, transparent);
-  --editor-find-match-border: var(--fabric-warning);
+  --editor-find-match-background: color-mix(in srgb, var(--cortex-warning) 33%, transparent);
+  --editor-find-match-highlight-background: color-mix(in srgb, var(--cortex-warning) 22%, transparent);
+  --editor-find-match-border: var(--cortex-warning);
   --editor-find-range-highlight-background: rgba(180, 180, 180, 0.3);
   
   /* Light bulb colors */
-  --editor-lightbulb-foreground: var(--fabric-warning);
-  --editor-lightbulb-autofix-foreground: var(--fabric-info);
+  --editor-lightbulb-foreground: var(--cortex-warning);
+  --editor-lightbulb-autofix-foreground: var(--cortex-info);
   --editor-lightbulb-ai-foreground: var(--accent-primary);
   
   /* Ghost text / Inline completions */
@@ -64,9 +64,9 @@
   --button-hover-background: var(--accent-hover);
   
   /* Status/Error */
-  --error-foreground: var(--fabric-error);
+  --error-foreground: var(--cortex-error);
   --disabled-foreground: var(--text-weaker);
-  --warning-foreground: var(--fabric-warning);
+  --warning-foreground: var(--cortex-warning);
 }
 
 /* ==========================================================================
@@ -1725,7 +1725,7 @@
 
 .peek-widget-close-btn:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  color: var(--error-foreground, var(--fabric-error));
+  color: var(--error-foreground, var(--cortex-error));
 }
 
 /* Body section - contains embedded editor */
@@ -1912,7 +1912,7 @@
 
 .references-panel-close-btn:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  color: var(--error-foreground, var(--fabric-error));
+  color: var(--error-foreground, var(--cortex-error));
 }
 
 /* Filter input */
@@ -1981,7 +1981,7 @@
   align-items: center;
   gap: 8px;
   padding: 16px;
-  color: var(--error-foreground, var(--fabric-error));
+  color: var(--error-foreground, var(--cortex-error));
 }
 
 .references-panel-error-icon {
@@ -1990,7 +1990,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background-color: var(--error-foreground, var(--fabric-error));
+  background-color: var(--error-foreground, var(--cortex-error));
   color: white;
   border-radius: 50%;
   font-size: 12px;
@@ -2284,7 +2284,7 @@
 
 .peek-references-close-btn:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  color: var(--error-foreground, var(--fabric-error));
+  color: var(--error-foreground, var(--cortex-error));
 }
 
 /* Body - split view */

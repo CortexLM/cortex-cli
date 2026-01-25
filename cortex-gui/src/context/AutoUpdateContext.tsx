@@ -132,10 +132,10 @@ interface AutoUpdateContextValue {
 const AutoUpdateContext = createContext<AutoUpdateContextValue>();
 
 const STORAGE_KEYS = {
-  SKIPPED_VERSION: "fabric_skipped_version",
-  AUTO_CHECK: "fabric_auto_check_updates",
-  LAST_CHECKED: "fabric_last_update_check",
-  LAST_SHOWN_RELEASE_NOTES: "fabric_last_shown_release_notes",
+  SKIPPED_VERSION: "cortex_skipped_version",
+  AUTO_CHECK: "cortex_auto_check_updates",
+  LAST_CHECKED: "cortex_last_update_check",
+  LAST_SHOWN_RELEASE_NOTES: "cortex_last_shown_release_notes",
 };
 
 export function AutoUpdateProvider(props: ParentProps) {

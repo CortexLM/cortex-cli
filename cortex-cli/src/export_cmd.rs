@@ -89,14 +89,14 @@ pub struct ExportToolCall {
 impl ExportCommand {
     /// Run the export command.
     pub async fn run(self) -> Result<()> {
-        let fabric_home = dirs::home_dir()
-            .map(|h| h.join(".fabric"))
+        let cortex_home = dirs::home_dir()
+            .map(|h| h.join(".cortex"))
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
         // Get session ID - either from arg or interactive picker
         let session_id = match self.session_id {
             Some(id) => id,
-            None => select_session(&fabric_home).await?,
+            None => select_session(&cortex_home).await?,
         };
 
         // Parse conversation ID
@@ -105,7 +105,7 @@ impl ExportCommand {
             .map_err(|_| anyhow::anyhow!("Invalid session ID: {session_id}"))?;
 
         // Read rollout file
-        let rollout_path = get_rollout_path(&fabric_home, &conversation_id);
+        let rollout_path = get_rollout_path(&cortex_home, &conversation_id);
         if !rollout_path.exists() {
             bail!("Session not found: {session_id}");
         }
@@ -159,8 +159,8 @@ impl ExportCommand {
 }
 
 /// Select a session interactively.
-async fn select_session(fabric_home: &PathBuf) -> Result<String> {
-    let sessions = list_sessions(fabric_home)?;
+async fn select_session(cortex_home: &PathBuf) -> Result<String> {
+    let sessions = list_sessions(cortex_home)?;
 
     if sessions.is_empty() {
         bail!("No sessions found. Create a session first.");

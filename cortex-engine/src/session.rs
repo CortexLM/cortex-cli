@@ -185,7 +185,7 @@ impl Session {
         let mut tool_router = ToolRouter::new();
 
         // Initialize rollout recorder
-        let mut recorder = RolloutRecorder::new(&config.fabric_home, conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&config.cortex_home, conversation_id)?;
         recorder.init()?;
 
         // Record session metadata
@@ -207,7 +207,7 @@ impl Session {
 
         // Initialize snapshot manager
         let snapshot_dir = config
-            .fabric_home
+            .cortex_home
             .join("snapshots")
             .join(conversation_id.to_string());
         let snapshot_manager =
@@ -302,7 +302,7 @@ impl Session {
             if let Err(e) = self.handle_submission(submission).await {
                 self.emit(EventMsg::Error(ErrorEvent {
                     message: e.to_string(),
-                    fabric_error_info: None,
+                    cortex_error_info: None,
                 }))
                 .await;
             }
@@ -510,7 +510,7 @@ impl Session {
 
         let pre_snapshot_hash = if is_git_repo {
             match crate::git_snapshot::GitSnapshot::new(
-                &self.config.fabric_home,
+                &self.config.cortex_home,
                 &self.conversation_id.to_string(),
                 self.config.cwd.clone(),
             ) {
@@ -532,7 +532,7 @@ impl Session {
             // Emit error event so TUI can display it
             self.emit(EventMsg::Error(ErrorEvent {
                 message: e.to_string(),
-                fabric_error_info: None,
+                cortex_error_info: None,
             }))
             .await;
             // Emit TaskComplete to reset TUI state
@@ -547,7 +547,7 @@ impl Session {
         // Fast git-based diff (if we have a pre-snapshot)
         if let Some(hash) = pre_snapshot_hash
             && let Ok(gs) = crate::git_snapshot::GitSnapshot::new(
-                &self.config.fabric_home,
+                &self.config.cortex_home,
                 &self.conversation_id.to_string(),
                 self.config.cwd.clone(),
             )
@@ -692,7 +692,7 @@ impl Session {
             if iteration > max_iterations {
                 self.emit(EventMsg::Error(ErrorEvent {
                     message: "Maximum iterations reached".to_string(),
-                    fabric_error_info: None,
+                    cortex_error_info: None,
                 }))
                 .await;
                 break;
@@ -803,7 +803,7 @@ impl Session {
                     ResponseEvent::Error(e) => {
                         self.emit(EventMsg::Error(ErrorEvent {
                             message: e,
-                            fabric_error_info: None,
+                            cortex_error_info: None,
                         }))
                         .await;
                         return Ok(());
@@ -1254,7 +1254,7 @@ impl Session {
         self.conversation_id = ConversationId::new();
 
         // New recorder
-        let mut recorder = RolloutRecorder::new(&self.config.fabric_home, self.conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&self.config.cortex_home, self.conversation_id)?;
         recorder.init()?;
 
         // Record meta
@@ -1365,7 +1365,7 @@ impl Session {
         let (submission_tx, submission_rx) = unbounded();
         let (event_tx, event_rx) = unbounded();
 
-        let rollout_path = get_rollout_path(&config.fabric_home, &conversation_id);
+        let rollout_path = get_rollout_path(&config.cortex_home, &conversation_id);
         let entries = read_rollout(&rollout_path)?;
 
         // Get API key
@@ -1417,7 +1417,7 @@ impl Session {
         }
 
         // Initialize rollout recorder
-        let mut recorder = RolloutRecorder::new(&config.fabric_home, conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&config.cortex_home, conversation_id)?;
         recorder.init()?;
 
         // Initialize LSP integration
@@ -1494,7 +1494,7 @@ impl Session {
         let mut tool_router = ToolRouter::new();
 
         // Rebuild messages from original rollout up to index
-        let rollout_path = get_rollout_path(&config.fabric_home, &original_conversation_id);
+        let rollout_path = get_rollout_path(&config.cortex_home, &original_conversation_id);
         let entries = read_rollout(&rollout_path)?;
 
         let mut messages = Vec::new();
@@ -1526,7 +1526,7 @@ impl Session {
         }
 
         // Initialize new rollout recorder
-        let mut recorder = RolloutRecorder::new(&config.fabric_home, new_conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&config.cortex_home, new_conversation_id)?;
         recorder.init()?;
 
         // Record session metadata
@@ -1578,7 +1578,7 @@ impl Session {
 
         // Initialize snapshot manager
         let snapshot_dir = config
-            .fabric_home
+            .cortex_home
             .join("snapshots")
             .join(new_conversation_id.to_string());
         let snapshot_manager =
@@ -1633,8 +1633,8 @@ impl Session {
 }
 
 /// List available sessions.
-pub fn list_sessions(fabric_home: &PathBuf) -> Result<Vec<SessionInfo>> {
-    let sessions_dir = fabric_home.join(SESSIONS_SUBDIR);
+pub fn list_sessions(cortex_home: &PathBuf) -> Result<Vec<SessionInfo>> {
+    let sessions_dir = cortex_home.join(SESSIONS_SUBDIR);
 
     if !sessions_dir.exists() {
         return Ok(Vec::new());
@@ -1729,11 +1729,11 @@ fn build_system_prompt(config: &Config) -> String {
         // Try project-level agent first
         let project_agent_path = config
             .cwd
-            .join(".fabric")
+            .join(".cortex")
             .join("agents")
             .join(format!("{}.md", agent_name));
         let user_agent_path = config
-            .fabric_home
+            .cortex_home
             .join("agents")
             .join(format!("{}.md", agent_name));
 
@@ -1792,13 +1792,13 @@ fn build_system_prompt(config: &Config) -> String {
 }
 
 /// Load and merge AGENTS.md files.
-/// Order: ~/.fabric/AGENTS.md -> repo root -> directories down to CWD
+/// Order: ~/.cortex/AGENTS.md -> repo root -> directories down to CWD
 /// AGENTS.override.md replaces instead of merging.
 fn load_agents_md(config: &Config) -> String {
     let mut instructions = Vec::new();
 
-    // 1. Global AGENTS.md from ~/.fabric/
-    let global_path = config.fabric_home.join("AGENTS.md");
+    // 1. Global AGENTS.md from ~/.cortex/
+    let global_path = config.cortex_home.join("AGENTS.md");
     if let Ok(content) = std::fs::read_to_string(&global_path) {
         instructions.push(content);
     }

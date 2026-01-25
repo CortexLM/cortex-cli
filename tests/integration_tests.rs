@@ -14,7 +14,7 @@ use std::time::Duration;
 #[test]
 fn test_environment_setup() {
     // Verify test directory exists
-    let test_dir = std::env::temp_dir().join("fabric_cli_tests");
+    let test_dir = std::env::temp_dir().join("Cortex_cli_tests");
     if !test_dir.exists() {
         std::fs::create_dir_all(&test_dir).expect("Failed to create test directory");
     }
@@ -37,7 +37,7 @@ fn test_simple_command_execution() {
 /// Tests file creation in a temporary directory
 #[test]
 fn test_file_creation_in_temp() {
-    let test_dir = std::env::temp_dir().join("fabric_cli_file_test");
+    let test_dir = std::env::temp_dir().join("Cortex_cli_file_test");
     std::fs::create_dir_all(&test_dir).ok();
 
     let test_file = test_dir.join("test_file.txt");
@@ -113,7 +113,7 @@ fn test_exit_codes() {
 #[test]
 #[cfg_attr(windows, ignore = "Unix shell command")]
 fn test_environment_isolation() {
-    let test_var = "FABRIC_TEST_VAR";
+    let test_var = "Cortex_TEST_VAR";
     let test_value = "test_value_12345";
 
     // Set in current process

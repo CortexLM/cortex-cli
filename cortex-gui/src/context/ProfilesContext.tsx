@@ -100,8 +100,8 @@ const PROFILE_ICONS = [
   "palette", "gear", "folder", "home", "globe",
 ];
 
-const STORAGE_KEY = "fabric_profiles_v2";
-const ACTIVE_PROFILE_KEY = "fabric_active_profile_v2";
+const STORAGE_KEY = "cortex_profiles_v2";
+const ACTIVE_PROFILE_KEY = "cortex_active_profile_v2";
 
 // ============================================================================
 // Utility Functions

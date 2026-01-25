@@ -356,7 +356,7 @@ fn default_discover_timeout() -> u64 {
 /// Discovery response.
 #[derive(Debug, Serialize)]
 pub struct DiscoverResponse {
-    /// List of discovered Fabric servers on the network.
+    /// List of discovered Cortex servers on the network.
     pub servers: Vec<DiscoveredServer>,
     /// Number of servers found.
     pub count: usize,
@@ -364,9 +364,9 @@ pub struct DiscoverResponse {
     pub duration_ms: u64,
 }
 
-/// Discover Fabric servers on the local network using mDNS/Bonjour.
+/// Discover Cortex servers on the local network using mDNS/Bonjour.
 ///
-/// This endpoint scans the local network for other Fabric servers
+/// This endpoint scans the local network for other Cortex servers
 /// that have mDNS publishing enabled.
 ///
 /// Query parameters:
@@ -377,8 +377,8 @@ pub struct DiscoverResponse {
 /// {
 ///   "servers": [
 ///     {
-///       "name": "fabric-8080",
-///       "fullname": "fabric-8080._fabric._tcp.local.",
+///       "name": "Cortex-8080",
+///       "fullname": "Cortex-8080._Cortex._tcp.local.",
 ///       "host": "mycomputer.local.",
 ///       "port": 8080,
 ///       "addresses": ["192.168.1.100"],
@@ -823,7 +823,7 @@ pub struct ChatUsage {
 
 /// Handle chat completions by calling the actual LLM provider.
 /// NOTE: This endpoint is temporarily disabled as the providers module was removed.
-/// Use the TUI (cargo run --bin fabric) for LLM completions instead.
+/// Use the TUI (cargo run --bin Cortex) for LLM completions instead.
 async fn chat_completions(
     State(_state): State<Arc<AppState>>,
     Json(req): Json<ChatCompletionRequest>,
@@ -842,7 +842,7 @@ async fn chat_completions(
             index: 0,
             message: ChatMessage {
                 role: "assistant".to_string(),
-                content: "Chat completions API endpoint is temporarily disabled. The providers module was removed during dead code cleanup. Please use the TUI (cargo run --bin fabric) for LLM interactions.".to_string(),
+                content: "Chat completions API endpoint is temporarily disabled. The providers module was removed during dead code cleanup. Please use the TUI (cargo run --bin Cortex) for LLM interactions.".to_string(),
                 tool_call_id: None,
                 tool_calls: None,
             },
@@ -1693,7 +1693,7 @@ pub struct GeneratePromptResponse {
     pub permission_mode: String,
 }
 
-/// Generate an agent prompt using AI via fabric-core.
+/// Generate an agent prompt using AI via Cortex-core.
 /// NOTE: This endpoint is temporarily disabled as the providers module was removed.
 async fn generate_agent_prompt(
     State(_state): State<Arc<AppState>>,

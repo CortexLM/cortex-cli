@@ -68,7 +68,7 @@ const BookmarksContext = createContext<BookmarksContextValue>();
 // Constants
 // ============================================================================
 
-const STORAGE_KEY = "fabric_bookmarks";
+const STORAGE_KEY = "cortex_bookmarks";
 
 // ============================================================================
 // Provider

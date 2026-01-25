@@ -10,10 +10,10 @@
   /* Settings-specific colors */
   --vscode-settings-headerForeground: var(--text-strong);
   --vscode-settings-headerBorder: var(--border-base);
-  --vscode-settings-modifiedItemIndicator: var(--fabric-primary);
+  --vscode-settings-modifiedItemIndicator: var(--cortex-primary);
   --vscode-settings-focusedRowBackground: rgba(255, 255, 255, 0.04);
   --vscode-settings-rowHoverBackground: rgba(255, 255, 255, 0.03);
-  --vscode-settings-focusedRowBorder: var(--fabric-focus-color);
+  --vscode-settings-focusedRowBorder: var(--cortex-focus-color);
   --vscode-settings-checkboxBackground: var(--surface-base);
   --vscode-settings-checkboxForeground: var(--text-base);
   --vscode-settings-checkboxBorder: var(--border-base);
@@ -180,17 +180,17 @@
 }
 
 .setting-value-checkbox:hover {
-  border-color: var(--fabric-focus-color);
+  border-color: var(--cortex-focus-color);
 }
 
 .setting-value-checkbox:focus {
-  outline: 1px solid var(--fabric-focus-color);
+  outline: 1px solid var(--cortex-focus-color);
   outline-offset: 1px;
 }
 
 .setting-value-checkbox.checked {
-  background-color: var(--fabric-primary);
-  border-color: var(--fabric-primary);
+  background-color: var(--cortex-primary);
+  border-color: var(--cortex-primary);
 }
 
 .setting-value-checkbox .checkbox-icon {
@@ -223,23 +223,23 @@
   min-width: 100px;
   width: 320px;
   padding: 2px 28px 2px 6px;
-  background: var(--fabric-surface-base);
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-sm);
+  background: var(--cortex-surface-base);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-sm);
   font-size: 12px;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
   cursor: pointer;
   appearance: none;
   transition: border-color 0.15s ease;
 }
 
 .settings-inline-select:focus {
-  border-color: var(--fabric-focus-color);
+  border-color: var(--cortex-focus-color);
   outline: none;
 }
 
 .settings-inline-select:hover:not(:focus) {
-  border-color: var(--fabric-border-base);
+  border-color: var(--cortex-border-base);
 }
 
 /* ==========================================================================
@@ -258,11 +258,11 @@
   height: 26px;
   width: 420px;
   padding: 2px 8px;
-  border-radius: var(--fabric-radius-sm);
-  border: 1px solid var(--fabric-border-subtle);
-  background: var(--fabric-surface-base);
+  border-radius: var(--cortex-radius-sm);
+  border: 1px solid var(--cortex-border-subtle);
+  background: var(--cortex-surface-base);
   font-size: 13px;
-  color: var(--fabric-text-secondary);
+  color: var(--cortex-text-secondary);
   transition: border-color 0.15s ease;
 }
 
@@ -272,16 +272,16 @@
 }
 
 .settings-inline-input:focus {
-  border-color: var(--fabric-focus-color);
+  border-color: var(--cortex-focus-color);
   outline: none;
 }
 
 .settings-inline-input:hover:not(:focus) {
-  border-color: var(--fabric-border-base);
+  border-color: var(--cortex-border-base);
 }
 
 .settings-inline-input::placeholder {
-  color: var(--fabric-text-disabled);
+  color: var(--cortex-text-disabled);
 }
 
 /* Hide number input arrows (VS Code spec) */
@@ -399,7 +399,7 @@
 .settings-header-tab.active {
   opacity: 1;
   color: var(--vscode-settings-headerForeground);
-  border-bottom: 1px solid var(--fabric-primary);
+  border-bottom: 1px solid var(--cortex-primary);
 }
 
 .settings-header-tab:hover {
@@ -408,7 +408,7 @@
 }
 
 .settings-header-tab:focus {
-  border-bottom: 1px solid var(--fabric-focus-color);
+  border-bottom: 1px solid var(--cortex-focus-color);
   outline: 1px solid transparent;
 }
 
@@ -493,7 +493,7 @@
 /* Search highlight */
 .keybinding-highlight {
   font-weight: bold;
-  color: var(--fabric-primary);
+  color: var(--cortex-primary);
 }
 
 /* Actions visibility pattern (hidden until hover/focus/selected) */
@@ -549,7 +549,7 @@
 }
 
 .setting-list-row.selected.focused {
-  background: var(--fabric-primary-bg);
+  background: var(--cortex-primary-bg);
 }
 
 .setting-list-row.selected:not(.focused) {
@@ -608,9 +608,9 @@
    ========================================================================== */
 .setting-item-validation-message {
   display: none;
-  background-color: var(--fabric-error-bg, rgba(239, 68, 68, 0.1));
-  color: var(--fabric-error);
-  border: solid 1px var(--fabric-error);
+  background-color: var(--cortex-error-bg, rgba(239, 68, 68, 0.1));
+  color: var(--cortex-error);
+  border: solid 1px var(--cortex-error);
 }
 
 .setting-item-contents.invalid-input .setting-item-validation-message {
@@ -668,7 +668,7 @@
   margin-top: 3px;
   user-select: text;
   -webkit-user-select: text;
-  color: var(--fabric-error);
+  color: var(--cortex-error);
 }
 
 .setting-item-deprecation-message .deprecation-icon {
@@ -678,8 +678,8 @@
 
 /* Preview badge */
 .setting-indicator.setting-item-preview {
-  color: var(--fabric-badge-foreground, white);
-  background: var(--fabric-badge-background, var(--fabric-primary));
+  color: var(--cortex-badge-foreground, white);
+  background: var(--cortex-badge-background, var(--cortex-primary));
   font-style: italic;
   margin-right: 4px;
   padding: 0px 4px 2px;
@@ -740,7 +740,7 @@
    ========================================================================== */
 @media (forced-colors: active) {
   .setting-item-markdown a > code {
-    color: var(--fabric-text-primary);
+    color: var(--cortex-text-primary);
   }
   
   .setting-value-checkbox {
@@ -763,7 +763,7 @@
   font-size: 10px;
   font-weight: 600;
   border-radius: 8px;
-  background-color: var(--vscode-settings-modifiedItemIndicator, var(--fabric-primary));
+  background-color: var(--vscode-settings-modifiedItemIndicator, var(--cortex-primary));
   color: white;
   flex-shrink: 0;
 }
@@ -781,7 +781,7 @@
   top: 4px;
   bottom: 4px;
   width: 2px;
-  background-color: var(--vscode-settings-modifiedItemIndicator, var(--fabric-primary));
+  background-color: var(--vscode-settings-modifiedItemIndicator, var(--cortex-primary));
   border-radius: 1px;
 }
 
@@ -798,7 +798,7 @@
   width: 6px;
   border-left-width: 2px;
   border-left-style: solid;
-  border-color: var(--vscode-settings-modifiedItemIndicator, var(--fabric-primary));
+  border-color: var(--vscode-settings-modifiedItemIndicator, var(--cortex-primary));
   left: 5px;
   top: 15px;
   bottom: 18px;
@@ -810,7 +810,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--vscode-settings-modifiedItemIndicator, var(--fabric-primary));
+  background-color: var(--vscode-settings-modifiedItemIndicator, var(--cortex-primary));
   margin-left: 4px;
   flex-shrink: 0;
 }
@@ -844,5 +844,5 @@
 
 /* Modified settings highlight on hover */
 .setting-item-contents.is-modified:hover {
-  background-color: rgba(var(--fabric-primary-rgb, 99, 102, 241), 0.05);
+  background-color: rgba(var(--cortex-primary-rgb, 99, 102, 241), 0.05);
 }

@@ -1,4 +1,4 @@
-//! Language detection and selector functionality for Fabric Desktop.
+//! Language detection and selector functionality for Cortex Desktop.
 //!
 //! This module provides Tauri commands for language detection based on file paths,
 //! extensions, and content analysis.

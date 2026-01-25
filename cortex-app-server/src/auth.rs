@@ -53,7 +53,7 @@ impl Claims {
             exp: now + expiry_seconds,
             iat: now,
             iss: "Cortex".to_string(),
-            aud: vec!["fabric-api".to_string()],
+            aud: vec!["Cortex-api".to_string()],
             roles: vec![],
             metadata: HashMap::new(),
         }
@@ -304,7 +304,7 @@ pub async fn auth_middleware(
             // Configure validation
             let mut validation = Validation::default();
             validation.set_issuer(&["Cortex"]);
-            validation.set_audience(&["fabric-api"]);
+            validation.set_audience(&["Cortex-api"]);
             validation.validate_exp = true;
             validation.validate_nbf = false;
 

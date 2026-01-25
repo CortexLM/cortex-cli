@@ -12,8 +12,8 @@
 /* IME Input - Top layer for text composition */
 .monaco-editor .inputarea.ime-input {
   z-index: 10;
-  caret-color: var(--vscode-editorCursor-foreground, var(--fabric-accent));
-  color: var(--vscode-editor-foreground, var(--fabric-text-primary));
+  caret-color: var(--vscode-editorCursor-foreground, var(--cortex-accent));
+  color: var(--vscode-editor-foreground, var(--cortex-text-primary));
 }
 
 /* Minimap - Above main content */
@@ -63,30 +63,30 @@
 
 /* Line cursor (default) - solid fill */
 .monaco-editor .cursor-line-style > .cursor {
-  background-color: var(--vscode-editorCursor-foreground, var(--fabric-accent));
+  background-color: var(--vscode-editorCursor-foreground, var(--cortex-accent));
 }
 
 /* Block cursor (filled) */
 .monaco-editor .cursor-block-style > .cursor {
-  background-color: var(--vscode-editorCursor-foreground, var(--fabric-accent));
+  background-color: var(--vscode-editorCursor-foreground, var(--cortex-accent));
 }
 
 /* Block outline cursor - transparent with 1px border */
 .monaco-editor .cursor-block-outline-style > .cursor {
   background: transparent;
-  border: 1px solid var(--vscode-editorCursor-foreground, var(--fabric-accent));
+  border: 1px solid var(--vscode-editorCursor-foreground, var(--cortex-accent));
 }
 
 /* Underline cursor - 2px solid bottom border */
 .monaco-editor .cursor-underline-style > .cursor {
   background: transparent;
-  border-bottom: 2px solid var(--vscode-editorCursor-foreground, var(--fabric-accent));
+  border-bottom: 2px solid var(--vscode-editorCursor-foreground, var(--cortex-accent));
 }
 
 /* Thin underline cursor - 1px solid bottom border */
 .monaco-editor .cursor-underline-thin-style > .cursor {
   background: transparent;
-  border-bottom: 1px solid var(--vscode-editorCursor-foreground, var(--fabric-accent));
+  border-bottom: 1px solid var(--vscode-editorCursor-foreground, var(--cortex-accent));
 }
 
 /* Smooth caret animation - 80ms transitions */
@@ -337,7 +337,7 @@
 
 /* Error indicators - 4px double border */
 .monaco-editor .squiggly-error {
-  border-bottom: 4px double var(--vscode-editorError-border, var(--fabric-error));
+  border-bottom: 4px double var(--vscode-editorError-border, var(--cortex-error));
 }
 
 .monaco-editor .squiggly-error::before {
@@ -350,7 +350,7 @@
 
 /* Warning indicators - 4px double border */
 .monaco-editor .squiggly-warning {
-  border-bottom: 4px double var(--vscode-editorWarning-border, var(--fabric-warning));
+  border-bottom: 4px double var(--vscode-editorWarning-border, var(--cortex-warning));
 }
 
 .monaco-editor .squiggly-warning::before {
@@ -363,7 +363,7 @@
 
 /* Info indicators - 4px double border */
 .monaco-editor .squiggly-info {
-  border-bottom: 4px double var(--vscode-editorInfo-border, var(--fabric-accent));
+  border-bottom: 4px double var(--vscode-editorInfo-border, var(--cortex-accent));
 }
 
 .monaco-editor .squiggly-info::before {
@@ -376,18 +376,18 @@
 
 /* Hint indicators - 2px dotted border */
 .monaco-editor .squiggly-hint {
-  border-bottom: 2px dotted var(--vscode-editorHint-border, var(--fabric-text-muted));
+  border-bottom: 2px dotted var(--vscode-editorHint-border, var(--cortex-text-muted));
 }
 
 /* Unused code indicators - 2px dashed border */
 .monaco-editor.showUnused .squiggly-unnecessary {
-  border-bottom: 2px dashed var(--vscode-editorUnnecessaryCode-border, var(--fabric-text-disabled));
+  border-bottom: 2px dashed var(--vscode-editorUnnecessaryCode-border, var(--cortex-text-disabled));
 }
 
 /* Deprecated code - strikethrough */
 .monaco-editor.showDeprecated .squiggly-inline-deprecated {
   text-decoration: line-through;
-  text-decoration-color: var(--vscode-editor-foreground, var(--fabric-text-primary));
+  text-decoration-color: var(--vscode-editor-foreground, var(--cortex-text-primary));
 }
 
 /* ============================================================================
@@ -478,16 +478,16 @@
 
 .monaco-editor .mwh {
   position: absolute;
-  color: var(--vscode-editorWhitespace-foreground, var(--fabric-text-disabled)) !important;
+  color: var(--vscode-editorWhitespace-foreground, var(--cortex-text-disabled)) !important;
 }
 
 .monaco-editor .mtkw {
-  color: var(--vscode-editorWhitespace-foreground, var(--fabric-text-disabled)) !important;
+  color: var(--vscode-editorWhitespace-foreground, var(--cortex-text-disabled)) !important;
 }
 
 .monaco-editor .mtkz {
   display: inline-block;
-  color: var(--vscode-editorWhitespace-foreground, var(--fabric-text-disabled)) !important;
+  color: var(--vscode-editorWhitespace-foreground, var(--cortex-text-disabled)) !important;
 }
 
 /* ============================================================================
@@ -568,18 +568,18 @@
 
 /* Overflow indicator button */
 .monaco-editor .mtkoverflow {
-  background-color: var(--vscode-button-background, var(--fabric-surface-raised));
-  color: var(--vscode-button-foreground, var(--fabric-text-primary));
+  background-color: var(--vscode-button-background, var(--cortex-surface-raised));
+  color: var(--vscode-button-foreground, var(--cortex-text-primary));
   border-width: 1px;
   border-style: solid;
-  border-color: var(--vscode-contrastBorder, var(--fabric-border-base));
+  border-color: var(--vscode-contrastBorder, var(--cortex-border-base));
   border-radius: 2px;
   padding: 4px;
   cursor: pointer;
 }
 
 .monaco-editor .mtkoverflow:hover {
-  background-color: var(--vscode-button-hoverBackground, var(--fabric-surface-hover));
+  background-color: var(--vscode-button-hoverBackground, var(--cortex-surface-hover));
 }
 
 /* ============================================================================
@@ -618,13 +618,13 @@
   left: 0;
   width: 100%;
   display: inline-block;
-  border-left: solid 2px var(--vscode-editorWarning-foreground, var(--fabric-warning));
+  border-left: solid 2px var(--vscode-editorWarning-foreground, var(--cortex-warning));
   opacity: 0.2;
   transition: background-color 0.1s linear;
 }
 
 .monaco-editor .margin-view-overlays .gpu-mark:hover {
-  background-color: var(--vscode-editorWarning-foreground, var(--fabric-warning));
+  background-color: var(--vscode-editorWarning-foreground, var(--cortex-warning));
 }
 
 /* ============================================================================
@@ -703,17 +703,17 @@
 /* Coverage glyph margin indicators */
 .monaco-editor .coverage-glyph-covered {
   background-color: rgba(78, 201, 176, 0.3);
-  border-left: 2px solid var(--fabric-success);
+  border-left: 2px solid var(--cortex-success);
 }
 
 .monaco-editor .coverage-glyph-uncovered {
   background-color: rgba(241, 76, 76, 0.3);
-  border-left: 2px solid var(--fabric-error);
+  border-left: 2px solid var(--cortex-error);
 }
 
 .monaco-editor .coverage-glyph-partial {
   background-color: rgba(204, 167, 0, 0.3);
-  border-left: 2px solid var(--fabric-warning);
+  border-left: 2px solid var(--cortex-warning);
 }
 
 /* ============================================================================
@@ -724,18 +724,18 @@
   position: relative;
   overflow: visible;
   -webkit-text-size-adjust: 100%;
-  color: var(--vscode-editor-foreground, var(--fabric-text-primary));
-  background-color: var(--vscode-editor-background, var(--fabric-bg-base));
+  color: var(--vscode-editor-foreground, var(--cortex-text-primary));
+  background-color: var(--vscode-editor-background, var(--cortex-bg-base));
   overflow-wrap: initial;
 }
 
 .monaco-editor-background {
-  background-color: var(--vscode-editor-background, var(--fabric-bg-base));
+  background-color: var(--vscode-editor-background, var(--cortex-bg-base));
 }
 
 /* Margin/gutter background */
 .monaco-editor .margin {
-  background-color: var(--vscode-editorGutter-background, var(--fabric-bg-base));
+  background-color: var(--vscode-editorGutter-background, var(--cortex-bg-base));
 }
 
 /* ============================================================================
@@ -746,14 +746,14 @@
 
 /* Added lines - Green bar */
 .monaco-editor .git-gutter-added {
-  background-color: var(--fabric-success);
+  background-color: var(--cortex-success);
   width: 2px !important;
   margin-left: 3px;
 }
 
 /* Modified lines - Blue bar */
 .monaco-editor .git-gutter-modified {
-  background-color: var(--fabric-info);
+  background-color: var(--cortex-info);
   width: 2px !important;
   margin-left: 3px;
 }
@@ -766,7 +766,7 @@
   margin-top: -3px;
   border-left: 2px solid transparent;
   border-right: 2px solid transparent;
-  border-bottom: 2px solid var(--fabric-error);
+  border-bottom: 2px solid var(--cortex-error);
   background-color: transparent;
 }
 
@@ -793,15 +793,15 @@
 
 /* Overview ruler (scrollbar) colors - VS Code compatible variables */
 .monaco-editor .git-gutter-added-overview-ruler {
-  background-color: var(--vscode-editorOverviewRuler-addedForeground, var(--fabric-success));
+  background-color: var(--vscode-editorOverviewRuler-addedForeground, var(--cortex-success));
 }
 
 .monaco-editor .git-gutter-modified-overview-ruler {
-  background-color: var(--vscode-editorOverviewRuler-modifiedForeground, var(--fabric-info));
+  background-color: var(--vscode-editorOverviewRuler-modifiedForeground, var(--cortex-info));
 }
 
 .monaco-editor .git-gutter-deleted-overview-ruler {
-  background-color: var(--vscode-editorOverviewRuler-deletedForeground, var(--fabric-error));
+  background-color: var(--vscode-editorOverviewRuler-deletedForeground, var(--cortex-error));
 }
 
 /* ============================================================================
@@ -861,7 +861,7 @@
 .monaco-editor.hc-black .find-current-inline,
 .monaco-editor.hc-light .find-current-inline {
   border-width: 3px;
-  outline: 1px solid var(--fabric-accent);
+  outline: 1px solid var(--cortex-accent);
 }
 
 /* Animation for match highlighting when navigating */

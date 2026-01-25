@@ -1075,12 +1075,12 @@
    ============================================ */
 
 /* Terminal panel container */
-.fabric-terminal-panel {
+.cortex-terminal-panel {
   background-color: var(--app-bg);
 }
 
 /* Terminal content area */
-.fabric-terminal-content {
+.cortex-terminal-content {
   padding-left: var(--terminal-gutter-padding);
   font-family: var(--font-code);
   font-size: var(--terminal-font-size);
@@ -1090,8 +1090,8 @@
 }
 
 /* Terminal tab bar / header */
-.fabric-terminal-tabs,
-.fabric-terminal-header {
+.cortex-terminal-tabs,
+.cortex-terminal-header {
   height: 35px;
   background: var(--jb-panel);
   border-bottom: 1px solid var(--jb-border-divider);
@@ -1100,7 +1100,7 @@
 }
 
 /* Terminal tab */
-.fabric-terminal-tab {
+.cortex-terminal-tab {
   height: 35px;
   line-height: 35px;
   padding: 0 12px;
@@ -1111,43 +1111,43 @@
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.fabric-terminal-tab:hover {
+.cortex-terminal-tab:hover {
   color: var(--jb-text-body-color);
 }
 
-.fabric-terminal-tab.active {
+.cortex-terminal-tab.active {
   background: var(--jb-canvas);
   color: var(--jb-text-body-color);
   border-bottom: 2px solid var(--jb-primary);
 }
 
 /* Terminal find widget */
-.fabric-terminal-find {
+.cortex-terminal-find {
   z-index: 33;
 }
 
 /* Terminal suggest dropdown */
-.fabric-terminal-suggest {
+.cortex-terminal-suggest {
   z-index: 33;
 }
 
 /* Terminal quick fix */
-.fabric-terminal-quick-fix {
+.cortex-terminal-quick-fix {
   z-index: 7;
 }
 
 /* Terminal sticky scroll */
-.fabric-terminal-sticky-scroll {
+.cortex-terminal-sticky-scroll {
   z-index: 32;
 }
 
 /* Terminal inline chat */
-.fabric-terminal-inline-chat {
+.cortex-terminal-inline-chat {
   z-index: 100;
 }
 
 /* Drop overlay animation */
-.fabric-terminal-drop-overlay {
+.cortex-terminal-drop-overlay {
   transition: left 70ms ease-out,
               right 70ms ease-out,
               top 70ms ease-out,
@@ -1156,8 +1156,8 @@
 }
 
 /* High contrast focus state */
-.fabric-terminal-panel.high-contrast .xterm.focus::before,
-.fabric-terminal-panel.high-contrast .xterm:focus::before {
+.cortex-terminal-panel.high-contrast .xterm.focus::before,
+.cortex-terminal-panel.high-contrast .xterm:focus::before {
   display: block;
   content: "";
   border: 1px solid var(--vscode-contrastActiveBorder);

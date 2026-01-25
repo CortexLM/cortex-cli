@@ -2,7 +2,7 @@
 //!
 //! This module provides the `ProviderManager` which handles:
 //! - Loading provider configuration
-//! - Creating model clients via fabric-core
+//! - Creating model clients via Cortex-core
 //! - Switching providers and models
 //! - Sending completion requests
 
@@ -208,7 +208,7 @@ impl ProviderManager {
             return Ok(());
         }
 
-        // Determine actual provider ID for fabric-core
+        // Determine actual provider ID for Cortex-core
         // For OpenRouter, we use "openrouter" as the provider
         let (provider_id, model_id) = if self.current_provider == "openrouter" {
             ("openrouter", self.current_model.clone())
@@ -243,7 +243,7 @@ impl ProviderManager {
         // Get base URL
         let base_url = self.config.get_base_url(&self.current_provider);
 
-        // Create client via fabric-core
+        // Create client via Cortex-core
         let client = create_client(provider_id, &model_id, &api_key, base_url.as_deref())
             .with_context(|| {
                 format!(

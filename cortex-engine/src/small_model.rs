@@ -321,7 +321,7 @@ pub fn detect_available_providers() -> Vec<String> {
     }
 
     // Also check for backend availability
-    if std::env::var("FABRIC_BACKEND_URL").is_ok() {
+    if std::env::var("cortex_BACKEND_URL").is_ok() {
         providers.push("backend".to_string());
     }
 

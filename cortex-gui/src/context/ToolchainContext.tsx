@@ -194,13 +194,13 @@ export const ToolchainProvider: ParentComponent = (props) => {
       }));
 
       // Save to localStorage for persistence
-      const saved = localStorage.getItem("fabric_project_toolchains") || "{}";
+      const saved = localStorage.getItem("cortex_project_toolchains") || "{}";
       const toolchains = JSON.parse(saved);
       toolchains[projectPath] = {
         ...toolchains[projectPath],
         [kind]: path,
       };
-      localStorage.setItem("fabric_project_toolchains", JSON.stringify(toolchains));
+      localStorage.setItem("cortex_project_toolchains", JSON.stringify(toolchains));
 
       // Emit event for other components
       window.dispatchEvent(new CustomEvent("toolchain:changed", {
@@ -290,7 +290,7 @@ export const ToolchainProvider: ParentComponent = (props) => {
     const loadSavedToolchains = () => {
       const projectPath = getProjectPath();
       if (projectPath) {
-        const saved = localStorage.getItem("fabric_project_toolchains");
+        const saved = localStorage.getItem("cortex_project_toolchains");
         if (saved) {
           try {
             const toolchains = JSON.parse(saved);

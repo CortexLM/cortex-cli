@@ -285,7 +285,7 @@ mod tests {
             )
             .await;
 
-        // This test assumes we're in the fabric-core directory
+        // This test assumes we're in the Cortex-core directory
         assert!(result.is_ok());
     }
 

@@ -270,7 +270,7 @@ fn test_exec_command_end_event() {
 fn test_error_event() {
     let error = EventMsg::Error(ErrorEvent {
         message: "Something went wrong".to_string(),
-        fabric_error_info: Some(CortexErrorInfo::ContextWindowExceeded),
+        cortex_error_info: Some(CortexErrorInfo::ContextWindowExceeded),
     });
 
     let json = serde_json::to_string(&error).expect("serialize");
@@ -279,7 +279,7 @@ fn test_error_event() {
 }
 
 #[test]
-fn test_all_fabric_error_info_variants() {
+fn test_all_cortex_error_info_variants() {
     let variants = vec![
         CortexErrorInfo::ContextWindowExceeded,
         CortexErrorInfo::UsageLimitExceeded,

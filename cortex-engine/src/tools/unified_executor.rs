@@ -121,11 +121,11 @@ impl ExecutorConfig {
     ///
     /// Looks for:
     /// - `OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY` etc.
-    /// - `FABRIC_PROVIDER` (defaults to "openrouter")
-    /// - `FABRIC_MODEL` (defaults to claude-sonnet)
+    /// - `cortex_PROVIDER` (defaults to "openrouter")
+    /// - `cortex_MODEL` (defaults to claude-sonnet)
     pub fn from_env() -> Result<Self> {
         let provider =
-            std::env::var("FABRIC_PROVIDER").unwrap_or_else(|_| "openrouter".to_string());
+            std::env::var("cortex_PROVIDER").unwrap_or_else(|_| "openrouter".to_string());
 
         let api_key = match provider.as_str() {
             "openrouter" | "open-router" => std::env::var("OPENROUTER_API_KEY"),
@@ -143,7 +143,7 @@ impl ExecutorConfig {
             ))
         })?;
 
-        let model_id = std::env::var("FABRIC_MODEL")
+        let model_id = std::env::var("cortex_MODEL")
             .unwrap_or_else(|_| "anthropic/claude-sonnet-4-20250514".to_string());
 
         Ok(Self::new(provider, model_id, api_key))

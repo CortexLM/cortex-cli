@@ -440,7 +440,7 @@ function ActivityBar(props: ActivityBarProps) {
     }
 
     // If we're in factory mode and clicking another item, switch back to IDE mode
-    const currentMode = localStorage.getItem("fabric_view_mode");
+    const currentMode = localStorage.getItem("cortex_view_mode");
     if (currentMode === "factory") {
       window.dispatchEvent(new CustomEvent("viewmode:change", { 
         detail: { mode: "ide" } 
@@ -1933,7 +1933,7 @@ export function Layout(props: ParentProps) {
   const isMenuBarCompact = () => menuBarVisibility() === "compact";
 
   // View mode state (Vibe vs IDE vs Factory)
-  const VIEW_MODE_KEY = "fabric_view_mode";
+  const VIEW_MODE_KEY = "cortex_view_mode";
   type ViewMode = "vibe" | "ide" | "factory";
   const [viewMode, setViewMode] = createSignal<ViewMode>(
     (localStorage.getItem(VIEW_MODE_KEY) as ViewMode) || "vibe"
@@ -2057,15 +2057,15 @@ export function Layout(props: ParentProps) {
     
     if (urlProject) {
       setProjectPath(urlProject);
-      localStorage.setItem(`fabric_current_project_${label}`, urlProject);
+      localStorage.setItem(`cortex_current_project_${label}`, urlProject);
       return;
     }
 
     // 2. Fallback to localStorage - only for this specific window
     // New windows should NOT inherit main window's project
-    const stored = localStorage.getItem(`fabric_current_project_${label}`);
+    const stored = localStorage.getItem(`cortex_current_project_${label}`);
     // Only use legacy key for main window
-    const legacyStored = label === "main" ? localStorage.getItem("fabric_current_project") : null;
+    const legacyStored = label === "main" ? localStorage.getItem("cortex_current_project") : null;
     
     if (stored || legacyStored) {
       setProjectPath(stored || legacyStored);
@@ -2081,9 +2081,9 @@ export function Layout(props: ParentProps) {
         setProjectPath(newPath);
         // Also update localStorage for persistence
         const label = getWindowLabel();
-        localStorage.setItem(`fabric_current_project_${label}`, newPath);
+        localStorage.setItem(`cortex_current_project_${label}`, newPath);
         if (label === "main") {
-          localStorage.setItem("fabric_current_project", newPath);
+          localStorage.setItem("cortex_current_project", newPath);
         }
       }
     };
@@ -2093,9 +2093,9 @@ export function Layout(props: ParentProps) {
     // Fallback: poll localStorage for changes from external sources
     const checkProject = () => {
       const label = getWindowLabel();
-      const stored = localStorage.getItem(`fabric_current_project_${label}`);
+      const stored = localStorage.getItem(`cortex_current_project_${label}`);
       // Only use legacy key for main window
-      const legacyStored = label === "main" ? localStorage.getItem("fabric_current_project") : null;
+      const legacyStored = label === "main" ? localStorage.getItem("cortex_current_project") : null;
       const effectiveStored = stored || legacyStored;
         
       if (effectiveStored !== projectPath()) {
@@ -2178,19 +2178,19 @@ export function Layout(props: ParentProps) {
     const webview = document.body;
     const currentZoom = parseFloat(webview.style.zoom || '1');
     webview.style.zoom = String(Math.min(currentZoom + 0.1, 2));
-    localStorage.setItem('fabric_zoom', webview.style.zoom);
+    localStorage.setItem('cortex_zoom', webview.style.zoom);
   };
 
   const handleZoomOut = () => {
     const webview = document.body;
     const currentZoom = parseFloat(webview.style.zoom || '1');
     webview.style.zoom = String(Math.max(currentZoom - 0.1, 0.5));
-    localStorage.setItem('fabric_zoom', webview.style.zoom);
+    localStorage.setItem('cortex_zoom', webview.style.zoom);
   };
 
   const handleZoomReset = () => {
     document.body.style.zoom = '1';
-    localStorage.setItem('fabric_zoom', '1');
+    localStorage.setItem('cortex_zoom', '1');
   };
 
   // Fullscreen handler
@@ -2217,7 +2217,7 @@ export function Layout(props: ParentProps) {
 
   // Restore zoom on load
   onMount(() => {
-    const savedZoom = localStorage.getItem('fabric_zoom');
+    const savedZoom = localStorage.getItem('cortex_zoom');
     if (savedZoom) {
       document.body.style.zoom = savedZoom;
     }

@@ -185,7 +185,7 @@ impl SeatbeltSandbox {
         // Profile header and default deny
         profile.push_str(
             r#"(version 1)
-; Fabric Sandbox - Security-hardened macOS sandbox profile
+; Cortex Sandbox - Security-hardened macOS sandbox profile
 ; Generated with explicit deny rules and restricted access
 
 ; CRITICAL: Deny all operations by default

@@ -1,6 +1,6 @@
-//! Fabric Desktop Extension System
+//! Cortex Desktop Extension System
 //!
-//! This module provides the extension management system for Fabric Desktop,
+//! This module provides the extension management system for Cortex Desktop,
 //! including loading, installing, enabling/disabling, and managing extensions.
 
 use serde::{Deserialize, Serialize};
@@ -36,7 +36,7 @@ pub struct ExtensionManifest {
     /// Extension repository URL
     #[serde(default)]
     pub repository: Option<String>,
-    /// Minimum Fabric Desktop version required
+    /// Minimum Cortex Desktop version required
     #[serde(default)]
     pub engines: Option<EngineRequirements>,
     /// Extension keywords for search
@@ -50,9 +50,9 @@ pub struct ExtensionManifest {
 /// Engine requirements for compatibility checking
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct EngineRequirements {
-    /// Minimum Fabric Desktop version
+    /// Minimum Cortex Desktop version
     #[serde(default)]
-    pub fabric: Option<String>,
+    pub Cortex: Option<String>,
 }
 
 /// Extension contributions - what the extension provides
@@ -245,7 +245,7 @@ pub enum ExtensionSource {
 // ============================================================================
 
 /// Environment variable name for custom extension host path
-const EXTENSION_HOST_ENV_VAR: &str = "FABRIC_EXTENSION_HOST_PATH";
+const EXTENSION_HOST_ENV_VAR: &str = "cortex_EXTENSION_HOST_PATH";
 
 /// Relative path to extension host script from various base directories
 const EXTENSION_HOST_RELATIVE_PATH: &str = "extension-host/dist/index.js";
@@ -253,13 +253,13 @@ const EXTENSION_HOST_RELATIVE_PATH: &str = "extension-host/dist/index.js";
 /// Resolve the extension host script path using multiple fallback strategies.
 ///
 /// Resolution order:
-/// 1. Environment variable `FABRIC_EXTENSION_HOST_PATH` (if set)
+/// 1. Environment variable `cortex_EXTENSION_HOST_PATH` (if set)
 /// 2. Tauri resource directory (for bundled apps)
 /// 3. Relative to current executable (for portable installs)
 /// 4. Standard install locations:
-///    - Windows: %LOCALAPPDATA%\fabric\extension-host\dist\index.js
-///    - macOS: ~/Library/Application Support/fabric/extension-host/dist/index.js
-///    - Linux: ~/.local/share/fabric/extension-host/dist/index.js
+///    - Windows: %LOCALAPPDATA%\Cortex\extension-host\dist\index.js
+///    - macOS: ~/Library/Application Support/Cortex/extension-host/dist/index.js
+///    - Linux: ~/.local/share/Cortex/extension-host/dist/index.js
 /// 5. Development paths relative to the desktop directory
 fn resolve_extension_host_path(app: &AppHandle) -> Result<PathBuf, String> {
     // 1. Check environment variable first (highest priority for custom deployments)
@@ -316,7 +316,7 @@ fn resolve_extension_host_path(app: &AppHandle) -> Result<PathBuf, String> {
 
     // 4. Check standard platform-specific install locations
     if let Some(data_dir) = get_platform_data_dir() {
-        let path = data_dir.join("fabric").join(EXTENSION_HOST_RELATIVE_PATH);
+        let path = data_dir.join("Cortex").join(EXTENSION_HOST_RELATIVE_PATH);
         if path.exists() {
             info!(
                 "Using extension host from platform data directory: {:?}",
@@ -876,7 +876,7 @@ pub fn preload_extensions(app: &AppHandle) -> Result<(), String> {
 fn extensions_directory_path() -> PathBuf {
     dirs::home_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join(".fabric")
+        .join(".cortex")
         .join("extensions")
 }
 
@@ -1049,43 +1049,43 @@ pub async fn search_marketplace(
     // Mock marketplace data
     let mock_extensions = vec![
         MarketplaceExtension {
-            name: "fabric-theme-dracula".to_string(),
+            name: "Cortex-theme-dracula".to_string(),
             version: "1.0.0".to_string(),
-            description: "Dracula theme for Fabric Desktop".to_string(),
-            author: "Fabric Community".to_string(),
+            description: "Dracula theme for Cortex Desktop".to_string(),
+            author: "Cortex Community".to_string(),
             downloads: 12500,
             rating: 4.8,
             icon_url: None,
-            repository_url: Some("https://github.com/fabric/theme-dracula".to_string()),
-            download_url: "https://marketplace.fabric.ai/extensions/fabric-theme-dracula"
+            repository_url: Some("https://github.com/Cortex/theme-dracula".to_string()),
+            download_url: "https://marketplace.cortex.ai/extensions/Cortex-theme-dracula"
                 .to_string(),
             categories: vec!["Themes".to_string()],
             updated_at: "2024-12-20".to_string(),
         },
         MarketplaceExtension {
-            name: "fabric-language-rust".to_string(),
+            name: "Cortex-language-rust".to_string(),
             version: "2.1.0".to_string(),
             description: "Enhanced Rust language support with syntax highlighting".to_string(),
-            author: "Fabric Team".to_string(),
+            author: "Cortex Team".to_string(),
             downloads: 45000,
             rating: 4.9,
             icon_url: None,
-            repository_url: Some("https://github.com/fabric/language-rust".to_string()),
-            download_url: "https://marketplace.fabric.ai/extensions/fabric-language-rust"
+            repository_url: Some("https://github.com/Cortex/language-rust".to_string()),
+            download_url: "https://marketplace.cortex.ai/extensions/Cortex-language-rust"
                 .to_string(),
             categories: vec!["Languages".to_string()],
             updated_at: "2024-12-18".to_string(),
         },
         MarketplaceExtension {
-            name: "fabric-ai-assistant".to_string(),
+            name: "Cortex-ai-assistant".to_string(),
             version: "1.5.0".to_string(),
             description: "AI-powered coding assistant panel".to_string(),
-            author: "Fabric Team".to_string(),
+            author: "Cortex Team".to_string(),
             downloads: 78000,
             rating: 4.7,
             icon_url: None,
-            repository_url: Some("https://github.com/fabric/ai-assistant".to_string()),
-            download_url: "https://marketplace.fabric.ai/extensions/fabric-ai-assistant"
+            repository_url: Some("https://github.com/Cortex/ai-assistant".to_string()),
+            download_url: "https://marketplace.cortex.ai/extensions/Cortex-ai-assistant"
                 .to_string(),
             categories: vec!["Panels".to_string(), "AI".to_string()],
             updated_at: "2024-12-22".to_string(),
@@ -1135,7 +1135,7 @@ pub async fn install_from_marketplace(
     // Create a temp directory for download (blocking operation)
     let extension_name_clone = extension_name.clone();
     let temp_dir = tokio::task::spawn_blocking(move || {
-        let temp_dir = std::env::temp_dir().join(format!("fabric_ext_{}", extension_name_clone));
+        let temp_dir = std::env::temp_dir().join(format!("cortex_ext_{}", extension_name_clone));
         if temp_dir.exists() {
             fs::remove_dir_all(&temp_dir)
                 .map_err(|e| format!("Failed to clean temp directory: {}", e))?;

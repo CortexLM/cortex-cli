@@ -267,8 +267,8 @@ export interface MultiRepoContextValue {
 // Constants
 // ============================================================================
 
-const STORAGE_KEY = "fabric_multi_repo_state";
-const GIT_SETTINGS_KEY = "fabric_git_settings";
+const STORAGE_KEY = "cortex_multi_repo_state";
+const GIT_SETTINGS_KEY = "cortex_git_settings";
 const REFRESH_INTERVAL = 30000; // 30 seconds - deprecated, kept for reference only
 
 // Default git settings for autofetch, rebase, prune, and tags

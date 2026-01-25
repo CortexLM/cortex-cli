@@ -2,8 +2,8 @@
 //!
 //! This module handles the VSCode-style settings hierarchy:
 //! 1. Workspace folder settings (.vscode/settings.json in each folder)
-//! 2. Workspace settings (*.code-workspace file or .fabric/settings.json)
-//! 3. User settings (AppData/fabric/settings.json)
+//! 2. Workspace settings (*.code-workspace file or .cortex/settings.json)
+//! 3. User settings (AppData/Cortex/settings.json)
 //! 4. Default settings
 //!
 //! Language-specific settings are supported via "[languageId]": { ... } syntax.
@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use tauri::Manager;
 use tracing::{info, warn};
 
-/// Workspace settings stored in .fabric/settings.json or .vscode/settings.json
+/// Workspace settings stored in .cortex/settings.json or .vscode/settings.json
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct WorkspaceSettings {
     #[serde(flatten)]
@@ -63,14 +63,14 @@ fn ensure_vscode_folder(workspace_path: &Path) -> Result<PathBuf, String> {
     Ok(vscode_dir)
 }
 
-/// Ensure the .fabric directory exists in the workspace
-fn ensure_fabric_folder(workspace_path: &Path) -> Result<PathBuf, String> {
-    let fabric_dir = workspace_path.join(".fabric");
-    if !fabric_dir.exists() {
-        fs::create_dir_all(&fabric_dir)
-            .map_err(|e| format!("Failed to create .fabric directory: {}", e))?;
+/// Ensure the .cortex directory exists in the workspace
+fn ensure_cortex_folder(workspace_path: &Path) -> Result<PathBuf, String> {
+    let cortex_dir = workspace_path.join(".cortex");
+    if !cortex_dir.exists() {
+        fs::create_dir_all(&cortex_dir)
+            .map_err(|e| format!("Failed to create .cortex directory: {}", e))?;
     }
-    Ok(fabric_dir)
+    Ok(cortex_dir)
 }
 
 /// Read settings from a .vscode/settings.json file
@@ -88,9 +88,9 @@ fn read_vscode_settings(workspace_path: &Path) -> Result<Value, String> {
     parse_jsonc(&content)
 }
 
-/// Read settings from a .fabric/settings.json file
-fn read_fabric_settings(workspace_path: &Path) -> Result<Value, String> {
-    let settings_path = workspace_path.join(".fabric").join("settings.json");
+/// Read settings from a .cortex/settings.json file
+fn read_cortex_settings(workspace_path: &Path) -> Result<Value, String> {
+    let settings_path = workspace_path.join(".cortex").join("settings.json");
 
     if !settings_path.exists() {
         return Ok(Value::Object(Map::new()));
@@ -191,10 +191,10 @@ fn write_vscode_settings(workspace_path: &Path, settings: &Value) -> Result<(), 
     Ok(())
 }
 
-/// Write settings to a .fabric/settings.json file
-fn write_fabric_settings(workspace_path: &Path, settings: &Value) -> Result<(), String> {
-    let fabric_dir = ensure_fabric_folder(workspace_path)?;
-    let settings_path = fabric_dir.join("settings.json");
+/// Write settings to a .cortex/settings.json file
+fn write_cortex_settings(workspace_path: &Path, settings: &Value) -> Result<(), String> {
+    let cortex_dir = ensure_cortex_folder(workspace_path)?;
+    let settings_path = cortex_dir.join("settings.json");
 
     let content = serde_json::to_string_pretty(settings)
         .map_err(|e| format!("Failed to serialize settings: {}", e))?;
@@ -292,7 +292,7 @@ fn remove_nested_value(obj: &mut Value, key: &str) -> bool {
 pub async fn settings_get_workspace(workspace_path: String) -> Result<Value, String> {
     let path = PathBuf::from(&workspace_path);
 
-    // Try .vscode/settings.json first, then .fabric/settings.json
+    // Try .vscode/settings.json first, then .cortex/settings.json
     let vscode_settings = read_vscode_settings(&path);
     if let Ok(settings) = vscode_settings {
         if let Value::Object(ref map) = settings {
@@ -302,8 +302,8 @@ pub async fn settings_get_workspace(workspace_path: String) -> Result<Value, Str
         }
     }
 
-    // Fall back to .fabric/settings.json
-    read_fabric_settings(&path)
+    // Fall back to .cortex/settings.json
+    read_cortex_settings(&path)
 }
 
 /// Set a single setting in workspace settings
@@ -322,7 +322,7 @@ pub async fn settings_set_workspace(
     let mut settings = if use_vscode {
         read_vscode_settings(&path)?
     } else {
-        read_fabric_settings(&path).unwrap_or_else(|_| Value::Object(Map::new()))
+        read_cortex_settings(&path).unwrap_or_else(|_| Value::Object(Map::new()))
     };
 
     // Set the value
@@ -332,7 +332,7 @@ pub async fn settings_set_workspace(
     if use_vscode {
         write_vscode_settings(&path, &settings)
     } else {
-        write_fabric_settings(&path, &settings)
+        write_cortex_settings(&path, &settings)
     }
 }
 
@@ -348,7 +348,7 @@ pub async fn settings_remove_workspace(workspace_path: String, key: String) -> R
     let mut settings = if use_vscode {
         read_vscode_settings(&path)?
     } else {
-        read_fabric_settings(&path)?
+        read_cortex_settings(&path)?
     };
 
     // Remove the value
@@ -358,7 +358,7 @@ pub async fn settings_remove_workspace(workspace_path: String, key: String) -> R
     if use_vscode {
         write_vscode_settings(&path, &settings)
     } else {
-        write_fabric_settings(&path, &settings)
+        write_cortex_settings(&path, &settings)
     }
 }
 
@@ -370,12 +370,12 @@ pub async fn settings_set_workspace_file(
 ) -> Result<(), String> {
     let path = PathBuf::from(&workspace_path);
 
-    // Prefer .vscode if it exists, otherwise use .fabric
+    // Prefer .vscode if it exists, otherwise use .cortex
     let vscode_path = path.join(".vscode").join("settings.json");
     if vscode_path.exists() || path.join(".vscode").exists() {
         write_vscode_settings(&path, &content)
     } else {
-        write_fabric_settings(&path, &content)
+        write_cortex_settings(&path, &content)
     }
 }
 
@@ -394,8 +394,8 @@ pub async fn settings_get_folder(folder_path: String) -> Result<Value, String> {
         }
     }
 
-    // Fall back to .fabric/settings.json
-    read_fabric_settings(&path)
+    // Fall back to .cortex/settings.json
+    read_cortex_settings(&path)
 }
 
 /// Set folder-specific settings
@@ -414,7 +414,7 @@ pub async fn settings_set_folder(
     let mut settings = if use_vscode {
         read_vscode_settings(&path).unwrap_or_else(|_| Value::Object(Map::new()))
     } else {
-        read_fabric_settings(&path).unwrap_or_else(|_| Value::Object(Map::new()))
+        read_cortex_settings(&path).unwrap_or_else(|_| Value::Object(Map::new()))
     };
 
     // Set the value
@@ -424,7 +424,7 @@ pub async fn settings_set_folder(
     if use_vscode {
         write_vscode_settings(&path, &settings)
     } else {
-        write_fabric_settings(&path, &settings)
+        write_cortex_settings(&path, &settings)
     }
 }
 
@@ -438,7 +438,7 @@ pub async fn settings_set_folder_file(folder_path: String, content: Value) -> Re
     if vscode_path.exists() || path.join(".vscode").exists() {
         write_vscode_settings(&path, &content)
     } else {
-        write_fabric_settings(&path, &content)
+        write_cortex_settings(&path, &content)
     }
 }
 
@@ -479,7 +479,7 @@ pub async fn settings_set_language(
 
         // Read existing settings
         let mut settings = read_vscode_settings(&path)
-            .or_else(|_| read_fabric_settings(&path))
+            .or_else(|_| read_cortex_settings(&path))
             .unwrap_or_else(|_| Value::Object(Map::new()));
 
         // Get or create language section
@@ -500,7 +500,7 @@ pub async fn settings_set_language(
         if vscode_path.exists() {
             write_vscode_settings(&path, &settings)
         } else {
-            write_fabric_settings(&path, &settings)
+            write_cortex_settings(&path, &settings)
         }
     } else {
         Err("Workspace path required for language settings".to_string())
@@ -650,10 +650,10 @@ pub async fn settings_get_workspace_path(workspace_path: String) -> Result<Strin
         return Ok(vscode_path.to_string_lossy().to_string());
     }
 
-    // Check for .fabric/settings.json
-    let fabric_path = path.join(".fabric").join("settings.json");
-    if fabric_path.exists() {
-        return Ok(fabric_path.to_string_lossy().to_string());
+    // Check for .cortex/settings.json
+    let cortex_path = path.join(".cortex").join("settings.json");
+    if cortex_path.exists() {
+        return Ok(cortex_path.to_string_lossy().to_string());
     }
 
     // Return .vscode path as default (will be created if needed)

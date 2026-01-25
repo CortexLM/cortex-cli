@@ -25,4 +25,4 @@ pub enum ShareError {
 pub type Result<T> = std::result::Result<T, ShareError>;
 
 /// Default API URL for sharing.
-pub const DEFAULT_SHARE_API: &str = "https://api.fabric.ai";
+pub const DEFAULT_SHARE_API: &str = "https://api.cortex.ai";

@@ -1,6 +1,6 @@
-//! Experimental features integration for fabric-core.
+//! Experimental features integration for Cortex-core.
 //!
-//! Connects fabric-experimental to manage feature flags.
+//! Connects Cortex-experimental to manage feature flags.
 
 use cortex_experimental::registry::get_builtin_features;
 use cortex_experimental::{Feature, FeatureInfo, FeatureRegistry, FeatureStage, FeaturesConfig};

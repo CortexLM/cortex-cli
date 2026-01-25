@@ -86,7 +86,7 @@ const AUDIO_DURATIONS: Record<AudioSignalType, number[]> = {
 };
 
 /** Storage key for persisting accessibility settings */
-const STORAGE_KEY = "fabric_accessibility_settings";
+const STORAGE_KEY = "cortex_accessibility_settings";
 
 /** Default accessibility state */
 const DEFAULT_STATE: AccessibilityState = {

@@ -13,10 +13,10 @@
   --notification-border: var(--jb-border-divider);
   
   /* Severity Icon Colors */
-  --notification-error-icon: var(--fabric-error);
-  --notification-warning-icon: var(--fabric-warning);
+  --notification-error-icon: var(--cortex-error);
+  --notification-warning-icon: var(--cortex-warning);
   --notification-info-icon: var(--jb-border-focus);
-  --notification-success-icon: var(--fabric-success);
+  --notification-success-icon: var(--cortex-success);
   
   /* Link Colors */
   --notification-link: var(--jb-border-focus);
@@ -152,13 +152,13 @@
 .notification-list-item-icon.codicon-error,
 .notification-list-item-icon--error,
 .notification-icon.error {
-  color: var(--fabric-error) !important;
+  color: var(--cortex-error) !important;
 }
 
 .notification-list-item-icon.codicon-warning,
 .notification-list-item-icon--warning,
 .notification-icon.warning {
-  color: var(--fabric-warning) !important;
+  color: var(--cortex-warning) !important;
 }
 
 .notification-list-item-icon.codicon-info,
@@ -169,7 +169,7 @@
 
 .notification-list-item-icon--success,
 .notification-icon.success {
-  color: var(--fabric-success) !important;
+  color: var(--cortex-success) !important;
 }
 
 /* =============================================================================
@@ -604,7 +604,7 @@
   position: fixed;
   right: 16px;
   bottom: 30px;
-  z-index: var(--fabric-z-notifications, 1000);
+  z-index: var(--cortex-z-notifications, 1000);
   width: 380px;
   max-width: calc(100vw - 32px);
   max-height: 450px;
@@ -628,8 +628,8 @@
 .notification-dnd-banner {
   display: flex;
   align-items: center;
-  gap: var(--fabric-space-md, 8px);
-  padding: var(--fabric-space-sm, 4px) var(--fabric-space-lg, 12px);
+  gap: var(--cortex-space-md, 8px);
+  padding: var(--cortex-space-sm, 4px) var(--cortex-space-lg, 12px);
   background: rgba(245, 158, 11, 0.15);
   border-bottom: 1px solid var(--jb-border-divider);
   flex-shrink: 0;
@@ -638,7 +638,7 @@
 .notification-dnd-banner-icon {
   width: 14px;
   height: 14px;
-  color: var(--fabric-warning);
+  color: var(--cortex-warning);
 }
 
 /* =============================================================================
@@ -658,7 +658,7 @@
    ============================================================================= */
 
 .notification-group-header {
-  padding: var(--fabric-space-sm, 4px) var(--fabric-space-lg, 12px);
+  padding: var(--cortex-space-sm, 4px) var(--cortex-space-lg, 12px);
   background: var(--jb-panel);
   border-bottom: 1px solid var(--jb-border-divider);
 }
@@ -676,7 +676,7 @@
    ============================================================================= */
 
 .toast-progress-container {
-  margin-top: var(--fabric-space-md, 8px);
+  margin-top: var(--cortex-space-md, 8px);
   height: 4px;
   background: var(--jb-surface-hover);
   border-radius: 2px;
@@ -691,7 +691,7 @@
 }
 
 .toast-progress-text {
-  margin-top: var(--fabric-space-xs, 2px);
+  margin-top: var(--cortex-space-xs, 2px);
   font-size: var(--jb-font-size-xs, 10px);
   color: var(--jb-text-muted-color);
 }

@@ -26,12 +26,12 @@ impl PluginLoader {
     pub fn with_defaults(mut self) -> Self {
         // Global plugins
         if let Some(home) = dirs::home_dir() {
-            self.search_paths.push(home.join(".config/fabric/plugins"));
-            self.search_paths.push(home.join(".fabric/plugins"));
+            self.search_paths.push(home.join(".config/Cortex/plugins"));
+            self.search_paths.push(home.join(".cortex/plugins"));
         }
 
         // Local plugins
-        self.search_paths.push(PathBuf::from(".fabric/plugins"));
+        self.search_paths.push(PathBuf::from(".cortex/plugins"));
 
         self
     }

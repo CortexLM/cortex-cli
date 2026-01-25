@@ -106,10 +106,10 @@ export interface CopilotModel {
 // Storage Keys
 // ============================================================================
 
-const STORAGE_KEY_OAUTH_TOKEN = "fabric_copilot_oauth_token";
-const STORAGE_KEY_API_TOKEN = "fabric_copilot_api_token";
-const STORAGE_KEY_ENABLED = "fabric_copilot_enabled";
-const STORAGE_KEY_SETTINGS = "fabric_copilot_settings";
+const STORAGE_KEY_OAUTH_TOKEN = "cortex_copilot_oauth_token";
+const STORAGE_KEY_API_TOKEN = "cortex_copilot_api_token";
+const STORAGE_KEY_ENABLED = "cortex_copilot_enabled";
+const STORAGE_KEY_SETTINGS = "cortex_copilot_settings";
 
 // ============================================================================
 // GitHub OAuth Configuration

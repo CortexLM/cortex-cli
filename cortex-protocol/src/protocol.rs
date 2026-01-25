@@ -1,4 +1,4 @@
-//! Core protocol types for Fabric session communication.
+//! Core protocol types for Cortex session communication.
 //!
 //! Uses a SQ (Submission Queue) / EQ (Event Queue) pattern to asynchronously
 //! communicate between user and agent.
@@ -24,7 +24,7 @@ pub const USER_INSTRUCTIONS_OPEN_TAG: &str = "<user_instructions>";
 pub const USER_INSTRUCTIONS_CLOSE_TAG: &str = "</user_instructions>";
 pub const ENVIRONMENT_CONTEXT_OPEN_TAG: &str = "<environment_context>";
 pub const ENVIRONMENT_CONTEXT_CLOSE_TAG: &str = "</environment_context>";
-pub const USER_MESSAGE_BEGIN: &str = "## My request for Fabric:";
+pub const USER_MESSAGE_BEGIN: &str = "## My request for Cortex:";
 
 // ============================================================
 // Submission Queue (User -> Agent)
@@ -1306,7 +1306,7 @@ pub enum TurnAbortReason {
 pub struct ErrorEvent {
     pub message: String,
     #[serde(default)]
-    pub fabric_error_info: Option<CortexErrorInfo>,
+    pub cortex_error_info: Option<CortexErrorInfo>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, JsonSchema)]
@@ -1334,7 +1334,7 @@ pub struct WarningEvent {
 pub struct StreamErrorEvent {
     pub message: String,
     #[serde(default)]
-    pub fabric_error_info: Option<CortexErrorInfo>,
+    pub cortex_error_info: Option<CortexErrorInfo>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, JsonSchema)]

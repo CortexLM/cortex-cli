@@ -1,30 +1,30 @@
-//! Fabric Desktop CLI
+//! Cortex Desktop CLI
 //!
-//! A command-line interface for launching and controlling Fabric Desktop.
+//! A command-line interface for launching and controlling Cortex Desktop.
 //!
 //! # Usage Examples
 //!
 //! ```bash
 //! # Open current directory
-//! fabric .
+//! Cortex .
 //!
 //! # Open a specific folder
-//! fabric /path/to/project
+//! Cortex /path/to/project
 //!
 //! # Open a file
-//! fabric src/main.rs
+//! Cortex src/main.rs
 //!
 //! # Open at specific line and column
-//! fabric --goto src/main.rs:42:10
+//! Cortex --goto src/main.rs:42:10
 //!
 //! # Open in new window
-//! fabric --new-window /path/to/project
+//! Cortex --new-window /path/to/project
 //!
 //! # Open and wait for close
-//! fabric --wait /path/to/file
+//! Cortex --wait /path/to/file
 //!
 //! # Diff two files
-//! fabric --diff file1.rs file2.rs
+//! Cortex --diff file1.rs file2.rs
 //! ```
 
 use anyhow::{Context, Result};
@@ -33,13 +33,13 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use tracing::{debug, error, info, warn};
 
-/// Fabric Desktop CLI - Open files and folders in Fabric Desktop
+/// Cortex Desktop CLI - Open files and folders in Cortex Desktop
 #[derive(Parser, Debug)]
-#[command(name = "fabric")]
+#[command(name = "Cortex")]
 #[command(author, version)]
-#[command(about = "Open files and folders in Fabric Desktop", long_about = None)]
+#[command(about = "Open files and folders in Cortex Desktop", long_about = None)]
 #[command(
-    override_usage = "fabric [OPTIONS] [PATH]\n       fabric --goto <FILE:LINE[:COLUMN]>\n       fabric --diff <FILE1> <FILE2>"
+    override_usage = "Cortex [OPTIONS] [PATH]\n       Cortex --goto <FILE:LINE[:COLUMN]>\n       Cortex --diff <FILE1> <FILE2>"
 )]
 struct Cli {
     /// Path to open (file or folder). Use '.' for current directory.
@@ -179,31 +179,31 @@ fn build_deep_link(action: &DeepLinkAction) -> String {
     match action {
         DeepLinkAction::OpenFile { path } => {
             let encoded = urlencoding::encode(&normalize_path(path));
-            format!("fabric://file/{encoded}")
+            format!("Cortex://file/{encoded}")
         }
         DeepLinkAction::OpenFolder { path } => {
             let encoded = urlencoding::encode(&normalize_path(path));
-            format!("fabric://open?folder={encoded}")
+            format!("Cortex://open?folder={encoded}")
         }
         DeepLinkAction::OpenGoto { path, line, column } => {
             let encoded = urlencoding::encode(&normalize_path(path));
             match column {
-                Some(col) => format!("fabric://goto/{encoded}?line={line}&column={col}"),
-                None => format!("fabric://goto/{encoded}?line={line}"),
+                Some(col) => format!("Cortex://goto/{encoded}?line={line}&column={col}"),
+                None => format!("Cortex://goto/{encoded}?line={line}"),
             }
         }
         DeepLinkAction::OpenDiff { file1, file2 } => {
             let encoded1 = urlencoding::encode(&normalize_path(file1));
             let encoded2 = urlencoding::encode(&normalize_path(file2));
-            format!("fabric://diff?left={encoded1}&right={encoded2}")
+            format!("Cortex://diff?left={encoded1}&right={encoded2}")
         }
         DeepLinkAction::NewWindow { path } => {
             let encoded = urlencoding::encode(&normalize_path(path));
-            format!("fabric://open?folder={encoded}&new_window=true")
+            format!("Cortex://open?folder={encoded}&new_window=true")
         }
         DeepLinkAction::AddFolder { path } => {
             let encoded = urlencoding::encode(&normalize_path(path));
-            format!("fabric://add?folder={encoded}")
+            format!("Cortex://add?folder={encoded}")
         }
     }
 }
@@ -236,8 +236,8 @@ enum DeepLinkAction {
     AddFolder { path: PathBuf },
 }
 
-/// Check if Fabric Desktop is currently running
-fn is_fabric_running() -> bool {
+/// Check if Cortex Desktop is currently running
+fn is_Cortex_running() -> bool {
     use sysinfo::System;
 
     let mut system = System::new();
@@ -245,8 +245,8 @@ fn is_fabric_running() -> bool {
 
     for process in system.processes().values() {
         let name = process.name().to_string_lossy().to_lowercase();
-        if name.contains("fabric") && (name.contains("desktop") || name.contains("tauri")) {
-            debug!("Found running Fabric process: {}", name);
+        if name.contains("Cortex") && (name.contains("desktop") || name.contains("tauri")) {
+            debug!("Found running Cortex process: {}", name);
             return true;
         }
     }
@@ -254,8 +254,8 @@ fn is_fabric_running() -> bool {
     false
 }
 
-/// Get the path to Fabric Desktop executable
-fn get_fabric_desktop_path() -> Option<PathBuf> {
+/// Get the path to Cortex Desktop executable
+fn get_Cortex_desktop_path() -> Option<PathBuf> {
     // Check common installation locations
 
     #[cfg(target_os = "windows")]
@@ -263,8 +263,8 @@ fn get_fabric_desktop_path() -> Option<PathBuf> {
         // Windows: Check Program Files and Local AppData
         if let Some(local_app_data) = dirs::data_local_dir() {
             let paths = [
-                local_app_data.join("Programs").join("Fabric Desktop").join("Fabric Desktop.exe"),
-                local_app_data.join("Fabric Desktop").join("Fabric Desktop.exe"),
+                local_app_data.join("Programs").join("Cortex Desktop").join("Cortex Desktop.exe"),
+                local_app_data.join("Cortex Desktop").join("Cortex Desktop.exe"),
             ];
             for path in paths {
                 if path.exists() {
@@ -274,7 +274,7 @@ fn get_fabric_desktop_path() -> Option<PathBuf> {
         }
 
         if let Some(program_files) = std::env::var_os("ProgramFiles") {
-            let path = PathBuf::from(program_files).join("Fabric Desktop").join("Fabric Desktop.exe");
+            let path = PathBuf::from(program_files).join("Cortex Desktop").join("Cortex Desktop.exe");
             if path.exists() {
                 return Some(path);
             }
@@ -284,9 +284,9 @@ fn get_fabric_desktop_path() -> Option<PathBuf> {
     #[cfg(target_os = "macos")]
     {
         let paths = [
-            PathBuf::from("/Applications/Fabric Desktop.app/Contents/MacOS/Fabric Desktop"),
+            PathBuf::from("/Applications/Cortex Desktop.app/Contents/MacOS/Cortex Desktop"),
             dirs::home_dir()
-                .map(|h| h.join("Applications/Fabric Desktop.app/Contents/MacOS/Fabric Desktop"))
+                .map(|h| h.join("Applications/Cortex Desktop.app/Contents/MacOS/Cortex Desktop"))
                 .unwrap_or_default(),
         ];
         for path in paths {
@@ -299,11 +299,11 @@ fn get_fabric_desktop_path() -> Option<PathBuf> {
     #[cfg(target_os = "linux")]
     {
         let paths = [
-            PathBuf::from("/usr/bin/fabric-desktop"),
-            PathBuf::from("/usr/local/bin/fabric-desktop"),
-            PathBuf::from("/opt/Fabric Desktop/fabric-desktop"),
+            PathBuf::from("/usr/bin/Cortex-desktop"),
+            PathBuf::from("/usr/local/bin/Cortex-desktop"),
+            PathBuf::from("/opt/Cortex Desktop/Cortex-desktop"),
             dirs::home_dir()
-                .map(|h| h.join(".local/bin/fabric-desktop"))
+                .map(|h| h.join(".local/bin/Cortex-desktop"))
                 .unwrap_or_default(),
         ];
         for path in paths {
@@ -353,21 +353,21 @@ fn open_deep_link(url: &str) -> Result<()> {
     Ok(())
 }
 
-/// Launch Fabric Desktop with arguments
-fn launch_fabric_desktop(args: &[&str]) -> Result<std::process::Child> {
-    let exe_path = get_fabric_desktop_path().context(
-        "Fabric Desktop not found. Please ensure it is installed and in your PATH, \
-         or set FABRIC_DESKTOP_PATH environment variable.",
+/// Launch Cortex Desktop with arguments
+fn launch_Cortex_desktop(args: &[&str]) -> Result<std::process::Child> {
+    let exe_path = get_Cortex_desktop_path().context(
+        "Cortex Desktop not found. Please ensure it is installed and in your PATH, \
+         or set Cortex_DESKTOP_PATH environment variable.",
     )?;
 
-    debug!("Launching Fabric Desktop from: {:?} with args: {:?}", exe_path, args);
+    debug!("Launching Cortex Desktop from: {:?} with args: {:?}", exe_path, args);
 
     Command::new(&exe_path)
         .args(args)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
-        .with_context(|| format!("Failed to launch Fabric Desktop from {:?}", exe_path))
+        .with_context(|| format!("Failed to launch Cortex Desktop from {:?}", exe_path))
 }
 
 /// Execute the CLI action
@@ -387,19 +387,19 @@ fn execute(cli: &Cli) -> Result<()> {
     info!("Action: {:?}", action);
     debug!("Deep link URL: {}", url);
 
-    // Check if Fabric Desktop is running
-    let is_running = is_fabric_running();
-    debug!("Fabric Desktop running: {}", is_running);
+    // Check if Cortex Desktop is running
+    let is_running = is_Cortex_running();
+    debug!("Cortex Desktop running: {}", is_running);
 
     if is_running {
         // Send deep link to running instance
         open_deep_link(&url)?;
     } else {
-        // Launch Fabric Desktop with the deep link
-        info!("Fabric Desktop not running, launching...");
+        // Launch Cortex Desktop with the deep link
+        info!("Cortex Desktop not running, launching...");
 
         // Try to launch and pass the deep link
-        match launch_fabric_desktop(&[&url]) {
+        match launch_Cortex_desktop(&[&url]) {
             Ok(child) => {
                 if cli.wait {
                     // Wait for the process to exit
@@ -407,18 +407,18 @@ fn execute(cli: &Cli) -> Result<()> {
                     match output {
                         Ok(out) => {
                             if !out.status.success() {
-                                warn!("Fabric Desktop exited with status: {}", out.status);
+                                warn!("Cortex Desktop exited with status: {}", out.status);
                             }
                         }
                         Err(e) => {
-                            error!("Error waiting for Fabric Desktop: {}", e);
+                            error!("Error waiting for Cortex Desktop: {}", e);
                         }
                     }
                 }
             }
             Err(e) => {
                 // Fallback: try opening the deep link directly
-                warn!("Failed to launch Fabric Desktop directly: {}. Trying deep link...", e);
+                warn!("Failed to launch Cortex Desktop directly: {}. Trying deep link...", e);
                 open_deep_link(&url)?;
             }
         }
@@ -426,7 +426,7 @@ fn execute(cli: &Cli) -> Result<()> {
 
     // If wait flag is set and we used deep link, we need to poll for process exit
     if cli.wait && is_running {
-        info!("Waiting for Fabric Desktop to close the file/folder...");
+        info!("Waiting for Cortex Desktop to close the file/folder...");
         // In a real implementation, we'd use IPC to wait for the specific file/folder
         // For now, we just return immediately when using deep links to running instance
         warn!("--wait flag with running instance requires IPC (not fully implemented)");
@@ -522,28 +522,28 @@ fn main() -> Result<()> {
     // Handle subcommands
     match &cli.command {
         Some(Commands::Version) => {
-            println!("fabric-desktop-cli {}", env!("CARGO_PKG_VERSION"));
-            println!("Fabric Desktop CLI for opening files and folders");
+            println!("Cortex-desktop-cli {}", env!("CARGO_PKG_VERSION"));
+            println!("Cortex Desktop CLI for opening files and folders");
             return Ok(());
         }
         Some(Commands::Help) => {
-            println!("Fabric Desktop CLI");
+            println!("Cortex Desktop CLI");
             println!();
             println!("USAGE:");
-            println!("    fabric [OPTIONS] [PATH]");
-            println!("    fabric --goto <FILE:LINE[:COLUMN]>");
-            println!("    fabric --diff <FILE1> <FILE2>");
+            println!("    Cortex [OPTIONS] [PATH]");
+            println!("    Cortex --goto <FILE:LINE[:COLUMN]>");
+            println!("    Cortex --diff <FILE1> <FILE2>");
             println!();
             println!("EXAMPLES:");
-            println!("    fabric .                        Open current directory");
-            println!("    fabric /path/to/project         Open a folder");
-            println!("    fabric src/main.rs              Open a file");
-            println!("    fabric --goto src/main.rs:42    Open file at line 42");
-            println!("    fabric -g src/main.rs:42:10     Open file at line 42, column 10");
-            println!("    fabric --new-window .           Open in a new window");
-            println!("    fabric --wait file.txt          Wait for file to be closed");
-            println!("    fabric --diff old.rs new.rs     Open diff view");
-            println!("    fabric --add ./lib              Add folder to workspace");
+            println!("    Cortex .                        Open current directory");
+            println!("    Cortex /path/to/project         Open a folder");
+            println!("    Cortex src/main.rs              Open a file");
+            println!("    Cortex --goto src/main.rs:42    Open file at line 42");
+            println!("    Cortex -g src/main.rs:42:10     Open file at line 42, column 10");
+            println!("    Cortex --new-window .           Open in a new window");
+            println!("    Cortex --wait file.txt          Wait for file to be closed");
+            println!("    Cortex --diff old.rs new.rs     Open diff view");
+            println!("    Cortex --add ./lib              Add folder to workspace");
             println!();
             println!("OPTIONS:");
             println!("    -g, --goto <FILE:LINE[:COL]>    Open at specific location");
@@ -597,7 +597,7 @@ mod tests {
             path: PathBuf::from("/test/file.rs"),
         };
         let url = build_deep_link(&action);
-        assert!(url.starts_with("fabric://file/"));
+        assert!(url.starts_with("Cortex://file/"));
         assert!(url.contains("file.rs"));
     }
 
@@ -607,7 +607,7 @@ mod tests {
             path: PathBuf::from("/test/project"),
         };
         let url = build_deep_link(&action);
-        assert!(url.starts_with("fabric://open?folder="));
+        assert!(url.starts_with("Cortex://open?folder="));
         assert!(url.contains("project"));
     }
 
@@ -619,7 +619,7 @@ mod tests {
             column: Some(10),
         };
         let url = build_deep_link(&action);
-        assert!(url.starts_with("fabric://goto/"));
+        assert!(url.starts_with("Cortex://goto/"));
         assert!(url.contains("line=42"));
         assert!(url.contains("column=10"));
     }
@@ -631,7 +631,7 @@ mod tests {
             file2: PathBuf::from("/test/new.rs"),
         };
         let url = build_deep_link(&action);
-        assert!(url.starts_with("fabric://diff?"));
+        assert!(url.starts_with("Cortex://diff?"));
         assert!(url.contains("left="));
         assert!(url.contains("right="));
     }

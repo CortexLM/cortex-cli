@@ -303,16 +303,16 @@ interface TerminalsContextValue {
 const TerminalsContext = createContext<TerminalsContextValue>();
 
 // Storage key for persisting profiles
-const PROFILES_STORAGE_KEY = "fabric_terminal_profiles";
-const DEFAULT_PROFILE_STORAGE_KEY = "fabric_terminal_default_profile";
-const GROUPS_STORAGE_KEY = "fabric_terminal_groups";
-const AUTO_REPLY_ENABLED_KEY = "fabric_terminal_auto_reply_enabled";
-const TERMINAL_NAMES_KEY = "fabric_terminal_custom_names";
-const TERMINAL_COLORS_KEY = "fabric_terminal_custom_colors";
-const PERSISTED_TERMINALS_KEY = "fabric_terminal_persisted";
-const RECENT_COMMANDS_KEY = "fabric_terminal_recent_commands";
-const COMMAND_HISTORY_KEY = "fabric_terminal_command_history";
-const TERMINAL_ENV_KEY = "fabric_terminal_environments";
+const PROFILES_STORAGE_KEY = "cortex_terminal_profiles";
+const DEFAULT_PROFILE_STORAGE_KEY = "cortex_terminal_default_profile";
+const GROUPS_STORAGE_KEY = "cortex_terminal_groups";
+const AUTO_REPLY_ENABLED_KEY = "cortex_terminal_auto_reply_enabled";
+const TERMINAL_NAMES_KEY = "cortex_terminal_custom_names";
+const TERMINAL_COLORS_KEY = "cortex_terminal_custom_colors";
+const PERSISTED_TERMINALS_KEY = "cortex_terminal_persisted";
+const RECENT_COMMANDS_KEY = "cortex_terminal_recent_commands";
+const COMMAND_HISTORY_KEY = "cortex_terminal_command_history";
+const TERMINAL_ENV_KEY = "cortex_terminal_environments";
 
 // ============================================================================
 // Run Command Configuration
@@ -2963,7 +2963,7 @@ export const TerminalsProvider: ParentComponent = (props) => {
     setAutoReplyEnabledState(newState);
     // Persist the state
     try {
-      localStorage.setItem("fabric_terminal_auto_reply_enabled", JSON.stringify(newState));
+      localStorage.setItem("cortex_terminal_auto_reply_enabled", JSON.stringify(newState));
     } catch (e) {
       terminalLogger.error("Failed to persist auto-reply enabled state:", e);
     }

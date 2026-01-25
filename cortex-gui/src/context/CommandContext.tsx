@@ -1079,9 +1079,9 @@ export function CommandProvider(props: { children: JSX.Element }) {
         label: "Clear Search History",
         category: "Search",
         action: () => {
-          localStorage.removeItem("fabric_search_history");
-          localStorage.removeItem("fabric_include_history");
-          localStorage.removeItem("fabric_exclude_history");
+          localStorage.removeItem("cortex_search_history");
+          localStorage.removeItem("cortex_include_history");
+          localStorage.removeItem("cortex_exclude_history");
           window.dispatchEvent(new CustomEvent("notification", {
             detail: { type: "success", message: "Search history cleared" }
           }));

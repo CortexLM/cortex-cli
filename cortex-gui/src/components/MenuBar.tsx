@@ -151,7 +151,7 @@ interface MenuBarProps {
 }
 
 // View mode state (persisted in localStorage)
-const VIEW_MODE_KEY = "fabric_view_mode";
+const VIEW_MODE_KEY = "cortex_view_mode";
 type ViewMode = "vibe" | "ide";
 
 export function MenuBar(props: MenuBarProps = {}) {

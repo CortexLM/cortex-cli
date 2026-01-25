@@ -1,4 +1,4 @@
-//! Caching utilities for Fabric.
+//! Caching utilities for Cortex.
 
 use std::collections::HashMap;
 use std::hash::Hash;

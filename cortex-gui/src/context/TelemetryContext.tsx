@@ -90,9 +90,9 @@ export function TelemetryProvider(props: TelemetryProviderProps) {
 
     // Track app launch
     if (client.isEnabled()) {
-      const isFirstLaunch = !localStorage.getItem("fabric_has_launched");
+      const isFirstLaunch = !localStorage.getItem("cortex_has_launched");
       if (isFirstLaunch) {
-        localStorage.setItem("fabric_has_launched", "true");
+        localStorage.setItem("cortex_has_launched", "true");
       }
 
       client.track(

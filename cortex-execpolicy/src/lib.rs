@@ -1,4 +1,4 @@
-//! Fabric Execpolicy - Production-grade policy engine for command execution.
+//! Cortex Execpolicy - Production-grade policy engine for command execution.
 //!
 //! This module determines if a command can be executed:
 //! - `Allow` - Execution authorized without confirmation

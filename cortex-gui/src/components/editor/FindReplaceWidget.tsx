@@ -404,7 +404,7 @@ export function FindReplaceWidget(props: FindReplaceWidgetProps) {
   // Load history from localStorage
   const loadHistory = () => {
     try {
-      const stored = localStorage.getItem("fabric_find_replace_history");
+      const stored = localStorage.getItem("cortex_find_replace_history");
       if (stored) {
         const parsed = JSON.parse(stored);
         setSearchHistory({
@@ -422,7 +422,7 @@ export function FindReplaceWidget(props: FindReplaceWidgetProps) {
   const saveHistory = () => {
     try {
       const history = searchHistory();
-      localStorage.setItem("fabric_find_replace_history", JSON.stringify({
+      localStorage.setItem("cortex_find_replace_history", JSON.stringify({
         searches: history.searches,
         replaces: history.replaces,
       }));

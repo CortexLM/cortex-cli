@@ -14,7 +14,7 @@ use thiserror::Error;
 use tracing::{debug, warn};
 
 /// Default service name for keyring entries.
-pub const DEFAULT_SERVICE: &str = "fabric-cli";
+pub const DEFAULT_SERVICE: &str = "Cortex-cli";
 
 /// Errors that can occur during keyring operations.
 #[derive(Error, Debug)]
@@ -176,7 +176,7 @@ mod tests {
     #[test]
     #[ignore]
     fn test_store_and_retrieve() {
-        let store = KeyringStore::with_service("fabric-cli-test");
+        let store = KeyringStore::with_service("Cortex-cli-test");
         let key = "test-key";
         let value = "test-value-12345";
 
@@ -199,7 +199,7 @@ mod tests {
     #[test]
     #[ignore]
     fn test_not_found() {
-        let store = KeyringStore::with_service("fabric-cli-test");
+        let store = KeyringStore::with_service("Cortex-cli-test");
         let result = store.get("nonexistent-key-12345");
         assert!(matches!(result, Ok(None)));
     }
@@ -207,7 +207,7 @@ mod tests {
     #[test]
     #[ignore]
     fn test_exists() {
-        let store = KeyringStore::with_service("fabric-cli-test");
+        let store = KeyringStore::with_service("Cortex-cli-test");
         let key = "test-exists-key";
 
         // Should not exist

@@ -805,10 +805,10 @@
 
 /* CSS Variables for Breadcrumbs - JetBrains Tokens */
 :root {
-  --fabric-bg-elevated: var(--jb-panel);
-  --fabric-bg-overlay: var(--jb-panel);
-  --fabric-text-muted: var(--jb-text-muted-color);
-  --fabric-border-base: var(--jb-border-divider);
+  --cortex-bg-elevated: var(--jb-panel);
+  --cortex-bg-overlay: var(--jb-panel);
+  --cortex-text-muted: var(--jb-text-muted-color);
+  --cortex-border-base: var(--jb-border-divider);
   --list-hover-background: var(--jb-bg-hover);
 }
 

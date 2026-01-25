@@ -148,9 +148,9 @@ impl std::str::FromStr for AgentMode {
 pub enum AgentSource {
     /// Built-in agent.
     Builtin,
-    /// Personal agent from ~/.fabric/agents/.
+    /// Personal agent from ~/.cortex/agents/.
     Personal,
-    /// Project agent from .fabric/agents/.
+    /// Project agent from .cortex/agents/.
     Project,
 }
 
@@ -277,16 +277,16 @@ impl AgentCli {
 
 /// Get the agents directory path.
 fn get_agents_dir() -> Result<PathBuf> {
-    let fabric_home = dirs::home_dir()
-        .map(|h| h.join(".fabric"))
+    let cortex_home = dirs::home_dir()
+        .map(|h| h.join(".cortex"))
         .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
-    Ok(fabric_home.join("agents"))
+    Ok(cortex_home.join("agents"))
 }
 
 /// Get the project agents directory path.
 fn get_project_agents_dir() -> Option<PathBuf> {
     let cwd = std::env::current_dir().ok()?;
-    let project_dir = cwd.join(".fabric").join("agents");
+    let project_dir = cwd.join(".cortex").join("agents");
     if project_dir.exists() {
         Some(project_dir)
     } else {
@@ -301,14 +301,14 @@ fn load_all_agents() -> Result<Vec<AgentInfo>> {
     // Load built-in agents
     agents.extend(load_builtin_agents());
 
-    // Load personal agents from ~/.fabric/agents/
+    // Load personal agents from ~/.cortex/agents/
     let personal_dir = get_agents_dir()?;
     if personal_dir.exists() {
         let personal_agents = load_agents_from_dir(&personal_dir, AgentSource::Personal)?;
         agents.extend(personal_agents);
     }
 
-    // Load project agents from .fabric/agents/
+    // Load project agents from .cortex/agents/
     if let Some(project_dir) = get_project_agents_dir() {
         let project_agents = load_agents_from_dir(&project_dir, AgentSource::Project)?;
         agents.extend(project_agents);
@@ -1206,7 +1206,7 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
         }
     }
 
-    println!("🤖 Fabric AI Agent Generator");
+    println!("🤖 Cortex AI Agent Generator");
     println!("{}", "=".repeat(40));
     println!();
 
@@ -1363,7 +1363,7 @@ fn save_generated_agent(agent: &cortex_engine::agent::GeneratedAgent) -> Result<
         agent.identifier
     );
     println!(
-        "   Use 'fabric -a {}' to start a session with this agent.",
+        "   Use 'Cortex -a {}' to start a session with this agent.",
         agent.identifier
     );
 

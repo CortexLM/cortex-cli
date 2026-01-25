@@ -492,7 +492,7 @@ pub struct CompletionCompleteResponse {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum RequestId {
-    Int(i64), // Changed from i32 to i64 for compatibility with fabric-mcp-types
+    Int(i64), // Changed from i32 to i64 for compatibility with Cortex-mcp-types
     Str(String),
 }
 

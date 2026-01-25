@@ -436,7 +436,7 @@
 
 /* Drag copy mode - visual indicator when Ctrl is held */
 .file-tree-item--drag-over.file-tree-item--drag-copy {
-  outline-color: var(--fabric-success);
+  outline-color: var(--cortex-success);
   background-color: var(--jb-tree-selection-bg) !important;
 }
 
@@ -449,7 +449,7 @@
 /* Drag copy mode for container */
 .virtual-scroll-container--drag-over.virtual-scroll-container--drag-copy {
   background-color: var(--jb-tree-selection-bg);
-  outline-color: var(--fabric-success);
+  outline-color: var(--cortex-success);
 }
 
 /* Drop indicator line - shown when dragging between items */

@@ -126,7 +126,7 @@ export interface PolicySettingsContextValue {
 // ============================================================================
 
 const POLICY_REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutes
-const STORAGE_KEY = "fabric_policies_cache";
+const STORAGE_KEY = "cortex_policies_cache";
 
 /** Default empty state */
 const DEFAULT_STATE: PolicySettingsState = {

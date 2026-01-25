@@ -1,6 +1,6 @@
 //! MCP Tools Implementation
 //!
-//! Provides tools that AI agents can use to interact with Fabric Desktop.
+//! Provides tools that AI agents can use to interact with Cortex Desktop.
 
 use base64::Engine;
 use serde::{Deserialize, Serialize};
@@ -309,7 +309,7 @@ async fn capture_window_screenshot_linux<R: Runtime>(
 
     // Create a temporary file for the screenshot
     let temp_dir = std::env::temp_dir();
-    let temp_file = temp_dir.join(format!("fabric_screenshot_{}.png", std::process::id()));
+    let temp_file = temp_dir.join(format!("cortex_screenshot_{}.png", std::process::id()));
     let temp_path = temp_file.to_string_lossy().to_string();
 
     // Try different screenshot tools in order of preference

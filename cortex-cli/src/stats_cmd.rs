@@ -88,11 +88,11 @@ struct ModelPricing {
 impl StatsCli {
     /// Run the stats command.
     pub async fn run(self) -> Result<()> {
-        let fabric_home = get_fabric_home();
-        let sessions_dir = fabric_home.join("sessions");
+        let cortex_home = get_cortex_home();
+        let sessions_dir = cortex_home.join("sessions");
 
         if !sessions_dir.exists() {
-            println!("No sessions found. Start using Fabric to generate statistics!");
+            println!("No sessions found. Start using Cortex to generate statistics!");
             return Ok(());
         }
 
@@ -109,11 +109,11 @@ impl StatsCli {
     }
 }
 
-/// Get the fabric home directory.
-fn get_fabric_home() -> PathBuf {
+/// Get the Cortex home directory.
+fn get_cortex_home() -> PathBuf {
     dirs::home_dir()
-        .map(|h| h.join(".fabric"))
-        .unwrap_or_else(|| PathBuf::from(".fabric"))
+        .map(|h| h.join(".cortex"))
+        .unwrap_or_else(|| PathBuf::from(".cortex"))
 }
 
 /// Get pricing for a model.
@@ -427,7 +427,7 @@ fn parse_session_file(path: &PathBuf) -> Result<SessionData> {
 
 /// Print statistics to console.
 fn print_stats(stats: &UsageStats, verbose: bool) {
-    println!("Fabric Usage Statistics");
+    println!("Cortex Usage Statistics");
     println!("{}", "=".repeat(60));
     println!(
         "Period: {} to {} ({} days)",

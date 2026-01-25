@@ -1,6 +1,6 @@
 //! ACP (Agent Client Protocol) server command.
 //!
-//! The ACP protocol enables IDE integration (like Zed) with Fabric.
+//! The ACP protocol enables IDE integration (like Zed) with Cortex.
 //! Supports both stdio and HTTP transports for flexible integration.
 
 use anyhow::Result;

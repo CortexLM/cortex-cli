@@ -1,8 +1,8 @@
 //! Plugin loader module.
 //!
 //! Handles discovery and loading of plugins from:
-//! - `~/.fabric/plugins/` (user plugins)
-//! - `.fabric/plugins/` (project plugins)
+//! - `~/.cortex/plugins/` (user plugins)
+//! - `.cortex/plugins/` (project plugins)
 //!
 //! Supports multiple plugin formats:
 //! - WASM plugins (.wasm files)
@@ -19,23 +19,23 @@ use super::types::{PluginConfig, PluginInfo, PluginInstance, PluginKind, PluginS
 use crate::error::{CortexError, Result};
 
 /// Plugin manifest file name.
-pub const PLUGIN_MANIFEST_FILE: &str = "fabric-plugin.json";
+pub const PLUGIN_MANIFEST_FILE: &str = "Cortex-plugin.json";
 
 /// Alternative manifest locations.
 pub const PLUGIN_MANIFEST_ALT: &[&str] = &[
-    ".fabric-plugin/plugin.json",
+    ".cortex-plugin/plugin.json",
     "plugin.json",
-    "fabric-plugin.toml",
+    "Cortex-plugin.toml",
 ];
 
 /// Plugin directory names.
 pub const PLUGIN_DIR_USER: &str = "plugins";
-pub const PLUGIN_DIR_PROJECT: &str = ".fabric/plugins";
+pub const PLUGIN_DIR_PROJECT: &str = ".cortex/plugins";
 
 /// Plugin loader that handles discovery and loading of plugins.
 pub struct PluginLoader {
-    /// Fabric home directory.
-    fabric_home: PathBuf,
+    /// Cortex home directory.
+    cortex_home: PathBuf,
     /// Project root directory.
     project_root: Option<PathBuf>,
     /// Discovered plugins.
@@ -46,9 +46,9 @@ pub struct PluginLoader {
 
 impl PluginLoader {
     /// Create a new plugin loader.
-    pub fn new(fabric_home: impl Into<PathBuf>) -> Self {
+    pub fn new(cortex_home: impl Into<PathBuf>) -> Self {
         Self {
-            fabric_home: fabric_home.into(),
+            cortex_home: cortex_home.into(),
             project_root: None,
             discovered: Vec::new(),
             plugin_configs: HashMap::new(),
@@ -73,8 +73,8 @@ impl PluginLoader {
     pub fn plugin_dirs(&self) -> Vec<PluginDir> {
         let mut dirs = Vec::new();
 
-        // User plugins: ~/.fabric/plugins/
-        let user_dir = self.fabric_home.join(PLUGIN_DIR_USER);
+        // User plugins: ~/.cortex/plugins/
+        let user_dir = self.cortex_home.join(PLUGIN_DIR_USER);
         if user_dir.exists() {
             dirs.push(PluginDir {
                 path: user_dir,
@@ -82,7 +82,7 @@ impl PluginLoader {
             });
         }
 
-        // Project plugins: .fabric/plugins/
+        // Project plugins: .cortex/plugins/
         if let Some(ref project_root) = self.project_root {
             let project_dir = project_root.join(PLUGIN_DIR_PROJECT);
             if project_dir.exists() {
@@ -395,9 +395,9 @@ pub struct PluginDir {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PluginSource {
-    /// User plugin from ~/.fabric/plugins/
+    /// User plugin from ~/.cortex/plugins/
     User,
-    /// Project plugin from .fabric/plugins/
+    /// Project plugin from .cortex/plugins/
     Project,
     /// Built-in plugin.
     Builtin,
@@ -574,10 +574,10 @@ pub mod native_abi {
     ) -> *const std::ffi::c_char;
 
     /// Expected function names in native plugins.
-    pub const FN_PLUGIN_INFO: &str = "fabric_plugin_info";
-    pub const FN_PLUGIN_INIT: &str = "fabric_plugin_init";
-    pub const FN_PLUGIN_SHUTDOWN: &str = "fabric_plugin_shutdown";
-    pub const FN_HANDLE_HOOK: &str = "fabric_handle_hook";
+    pub const FN_PLUGIN_INFO: &str = "cortex_plugin_info";
+    pub const FN_PLUGIN_INIT: &str = "cortex_plugin_init";
+    pub const FN_PLUGIN_SHUTDOWN: &str = "cortex_plugin_shutdown";
+    pub const FN_HANDLE_HOOK: &str = "cortex_handle_hook";
 }
 
 #[cfg(test)]
@@ -641,7 +641,7 @@ mod tests {
             "description": "A test plugin"
         });
         std::fs::write(
-            plugin_dir.join("fabric-plugin.json"),
+            plugin_dir.join("Cortex-plugin.json"),
             serde_json::to_string_pretty(&manifest).unwrap(),
         )
         .unwrap();

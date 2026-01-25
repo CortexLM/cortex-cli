@@ -7,9 +7,9 @@
 //! - Show changelog
 //!
 //! The GitHub repository URL can be configured via:
-//! - `FABRIC_UPGRADE_REPO` environment variable (format: "owner/repo")
+//! - `cortex_UPGRADE_REPO` environment variable (format: "owner/repo")
 //! - Command line `--repo` flag
-//! - Defaults to the official Fabric repository
+//! - Defaults to the official Cortex repository
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
@@ -19,17 +19,17 @@ use std::path::PathBuf;
 // Configuration Constants
 // ============================================================================
 
-/// Default GitHub repository for Fabric releases (owner/repo format)
-const DEFAULT_GITHUB_REPO: &str = "CortexLM/fabric";
+/// Default GitHub repository for Cortex releases (owner/repo format)
+const DEFAULT_GITHUB_REPO: &str = "CortexLM/Cortex";
 
 /// Environment variable name for custom GitHub repository
-const GITHUB_REPO_ENV_VAR: &str = "FABRIC_UPGRADE_REPO";
+const GITHUB_REPO_ENV_VAR: &str = "cortex_UPGRADE_REPO";
 
 /// Get the configured GitHub repository (owner/repo format).
 ///
 /// Resolution order:
 /// 1. Explicit repo parameter (from CLI flag)
-/// 2. `FABRIC_UPGRADE_REPO` environment variable
+/// 2. `cortex_UPGRADE_REPO` environment variable
 /// 3. Default repository
 fn get_github_repo(explicit_repo: Option<&str>) -> String {
     if let Some(repo) = explicit_repo {
@@ -84,8 +84,8 @@ pub struct UpgradeCli {
     #[arg(long, short = 'y')]
     pub yes: bool,
 
-    /// Custom GitHub repository (owner/repo format, e.g., "myorg/fabric-fork")
-    /// Can also be set via FABRIC_UPGRADE_REPO environment variable.
+    /// Custom GitHub repository (owner/repo format, e.g., "myorg/Cortex-fork")
+    /// Can also be set via cortex_UPGRADE_REPO environment variable.
     #[arg(long, value_name = "OWNER/REPO")]
     pub repo: Option<String>,
 }
@@ -182,7 +182,7 @@ impl UpgradeCli {
 
         // If check-only mode, stop here
         if self.check {
-            println!("\nRun `fabric upgrade` to install this version.");
+            println!("\nRun `Cortex upgrade` to install this version.");
             return Ok(());
         }
 
@@ -233,7 +233,7 @@ fn compare_versions(current: &str, target: &str) -> VersionCompare {
 /// Get the latest release from GitHub.
 async fn get_latest_release(repo: &str) -> Result<GitHubRelease> {
     let client = reqwest::Client::builder()
-        .user_agent("fabric-cli")
+        .user_agent("Cortex-cli")
         .build()?;
 
     let url = format!("{}/latest", github_releases_url(repo));
@@ -258,7 +258,7 @@ async fn get_latest_release(repo: &str) -> Result<GitHubRelease> {
 /// Get changelog for a specific version.
 async fn get_release_changelog(repo: &str, version: &str) -> Result<String> {
     let client = reqwest::Client::builder()
-        .user_agent("fabric-cli")
+        .user_agent("Cortex-cli")
         .build()?;
 
     let tag = format!("v{version}");
@@ -280,7 +280,7 @@ async fn get_release_changelog(repo: &str, version: &str) -> Result<String> {
 /// Get a release by version tag.
 async fn get_release(repo: &str, version: &str) -> Result<GitHubRelease> {
     let client = reqwest::Client::builder()
-        .user_agent("fabric-cli")
+        .user_agent("Cortex-cli")
         .build()?;
 
     let tag = format!("v{version}");
@@ -315,7 +315,7 @@ async fn perform_upgrade(repo: &str, version: &str) -> Result<()> {
 
     // Download the asset
     let client = reqwest::Client::builder()
-        .user_agent("fabric-cli")
+        .user_agent("Cortex-cli")
         .build()?;
 
     let response = client.get(&asset.browser_download_url).send().await?;
@@ -378,7 +378,7 @@ async fn perform_upgrade(repo: &str, version: &str) -> Result<()> {
     let _ = std::fs::remove_file(&temp_path);
 
     println!("\n✓ Successfully upgraded to v{version}!");
-    println!("  Run `fabric --version` to verify.");
+    println!("  Run `Cortex --version` to verify.");
 
     // On Windows, remind user that old backup can be removed
     #[cfg(windows)]
@@ -414,7 +414,7 @@ fn get_platform_asset_name() -> String {
 /// Get a temporary path for downloading.
 fn get_temp_download_path(name: &str) -> PathBuf {
     let temp_dir = std::env::temp_dir();
-    temp_dir.join(format!("fabric-upgrade-{name}"))
+    temp_dir.join(format!("Cortex-upgrade-{name}"))
 }
 
 /// Extract a zip file.
@@ -422,12 +422,12 @@ fn extract_zip(zip_path: &PathBuf, target_exe: &PathBuf) -> Result<()> {
     let file = std::fs::File::open(zip_path)?;
     let mut archive = zip::ZipArchive::new(file)?;
 
-    // Find the fabric binary in the archive
+    // Find the Cortex binary in the archive
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
         let name = file.name();
 
-        if name.ends_with("Cortex") || name.ends_with("fabric.exe") {
+        if name.ends_with("Cortex") || name.ends_with("Cortex.exe") {
             let mut outfile = std::fs::File::create(target_exe)?;
             std::io::copy(&mut file, &mut outfile)?;
 
@@ -443,7 +443,7 @@ fn extract_zip(zip_path: &PathBuf, target_exe: &PathBuf) -> Result<()> {
         }
     }
 
-    bail!("Could not find fabric binary in archive")
+    bail!("Could not find Cortex binary in archive")
 }
 
 /// Extract a tar.gz file.
@@ -460,7 +460,7 @@ fn extract_tar_gz(tar_path: &PathBuf, target_exe: &PathBuf) -> Result<()> {
         let path = entry.path()?;
         let name = path.to_string_lossy();
 
-        if name.ends_with("Cortex") || name.ends_with("fabric.exe") {
+        if name.ends_with("Cortex") || name.ends_with("Cortex.exe") {
             entry.unpack(target_exe)?;
 
             #[cfg(unix)]
@@ -475,7 +475,7 @@ fn extract_tar_gz(tar_path: &PathBuf, target_exe: &PathBuf) -> Result<()> {
         }
     }
 
-    bail!("Could not find fabric binary in archive")
+    bail!("Could not find Cortex binary in archive")
 }
 
 #[cfg(test)]
@@ -508,7 +508,7 @@ mod tests {
     #[test]
     fn test_get_github_repo_default() {
         // When no explicit repo and no env var, use default
-        // Note: This test assumes FABRIC_UPGRADE_REPO is not set
+        // Note: This test assumes cortex_UPGRADE_REPO is not set
         // SAFETY: This is test code running in a single-threaded test context.
         // No other threads are concurrently accessing this environment variable.
         unsafe {
@@ -524,8 +524,8 @@ mod tests {
             "https://api.github.com/repos/owner/repo/releases"
         );
         assert_eq!(
-            github_releases_url("CortexLM/fabric"),
-            "https://api.github.com/repos/CortexLM/fabric/releases"
+            github_releases_url("CortexLM/Cortex"),
+            "https://api.github.com/repos/CortexLM/Cortex/releases"
         );
     }
 

@@ -123,54 +123,54 @@
   /* ------------------------------------------------------------------
      Severity Icon Colors (Problems Panel)
      ------------------------------------------------------------------ */
-  --fabric-problemsErrorIcon-foreground: #ef7177;
-  --fabric-problemsWarningIcon-foreground: #feb454;
-  --fabric-problemsInfoIcon-foreground: #5ac1fe;
+  --cortex-problemsErrorIcon-foreground: #ef7177;
+  --cortex-problemsWarningIcon-foreground: #feb454;
+  --cortex-problemsInfoIcon-foreground: #5ac1fe;
   
   /* ------------------------------------------------------------------
      Symbol Icon Colors - Dark Theme (Default)
      ------------------------------------------------------------------ */
-  --fabric-symbolIcon-arrayForeground: #bfbdb6;
-  --fabric-symbolIcon-booleanForeground: #75BEFF;
-  --fabric-symbolIcon-classForeground: #EE9D28;
-  --fabric-symbolIcon-colorForeground: #bfbdb6;
-  --fabric-symbolIcon-constantForeground: #bfbdb6;
-  --fabric-symbolIcon-constructorForeground: #B180D7;
-  --fabric-symbolIcon-enumeratorForeground: #EE9D28;
-  --fabric-symbolIcon-enumeratorMemberForeground: #75BEFF;
-  --fabric-symbolIcon-eventForeground: #EE9D28;
-  --fabric-symbolIcon-fieldForeground: #75BEFF;
-  --fabric-symbolIcon-fileForeground: #bfbdb6;
-  --fabric-symbolIcon-folderForeground: #bfbdb6;
-  --fabric-symbolIcon-functionForeground: #B180D7;
-  --fabric-symbolIcon-interfaceForeground: #75BEFF;
-  --fabric-symbolIcon-keyForeground: #bfbdb6;
-  --fabric-symbolIcon-keywordForeground: #bfbdb6;
-  --fabric-symbolIcon-methodForeground: #B180D7;
-  --fabric-symbolIcon-moduleForeground: #bfbdb6;
-  --fabric-symbolIcon-namespaceForeground: #bfbdb6;
-  --fabric-symbolIcon-nullForeground: #bfbdb6;
-  --fabric-symbolIcon-numberForeground: #bfbdb6;
-  --fabric-symbolIcon-objectForeground: #bfbdb6;
-  --fabric-symbolIcon-operatorForeground: #bfbdb6;
-  --fabric-symbolIcon-packageForeground: #bfbdb6;
-  --fabric-symbolIcon-propertyForeground: #bfbdb6;
-  --fabric-symbolIcon-referenceForeground: #bfbdb6;
-  --fabric-symbolIcon-snippetForeground: #bfbdb6;
-  --fabric-symbolIcon-stringForeground: #bfbdb6;
-  --fabric-symbolIcon-structForeground: #bfbdb6;
-  --fabric-symbolIcon-textForeground: #bfbdb6;
-  --fabric-symbolIcon-typeParameterForeground: #bfbdb6;
-  --fabric-symbolIcon-unitForeground: #bfbdb6;
-  --fabric-symbolIcon-variableForeground: #75BEFF;
+  --cortex-symbolIcon-arrayForeground: #bfbdb6;
+  --cortex-symbolIcon-booleanForeground: #75BEFF;
+  --cortex-symbolIcon-classForeground: #EE9D28;
+  --cortex-symbolIcon-colorForeground: #bfbdb6;
+  --cortex-symbolIcon-constantForeground: #bfbdb6;
+  --cortex-symbolIcon-constructorForeground: #B180D7;
+  --cortex-symbolIcon-enumeratorForeground: #EE9D28;
+  --cortex-symbolIcon-enumeratorMemberForeground: #75BEFF;
+  --cortex-symbolIcon-eventForeground: #EE9D28;
+  --cortex-symbolIcon-fieldForeground: #75BEFF;
+  --cortex-symbolIcon-fileForeground: #bfbdb6;
+  --cortex-symbolIcon-folderForeground: #bfbdb6;
+  --cortex-symbolIcon-functionForeground: #B180D7;
+  --cortex-symbolIcon-interfaceForeground: #75BEFF;
+  --cortex-symbolIcon-keyForeground: #bfbdb6;
+  --cortex-symbolIcon-keywordForeground: #bfbdb6;
+  --cortex-symbolIcon-methodForeground: #B180D7;
+  --cortex-symbolIcon-moduleForeground: #bfbdb6;
+  --cortex-symbolIcon-namespaceForeground: #bfbdb6;
+  --cortex-symbolIcon-nullForeground: #bfbdb6;
+  --cortex-symbolIcon-numberForeground: #bfbdb6;
+  --cortex-symbolIcon-objectForeground: #bfbdb6;
+  --cortex-symbolIcon-operatorForeground: #bfbdb6;
+  --cortex-symbolIcon-packageForeground: #bfbdb6;
+  --cortex-symbolIcon-propertyForeground: #bfbdb6;
+  --cortex-symbolIcon-referenceForeground: #bfbdb6;
+  --cortex-symbolIcon-snippetForeground: #bfbdb6;
+  --cortex-symbolIcon-stringForeground: #bfbdb6;
+  --cortex-symbolIcon-structForeground: #bfbdb6;
+  --cortex-symbolIcon-textForeground: #bfbdb6;
+  --cortex-symbolIcon-typeParameterForeground: #bfbdb6;
+  --cortex-symbolIcon-unitForeground: #bfbdb6;
+  --cortex-symbolIcon-variableForeground: #75BEFF;
   
   /* ------------------------------------------------------------------
      Icon Interactive States
      ------------------------------------------------------------------ */
-  --fabric-icon-quickInputList-focusBackground: rgba(255, 255, 255, 0.1);
-  --fabric-icon-quickInputList-focusForeground: #bfbdb6;
-  --fabric-icon-toolbar-hoverBackground: rgba(255, 255, 255, 0.06);
-  --fabric-icon-list-hoverForeground: #bfbdb6;
+  --cortex-icon-quickInputList-focusBackground: rgba(255, 255, 255, 0.1);
+  --cortex-icon-quickInputList-focusForeground: #bfbdb6;
+  --cortex-icon-toolbar-hoverBackground: rgba(255, 255, 255, 0.06);
+  --cortex-icon-list-hoverForeground: #bfbdb6;
 }
 
 /* ============================================================================
@@ -178,19 +178,19 @@
    ============================================================================ */
 
 .severity-icon-error {
-  color: var(--fabric-problemsErrorIcon-foreground);
+  color: var(--cortex-problemsErrorIcon-foreground);
 }
 
 .severity-icon-warning {
-  color: var(--fabric-problemsWarningIcon-foreground);
+  color: var(--cortex-problemsWarningIcon-foreground);
 }
 
 .severity-icon-info {
-  color: var(--fabric-problemsInfoIcon-foreground);
+  color: var(--cortex-problemsInfoIcon-foreground);
 }
 
 .severity-icon-ignore {
-  color: var(--fabric-problemsInfoIcon-foreground);
+  color: var(--cortex-problemsInfoIcon-foreground);
   opacity: 0.6;
 }
 
@@ -199,39 +199,39 @@
    Symbol icons used in autocomplete, outline, breadcrumbs, etc.
    ============================================================================ */
 
-.symbol-icon-array { color: var(--fabric-symbolIcon-arrayForeground); }
-.symbol-icon-boolean { color: var(--fabric-symbolIcon-booleanForeground); }
-.symbol-icon-class { color: var(--fabric-symbolIcon-classForeground); }
-.symbol-icon-color { color: var(--fabric-symbolIcon-colorForeground); }
-.symbol-icon-constant { color: var(--fabric-symbolIcon-constantForeground); }
-.symbol-icon-constructor { color: var(--fabric-symbolIcon-constructorForeground); }
-.symbol-icon-enum { color: var(--fabric-symbolIcon-enumeratorForeground); }
-.symbol-icon-enum-member { color: var(--fabric-symbolIcon-enumeratorMemberForeground); }
-.symbol-icon-event { color: var(--fabric-symbolIcon-eventForeground); }
-.symbol-icon-field { color: var(--fabric-symbolIcon-fieldForeground); }
-.symbol-icon-file { color: var(--fabric-symbolIcon-fileForeground); }
-.symbol-icon-folder { color: var(--fabric-symbolIcon-folderForeground); }
-.symbol-icon-function { color: var(--fabric-symbolIcon-functionForeground); }
-.symbol-icon-interface { color: var(--fabric-symbolIcon-interfaceForeground); }
-.symbol-icon-key { color: var(--fabric-symbolIcon-keyForeground); }
-.symbol-icon-keyword { color: var(--fabric-symbolIcon-keywordForeground); }
-.symbol-icon-method { color: var(--fabric-symbolIcon-methodForeground); }
-.symbol-icon-module { color: var(--fabric-symbolIcon-moduleForeground); }
-.symbol-icon-namespace { color: var(--fabric-symbolIcon-namespaceForeground); }
-.symbol-icon-null { color: var(--fabric-symbolIcon-nullForeground); }
-.symbol-icon-number { color: var(--fabric-symbolIcon-numberForeground); }
-.symbol-icon-object { color: var(--fabric-symbolIcon-objectForeground); }
-.symbol-icon-operator { color: var(--fabric-symbolIcon-operatorForeground); }
-.symbol-icon-package { color: var(--fabric-symbolIcon-packageForeground); }
-.symbol-icon-property { color: var(--fabric-symbolIcon-propertyForeground); }
-.symbol-icon-reference { color: var(--fabric-symbolIcon-referenceForeground); }
-.symbol-icon-snippet { color: var(--fabric-symbolIcon-snippetForeground); }
-.symbol-icon-string { color: var(--fabric-symbolIcon-stringForeground); }
-.symbol-icon-struct { color: var(--fabric-symbolIcon-structForeground); }
-.symbol-icon-text { color: var(--fabric-symbolIcon-textForeground); }
-.symbol-icon-type-parameter { color: var(--fabric-symbolIcon-typeParameterForeground); }
-.symbol-icon-unit { color: var(--fabric-symbolIcon-unitForeground); }
-.symbol-icon-variable { color: var(--fabric-symbolIcon-variableForeground); }
+.symbol-icon-array { color: var(--cortex-symbolIcon-arrayForeground); }
+.symbol-icon-boolean { color: var(--cortex-symbolIcon-booleanForeground); }
+.symbol-icon-class { color: var(--cortex-symbolIcon-classForeground); }
+.symbol-icon-color { color: var(--cortex-symbolIcon-colorForeground); }
+.symbol-icon-constant { color: var(--cortex-symbolIcon-constantForeground); }
+.symbol-icon-constructor { color: var(--cortex-symbolIcon-constructorForeground); }
+.symbol-icon-enum { color: var(--cortex-symbolIcon-enumeratorForeground); }
+.symbol-icon-enum-member { color: var(--cortex-symbolIcon-enumeratorMemberForeground); }
+.symbol-icon-event { color: var(--cortex-symbolIcon-eventForeground); }
+.symbol-icon-field { color: var(--cortex-symbolIcon-fieldForeground); }
+.symbol-icon-file { color: var(--cortex-symbolIcon-fileForeground); }
+.symbol-icon-folder { color: var(--cortex-symbolIcon-folderForeground); }
+.symbol-icon-function { color: var(--cortex-symbolIcon-functionForeground); }
+.symbol-icon-interface { color: var(--cortex-symbolIcon-interfaceForeground); }
+.symbol-icon-key { color: var(--cortex-symbolIcon-keyForeground); }
+.symbol-icon-keyword { color: var(--cortex-symbolIcon-keywordForeground); }
+.symbol-icon-method { color: var(--cortex-symbolIcon-methodForeground); }
+.symbol-icon-module { color: var(--cortex-symbolIcon-moduleForeground); }
+.symbol-icon-namespace { color: var(--cortex-symbolIcon-namespaceForeground); }
+.symbol-icon-null { color: var(--cortex-symbolIcon-nullForeground); }
+.symbol-icon-number { color: var(--cortex-symbolIcon-numberForeground); }
+.symbol-icon-object { color: var(--cortex-symbolIcon-objectForeground); }
+.symbol-icon-operator { color: var(--cortex-symbolIcon-operatorForeground); }
+.symbol-icon-package { color: var(--cortex-symbolIcon-packageForeground); }
+.symbol-icon-property { color: var(--cortex-symbolIcon-propertyForeground); }
+.symbol-icon-reference { color: var(--cortex-symbolIcon-referenceForeground); }
+.symbol-icon-snippet { color: var(--cortex-symbolIcon-snippetForeground); }
+.symbol-icon-string { color: var(--cortex-symbolIcon-stringForeground); }
+.symbol-icon-struct { color: var(--cortex-symbolIcon-structForeground); }
+.symbol-icon-text { color: var(--cortex-symbolIcon-textForeground); }
+.symbol-icon-type-parameter { color: var(--cortex-symbolIcon-typeParameterForeground); }
+.symbol-icon-unit { color: var(--cortex-symbolIcon-unitForeground); }
+.symbol-icon-variable { color: var(--cortex-symbolIcon-variableForeground); }
 
 /* ============================================================================
    9. ICON LABEL COMPONENT
@@ -243,13 +243,13 @@
    - Typography modifiers (bold, italic, strikethrough)
    ============================================================================ */
 
-.fabric-icon-label {
+.cortex-icon-label {
   display: flex;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.fabric-icon-label::before {
+.cortex-icon-label::before {
   background-size: 16px;
   background-position: left center;
   background-repeat: no-repeat;
@@ -263,7 +263,7 @@
 }
 
 /* Icon path container (for URI/ThemeIcon) */
-.fabric-icon-label-iconpath {
+.cortex-icon-label-iconpath {
   width: 16px;
   height: 22px;
   margin-right: 6px;
@@ -274,7 +274,7 @@
 }
 
 /* Main label container */
-.fabric-icon-label-container {
+.cortex-icon-label-container {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -284,7 +284,7 @@
 }
 
 /* Name container */
-.fabric-icon-name-container {
+.cortex-icon-name-container {
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -304,7 +304,7 @@
 }
 
 /* Suffix container */
-.fabric-icon-suffix-container {
+.cortex-icon-suffix-container {
   flex-shrink: 0;
   margin-left: 2px;
 }
@@ -315,7 +315,7 @@
 }
 
 /* Description container */
-.fabric-icon-description-container {
+.cortex-icon-description-container {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -338,39 +338,39 @@
    10. ICON LABEL TYPOGRAPHY MODIFIERS
    ============================================================================ */
 
-.fabric-icon-label.bold > .fabric-icon-label-container > .fabric-icon-name-container > .label-name {
+.cortex-icon-label.bold > .cortex-icon-label-container > .cortex-icon-name-container > .label-name {
   font-weight: bold;
 }
 
-.fabric-icon-label.italic > .fabric-icon-label-container > .fabric-icon-name-container > .label-name {
+.cortex-icon-label.italic > .cortex-icon-label-container > .cortex-icon-name-container > .label-name {
   font-style: italic;
 }
 
-.fabric-icon-label.strikethrough > .fabric-icon-label-container > .fabric-icon-name-container > .label-name {
+.cortex-icon-label.strikethrough > .cortex-icon-label-container > .cortex-icon-name-container > .label-name {
   text-decoration: line-through;
 }
 
-.fabric-icon-label.deprecated {
+.cortex-icon-label.deprecated {
   text-decoration: line-through;
   opacity: 0.66;
 }
 
 /* Disabled state */
-.fabric-icon-label-container.disabled {
-  color: var(--fabric-text-disabled, #5c6773);
+.cortex-icon-label-container.disabled {
+  color: var(--cortex-text-disabled, #5c6773);
 }
 
 /* ============================================================================
    11. ICON LABEL IN LISTS (Selection States)
    ============================================================================ */
 
-.fabric-list:focus .selected .fabric-icon-label,
-.fabric-list:focus .selected .fabric-icon-label::after {
+.cortex-list:focus .selected .cortex-icon-label,
+.cortex-list:focus .selected .cortex-icon-label::after {
   color: inherit !important;
 }
 
-.fabric-list-row.focused.selected .label-description,
-.fabric-list-row.selected .label-description {
+.cortex-list-row.focused.selected .label-description,
+.cortex-list-row.selected .label-description {
   opacity: 0.8;
 }
 
@@ -383,9 +383,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--fabric-surface-base, #1f2127);
-  border: 1px solid var(--fabric-border-base, #3f4043);
-  border-radius: var(--fabric-radius-lg, 4px);
+  background: var(--cortex-surface-base, #1f2127);
+  border: 1px solid var(--cortex-border-base, #3f4043);
+  border-radius: var(--cortex-radius-lg, 4px);
 }
 
 .icon-select-box-container {
@@ -396,7 +396,7 @@
 /* Search input container */
 .icon-select-input-container {
   padding: 8px;
-  border-bottom: 1px solid var(--fabric-border-subtle, #2d2f34);
+  border-bottom: 1px solid var(--cortex-border-subtle, #2d2f34);
 }
 
 /* Icons grid container (scrollable) */
@@ -423,25 +423,25 @@
 
 /* Icon container hover state */
 .icon-select-box .icon-container:hover:not(.focused) {
-  background-color: var(--fabric-icon-toolbar-hoverBackground);
-  color: var(--fabric-icon-list-hoverForeground);
+  background-color: var(--cortex-icon-toolbar-hoverBackground);
+  color: var(--cortex-icon-list-hoverForeground);
 }
 
 /* Icon container focused state */
 .icon-select-box .icon-container.focused {
-  background-color: var(--fabric-icon-quickInputList-focusBackground);
-  color: var(--fabric-icon-quickInputList-focusForeground);
+  background-color: var(--cortex-icon-quickInputList-focusBackground);
+  color: var(--cortex-icon-quickInputList-focusForeground);
 }
 
 /* Icon ID label container (optional) */
 .icon-select-id-container {
   padding: 8px;
-  border-top: 1px solid var(--fabric-border-subtle, #2d2f34);
+  border-top: 1px solid var(--cortex-border-subtle, #2d2f34);
 }
 
 .icon-select-id-label {
   font-size: 11px;
-  color: var(--fabric-text-muted, #696a6a);
+  color: var(--cortex-text-muted, #696a6a);
   font-family: var(--font-code, "SF Mono", monospace);
 }
 
@@ -456,15 +456,15 @@
   justify-content: center;
   width: 22px;
   height: 22px;
-  border-radius: var(--fabric-radius-sm, 2px);
-  color: var(--fabric-text-muted, #696a6a);
+  border-radius: var(--cortex-radius-sm, 2px);
+  color: var(--cortex-text-muted, #696a6a);
   transition: background-color 0.1s ease, color 0.1s ease;
   cursor: pointer;
 }
 
 .action-icon:hover {
   background-color: rgba(255, 255, 255, 0.06);
-  color: var(--fabric-text-primary, #bfbdb6);
+  color: var(--cortex-text-primary, #bfbdb6);
 }
 
 .action-icon:active {
@@ -472,12 +472,12 @@
 }
 
 .action-icon.active {
-  color: var(--fabric-text-primary, #bfbdb6);
+  color: var(--cortex-text-primary, #bfbdb6);
   background-color: rgba(255, 255, 255, 0.08);
 }
 
 .action-icon:focus-visible {
-  outline: 1px solid var(--fabric-focus-color, #007FD4);
+  outline: 1px solid var(--cortex-focus-color, #007FD4);
   outline-offset: 1px;
 }
 
@@ -503,7 +503,7 @@
   width: 12px;
   height: 12px;
   flex-shrink: 0;
-  color: var(--fabric-text-muted, #696a6a);
+  color: var(--cortex-text-muted, #696a6a);
   transition: transform 0.15s ease;
 }
 

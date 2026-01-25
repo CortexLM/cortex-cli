@@ -834,37 +834,37 @@ pub struct AgentStoreData {
 /// Get the OS-specific agents directory for Cortex integration.
 ///
 /// Returns:
-/// - Windows: `%APPDATA%\Fabric\agents` (e.g., `C:\Users\<user>\AppData\Roaming\Fabric\agents`)
+/// - Windows: `%APPDATA%\Cortex\agents` (e.g., `C:\Users\<user>\AppData\Roaming\Cortex\agents`)
 /// - macOS: `~/Library/Application Support/Cortex/agents`
-/// - Linux: `~/.local/share/fabric/agents`
+/// - Linux: `~/.local/share/Cortex/agents`
 pub fn get_os_agents_dir() -> Option<std::path::PathBuf> {
     #[cfg(target_os = "windows")]
     {
-        dirs::data_dir().map(|p| p.join("Fabric").join("agents"))
+        dirs::data_dir().map(|p| p.join("Cortex").join("agents"))
     }
     #[cfg(target_os = "macos")]
     {
-        dirs::data_dir().map(|p| p.join("Fabric").join("agents"))
+        dirs::data_dir().map(|p| p.join("Cortex").join("agents"))
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
-        dirs::data_local_dir().map(|p| p.join("fabric").join("agents"))
+        dirs::data_local_dir().map(|p| p.join("Cortex").join("agents"))
     }
 }
 
-/// Get the OS-specific Fabric data directory (parent of agents dir).
-pub fn get_os_fabric_dir() -> Option<std::path::PathBuf> {
+/// Get the OS-specific Cortex data directory (parent of agents dir).
+pub fn get_os_cortex_dir() -> Option<std::path::PathBuf> {
     #[cfg(target_os = "windows")]
     {
-        dirs::data_dir().map(|p| p.join("Fabric"))
+        dirs::data_dir().map(|p| p.join("Cortex"))
     }
     #[cfg(target_os = "macos")]
     {
-        dirs::data_dir().map(|p| p.join("Fabric"))
+        dirs::data_dir().map(|p| p.join("Cortex"))
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
-        dirs::data_local_dir().map(|p| p.join("fabric"))
+        dirs::data_local_dir().map(|p| p.join("Cortex"))
     }
 }
 
@@ -896,7 +896,7 @@ impl AgentStoreState {
             let app_data_dir = app.path().app_data_dir().unwrap_or_else(|_| {
                 dirs::config_dir()
                     .unwrap_or_else(|| std::path::PathBuf::from("."))
-                    .join("fabric-desktop")
+                    .join("Cortex-desktop")
             });
             let agents_path = app_data_dir.join("agents.json");
             *path_guard = Some(agents_path);

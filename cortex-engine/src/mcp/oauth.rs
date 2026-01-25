@@ -89,7 +89,7 @@ impl OAuthStorage {
     fn file_path() -> Result<PathBuf> {
         let home = dirs::home_dir()
             .ok_or_else(|| CortexError::config("Could not determine home directory"))?;
-        Ok(home.join(".fabric").join("mcp-auth.json"))
+        Ok(home.join(".cortex").join("mcp-auth.json"))
     }
 
     /// Load OAuth storage from disk.

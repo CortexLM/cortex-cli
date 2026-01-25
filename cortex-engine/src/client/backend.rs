@@ -1,4 +1,4 @@
-//! Backend client - connects to the Fabric Backend API.
+//! Backend client - connects to the Cortex Backend API.
 //!
 //! This client routes all LLM requests through our centralized backend
 //! instead of calling OpenAI/Anthropic directly.
@@ -19,7 +19,7 @@ use crate::error::{CortexError, Result};
 
 const DEFAULT_BACKEND_URL: &str = "http://localhost:8888";
 
-/// Client that connects to the Fabric Backend.
+/// Client that connects to the Cortex Backend.
 pub struct BackendClient {
     client: Client,
     base_url: String,
@@ -38,14 +38,14 @@ impl BackendClient {
             .unwrap_or_else(|_| Client::new());
 
         // Get auth token from environment
-        let auth_token = std::env::var("FABRIC_AUTH_TOKEN")
-            .or_else(|_| std::env::var("FABRIC_API_KEY"))
+        let auth_token = std::env::var("cortex_AUTH_TOKEN")
+            .or_else(|_| std::env::var("cortex_API_KEY"))
             .ok();
 
         Self {
             client,
             base_url: base_url.unwrap_or_else(|| {
-                std::env::var("FABRIC_BACKEND_URL")
+                std::env::var("cortex_BACKEND_URL")
                     .unwrap_or_else(|_| DEFAULT_BACKEND_URL.to_string())
             }),
             model,
@@ -234,7 +234,7 @@ impl ModelClient for BackendClient {
     }
 
     fn provider(&self) -> &str {
-        "fabric-backend"
+        "Cortex-backend"
     }
 
     fn capabilities(&self) -> &ModelCapabilities {

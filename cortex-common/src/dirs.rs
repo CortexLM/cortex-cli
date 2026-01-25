@@ -13,8 +13,8 @@ pub const APP_NAME: &str = "cortex";
 /// Legacy directory name (for migration)
 pub const LEGACY_APP_NAME: &str = ".cortex";
 
-/// Old fabric directory name (for migration)
-pub const FABRIC_LEGACY_NAME: &str = ".fabric";
+/// Old Cortex directory name (for migration)
+pub const cortex_LEGACY_NAME: &str = ".cortex";
 
 /// Application directories structure
 #[derive(Debug, Clone)]
@@ -27,8 +27,8 @@ pub struct AppDirs {
     pub cache_dir: PathBuf,
     /// Legacy home directory (~/.cortex) for migration
     pub legacy_home: PathBuf,
-    /// Old fabric directory (~/.fabric) for migration
-    pub fabric_legacy: PathBuf,
+    /// Old Cortex directory (~/.cortex) for migration
+    pub cortex_legacy: PathBuf,
 }
 
 impl AppDirs {
@@ -48,7 +48,7 @@ impl AppDirs {
                 data_dir: home.clone(),
                 cache_dir: home.clone(),
                 legacy_home: dirs::home_dir()?.join(LEGACY_APP_NAME),
-                fabric_legacy: dirs::home_dir()?.join(FABRIC_LEGACY_NAME),
+                cortex_legacy: dirs::home_dir()?.join(cortex_LEGACY_NAME),
             });
         }
 
@@ -101,7 +101,7 @@ impl AppDirs {
             data_dir,
             cache_dir,
             legacy_home: home_dir.join(LEGACY_APP_NAME),
-            fabric_legacy: home_dir.join(FABRIC_LEGACY_NAME),
+            cortex_legacy: home_dir.join(cortex_LEGACY_NAME),
         })
     }
 
@@ -147,7 +147,7 @@ impl AppDirs {
 
     /// Check if legacy directories exist and need migration
     pub fn has_legacy_data(&self) -> bool {
-        self.legacy_home.exists() || self.fabric_legacy.exists()
+        self.legacy_home.exists() || self.cortex_legacy.exists()
     }
 
     /// Get the effective home directory (for backward compatibility)
@@ -157,8 +157,8 @@ impl AppDirs {
             self.config_dir.clone()
         } else if self.legacy_home.exists() {
             self.legacy_home.clone()
-        } else if self.fabric_legacy.exists() {
-            self.fabric_legacy.clone()
+        } else if self.cortex_legacy.exists() {
+            self.cortex_legacy.clone()
         } else {
             self.config_dir.clone()
         }

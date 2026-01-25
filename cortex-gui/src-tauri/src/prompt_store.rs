@@ -77,7 +77,7 @@ impl PromptStoreState {
             let app_data_dir = app.path().app_data_dir().unwrap_or_else(|_| {
                 dirs::config_dir()
                     .unwrap_or_else(|| PathBuf::from("."))
-                    .join("fabric-desktop")
+                    .join("Cortex-desktop")
             });
             let prompts_path = app_data_dir.join("prompts.json");
             *path_guard = Some(prompts_path);

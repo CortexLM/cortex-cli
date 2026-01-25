@@ -1,7 +1,7 @@
 //! Persistence Manager
 //!
 //! Handles saving and loading workflows, agents, and configurations
-//! to the `.fabric/factory/` directory.
+//! to the `.cortex/factory/` directory.
 
 use std::fs::{self, File};
 use std::io::{BufReader, BufWriter, Write};
@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use super::types::{AgentRuntimeState, InterceptionRule, Workflow, WorkflowExport};
 
 /// Default factory directory name
-const FACTORY_DIR: &str = ".fabric/factory";
+const FACTORY_DIR: &str = ".cortex/factory";
 const WORKFLOWS_DIR: &str = "workflows";
 const AGENTS_DIR: &str = "agents";
 const RULES_DIR: &str = "rules";

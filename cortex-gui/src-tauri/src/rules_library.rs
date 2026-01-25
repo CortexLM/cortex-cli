@@ -31,7 +31,7 @@ pub struct ScanResult {
 ///
 /// Looks for .rules files in:
 /// - Project root
-/// - .fabric/ directory
+/// - .cortex/ directory
 /// - .ai/ directory
 /// - Common config locations
 #[tauri::command]
@@ -45,14 +45,14 @@ pub async fn rules_scan_project(project_path: String) -> Result<Vec<RulesFileInf
     let mut rules_files = Vec::new();
     let mut search_paths = vec![
         project_dir.clone(),
-        project_dir.join(".fabric"),
+        project_dir.join(".cortex"),
         project_dir.join(".ai"),
         project_dir.join(".config"),
     ];
 
     // Also check home directory for user rules
     if let Some(home) = dirs::home_dir() {
-        search_paths.push(home.join(".fabric").join("rules"));
+        search_paths.push(home.join(".cortex").join("rules"));
     }
 
     for search_path in search_paths {
@@ -115,10 +115,10 @@ fn scan_directory_recursive(
                     }
                 }
             } else if file_type.is_dir() {
-                // Skip hidden directories except .fabric and .ai
+                // Skip hidden directories except .cortex and .ai
                 let dir_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
 
-                if dir_name.starts_with('.') && dir_name != ".fabric" && dir_name != ".ai" {
+                if dir_name.starts_with('.') && dir_name != ".cortex" && dir_name != ".ai" {
                     continue;
                 }
 
@@ -242,7 +242,7 @@ Write your rule content here. Use Markdown formatting.
 pub async fn rules_get_user_dir() -> Result<String, String> {
     dirs::home_dir()
         .map(|home| {
-            home.join(".fabric")
+            home.join(".cortex")
                 .join("rules")
                 .to_string_lossy()
                 .to_string()
@@ -254,7 +254,7 @@ pub async fn rules_get_user_dir() -> Result<String, String> {
 #[tauri::command]
 pub async fn rules_ensure_user_dir() -> Result<String, String> {
     let user_dir = dirs::home_dir()
-        .map(|home| home.join(".fabric").join("rules"))
+        .map(|home| home.join(".cortex").join("rules"))
         .ok_or_else(|| "Could not determine home directory".to_string())?;
 
     if !user_dir.exists() {
@@ -436,7 +436,7 @@ mod tests {
     async fn test_rules_get_user_dir() {
         let result = rules_get_user_dir().await;
         assert!(result.is_ok());
-        assert!(result.unwrap().contains(".fabric"));
+        assert!(result.unwrap().contains(".cortex"));
     }
 
     #[test]

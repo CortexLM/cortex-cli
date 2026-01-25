@@ -116,7 +116,7 @@ const getInitialCwd = (): string => {
     if (urlProject) return urlProject;
 
     const label = getWindowLabel();
-    return localStorage.getItem(`fabric_current_project_${label}`) ||
+    return localStorage.getItem(`cortex_current_project_${label}`) ||
            getProjectPath() || 
            ".";
   }
@@ -179,7 +179,7 @@ export function SDKProvider(props: ParentProps) {
     
     // Listen for storage events (cross-tab changes)
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key?.includes('fabric_current_project')) {
+      if (e.key?.includes('cortex_current_project')) {
         const newCwd = e.newValue || ".";
         if (newCwd !== state.config.cwd) {
           setState("config", "cwd", newCwd);
@@ -473,7 +473,7 @@ export function SDKProvider(props: ParentProps) {
 
     try {
       // List stored sessions from Tauri backend
-      const storedSessions = await invoke<StoredSessionData[]>("fabric_list_stored_sessions");
+      const storedSessions = await invoke<StoredSessionData[]>("cortex_list_stored_sessions");
       const sessions: Session[] = storedSessions.map((s) => ({
         id: s.id,
         title: s.title || "Session",
@@ -515,7 +515,7 @@ export function SDKProvider(props: ParentProps) {
         cwd: string;
       }
 
-      const sessionInfo = await invoke<SessionCreateResponse>("fabric_create_session", {
+      const sessionInfo = await invoke<SessionCreateResponse>("cortex_create_session", {
         model: model || state.config.model,
         cwd: effectiveCwd,
       });
@@ -568,7 +568,7 @@ export function SDKProvider(props: ParentProps) {
     }
 
     try {
-      await invoke("fabric_send_message", {
+      await invoke("cortex_send_message", {
         sessionId: state.currentSession!.id,
         content: finalContent,
         attachments: attachments || [],
@@ -599,7 +599,7 @@ export function SDKProvider(props: ParentProps) {
   const destroySession = async () => {
     if (state.currentSession) {
       try {
-        await invoke("fabric_destroy_session", {
+        await invoke("cortex_destroy_session", {
           sessionId: state.currentSession.id,
         });
       } catch (e) {
@@ -638,8 +638,8 @@ export function SDKProvider(props: ParentProps) {
     // Fetch message history and status from Tauri backend
     try {
       const [history, status] = await Promise.all([
-        invoke("fabric_get_history", { sessionId }) as Promise<any[]>,
-        invoke("fabric_get_status", { sessionId }) as Promise<any>
+        invoke("cortex_get_history", { sessionId }) as Promise<any[]>,
+        invoke("cortex_get_status", { sessionId }) as Promise<any>
       ]);
 
       const messages: Message[] = (history || []).map((m: any) => ({
@@ -686,7 +686,7 @@ export function SDKProvider(props: ParentProps) {
   const deleteSession = async (sessionId: string) => {
     // Delete from Tauri backend
     try {
-      await invoke("fabric_delete_session", { sessionId });
+      await invoke("cortex_delete_session", { sessionId });
     } catch (e) {
       fabricLogger.error("Failed to delete session:", e);
     }
@@ -703,7 +703,7 @@ export function SDKProvider(props: ParentProps) {
     if (!state.currentSession) return;
     
     try {
-      await invoke("fabric_approve_exec", {
+      await invoke("cortex_approve_exec", {
         sessionId: state.currentSession.id,
         callId,
         approved,
@@ -718,7 +718,7 @@ export function SDKProvider(props: ParentProps) {
     if (!state.currentSession) return;
 
     try {
-      await invoke("fabric_submit_system", {
+      await invoke("cortex_submit_system", {
         sessionId: state.currentSession.id,
         callId,
         config,
@@ -732,7 +732,7 @@ export function SDKProvider(props: ParentProps) {
     if (!state.currentSession) return;
 
     try {
-      await invoke("fabric_cancel", {
+      await invoke("cortex_cancel", {
         sessionId: state.currentSession.id,
       });
       setState("isStreaming", false);
@@ -744,7 +744,7 @@ export function SDKProvider(props: ParentProps) {
   const updateCwd = async (cwd: string) => {
     if (state.currentSession) {
       try {
-        await invoke("fabric_update_cwd", { 
+        await invoke("cortex_update_cwd", { 
           sessionId: state.currentSession.id, 
           cwd 
         });
@@ -761,7 +761,7 @@ export function SDKProvider(props: ParentProps) {
     
     // If model changed and we have an active session, send update to server
     if (config.model && config.model !== oldModel && state.currentSession) {
-      invoke("fabric_update_model", { 
+      invoke("cortex_update_model", { 
         sessionId: state.currentSession.id, 
         model: config.model 
       }).catch((err) => {

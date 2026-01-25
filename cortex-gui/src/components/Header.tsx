@@ -141,7 +141,7 @@ export function Header() {
       {/* Center section - App title (draggable) */}
       <div style={centerSectionStyle} data-tauri-drag-region>
         <Text variant="muted" size="sm" data-tauri-drag-region>
-          Fabric Desktop
+          Cortex Desktop
         </Text>
       </div>
 

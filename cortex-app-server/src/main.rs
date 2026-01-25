@@ -1,4 +1,4 @@
-//! Fabric App Server - HTTP API server binary.
+//! Cortex App Server - HTTP API server binary.
 
 use std::process::ExitCode;
 
@@ -9,9 +9,9 @@ use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitEx
 
 use cortex_app_server::{ServerConfig, run_with_shutdown};
 
-/// Fabric API Server
+/// Cortex API Server
 #[derive(Parser)]
-#[command(name = "fabric-server")]
+#[command(name = "Cortex-server")]
 #[command(about = "HTTP API server for Cortex Agent")]
 #[command(version)]
 struct Args {
@@ -36,7 +36,7 @@ struct Args {
     #[arg(long)]
     mdns: bool,
 
-    /// Custom mDNS service name (defaults to "fabric-{port}").
+    /// Custom mDNS service name (defaults to "Cortex-{port}").
     #[arg(long)]
     mdns_name: Option<String>,
 }
@@ -92,7 +92,7 @@ async fn main() -> ExitCode {
         config
     };
 
-    info!("Starting Fabric server on {}", config.listen_addr);
+    info!("Starting Cortex server on {}", config.listen_addr);
     info!("Press Ctrl+C to stop");
 
     // Create shutdown signal

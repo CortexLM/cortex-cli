@@ -33,7 +33,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
     try {
       const [path, projects] = await Promise.all([
         invoke<string>("fs_get_default_projects_dir"),
-        invoke<FabricProject[]>("fs_list_fabric_projects"),
+        invoke<FabricProject[]>("fs_list_cortex_projects"),
       ]);
       setDefaultPath(path);
       setFabricProjects(projects);
@@ -196,7 +196,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
           ? "Select a Project"
           : mode() === "create"
             ? "Create New Project"
-            : "Fabric Projects"
+            : "Cortex Projects"
       }
       closeOnOverlay={false}
       closeOnEscape={true}

@@ -40,7 +40,7 @@ function extractFolderName(path: string): string {
 }
 
 // View mode constants
-const VIEW_MODE_KEY = "fabric_view_mode";
+const VIEW_MODE_KEY = "cortex_view_mode";
 type ViewMode = "vibe" | "ide";
 
 export default function Session() {

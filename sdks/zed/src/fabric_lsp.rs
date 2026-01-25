@@ -1,6 +1,6 @@
-//! Language Server Protocol integration for Fabric.
+//! Language Server Protocol integration for Cortex.
 //!
-//! This module provides LSP support for Fabric, enabling features like:
+//! This module provides LSP support for Cortex, enabling features like:
 //! - AI-powered code completions
 //! - Inline suggestions
 //! - Code actions
@@ -8,14 +8,14 @@
 
 use zed_extension_api::{self as zed, LanguageServerId, Result, Worktree, settings::LspSettings};
 
-use crate::FabricExtension;
+use crate::CortexExtension;
 
-/// The Fabric LSP server name.
-pub const SERVER_NAME: &str = "fabric-lsp";
+/// The Cortex LSP server name.
+pub const SERVER_NAME: &str = "Cortex-lsp";
 
 /// Get the language server command.
 pub fn language_server_command(
-    extension: &mut FabricExtension,
+    extension: &mut CortexExtension,
     language_server_id: &LanguageServerId,
     _worktree: &Worktree,
 ) -> Result<zed::Command> {
@@ -23,8 +23,8 @@ pub fn language_server_command(
         return Err(format!("Unknown language server: {}", language_server_id));
     }
 
-    // Find the Fabric binary
-    let binary = extension.find_fabric_binary()?;
+    // Find the Cortex binary
+    let binary = extension.find_Cortex_binary()?;
 
     Ok(zed::Command {
         command: binary,
@@ -35,7 +35,7 @@ pub fn language_server_command(
 
 /// Get initialization options for the language server.
 pub fn initialization_options(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     language_server_id: &LanguageServerId,
     worktree: &Worktree,
 ) -> Result<Option<zed::serde_json::Value>> {
@@ -82,7 +82,7 @@ pub fn initialization_options(
 
 /// Get workspace configuration for the language server.
 pub fn workspace_configuration(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     language_server_id: &LanguageServerId,
     worktree: &Worktree,
 ) -> Result<Option<zed::serde_json::Value>> {
@@ -131,23 +131,23 @@ pub fn workspace_configuration(
 }
 
 /// Build environment variables for the LSP server.
-fn build_env_vars(extension: &FabricExtension) -> zed::EnvVars {
+fn build_env_vars(extension: &CortexExtension) -> zed::EnvVars {
     let mut env = zed::EnvVars::default();
 
     // Set the API endpoint
     env.insert(
-        "FABRIC_API_ENDPOINT".to_string(),
+        "Cortex_API_ENDPOINT".to_string(),
         extension.config.api_endpoint.clone(),
     );
 
     // Set auth token if available
     if let Some(token) = &extension.config.auth_token {
-        env.insert("FABRIC_AUTH_TOKEN".to_string(), token.clone());
+        env.insert("Cortex_AUTH_TOKEN".to_string(), token.clone());
     }
 
     // Set the default model
     env.insert(
-        "FABRIC_DEFAULT_MODEL".to_string(),
+        "Cortex_DEFAULT_MODEL".to_string(),
         extension.config.default_model.clone(),
     );
 
@@ -178,9 +178,9 @@ fn merge_json(
     }
 }
 
-/// LSP capabilities supported by Fabric.
+/// LSP capabilities supported by Cortex.
 #[derive(Debug, Clone)]
-pub struct FabricLspCapabilities {
+pub struct CortexLspCapabilities {
     /// Code completion support.
     pub completions: bool,
     /// Inline hint support.
@@ -195,7 +195,7 @@ pub struct FabricLspCapabilities {
     pub formatting: bool,
 }
 
-impl Default for FabricLspCapabilities {
+impl Default for CortexLspCapabilities {
     fn default() -> Self {
         Self {
             completions: true,
@@ -231,9 +231,9 @@ pub enum DiagnosticSeverity {
     Hint = 4,
 }
 
-/// A diagnostic message from Fabric.
+/// A diagnostic message from Cortex.
 #[derive(Debug, Clone)]
-pub struct FabricDiagnostic {
+pub struct CortexDiagnostic {
     /// The diagnostic message.
     pub message: String,
     /// The severity level.
@@ -246,7 +246,7 @@ pub struct FabricDiagnostic {
     pub related_info: Vec<String>,
 }
 
-impl FabricDiagnostic {
+impl CortexDiagnostic {
     /// Create a new diagnostic.
     pub fn new(message: impl Into<String>, severity: DiagnosticSeverity) -> Self {
         Self {

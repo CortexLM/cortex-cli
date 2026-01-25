@@ -1,7 +1,7 @@
 //! Main event loop for Cortex TUI.
 //!
 //! This module provides the heart of the application - the main event loop that
-//! coordinates the 120 FPS render loop with fabric-core backend events using
+//! coordinates the 120 FPS render loop with Cortex-core backend events using
 //! `tokio::select!`.
 //!
 //! ## Architecture
@@ -1453,7 +1453,7 @@ impl EventLoop {
     // BACKEND EVENT HANDLING
     // ========================================================================
 
-    /// Handles an event from the fabric-core backend.
+    /// Handles an event from the Cortex-core backend.
     ///
     /// Converts the protocol event to an application event and dispatches it.
     fn handle_backend_event(&mut self, event: cortex_protocol::Event) -> Result<()> {

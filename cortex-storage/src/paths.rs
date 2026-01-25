@@ -1,11 +1,11 @@
-//! OS-aware path detection for Fabric storage.
+//! OS-aware path detection for Cortex storage.
 //!
 //! Provides automatic detection of the appropriate storage location
 //! based on the operating system:
 //!
-//! - **Windows**: `%APPDATA%\Fabric\` (e.g., `C:\Users\<user>\AppData\Roaming\Fabric\`)
-//! - **macOS**: `~/Library/Application Support/Fabric/`
-//! - **Linux**: `~/.local/share/Fabric/`
+//! - **Windows**: `%APPDATA%\Cortex\` (e.g., `C:\Users\<user>\AppData\Roaming\Cortex\`)
+//! - **macOS**: `~/Library/Application Support/Cortex/`
+//! - **Linux**: `~/.local/share/Cortex/`
 
 use std::path::PathBuf;
 use tracing::debug;
@@ -22,9 +22,9 @@ pub const CACHE_DIR: &str = "cache";
 pub const LOGS_DIR: &str = "logs";
 pub const CONFIG_FILE: &str = "config.toml";
 
-/// Fabric storage paths container.
+/// Cortex storage paths container.
 #[derive(Debug, Clone)]
-pub struct FabricPaths {
+pub struct CortexPaths {
     /// Root data directory (platform-specific).
     pub data_dir: PathBuf,
     /// Sessions metadata directory.
@@ -37,14 +37,14 @@ pub struct FabricPaths {
     pub logs_dir: PathBuf,
 }
 
-impl FabricPaths {
-    /// Create FabricPaths with automatic OS detection.
+impl CortexPaths {
+    /// Create CortexPaths with automatic OS detection.
     pub fn new() -> Result<Self> {
-        let data_dir = fabric_data_dir()?;
+        let data_dir = cortex_data_dir()?;
         Ok(Self::from_root(data_dir))
     }
 
-    /// Create FabricPaths from a custom root directory.
+    /// Create CortexPaths from a custom root directory.
     pub fn from_root(data_dir: PathBuf) -> Self {
         Self {
             sessions_dir: data_dir.join(SESSIONS_DIR),
@@ -62,7 +62,7 @@ impl FabricPaths {
         std::fs::create_dir_all(&self.history_dir)?;
         std::fs::create_dir_all(&self.cache_dir)?;
         std::fs::create_dir_all(&self.logs_dir)?;
-        debug!(data_dir = %self.data_dir.display(), "Fabric storage directories initialized");
+        debug!(data_dir = %self.data_dir.display(), "Cortex storage directories initialized");
         Ok(())
     }
 
@@ -73,7 +73,7 @@ impl FabricPaths {
         tokio::fs::create_dir_all(&self.history_dir).await?;
         tokio::fs::create_dir_all(&self.cache_dir).await?;
         tokio::fs::create_dir_all(&self.logs_dir).await?;
-        debug!(data_dir = %self.data_dir.display(), "Fabric storage directories initialized");
+        debug!(data_dir = %self.data_dir.display(), "Cortex storage directories initialized");
         Ok(())
     }
 
@@ -88,24 +88,24 @@ impl FabricPaths {
     }
 }
 
-impl Default for FabricPaths {
+impl Default for CortexPaths {
     fn default() -> Self {
-        Self::new().expect("Failed to determine Fabric storage paths")
+        Self::new().expect("Failed to determine Cortex storage paths")
     }
 }
 
-/// Get the Fabric data directory based on the current OS.
+/// Get the Cortex data directory based on the current OS.
 ///
 /// Returns:
-/// - **Windows**: `%APPDATA%\Fabric\`
-/// - **macOS**: `~/Library/Application Support/Fabric/`
-/// - **Linux**: `~/.local/share/Fabric/`
-pub fn fabric_data_dir() -> Result<PathBuf> {
+/// - **Windows**: `%APPDATA%\Cortex\`
+/// - **macOS**: `~/Library/Application Support/Cortex/`
+/// - **Linux**: `~/.local/share/Cortex/`
+pub fn cortex_data_dir() -> Result<PathBuf> {
     // Check environment variable override first
-    if let Ok(val) = std::env::var("FABRIC_DATA_DIR") {
+    if let Ok(val) = std::env::var("cortex_DATA_DIR") {
         if !val.is_empty() {
             let path = PathBuf::from(val);
-            debug!(path = %path.display(), "Using FABRIC_DATA_DIR override");
+            debug!(path = %path.display(), "Using cortex_DATA_DIR override");
             return Ok(path);
         }
     }
@@ -115,18 +115,18 @@ pub fn fabric_data_dir() -> Result<PathBuf> {
     Ok(base.join(APP_NAME))
 }
 
-/// Get the Fabric config directory based on the current OS.
+/// Get the Cortex config directory based on the current OS.
 ///
 /// Returns:
-/// - **Windows**: `%APPDATA%\Fabric\`
-/// - **macOS**: `~/Library/Application Support/Fabric/`
-/// - **Linux**: `~/.config/Fabric/`
-pub fn fabric_config_dir() -> Result<PathBuf> {
+/// - **Windows**: `%APPDATA%\Cortex\`
+/// - **macOS**: `~/Library/Application Support/Cortex/`
+/// - **Linux**: `~/.config/Cortex/`
+pub fn cortex_config_dir() -> Result<PathBuf> {
     // Check environment variable override first
-    if let Ok(val) = std::env::var("FABRIC_CONFIG_DIR") {
+    if let Ok(val) = std::env::var("cortex_CONFIG_DIR") {
         if !val.is_empty() {
             let path = PathBuf::from(val);
-            debug!(path = %path.display(), "Using FABRIC_CONFIG_DIR override");
+            debug!(path = %path.display(), "Using cortex_CONFIG_DIR override");
             return Ok(path);
         }
     }
@@ -136,12 +136,12 @@ pub fn fabric_config_dir() -> Result<PathBuf> {
     Ok(base.join(APP_NAME))
 }
 
-/// Get the legacy Fabric home directory (~/.fabric).
+/// Get the legacy Cortex home directory (~/.cortex).
 ///
 /// This is kept for backwards compatibility during migration.
-pub fn legacy_fabric_home() -> Result<PathBuf> {
+pub fn legacy_cortex_home() -> Result<PathBuf> {
     let home = dirs::home_dir().ok_or(StorageError::HomeDirNotFound)?;
-    Ok(home.join(".fabric"))
+    Ok(home.join(".cortex"))
 }
 
 #[cfg(test)]
@@ -149,14 +149,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_fabric_data_dir() {
-        let path = fabric_data_dir().unwrap();
+    fn test_cortex_data_dir() {
+        let path = cortex_data_dir().unwrap();
         assert!(path.ends_with(APP_NAME));
     }
 
     #[test]
-    fn test_fabric_paths_structure() {
-        let paths = FabricPaths::new().unwrap();
+    fn test_cortex_paths_structure() {
+        let paths = CortexPaths::new().unwrap();
         assert!(paths.sessions_dir.ends_with(SESSIONS_DIR));
         assert!(paths.history_dir.ends_with(HISTORY_DIR));
         assert!(paths.cache_dir.ends_with(CACHE_DIR));
@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn test_session_path() {
-        let paths = FabricPaths::new().unwrap();
+        let paths = CortexPaths::new().unwrap();
         let session_path = paths.session_path("test-session-123");
         assert!(session_path
             .to_string_lossy()
@@ -174,7 +174,7 @@ mod tests {
 
     #[test]
     fn test_history_path() {
-        let paths = FabricPaths::new().unwrap();
+        let paths = CortexPaths::new().unwrap();
         let history_path = paths.history_path("test-session-123");
         assert!(history_path
             .to_string_lossy()

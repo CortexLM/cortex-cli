@@ -767,7 +767,7 @@ export function ProcessExplorer(props: ProcessExplorerProps) {
       setLoading(processes().length === 0);
       setError(null);
 
-      const result = await invoke<ProcessInfo[]>("get_fabric_processes");
+      const result = await invoke<ProcessInfo[]>("get_cortex_processes");
       setProcesses(result);
     } catch (e) {
       // If the Tauri command doesn't exist, use simulated data for development
@@ -907,7 +907,7 @@ export function ProcessExplorer(props: ProcessExplorerProps) {
   // Terminate process
   const terminateProcess = async (pid: number, force: boolean) => {
     try {
-      await invoke("terminate_fabric_process", { pid, force });
+      await invoke("terminate_cortex_process", { pid, force });
       // Remove from list optimistically
       setProcesses((prev) => prev.filter((p) => p.pid !== pid));
       if (selectedPid() === pid) {
@@ -946,7 +946,7 @@ ${process.command ? `Command: ${process.command}` : ""}`;
     const totalCpu = allProcesses.reduce((sum, p) => sum + p.cpuPercent, 0);
     const totalMemory = allProcesses.reduce((sum, p) => sum + p.memoryBytes, 0);
 
-    let report = `Fabric Desktop Process Report
+    let report = `Cortex Desktop Process Report
 Generated: ${new Date().toISOString()}
 =====================================
 

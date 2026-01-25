@@ -1,4 +1,4 @@
-//! Fabric Feedback - Feedback collection and reporting.
+//! Cortex Feedback - Feedback collection and reporting.
 //!
 //! This module provides functionality to collect logs and feedback
 //! from user sessions for debugging and improvement purposes.
@@ -22,17 +22,17 @@ const UPLOAD_TIMEOUT_SECS: u64 = 10;
 
 /// Feedback collector that captures logs in a ring buffer.
 #[derive(Clone)]
-pub struct FabricFeedback {
+pub struct CortexFeedback {
     inner: Arc<FeedbackInner>,
 }
 
-impl Default for FabricFeedback {
+impl Default for CortexFeedback {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl FabricFeedback {
+impl CortexFeedback {
     /// Create a new feedback collector with default capacity.
     pub fn new() -> Self {
         Self::with_capacity(DEFAULT_MAX_BYTES)
@@ -185,7 +185,7 @@ impl FeedbackSnapshot {
     /// Save the snapshot to a temporary file.
     pub fn save_to_temp_file(&self) -> io::Result<PathBuf> {
         let dir = std::env::temp_dir();
-        let filename = format!("fabric-feedback-{}.log", self.thread_id);
+        let filename = format!("Cortex-feedback-{}.log", self.thread_id);
         let path = dir.join(filename);
         fs::write(&path, self.as_bytes())?;
         Ok(path)
@@ -200,7 +200,7 @@ impl FeedbackSnapshot {
         rollout_path: Option<&std::path::Path>,
         feedback_endpoint: Option<&str>,
     ) -> Result<()> {
-        let endpoint = feedback_endpoint.unwrap_or("https://feedback.fabric.ai/api/v1/feedback");
+        let endpoint = feedback_endpoint.unwrap_or("https://feedback.cortex.ai/api/v1/feedback");
 
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(UPLOAD_TIMEOUT_SECS))
@@ -286,7 +286,7 @@ mod tests {
 
     #[test]
     fn ring_buffer_drops_front_when_full() {
-        let fb = FabricFeedback::with_capacity(8);
+        let fb = CortexFeedback::with_capacity(8);
         {
             let mut w = fb.make_writer().make_writer();
             w.write_all(b"abcdefgh").unwrap();
@@ -299,7 +299,7 @@ mod tests {
 
     #[test]
     fn ring_buffer_handles_large_chunk() {
-        let fb = FabricFeedback::with_capacity(4);
+        let fb = CortexFeedback::with_capacity(4);
         {
             let mut w = fb.make_writer().make_writer();
             w.write_all(b"abcdefgh").unwrap();

@@ -1,4 +1,4 @@
-//! Comprehensive tests for fabric-common
+//! Comprehensive tests for Cortex-common
 
 mod approval_presets_tests;
 mod fuzzy_match_tests;

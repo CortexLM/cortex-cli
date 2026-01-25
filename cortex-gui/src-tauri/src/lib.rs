@@ -1,6 +1,6 @@
-//! Fabric Desktop - Tauri application backend
+//! Cortex Desktop - Tauri application backend
 //!
-//! This module provides the Rust backend for the Fabric Desktop application,
+//! This module provides the Rust backend for the Cortex Desktop application,
 //! including sidecar management, IPC commands, system integration, remote development, LSP, debugging, auto-updates, code formatting, MCP context servers, ACP tools, and terminal PTY support.
 //!
 //! # Startup Optimization
@@ -108,7 +108,7 @@ use ai::{
     ai_update_thread,
     cortex_approve_exec,
     cortex_cancel,
-    // Fabric Session commands
+    // Cortex Session commands
     cortex_create_session,
     cortex_delete_session,
     cortex_destroy_session,
@@ -209,7 +209,7 @@ pub struct ServerInfo {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub struct FabricConfig {
+pub struct CortexConfig {
     pub model: String,
     pub provider: String,
     pub sandbox_mode: String,
@@ -455,7 +455,7 @@ pub fn run() {
         )
         .init();
 
-    info!("Starting Fabric Desktop with optimized startup...");
+    info!("Starting Cortex Desktop with optimized startup...");
     let startup_time = std::time::Instant::now();
 
     // ========== PLUGIN INITIALIZATION ==========
@@ -540,7 +540,7 @@ pub fn run() {
         .manage(Arc::new(batch::BatchCacheState::new()))
         // MCP (Model Context Protocol) for AI agent debugging
         .manage(mcp::McpState::<tauri::Wry>::new(
-            mcp::McpConfig::new("Fabric Desktop").tcp("127.0.0.1", 4000),
+            mcp::McpConfig::new("Cortex Desktop").tcp("127.0.0.1", 4000),
         ))
         // WSL - Windows Subsystem for Linux integration
         .manage(wsl::WSLState::new())
@@ -879,7 +879,7 @@ pub fn run() {
             ai_export_thread,
             ai_import_thread,
             ai_thread_count,
-            // Fabric Session commands
+            // Cortex Session commands
             cortex_create_session,
             cortex_send_message,
             cortex_approve_exec,

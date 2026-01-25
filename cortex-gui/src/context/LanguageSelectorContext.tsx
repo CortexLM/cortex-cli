@@ -216,8 +216,8 @@ const LanguageSelectorContext = createContext<LanguageSelectorContextValue>();
 // Storage Keys
 // ============================================================================
 
-const STORAGE_KEY_OVERRIDES = "fabric_language_overrides";
-const STORAGE_KEY_CUSTOM_ASSOCIATIONS = "fabric_language_associations";
+const STORAGE_KEY_OVERRIDES = "cortex_language_overrides";
+const STORAGE_KEY_CUSTOM_ASSOCIATIONS = "cortex_language_associations";
 
 // ============================================================================
 // Provider

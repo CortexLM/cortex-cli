@@ -23,10 +23,10 @@ import {
 // Storage Keys
 // ============================================================================
 
-const STORAGE_KEY_SETTINGS = "fabric_llm_settings";
-const STORAGE_KEY_ACTIVE_PROVIDER = "fabric_llm_active_provider";
-const STORAGE_KEY_ACTIVE_MODEL = "fabric_llm_active_model";
-const STORAGE_KEY_USAGE = "fabric_llm_usage";
+const STORAGE_KEY_SETTINGS = "cortex_llm_settings";
+const STORAGE_KEY_ACTIVE_PROVIDER = "cortex_llm_active_provider";
+const STORAGE_KEY_ACTIVE_MODEL = "cortex_llm_active_model";
+const STORAGE_KEY_USAGE = "cortex_llm_usage";
 
 // ============================================================================
 // Types

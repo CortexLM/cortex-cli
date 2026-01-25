@@ -416,7 +416,7 @@
 
 /* High Contrast Dark Highlight */
 [data-theme="hc-dark"] .quick-input-highlight {
-  color: var(--fabric-warning);
+  color: var(--cortex-warning);
 }
 
 /* High Contrast Light Highlight */
@@ -791,7 +791,7 @@
 
 [data-theme="hc-dark"] {
   --picker-group-foreground: var(--jb-btn-primary-color);
-  --list-highlight-foreground: var(--fabric-warning);
+  --list-highlight-foreground: var(--cortex-warning);
 }
 
 [data-theme="hc-light"] {

@@ -60,12 +60,12 @@ input[type="text"],
 input[type="number"],
 input[type="search"],
 input[type="password"] {
-  height: var(--fabric-height-input);
-  padding: var(--fabric-space-input-y) var(--fabric-space-input-x);
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-sm);
-  background: var(--fabric-bg-overlay);
-  color: var(--fabric-text-primary);
+  height: var(--cortex-height-input);
+  padding: var(--cortex-space-input-y) var(--cortex-space-input-x);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-sm);
+  background: var(--cortex-bg-overlay);
+  color: var(--cortex-text-primary);
   font-size: 13px;
   font-family: inherit;
   outline: none;
@@ -76,7 +76,7 @@ input[type="text"]:focus,
 input[type="number"]:focus,
 input[type="search"]:focus,
 input[type="password"]:focus {
-  border-color: var(--fabric-border-focus);
+  border-color: var(--cortex-border-focus);
 }
 
 input[type="text"]::placeholder,
@@ -89,30 +89,30 @@ input[type="password"]::placeholder {
 /* Form Input (styled variant) */
 .form-input {
   width: 100%;
-  height: var(--fabric-height-input);
-  padding: var(--fabric-space-input-y) var(--fabric-space-input-x);
-  background: var(--fabric-surface-base);
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-sm);
+  height: var(--cortex-height-input);
+  padding: var(--cortex-space-input-y) var(--cortex-space-input-x);
+  background: var(--cortex-surface-base);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-sm);
   font-size: 13px;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .form-input::placeholder {
-  color: var(--fabric-text-disabled);
+  color: var(--cortex-text-disabled);
 }
 
 .form-input:focus {
-  border-color: var(--fabric-focus-color);
-  background: var(--fabric-surface-raised);
+  border-color: var(--cortex-focus-color);
+  background: var(--cortex-surface-raised);
   outline: none;
   box-shadow: none;
 }
 
 .form-input:hover:not(:focus):not(:disabled) {
-  border-color: var(--fabric-border-base);
-  background: var(--fabric-surface-raised);
+  border-color: var(--cortex-border-base);
+  background: var(--cortex-surface-raised);
 }
 
 .form-input:disabled {
@@ -121,11 +121,11 @@ input[type="password"]::placeholder {
 }
 
 .form-input-error {
-  border-color: var(--fabric-error);
+  border-color: var(--cortex-error);
 }
 
 .form-input-error:focus {
-  border-color: var(--fabric-error);
+  border-color: var(--cortex-error);
   outline: none;
   box-shadow: none;
 }
@@ -143,7 +143,7 @@ input[type="password"]::placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--fabric-text-disabled);
+  color: var(--cortex-text-disabled);
   pointer-events: none;
 }
 
@@ -170,8 +170,8 @@ input[type="password"]::placeholder {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--fabric-radius-sm);
-  color: var(--fabric-text-disabled);
+  border-radius: var(--cortex-radius-sm);
+  color: var(--cortex-text-disabled);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -179,8 +179,8 @@ input[type="password"]::placeholder {
 }
 
 .form-password-toggle:hover {
-  color: var(--fabric-text-secondary);
-  background: var(--fabric-surface-hover);
+  color: var(--cortex-text-secondary);
+  background: var(--cortex-surface-hover);
 }
 
 /* =============================================================================
@@ -188,12 +188,12 @@ input[type="password"]::placeholder {
    ============================================================================= */
 
 select {
-  height: var(--fabric-height-input);
+  height: var(--cortex-height-input);
   padding: 2px 23px 2px 8px;
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-sm);
-  background: var(--fabric-bg-overlay);
-  color: var(--fabric-text-primary);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-sm);
+  background: var(--cortex-bg-overlay);
+  color: var(--cortex-text-primary);
   font-size: 13px;
   font-family: inherit;
   appearance: none;
@@ -207,11 +207,11 @@ select {
 }
 
 select:focus {
-  border-color: var(--fabric-border-focus);
+  border-color: var(--cortex-border-focus);
 }
 
 select:hover:not(:focus):not(:disabled) {
-  border-color: var(--fabric-border-base);
+  border-color: var(--cortex-border-base);
 }
 
 select:disabled {
@@ -228,27 +228,27 @@ select:disabled {
 
 .form-select {
   width: 100%;
-  height: var(--fabric-height-input);
-  padding: var(--fabric-space-input-y) 32px var(--fabric-space-input-y) var(--fabric-space-input-x);
-  background: var(--fabric-surface-base);
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-sm);
+  height: var(--cortex-height-input);
+  padding: var(--cortex-space-input-y) 32px var(--cortex-space-input-y) var(--cortex-space-input-x);
+  background: var(--cortex-surface-base);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-sm);
   font-size: 13px;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
   cursor: pointer;
   appearance: none;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .form-select:focus {
-  border-color: var(--fabric-focus-color);
-  background: var(--fabric-surface-raised);
+  border-color: var(--cortex-focus-color);
+  background: var(--cortex-surface-raised);
   outline: none;
 }
 
 .form-select:hover:not(:focus):not(:disabled) {
-  border-color: var(--fabric-border-base);
-  background: var(--fabric-surface-raised);
+  border-color: var(--cortex-border-base);
+  background: var(--cortex-surface-raised);
 }
 
 .form-select:disabled {
@@ -257,7 +257,7 @@ select:disabled {
 }
 
 .form-select-error {
-  border-color: var(--fabric-error);
+  border-color: var(--cortex-error);
 }
 
 .form-select-arrow {
@@ -266,7 +266,7 @@ select:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--fabric-text-disabled);
+  color: var(--cortex-text-disabled);
   pointer-events: none;
 }
 
@@ -277,22 +277,22 @@ select:disabled {
 input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  border: 1px solid var(--fabric-border-base);
+  border: 1px solid var(--cortex-border-base);
   border-radius: 3px;
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
-  background: var(--fabric-bg-overlay);
+  background: var(--cortex-bg-overlay);
   position: relative;
   transition: background-color 100ms ease, border-color 100ms ease;
 }
 
 input[type="checkbox"]:hover:not(:disabled) {
-  border-color: var(--fabric-border-focus);
+  border-color: var(--cortex-border-focus);
 }
 
 input[type="checkbox"]:focus {
-  outline: 1px solid var(--fabric-border-focus);
+  outline: 1px solid var(--cortex-border-focus);
   outline-offset: 1px;
 }
 
@@ -337,30 +337,30 @@ input[type="checkbox"]:disabled {
   justify-content: center;
   width: 16px;
   height: 16px;
-  background: var(--fabric-surface-base);
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-sm);
+  background: var(--cortex-surface-base);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-sm);
   cursor: pointer;
   transition: 
     background-color 0.15s ease,
     border-color 0.15s ease;
   flex-shrink: 0;
   margin-top: 1px;
-  color: var(--fabric-bg-base);
+  color: var(--cortex-bg-base);
 }
 
 .form-checkbox:hover:not(:disabled) {
-  border-color: var(--fabric-text-disabled);
+  border-color: var(--cortex-text-disabled);
 }
 
 .form-checkbox:focus-visible {
-  outline: 1px solid var(--fabric-focus-color);
+  outline: 1px solid var(--cortex-focus-color);
   outline-offset: 2px;
 }
 
 .form-checkbox-checked {
-  background: var(--fabric-text-muted);
-  border-color: var(--fabric-text-muted);
+  background: var(--cortex-text-muted);
+  border-color: var(--cortex-text-muted);
 }
 
 .form-checkbox-text {
@@ -371,7 +371,7 @@ input[type="checkbox"]:disabled {
 
 .form-checkbox-label {
   font-size: 13px;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
 }
 
 /* =============================================================================
@@ -402,7 +402,7 @@ input[type="checkbox"]:disabled {
 .form-toggle-label {
   font-size: 13px;
   font-weight: 500;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
 }
 
 .form-toggle {
@@ -412,9 +412,9 @@ input[type="checkbox"]:disabled {
   width: 36px;
   height: 20px;
   padding: 2px;
-  background: var(--fabric-surface-raised);
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-full);
+  background: var(--cortex-surface-raised);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-full);
   cursor: pointer;
   transition: 
     background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
@@ -423,30 +423,30 @@ input[type="checkbox"]:disabled {
 }
 
 .form-toggle:hover:not(.form-toggle-disabled) {
-  border-color: var(--fabric-text-disabled);
+  border-color: var(--cortex-text-disabled);
 }
 
 .form-toggle:focus-visible {
-  outline: 1px solid var(--fabric-focus-color);
+  outline: 1px solid var(--cortex-focus-color);
   outline-offset: 2px;
 }
 
 .form-toggle-knob {
   width: 14px;
   height: 14px;
-  background: var(--fabric-text-muted);
+  background: var(--cortex-text-muted);
   border-radius: 50%;
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease;
 }
 
 .form-toggle-checked {
-  background: var(--fabric-text-muted);
-  border-color: var(--fabric-text-muted);
+  background: var(--cortex-text-muted);
+  border-color: var(--cortex-text-muted);
 }
 
 .form-toggle-checked .form-toggle-knob {
   transform: translateX(16px);
-  background: var(--fabric-bg-base);
+  background: var(--cortex-bg-base);
 }
 
 .form-toggle-disabled {
@@ -469,9 +469,9 @@ input[type="checkbox"]:disabled {
   align-items: flex-start;
   gap: 10px;
   padding: 12px;
-  background: var(--fabric-surface-base);
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-lg);
+  background: var(--cortex-surface-base);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-lg);
   cursor: pointer;
   transition: 
     background-color 0.15s ease,
@@ -479,13 +479,13 @@ input[type="checkbox"]:disabled {
 }
 
 .form-radio-option:hover:not(:disabled) {
-  border-color: var(--fabric-text-disabled);
-  background: var(--fabric-surface-raised);
+  border-color: var(--cortex-text-disabled);
+  background: var(--cortex-surface-raised);
 }
 
 .form-radio-option-selected {
-  border-color: var(--fabric-text-muted);
-  background: var(--fabric-surface-raised);
+  border-color: var(--cortex-text-muted);
+  background: var(--cortex-surface-raised);
 }
 
 .form-radio {
@@ -494,8 +494,8 @@ input[type="checkbox"]:disabled {
   justify-content: center;
   width: 16px;
   height: 16px;
-  background: var(--fabric-surface-base);
-  border: 1px solid var(--fabric-border-base);
+  background: var(--cortex-surface-base);
+  border: 1px solid var(--cortex-border-base);
   border-radius: 50%;
   cursor: pointer;
   transition: border-color 0.15s ease;
@@ -504,12 +504,12 @@ input[type="checkbox"]:disabled {
 }
 
 .form-radio:focus-visible {
-  outline: 1px solid var(--fabric-focus-color);
+  outline: 1px solid var(--cortex-focus-color);
   outline-offset: 2px;
 }
 
 .form-radio-checked {
-  border-color: var(--fabric-text-muted);
+  border-color: var(--cortex-text-muted);
 }
 
 .form-radio-dot {
@@ -521,7 +521,7 @@ input[type="checkbox"]:disabled {
 }
 
 .form-radio-checked .form-radio-dot {
-  background: var(--fabric-text-muted);
+  background: var(--cortex-text-muted);
 }
 
 .form-radio-text {
@@ -533,7 +533,7 @@ input[type="checkbox"]:disabled {
 .form-radio-label {
   font-size: 13px;
   font-weight: 500;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
 }
 
 /* =============================================================================
@@ -549,19 +549,19 @@ input[type="checkbox"]:disabled {
 .form-label {
   font-size: 12px;
   font-weight: 500;
-  color: var(--fabric-text-muted);
+  color: var(--cortex-text-muted);
   letter-spacing: 0.01em;
 }
 
 .form-description {
   font-size: 12px;
-  color: var(--fabric-text-disabled);
+  color: var(--cortex-text-disabled);
   line-height: 1.4;
 }
 
 .form-error {
   font-size: 12px;
-  color: var(--fabric-error);
+  color: var(--cortex-error);
   line-height: 1.4;
 }
 
@@ -597,7 +597,7 @@ input[type="checkbox"]:disabled {
 .form-section-header-title h3 {
   font-size: 14px;
   font-weight: 600;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
   margin: 0;
 }
 
@@ -605,12 +605,12 @@ input[type="checkbox"]:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--fabric-text-muted);
+  color: var(--cortex-text-muted);
 }
 
 .form-section-header-description {
   font-size: 12px;
-  color: var(--fabric-text-disabled);
+  color: var(--cortex-text-disabled);
   margin: 0;
 }
 
@@ -620,9 +620,9 @@ input[type="checkbox"]:disabled {
 
 /* Form Group */
 .form-group {
-  background: var(--fabric-surface-base);
-  border: 1px solid var(--fabric-border-subtle);
-  border-radius: var(--fabric-radius-lg);
+  background: var(--cortex-surface-base);
+  border: 1px solid var(--cortex-border-subtle);
+  border-radius: var(--cortex-radius-lg);
   overflow: hidden;
 }
 
@@ -631,14 +631,14 @@ input[type="checkbox"]:disabled {
   flex-direction: column;
   gap: 2px;
   padding: 12px 14px;
-  border-bottom: 1px solid var(--fabric-border-subtle);
-  background: var(--fabric-surface-raised);
+  border-bottom: 1px solid var(--cortex-border-subtle);
+  background: var(--cortex-surface-raised);
 }
 
 .form-group-title {
   font-size: 13px;
   font-weight: 500;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
 }
 
 .form-group-content {
@@ -653,7 +653,7 @@ input[type="checkbox"]:disabled {
   gap: 8px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid var(--fabric-border-subtle);
+  border-top: 1px solid var(--cortex-border-subtle);
 }
 
 /* =============================================================================
@@ -666,9 +666,9 @@ input[type="checkbox"]:disabled {
   gap: 12px;
   width: 100%;
   padding: 14px;
-  background: var(--fabric-surface-base);
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-lg);
+  background: var(--cortex-surface-base);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-lg);
   cursor: pointer;
   text-align: left;
   transition: 
@@ -677,18 +677,18 @@ input[type="checkbox"]:disabled {
 }
 
 .form-option-card:hover:not(.form-option-card-disabled) {
-  background: var(--fabric-surface-raised);
-  border-color: var(--fabric-text-disabled);
+  background: var(--cortex-surface-raised);
+  border-color: var(--cortex-text-disabled);
 }
 
 .form-option-card:focus-visible {
-  outline: 1px solid var(--fabric-focus-color);
+  outline: 1px solid var(--cortex-focus-color);
   outline-offset: 2px;
 }
 
 .form-option-card-selected {
-  background: var(--fabric-surface-raised);
-  border-color: var(--fabric-text-muted);
+  background: var(--cortex-surface-raised);
+  border-color: var(--cortex-text-muted);
 }
 
 .form-option-card-disabled {
@@ -702,20 +702,20 @@ input[type="checkbox"]:disabled {
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--fabric-surface-base);
-  border: 1px solid var(--fabric-border-base);
+  background: var(--cortex-surface-base);
+  border: 1px solid var(--cortex-border-base);
   border-radius: 50%;
   flex-shrink: 0;
   margin-top: 1px;
-  color: var(--fabric-bg-base);
+  color: var(--cortex-bg-base);
   transition: 
     background-color 0.15s ease,
     border-color 0.15s ease;
 }
 
 .form-option-card-indicator-checked {
-  background: var(--fabric-text-muted);
-  border-color: var(--fabric-text-muted);
+  background: var(--cortex-text-muted);
+  border-color: var(--cortex-text-muted);
 }
 
 .form-option-card-content {
@@ -735,18 +735,18 @@ input[type="checkbox"]:disabled {
 .form-option-card-icon {
   display: flex;
   align-items: center;
-  color: var(--fabric-text-muted);
+  color: var(--cortex-text-muted);
 }
 
 .form-option-card-title {
   font-size: 13px;
   font-weight: 500;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
 }
 
 .form-option-card-description {
   font-size: 12px;
-  color: var(--fabric-text-disabled);
+  color: var(--cortex-text-disabled);
   line-height: 1.4;
 }
 
@@ -756,13 +756,13 @@ input[type="checkbox"]:disabled {
 
 .form-info-box {
   padding: 12px 14px;
-  border-radius: var(--fabric-radius-lg);
+  border-radius: var(--cortex-radius-lg);
   border: 1px solid;
 }
 
 .form-info-box-info {
-  background: var(--fabric-surface-base);
-  border-color: var(--fabric-border-base);
+  background: var(--cortex-surface-base);
+  border-color: var(--cortex-border-base);
 }
 
 .form-info-box-warning {
@@ -783,13 +783,13 @@ input[type="checkbox"]:disabled {
 .form-info-box-title {
   font-size: 13px;
   font-weight: 500;
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
   margin-bottom: 4px;
 }
 
 .form-info-box-content {
   font-size: 12px;
-  color: var(--fabric-text-secondary);
+  color: var(--cortex-text-secondary);
   line-height: 1.5;
 }
 
@@ -804,12 +804,12 @@ input[type="checkbox"]:disabled {
   min-width: 20px;
   height: 22px;
   padding: 0 6px;
-  background: var(--fabric-surface-raised);
-  border: 1px solid var(--fabric-border-base);
-  border-radius: var(--fabric-radius-sm);
-  font-family: var(--fabric-font-code);
+  background: var(--cortex-surface-raised);
+  border: 1px solid var(--cortex-border-base);
+  border-radius: var(--cortex-radius-sm);
+  font-family: var(--cortex-font-code);
   font-size: 11px;
-  color: var(--fabric-text-secondary);
+  color: var(--cortex-text-secondary);
 }
 
 /* =============================================================================
@@ -820,9 +820,9 @@ input[type="checkbox"]:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--fabric-space-6);
+  gap: var(--cortex-space-6);
   font-weight: 500;
-  border-radius: var(--fabric-radius-sm);
+  border-radius: var(--cortex-radius-sm);
   cursor: pointer;
   transition: 
     background-color 0.15s ease,
@@ -834,7 +834,7 @@ input[type="checkbox"]:disabled {
 }
 
 .form-button:focus-visible {
-  outline: 1px solid var(--fabric-focus-color);
+  outline: 1px solid var(--cortex-focus-color);
   outline-offset: 1px;
 }
 
@@ -844,41 +844,41 @@ input[type="checkbox"]:disabled {
 }
 
 .form-button-sm {
-  height: var(--fabric-height-button-sm);
-  padding: var(--fabric-space-4) var(--fabric-space-8);
+  height: var(--cortex-height-button-sm);
+  padding: var(--cortex-space-4) var(--cortex-space-8);
   font-size: 12px;
 }
 
 .form-button-md {
-  height: var(--fabric-height-button-md);
-  padding: var(--fabric-space-4) var(--fabric-space-12);
+  height: var(--cortex-height-button-md);
+  padding: var(--cortex-space-4) var(--cortex-space-12);
   font-size: 13px;
 }
 
 .form-button-lg {
-  height: var(--fabric-height-button-lg);
-  padding: var(--fabric-space-4) var(--fabric-space-16);
+  height: var(--cortex-height-button-lg);
+  padding: var(--cortex-space-4) var(--cortex-space-16);
   font-size: 14px;
 }
 
 .form-button-primary {
-  background: var(--fabric-text-muted);
-  color: var(--fabric-bg-base);
+  background: var(--cortex-text-muted);
+  color: var(--cortex-bg-base);
 }
 
 .form-button-primary:hover:not(:disabled) {
-  background: var(--fabric-text-secondary);
+  background: var(--cortex-text-secondary);
 }
 
 .form-button-secondary {
-  background: var(--fabric-surface-raised);
-  border: 1px solid var(--fabric-border-base);
-  color: var(--fabric-text-secondary);
+  background: var(--cortex-surface-raised);
+  border: 1px solid var(--cortex-border-base);
+  color: var(--cortex-text-secondary);
 }
 
 .form-button-secondary:hover:not(:disabled) {
-  background: var(--fabric-surface-hover);
-  border-color: var(--fabric-text-disabled);
+  background: var(--cortex-surface-hover);
+  border-color: var(--cortex-text-disabled);
 }
 
 .form-button-danger {
@@ -892,11 +892,11 @@ input[type="checkbox"]:disabled {
 
 .form-button-ghost {
   background: transparent;
-  color: var(--fabric-text-secondary);
+  color: var(--cortex-text-secondary);
 }
 
 .form-button-ghost:hover:not(:disabled) {
-  background: var(--fabric-surface-raised);
+  background: var(--cortex-surface-raised);
 }
 
 .form-button-spinner {

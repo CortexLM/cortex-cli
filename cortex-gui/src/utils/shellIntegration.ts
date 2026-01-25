@@ -261,65 +261,65 @@ export function processTerminalData(
 // Bash integration script
 const BASH_INTEGRATION = `
 # Fabric IDE Shell Integration for Bash
-__fabric_prompt_start() { printf '\\e]633;A\\a'; }
-__fabric_prompt_end() { printf '\\e]633;B\\a'; }
-__fabric_command_start() { printf '\\e]633;C\\a'; }
-__fabric_command_executed() { printf '\\e]633;D\\a'; }
-__fabric_command_finished() { printf '\\e]633;D;%s\\a' "$?"; }
-__fabric_cwd() { printf '\\e]633;P;Cwd=%s\\a' "$PWD"; }
-__fabric_commandline() { printf '\\e]633;E;%s\\a' "$1"; }
+__cortex_prompt_start() { printf '\\e]633;A\\a'; }
+__cortex_prompt_end() { printf '\\e]633;B\\a'; }
+__cortex_command_start() { printf '\\e]633;C\\a'; }
+__cortex_command_executed() { printf '\\e]633;D\\a'; }
+__cortex_command_finished() { printf '\\e]633;D;%s\\a' "$?"; }
+__cortex_cwd() { printf '\\e]633;P;Cwd=%s\\a' "$PWD"; }
+__cortex_commandline() { printf '\\e]633;E;%s\\a' "$1"; }
 
-__fabric_preexec() {
-  __fabric_command_start
-  __fabric_commandline "$1"
+__cortex_preexec() {
+  __cortex_command_start
+  __cortex_commandline "$1"
 }
 
-__fabric_precmd() {
+__cortex_precmd() {
   local exit_code=$?
-  __fabric_command_finished
-  __fabric_prompt_start
-  __fabric_cwd
+  __cortex_command_finished
+  __cortex_prompt_start
+  __cortex_cwd
 }
 
-if [[ -z "$__fabric_initialized" ]]; then
-  __fabric_initialized=1
-  PROMPT_COMMAND='__fabric_precmd'
+if [[ -z "$__cortex_initialized" ]]; then
+  __cortex_initialized=1
+  PROMPT_COMMAND='__cortex_precmd'
   PS1='\\[\\e]633;B\\a\\]\\u@\\h:\\w\\$ '
   
   # Use DEBUG trap for preexec
-  trap '__fabric_preexec "$BASH_COMMAND"' DEBUG
+  trap '__cortex_preexec "$BASH_COMMAND"' DEBUG
 fi
 `;
 
 // Zsh integration script
 const ZSH_INTEGRATION = `
 # Fabric IDE Shell Integration for Zsh
-__fabric_prompt_start() { printf '\\e]633;A\\a'; }
-__fabric_prompt_end() { printf '\\e]633;B\\a'; }
-__fabric_command_start() { printf '\\e]633;C\\a'; }
-__fabric_command_executed() { printf '\\e]633;D\\a'; }
-__fabric_command_finished() { printf '\\e]633;D;%s\\a' "$?"; }
-__fabric_cwd() { printf '\\e]633;P;Cwd=%s\\a' "$PWD"; }
-__fabric_commandline() { printf '\\e]633;E;%s\\a' "$1"; }
+__cortex_prompt_start() { printf '\\e]633;A\\a'; }
+__cortex_prompt_end() { printf '\\e]633;B\\a'; }
+__cortex_command_start() { printf '\\e]633;C\\a'; }
+__cortex_command_executed() { printf '\\e]633;D\\a'; }
+__cortex_command_finished() { printf '\\e]633;D;%s\\a' "$?"; }
+__cortex_cwd() { printf '\\e]633;P;Cwd=%s\\a' "$PWD"; }
+__cortex_commandline() { printf '\\e]633;E;%s\\a' "$1"; }
 
-__fabric_preexec() {
-  __fabric_command_start
-  __fabric_commandline "$1"
-  __fabric_command_executed
+__cortex_preexec() {
+  __cortex_command_start
+  __cortex_commandline "$1"
+  __cortex_command_executed
 }
 
-__fabric_precmd() {
+__cortex_precmd() {
   local exit_code=$?
-  __fabric_command_finished
-  __fabric_prompt_start
-  __fabric_cwd
+  __cortex_command_finished
+  __cortex_prompt_start
+  __cortex_cwd
 }
 
-if [[ -z "$__fabric_initialized" ]]; then
-  __fabric_initialized=1
+if [[ -z "$__cortex_initialized" ]]; then
+  __cortex_initialized=1
   autoload -Uz add-zsh-hook
-  add-zsh-hook precmd __fabric_precmd
-  add-zsh-hook preexec __fabric_preexec
+  add-zsh-hook precmd __cortex_precmd
+  add-zsh-hook preexec __cortex_preexec
   PROMPT='%{\\e]633;B\\a%}%n@%m:%~%# '
 fi
 `;
@@ -327,49 +327,49 @@ fi
 // Fish integration script
 const FISH_INTEGRATION = `
 # Fabric IDE Shell Integration for Fish
-function __fabric_prompt_start
+function __cortex_prompt_start
     printf '\\e]633;A\\a'
 end
 
-function __fabric_prompt_end
+function __cortex_prompt_end
     printf '\\e]633;B\\a'
 end
 
-function __fabric_command_start
+function __cortex_command_start
     printf '\\e]633;C\\a'
 end
 
-function __fabric_command_executed
+function __cortex_command_executed
     printf '\\e]633;D\\a'
 end
 
-function __fabric_command_finished
+function __cortex_command_finished
     printf '\\e]633;D;%s\\a' $argv[1]
 end
 
-function __fabric_cwd
+function __cortex_cwd
     printf '\\e]633;P;Cwd=%s\\a' $PWD
 end
 
-function __fabric_commandline
+function __cortex_commandline
     printf '\\e]633;E;%s\\a' (string escape -- $argv[1])
 end
 
-function __fabric_fish_prompt --on-event fish_prompt
+function __cortex_fish_prompt --on-event fish_prompt
     set -l exit_code $status
-    __fabric_command_finished $exit_code
-    __fabric_prompt_start
-    __fabric_cwd
+    __cortex_command_finished $exit_code
+    __cortex_prompt_start
+    __cortex_cwd
 end
 
-function __fabric_fish_preexec --on-event fish_preexec
-    __fabric_command_start
-    __fabric_commandline $argv[1]
-    __fabric_command_executed
+function __cortex_fish_preexec --on-event fish_preexec
+    __cortex_command_start
+    __cortex_commandline $argv[1]
+    __cortex_command_executed
 end
 
 # Initialize
-__fabric_prompt_end
+__cortex_prompt_end
 `;
 
 // PowerShell integration script
@@ -377,28 +377,28 @@ const PWSH_INTEGRATION = `
 # Fabric IDE Shell Integration for PowerShell
 $Global:__FabricLastExitCode = 0
 
-function __fabric_prompt_start { Write-Host -NoNewline "\`e]633;A\`a" }
-function __fabric_prompt_end { Write-Host -NoNewline "\`e]633;B\`a" }
-function __fabric_command_start { Write-Host -NoNewline "\`e]633;C\`a" }
-function __fabric_command_executed { Write-Host -NoNewline "\`e]633;D\`a" }
-function __fabric_command_finished { param($code) Write-Host -NoNewline "\`e]633;D;$code\`a" }
-function __fabric_cwd { Write-Host -NoNewline "\`e]633;P;Cwd=$PWD\`a" }
-function __fabric_commandline { param($cmd) Write-Host -NoNewline "\`e]633;E;$cmd\`a" }
-function __fabric_iswindows { Write-Host -NoNewline "\`e]633;P;IsWindows=1\`a" }
+function __cortex_prompt_start { Write-Host -NoNewline "\`e]633;A\`a" }
+function __cortex_prompt_end { Write-Host -NoNewline "\`e]633;B\`a" }
+function __cortex_command_start { Write-Host -NoNewline "\`e]633;C\`a" }
+function __cortex_command_executed { Write-Host -NoNewline "\`e]633;D\`a" }
+function __cortex_command_finished { param($code) Write-Host -NoNewline "\`e]633;D;$code\`a" }
+function __cortex_cwd { Write-Host -NoNewline "\`e]633;P;Cwd=$PWD\`a" }
+function __cortex_commandline { param($cmd) Write-Host -NoNewline "\`e]633;E;$cmd\`a" }
+function __cortex_iswindows { Write-Host -NoNewline "\`e]633;P;IsWindows=1\`a" }
 
 if (-not $Global:__FabricInitialized) {
     $Global:__FabricInitialized = $true
-    __fabric_iswindows
+    __cortex_iswindows
     
     # Store original prompt
     $Global:__FabricOriginalPrompt = $function:prompt
     
     function global:prompt {
         $exitCode = if ($?) { 0 } else { if ($LASTEXITCODE) { $LASTEXITCODE } else { 1 } }
-        __fabric_command_finished $exitCode
-        __fabric_prompt_start
-        __fabric_cwd
-        __fabric_prompt_end
+        __cortex_command_finished $exitCode
+        __cortex_prompt_start
+        __cortex_cwd
+        __cortex_prompt_end
         
         # Call original prompt or default
         if ($Global:__FabricOriginalPrompt) {
@@ -413,9 +413,9 @@ if (-not $Global:__FabricInitialized) {
         $line = $null
         $cursor = $null
         [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
-        __fabric_command_start
-        __fabric_commandline $line
-        __fabric_command_executed
+        __cortex_command_start
+        __cortex_commandline $line
+        __cortex_command_executed
         [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
     }
 }
@@ -658,7 +658,7 @@ export function detectShellType(shellPath: string): 'bash' | 'zsh' | 'fish' | 'p
  */
 export function getShellIntegrationEnv(): Record<string, string> {
   return {
-    FABRIC_SHELL_INTEGRATION: '1',
+    cortex_SHELL_INTEGRATION: '1',
     TERM_PROGRAM: 'fabric-ide',
     TERM_PROGRAM_VERSION: '1.0.0',
   };

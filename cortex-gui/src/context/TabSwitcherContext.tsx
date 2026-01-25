@@ -33,7 +33,7 @@ interface TabSwitcherContextValue {
 const TabSwitcherContext = createContext<TabSwitcherContextValue>();
 
 const HISTORY_LIMIT = 50;
-const STORAGE_KEY = "fabric_tab_history";
+const STORAGE_KEY = "cortex_tab_history";
 
 function fuzzyMatch(query: string, text: string): { score: number; matches: number[] } {
   const queryLower = query.toLowerCase();

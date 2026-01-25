@@ -53,9 +53,9 @@ impl ToolRegistry {
     pub async fn new_with_plugins() -> Self {
         let mut registry = Self::new();
 
-        // Load plugins from ~/.fabric/plugins
+        // Load plugins from ~/.cortex/plugins
         if let Some(home) = dirs::home_dir() {
-            let plugins_dir = home.join(".fabric").join("plugins");
+            let plugins_dir = home.join(".cortex").join("plugins");
             if let Ok(count) = registry.load_plugins_from_dir(&plugins_dir).await
                 && count > 0
             {
@@ -63,8 +63,8 @@ impl ToolRegistry {
             }
         }
 
-        // Load plugins from .fabric/plugins in current directory
-        let local_plugins = std::path::Path::new(".fabric/plugins");
+        // Load plugins from .cortex/plugins in current directory
+        let local_plugins = std::path::Path::new(".cortex/plugins");
         if let Ok(count) = registry.load_plugins_from_dir(local_plugins).await
             && count > 0
         {
@@ -266,7 +266,7 @@ impl ToolRegistry {
         // Execute the plugin script
         let output = tokio::process::Command::new(&plugin.script_path)
             .arg(&args_json)
-            .env("FABRIC_PLUGIN_ARGS", &args_json)
+            .env("cortex_PLUGIN_ARGS", &args_json)
             .output()
             .await;
 

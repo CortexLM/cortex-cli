@@ -20,8 +20,8 @@ import { createLogger } from "../utils/logger";
 const codespacesLogger = createLogger("Codespaces");
 
 // Storage keys
-const GITHUB_AUTH_KEY = "fabric_github_codespaces_auth";
-const CODESPACES_SETTINGS_KEY = "fabric_codespaces_settings";
+const GITHUB_AUTH_KEY = "cortex_github_codespaces_auth";
+const CODESPACES_SETTINGS_KEY = "cortex_codespaces_settings";
 
 // GitHub OAuth configuration
 const GITHUB_CLIENT_ID = "Ov23liYSLpqMfzqg8B1s"; // Placeholder - should be configured

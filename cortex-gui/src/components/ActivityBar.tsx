@@ -599,7 +599,7 @@ export function ActivityBar(props: ActivityBarProps) {
     }
 
     // If we're in factory mode and clicking another item, switch back to IDE mode
-    const currentMode = localStorage.getItem("fabric_view_mode");
+    const currentMode = localStorage.getItem("cortex_view_mode");
     if (currentMode === "factory") {
       window.dispatchEvent(new CustomEvent("viewmode:change", { 
         detail: { mode: "ide" } 

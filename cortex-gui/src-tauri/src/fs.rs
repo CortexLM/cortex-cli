@@ -1,4 +1,4 @@
-//! File System Module - High-Performance Parallel File Operations for Fabric Desktop
+//! File System Module - High-Performance Parallel File Operations for Cortex Desktop
 //!
 //! This module provides Tauri commands for all file system operations with
 //! optimizations including:
@@ -1734,20 +1734,20 @@ pub fn fs_get_desktop_dir() -> Result<String, String> {
         .ok_or_else(|| "Could not determine desktop directory".to_string())
 }
 
-/// Get the default Fabric projects directory based on OS.
-/// Windows: Documents\Fabric\Projects
-/// macOS/Linux: ~/Documents/Fabric/Projects (or ~/Fabric/Projects if Documents doesn't exist)
+/// Get the default Cortex projects directory based on OS.
+/// Windows: Documents\Cortex\Projects
+/// macOS/Linux: ~/Documents/Cortex/Projects (or ~/Cortex/Projects if Documents doesn't exist)
 #[tauri::command]
 pub fn fs_get_default_projects_dir() -> Result<String, String> {
     let base = dirs::document_dir()
         .or_else(dirs::home_dir)
         .ok_or("Could not determine documents directory")?;
 
-    let projects_dir = base.join("Fabric").join("Projects");
+    let projects_dir = base.join("Cortex").join("Projects");
     Ok(projects_dir.to_string_lossy().to_string())
 }
 
-/// Create a new project directory in the default Fabric projects folder.
+/// Create a new project directory in the default Cortex projects folder.
 /// Returns the full path to the created project.
 #[tauri::command]
 pub fn fs_create_project(name: String) -> Result<String, String> {
@@ -1771,7 +1771,7 @@ pub fn fs_create_project(name: String) -> Result<String, String> {
         .or_else(dirs::home_dir)
         .ok_or("Could not determine documents directory")?;
 
-    let projects_dir = base.join("Fabric").join("Projects");
+    let projects_dir = base.join("Cortex").join("Projects");
     let project_path = projects_dir.join(name);
 
     // Check if already exists
@@ -1787,7 +1787,7 @@ pub fn fs_create_project(name: String) -> Result<String, String> {
     Ok(project_path.to_string_lossy().to_string())
 }
 
-/// Project info for listing Fabric projects.
+/// Project info for listing Cortex projects.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CortexProject {
@@ -1796,14 +1796,14 @@ pub struct CortexProject {
     pub modified_at: i64,
 }
 
-/// List all projects in the Fabric projects directory.
+/// List all projects in the Cortex projects directory.
 #[tauri::command]
 pub fn fs_list_cortex_projects() -> Result<Vec<CortexProject>, String> {
     let base = dirs::document_dir()
         .or_else(dirs::home_dir)
         .ok_or("Could not determine documents directory")?;
 
-    let projects_dir = base.join("Fabric").join("Projects");
+    let projects_dir = base.join("Cortex").join("Projects");
 
     // If the directory doesn't exist yet, return empty list
     if !projects_dir.exists() {

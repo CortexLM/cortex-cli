@@ -14,8 +14,8 @@
    7. Fabric Desktop Resize Handle
    8. Accessibility (Reduced Motion)
    
-   Prefix: --fabric-scrollbar-* for scrollbar tokens
-           --fabric-sash-* for sash/resize tokens
+   Prefix: --cortex-scrollbar-* for scrollbar tokens
+           --cortex-sash-* for sash/resize tokens
    ============================================================================= */
 
 /* =============================================================================
@@ -26,34 +26,34 @@
   /* ---------------------------------------------------------------------
      Scrollbar Design Tokens
      --------------------------------------------------------------------- */
-  --fabric-scrollbar-width: 8px;
-  --fabric-scrollbar-height: 8px;
-  --fabric-scrollbar-width-thin: 6px;
-  --fabric-scrollbar-slider-min-size: 20px;
+  --cortex-scrollbar-width: 8px;
+  --cortex-scrollbar-height: 8px;
+  --cortex-scrollbar-width-thin: 6px;
+  --cortex-scrollbar-slider-min-size: 20px;
   
   /* Scrollbar Colors - JetBrains tokens */
-  --fabric-scrollbar-shadow: rgba(0, 0, 0, 0.35);
-  --fabric-scrollbar-track-bg: transparent;
-  --fabric-scrollbar-thumb-bg: var(--jb-scrollbar-thumb, #43454A);
-  --fabric-scrollbar-thumb-hover-bg: var(--jb-scrollbar-thumb-hover, #5A5D63);
-  --fabric-scrollbar-thumb-active-bg: var(--jb-scrollbar-thumb-hover, #5A5D63);
+  --cortex-scrollbar-shadow: rgba(0, 0, 0, 0.35);
+  --cortex-scrollbar-track-bg: transparent;
+  --cortex-scrollbar-thumb-bg: var(--jb-scrollbar-thumb, #43454A);
+  --cortex-scrollbar-thumb-hover-bg: var(--jb-scrollbar-thumb-hover, #5A5D63);
+  --cortex-scrollbar-thumb-active-bg: var(--jb-scrollbar-thumb-hover, #5A5D63);
   
   /* Scrollbar Timing */
-  --fabric-scrollbar-hide-timeout: 500ms;
-  --fabric-scrollbar-reveal-transition: 100ms;
-  --fabric-scrollbar-fade-transition: 800ms;
+  --cortex-scrollbar-hide-timeout: 500ms;
+  --cortex-scrollbar-reveal-transition: 100ms;
+  --cortex-scrollbar-fade-transition: 800ms;
   
   /* ---------------------------------------------------------------------
      Sash (Resize Handle) Design Tokens - JetBrains Islands Style
      Invisible by default, subtle indigo highlight on hover
      --------------------------------------------------------------------- */
-  --fabric-sash-size: 0px;
-  --fabric-sash-hover-size: 4px;
-  --fabric-sash-hover-border: rgba(99, 102, 241, 0.5); /* Subtle indigo on hover */
+  --cortex-sash-size: 0px;
+  --cortex-sash-hover-size: 4px;
+  --cortex-sash-hover-border: rgba(99, 102, 241, 0.5); /* Subtle indigo on hover */
   
   /* Sash Timing */
-  --fabric-sash-hover-delay: 300ms;
-  --fabric-sash-transition: 100ms;
+  --cortex-sash-hover-delay: 300ms;
+  --cortex-sash-transition: 100ms;
 }
 
 /* =============================================================================
@@ -62,12 +62,12 @@
 
 /* Default scrollbar styling */
 ::-webkit-scrollbar {
-  width: var(--fabric-scrollbar-width-thin);
-  height: var(--fabric-scrollbar-width-thin);
+  width: var(--cortex-scrollbar-width-thin);
+  height: var(--cortex-scrollbar-width-thin);
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--fabric-scrollbar-track-bg);
+  background: var(--cortex-scrollbar-track-bg);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -86,31 +86,31 @@
 /* VS Code-style scrollbar classes */
 .scrollbar-vscode::-webkit-scrollbar,
 .monaco-scrollable-element::-webkit-scrollbar {
-  width: var(--fabric-scrollbar-width);
-  height: var(--fabric-scrollbar-height);
+  width: var(--cortex-scrollbar-width);
+  height: var(--cortex-scrollbar-height);
 }
 
 .scrollbar-vscode::-webkit-scrollbar-track,
 .monaco-scrollable-element::-webkit-scrollbar-track {
-  background: var(--fabric-scrollbar-track-bg);
+  background: var(--cortex-scrollbar-track-bg);
 }
 
 .scrollbar-vscode::-webkit-scrollbar-thumb,
 .monaco-scrollable-element::-webkit-scrollbar-thumb {
-  background: var(--fabric-scrollbar-thumb-bg);
+  background: var(--cortex-scrollbar-thumb-bg);
   border-radius: 4px;
-  min-height: var(--fabric-scrollbar-slider-min-size);
-  min-width: var(--fabric-scrollbar-slider-min-size);
+  min-height: var(--cortex-scrollbar-slider-min-size);
+  min-width: var(--cortex-scrollbar-slider-min-size);
 }
 
 .scrollbar-vscode::-webkit-scrollbar-thumb:hover,
 .monaco-scrollable-element::-webkit-scrollbar-thumb:hover {
-  background: var(--fabric-scrollbar-thumb-hover-bg);
+  background: var(--cortex-scrollbar-thumb-hover-bg);
 }
 
 .scrollbar-vscode::-webkit-scrollbar-thumb:active,
 .monaco-scrollable-element::-webkit-scrollbar-thumb:active {
-  background: var(--fabric-scrollbar-thumb-active-bg);
+  background: var(--cortex-scrollbar-thumb-active-bg);
 }
 
 .scrollbar-vscode::-webkit-scrollbar-corner,
@@ -120,8 +120,8 @@
 
 /* Thin scrollbar variant */
 .scrollbar-thin::-webkit-scrollbar {
-  width: var(--fabric-scrollbar-width-thin);
-  height: var(--fabric-scrollbar-width-thin);
+  width: var(--cortex-scrollbar-width-thin);
+  height: var(--cortex-scrollbar-width-thin);
 }
 
 /* No scrollbar utility */
@@ -141,31 +141,31 @@
 .scrollbar-auto-hide {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
-  transition: scrollbar-color var(--fabric-scrollbar-fade-transition) linear;
+  transition: scrollbar-color var(--cortex-scrollbar-fade-transition) linear;
 }
 
 .scrollbar-auto-hide:hover {
-  scrollbar-color: var(--fabric-scrollbar-thumb-bg) transparent;
-  transition: scrollbar-color var(--fabric-scrollbar-reveal-transition) linear;
+  scrollbar-color: var(--cortex-scrollbar-thumb-bg) transparent;
+  transition: scrollbar-color var(--cortex-scrollbar-reveal-transition) linear;
 }
 
 /* WebKit auto-hide implementation */
 .scrollbar-auto-hide::-webkit-scrollbar-thumb {
   background: transparent;
-  transition: background-color var(--fabric-scrollbar-fade-transition) linear;
+  transition: background-color var(--cortex-scrollbar-fade-transition) linear;
 }
 
 .scrollbar-auto-hide:hover::-webkit-scrollbar-thumb {
-  background: var(--fabric-scrollbar-thumb-bg);
-  transition: background-color var(--fabric-scrollbar-reveal-transition) linear;
+  background: var(--cortex-scrollbar-thumb-bg);
+  transition: background-color var(--cortex-scrollbar-reveal-transition) linear;
 }
 
 .scrollbar-auto-hide:hover::-webkit-scrollbar-thumb:hover {
-  background: var(--fabric-scrollbar-thumb-hover-bg);
+  background: var(--cortex-scrollbar-thumb-hover-bg);
 }
 
 .scrollbar-auto-hide:hover::-webkit-scrollbar-thumb:active {
-  background: var(--fabric-scrollbar-thumb-active-bg);
+  background: var(--cortex-scrollbar-thumb-active-bg);
 }
 
 /* =============================================================================
@@ -183,7 +183,7 @@
   left: 3px;
   right: 0;
   height: 3px;
-  box-shadow: var(--fabric-scrollbar-shadow) 0 6px 6px -6px inset;
+  box-shadow: var(--cortex-scrollbar-shadow) 0 6px 6px -6px inset;
   pointer-events: none;
   opacity: 0;
   transition: opacity 150ms ease;
@@ -201,7 +201,7 @@
   left: 0;
   bottom: 0;
   width: 3px;
-  box-shadow: var(--fabric-scrollbar-shadow) 6px 0 6px -6px inset;
+  box-shadow: var(--cortex-scrollbar-shadow) 6px 0 6px -6px inset;
   pointer-events: none;
   z-index: 10;
 }
@@ -219,7 +219,7 @@
 
 /* Vertical sash - left/right resize */
 .monaco-sash.vertical {
-  width: var(--fabric-sash-size);
+  width: var(--cortex-sash-size);
   height: 100%;
   cursor: ew-resize;
   top: 0;
@@ -228,7 +228,7 @@
 /* Horizontal sash - up/down resize */
 .monaco-sash.horizontal {
   width: 100%;
-  height: var(--fabric-sash-size);
+  height: var(--cortex-sash-size);
   cursor: ns-resize;
   left: 0;
 }
@@ -241,20 +241,20 @@
   width: 100%;
   height: 100%;
   background: transparent;
-  transition: background-color var(--fabric-sash-transition) ease-out;
+  transition: background-color var(--cortex-sash-transition) ease-out;
 }
 
 /* Vertical sash centered indicator */
 .monaco-sash.vertical::before {
-  width: var(--fabric-sash-hover-size);
-  left: calc(50% - (var(--fabric-sash-hover-size) / 2));
+  width: var(--cortex-sash-hover-size);
+  left: calc(50% - (var(--cortex-sash-hover-size) / 2));
   height: 100%;
 }
 
 /* Horizontal sash centered indicator */
 .monaco-sash.horizontal::before {
-  height: var(--fabric-sash-hover-size);
-  top: calc(50% - (var(--fabric-sash-hover-size) / 2));
+  height: var(--cortex-sash-hover-size);
+  top: calc(50% - (var(--cortex-sash-hover-size) / 2));
   width: 100%;
 }
 
@@ -262,7 +262,7 @@
 .monaco-sash.hover::before,
 .monaco-sash.active::before,
 .monaco-sash:hover::before {
-  background: var(--fabric-sash-hover-border);
+  background: var(--cortex-sash-hover-border);
 }
 
 /* Disabled state */
@@ -307,8 +307,8 @@
 
 .monaco-sash:not(.disabled) > .orthogonal-drag-handle {
   content: " ";
-  height: calc(var(--fabric-sash-size) * 2);
-  width: calc(var(--fabric-sash-size) * 2);
+  height: calc(var(--cortex-sash-size) * 2);
+  width: calc(var(--cortex-sash-size) * 2);
   z-index: 100;
   display: block;
   cursor: all-scroll;
@@ -318,24 +318,24 @@
 
 /* Vertical sash corners */
 .monaco-sash.vertical > .orthogonal-drag-handle.start {
-  left: calc(var(--fabric-sash-size) * -0.5);
-  top: calc(var(--fabric-sash-size) * -1);
+  left: calc(var(--cortex-sash-size) * -0.5);
+  top: calc(var(--cortex-sash-size) * -1);
 }
 
 .monaco-sash.vertical > .orthogonal-drag-handle.end {
-  left: calc(var(--fabric-sash-size) * -0.5);
-  bottom: calc(var(--fabric-sash-size) * -1);
+  left: calc(var(--cortex-sash-size) * -0.5);
+  bottom: calc(var(--cortex-sash-size) * -1);
 }
 
 /* Horizontal sash corners */
 .monaco-sash.horizontal > .orthogonal-drag-handle.start {
-  top: calc(var(--fabric-sash-size) * -0.5);
-  left: calc(var(--fabric-sash-size) * -1);
+  top: calc(var(--cortex-sash-size) * -0.5);
+  left: calc(var(--cortex-sash-size) * -1);
 }
 
 .monaco-sash.horizontal > .orthogonal-drag-handle.end {
-  top: calc(var(--fabric-sash-size) * -0.5);
-  right: calc(var(--fabric-sash-size) * -1);
+  top: calc(var(--cortex-sash-size) * -0.5);
+  right: calc(var(--cortex-sash-size) * -1);
 }
 
 /* =============================================================================
@@ -445,7 +445,7 @@
 /* Use 4px hit area */
 .resize-handle--horizontal,
 .resize-handle[data-direction="horizontal"] {
-  width: var(--fabric-sash-size);
+  width: var(--cortex-sash-size);
   height: 100%;
   cursor: ew-resize;
 }
@@ -453,7 +453,7 @@
 .resize-handle--vertical,
 .resize-handle[data-direction="vertical"] {
   width: 100%;
-  height: var(--fabric-sash-size);
+  height: var(--cortex-sash-size);
   cursor: ns-resize;
 }
 
@@ -463,15 +463,15 @@
   pointer-events: none;
   position: absolute;
   background: transparent;
-  transition: background-color var(--fabric-sash-transition) ease-out;
+  transition: background-color var(--cortex-sash-transition) ease-out;
 }
 
 /* Horizontal handle - vertical indicator centered */
 .resize-handle--horizontal::before,
 .resize-handle[data-direction="horizontal"]::before {
-  width: var(--fabric-sash-hover-size);
+  width: var(--cortex-sash-hover-size);
   height: 100%;
-  left: calc(50% - (var(--fabric-sash-hover-size) / 2));
+  left: calc(50% - (var(--cortex-sash-hover-size) / 2));
   top: 0;
 }
 
@@ -479,22 +479,22 @@
 .resize-handle--vertical::before,
 .resize-handle[data-direction="vertical"]::before {
   width: 100%;
-  height: var(--fabric-sash-hover-size);
-  top: calc(50% - (var(--fabric-sash-hover-size) / 2));
+  height: var(--cortex-sash-hover-size);
+  top: calc(50% - (var(--cortex-sash-hover-size) / 2));
   left: 0;
 }
 
 /* Hover state */
 .resize-handle:hover::before,
 .resize-handle--hover::before {
-  background: var(--fabric-sash-hover-border);
+  background: var(--cortex-sash-hover-border);
 }
 
 /* Active/dragging state */
 .resize-handle:active::before,
 .resize-handle--active::before,
 .resize-handle--dragging::before {
-  background: var(--fabric-sash-hover-border);
+  background: var(--cortex-sash-hover-border);
 }
 
 /* Disabled state */
@@ -533,15 +533,15 @@
 /* Corner Handles */
 .resize-handle-corner {
   position: absolute;
-  width: calc(var(--fabric-sash-size) * 2);
-  height: calc(var(--fabric-sash-size) * 2);
+  width: calc(var(--cortex-sash-size) * 2);
+  height: calc(var(--cortex-sash-size) * 2);
   z-index: 100;
   cursor: all-scroll;
   background: transparent;
 }
 
 .resize-handle-corner:hover {
-  background: var(--fabric-sash-hover-border);
+  background: var(--cortex-sash-hover-border);
   border-radius: 4px;
 }
 
@@ -551,7 +551,7 @@
 
 .monaco-enable-motion .monaco-sash::before,
 .monaco-enable-motion .resize-handle::before {
-  transition: background-color var(--fabric-sash-transition) ease-out;
+  transition: background-color var(--cortex-sash-transition) ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

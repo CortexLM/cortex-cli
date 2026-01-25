@@ -177,9 +177,9 @@ impl CommandExecutor {
 
     fn cmd_version(&self) -> CommandResult {
         CommandResult::Message(format!(
-            "Cortex TUI v{}\nfabric-core v{}",
+            "Cortex TUI v{}\nCortex-core v{}",
             env!("CARGO_PKG_VERSION"),
-            "0.1.0" // TODO: get from fabric-core
+            "0.1.0" // TODO: get from Cortex-core
         ))
     }
 

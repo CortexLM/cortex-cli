@@ -1,6 +1,6 @@
 //! Plugin system for Cortex CLI.
 //!
-//! Allows extending Fabric with custom tools, hooks, and functionality.
+//! Allows extending Cortex with custom tools, hooks, and functionality.
 
 pub mod api;
 pub mod loader;

@@ -56,7 +56,7 @@
   
   /* Cursor animation tokens */
   --cursor-blink-duration: 1060ms;
-  --cursor-color: var(--fabric-accent, #0078d4);
+  --cursor-color: var(--cortex-accent, #0078d4);
   --cursor-width: 2px;
   
   /* Streaming text tokens */
@@ -619,7 +619,7 @@
 
 /* Skeleton base */
 .skeleton {
-  background: var(--fabric-surface-raised, #2d2d2d);
+  background: var(--cortex-surface-raised, #2d2d2d);
   border-radius: 4px;
   overflow: hidden;
   position: relative;
@@ -678,7 +678,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: var(--fabric-accent, #0078d4);
+  background-color: var(--cortex-accent, #0078d4);
   animation: activity-pulse 1.5s var(--anim-ease-in-out) infinite;
 }
 
@@ -712,7 +712,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--fabric-text-secondary, #888);
+  background-color: var(--cortex-text-secondary, #888);
   animation: typing-bounce 1.2s var(--anim-ease-in-out) infinite;
 }
 

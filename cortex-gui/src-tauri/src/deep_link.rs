@@ -1,15 +1,15 @@
-//! Deep Link Handler for Fabric Desktop
+//! Deep Link Handler for Cortex Desktop
 //!
-//! This module handles deep link URIs (fabric://) to enable external applications
-//! to interact with Fabric Desktop. Supported URI formats:
+//! This module handles deep link URIs (Cortex://) to enable external applications
+//! to interact with Cortex Desktop. Supported URI formats:
 //!
-//! - `fabric://file/{path}` - Open a specific file
-//! - `fabric://open?folder={path}` - Open a folder/project
-//! - `fabric://open?folder={path}&new_window=true` - Open folder in new window
-//! - `fabric://goto/{path}?line={line}&column={column}` - Open file at position
-//! - `fabric://diff?left={path1}&right={path2}` - Open diff view
-//! - `fabric://add?folder={path}` - Add folder to workspace
-//! - `fabric://settings/{id}` - Open specific settings section
+//! - `Cortex://file/{path}` - Open a specific file
+//! - `Cortex://open?folder={path}` - Open a folder/project
+//! - `Cortex://open?folder={path}&new_window=true` - Open folder in new window
+//! - `Cortex://goto/{path}?line={line}&column={column}` - Open file at position
+//! - `Cortex://diff?left={path1}&right={path2}` - Open diff view
+//! - `Cortex://add?folder={path}` - Add folder to workspace
+//! - `Cortex://settings/{id}` - Open specific settings section
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
@@ -55,8 +55,8 @@ pub fn parse_deep_link(url_str: &str) -> DeepLinkAction {
         }
     };
 
-    // Verify the scheme is "fabric"
-    if url.scheme() != "fabric" {
+    // Verify the scheme is "Cortex"
+    if url.scheme() != "Cortex" {
         warn!("Unexpected URL scheme: {}", url.scheme());
         return DeepLinkAction::Unknown {
             raw_url: url_str.to_string(),
@@ -69,7 +69,7 @@ pub fn parse_deep_link(url_str: &str) -> DeepLinkAction {
 
     match host {
         "file" => {
-            // fabric://file/{path}
+            // Cortex://file/{path}
             // The path includes the leading slash, so we need to handle it
             let file_path = if path.is_empty() || path == "/" {
                 warn!("Empty file path in deep link");
@@ -102,7 +102,7 @@ pub fn parse_deep_link(url_str: &str) -> DeepLinkAction {
             DeepLinkAction::OpenFile { path: file_path }
         }
         "open" => {
-            // fabric://open?folder={path}&new_window={bool}
+            // Cortex://open?folder={path}&new_window={bool}
             let query_pairs: std::collections::HashMap<_, _> = url.query_pairs().collect();
 
             if let Some(folder) = query_pairs.get("folder") {
@@ -144,7 +144,7 @@ pub fn parse_deep_link(url_str: &str) -> DeepLinkAction {
             }
         }
         "goto" => {
-            // fabric://goto/{path}?line={line}&column={column}
+            // Cortex://goto/{path}?line={line}&column={column}
             let query_pairs: std::collections::HashMap<_, _> = url.query_pairs().collect();
 
             let file_path = if path.is_empty() || path == "/" {
@@ -192,7 +192,7 @@ pub fn parse_deep_link(url_str: &str) -> DeepLinkAction {
             }
         }
         "diff" => {
-            // fabric://diff?left={path1}&right={path2}
+            // Cortex://diff?left={path1}&right={path2}
             let query_pairs: std::collections::HashMap<_, _> = url.query_pairs().collect();
 
             let decode_path = |p: &str| -> String {
@@ -233,7 +233,7 @@ pub fn parse_deep_link(url_str: &str) -> DeepLinkAction {
             }
         }
         "add" => {
-            // fabric://add?folder={path}
+            // Cortex://add?folder={path}
             let query_pairs: std::collections::HashMap<_, _> = url.query_pairs().collect();
 
             if let Some(folder) = query_pairs.get("folder") {
@@ -262,7 +262,7 @@ pub fn parse_deep_link(url_str: &str) -> DeepLinkAction {
             }
         }
         "settings" => {
-            // fabric://settings/{id}
+            // Cortex://settings/{id}
             let section = if path.is_empty() || path == "/" {
                 "general".to_string()
             } else {
@@ -307,7 +307,7 @@ mod tests {
 
     #[test]
     fn test_parse_file_deep_link() {
-        let action = parse_deep_link("fabric://file/home/user/project/main.rs");
+        let action = parse_deep_link("Cortex://file/home/user/project/main.rs");
         match action {
             DeepLinkAction::OpenFile { path } => {
                 assert!(path.contains("home/user/project/main.rs"));
@@ -318,7 +318,7 @@ mod tests {
 
     #[test]
     fn test_parse_folder_deep_link() {
-        let action = parse_deep_link("fabric://open?folder=/home/user/project");
+        let action = parse_deep_link("Cortex://open?folder=/home/user/project");
         match action {
             DeepLinkAction::OpenFolder { path, new_window } => {
                 assert!(path.contains("home/user/project"));
@@ -330,7 +330,7 @@ mod tests {
 
     #[test]
     fn test_parse_folder_new_window_deep_link() {
-        let action = parse_deep_link("fabric://open?folder=/home/user/project&new_window=true");
+        let action = parse_deep_link("Cortex://open?folder=/home/user/project&new_window=true");
         match action {
             DeepLinkAction::OpenFolder { path, new_window } => {
                 assert!(path.contains("home/user/project"));
@@ -342,7 +342,7 @@ mod tests {
 
     #[test]
     fn test_parse_goto_deep_link() {
-        let action = parse_deep_link("fabric://goto/home/user/file.rs?line=42&column=10");
+        let action = parse_deep_link("Cortex://goto/home/user/file.rs?line=42&column=10");
         match action {
             DeepLinkAction::OpenGoto { path, line, column } => {
                 assert!(path.contains("home/user/file.rs"));
@@ -355,7 +355,7 @@ mod tests {
 
     #[test]
     fn test_parse_goto_no_column_deep_link() {
-        let action = parse_deep_link("fabric://goto/home/user/file.rs?line=100");
+        let action = parse_deep_link("Cortex://goto/home/user/file.rs?line=100");
         match action {
             DeepLinkAction::OpenGoto { path, line, column } => {
                 assert!(path.contains("home/user/file.rs"));
@@ -368,7 +368,7 @@ mod tests {
 
     #[test]
     fn test_parse_diff_deep_link() {
-        let action = parse_deep_link("fabric://diff?left=/home/old.rs&right=/home/new.rs");
+        let action = parse_deep_link("Cortex://diff?left=/home/old.rs&right=/home/new.rs");
         match action {
             DeepLinkAction::OpenDiff { left, right } => {
                 assert!(left.contains("old.rs"));
@@ -380,7 +380,7 @@ mod tests {
 
     #[test]
     fn test_parse_add_folder_deep_link() {
-        let action = parse_deep_link("fabric://add?folder=/home/user/lib");
+        let action = parse_deep_link("Cortex://add?folder=/home/user/lib");
         match action {
             DeepLinkAction::AddFolder { path } => {
                 assert!(path.contains("home/user/lib"));
@@ -391,7 +391,7 @@ mod tests {
 
     #[test]
     fn test_parse_settings_deep_link() {
-        let action = parse_deep_link("fabric://settings/appearance");
+        let action = parse_deep_link("Cortex://settings/appearance");
         match action {
             DeepLinkAction::OpenSettings { section } => {
                 assert_eq!(section, "appearance");
@@ -402,10 +402,10 @@ mod tests {
 
     #[test]
     fn test_parse_unknown_deep_link() {
-        let action = parse_deep_link("fabric://unknown/something");
+        let action = parse_deep_link("Cortex://unknown/something");
         match action {
             DeepLinkAction::Unknown { raw_url } => {
-                assert_eq!(raw_url, "fabric://unknown/something");
+                assert_eq!(raw_url, "Cortex://unknown/something");
             }
             _ => panic!("Expected Unknown action"),
         }

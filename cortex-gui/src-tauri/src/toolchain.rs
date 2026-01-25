@@ -1,4 +1,4 @@
-//! Toolchain detection and management for Fabric Desktop
+//! Toolchain detection and management for Cortex Desktop
 //!
 //! This module provides cross-platform detection and management of development toolchains
 //! including Node.js, Python, and Rust.

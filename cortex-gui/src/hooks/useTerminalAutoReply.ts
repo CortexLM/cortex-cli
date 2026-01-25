@@ -294,7 +294,7 @@ export function useTerminalAutoReply(options: UseTerminalAutoReplyOptions): UseT
  */
 export function loadAutoReplyRules(): AutoReplyRule[] {
   try {
-    const stored = localStorage.getItem("fabric_terminal_auto_replies");
+    const stored = localStorage.getItem("cortex_terminal_auto_replies");
     if (stored) {
       return JSON.parse(stored);
     }
@@ -309,7 +309,7 @@ export function loadAutoReplyRules(): AutoReplyRule[] {
  */
 export function saveAutoReplyRules(rules: AutoReplyRule[]): void {
   try {
-    localStorage.setItem("fabric_terminal_auto_replies", JSON.stringify(rules));
+    localStorage.setItem("cortex_terminal_auto_replies", JSON.stringify(rules));
   } catch (e) {
     console.error("[AutoReply] Failed to save rules:", e);
   }

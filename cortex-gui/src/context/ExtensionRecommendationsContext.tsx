@@ -297,12 +297,12 @@ export function ExtensionRecommendationsProvider(props: ParentProps) {
       // Store dismissal state in localStorage with workspace identifier
       const workspaceId = folders.map((f) => f.path).sort().join("|");
       const dismissedWorkspaces = JSON.parse(
-        localStorage.getItem("fabric_dismissed_extension_recommendations") || "[]"
+        localStorage.getItem("cortex_dismissed_extension_recommendations") || "[]"
       );
       if (!dismissedWorkspaces.includes(workspaceId)) {
         dismissedWorkspaces.push(workspaceId);
         localStorage.setItem(
-          "fabric_dismissed_extension_recommendations",
+          "cortex_dismissed_extension_recommendations",
           JSON.stringify(dismissedWorkspaces)
         );
       }
@@ -321,7 +321,7 @@ export function ExtensionRecommendationsProvider(props: ParentProps) {
 
     const workspaceId = folders.map((f) => f.path).sort().join("|");
     const dismissedWorkspaces = JSON.parse(
-      localStorage.getItem("fabric_dismissed_extension_recommendations") || "[]"
+      localStorage.getItem("cortex_dismissed_extension_recommendations") || "[]"
     );
     setIsNotificationDismissed(dismissedWorkspaces.includes(workspaceId));
   };

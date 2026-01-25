@@ -20,7 +20,7 @@ impl GitHubClient {
         let (owner, repo) = parse_repository(repository)?;
 
         let client = reqwest::Client::builder()
-            .user_agent("fabric-cli")
+            .user_agent("Cortex-cli")
             .build()
             .context("Failed to create HTTP client")?;
 
@@ -38,7 +38,7 @@ impl GitHubClient {
         let (owner, repo) = parse_repository(repository)?;
 
         let client = reqwest::Client::builder()
-            .user_agent("fabric-cli")
+            .user_agent("Cortex-cli")
             .build()
             .context("Failed to create HTTP client")?;
 
@@ -469,9 +469,9 @@ mod tests {
 
     #[test]
     fn test_parse_repository() {
-        let (owner, repo) = parse_repository("fabric-ai/fabric").unwrap();
-        assert_eq!(owner, "fabric-ai");
-        assert_eq!(repo, "fabric");
+        let (owner, repo) = parse_repository("Cortex-ai/Cortex").unwrap();
+        assert_eq!(owner, "Cortex-ai");
+        assert_eq!(repo, "Cortex");
     }
 
     #[test]

@@ -1,4 +1,4 @@
-//! Fabric File Search - Fuzzy file finder with caching and incremental updates.
+//! Cortex File Search - Fuzzy file finder with caching and incremental updates.
 //!
 //! This crate provides high-performance fuzzy file search functionality using
 //! nucleo-matcher for fuzzy matching and the `ignore` crate for respecting

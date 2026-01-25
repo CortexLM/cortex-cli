@@ -1,7 +1,7 @@
 /**
  * MCP (Model Context Protocol) Listeners
  * 
- * These listeners enable AI agents to interact with the Fabric Desktop webview.
+ * These listeners enable AI agents to interact with the Cortex Desktop webview.
  * They respond to events from the Tauri backend MCP server.
  */
 

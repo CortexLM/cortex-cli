@@ -28,7 +28,7 @@ const PROJECT_ROOT_MARKERS: &[&str] = &[
     "Cargo.toml",
     "go.mod",
     "pyproject.toml",
-    ".fabric",
+    ".cortex",
 ];
 
 /// Find a file by walking up the directory tree.
@@ -39,7 +39,7 @@ const PROJECT_ROOT_MARKERS: &[&str] = &[
 ///
 /// # Arguments
 /// * `start_dir` - Directory to start searching from
-/// * `filename` - Name of the file to find (can include subdirectories like `.fabric/config.toml`)
+/// * `filename` - Name of the file to find (can include subdirectories like `.cortex/config.toml`)
 ///
 /// # Returns
 /// * `Some(PathBuf)` - Full path to the found file
@@ -338,14 +338,14 @@ mod tests {
     fn test_find_up_nested_path() {
         let temp_dir = setup_test_dir();
 
-        // Create .fabric/config.toml
-        let fabric_dir = temp_dir.path().join(".fabric");
-        std::fs::create_dir_all(&fabric_dir).unwrap();
-        std::fs::write(fabric_dir.join("config.toml"), "test = true").unwrap();
+        // Create .cortex/config.toml
+        let cortex_dir = temp_dir.path().join(".cortex");
+        std::fs::create_dir_all(&cortex_dir).unwrap();
+        std::fs::write(cortex_dir.join("config.toml"), "test = true").unwrap();
 
-        let found = find_up(temp_dir.path(), ".fabric/config.toml");
+        let found = find_up(temp_dir.path(), ".cortex/config.toml");
         assert!(found.is_some());
-        assert!(found.unwrap().ends_with(".fabric/config.toml"));
+        assert!(found.unwrap().ends_with(".cortex/config.toml"));
     }
 
     #[test]

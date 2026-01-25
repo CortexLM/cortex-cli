@@ -231,7 +231,7 @@ mod tests {
             },
             "comment": {
                 "id": 123,
-                "body": "/fabric help",
+                "body": "/Cortex help",
                 "user": {
                     "login": "testuser"
                 }
@@ -244,7 +244,7 @@ mod tests {
                 assert_eq!(e.action, "created");
                 assert_eq!(e.issue_number, 42);
                 assert_eq!(e.comment_id, 123);
-                assert_eq!(e.body, "/fabric help");
+                assert_eq!(e.body, "/Cortex help");
                 assert_eq!(e.author, "testuser");
             }
             _ => panic!("Expected IssueComment event"),

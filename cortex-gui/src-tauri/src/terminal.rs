@@ -1,4 +1,4 @@
-//! Terminal PTY module for Fabric Desktop
+//! Terminal PTY module for Cortex Desktop
 //!
 //! Provides pseudo-terminal (PTY) support for running shell processes.
 //! Uses portable-pty for cross-platform support.
@@ -421,7 +421,7 @@ impl TerminalState {
         // Set common terminal environment variables
         cmd.env("TERM", "xterm-256color");
         cmd.env("COLORTERM", "truecolor");
-        cmd.env("TERM_PROGRAM", "FabricDesktop");
+        cmd.env("TERM_PROGRAM", "CortexDesktop");
         cmd.env("TERM_PROGRAM_VERSION", env!("CARGO_PKG_VERSION"));
 
         #[cfg(target_os = "windows")]

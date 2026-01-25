@@ -1,18 +1,18 @@
-//! Slash command handlers for Fabric AI integration.
+//! Slash command handlers for Cortex AI integration.
 //!
 //! This module implements slash commands that allow users to interact
-//! with Fabric AI directly from the Zed editor.
+//! with Cortex AI directly from the Zed editor.
 
 use zed_extension_api::{
     self as zed, SlashCommand, SlashCommandArgumentCompletion, SlashCommandOutput,
     SlashCommandOutputSection, Worktree,
 };
 
-use crate::FabricExtension;
+use crate::CortexExtension;
 
 /// Available slash command names.
 pub mod commands {
-    pub const FABRIC: &str = "Cortex";
+    pub const Cortex: &str = "Cortex";
     pub const ASK: &str = "ask";
     pub const EXPLAIN: &str = "explain";
     pub const REVIEW: &str = "review";
@@ -49,7 +49,7 @@ pub fn complete_argument(
     args: &[String],
 ) -> Result<Vec<SlashCommandArgumentCompletion>, String> {
     match command.name.as_str() {
-        commands::FABRIC | commands::ASK => {
+        commands::Cortex | commands::ASK => {
             // Provide model suggestions for the first argument if it starts with @
             if args.is_empty() || args.len() == 1 {
                 let prefix = args.first().map(|s| s.as_str()).unwrap_or("");
@@ -154,13 +154,13 @@ pub fn complete_argument(
 
 /// Execute a slash command.
 pub fn run_command(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     command: &SlashCommand,
     args: &[String],
     worktree: Option<&Worktree>,
 ) -> Result<SlashCommandOutput, String> {
     match command.name.as_str() {
-        commands::FABRIC => run_fabric_command(extension, args, worktree),
+        commands::Cortex => run_Cortex_command(extension, args, worktree),
         commands::ASK => run_ask_command(extension, args, worktree),
         commands::EXPLAIN => run_explain_command(extension, args, worktree),
         commands::REVIEW => run_review_command(extension, args, worktree),
@@ -171,14 +171,14 @@ pub fn run_command(
     }
 }
 
-/// Run the main /fabric command.
-fn run_fabric_command(
-    extension: &FabricExtension,
+/// Run the main /Cortex command.
+fn run_Cortex_command(
+    extension: &CortexExtension,
     args: &[String],
     worktree: Option<&Worktree>,
 ) -> Result<SlashCommandOutput, String> {
     if args.is_empty() {
-        return Err("Please provide a message for Fabric".to_string());
+        return Err("Please provide a message for Cortex".to_string());
     }
 
     let (model, message) = parse_model_and_message(args);
@@ -192,11 +192,11 @@ fn run_fabric_command(
         message
     );
 
-    // Build the response using the Fabric API
-    let response = call_fabric_api(extension, &prompt, model)?;
+    // Build the response using the Cortex API
+    let response = call_Cortex_api(extension, &prompt, model)?;
 
     let text = format!(
-        "## Fabric Response\n\n{}\n\n---\n*Model: {}*",
+        "## Cortex Response\n\n{}\n\n---\n*Model: {}*",
         response,
         model.unwrap_or(&extension.config.default_model)
     );
@@ -212,7 +212,7 @@ fn run_fabric_command(
 
 /// Run the /ask command for questions.
 fn run_ask_command(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     args: &[String],
     worktree: Option<&Worktree>,
 ) -> Result<SlashCommandOutput, String> {
@@ -232,7 +232,7 @@ fn run_ask_command(
         question
     );
 
-    let response = call_fabric_api(extension, &prompt, model)?;
+    let response = call_Cortex_api(extension, &prompt, model)?;
 
     let text = format!("## Answer\n\n{}", response);
 
@@ -247,7 +247,7 @@ fn run_ask_command(
 
 /// Run the /explain command.
 fn run_explain_command(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     args: &[String],
     worktree: Option<&Worktree>,
 ) -> Result<SlashCommandOutput, String> {
@@ -271,7 +271,7 @@ fn run_explain_command(
         return Err("No code context available. Please select some code first.".to_string());
     };
 
-    let response = call_fabric_api(extension, &prompt, None)?;
+    let response = call_Cortex_api(extension, &prompt, None)?;
 
     let text = format!("## Code Explanation\n\n{}", response);
 
@@ -286,7 +286,7 @@ fn run_explain_command(
 
 /// Run the /review command.
 fn run_review_command(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     args: &[String],
     worktree: Option<&Worktree>,
 ) -> Result<SlashCommandOutput, String> {
@@ -315,10 +315,10 @@ fn run_review_command(
         return Err("No code context available. Please select some code first.".to_string());
     };
 
-    let response = call_fabric_api(extension, &prompt, None)?;
+    let response = call_Cortex_api(extension, &prompt, None)?;
 
     let text = format!(
-        "## Code Review ({})\n\n{}\n\n---\n*Review by Fabric AI*",
+        "## Code Review ({})\n\n{}\n\n---\n*Review by Cortex AI*",
         focus, response
     );
 
@@ -333,7 +333,7 @@ fn run_review_command(
 
 /// Run the /refactor command.
 fn run_refactor_command(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     args: &[String],
     worktree: Option<&Worktree>,
 ) -> Result<SlashCommandOutput, String> {
@@ -375,10 +375,10 @@ fn run_refactor_command(
         return Err("No code context available. Please select some code first.".to_string());
     };
 
-    let response = call_fabric_api(extension, &prompt, None)?;
+    let response = call_Cortex_api(extension, &prompt, None)?;
 
     let text = format!(
-        "## Refactoring: {}\n\n{}\n\n---\n*Generated by Fabric AI*",
+        "## Refactoring: {}\n\n{}\n\n---\n*Generated by Cortex AI*",
         refactor_type, response
     );
 
@@ -393,7 +393,7 @@ fn run_refactor_command(
 
 /// Run the /test command.
 fn run_test_command(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     args: &[String],
     worktree: Option<&Worktree>,
 ) -> Result<SlashCommandOutput, String> {
@@ -424,10 +424,10 @@ fn run_test_command(
         return Err("No code context available. Please select some code first.".to_string());
     };
 
-    let response = call_fabric_api(extension, &prompt, None)?;
+    let response = call_Cortex_api(extension, &prompt, None)?;
 
     let text = format!(
-        "## Generated Tests ({})\n\n{}\n\n---\n*Generated by Fabric AI*",
+        "## Generated Tests ({})\n\n{}\n\n---\n*Generated by Cortex AI*",
         test_type, response
     );
 
@@ -442,7 +442,7 @@ fn run_test_command(
 
 /// Run the /doc command.
 fn run_doc_command(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     args: &[String],
     worktree: Option<&Worktree>,
 ) -> Result<SlashCommandOutput, String> {
@@ -471,10 +471,10 @@ fn run_doc_command(
         return Err("No code context available. Please select some code first.".to_string());
     };
 
-    let response = call_fabric_api(extension, &prompt, None)?;
+    let response = call_Cortex_api(extension, &prompt, None)?;
 
     let text = format!(
-        "## Documentation ({})\n\n{}\n\n---\n*Generated by Fabric AI*",
+        "## Documentation ({})\n\n{}\n\n---\n*Generated by Cortex AI*",
         doc_type, response
     );
 
@@ -544,9 +544,9 @@ fn get_doc_style_hint(language: &Option<String>) -> String {
     }
 }
 
-/// Call the Fabric API with a prompt.
-fn call_fabric_api(
-    extension: &FabricExtension,
+/// Call the Cortex API with a prompt.
+fn call_Cortex_api(
+    extension: &CortexExtension,
     prompt: &str,
     model: Option<&str>,
 ) -> Result<String, String> {

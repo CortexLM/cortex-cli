@@ -189,7 +189,7 @@ export function EditorProvider(props: ParentProps) {
   // Load pinned tabs from localStorage
   const loadPinnedTabs = (): string[] => {
     try {
-      const stored = localStorage.getItem("fabric_pinned_tabs");
+      const stored = localStorage.getItem("cortex_pinned_tabs");
       if (stored) {
         return JSON.parse(stored);
       }
@@ -540,7 +540,7 @@ export function EditorProvider(props: ParentProps) {
 
   const savePinnedTabs = (pinnedTabs: string[]) => {
     try {
-      localStorage.setItem("fabric_pinned_tabs", JSON.stringify(pinnedTabs));
+      localStorage.setItem("cortex_pinned_tabs", JSON.stringify(pinnedTabs));
     } catch (e) {
       console.error("[EditorContext] Failed to save pinned tabs:", e);
     }

@@ -9,7 +9,7 @@
 //! - Multi-agent orchestration with parallel/sequential execution
 //! - Interception engine for human-in-the-loop approval
 //! - Comprehensive audit logging to SQLite and files
-//! - Workflow persistence in `.fabric/factory/` directory
+//! - Workflow persistence in `.cortex/factory/` directory
 
 pub mod audit;
 pub mod commands;

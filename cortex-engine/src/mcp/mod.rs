@@ -11,7 +11,7 @@ pub mod manager;
 pub mod oauth;
 pub mod oauth_callback;
 
-// OAuth exports - these are actively used by fabric-cli
+// OAuth exports - these are actively used by Cortex-cli
 pub use oauth::{
     AuthStatus, OAUTH_CALLBACK_PATH, OAUTH_CALLBACK_PORT, OAuthClientInfo, OAuthClientMetadata,
     OAuthConfig, OAuthEntry, OAuthFlow, OAuthServerMetadata, OAuthStorage, OAuthTokens, Pkce,

@@ -1,4 +1,4 @@
-//! Session persistence storage for fabric-app-server.
+//! Session persistence storage for Cortex-app-server.
 //!
 //! Saves sessions and message history to disk so they survive server restarts.
 
@@ -69,12 +69,12 @@ impl SessionStorage {
         })
     }
 
-    /// Get the default storage location (~/.fabric/app-server/).
+    /// Get the default storage location (~/.cortex/app-server/).
     pub fn default_location() -> std::io::Result<Self> {
         let home = dirs::home_dir().ok_or_else(|| {
             std::io::Error::new(std::io::ErrorKind::NotFound, "Home directory not found")
         })?;
-        let base_dir = home.join(".fabric").join("app-server");
+        let base_dir = home.join(".cortex").join("app-server");
         Self::new(base_dir)
     }
 

@@ -453,7 +453,7 @@ pub async fn ai_predict(
     );
 
     // For now, return empty prediction
-    // In the future, this can integrate with fabric-core or a local completion model
+    // In the future, this can integrate with Cortex-core or a local completion model
     // The structure matches what the frontend expects
     Ok(serde_json::json!({
         "prediction": null
@@ -529,7 +529,7 @@ const FETCH_URL_MAX_RESPONSE_SIZE: usize = 10 * 1024 * 1024;
 pub async fn fetch_url(url: String) -> Result<serde_json::Value, String> {
     info!(url = %url, "Fetching URL content");
 
-    // Use fabric-core's comprehensive SSRF protection
+    // Use Cortex-core's comprehensive SSRF protection
     use cortex_engine::security::ssrf::SsrfProtection;
 
     let ssrf_protection = SsrfProtection::new();

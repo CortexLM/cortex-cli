@@ -71,8 +71,8 @@ interface SlashCommand {
 // Constants
 // ============================================================================
 
-const STORAGE_KEY_THREADS = "fabric_agent_threads";
-const STORAGE_KEY_ACTIVE = "fabric_agent_active_thread";
+const STORAGE_KEY_THREADS = "cortex_agent_threads";
+const STORAGE_KEY_ACTIVE = "cortex_agent_active_thread";
 
 // Virtualization constants
 const MESSAGE_HEIGHT_ESTIMATE = 120; // Average estimated height per message
@@ -1631,7 +1631,7 @@ export function AgentPanel() {
   // ============================================================================
 
   const loadThreadMessages = (threadId: string) => {
-    const key = `fabric_agent_thread_${threadId}`;
+    const key = `cortex_agent_thread_${threadId}`;
     const stored = localStorage.getItem(key);
     if (stored) {
       try {
@@ -1645,7 +1645,7 @@ export function AgentPanel() {
   };
 
   const saveThreadMessages = (threadId: string, msgs: AgentMessage[]) => {
-    const key = `fabric_agent_thread_${threadId}`;
+    const key = `cortex_agent_thread_${threadId}`;
     localStorage.setItem(key, JSON.stringify(msgs));
   };
 
@@ -1686,7 +1686,7 @@ export function AgentPanel() {
     });
 
     // Clean up stored messages
-    localStorage.removeItem(`fabric_agent_thread_${id}`);
+    localStorage.removeItem(`cortex_agent_thread_${id}`);
   };
 
   const handleSendMessage = async (content: string, attachments?: File[]) => {

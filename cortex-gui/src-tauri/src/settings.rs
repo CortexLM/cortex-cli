@@ -1,6 +1,6 @@
-//! Settings storage and management for Fabric Desktop
+//! Settings storage and management for Cortex Desktop
 //!
-//! This module handles persistent settings storage in AppData/fabric/settings.json,
+//! This module handles persistent settings storage in AppData/Cortex/settings.json,
 //! including loading, saving, migration, and default values.
 //!
 //! Security features:
@@ -23,7 +23,7 @@ use zeroize::Zeroize;
 const SETTINGS_VERSION: u32 = 2;
 
 /// Keyring service name for secure settings
-const KEYRING_SERVICE: &str = "fabric-desktop";
+const KEYRING_SERVICE: &str = "Cortex-desktop";
 
 /// Editor-related settings
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -838,7 +838,7 @@ pub struct LanguageEditorOverride {
 /// Main settings structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct FabricSettings {
+pub struct CortexSettings {
     #[serde(default)]
     pub version: u32,
     #[serde(default)]
@@ -881,7 +881,7 @@ pub struct FabricSettings {
     pub language_overrides: HashMap<String, LanguageEditorOverride>,
 }
 
-impl Default for FabricSettings {
+impl Default for CortexSettings {
     fn default() -> Self {
         Self {
             version: SETTINGS_VERSION,
@@ -907,7 +907,7 @@ impl Default for FabricSettings {
     }
 }
 
-impl FabricSettings {
+impl CortexSettings {
     /// Migrate settings from older versions
     fn migrate(&mut self) {
         if self.version < SETTINGS_VERSION {
@@ -933,32 +933,32 @@ impl FabricSettings {
 
 /// State wrapper for settings
 #[derive(Clone)]
-pub struct SettingsState(pub Arc<Mutex<FabricSettings>>);
+pub struct SettingsState(pub Arc<Mutex<CortexSettings>>);
 
 impl SettingsState {
     pub fn new() -> Self {
-        Self(Arc::new(Mutex::new(FabricSettings::default())))
+        Self(Arc::new(Mutex::new(CortexSettings::default())))
     }
 }
 
 /// Get the settings file path
 fn get_settings_path() -> Result<PathBuf, String> {
     let app_data = dirs::data_dir().ok_or("Could not find app data directory")?;
-    let fabric_dir = app_data.join("fabric");
-    Ok(fabric_dir.join("settings.json"))
+    let cortex_dir = app_data.join("Cortex");
+    Ok(cortex_dir.join("settings.json"))
 }
 
 /// Ensure the settings directory exists
 fn ensure_settings_dir() -> Result<PathBuf, String> {
     let app_data = dirs::data_dir().ok_or("Could not find app data directory")?;
-    let fabric_dir = app_data.join("fabric");
+    let cortex_dir = app_data.join("Cortex");
 
-    if !fabric_dir.exists() {
-        fs::create_dir_all(&fabric_dir)
+    if !cortex_dir.exists() {
+        fs::create_dir_all(&cortex_dir)
             .map_err(|e| format!("Failed to create settings directory: {}", e))?;
     }
 
-    Ok(fabric_dir)
+    Ok(cortex_dir)
 }
 
 /// Set restrictive file permissions (0600 on Unix)
@@ -980,7 +980,7 @@ fn set_file_permissions(path: &PathBuf) -> Result<(), String> {
 }
 
 /// Load settings from disk (internal async helper)
-async fn load_settings_from_disk() -> Result<FabricSettings, String> {
+async fn load_settings_from_disk() -> Result<CortexSettings, String> {
     let settings_path = get_settings_path()?;
 
     if settings_path.exists() {
@@ -988,7 +988,7 @@ async fn load_settings_from_disk() -> Result<FabricSettings, String> {
             .await
             .map_err(|e| format!("Failed to read settings file: {}", e))?;
 
-        match serde_json::from_str::<FabricSettings>(&content) {
+        match serde_json::from_str::<CortexSettings>(&content) {
             Ok(mut loaded) => {
                 loaded.migrate();
 
@@ -1002,12 +1002,12 @@ async fn load_settings_from_disk() -> Result<FabricSettings, String> {
             }
             Err(e) => {
                 warn!("Failed to parse settings, using defaults: {}", e);
-                Ok(FabricSettings::default())
+                Ok(CortexSettings::default())
             }
         }
     } else {
         info!("No settings file found, using defaults");
-        Ok(FabricSettings::default())
+        Ok(CortexSettings::default())
     }
 }
 
@@ -1026,7 +1026,7 @@ pub async fn preload_settings(app: &AppHandle) -> Result<(), String> {
 
 /// Load settings from disk
 #[tauri::command]
-pub async fn settings_load(app: AppHandle) -> Result<FabricSettings, String> {
+pub async fn settings_load(app: AppHandle) -> Result<CortexSettings, String> {
     let settings_state = app.state::<SettingsState>();
 
     // Return cached settings if already preloaded
@@ -1047,7 +1047,7 @@ pub async fn settings_load(app: AppHandle) -> Result<FabricSettings, String> {
         let content = fs::read_to_string(&settings_path)
             .map_err(|e| format!("Failed to read settings file: {}", e))?;
 
-        match serde_json::from_str::<FabricSettings>(&content) {
+        match serde_json::from_str::<CortexSettings>(&content) {
             Ok(mut loaded) => {
                 loaded.migrate();
 
@@ -1061,12 +1061,12 @@ pub async fn settings_load(app: AppHandle) -> Result<FabricSettings, String> {
             }
             Err(e) => {
                 warn!("Failed to parse settings, using defaults: {}", e);
-                FabricSettings::default()
+                CortexSettings::default()
             }
         }
     } else {
         info!("No settings file found, using defaults");
-        FabricSettings::default()
+        CortexSettings::default()
     };
 
     // Update state
@@ -1079,7 +1079,7 @@ pub async fn settings_load(app: AppHandle) -> Result<FabricSettings, String> {
 
 /// Save settings to disk
 #[tauri::command]
-pub async fn settings_save(app: AppHandle, settings: FabricSettings) -> Result<(), String> {
+pub async fn settings_save(app: AppHandle, settings: CortexSettings) -> Result<(), String> {
     let settings_state = app.state::<SettingsState>();
 
     // Ensure directory exists
@@ -1108,7 +1108,7 @@ pub async fn settings_save(app: AppHandle, settings: FabricSettings) -> Result<(
 
 /// Get current settings from state
 #[tauri::command]
-pub async fn settings_get(app: AppHandle) -> Result<FabricSettings, String> {
+pub async fn settings_get(app: AppHandle) -> Result<CortexSettings, String> {
     let settings_state = app.state::<SettingsState>();
 
     let settings = settings_state
@@ -1126,7 +1126,7 @@ pub async fn settings_update(
     app: AppHandle,
     section: String,
     value: serde_json::Value,
-) -> Result<FabricSettings, String> {
+) -> Result<CortexSettings, String> {
     let settings_state = app.state::<SettingsState>();
 
     let mut settings = settings_state
@@ -1239,8 +1239,8 @@ pub async fn settings_update(
 
 /// Reset settings to defaults
 #[tauri::command]
-pub async fn settings_reset(app: AppHandle) -> Result<FabricSettings, String> {
-    let default_settings = FabricSettings::default();
+pub async fn settings_reset(app: AppHandle) -> Result<CortexSettings, String> {
+    let default_settings = CortexSettings::default();
     settings_save(app, default_settings.clone()).await?;
     Ok(default_settings)
 }
@@ -1250,7 +1250,7 @@ pub async fn settings_reset(app: AppHandle) -> Result<FabricSettings, String> {
 pub async fn settings_reset_section(
     app: AppHandle,
     section: String,
-) -> Result<FabricSettings, String> {
+) -> Result<CortexSettings, String> {
     let settings_state = app.state::<SettingsState>();
 
     let mut settings = settings_state
@@ -1306,8 +1306,8 @@ pub async fn settings_export(app: AppHandle) -> Result<String, String> {
 
 /// Import settings from a JSON string
 #[tauri::command]
-pub async fn settings_import(app: AppHandle, json: String) -> Result<FabricSettings, String> {
-    let mut settings: FabricSettings =
+pub async fn settings_import(app: AppHandle, json: String) -> Result<CortexSettings, String> {
+    let mut settings: CortexSettings =
         serde_json::from_str(&json).map_err(|e| format!("Invalid settings JSON: {}", e))?;
 
     settings.migrate();

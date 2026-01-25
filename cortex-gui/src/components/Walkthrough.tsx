@@ -24,8 +24,8 @@ import { useCommands } from "@/context/CommandContext";
 // Constants
 // ============================================================================
 
-const STORAGE_KEY_PREFIX = "fabric_walkthrough_";
-const STORAGE_KEY_COMPLETED_WALKTHROUGHS = "fabric_walkthroughs_completed";
+const STORAGE_KEY_PREFIX = "cortex_walkthrough_";
+const STORAGE_KEY_COMPLETED_WALKTHROUGHS = "cortex_walkthroughs_completed";
 
 // ============================================================================
 // Types
@@ -82,7 +82,7 @@ export const BUILTIN_WALKTHROUGHS: WalkthroughData[] = [
   {
     id: "getting-started",
     title: "Getting Started with Fabric",
-    description: "Learn the basics of Fabric Desktop and get productive quickly",
+    description: "Learn the basics of Cortex Desktop and get productive quickly",
     icon: "book-open",
     estimatedMinutes: 5,
     category: "getting-started",

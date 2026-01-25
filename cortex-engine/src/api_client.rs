@@ -43,7 +43,7 @@ fn default_retry_delay() -> u64 {
     1000
 }
 fn default_user_agent() -> String {
-    "fabric-cli/0.1.0".to_string()
+    "Cortex-cli/0.1.0".to_string()
 }
 
 impl Default for ApiClientConfig {

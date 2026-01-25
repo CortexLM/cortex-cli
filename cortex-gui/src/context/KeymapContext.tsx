@@ -308,8 +308,8 @@ export interface KeymapContextValue {
   getChordPrefixCommands: (keystroke: Keystroke) => CommandBinding[];
 }
 
-const STORAGE_KEY = "fabric_keybindings";
-const WHEN_STORAGE_KEY = "fabric_keybinding_when_clauses";
+const STORAGE_KEY = "cortex_keybindings";
+const WHEN_STORAGE_KEY = "cortex_keybinding_when_clauses";
 
 /** Load custom when clauses from localStorage */
 function loadCustomWhenClauses(): Record<string, string | null> {

@@ -56,7 +56,7 @@ export function initializeWindowStorage(): void {
   const project = urlParams.get("project");
   
   if (project) {
-    localStorage.setItem(`fabric_current_project_${label}`, project);
-    if (label === "main") localStorage.setItem("fabric_current_project", project);
+    localStorage.setItem(`cortex_current_project_${label}`, project);
+    if (label === "main") localStorage.setItem("cortex_current_project", project);
   }
 }

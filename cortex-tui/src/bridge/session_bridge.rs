@@ -1,4 +1,4 @@
-//! Session Bridge - Main bridge to fabric-core's Session API.
+//! Session Bridge - Main bridge to Cortex-core's Session API.
 //!
 //! This module provides `SessionBridge`, which wraps `cortex_engine::Session` and
 //! `SessionHandle` to provide a clean async interface for cortex-tui.
@@ -9,7 +9,7 @@
 //!
 //! ```text
 //! ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-//! │   cortex-tui    │────▶│  SessionBridge  │────▶│  fabric-core    │
+//! │   cortex-tui    │────▶│  SessionBridge  │────▶│  Cortex-core    │
 //! │  (UI Layer)     │     │  (Adapter)      │     │  (Session)      │
 //! └─────────────────┘     └─────────────────┘     └─────────────────┘
 //!         │                       │                       │
@@ -51,10 +51,10 @@ use cortex_engine::Config;
 use cortex_engine::session::{Session, SessionHandle};
 use cortex_protocol::{ConversationId, Event, Op, ReviewDecision, Submission, UserInput};
 
-/// Bridge to fabric-core's Session API.
+/// Bridge to Cortex-core's Session API.
 ///
 /// `SessionBridge` provides a clean async interface for the TUI to interact
-/// with the underlying fabric-core session. It manages:
+/// with the underlying Cortex-core session. It manages:
 ///
 /// - Session lifecycle (creation, resumption, shutdown)
 /// - Message sending and receiving
@@ -86,7 +86,7 @@ impl SessionBridge {
     ///
     /// # Arguments
     ///
-    /// * `config` - The fabric-core configuration for the session
+    /// * `config` - The Cortex-core configuration for the session
     ///
     /// # Errors
     ///
@@ -121,7 +121,7 @@ impl SessionBridge {
     ///
     /// # Arguments
     ///
-    /// * `config` - The fabric-core configuration
+    /// * `config` - The Cortex-core configuration
     /// * `conversation_id` - The ID of the conversation to resume
     ///
     /// # Errors
@@ -441,7 +441,7 @@ impl SessionBridge {
     // Event Receiving Methods
     // ========================================================================
 
-    /// Get the event receiver for polling fabric-core events.
+    /// Get the event receiver for polling Cortex-core events.
     ///
     /// This returns a reference to the underlying `async_channel::Receiver`,
     /// which can be used with `select!` or other async patterns.

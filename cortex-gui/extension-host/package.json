@@ -1,7 +1,7 @@
 {
-  "name": "fabric-extension-host",
+  "name": "cortex-extension-host",
   "version": "0.1.0",
-  "description": "Fabric Desktop Extension Host",
+  "description": "Cortex Desktop Extension Host",
   "main": "dist/index.js",
   "type": "module",
   "scripts": {

@@ -37,7 +37,7 @@ impl JupyterMessage {
                 msg_id: generate_msg_id(),
                 msg_type: msg_type.to_string(),
                 session: session.to_string(),
-                username: "fabric".to_string(),
+                username: "Cortex".to_string(),
                 version: "5.3".to_string(),
                 date: Some(chrono_now()),
             },

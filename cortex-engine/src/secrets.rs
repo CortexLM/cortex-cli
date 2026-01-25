@@ -27,7 +27,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 use crate::error::Result;
 
 /// Service name for keyring storage.
-const KEYRING_SERVICE: &str = "fabric-cli";
+const KEYRING_SERVICE: &str = "Cortex-cli";
 
 /// Account name for master key storage.
 const KEYRING_MASTER_KEY_ACCOUNT: &str = "master-encryption-key";

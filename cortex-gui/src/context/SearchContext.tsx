@@ -422,7 +422,7 @@ export interface SearchContextValue {
 
 const SearchContext = createContext<SearchContextValue>();
 
-const SEARCH_HISTORY_KEY = "fabric_search_history";
+const SEARCH_HISTORY_KEY = "cortex_search_history";
 const MAX_HISTORY_ENTRIES = 100;
 const MAX_FREQUENT_PATTERNS = 10;
 

@@ -53,7 +53,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
 
 /**
- * Notification types for the Fabric Desktop IDE
+ * Notification types for the Cortex Desktop IDE
  */
 export type NotificationType =
   | "collaboration_invite"

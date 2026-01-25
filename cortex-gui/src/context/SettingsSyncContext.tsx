@@ -254,7 +254,7 @@ async function createGist(token: string, data: SyncData): Promise<string> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      description: "Fabric IDE Settings Sync",
+      description: "Cortex IDE Settings Sync",
       public: false,
       files: {
         "fabric-settings-sync.json": {
@@ -394,7 +394,7 @@ function collectLocalSettings(): unknown {
 }
 
 function collectLocalKeybindings(): unknown {
-  const stored = localStorage.getItem("fabric_keybindings");
+  const stored = localStorage.getItem("cortex_keybindings");
   return stored ? JSON.parse(stored) : null;
 }
 
@@ -440,7 +440,7 @@ function applySettings(data: unknown): void {
 
 function applyKeybindings(data: unknown): void {
   if (data) {
-    localStorage.setItem("fabric_keybindings", JSON.stringify(data));
+    localStorage.setItem("cortex_keybindings", JSON.stringify(data));
     window.dispatchEvent(new CustomEvent("keybindings:imported"));
   }
 }

@@ -1,4 +1,4 @@
-//! REPL (Read-Eval-Print-Loop) system for Fabric Desktop
+//! REPL (Read-Eval-Print-Loop) system for Cortex Desktop
 //!
 //! This module provides kernel management and execution capabilities for
 //! interactive programming environments (Python, Node.js, etc.)

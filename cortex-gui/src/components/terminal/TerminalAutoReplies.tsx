@@ -81,7 +81,7 @@ interface RuleEditorProps {
 // ============================================================================
 
 /** Storage key for persisting auto-reply rules */
-const STORAGE_KEY = "fabric_terminal_auto_replies";
+const STORAGE_KEY = "cortex_terminal_auto_replies";
 
 /** Default auto-reply rules */
 export const DEFAULT_AUTO_REPLIES: AutoReplyRule[] = [

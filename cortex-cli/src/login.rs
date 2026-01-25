@@ -7,18 +7,18 @@ use cortex_login::{
 use std::io::{IsTerminal, Read};
 use std::path::PathBuf;
 
-/// Get the fabric home directory.
-fn get_fabric_home() -> PathBuf {
+/// Get the Cortex home directory.
+fn get_cortex_home() -> PathBuf {
     dirs::home_dir()
-        .map(|h| h.join(".fabric"))
-        .unwrap_or_else(|| PathBuf::from(".fabric"))
+        .map(|h| h.join(".cortex"))
+        .unwrap_or_else(|| PathBuf::from(".cortex"))
 }
 
 /// Run login with API key.
 pub async fn run_login_with_api_key(_config_overrides: CliConfigOverrides, api_key: String) -> ! {
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
-    match login_with_api_key(&fabric_home, &api_key, CredentialsStoreMode::default()) {
+    match login_with_api_key(&cortex_home, &api_key, CredentialsStoreMode::default()) {
         Ok(()) => {
             eprintln!("Successfully logged in");
             std::process::exit(0);
@@ -36,10 +36,10 @@ pub async fn run_login_with_device_code(
     issuer_base_url: Option<String>,
     client_id: Option<String>,
 ) -> ! {
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
     let mut opts = cortex_login::device_code_auth::DeviceCodeOptions::new(
-        fabric_home,
+        cortex_home,
         client_id.unwrap_or_else(|| cortex_login::CLIENT_ID.to_string()),
     );
 
@@ -61,9 +61,9 @@ pub async fn run_login_with_device_code(
 
 /// Run login status check.
 pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
-    match load_auth(&fabric_home, CredentialsStoreMode::default()) {
+    match load_auth(&cortex_home, CredentialsStoreMode::default()) {
         Ok(Some(auth)) => match auth.mode {
             AuthMode::ApiKey => {
                 if let Some(key) = auth.get_token() {
@@ -95,9 +95,9 @@ pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
 
 /// Run logout.
 pub async fn run_logout(_config_overrides: CliConfigOverrides) -> ! {
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
-    match logout(&fabric_home, CredentialsStoreMode::default()) {
+    match logout(&cortex_home, CredentialsStoreMode::default()) {
         Ok(true) => {
             eprintln!("Successfully logged out");
             std::process::exit(0);
@@ -120,7 +120,7 @@ pub fn read_api_key_from_stdin() -> String {
     if stdin.is_terminal() {
         eprintln!(
             "--with-api-key expects the API key on stdin. Try piping it, e.g. \
-            `printenv OPENAI_API_KEY | fabric login --with-api-key`."
+            `printenv OPENAI_API_KEY | Cortex login --with-api-key`."
         );
         std::process::exit(1);
     }

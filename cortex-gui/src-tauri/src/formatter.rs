@@ -1,4 +1,4 @@
-//! Formatter integration for Fabric Desktop
+//! Formatter integration for Cortex Desktop
 //!
 //! This module provides code formatting capabilities via Prettier and other formatters.
 //! It detects configuration files, runs formatters, and handles formatting requests.

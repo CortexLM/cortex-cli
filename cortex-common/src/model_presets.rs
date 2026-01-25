@@ -1,6 +1,6 @@
 //! Model presets and provider information.
 
-/// Default model for Fabric.
+/// Default model for Cortex.
 pub const DEFAULT_MODEL: &str = "anthropic/claude-opus-4.5";
 
 /// Default provider ID.

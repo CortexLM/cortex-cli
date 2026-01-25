@@ -169,7 +169,7 @@ interface WindowsContextValue {
 // Constants
 // ============================================================================
 
-const STORAGE_KEY = "fabric_auxiliary_windows";
+const STORAGE_KEY = "cortex_auxiliary_windows";
 const MAIN_WINDOW_LABEL = "main";
 const WINDOW_PREFIX = "aux_";
 

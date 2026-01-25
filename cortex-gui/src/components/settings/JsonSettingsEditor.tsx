@@ -57,10 +57,10 @@ interface MonacoLanguagesWithJson {
  * JSON Schema for FabricSettings - provides autocomplete and validation
  * This schema matches the FabricSettings structure from settings.rs
  */
-const FABRIC_SETTINGS_SCHEMA = {
+const cortex_SETTINGS_SCHEMA = {
   $schema: "http://json-schema.org/draft-07/schema#",
-  title: "Fabric Settings",
-  description: "Configuration schema for Fabric Desktop settings",
+  title: "Cortex Settings",
+  description: "Configuration schema for Cortex Desktop settings",
   type: "object",
   properties: {
     version: {
@@ -814,7 +814,7 @@ export function JsonSettingsEditor(props: JsonSettingsEditorProps) {
             {
               uri: "fabric://schemas/settings.json",
               fileMatch: ["**/settings.json", "fabric-settings-user", "fabric-settings-workspace"],
-              schema: FABRIC_SETTINGS_SCHEMA
+              schema: cortex_SETTINGS_SCHEMA
             }
           ],
           enableSchemaRequest: false

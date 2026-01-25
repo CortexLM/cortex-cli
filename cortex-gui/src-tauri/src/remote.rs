@@ -1,4 +1,4 @@
-//! Remote Development (SSH) support for Fabric Desktop
+//! Remote Development (SSH) support for Cortex Desktop
 //!
 //! This module provides SSH-based remote development capabilities including:
 //! - SSH connection management with key and password authentication
@@ -28,7 +28,7 @@ use uuid::Uuid;
 use zeroize::{Zeroize, ZeroizeOnDrop};
 
 /// Keyring service name for SSH credentials
-const KEYRING_SERVICE: &str = "fabric-desktop-ssh";
+const KEYRING_SERVICE: &str = "Cortex-desktop-ssh";
 
 /// Errors that can occur during remote operations
 #[derive(Error, Debug)]
@@ -435,7 +435,7 @@ impl RemoteManager {
     fn profiles_path() -> PathBuf {
         dirs::config_dir()
             .unwrap_or_else(|| PathBuf::from("."))
-            .join("fabric-desktop")
+            .join("Cortex-desktop")
             .join("ssh_profiles.json")
     }
 

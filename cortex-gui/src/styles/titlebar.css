@@ -18,7 +18,7 @@
 
 .titlebar {
   position: relative;
-  z-index: var(--fabric-z-titlebar);
+  z-index: var(--cortex-z-titlebar);
   flex-shrink: 0;
   
   /* Draggable by default */
@@ -139,7 +139,7 @@
 
 /* Close button hover - red background */
 .window-close:hover {
-  background: var(--fabric-error) !important;
+  background: var(--cortex-error) !important;
   color: #ffffff !important;
 }
 

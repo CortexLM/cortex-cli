@@ -310,7 +310,7 @@ export function Sidebar() {
       {/* Footer */}
       <div style={footerStyle}>
         <div style={footerRowStyle}>
-          <Text variant="muted" size="xs">Fabric Desktop v0.1.0</Text>
+          <Text variant="muted" size="xs">Cortex Desktop v0.1.0</Text>
           <div style={connectionStatusStyle}>
             <StatusDot status={state.connected ? "success" : "error"} />
             <span>{state.connected ? "Connected" : "Disconnected"}</span>

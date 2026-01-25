@@ -1,20 +1,20 @@
-//! Context server integration for Fabric.
+//! Context server integration for Cortex.
 //!
-//! This module provides a context server that enables Fabric to understand
+//! This module provides a context server that enables Cortex to understand
 //! the current code context, project structure, and relevant files.
 
 use zed_extension_api::{
     self as zed, ContextServerConfiguration, ContextServerId, Project, Result,
 };
 
-use crate::FabricExtension;
+use crate::CortexExtension;
 
-/// The Fabric context server name.
-pub const SERVER_NAME: &str = "fabric-context";
+/// The Cortex context server name.
+pub const SERVER_NAME: &str = "Cortex-context";
 
 /// Get the context server command.
 pub fn server_command(
-    extension: &mut FabricExtension,
+    extension: &mut CortexExtension,
     context_server_id: &ContextServerId,
     project: &Project,
 ) -> Result<zed::Command> {
@@ -22,8 +22,8 @@ pub fn server_command(
         return Err(format!("Unknown context server: {}", context_server_id));
     }
 
-    // Find the Fabric binary
-    let binary = extension.find_fabric_binary()?;
+    // Find the Cortex binary
+    let binary = extension.find_Cortex_binary()?;
 
     // Get worktree IDs from project
     let worktree_ids = project.worktree_ids();
@@ -45,7 +45,7 @@ pub fn server_command(
 
 /// Get the context server configuration.
 pub fn server_configuration(
-    extension: &FabricExtension,
+    extension: &CortexExtension,
     context_server_id: &ContextServerId,
     project: &Project,
 ) -> Result<Option<ContextServerConfiguration>> {
@@ -103,7 +103,7 @@ pub fn server_configuration(
                 "properties": {
                     "apiEndpoint": {
                         "type": "string",
-                        "description": "The Fabric API endpoint URL"
+                        "description": "The Cortex API endpoint URL"
                     },
                     "defaultModel": {
                         "type": "string",
@@ -128,7 +128,7 @@ pub fn server_configuration(
     });
 
     let installation_instructions = r#"
-# Fabric Context Server Setup
+# Cortex Context Server Setup
 
 ## Prerequisites
 
@@ -137,10 +137,10 @@ pub fn server_configuration(
    curl -fsSL https://cortex.dev/install.sh | sh
    ```
 
-2. **API Configuration**: Set your Fabric API endpoint and authentication:
+2. **API Configuration**: Set your Cortex API endpoint and authentication:
    ```bash
-   fabric config set api.endpoint http://localhost:3000
-   fabric auth login
+   Cortex config set api.endpoint http://localhost:3000
+   Cortex auth login
    ```
 
 ## Configuration
@@ -150,7 +150,7 @@ The context server can be configured through Zed's settings. Add the following t
 ```json
 {
   "context_servers": {
-    "fabric-context": {
+    "Cortex-context": {
       "settings": {
         "Cortex": {
           "apiEndpoint": "http://localhost:3000",
@@ -174,7 +174,7 @@ To verify the context server is working:
 
 1. Open a project in Zed
 2. Open the Assistant panel (Cmd+Shift+A / Ctrl+Shift+A)
-3. You should see the Fabric context server listed in available contexts
+3. You should see the Cortex context server listed in available contexts
 "#;
 
     Ok(Some(ContextServerConfiguration {
@@ -185,20 +185,20 @@ To verify the context server is working:
 }
 
 /// Build environment variables for the context server.
-fn build_env_vars(extension: &FabricExtension) -> zed::EnvVars {
+fn build_env_vars(extension: &CortexExtension) -> zed::EnvVars {
     let mut env = zed::EnvVars::default();
 
     env.insert(
-        "FABRIC_API_ENDPOINT".to_string(),
+        "Cortex_API_ENDPOINT".to_string(),
         extension.config.api_endpoint.clone(),
     );
 
     if let Some(token) = &extension.config.auth_token {
-        env.insert("FABRIC_AUTH_TOKEN".to_string(), token.clone());
+        env.insert("Cortex_AUTH_TOKEN".to_string(), token.clone());
     }
 
     env.insert(
-        "FABRIC_DEFAULT_MODEL".to_string(),
+        "Cortex_DEFAULT_MODEL".to_string(),
         extension.config.default_model.clone(),
     );
 
@@ -277,7 +277,7 @@ pub enum ContextType {
     Documentation,
 }
 
-/// A context item provided to Fabric.
+/// A context item provided to Cortex.
 #[derive(Debug, Clone)]
 pub struct ContextItem {
     /// The type of context.
@@ -328,28 +328,28 @@ pub mod mcp {
     /// Resource URI schemes.
     pub mod schemes {
         pub const FILE: &str = "file";
-        pub const FABRIC: &str = "Cortex";
+        pub const Cortex: &str = "Cortex";
         pub const GIT: &str = "git";
         pub const SYMBOL: &str = "symbol";
     }
 
     /// Tool identifiers.
     pub mod tools {
-        pub const READ_FILE: &str = "fabric_read_file";
-        pub const SEARCH_CODE: &str = "fabric_search_code";
-        pub const GET_SYMBOLS: &str = "fabric_get_symbols";
-        pub const GET_REFERENCES: &str = "fabric_get_references";
-        pub const GET_DIAGNOSTICS: &str = "fabric_get_diagnostics";
-        pub const EXECUTE_COMMAND: &str = "fabric_execute_command";
+        pub const READ_FILE: &str = "Cortex_read_file";
+        pub const SEARCH_CODE: &str = "Cortex_search_code";
+        pub const GET_SYMBOLS: &str = "Cortex_get_symbols";
+        pub const GET_REFERENCES: &str = "Cortex_get_references";
+        pub const GET_DIAGNOSTICS: &str = "Cortex_get_diagnostics";
+        pub const EXECUTE_COMMAND: &str = "Cortex_execute_command";
     }
 
     /// Prompt templates.
     pub mod prompts {
-        pub const EXPLAIN_CODE: &str = "fabric_explain_code";
+        pub const EXPLAIN_CODE: &str = "Cortex_explain_code";
         pub const REVIEW_CODE: &str = "cortex_review_code";
-        pub const GENERATE_TESTS: &str = "fabric_generate_tests";
-        pub const REFACTOR_CODE: &str = "fabric_refactor_code";
-        pub const DOCUMENT_CODE: &str = "fabric_document_code";
+        pub const GENERATE_TESTS: &str = "Cortex_generate_tests";
+        pub const REFACTOR_CODE: &str = "Cortex_refactor_code";
+        pub const DOCUMENT_CODE: &str = "Cortex_document_code";
     }
 }
 

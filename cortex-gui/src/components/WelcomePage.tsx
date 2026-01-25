@@ -999,7 +999,7 @@ export function WelcomePage(props: WelcomePageProps) {
                   "border-top": "1px solid var(--jb-border-default)",
                 }}
               >
-                <Text variant="muted" size="xs" as="p">Fabric Desktop v1.0.0</Text>
+                <Text variant="muted" size="xs" as="p">Cortex Desktop v1.0.0</Text>
                 <Text variant="muted" size="xs" as="p" style={{ "margin-top": "4px" }}>
                   <a
                     href="https://fabric.dev/changelog"

@@ -30,8 +30,8 @@ import type {
 // Task Settings Storage Key
 // ============================================================================
 
-const TASKS_RUN_IN_TERMINAL_KEY = "fabric_tasks_run_in_terminal";
-const TASKS_RECONNECT_KEY = "fabric_tasks_reconnect";
+const TASKS_RUN_IN_TERMINAL_KEY = "cortex_tasks_run_in_terminal";
+const TASKS_RECONNECT_KEY = "cortex_tasks_reconnect";
 
 // ============================================================================
 // Re-export types from tasks.ts for convenience
@@ -814,11 +814,11 @@ export interface TaskVariables {
  */
 function getCurrentFilePath(): string {
   // Try to get from localStorage where file state is often stored
-  const stored = localStorage.getItem("fabric_active_file");
+  const stored = localStorage.getItem("cortex_active_file");
   if (stored) return stored;
   
   // Try to get from recent files
-  const recentFiles = localStorage.getItem("fabric_recent_files");
+  const recentFiles = localStorage.getItem("cortex_recent_files");
   if (recentFiles) {
     try {
       const files = JSON.parse(recentFiles);
@@ -999,7 +999,7 @@ export function substituteTaskVariables(str: string, projectPath: string): strin
       const configKey = varName.slice(7);
       // Try to get from localStorage settings
       try {
-        const settings = localStorage.getItem("fabric_settings");
+        const settings = localStorage.getItem("cortex_settings");
         if (settings) {
           const parsed = JSON.parse(settings);
           // Support nested keys like "editor.fontSize"
@@ -3698,7 +3698,7 @@ export const TasksProvider: ParentComponent = (props) => {
 
   const loadRunOnSave = () => {
     try {
-      const stored = localStorage.getItem("fabric_run_on_save");
+      const stored = localStorage.getItem("cortex_run_on_save");
       if (stored) {
         const data = JSON.parse(stored);
         setState("runOnSave", data.configs || []);
@@ -3711,7 +3711,7 @@ export const TasksProvider: ParentComponent = (props) => {
 
   const saveRunOnSave = () => {
     try {
-      localStorage.setItem("fabric_run_on_save", JSON.stringify({
+      localStorage.setItem("cortex_run_on_save", JSON.stringify({
         configs: state.runOnSave,
         enabled: state.runOnSaveEnabled,
       }));
@@ -3752,7 +3752,7 @@ export const TasksProvider: ParentComponent = (props) => {
 
   const loadTasks = async () => {
     try {
-      const stored = localStorage.getItem("fabric_tasks");
+      const stored = localStorage.getItem("cortex_tasks");
       if (stored) {
         const tasks = JSON.parse(stored) as TaskConfig[];
         setState("tasks", tasks);
@@ -3764,7 +3764,7 @@ export const TasksProvider: ParentComponent = (props) => {
 
   const saveTasks = () => {
     try {
-      localStorage.setItem("fabric_tasks", JSON.stringify(state.tasks));
+      localStorage.setItem("cortex_tasks", JSON.stringify(state.tasks));
     } catch (e) {
       console.error("[Tasks] Failed to save tasks:", e);
     }
@@ -3772,7 +3772,7 @@ export const TasksProvider: ParentComponent = (props) => {
 
   const loadRecentTasks = () => {
     try {
-      const stored = localStorage.getItem("fabric_recent_tasks");
+      const stored = localStorage.getItem("cortex_recent_tasks");
       if (stored) {
         const recent = JSON.parse(stored) as TaskHistory[];
         setState("recentTasks", recent);
@@ -3784,7 +3784,7 @@ export const TasksProvider: ParentComponent = (props) => {
 
   const saveRecentTasks = () => {
     try {
-      localStorage.setItem("fabric_recent_tasks", JSON.stringify(state.recentTasks));
+      localStorage.setItem("cortex_recent_tasks", JSON.stringify(state.recentTasks));
     } catch (e) {
       tasksLogger.error("Failed to save recent tasks:", e);
     }

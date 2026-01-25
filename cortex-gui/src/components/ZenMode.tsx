@@ -221,8 +221,8 @@ function enterZenMode() {
   }
   
   // Store state in session storage for persistence during session
-  sessionStorage.setItem("fabric_zen_mode", "true");
-  sessionStorage.setItem("fabric_zen_mode_settings", JSON.stringify(cachedZenModeSettings));
+  sessionStorage.setItem("cortex_zen_mode", "true");
+  sessionStorage.setItem("cortex_zen_mode_settings", JSON.stringify(cachedZenModeSettings));
 }
 
 function exitZenMode() {
@@ -257,8 +257,8 @@ function exitZenMode() {
   setZenModeSavedState(null);
   
   // Clear session storage
-  sessionStorage.removeItem("fabric_zen_mode");
-  sessionStorage.removeItem("fabric_zen_mode_settings");
+  sessionStorage.removeItem("cortex_zen_mode");
+  sessionStorage.removeItem("cortex_zen_mode_settings");
 }
 
 async function enterFullscreen() {
@@ -468,7 +468,7 @@ export function ZenModeProvider(props: ZenModeProviderProps) {
   
   // Restore zen mode state from session storage
   onMount(() => {
-    const stored = sessionStorage.getItem("fabric_zen_mode");
+    const stored = sessionStorage.getItem("cortex_zen_mode");
     if (stored === "true") {
       setZenModeActive(true);
     }

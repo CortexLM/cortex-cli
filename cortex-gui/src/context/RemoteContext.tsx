@@ -278,7 +278,7 @@ interface RemoteContextValue {
 const RemoteContext = createContext<RemoteContextValue>();
 
 // Storage keys
-const PORT_FORWARDING_SETTINGS_KEY = "fabric_port_forwarding_settings";
+const PORT_FORWARDING_SETTINGS_KEY = "cortex_port_forwarding_settings";
 
 // Port detection patterns
 const PORT_PATTERNS = [

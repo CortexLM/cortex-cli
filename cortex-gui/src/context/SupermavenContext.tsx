@@ -27,7 +27,7 @@ import {
 // Storage Keys
 // ============================================================================
 
-const STORAGE_KEY_CONFIG = "fabric_supermaven_config";
+const STORAGE_KEY_CONFIG = "cortex_supermaven_config";
 
 // ============================================================================
 // Types

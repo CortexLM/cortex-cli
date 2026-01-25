@@ -1,7 +1,7 @@
 {
-  "name": "fabric-desktop",
+  "name": "cortex-desktop",
   "version": "0.1.0",
-  "description": "Fabric Desktop - Modern AI coding agent GUI",
+  "description": "Cortex Desktop - Modern AI coding agent GUI",
   "type": "module",
   "sideEffects": [
     "**/*.css",

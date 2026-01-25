@@ -44,7 +44,7 @@ const DEFAULT_CONFIG: TelemetryConfig = {
 };
 
 // Storage keys
-const STORAGE_PREFIX = "fabric_telemetry_";
+const STORAGE_PREFIX = "cortex_telemetry_";
 const INSTALLATION_ID_KEY = `${STORAGE_PREFIX}installation_id`;
 const SESSION_ID_KEY = `${STORAGE_PREFIX}session_id`;
 const ENABLED_KEY = `${STORAGE_PREFIX}enabled`;

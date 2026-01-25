@@ -675,7 +675,7 @@ export const ActivityIndicatorProvider: ParentComponent = (props) => {
 
     // Load history from localStorage
     try {
-      const savedHistory = localStorage.getItem("fabric_activity_history");
+      const savedHistory = localStorage.getItem("cortex_activity_history");
       if (savedHistory) {
         const parsed = JSON.parse(savedHistory) as TaskHistoryEntry[];
         // Validate and filter entries to ensure they have required fields
@@ -708,7 +708,7 @@ export const ActivityIndicatorProvider: ParentComponent = (props) => {
 
       // Save history to localStorage
       try {
-        localStorage.setItem("fabric_activity_history", JSON.stringify(state.history));
+        localStorage.setItem("cortex_activity_history", JSON.stringify(state.history));
       } catch (e) {
         console.error("[ActivityIndicator] Failed to save history:", e);
       }

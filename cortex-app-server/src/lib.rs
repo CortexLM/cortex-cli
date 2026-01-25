@@ -1,15 +1,15 @@
-//! Fabric App Server - HTTP API server for Cortex Agent.
+//! Cortex App Server - HTTP API server for Cortex Agent.
 //!
 //! This crate provides:
 //! - REST API for managing sessions and conversations
-//! - WebSocket API for real-time streaming using real fabric-core Sessions
+//! - WebSocket API for real-time streaming using real Cortex-core Sessions
 //! - Authentication and authorization
 //! - Rate limiting and request validation
 //! - Health checks and metrics
 //! - Static file serving for web UI
 //! - mDNS/Bonjour service discovery for automatic server discovery
 //!
-//! The server uses fabric-core's Session system to provide the same
+//! The server uses Cortex-core's Session system to provide the same
 //! tool execution capabilities as the CLI (Execute, Read, Create, Edit, etc.)
 
 #![deny(clippy::print_stdout, clippy::print_stderr)]
@@ -58,7 +58,7 @@ where
     let app = create_router(state);
 
     let addr: SocketAddr = config.listen_addr.parse()?;
-    info!("Starting Fabric server on {}", addr);
+    info!("Starting Cortex server on {}", addr);
 
     // Start mDNS publisher if enabled
     let mdns_publisher = if config.mdns.enabled {

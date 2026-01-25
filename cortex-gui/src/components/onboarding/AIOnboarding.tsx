@@ -1,6 +1,6 @@
 /**
  * AI Onboarding Component
- * A welcome wizard for AI features in Fabric Desktop
+ * A welcome wizard for AI features in Cortex Desktop
  * 
  * Features:
  * - First-run detection
@@ -26,9 +26,9 @@ import type { LLMProviderType } from "@/utils/llm";
 // Storage Keys and Constants
 // ============================================================================
 
-const STORAGE_KEY_ONBOARDING_COMPLETED = "fabric_ai_onboarding_completed";
-const STORAGE_KEY_ONBOARDING_SKIPPED = "fabric_ai_onboarding_skipped";
-const STORAGE_KEY_FIRST_RUN_DATE = "fabric_first_run_date";
+const STORAGE_KEY_ONBOARDING_COMPLETED = "cortex_ai_onboarding_completed";
+const STORAGE_KEY_ONBOARDING_SKIPPED = "cortex_ai_onboarding_skipped";
+const STORAGE_KEY_FIRST_RUN_DATE = "cortex_first_run_date";
 
 // ============================================================================
 // Types
@@ -349,7 +349,7 @@ function WelcomeStep(props: { onNext: () => void; onSkip: () => void }) {
         </div>
         <h2 class="text-2xl font-bold mb-2">Welcome to Fabric AI</h2>
         <p class="text-foreground-muted max-w-md mx-auto">
-          Fabric Desktop comes with powerful AI capabilities to help you write, understand, and refactor code faster.
+          Cortex Desktop comes with powerful AI capabilities to help you write, understand, and refactor code faster.
         </p>
       </div>
 

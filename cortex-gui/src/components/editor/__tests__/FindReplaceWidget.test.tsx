@@ -401,7 +401,7 @@ describe("FindReplaceWidget", () => {
 
     it("should load history from localStorage", () => {
       // Pre-populate localStorage
-      localStorage.setItem("fabric_find_replace_history", JSON.stringify({
+      localStorage.setItem("cortex_find_replace_history", JSON.stringify({
         searches: ["previous search"],
         replaces: ["previous replace"],
       }));

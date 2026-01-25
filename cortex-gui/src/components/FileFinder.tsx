@@ -159,7 +159,7 @@ function parseQuery(query: string): ParsedQuery {
 }
 
 // Recent files storage - persisted in localStorage
-const RECENT_FILES_KEY = "fabric_recent_files";
+const RECENT_FILES_KEY = "cortex_recent_files";
 const MAX_RECENT_FILES = 50;
 
 function getRecentFiles(): string[] {

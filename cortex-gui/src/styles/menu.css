@@ -9,67 +9,67 @@
 
 :root {
   /* Menu shadow and border - VS Code exact specs */
-  --fabric-menu-shadow-color: rgba(0, 0, 0, 0.36);
-  --fabric-menu-border-color: var(--jb-border-default);
+  --cortex-menu-shadow-color: rgba(0, 0, 0, 0.36);
+  --cortex-menu-border-color: var(--jb-border-default);
   
   /* Menu text and background - VS Code exact specs */
-  --fabric-menu-foreground-color: var(--fabric-text-primary);
-  --fabric-menu-background-color: var(--jb-popup);
+  --cortex-menu-foreground-color: var(--cortex-text-primary);
+  --cortex-menu-background-color: var(--jb-popup);
   
   /* Selection/focused item - VS Code exact specs */
-  --fabric-menu-selection-foreground-color: var(--jb-btn-primary-color);
-  --fabric-menu-selection-background-color: var(--jb-surface-selected);
-  --fabric-menu-selection-border-color: transparent;
+  --cortex-menu-selection-foreground-color: var(--jb-btn-primary-color);
+  --cortex-menu-selection-background-color: var(--jb-surface-selected);
+  --cortex-menu-selection-border-color: transparent;
   
   /* Separator - VS Code exact specs */
-  --fabric-menu-separator-color: var(--jb-border-default);
+  --cortex-menu-separator-color: var(--jb-border-default);
   
   /* Scrollbar (4 properties) */
-  --fabric-menu-scrollbar-shadow: rgba(0, 0, 0, 0.3);
-  --fabric-menu-scrollbar-slider-background: var(--fabric-scrollbar-thumb);
-  --fabric-menu-scrollbar-slider-hover-background: var(--fabric-scrollbar-thumb-hover);
-  --fabric-menu-scrollbar-slider-active-background: var(--fabric-text-muted);
+  --cortex-menu-scrollbar-shadow: rgba(0, 0, 0, 0.3);
+  --cortex-menu-scrollbar-slider-background: var(--cortex-scrollbar-thumb);
+  --cortex-menu-scrollbar-slider-hover-background: var(--cortex-scrollbar-thumb-hover);
+  --cortex-menu-scrollbar-slider-active-background: var(--cortex-text-muted);
   
   /* VS Code menu sizing tokens - exact specs */
-  --fabric-menu-min-width: 160px;
-  --fabric-menu-border-radius: 6px;
-  --fabric-menu-item-border-radius: 0;
-  --fabric-menu-font-size: 13px;
-  --fabric-menu-item-height: 26px;
-  --fabric-menu-item-margin: 0;
-  --fabric-menu-padding: 4px 0;
+  --cortex-menu-min-width: 160px;
+  --cortex-menu-border-radius: 6px;
+  --cortex-menu-item-border-radius: 0;
+  --cortex-menu-font-size: 13px;
+  --cortex-menu-item-height: 26px;
+  --cortex-menu-item-margin: 0;
+  --cortex-menu-padding: 4px 0;
   
   /* Check icon */
-  --fabric-menu-check-width: 26px;
+  --cortex-menu-check-width: 26px;
   
   /* Label - VS Code exact specs */
-  --fabric-menu-label-padding: 0 26px;
-  --fabric-menu-label-font-size: 11px;
+  --cortex-menu-label-padding: 0 26px;
+  --cortex-menu-label-font-size: 11px;
   
   /* Keybinding - VS Code exact specs */
-  --fabric-menu-keybinding-padding: 0 26px 0 8px;
-  --fabric-menu-keybinding-opacity: 1;
-  --fabric-menu-keybinding-disabled-opacity: 0.4;
+  --cortex-menu-keybinding-padding: 0 26px 0 8px;
+  --cortex-menu-keybinding-opacity: 1;
+  --cortex-menu-keybinding-disabled-opacity: 0.4;
   
   /* Submenu indicator */
-  --fabric-menu-submenu-indicator-padding: 0 26px;
+  --cortex-menu-submenu-indicator-padding: 0 26px;
   
   /* Separator - VS Code exact specs */
-  --fabric-menu-separator-margin: 4px 0;
+  --cortex-menu-separator-margin: 4px 0;
   
   /* Z-index stack */
-  --fabric-menu-z-index: 2575;
-  --fabric-menu-items-holder-z-index: 2000;
+  --cortex-menu-z-index: 2575;
+  --cortex-menu-items-holder-z-index: 2000;
   
   /* Scrollbar */
-  --fabric-menu-scrollbar-size: 8px;
+  --cortex-menu-scrollbar-size: 8px;
   
   /* Timing tokens - VS Code specifications */
-  --fabric-menu-submenu-show-delay: 250ms;
-  --fabric-menu-submenu-hide-delay: 750ms;
-  --fabric-menu-fade-in-duration: 83ms;
-  --fabric-menu-transform-transition: 50ms;
-  --fabric-menu-mouse-up-debounce: 100ms;
+  --cortex-menu-submenu-show-delay: 250ms;
+  --cortex-menu-submenu-hide-delay: 750ms;
+  --cortex-menu-fade-in-duration: 83ms;
+  --cortex-menu-transform-transition: 50ms;
+  --cortex-menu-mouse-up-debounce: 100ms;
 }
 
 /* ==========================================================================
@@ -110,20 +110,20 @@
    MENU CONTAINER - .monaco-menu-container, .monaco-menu
    ========================================================================== */
 
-.fabric-menu-container {
+.cortex-menu-container {
   position: fixed;
-  z-index: var(--fabric-menu-z-index);
-  animation: fabric-menu-fade-in var(--fabric-menu-fade-in-duration) linear;
+  z-index: var(--cortex-menu-z-index);
+  animation: fabric-menu-fade-in var(--cortex-menu-fade-in-duration) linear;
 }
 
-.fabric-menu {
-  min-width: var(--fabric-menu-min-width);
-  background: var(--fabric-menu-background-color);
-  border: 1px solid var(--fabric-menu-border-color);
-  border-radius: var(--fabric-menu-border-radius);
-  box-shadow: 0 2px 8px var(--fabric-menu-shadow-color);
-  font-size: var(--fabric-menu-font-size);
-  padding: var(--fabric-menu-padding);
+.cortex-menu {
+  min-width: var(--cortex-menu-min-width);
+  background: var(--cortex-menu-background-color);
+  border: 1px solid var(--cortex-menu-border-color);
+  border-radius: var(--cortex-menu-border-radius);
+  box-shadow: 0 2px 8px var(--cortex-menu-shadow-color);
+  font-size: var(--cortex-menu-font-size);
+  padding: var(--cortex-menu-padding);
   overflow: hidden;
 }
 
@@ -131,12 +131,12 @@
    ACTION BAR - .monaco-action-bar.vertical
    ========================================================================== */
 
-.fabric-menu-action-bar {
+.cortex-menu-action-bar {
   display: block;
   text-align: left;
 }
 
-.fabric-menu-actions-container {
+.cortex-menu-actions-container {
   display: block;
 }
 
@@ -144,22 +144,22 @@
    MENU ITEM - .action-item, .action-menu-item
    ========================================================================== */
 
-.fabric-menu-item {
+.cortex-menu-item {
   display: flex;
   position: relative;
-  transition: transform var(--fabric-menu-transform-transition) ease;
+  transition: transform var(--cortex-menu-transform-transition) ease;
 }
 
-.fabric-menu-item-content {
+.cortex-menu-item-content {
   flex: 1 1 auto;
   display: flex;
-  height: var(--fabric-menu-item-height);
-  line-height: var(--fabric-menu-item-height);
+  height: var(--cortex-menu-item-height);
+  line-height: var(--cortex-menu-item-height);
   align-items: center;
-  margin: var(--fabric-menu-item-margin);
-  border-radius: var(--fabric-menu-item-border-radius);
+  margin: var(--cortex-menu-item-margin);
+  border-radius: var(--cortex-menu-item-border-radius);
   cursor: pointer;
-  color: var(--fabric-menu-foreground-color);
+  color: var(--cortex-menu-foreground-color);
   background: transparent;
   border: none;
   width: 100%;
@@ -171,9 +171,9 @@
   white-space: nowrap;
 }
 
-.fabric-menu-item-content:hover {
-  background: var(--fabric-menu-selection-background-color);
-  color: var(--fabric-menu-selection-foreground-color);
+.cortex-menu-item-content:hover {
+  background: var(--cortex-menu-selection-background-color);
+  color: var(--cortex-menu-selection-foreground-color);
 }
 
 /* Context menu item - VS Code exact specs */
@@ -190,7 +190,7 @@
 }
 
 .context-menu-item:hover {
-  background: var(--fabric-menu-selection-background-color, var(--jb-surface-selected));
+  background: var(--cortex-menu-selection-background-color, var(--jb-surface-selected));
   color: var(--jb-btn-primary-color);
 }
 
@@ -200,20 +200,20 @@
 }
 
 /* Focused state with outline */
-.fabric-menu-item.focused .fabric-menu-item-content {
-  background: var(--fabric-menu-selection-background-color);
-  color: var(--fabric-menu-selection-foreground-color);
-  outline: 1px solid var(--fabric-menu-selection-border-color);
+.cortex-menu-item.focused .cortex-menu-item-content {
+  background: var(--cortex-menu-selection-background-color);
+  color: var(--cortex-menu-selection-foreground-color);
+  outline: 1px solid var(--cortex-menu-selection-border-color);
   outline-offset: -1px;
 }
 
 /* Disabled state */
-.fabric-menu-item.disabled .fabric-menu-item-content {
+.cortex-menu-item.disabled .cortex-menu-item-content {
   opacity: 0.5;
   cursor: default;
 }
 
-.fabric-menu-item.disabled .fabric-menu-item-content:hover {
+.cortex-menu-item.disabled .cortex-menu-item-content:hover {
   background: transparent;
 }
 
@@ -221,23 +221,23 @@
    CHECK MARK - .menu-item-check
    ========================================================================== */
 
-.fabric-menu-item-check {
+.cortex-menu-item-check {
   position: absolute;
   left: 0;
   visibility: hidden;
-  width: var(--fabric-menu-check-width);
+  width: var(--cortex-menu-check-width);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--fabric-menu-foreground-color);
+  color: var(--cortex-menu-foreground-color);
 }
 
-.fabric-menu-item.checked .fabric-menu-item-check {
+.cortex-menu-item.checked .cortex-menu-item-check {
   visibility: visible;
 }
 
 /* Codicon for checkmark */
-.fabric-menu-item-check .codicon-menu-selection::before {
+.cortex-menu-item-check .codicon-menu-selection::before {
   content: '\eab2'; /* VS Code check icon */
 }
 
@@ -245,8 +245,8 @@
    LABEL - .action-label
    ========================================================================== */
 
-.fabric-menu-item-label {
-  padding: var(--fabric-menu-label-padding);
+.cortex-menu-item-label {
+  padding: var(--cortex-menu-label-padding);
   font-size: inherit;
   line-height: 1;
   flex: 1;
@@ -259,17 +259,17 @@
    KEYBINDING - .keybinding
    ========================================================================== */
 
-.fabric-menu-item-keybinding {
+.cortex-menu-item-keybinding {
   margin-left: auto;
-  padding: var(--fabric-menu-keybinding-padding);
+  padding: var(--cortex-menu-keybinding-padding);
   text-align: right;
   font-size: 11px;
   font-family: monospace;
-  color: var(--fabric-text-muted);
+  color: var(--cortex-text-muted);
 }
 
-.fabric-menu-item.disabled .fabric-menu-item-keybinding {
-  opacity: var(--fabric-menu-keybinding-disabled-opacity);
+.cortex-menu-item.disabled .cortex-menu-item-keybinding {
+  opacity: var(--cortex-menu-keybinding-disabled-opacity);
 }
 
 /* Context menu icon - VS Code exact specs */
@@ -284,14 +284,14 @@
 .context-menu-keybinding {
   margin-left: auto;
   font-size: 11px;
-  color: var(--fabric-text-muted);
+  color: var(--cortex-text-muted);
   font-family: monospace;
 }
 
 /* Context menu separator - VS Code exact specs */
 .context-menu-separator {
   height: 1px;
-  background: var(--fabric-menu-border-color, var(--jb-border-default));
+  background: var(--cortex-menu-border-color, var(--jb-border-default));
   margin: 4px 0;
 }
 
@@ -313,16 +313,16 @@
    SUBMENU INDICATOR - .submenu-indicator
    ========================================================================== */
 
-.fabric-menu-submenu-indicator {
-  padding: var(--fabric-menu-submenu-indicator-padding);
+.cortex-menu-submenu-indicator {
+  padding: var(--cortex-menu-submenu-indicator-padding);
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  color: var(--fabric-text-muted);
+  color: var(--cortex-text-muted);
 }
 
-.fabric-menu-submenu-indicator svg,
-.fabric-menu-submenu-indicator .codicon {
+.cortex-menu-submenu-indicator svg,
+.cortex-menu-submenu-indicator .codicon {
   margin-left: auto;
   margin-right: -20px;
   font-size: 16px;
@@ -332,7 +332,7 @@
    SUBMENU - .monaco-submenu
    ========================================================================== */
 
-.fabric-menu-submenu {
+.cortex-menu-submenu {
   position: absolute;
   left: 100%;
   top: 0;
@@ -342,29 +342,29 @@
   /* Submenu hide delay handled via JS: 750ms */
 }
 
-.fabric-menu-submenu .fabric-menu {
-  animation: fabric-menu-fade-in var(--fabric-menu-fade-in-duration) linear;
+.cortex-menu-submenu .cortex-menu {
+  animation: fabric-menu-fade-in var(--cortex-menu-fade-in-duration) linear;
 }
 
 /* ==========================================================================
    SEPARATOR - .action-label.separator
    ========================================================================== */
 
-.fabric-menu-separator {
+.cortex-menu-separator {
   width: 100%;
   height: 0px;
-  margin: var(--fabric-menu-separator-margin);
+  margin: var(--cortex-menu-separator-margin);
   border: none;
-  border-bottom: 1px solid var(--fabric-menu-separator-color);
+  border-bottom: 1px solid var(--cortex-menu-separator-color);
   padding: 0;
 }
 
-.fabric-menu-separator-label {
+.cortex-menu-separator-label {
   font-size: inherit;
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--fabric-text-muted);
+  color: var(--cortex-text-muted);
   padding: 4px 8px;
 }
 
@@ -372,18 +372,18 @@
    MENUBAR - .menubar
    ========================================================================== */
 
-.fabric-menubar {
+.cortex-menubar {
   display: flex;
   height: 100%;
   overflow: hidden;
 }
 
-.fabric-menubar[role="menubar"] {
+.cortex-menubar[role="menubar"] {
   /* ARIA role styling */
 }
 
 /* Compact mode (hamburger only) */
-.fabric-menubar.compact {
+.cortex-menubar.compact {
   width: 100%;
 }
 
@@ -391,7 +391,7 @@
    MENUBAR BUTTON - .menubar-menu-button
    ========================================================================== */
 
-.fabric-menubar-button {
+.cortex-menubar-button {
   display: flex;
   align-items: center;
   cursor: default;
@@ -408,42 +408,42 @@
    MENU TITLE - .menubar-menu-title
    ========================================================================== */
 
-.fabric-menubar-title {
+.cortex-menubar-title {
   padding: 0px 8px;
-  border-radius: var(--fabric-menu-border-radius);
-  color: var(--fabric-text-secondary);
-  font-size: var(--fabric-menu-font-size);
+  border-radius: var(--cortex-menu-border-radius);
+  color: var(--cortex-text-secondary);
+  font-size: var(--cortex-menu-font-size);
   transition: background-color 0.1s ease, color 0.1s ease;
 }
 
-.fabric-menubar-button:hover .fabric-menubar-title {
+.cortex-menubar-button:hover .cortex-menubar-title {
   background: var(--jb-surface-hover);
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
 }
 
-.fabric-menubar-button.open .fabric-menubar-title {
+.cortex-menubar-button.open .cortex-menubar-title {
   background: var(--jb-surface-active);
-  color: var(--fabric-text-primary);
+  color: var(--cortex-text-primary);
 }
 
 /* ==========================================================================
    MENU ITEMS HOLDER - .menubar-menu-items-holder
    ========================================================================== */
 
-.fabric-menubar-items-holder {
+.cortex-menubar-items-holder {
   position: fixed;
-  z-index: var(--fabric-menu-items-holder-z-index);
+  z-index: var(--cortex-menu-items-holder-z-index);
 }
 
 /* ==========================================================================
    OVERFLOW MENU - .toolbar-toggle-more, .overflow-menu-only
    ========================================================================== */
 
-.fabric-menubar-overflow {
+.cortex-menubar-overflow {
   width: 38px;
 }
 
-.fabric-menubar-more-button {
+.cortex-menubar-more-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -452,11 +452,11 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  color: var(--fabric-text-secondary);
+  color: var(--cortex-text-secondary);
 }
 
-.fabric-menubar-more-button:hover {
-  color: var(--fabric-text-primary);
+.cortex-menubar-more-button:hover {
+  color: var(--cortex-text-primary);
   background: var(--jb-surface-hover);
 }
 
@@ -464,7 +464,7 @@
    FULLSCREEN ADJUSTMENTS
    ========================================================================== */
 
-.fabric-menubar.fullscreen {
+.cortex-menubar.fullscreen {
   margin: 0px;
   padding: 4px 5px;
 }
@@ -473,24 +473,24 @@
    MNEMONIC SUPPORT - <mnemonic>, underline on Alt
    ========================================================================== */
 
-.fabric-menu mnemonic,
-.fabric-menubar mnemonic {
+.cortex-menu mnemonic,
+.cortex-menubar mnemonic {
   text-decoration: none;
 }
 
-.fabric-menu.show-mnemonics mnemonic,
-.fabric-menubar.show-mnemonics mnemonic {
+.cortex-menu.show-mnemonics mnemonic,
+.cortex-menubar.show-mnemonics mnemonic {
   text-decoration: underline;
 }
 
 /* Alternative using <u> element */
-.fabric-menu u[aria-hidden="true"],
-.fabric-menubar u[aria-hidden="true"] {
+.cortex-menu u[aria-hidden="true"],
+.cortex-menubar u[aria-hidden="true"] {
   text-decoration: none;
 }
 
-.fabric-menu.show-mnemonics u[aria-hidden="true"],
-.fabric-menubar.show-mnemonics u[aria-hidden="true"] {
+.cortex-menu.show-mnemonics u[aria-hidden="true"],
+.cortex-menubar.show-mnemonics u[aria-hidden="true"] {
   text-decoration: underline;
 }
 
@@ -498,44 +498,44 @@
    SCROLLBAR - DomScrollableElement settings
    ========================================================================== */
 
-.fabric-menu-scrollable {
+.cortex-menu-scrollable {
   overflow: hidden;
 }
 
-.fabric-menu-scrollable::-webkit-scrollbar {
-  width: var(--fabric-menu-scrollbar-size);
-  height: var(--fabric-menu-scrollbar-size);
+.cortex-menu-scrollable::-webkit-scrollbar {
+  width: var(--cortex-menu-scrollbar-size);
+  height: var(--cortex-menu-scrollbar-size);
 }
 
-.fabric-menu-scrollable::-webkit-scrollbar-track {
+.cortex-menu-scrollable::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.fabric-menu-scrollable::-webkit-scrollbar-thumb {
-  background: var(--fabric-menu-scrollbar-slider-background);
-  border-radius: var(--fabric-menu-border-radius);
+.cortex-menu-scrollable::-webkit-scrollbar-thumb {
+  background: var(--cortex-menu-scrollbar-slider-background);
+  border-radius: var(--cortex-menu-border-radius);
 }
 
-.fabric-menu-scrollable::-webkit-scrollbar-thumb:hover {
-  background: var(--fabric-menu-scrollbar-slider-hover-background);
+.cortex-menu-scrollable::-webkit-scrollbar-thumb:hover {
+  background: var(--cortex-menu-scrollbar-slider-hover-background);
 }
 
-.fabric-menu-scrollable::-webkit-scrollbar-thumb:active {
-  background: var(--fabric-menu-scrollbar-slider-active-background);
+.cortex-menu-scrollable::-webkit-scrollbar-thumb:active {
+  background: var(--cortex-menu-scrollbar-slider-active-background);
 }
 
 /* Scrollbar visibility states */
-.fabric-menu-scrollbar.visible {
+.cortex-menu-scrollbar.visible {
   opacity: 1;
   transition: opacity 100ms linear;
 }
 
-.fabric-menu-scrollbar.invisible {
+.cortex-menu-scrollbar.invisible {
   opacity: 0;
   pointer-events: none;
 }
 
-.fabric-menu-scrollbar.invisible.fade {
+.cortex-menu-scrollbar.invisible.fade {
   transition: opacity 800ms linear;
 }
 
@@ -543,13 +543,13 @@
    HIGH CONTRAST MODE
    ========================================================================== */
 
-.hc-black .fabric-menu-container,
-.hc-light .fabric-menu-container {
+.hc-black .cortex-menu-container,
+.hc-light .cortex-menu-container {
   box-shadow: none;
 }
 
-.hc-black .fabric-menu-item.focused .fabric-menu-item-content,
-.hc-light .fabric-menu-item.focused .fabric-menu-item-content {
+.hc-black .cortex-menu-item.focused .cortex-menu-item-content,
+.hc-light .cortex-menu-item.focused .cortex-menu-item-content {
   background: none;
 }
 
@@ -557,12 +557,12 @@
    DROPDOWN - .monaco-dropdown
    ========================================================================== */
 
-.fabric-dropdown {
+.cortex-dropdown {
   height: 100%;
   padding: 0;
 }
 
-.fabric-dropdown-label {
+.cortex-dropdown-label {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -570,7 +570,7 @@
   cursor: pointer;
 }
 
-.fabric-dropdown.active {
+.cortex-dropdown.active {
   /* Active state when dropdown is open */
 }
 
@@ -578,24 +578,24 @@
    DROPDOWN WITH PRIMARY BUTTON - .action-dropdown-item
    ========================================================================== */
 
-.fabric-dropdown-with-primary {
+.cortex-dropdown-with-primary {
   display: flex !important;
   flex-direction: row;
-  border-radius: var(--fabric-menu-border-radius);
+  border-radius: var(--cortex-menu-border-radius);
 }
 
-.fabric-dropdown-separator {
+.cortex-dropdown-separator {
   display: flex;
   align-items: center;
 }
 
-.fabric-dropdown-separator > div {
+.cortex-dropdown-separator > div {
   width: 1px;
   height: 60%;
-  background: var(--fabric-border-base);
+  background: var(--cortex-border-base);
 }
 
-.fabric-dropdown-arrow {
+.cortex-dropdown-arrow {
   font-size: 12px;
   line-height: 16px;
   margin-left: -3px;
@@ -605,18 +605,18 @@
    CONTEXT VIEW - .context-view
    ========================================================================== */
 
-.fabric-context-view {
+.cortex-context-view {
   position: absolute; /* or fixed based on ContextViewDOMPosition */
-  z-index: var(--fabric-menu-z-index);
-  animation: fabric-menu-fade-in var(--fabric-menu-fade-in-duration) linear;
+  z-index: var(--cortex-menu-z-index);
+  animation: fabric-menu-fade-in var(--cortex-menu-fade-in-duration) linear;
 }
 
-.fabric-context-view.fixed {
+.cortex-context-view.fixed {
   position: fixed;
 }
 
 /* Shadow DOM host styles */
-.fabric-context-view-shadow-host {
+.cortex-context-view-shadow-host {
   /* all: initial; - Reset inherited styles in shadow DOM */
 }
 
@@ -625,25 +625,25 @@
    ========================================================================== */
 
 /* Windows */
-.windows .fabric-menu,
-.windows .fabric-menubar {
+.windows .cortex-menu,
+.windows .cortex-menubar {
   font-family: var(--jb-font-ui), 'Inter', sans-serif;
 }
 
 /* macOS */
-.mac .fabric-menu,
-.mac .fabric-menubar {
+.mac .cortex-menu,
+.mac .cortex-menubar {
   font-family: var(--jb-font-ui), 'Inter', sans-serif;
 }
 
 /* Linux */
-.linux .fabric-menu,
-.linux .fabric-menubar {
+.linux .cortex-menu,
+.linux .cortex-menubar {
   font-family: var(--jb-font-ui), 'Inter', sans-serif;
 }
 
 /* Linux separator specifics */
-.linux .fabric-menu-separator {
+.linux .cortex-menu-separator {
   margin-left: 0;
   margin-right: 0;
 }
@@ -653,21 +653,21 @@
    ========================================================================== */
 
 /* Menu max-height constraint */
-.fabric-menu-constrained {
+.cortex-menu-constrained {
   max-height: calc(100vh - 35px);
   overflow-y: auto;
 }
 
 /* Role-based checkbox/radio styling */
-.fabric-menu-item[role="menuitemcheckbox"] .fabric-menu-item-check,
-.fabric-menu-item[role="menuitemradio"] .fabric-menu-item-check {
+.cortex-menu-item[role="menuitemcheckbox"] .cortex-menu-item-check,
+.cortex-menu-item[role="menuitemradio"] .cortex-menu-item-check {
   /* Always reserve space for check */
   visibility: visible;
   opacity: 0;
 }
 
-.fabric-menu-item[role="menuitemcheckbox"][aria-checked="true"] .fabric-menu-item-check,
-.fabric-menu-item[role="menuitemradio"][aria-checked="true"] .fabric-menu-item-check {
+.cortex-menu-item[role="menuitemcheckbox"][aria-checked="true"] .cortex-menu-item-check,
+.cortex-menu-item[role="menuitemradio"][aria-checked="true"] .cortex-menu-item-check {
   opacity: 1;
 }
 
@@ -677,22 +677,22 @@
 
 /* Support for existing .menu-dropdown class */
 .menu-dropdown {
-  min-width: var(--fabric-menu-min-width);
-  background: var(--fabric-menu-background-color);
-  border: 1px solid var(--fabric-menu-border-color);
-  border-radius: var(--fabric-menu-border-radius);
-  box-shadow: 0 2px 8px var(--fabric-menu-shadow-color);
-  padding: var(--fabric-menu-padding);
-  animation: fabric-menu-fade-in var(--fabric-menu-fade-in-duration) linear;
+  min-width: var(--cortex-menu-min-width);
+  background: var(--cortex-menu-background-color);
+  border: 1px solid var(--cortex-menu-border-color);
+  border-radius: var(--cortex-menu-border-radius);
+  box-shadow: 0 2px 8px var(--cortex-menu-shadow-color);
+  padding: var(--cortex-menu-padding);
+  animation: fabric-menu-fade-in var(--cortex-menu-fade-in-duration) linear;
 }
 
 /* Support for existing context-menu class - VS Code exact specs */
 .context-menu {
   position: fixed;
-  background: var(--fabric-menu-background-color, var(--jb-popup));
-  border: 1px solid var(--fabric-menu-border-color, var(--jb-border-default));
+  background: var(--cortex-menu-background-color, var(--jb-popup));
+  border: 1px solid var(--cortex-menu-border-color, var(--jb-border-default));
   border-radius: 6px;
-  box-shadow: 0 2px 8px var(--fabric-menu-shadow-color);
+  box-shadow: 0 2px 8px var(--cortex-menu-shadow-color);
   min-width: 160px;
   padding: 4px 0;
   z-index: 2575;

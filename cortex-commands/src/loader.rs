@@ -41,13 +41,13 @@ impl CommandLoader {
     /// Create a new loader with default search paths.
     ///
     /// Default paths:
-    /// 1. `.fabric/command/` (project-local)
-    /// 2. `~/.config/fabric/command/` (global)
+    /// 1. `.cortex/command/` (project-local)
+    /// 2. `~/.config/Cortex/command/` (global)
     pub fn new() -> Self {
         let mut search_dirs = Vec::new();
 
         // Project-local commands
-        search_dirs.push(PathBuf::from(".fabric/command"));
+        search_dirs.push(PathBuf::from(".cortex/command"));
 
         // Global commands
         if let Some(config_dir) = dirs::config_dir() {
@@ -245,7 +245,7 @@ pub mod sync {
         let mut dirs = Vec::new();
 
         // Project-local
-        dirs.push(PathBuf::from(".fabric/command"));
+        dirs.push(PathBuf::from(".cortex/command"));
 
         // Global
         if let Some(config_dir) = dirs::config_dir() {

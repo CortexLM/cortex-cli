@@ -142,7 +142,7 @@ impl DapClient {
     /// Initialize the debug adapter
     pub async fn initialize(&self, adapter_id: &str) -> Result<Capabilities> {
         let args = InitializeRequestArguments {
-            client_id: Some("fabric-desktop".to_string()),
+            client_id: Some("Cortex-desktop".to_string()),
             client_name: Some("Cortex".to_string()),
             adapter_id: adapter_id.to_string(),
             locale: Some("en-US".to_string()),

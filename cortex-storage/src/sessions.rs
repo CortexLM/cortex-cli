@@ -14,7 +14,7 @@ use tracing::{debug, info, warn};
 use uuid::Uuid;
 
 use crate::error::{Result, StorageError};
-use crate::paths::FabricPaths;
+use crate::paths::CortexPaths;
 
 /// Session metadata stored on disk.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -164,18 +164,18 @@ impl From<StoredSession> for SessionSummary {
 /// Centralized session storage manager.
 #[derive(Debug, Clone)]
 pub struct SessionStorage {
-    paths: FabricPaths,
+    paths: CortexPaths,
 }
 
 impl SessionStorage {
     /// Create a new session storage with automatic path detection.
     pub fn new() -> Result<Self> {
-        let paths = FabricPaths::new()?;
+        let paths = CortexPaths::new()?;
         Ok(Self { paths })
     }
 
     /// Create session storage with custom paths.
-    pub fn with_paths(paths: FabricPaths) -> Self {
+    pub fn with_paths(paths: CortexPaths) -> Self {
         Self { paths }
     }
 
@@ -194,7 +194,7 @@ impl SessionStorage {
     }
 
     /// Get the underlying paths.
-    pub fn paths(&self) -> &FabricPaths {
+    pub fn paths(&self) -> &CortexPaths {
         &self.paths
     }
 
@@ -456,7 +456,7 @@ mod tests {
     #[tokio::test]
     async fn test_session_crud() {
         let dir = tempdir().unwrap();
-        let paths = FabricPaths::from_root(dir.path().to_path_buf());
+        let paths = CortexPaths::from_root(dir.path().to_path_buf());
         let storage = SessionStorage::with_paths(paths);
         storage.init().await.unwrap();
 
@@ -483,7 +483,7 @@ mod tests {
     #[tokio::test]
     async fn test_message_history() {
         let dir = tempdir().unwrap();
-        let paths = FabricPaths::from_root(dir.path().to_path_buf());
+        let paths = CortexPaths::from_root(dir.path().to_path_buf());
         let storage = SessionStorage::with_paths(paths);
         storage.init().await.unwrap();
 

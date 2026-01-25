@@ -1,5 +1,5 @@
 /**
- * Telemetry Module - Privacy-first telemetry for Fabric Desktop
+ * Telemetry Module - Privacy-first telemetry for Cortex Desktop
  */
 
 // Event types and factory functions

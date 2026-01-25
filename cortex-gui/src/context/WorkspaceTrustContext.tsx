@@ -139,8 +139,8 @@ export interface WorkspaceTrustContextValue {
 // Constants
 // ============================================================================
 
-const STORAGE_KEY = "fabric_workspace_trust";
-const SETTINGS_KEY = "fabric_workspace_trust_settings";
+const STORAGE_KEY = "cortex_workspace_trust";
+const SETTINGS_KEY = "cortex_workspace_trust_settings";
 
 const DEFAULT_RESTRICTIONS: RestrictedModeRestrictions = {
   taskExecutionDisabled: true,

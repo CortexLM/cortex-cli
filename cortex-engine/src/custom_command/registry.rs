@@ -1,8 +1,8 @@
 //! Custom command registry.
 //!
 //! Manages discovery, loading, and access to custom commands from:
-//! - Personal: ~/.fabric/commands/*.md
-//! - Project: .fabric/commands/*.md
+//! - Personal: ~/.cortex/commands/*.md
+//! - Project: .cortex/commands/*.md
 //! - Config: [[commands]] in config.toml
 
 use std::collections::HashMap;
@@ -33,8 +33,8 @@ pub struct CustomCommandRegistry {
 
 impl CustomCommandRegistry {
     /// Create a new custom command registry.
-    pub fn new(fabric_home: &Path, project_root: Option<&Path>) -> Self {
-        let personal_dir = personal_commands_dir(fabric_home);
+    pub fn new(cortex_home: &Path, project_root: Option<&Path>) -> Self {
+        let personal_dir = personal_commands_dir(cortex_home);
         let project_dir = project_root.map(project_commands_dir);
 
         Self {
@@ -264,11 +264,11 @@ static GLOBAL_REGISTRY: std::sync::OnceLock<Arc<CustomCommandRegistry>> =
 
 /// Initialize the global registry.
 pub fn init_global_registry(
-    fabric_home: &Path,
+    cortex_home: &Path,
     project_root: Option<&Path>,
 ) -> Arc<CustomCommandRegistry> {
     GLOBAL_REGISTRY
-        .get_or_init(|| Arc::new(CustomCommandRegistry::new(fabric_home, project_root)))
+        .get_or_init(|| Arc::new(CustomCommandRegistry::new(cortex_home, project_root)))
         .clone()
 }
 
@@ -292,10 +292,10 @@ mod tests {
 
     async fn setup_test_registry() -> (CustomCommandRegistry, TempDir) {
         let temp_dir = TempDir::new().unwrap();
-        let fabric_home = temp_dir.path().join(".fabric");
-        std::fs::create_dir_all(&fabric_home).unwrap();
+        let cortex_home = temp_dir.path().join(".cortex");
+        std::fs::create_dir_all(&cortex_home).unwrap();
 
-        let registry = CustomCommandRegistry::new(&fabric_home, None);
+        let registry = CustomCommandRegistry::new(&cortex_home, None);
         (registry, temp_dir)
     }
 

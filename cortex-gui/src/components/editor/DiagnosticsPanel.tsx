@@ -141,7 +141,7 @@ const SOURCE_LABELS: Record<DiagnosticSource, string> = {
 };
 
 // Storage key for persisting filter settings
-const FILTER_STORAGE_KEY = "fabric_diagnostics_filter";
+const FILTER_STORAGE_KEY = "cortex_diagnostics_filter";
 
 // ============================================================================
 // Filter Token Types

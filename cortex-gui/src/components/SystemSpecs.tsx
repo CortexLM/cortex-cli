@@ -191,7 +191,7 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
                 <Icon name="circle-info" size={20} color="white" />
               </div>
               <div>
-                <h2 class="text-lg font-semibold text-white">About Fabric Desktop</h2>
+                <h2 class="text-lg font-semibold text-white">About Cortex Desktop</h2>
                 <Show when={specs()}>
                   <p class="text-xs text-neutral-400">
                     v{specs()!.app_version} {specs()!.build_type !== "Release" && `(${specs()!.build_type})`}

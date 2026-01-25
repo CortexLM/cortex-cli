@@ -62,7 +62,7 @@ export default function Welcome() {
       }
     }
     
-    const port = localStorage.getItem("fabric_server_port") || "4096";
+    const port = localStorage.getItem("cortex_server_port") || "4096";
     setServerPort(port);
   });
 
@@ -76,8 +76,8 @@ export default function Welcome() {
       const path = selected as string;
       addProject(path);
       const label = getWindowLabel();
-      localStorage.setItem(`fabric_current_project_${label}`, path);
-      if (label === "main") localStorage.setItem("fabric_current_project", path);
+      localStorage.setItem(`cortex_current_project_${label}`, path);
+      if (label === "main") localStorage.setItem("cortex_current_project", path);
       updateConfig({ cwd: path });
       navigate("/session");
     }
@@ -85,8 +85,8 @@ export default function Welcome() {
 
   const handleOpenProject = (path: string) => {
     const label = getWindowLabel();
-    localStorage.setItem(`fabric_current_project_${label}`, path);
-    if (label === "main") localStorage.setItem("fabric_current_project", path);
+    localStorage.setItem(`cortex_current_project_${label}`, path);
+    if (label === "main") localStorage.setItem("cortex_current_project", path);
     updateConfig({ cwd: path });
     navigate("/session");
   };
@@ -109,8 +109,8 @@ export default function Welcome() {
     if (session && session.cwd) {
       // Update the project path
       const label = getWindowLabel();
-      localStorage.setItem(`fabric_current_project_${label}`, session.cwd);
-      if (label === "main") localStorage.setItem("fabric_current_project", session.cwd);
+      localStorage.setItem(`cortex_current_project_${label}`, session.cwd);
+      if (label === "main") localStorage.setItem("cortex_current_project", session.cwd);
       updateConfig({ cwd: session.cwd });
     }
     await loadSession(id);

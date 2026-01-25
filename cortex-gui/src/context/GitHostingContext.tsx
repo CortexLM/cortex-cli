@@ -26,7 +26,7 @@ import { open } from "@tauri-apps/plugin-shell";
 import { invoke } from "@tauri-apps/api/core";
 import { getProjectPath } from "../utils/workspace";
 
-const STORAGE_KEY = "fabric_git_hosting_settings";
+const STORAGE_KEY = "cortex_git_hosting_settings";
 
 interface GitRepositoryInfo {
   remoteUrl: string | null;

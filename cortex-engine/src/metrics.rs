@@ -618,30 +618,30 @@ fn current_timestamp() -> u64 {
 /// Pre-defined metric names.
 pub mod metric_names {
     // Counters
-    pub const REQUESTS_TOTAL: &str = "fabric_requests_total";
-    pub const REQUESTS_FAILED: &str = "fabric_requests_failed";
-    pub const TOKENS_INPUT: &str = "fabric_tokens_input_total";
-    pub const TOKENS_OUTPUT: &str = "fabric_tokens_output_total";
-    pub const TOOL_CALLS: &str = "fabric_tool_calls_total";
-    pub const TOOL_ERRORS: &str = "fabric_tool_errors_total";
-    pub const APPROVALS_GRANTED: &str = "fabric_approvals_granted";
-    pub const APPROVALS_DENIED: &str = "fabric_approvals_denied";
+    pub const REQUESTS_TOTAL: &str = "cortex_requests_total";
+    pub const REQUESTS_FAILED: &str = "cortex_requests_failed";
+    pub const TOKENS_INPUT: &str = "cortex_tokens_input_total";
+    pub const TOKENS_OUTPUT: &str = "cortex_tokens_output_total";
+    pub const TOOL_CALLS: &str = "cortex_tool_calls_total";
+    pub const TOOL_ERRORS: &str = "cortex_tool_errors_total";
+    pub const APPROVALS_GRANTED: &str = "cortex_approvals_granted";
+    pub const APPROVALS_DENIED: &str = "cortex_approvals_denied";
 
     // Gauges
-    pub const ACTIVE_SESSIONS: &str = "fabric_active_sessions";
-    pub const CONTEXT_TOKENS: &str = "fabric_context_tokens";
-    pub const PENDING_APPROVALS: &str = "fabric_pending_approvals";
+    pub const ACTIVE_SESSIONS: &str = "cortex_active_sessions";
+    pub const CONTEXT_TOKENS: &str = "cortex_context_tokens";
+    pub const PENDING_APPROVALS: &str = "cortex_pending_approvals";
     pub const MCP_SERVERS_ACTIVE: &str = "cortex_mcp_servers_active";
 
     // Histograms
-    pub const RESPONSE_SIZE: &str = "fabric_response_size_bytes";
-    pub const CONTEXT_SIZE: &str = "fabric_context_size_tokens";
+    pub const RESPONSE_SIZE: &str = "cortex_response_size_bytes";
+    pub const CONTEXT_SIZE: &str = "cortex_context_size_tokens";
 
     // Timers
-    pub const REQUEST_DURATION: &str = "fabric_request_duration";
-    pub const TOOL_DURATION: &str = "fabric_tool_duration";
-    pub const MODEL_LATENCY: &str = "fabric_model_latency";
-    pub const STREAM_FIRST_TOKEN: &str = "fabric_stream_first_token";
+    pub const REQUEST_DURATION: &str = "cortex_request_duration";
+    pub const TOOL_DURATION: &str = "cortex_tool_duration";
+    pub const MODEL_LATENCY: &str = "cortex_model_latency";
+    pub const STREAM_FIRST_TOKEN: &str = "cortex_stream_first_token";
 }
 
 /// Agent metrics helper.

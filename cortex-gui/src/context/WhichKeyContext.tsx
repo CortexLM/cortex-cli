@@ -82,7 +82,7 @@ export interface WhichKeyContextValue {
   showForPrefix: (keystrokes: Keystroke[]) => void;
 }
 
-const STORAGE_KEY = "fabric_whichkey_settings";
+const STORAGE_KEY = "cortex_whichkey_settings";
 
 /** Default settings */
 const DEFAULT_SETTINGS: WhichKeySettings = {

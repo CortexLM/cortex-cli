@@ -39,7 +39,7 @@ interface RecentProjectsContextValue {
   setShowRecentProjects: (show: boolean) => void;
 }
 
-const STORAGE_KEY = "fabric_recent_projects_v2";
+const STORAGE_KEY = "cortex_recent_projects_v2";
 const MAX_RECENT_PROJECTS = 50;
 
 const RecentProjectsContext = createContext<RecentProjectsContextValue>();
@@ -77,7 +77,7 @@ function loadFromStorage(): RecentProject[] {
   }
   
   // Try loading from old format
-  const oldStored = localStorage.getItem("fabric_recent_projects");
+  const oldStored = localStorage.getItem("cortex_recent_projects");
   if (oldStored) {
     const paths = safeJsonParse<string[]>(oldStored, []);
     if (paths.length > 0) {
@@ -101,7 +101,7 @@ function saveToStorage(projects: RecentProject[]): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
     
     const pathsOnly = projects.map((p) => p.path);
-    localStorage.setItem("fabric_recent_projects", JSON.stringify(pathsOnly));
+    localStorage.setItem("cortex_recent_projects", JSON.stringify(pathsOnly));
   } catch (e) {
     console.error("Failed to save recent projects:", e);
   }
@@ -234,8 +234,8 @@ export function RecentProjectsProvider(props: ParentProps) {
       });
     } else {
       const label = getWindowLabel();
-      localStorage.setItem(`fabric_current_project_${label}`, project.path);
-      if (label === "main") localStorage.setItem("fabric_current_project", project.path);
+      localStorage.setItem(`cortex_current_project_${label}`, project.path);
+      if (label === "main") localStorage.setItem("cortex_current_project", project.path);
       
       // Notify WorkspaceContext
       window.dispatchEvent(new CustomEvent("workspace:open-folder", { 
@@ -257,8 +257,8 @@ export function RecentProjectsProvider(props: ParentProps) {
       });
     } else {
       const label = getWindowLabel();
-      localStorage.setItem(`fabric_current_project_${label}`, path);
-      if (label === "main") localStorage.setItem("fabric_current_project", path);
+      localStorage.setItem(`cortex_current_project_${label}`, path);
+      if (label === "main") localStorage.setItem("cortex_current_project", path);
       
       // Notify WorkspaceContext
       window.dispatchEvent(new CustomEvent("workspace:open-folder", { 

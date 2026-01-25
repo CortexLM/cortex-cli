@@ -1,4 +1,4 @@
-//! Comprehensive tests for fabric-core modules.
+//! Comprehensive tests for Cortex-core modules.
 
 mod diff_tests;
 mod error_tests;

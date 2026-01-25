@@ -1,7 +1,7 @@
 {
-  "name": "fabric-mcp-server",
+  "name": "cortex-mcp-server",
   "version": "1.0.0",
-  "description": "MCP server for Fabric Desktop - enables AI agents to interact with the IDE",
+  "description": "MCP server for Cortex Desktop - enables AI agents to interact with the IDE",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

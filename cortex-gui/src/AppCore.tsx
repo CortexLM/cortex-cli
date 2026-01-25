@@ -235,7 +235,7 @@ function DeepLinkHandler(): null {
         }
         case "OpenFolder": {
           setProjectPath(action.payload.path);
-          localStorage.setItem(`fabric_current_project_${getWindowLabel()}`, action.payload.path);
+          localStorage.setItem(`cortex_current_project_${getWindowLabel()}`, action.payload.path);
           window.dispatchEvent(new CustomEvent("workspace:change", { detail: { path: action.payload.path } }));
           toast.info(`Opening: ${action.payload.path.split(/[\\/]/).pop()}`);
           setTimeout(() => window.location.reload(), 100);

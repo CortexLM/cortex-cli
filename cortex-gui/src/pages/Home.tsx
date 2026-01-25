@@ -14,12 +14,12 @@ export default function Home() {
     const urlProject = params.get("project");
     
     if (urlProject) {
-      localStorage.setItem(`fabric_current_project_${label}`, urlProject);
+      localStorage.setItem(`cortex_current_project_${label}`, urlProject);
     }
 
     // Check if there's a project open
-    const currentProject = localStorage.getItem(`fabric_current_project_${label}`) 
-      || localStorage.getItem("fabric_current_project");
+    const currentProject = localStorage.getItem(`cortex_current_project_${label}`) 
+      || localStorage.getItem("cortex_current_project");
     
     if (currentProject) {
       // Project is open - go to session

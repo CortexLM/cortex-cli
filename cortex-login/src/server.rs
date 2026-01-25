@@ -45,8 +45,8 @@ pub enum OAuthError {
 /// Options for the login server.
 #[derive(Clone)]
 pub struct ServerOptions {
-    /// Path to fabric home directory.
-    pub fabric_home: PathBuf,
+    /// Path to Cortex home directory.
+    pub cortex_home: PathBuf,
     /// OAuth client ID.
     pub client_id: String,
     /// OAuth issuer URL (must be HTTPS).
@@ -65,13 +65,13 @@ impl ServerOptions {
     /// # Errors
     /// Returns error if the issuer URL is not HTTPS.
     pub fn new(
-        fabric_home: PathBuf,
+        cortex_home: PathBuf,
         client_id: String,
         forced_workspace_id: Option<String>,
         credentials_store_mode: CredentialsStoreMode,
     ) -> Self {
         Self {
-            fabric_home,
+            cortex_home,
             client_id,
             issuer: DEFAULT_ISSUER.to_string(),
             scopes: vec!["openid".to_string(), "profile".to_string()],
@@ -85,7 +85,7 @@ impl ServerOptions {
     /// # Errors
     /// Returns error if the issuer URL is not HTTPS.
     pub fn with_issuer(
-        fabric_home: PathBuf,
+        cortex_home: PathBuf,
         client_id: String,
         issuer: String,
         forced_workspace_id: Option<String>,
@@ -95,7 +95,7 @@ impl ServerOptions {
         validate_issuer_url(&issuer)?;
 
         Ok(Self {
-            fabric_home,
+            cortex_home,
             client_id,
             issuer,
             scopes: vec!["openid".to_string(), "profile".to_string()],
@@ -523,7 +523,7 @@ async fn handle_callback(
     // Save auth data securely
     let auth_data = SecureAuthData::with_oauth(token.access_token, token.refresh_token, expires_at);
 
-    save_auth(&opts.fabric_home, &auth_data, opts.credentials_store_mode)?;
+    save_auth(&opts.cortex_home, &auth_data, opts.credentials_store_mode)?;
 
     tracing::info!("OAuth authentication successful");
 

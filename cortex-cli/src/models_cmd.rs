@@ -395,7 +395,7 @@ async fn run_list(provider_filter: Option<String>, json: bool) -> Result<()> {
     }
 
     println!();
-    println!("Use `fabric --model <model-id>` to use a specific model.");
+    println!("Use `Cortex --model <model-id>` to use a specific model.");
 
     Ok(())
 }

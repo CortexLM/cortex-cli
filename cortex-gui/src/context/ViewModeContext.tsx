@@ -12,7 +12,7 @@ interface ViewModeContextValue {
 
 const ViewModeContext = createContext<ViewModeContextValue>();
 
-const STORAGE_KEY = "fabric_view_mode";
+const STORAGE_KEY = "cortex_view_mode";
 
 export function ViewModeProvider(props: ParentProps) {
   const [mode, setModeSignal] = createSignal<ViewMode>(

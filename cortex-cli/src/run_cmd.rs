@@ -1,7 +1,7 @@
 //! Run command for non-interactive Cortex CLI execution.
 //!
 //! Provides a comprehensive run command similar to OpenCode's run functionality:
-//! - `fabric run [message..]` - Execute with a message prompt
+//! - `Cortex run [message..]` - Execute with a message prompt
 //! - `--command` - Execute a predefined command
 //! - `--continue/-c` - Continue the last session
 //! - `--session/-s` - Specify session ID to continue
@@ -99,7 +99,7 @@ pub struct RunCli {
     #[arg(long = "title")]
     pub title: Option<String>,
 
-    /// Attach to a running Fabric server (e.g., http://localhost:3000).
+    /// Attach to a running Cortex server (e.g., http://localhost:3000).
     #[arg(long = "attach")]
     pub attach: Option<String>,
 
@@ -382,7 +382,7 @@ impl RunCli {
             eprintln!("Attachments: {}", attachments.len());
         }
 
-        // TODO: Implement full server attachment when fabric SDK client is available
+        // TODO: Implement full server attachment when Cortex SDK client is available
         // For now, fall back to local execution with a warning
         eprintln!("Warning: Server attachment not yet fully implemented, running locally");
         self.run_local(message, attachments, session_mode).await
@@ -404,7 +404,7 @@ impl RunCli {
         // Initialize custom command registry if not already initialized
         let project_root = self.cwd.clone().or_else(|| std::env::current_dir().ok());
         let _custom_registry = cortex_engine::init_custom_command_registry(
-            &config.fabric_home,
+            &config.cortex_home,
             project_root.as_deref(),
         );
         if let Err(e) = _custom_registry.scan().await {
@@ -416,7 +416,7 @@ impl RunCli {
         // Handle session resumption if needed
         let session_id = match session_mode {
             SessionMode::ContinueLast => {
-                let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+                let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
                 if sessions.is_empty() {
                     bail!("No sessions found to continue");
                 }
@@ -854,9 +854,9 @@ fn copy_to_clipboard(text: &str) -> Result<()> {
 /// Send a desktop notification.
 fn send_notification(session_id: &str, success: bool) -> Result<()> {
     let title = if success {
-        "Fabric Task Completed"
+        "Cortex Task Completed"
     } else {
-        "Fabric Task Failed"
+        "Cortex Task Failed"
     };
 
     let body = format!("Session: {}", &session_id[..8.min(session_id.len())]);

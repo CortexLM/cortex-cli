@@ -207,11 +207,11 @@ interface ParsedVariable {
  */
 function getCurrentFilePath(): string {
   // Try to get from localStorage where file state is often stored
-  const stored = localStorage.getItem("fabric_active_file");
+  const stored = localStorage.getItem("cortex_active_file");
   if (stored) return stored;
   
   // Try to get from recent files
-  const recentFiles = localStorage.getItem("fabric_recent_files");
+  const recentFiles = localStorage.getItem("cortex_recent_files");
   if (recentFiles) {
     try {
       const files = JSON.parse(recentFiles);
@@ -483,7 +483,7 @@ export function substituteVariables(
         }
         // Try localStorage settings
         try {
-          const settings = localStorage.getItem("fabric_settings");
+          const settings = localStorage.getItem("cortex_settings");
           if (settings) {
             const parsed2 = JSON.parse(settings);
             const value2 = getNestedValue(parsed2, parsed.name);
@@ -791,7 +791,7 @@ function resolveSimpleVariable(
         }
       }
       try {
-        const settings = localStorage.getItem("fabric_settings");
+        const settings = localStorage.getItem("cortex_settings");
         if (settings) {
           const parsed2 = JSON.parse(settings);
           const value2 = getNestedValue(parsed2, parsed.name);

@@ -1,7 +1,7 @@
 //! Model client implementations.
 //!
 //! Provides unified interface for LLM providers:
-//! - **Backend** - Fabric Backend (centralized routing)
+//! - **Backend** - Cortex Backend (centralized routing)
 //! - **Cortex** - Cortex Backend with OAuth, credits, Responses API
 //! - **OpenAI** - OpenAI API (GPT-4, GPT-4o, o1, etc.)
 //! - **OpenAI-compatible** - Any OpenAI-compatible API
@@ -57,7 +57,7 @@ pub trait ModelClient: Send + Sync {
 
 /// Create a model client for the given provider and model.
 ///
-/// By default, uses the Fabric Backend if available (FABRIC_BACKEND_URL).
+/// By default, uses the Cortex Backend if available (cortex_BACKEND_URL).
 /// Falls back to direct provider access if backend is unavailable.
 pub fn create_client(
     provider_id: &str,
@@ -66,13 +66,13 @@ pub fn create_client(
     base_url: Option<&str>,
 ) -> Result<Box<dyn ModelClient>> {
     // Check if we should use the backend
-    let use_backend = std::env::var("FABRIC_USE_BACKEND")
+    let use_backend = std::env::var("cortex_USE_BACKEND")
         .map(|v| v == "true" || v == "1")
         .unwrap_or(false);
 
     if use_backend {
-        let backend_url = std::env::var("FABRIC_BACKEND_URL").ok();
-        if backend_url.is_some() || std::env::var("FABRIC_BACKEND_URL").is_err() {
+        let backend_url = std::env::var("cortex_BACKEND_URL").ok();
+        if backend_url.is_some() || std::env::var("cortex_BACKEND_URL").is_err() {
             return Ok(Box::new(BackendClient::new(model.to_string(), backend_url)));
         }
     }
@@ -99,7 +99,7 @@ pub fn create_client(
             }
             Ok(Box::new(client))
         }
-        "fabric-backend" | "backend" => Ok(Box::new(BackendClient::new(
+        "Cortex-backend" | "backend" => Ok(Box::new(BackendClient::new(
             model.to_string(),
             base_url.map(std::string::ToString::to_string),
         ))),
@@ -150,7 +150,7 @@ pub enum ProviderType {
     OpenAI,
     /// Custom provider with configurable format
     Custom,
-    /// Fabric Backend
+    /// Cortex Backend
     Backend,
 }
 

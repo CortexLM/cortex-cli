@@ -1,10 +1,10 @@
-//! mDNS/Bonjour service discovery for Fabric server.
+//! mDNS/Bonjour service discovery for Cortex server.
 //!
 //! This module provides:
-//! - `MdnsPublisher`: Publishes the Fabric server as a discoverable service on the local network
-//! - `MdnsDiscovery`: Discovers other Fabric servers on the local network
+//! - `MdnsPublisher`: Publishes the Cortex server as a discoverable service on the local network
+//! - `MdnsDiscovery`: Discovers other Cortex servers on the local network
 //!
-//! The service is published under the `_fabric._tcp.local.` service type.
+//! The service is published under the `_Cortex._tcp.local.` service type.
 
 use std::collections::HashMap;
 use std::net::IpAddr;
@@ -17,10 +17,10 @@ use tracing::{debug, error, info, warn};
 
 use crate::error::{AppError, AppResult};
 
-/// The mDNS service type for Fabric servers.
-pub const SERVICE_TYPE: &str = "_fabric._tcp.local.";
+/// The mDNS service type for Cortex servers.
+pub const SERVICE_TYPE: &str = "_Cortex._tcp.local.";
 
-/// mDNS publisher for advertising the Fabric server on the local network.
+/// mDNS publisher for advertising the Cortex server on the local network.
 pub struct MdnsPublisher {
     daemon: ServiceDaemon,
     service_fullname: String,
@@ -31,15 +31,15 @@ impl MdnsPublisher {
     /// Creates a new mDNS publisher for the given port.
     ///
     /// # Arguments
-    /// * `port` - The port the Fabric server is listening on
-    /// * `service_name` - Optional custom service name (defaults to "fabric-{port}")
+    /// * `port` - The port the Cortex server is listening on
+    /// * `service_name` - Optional custom service name (defaults to "Cortex-{port}")
     pub fn new(port: u16, service_name: Option<String>) -> AppResult<Self> {
         let daemon = ServiceDaemon::new()
             .map_err(|e| AppError::Internal(format!("Failed to create mDNS daemon: {}", e)))?;
 
         let hostname = gethostname::gethostname().to_string_lossy().to_string();
 
-        let instance_name = service_name.unwrap_or_else(|| format!("fabric-{}", port));
+        let instance_name = service_name.unwrap_or_else(|| format!("Cortex-{}", port));
         let service_fullname = format!("{}.{}", instance_name, SERVICE_TYPE);
 
         info!(
@@ -56,7 +56,7 @@ impl MdnsPublisher {
 
     /// Publishes the service on the network.
     ///
-    /// This makes the Fabric server discoverable by other clients on the local network.
+    /// This makes the Cortex server discoverable by other clients on the local network.
     pub async fn publish(&self, port: u16) -> AppResult<()> {
         let hostname = gethostname::gethostname().to_string_lossy().to_string();
 
@@ -154,12 +154,12 @@ impl Drop for MdnsPublisher {
     }
 }
 
-/// A discovered Fabric server on the network.
+/// A discovered Cortex server on the network.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DiscoveredServer {
     /// The instance name of the service.
     pub name: String,
-    /// The full service name (e.g., "fabric-8080._fabric._tcp.local.").
+    /// The full service name (e.g., "Cortex-8080._Cortex._tcp.local.").
     pub fullname: String,
     /// The hostname of the server.
     pub host: String,
@@ -216,7 +216,7 @@ impl DiscoveredServer {
     }
 }
 
-/// mDNS discovery client for finding Fabric servers on the network.
+/// mDNS discovery client for finding Cortex servers on the network.
 pub struct MdnsDiscovery {
     daemon: ServiceDaemon,
 }
@@ -230,7 +230,7 @@ impl MdnsDiscovery {
         Ok(Self { daemon })
     }
 
-    /// Discovers Fabric servers on the network.
+    /// Discovers Cortex servers on the network.
     ///
     /// # Arguments
     /// * `timeout` - How long to wait for responses
@@ -291,7 +291,7 @@ impl MdnsDiscovery {
                         };
 
                         info!(
-                            "Discovered Fabric server: {} at {}:{} ({:?})",
+                            "Discovered Cortex server: {} at {}:{} ({:?})",
                             server.name, server.host, server.port, server.addresses
                         );
 
@@ -526,7 +526,7 @@ mod tests {
     fn test_discovered_server_url() {
         let server = DiscoveredServer {
             name: "test-server".to_string(),
-            fullname: "test-server._fabric._tcp.local.".to_string(),
+            fullname: "test-server._Cortex._tcp.local.".to_string(),
             host: "myhost.local.".to_string(),
             port: 8080,
             addresses: vec!["192.168.1.100".parse().unwrap(), "::1".parse().unwrap()],
@@ -547,7 +547,7 @@ mod tests {
     fn test_discovered_server_url_ipv6_only() {
         let server = DiscoveredServer {
             name: "test-server".to_string(),
-            fullname: "test-server._fabric._tcp.local.".to_string(),
+            fullname: "test-server._Cortex._tcp.local.".to_string(),
             host: "myhost.local.".to_string(),
             port: 8080,
             addresses: vec!["2001:db8::1".parse().unwrap()],
@@ -562,7 +562,7 @@ mod tests {
     fn test_discovered_server_url_hostname_fallback() {
         let server = DiscoveredServer {
             name: "test-server".to_string(),
-            fullname: "test-server._fabric._tcp.local.".to_string(),
+            fullname: "test-server._Cortex._tcp.local.".to_string(),
             host: "myhost.local.".to_string(),
             port: 8080,
             addresses: vec![],

@@ -1,6 +1,6 @@
-//! Session manager for Tauri backend - bridges Tauri commands to fabric-core Sessions.
+//! Session manager for Tauri backend - bridges Tauri commands to Cortex-core Sessions.
 //!
-//! This module creates real fabric-core Sessions and routes events
+//! This module creates real Cortex-core Sessions and routes events
 //! back to the frontend via Tauri events.
 
 use std::collections::HashMap;
@@ -42,7 +42,7 @@ impl std::fmt::Debug for SessionManager {
 pub struct ManagedSession {
     /// Session ID.
     pub id: String,
-    /// Conversation ID from fabric-core.
+    /// Conversation ID from Cortex-core.
     pub conversation_id: ConversationId,
     /// Handle to interact with the session.
     pub handle: SessionHandle,
@@ -101,7 +101,7 @@ impl SessionManager {
     ) -> Result<SessionInfo, SessionError> {
         let session_id = Uuid::new_v4().to_string();
 
-        // Build fabric-core Config
+        // Build Cortex-core Config
         let mut config = CoreConfig::default();
 
         // In desktop mode, we might want to ask for approval, but for now we follow CLI server's Never
@@ -585,7 +585,7 @@ fn emit_agent_action(app_handle: &AppHandle, session_id: &str, action: AgentActi
     }
 }
 
-/// Forward events from fabric-core session to Tauri events.
+/// Forward events from Cortex-core session to Tauri events.
 async fn forward_events(
     event_rx: async_channel::Receiver<Event>,
     app_handle: AppHandle,
@@ -802,7 +802,7 @@ async fn forward_events(
 
         if let Some(ws_msg) = convert_event_to_ws(&event) {
             // Emit Tauri event
-            if let Err(e) = app_handle.emit("fabric-event", ws_msg) {
+            if let Err(e) = app_handle.emit("Cortex-event", ws_msg) {
                 error!(session_id = %sid, "Failed to emit Tauri event: {}", e);
             }
         }
@@ -810,7 +810,7 @@ async fn forward_events(
     debug!(session_id = %sid, "Event forwarder finished");
 }
 
-/// Convert a fabric-protocol Event to a WsMessage.
+/// Convert a Cortex-protocol Event to a WsMessage.
 fn convert_event_to_ws(event: &Event) -> Option<WsMessage> {
     match &event.msg {
         // Streaming content

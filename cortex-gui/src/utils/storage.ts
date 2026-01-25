@@ -3,7 +3,7 @@
 
 import { Message, Session } from "@/context/SDKContext";
 
-const STORAGE_PREFIX = "fabric_";
+const STORAGE_PREFIX = "cortex_";
 const SESSIONS_KEY = `${STORAGE_PREFIX}sessions`;
 const MESSAGES_KEY = `${STORAGE_PREFIX}messages_`;
 

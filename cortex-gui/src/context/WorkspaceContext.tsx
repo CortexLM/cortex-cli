@@ -271,8 +271,8 @@ const WorkspaceContext = createContext<WorkspaceContextValue>();
 
 import { getWindowLabel } from "@/utils/windowStorage";
 
-const STORAGE_KEY_BASE = "fabric_workspace_state";
-const RECENT_WORKSPACES_KEY = "fabric_recent_workspaces";
+const STORAGE_KEY_BASE = "cortex_workspace_state";
+const RECENT_WORKSPACES_KEY = "cortex_recent_workspaces";
 const MAX_RECENT_WORKSPACES = 15;
 
 function getStorageKey(): string {
@@ -366,8 +366,8 @@ export function WorkspaceProvider(props: ParentProps) {
     // Also check for window-specific or legacy single project
     // Only use legacy fallback for main window - new windows should start fresh
     const label = getWindowLabel();
-    const windowProject = localStorage.getItem(`fabric_current_project_${label}`);
-    const legacyProject = label === "main" ? localStorage.getItem("fabric_current_project") : null;
+    const windowProject = localStorage.getItem(`cortex_current_project_${label}`);
+    const legacyProject = label === "main" ? localStorage.getItem("cortex_current_project") : null;
     const projectToLoad = windowProject || legacyProject;
     if (projectToLoad && folders().length === 0) {
       addFolder(projectToLoad);
@@ -393,8 +393,8 @@ export function WorkspaceProvider(props: ParentProps) {
     // Use 2000ms interval instead of 500ms to reduce CPU overhead while still being responsive
     // Use window-specific key for multi-window support (reuse label from above)
     // Only use legacy fallback for main window - new windows should not inherit main's project
-    const projectKey = `fabric_current_project_${label}`;
-    const getLegacyFallback = () => label === "main" ? localStorage.getItem("fabric_current_project") : null;
+    const projectKey = `cortex_current_project_${label}`;
+    const getLegacyFallback = () => label === "main" ? localStorage.getItem("cortex_current_project") : null;
     let lastProject = localStorage.getItem(projectKey) || getLegacyFallback();
     const pollInterval = window.setInterval(() => {
       const currentProject = localStorage.getItem(projectKey) || getLegacyFallback();
@@ -433,11 +433,11 @@ export function WorkspaceProvider(props: ParentProps) {
     const label = getWindowLabel();
     const firstFolder = folders()[0];
     if (firstFolder) {
-      localStorage.setItem("fabric_current_project", firstFolder.path);
-      localStorage.setItem(`fabric_current_project_${label}`, firstFolder.path);
+      localStorage.setItem("cortex_current_project", firstFolder.path);
+      localStorage.setItem(`cortex_current_project_${label}`, firstFolder.path);
     } else {
-      localStorage.removeItem("fabric_current_project");
-      localStorage.removeItem(`fabric_current_project_${label}`);
+      localStorage.removeItem("cortex_current_project");
+      localStorage.removeItem(`cortex_current_project_${label}`);
     }
   });
 
@@ -515,7 +515,7 @@ export function WorkspaceProvider(props: ParentProps) {
         title: "Save Workspace",
         defaultPath: "workspace.fabric-workspace",
         filters: [
-          { name: "Fabric Workspace", extensions: ["fabric-workspace"] },
+          { name: "Cortex Workspace", extensions: ["fabric-workspace"] },
           { name: "All Files", extensions: ["*"] },
         ],
       });
@@ -663,7 +663,7 @@ export function WorkspaceProvider(props: ParentProps) {
       setSettings({});
     });
     
-    localStorage.removeItem("fabric_current_project");
+    localStorage.removeItem("cortex_current_project");
     
     window.dispatchEvent(new CustomEvent("workspace:closed"));
   };
@@ -811,7 +811,7 @@ export function WorkspaceProvider(props: ParentProps) {
       title: "Save Workspace As",
       defaultPath: "workspace.fabric-workspace",
       filters: [
-        { name: "Fabric Workspace", extensions: ["fabric-workspace"] },
+        { name: "Cortex Workspace", extensions: ["fabric-workspace"] },
         { name: "VS Code Workspace", extensions: ["code-workspace"] },
         { name: "All Files", extensions: ["*"] },
       ],
@@ -840,7 +840,7 @@ export function WorkspaceProvider(props: ParentProps) {
         title: "Open Workspace",
         filters: [
           { name: "Workspace Files", extensions: ["fabric-workspace", "code-workspace"] },
-          { name: "Fabric Workspace", extensions: ["fabric-workspace"] },
+          { name: "Cortex Workspace", extensions: ["fabric-workspace"] },
           { name: "VS Code Workspace", extensions: ["code-workspace"] },
           { name: "All Files", extensions: ["*"] },
         ],

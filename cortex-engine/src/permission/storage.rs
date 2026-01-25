@@ -1,6 +1,6 @@
 //! Permission storage for Cortex CLI.
 //!
-//! Handles persistence of permissions to `~/.fabric/permissions.json`
+//! Handles persistence of permissions to `~/.cortex/permissions.json`
 //! and manages session-scoped permissions in memory.
 
 use std::collections::HashMap;
@@ -91,11 +91,11 @@ impl PermissionStorage {
         }
     }
 
-    /// Get the default store path (~/.fabric/permissions.json).
+    /// Get the default store path (~/.cortex/permissions.json).
     pub fn default_store_path() -> PathBuf {
         dirs::home_dir()
             .unwrap_or_else(|| PathBuf::from("."))
-            .join(".fabric")
+            .join(".cortex")
             .join("permissions.json")
     }
 

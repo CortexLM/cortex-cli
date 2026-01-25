@@ -384,94 +384,94 @@
   --jb-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
   
   /* Fabric aliases */
-  --fabric-transition-fast: var(--transition-fast);
-  --fabric-transition-normal: var(--transition-normal);
-  --fabric-transition-slow: var(--transition-slow);
-  --fabric-accent: var(--accent-primary);
-  --fabric-accent-hover: var(--accent-hover);
-  --fabric-accent-muted: var(--accent-muted);
-  --fabric-success: var(--state-success);
-  --fabric-warning: var(--state-warning);
-  --fabric-error: var(--state-error);
-  --fabric-info: var(--state-info);
+  --cortex-transition-fast: var(--transition-fast);
+  --cortex-transition-normal: var(--transition-normal);
+  --cortex-transition-slow: var(--transition-slow);
+  --cortex-accent: var(--accent-primary);
+  --cortex-accent-hover: var(--accent-hover);
+  --cortex-accent-muted: var(--accent-muted);
+  --cortex-success: var(--state-success);
+  --cortex-warning: var(--state-warning);
+  --cortex-error: var(--state-error);
+  --cortex-info: var(--state-info);
   
   /* Fabric text aliases - CRITICAL for text colors */
-  --fabric-text-primary: var(--text-primary);
-  --fabric-text-secondary: var(--text-secondary);
-  --fabric-text-muted: var(--text-muted);
-  --fabric-text-disabled: var(--text-disabled);
-  --fabric-text-placeholder: var(--text-placeholder);
-  --fabric-text-link: var(--accent-primary);
+  --cortex-text-primary: var(--text-primary);
+  --cortex-text-secondary: var(--text-secondary);
+  --cortex-text-muted: var(--text-muted);
+  --cortex-text-disabled: var(--text-disabled);
+  --cortex-text-placeholder: var(--text-placeholder);
+  --cortex-text-link: var(--accent-primary);
   
   /* Fabric surface aliases */
-  --fabric-bg-base: var(--surface-base);
-  --fabric-bg-elevated: var(--surface-elevated);
-  --fabric-surface-base: var(--surface-base);
-  --fabric-surface-raised: var(--surface-card);
-  --fabric-surface-hover: var(--surface-hover);
-  --fabric-active-selection: var(--surface-active);
+  --cortex-bg-base: var(--surface-base);
+  --cortex-bg-elevated: var(--surface-elevated);
+  --cortex-surface-base: var(--surface-base);
+  --cortex-surface-raised: var(--surface-card);
+  --cortex-surface-hover: var(--surface-hover);
+  --cortex-active-selection: var(--surface-active);
   
   /* Fabric border aliases */
-  --fabric-border-base: var(--border-default);
-  --fabric-border-subtle: var(--border-default);
-  --fabric-border-focus: var(--border-focus);
-  --fabric-focus-color: var(--border-focus);
+  --cortex-border-base: var(--border-default);
+  --cortex-border-subtle: var(--border-default);
+  --cortex-border-focus: var(--border-focus);
+  --cortex-focus-color: var(--border-focus);
   
   /* Fabric spacing aliases */
-  --fabric-space-2: 2px;
-  --fabric-space-4: 4px;
-  --fabric-space-6: 6px;
-  --fabric-space-8: 8px;
-  --fabric-space-10: 10px;
-  --fabric-space-12: 12px;
-  --fabric-space-16: 16px;
-  --fabric-space-20: 20px;
-  --fabric-space-24: 24px;
-  --fabric-space-32: 32px;
-  --fabric-space-48: 48px;
-  --fabric-space-xs: 4px;
-  --fabric-space-sm: 8px;
-  --fabric-space-md: 12px;
-  --fabric-space-lg: 16px;
-  --fabric-space-xl: 20px;
-  --fabric-space-panel-header-x: 12px;
+  --cortex-space-2: 2px;
+  --cortex-space-4: 4px;
+  --cortex-space-6: 6px;
+  --cortex-space-8: 8px;
+  --cortex-space-10: 10px;
+  --cortex-space-12: 12px;
+  --cortex-space-16: 16px;
+  --cortex-space-20: 20px;
+  --cortex-space-24: 24px;
+  --cortex-space-32: 32px;
+  --cortex-space-48: 48px;
+  --cortex-space-xs: 4px;
+  --cortex-space-sm: 8px;
+  --cortex-space-md: 12px;
+  --cortex-space-lg: 16px;
+  --cortex-space-xl: 20px;
+  --cortex-space-panel-header-x: 12px;
   
   /* Fabric radius aliases */
-  --fabric-radius-sm: var(--radius-sm);
-  --fabric-radius-md: var(--radius-md);
-  --fabric-radius-lg: var(--radius-lg);
+  --cortex-radius-sm: var(--radius-sm);
+  --cortex-radius-md: var(--radius-md);
+  --cortex-radius-lg: var(--radius-lg);
   
   /* Fabric height aliases */
-  --fabric-height-button-sm: var(--height-button-sm);
-  --fabric-height-button-md: var(--height-button-md);
-  --fabric-height-button-lg: var(--height-button-lg);
-  --fabric-height-tab: var(--height-tab);
-  --fabric-height-titlebar: var(--height-titlebar);
-  --fabric-height-statusbar: var(--height-statusbar);
-  --fabric-height-command-center: 32px;
+  --cortex-height-button-sm: var(--height-button-sm);
+  --cortex-height-button-md: var(--height-button-md);
+  --cortex-height-button-lg: var(--height-button-lg);
+  --cortex-height-tab: var(--height-tab);
+  --cortex-height-titlebar: var(--height-titlebar);
+  --cortex-height-statusbar: var(--height-statusbar);
+  --cortex-height-command-center: 32px;
   
   /* Fabric width aliases */
-  --fabric-width-activitybar: var(--width-activitybar);
-  --fabric-width-command-center: 500px;
-  --fabric-width-command-center-max: 600px;
+  --cortex-width-activitybar: var(--width-activitybar);
+  --cortex-width-command-center: 500px;
+  --cortex-width-command-center-max: 600px;
   
   /* Fabric z-index aliases */
-  --fabric-z-menubar: 2500;
-  --fabric-z-titlebar: 2500;
-  --fabric-z-command-center: 2000;
-  --fabric-z-window-controls: 3000;
-  --fabric-z-notifications: 1000;
-  --fabric-z-drop-target: 10000;
+  --cortex-z-menubar: 2500;
+  --cortex-z-titlebar: 2500;
+  --cortex-z-command-center: 2000;
+  --cortex-z-window-controls: 3000;
+  --cortex-z-notifications: 1000;
+  --cortex-z-drop-target: 10000;
   
   /* Fabric font aliases */
-  --fabric-font-code: var(--font-mono);
-  --fabric-font-ui: var(--font-ui);
+  --cortex-font-code: var(--font-mono);
+  --cortex-font-ui: var(--font-ui);
   
   /* Fabric syntax colors */
-  --fabric-syntax-red: var(--state-error);
-  --fabric-syntax-green: var(--state-success);
-  --fabric-syntax-yellow: var(--state-warning);
-  --fabric-syntax-blue: var(--accent-primary);
+  --cortex-syntax-red: var(--state-error);
+  --cortex-syntax-green: var(--state-success);
+  --cortex-syntax-yellow: var(--state-warning);
+  --cortex-syntax-blue: var(--accent-primary);
   
   /* UI Panel */
   --ui-panel-bg: var(--surface-panel);

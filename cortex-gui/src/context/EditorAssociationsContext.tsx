@@ -301,7 +301,7 @@ function matchesPattern(filename: string, pattern: string): boolean {
 // Storage Keys
 // ============================================================================
 
-const STORAGE_KEY = "fabric_editor_associations";
+const STORAGE_KEY = "cortex_editor_associations";
 
 // ============================================================================
 // Context Interface

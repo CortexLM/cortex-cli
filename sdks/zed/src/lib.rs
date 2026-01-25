@@ -1,7 +1,7 @@
-//! Fabric Zed Extension
+//! Cortex Zed Extension
 //!
 //! This extension integrates Cortex CLI with the Zed editor, providing:
-//! - Slash commands for AI interactions (/fabric, /ask, /explain, etc.)
+//! - Slash commands for AI interactions (/Cortex, /ask, /explain, etc.)
 //! - Context server for code context
 //! - Language server integration
 //! - Assistant panel integration
@@ -12,18 +12,18 @@ mod slash_commands;
 
 use zed_extension_api::{self as zed, Result};
 
-/// Main extension struct that coordinates all Fabric features.
-pub struct FabricExtension {
+/// Main extension struct that coordinates all Cortex features.
+pub struct CortexExtension {
     /// Cached path to the Cortex CLI binary.
-    fabric_binary_path: Option<String>,
+    Cortex_binary_path: Option<String>,
     /// Configuration for the extension.
-    config: FabricConfig,
+    config: CortexConfig,
 }
 
-/// Configuration for the Fabric extension.
+/// Configuration for the Cortex extension.
 #[derive(Debug, Clone, Default)]
-pub struct FabricConfig {
-    /// API endpoint for Fabric backend.
+pub struct CortexConfig {
+    /// API endpoint for Cortex backend.
     pub api_endpoint: String,
     /// Authentication token.
     pub auth_token: Option<String>,
@@ -33,22 +33,22 @@ pub struct FabricConfig {
     pub stream_responses: bool,
 }
 
-impl FabricExtension {
+impl CortexExtension {
     /// Find the Cortex CLI binary path.
-    fn find_fabric_binary(&mut self) -> Result<String> {
-        if let Some(path) = &self.fabric_binary_path {
+    fn find_Cortex_binary(&mut self) -> Result<String> {
+        if let Some(path) = &self.Cortex_binary_path {
             return Ok(path.clone());
         }
 
-        // Try to find fabric in common locations
+        // Try to find Cortex in common locations
         let (platform, _arch) = zed::current_platform();
 
         let binary_name = match platform {
-            zed::Os::Windows => "fabric.exe",
+            zed::Os::Windows => "Cortex.exe",
             _ => "Cortex",
         };
 
-        // Check if fabric is in PATH by trying to run it
+        // Check if Cortex is in PATH by trying to run it
         let check_command = match platform {
             zed::Os::Windows => {
                 zed_extension_api::process::Command::new("where").arg(binary_name)
@@ -65,19 +65,19 @@ impl FabricExtension {
                 .to_string();
 
             if !path.is_empty() {
-                self.fabric_binary_path = Some(path.clone());
+                self.Cortex_binary_path = Some(path.clone());
                 return Ok(path);
             }
         }
 
         // Fallback to just using the binary name (assumes it's in PATH)
-        self.fabric_binary_path = Some(binary_name.to_string());
+        self.Cortex_binary_path = Some(binary_name.to_string());
         Ok(binary_name.to_string())
     }
 
     /// Execute a Cortex CLI command and return the output.
-    fn execute_fabric_command(&mut self, args: &[&str]) -> Result<String> {
-        let binary = self.find_fabric_binary()?;
+    fn execute_Cortex_command(&mut self, args: &[&str]) -> Result<String> {
+        let binary = self.find_Cortex_binary()?;
 
         let mut command = zed_extension_api::process::Command::new(&binary);
         for arg in args {
@@ -86,22 +86,22 @@ impl FabricExtension {
 
         let output = command
             .output()
-            .map_err(|e| format!("Failed to execute fabric command: {}", e))?;
+            .map_err(|e| format!("Failed to execute Cortex command: {}", e))?;
 
         if !output.status.success {
             let stderr = String::from_utf8_lossy(&output.stderr);
-            return Err(format!("Fabric command failed: {}", stderr));
+            return Err(format!("Cortex command failed: {}", stderr));
         }
 
         Ok(String::from_utf8_lossy(&output.stdout).to_string())
     }
 }
 
-impl zed::Extension for FabricExtension {
+impl zed::Extension for CortexExtension {
     fn new() -> Self {
         Self {
-            fabric_binary_path: None,
-            config: FabricConfig {
+            Cortex_binary_path: None,
+            config: CortexConfig {
                 api_endpoint: "http://localhost:3000".to_string(),
                 auth_token: None,
                 default_model: "gpt-4".to_string(),
@@ -168,4 +168,4 @@ impl zed::Extension for FabricExtension {
     }
 }
 
-zed::register_extension!(FabricExtension);
+zed::register_extension!(CortexExtension);

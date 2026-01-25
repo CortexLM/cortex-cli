@@ -1,7 +1,7 @@
-//! MCP (Model Context Protocol) support for Fabric Desktop
+//! MCP (Model Context Protocol) support for Cortex Desktop
 //!
 //! This module provides MCP server functionality that allows AI agents
-//! (like Cursor, Claude Code, etc.) to interact with the Fabric Desktop
+//! (like Cursor, Claude Code, etc.) to interact with the Cortex Desktop
 //! application for debugging and automation.
 //!
 //! Features:
@@ -60,7 +60,7 @@ pub struct McpConfig {
 impl Default for McpConfig {
     fn default() -> Self {
         Self {
-            application_name: "Fabric Desktop".to_string(),
+            application_name: "Cortex Desktop".to_string(),
             socket_type: SocketType::default(),
             auto_start: true,
         }
@@ -167,11 +167,11 @@ pub fn get_default_socket_path() -> PathBuf {
     #[cfg(target_os = "windows")]
     {
         // Windows named pipe
-        PathBuf::from(r"\\.\pipe\fabric-desktop-mcp")
+        PathBuf::from(r"\\.\pipe\Cortex-desktop-mcp")
     }
 
     #[cfg(not(target_os = "windows"))]
     {
-        std::env::temp_dir().join("fabric-desktop-mcp.sock")
+        std::env::temp_dir().join("Cortex-desktop-mcp.sock")
     }
 }

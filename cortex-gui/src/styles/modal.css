@@ -16,9 +16,9 @@
   --dialog-border-radius: 6px;
 
   /* VS Code dialog colors */
-  --fabric-bg-elevated: var(--jb-panel);
-  --fabric-border-base: var(--jb-border-default);
-  --fabric-border-subtle: var(--jb-border-divider);
+  --cortex-bg-elevated: var(--jb-panel);
+  --cortex-border-base: var(--jb-border-default);
+  --cortex-border-subtle: var(--jb-border-divider);
 
   /* Icon sizes */
   --dialog-icon-size-horizontal: 48px;
@@ -188,9 +188,9 @@
   padding: var(--dialog-padding);
   border-radius: var(--dialog-border-radius);
   /* VS Code exact: background #252526, border #454545 */
-  background: var(--fabric-bg-elevated, var(--dialog-background, var(--surface-raised)));
+  background: var(--cortex-bg-elevated, var(--dialog-background, var(--surface-raised)));
   color: var(--dialog-foreground, var(--text-base));
-  border: 1px solid var(--fabric-border-base, var(--dialog-border, var(--border-base)));
+  border: 1px solid var(--cortex-border-base, var(--dialog-border, var(--border-base)));
   /* VS Code exact: 0 0 8px 2px rgba(0, 0, 0, 0.36) */
   box-shadow: var(--dialog-box-shadow);
   transform: translate3d(0px, 0px, 0px); /* GPU layer promotion */
@@ -226,7 +226,7 @@
   font-weight: var(--dialog-header-font-weight);
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--fabric-border-subtle, var(--border-base));
+  border-bottom: 1px solid var(--cortex-border-subtle, var(--border-base));
   flex-shrink: 0;
 }
 
@@ -278,7 +278,7 @@
 
 .modal-close:focus-visible,
 .dialog-close:focus-visible {
-  outline: 1px solid var(--fabric-focus-color, var(--vscode-focusBorder));
+  outline: 1px solid var(--cortex-focus-color, var(--vscode-focusBorder));
   outline-offset: 2px;
 }
 
@@ -346,12 +346,12 @@
 
 .dialog-icon.dialog-icon-error,
 .modal-icon.modal-icon-error {
-  color: var(--error-icon-foreground, var(--error, var(--fabric-error)));
+  color: var(--error-icon-foreground, var(--error, var(--cortex-error)));
 }
 
 .dialog-icon.dialog-icon-warning,
 .modal-icon.modal-icon-warning {
-  color: var(--warning-icon-foreground, var(--warning, var(--fabric-warning)));
+  color: var(--warning-icon-foreground, var(--warning, var(--cortex-warning)));
 }
 
 .dialog-icon.dialog-icon-question,
@@ -596,7 +596,7 @@
 /* Button focus state */
 .modal-button:focus-visible,
 .dialog-button:focus-visible {
-  outline: 1px solid var(--fabric-focus-color, var(--vscode-focusBorder));
+  outline: 1px solid var(--cortex-focus-color, var(--vscode-focusBorder));
   outline-offset: 2px;
 }
 
@@ -614,7 +614,7 @@
   outline-offset: 2px !important;
   outline-width: 1px;
   outline-style: solid;
-  outline-color: var(--fabric-focus-color, var(--vscode-focusBorder));
+  outline-color: var(--cortex-focus-color, var(--vscode-focusBorder));
   border-radius: 2px;
 }
 
@@ -636,7 +636,7 @@
    ============================================================================ */
 .dialog-footer {
   padding: var(--dialog-footer-padding);
-  border-top: 1px solid var(--fabric-border-subtle, var(--border-base));
+  border-top: 1px solid var(--cortex-border-subtle, var(--border-base));
   display: flex;
   justify-content: flex-end;
   gap: var(--dialog-footer-gap);
@@ -654,7 +654,7 @@
 
 /* Legacy footer support */
 .modal-footer {
-  border-top: 1px solid var(--fabric-border-subtle, var(--border-base));
+  border-top: 1px solid var(--cortex-border-subtle, var(--border-base));
   padding: var(--dialog-footer-padding);
   gap: var(--dialog-footer-gap);
   flex-shrink: 0;
@@ -748,7 +748,7 @@
 /* Focus visible for all focusable elements within dialog */
 .modal :focus-visible,
 .monaco-dialog-box :focus-visible {
-  outline: 1px solid var(--fabric-focus-color, var(--vscode-focusBorder));
+  outline: 1px solid var(--cortex-focus-color, var(--vscode-focusBorder));
   outline-offset: 2px;
 }
 

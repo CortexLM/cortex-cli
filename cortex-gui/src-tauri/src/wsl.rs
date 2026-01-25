@@ -1,4 +1,4 @@
-//! WSL (Windows Subsystem for Linux) integration for Fabric Desktop
+//! WSL (Windows Subsystem for Linux) integration for Cortex Desktop
 //!
 //! This module provides WSL support including:
 //! - Detection of installed WSL distributions

@@ -56,7 +56,7 @@ fn test_reasoning_summary_all_variants() {
 #[test]
 fn test_sandbox_mode_default() {
     let mode = SandboxMode::default();
-    // Default is now DangerFullAccess for Fabric
+    // Default is now DangerFullAccess for Cortex
     assert_eq!(mode, SandboxMode::DangerFullAccess);
 }
 

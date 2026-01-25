@@ -17,7 +17,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
 
-/// Debug CLI for Fabric.
+/// Debug CLI for Cortex.
 #[derive(Debug, Parser)]
 pub struct DebugCli {
     #[command(subcommand)]
@@ -45,7 +45,7 @@ pub enum DebugSubcommand {
     /// Show snapshot status and diffs.
     Snapshot(SnapshotArgs),
 
-    /// Show all Fabric paths.
+    /// Show all Cortex paths.
     Paths(PathsArgs),
 
     /// Wait for a condition (useful for scripts).
@@ -63,7 +63,7 @@ pub struct ConfigArgs {
     #[arg(long)]
     pub json: bool,
 
-    /// Show environment variables related to Fabric.
+    /// Show environment variables related to Cortex.
     #[arg(long)]
     pub env: bool,
 }
@@ -83,7 +83,7 @@ struct ResolvedConfig {
     model: String,
     provider: String,
     cwd: PathBuf,
-    fabric_home: PathBuf,
+    cortex_home: PathBuf,
 }
 
 /// Config file locations.
@@ -98,16 +98,16 @@ struct ConfigLocations {
 async fn run_config(args: ConfigArgs) -> Result<()> {
     let config = cortex_engine::Config::default();
 
-    let global_config = config.fabric_home.join("config.toml");
+    let global_config = config.cortex_home.join("config.toml");
     let local_config = std::env::current_dir()
         .ok()
-        .map(|d| d.join(".fabric/config.toml"));
+        .map(|d| d.join(".cortex/config.toml"));
 
     let resolved = ResolvedConfig {
         model: config.model.clone(),
         provider: config.model_provider_id.clone(),
         cwd: config.cwd.clone(),
-        fabric_home: config.fabric_home.clone(),
+        cortex_home: config.cortex_home.clone(),
     };
 
     let locations = ConfigLocations {
@@ -119,13 +119,13 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
 
     let environment = if args.env {
         let mut env_vars = HashMap::new();
-        let fabric_vars = [
-            "FABRIC_HOME",
-            "FABRIC_MODEL",
-            "FABRIC_PROVIDER",
-            "FABRIC_API_KEY",
-            "FABRIC_DEBUG",
-            "FABRIC_LOG_LEVEL",
+        let cortex_vars = [
+            "cortex_HOME",
+            "cortex_MODEL",
+            "cortex_PROVIDER",
+            "cortex_API_KEY",
+            "cortex_DEBUG",
+            "cortex_LOG_LEVEL",
             "ANTHROPIC_API_KEY",
             "OPENAI_API_KEY",
             "GOOGLE_API_KEY",
@@ -138,7 +138,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
             "VISUAL",
             "SHELL",
         ];
-        for var in fabric_vars {
+        for var in cortex_vars {
             if let Ok(val) = std::env::var(var) {
                 // Mask API keys
                 let display_val = if var.contains("API_KEY") || var.contains("SECRET") {
@@ -172,7 +172,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         println!("  Model:       {}", output.resolved.model);
         println!("  Provider:    {}", output.resolved.provider);
         println!("  CWD:         {}", output.resolved.cwd.display());
-        println!("  Fabric Home: {}", output.resolved.fabric_home.display());
+        println!("  Cortex Home: {}", output.resolved.cortex_home.display());
         println!();
 
         println!("Config File Locations");
@@ -203,7 +203,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
             println!("Environment Variables");
             println!("{}", "-".repeat(40));
             if env.is_empty() {
-                println!("  (no Fabric-related environment variables set)");
+                println!("  (no Cortex-related environment variables set)");
             } else {
                 for (key, val) in env {
                     println!("  {key}={val}");
@@ -903,8 +903,8 @@ struct SkillCommand {
 }
 
 async fn run_skill(args: SkillArgs) -> Result<()> {
-    let fabric_home = get_fabric_home();
-    let skills_dir = fabric_home.join("skills");
+    let cortex_home = get_cortex_home();
+    let skills_dir = cortex_home.join("skills");
 
     // Try to find the skill
     let skill_path = if PathBuf::from(&args.name).exists() {
@@ -1077,8 +1077,8 @@ struct SnapshotInfo {
 }
 
 async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
-    let fabric_home = get_fabric_home();
-    let snapshots_dir = fabric_home.join("snapshots");
+    let cortex_home = get_cortex_home();
+    let snapshots_dir = cortex_home.join("snapshots");
 
     let snapshots_dir_exists = snapshots_dir.exists();
     let mut snapshot_count = 0;
@@ -1195,7 +1195,7 @@ pub struct PathsArgs {
 /// Paths debug output.
 #[derive(Debug, Serialize)]
 struct PathsDebugOutput {
-    fabric_home: PathInfo,
+    cortex_home: PathInfo,
     config_dir: PathInfo,
     data_dir: PathInfo,
     cache_dir: PathInfo,
@@ -1254,33 +1254,33 @@ fn dir_size(path: &PathBuf) -> Result<u64> {
 }
 
 async fn run_paths(args: PathsArgs) -> Result<()> {
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
     let output = PathsDebugOutput {
-        fabric_home: PathInfo::new(fabric_home.clone()),
-        config_dir: PathInfo::new(fabric_home.clone()),
-        data_dir: PathInfo::new(fabric_home.clone()),
-        cache_dir: PathInfo::new(fabric_home.join("cache")),
-        sessions_dir: PathInfo::new(fabric_home.join("sessions")),
-        plugins_dir: PathInfo::new(fabric_home.join("plugins")),
-        skills_dir: PathInfo::new(fabric_home.join("skills")),
-        agents_dir: PathInfo::new(fabric_home.join("agents")),
-        mcp_dir: PathInfo::new(fabric_home.join("mcp")),
-        logs_dir: PathInfo::new(fabric_home.join("logs")),
-        snapshots_dir: PathInfo::new(fabric_home.join("snapshots")),
+        cortex_home: PathInfo::new(cortex_home.clone()),
+        config_dir: PathInfo::new(cortex_home.clone()),
+        data_dir: PathInfo::new(cortex_home.clone()),
+        cache_dir: PathInfo::new(cortex_home.join("cache")),
+        sessions_dir: PathInfo::new(cortex_home.join("sessions")),
+        plugins_dir: PathInfo::new(cortex_home.join("plugins")),
+        skills_dir: PathInfo::new(cortex_home.join("skills")),
+        agents_dir: PathInfo::new(cortex_home.join("agents")),
+        mcp_dir: PathInfo::new(cortex_home.join("mcp")),
+        logs_dir: PathInfo::new(cortex_home.join("logs")),
+        snapshots_dir: PathInfo::new(cortex_home.join("snapshots")),
         temp_dir: PathInfo::new(std::env::temp_dir().join("Cortex")),
     };
 
     if args.json {
         println!("{}", serde_json::to_string_pretty(&output)?);
     } else {
-        println!("Fabric Paths");
+        println!("Cortex Paths");
         println!("{}", "=".repeat(70));
         println!("{:<20} {:<40} {:>8}", "Directory", "Path", "Status");
         println!("{}", "-".repeat(70));
 
         let paths = [
-            ("Fabric Home", &output.fabric_home),
+            ("Cortex Home", &output.cortex_home),
             ("Config", &output.config_dir),
             ("Data", &output.data_dir),
             ("Cache", &output.cache_dir),
@@ -1448,11 +1448,11 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
 // Main entry point
 // =============================================================================
 
-/// Get the fabric home directory.
-fn get_fabric_home() -> PathBuf {
+/// Get the Cortex home directory.
+fn get_cortex_home() -> PathBuf {
     dirs::home_dir()
-        .map(|h| h.join(".fabric"))
-        .unwrap_or_else(|| PathBuf::from(".fabric"))
+        .map(|h| h.join(".cortex"))
+        .unwrap_or_else(|| PathBuf::from(".cortex"))
 }
 
 impl DebugCli {

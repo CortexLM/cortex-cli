@@ -103,7 +103,7 @@ const EncodingContext = createContext<EncodingContextValue>();
 // Storage Keys
 // ============================================================================
 
-const STORAGE_KEY_FILE_ENCODINGS = "fabric_file_encodings";
+const STORAGE_KEY_FILE_ENCODINGS = "cortex_file_encodings";
 
 // ============================================================================
 // Provider

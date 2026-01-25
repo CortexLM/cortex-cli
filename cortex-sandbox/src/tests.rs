@@ -1,4 +1,4 @@
-//! Tests for Fabric Sandbox module.
+//! Tests for Cortex Sandbox module.
 //!
 //! These tests verify:
 //! 1. Sandbox availability detection across platforms

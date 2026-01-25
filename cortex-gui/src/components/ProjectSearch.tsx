@@ -10,9 +10,9 @@ import { Icon } from "./ui/Icon";
 import { MultiLineSearchInput } from "./MultiLineSearchInput";
 
 // Search history constants
-const SEARCH_HISTORY_KEY = "fabric_search_history";
-const INCLUDE_HISTORY_KEY = "fabric_include_history";
-const EXCLUDE_HISTORY_KEY = "fabric_exclude_history";
+const SEARCH_HISTORY_KEY = "cortex_search_history";
+const INCLUDE_HISTORY_KEY = "cortex_include_history";
+const EXCLUDE_HISTORY_KEY = "cortex_exclude_history";
 const MAX_SEARCH_HISTORY = 20;
 const MAX_PATTERN_HISTORY = 15;
 

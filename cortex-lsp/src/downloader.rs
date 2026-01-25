@@ -10,7 +10,7 @@ use tokio::process::Command;
 use tracing::{debug, info};
 
 /// Default directory for storing LSP servers.
-const LSP_SERVERS_DIR: &str = ".fabric/lsp-servers";
+const LSP_SERVERS_DIR: &str = ".cortex/lsp-servers";
 
 /// Progress callback type for download progress reporting.
 pub type ProgressCallback = Box<dyn Fn(u64, u64) + Send + Sync>;
@@ -98,7 +98,7 @@ impl LspDownloader {
         let base_dir = home.join(LSP_SERVERS_DIR);
 
         let client = reqwest::Client::builder()
-            .user_agent("fabric-lsp/0.1.0")
+            .user_agent("Cortex-lsp/0.1.0")
             .build()
             .map_err(|e| LspError::Communication(format!("Failed to create HTTP client: {}", e)))?;
 
@@ -109,7 +109,7 @@ impl LspDownloader {
     pub fn with_base_dir(base_dir: impl Into<PathBuf>) -> Result<Self> {
         let base_dir = base_dir.into();
         let client = reqwest::Client::builder()
-            .user_agent("fabric-lsp/0.1.0")
+            .user_agent("Cortex-lsp/0.1.0")
             .build()
             .map_err(|e| LspError::Communication(format!("Failed to create HTTP client: {}", e)))?;
 

@@ -93,7 +93,7 @@ pub mod question;
 // Interactive input system
 pub mod interactive;
 
-// Bridge to fabric-core (legacy, being phased out)
+// Bridge to Cortex-core (legacy, being phased out)
 pub mod bridge;
 
 // Application runner
