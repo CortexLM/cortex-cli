@@ -2,12 +2,10 @@
 
 #![cfg(windows)]
 
-use std::ffi::OsStr;
 use std::io::{self, Read, Write};
-use std::mem::{MaybeUninit, size_of, zeroed};
+use std::mem::{size_of, zeroed};
 use std::os::windows::ffi::OsStrExt;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
-use std::path::Path;
 use std::process::ExitStatus;
 use std::ptr::{null, null_mut};
 
@@ -372,7 +370,7 @@ impl ConPty {
         }
 
         // Check if quoting is needed
-        if !arg.contains(|c: char| c == ' ' || c == '\t' || c == '"' || c == '\\') {
+        if !arg.contains([' ', '\t', '"', '\\']) {
             return arg.to_string();
         }
 

@@ -213,7 +213,7 @@ impl PolicyManager {
 
         // Get heuristic result
         let (heuristic_decision, heuristic_danger) = self.heuristic_policy.evaluate_with_details(
-            &[std::iter::once(parsed.program.clone())
+            [std::iter::once(parsed.program.clone())
                 .chain(parsed.args.iter().cloned())
                 .collect::<Vec<_>>()]
             .concat()

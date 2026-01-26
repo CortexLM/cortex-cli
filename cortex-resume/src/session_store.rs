@@ -88,9 +88,8 @@ async fn atomic_write(path: &Path, content: &[u8]) -> std::io::Result<()> {
                 }
             }
         }
-        fs::rename(&temp_path, path).await.map_err(|e| {
+        fs::rename(&temp_path, path).await.inspect_err(|e| {
             let _ = std::fs::remove_file(&temp_path);
-            e
         })?;
     }
 

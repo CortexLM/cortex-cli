@@ -242,10 +242,10 @@ fn fuzzy_match(haystack: &str, needle: &str) -> bool {
 
     let mut needle_chars = needle.chars().peekable();
     for c in haystack.chars() {
-        if let Some(&nc) = needle_chars.peek() {
-            if c == nc {
-                needle_chars.next();
-            }
+        if let Some(&nc) = needle_chars.peek()
+            && c == nc
+        {
+            needle_chars.next();
         }
         if needle_chars.peek().is_none() {
             return true;

@@ -1,7 +1,5 @@
 //! String and path sanitization utilities
 
-use std::path::{Path, PathBuf};
-
 /// Sanitize a filename by removing/replacing unsafe characters
 pub fn sanitize_filename(filename: &str) -> String {
     filename

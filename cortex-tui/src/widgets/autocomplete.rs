@@ -413,7 +413,7 @@ pub fn file_matches_to_items(matches: &[crate::search::FileMatch]) -> Vec<Autoco
             AutocompleteItem::new(
                 &file_match.filename,
                 &file_match.relative_path,
-                &format!("Score: {}", file_match.score),
+                format!("Score: {}", file_match.score),
             )
             .with_icon('#') // File icon
             .with_category("files".to_string())

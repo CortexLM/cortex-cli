@@ -145,8 +145,8 @@ impl PermissionPrompt {
         let mut output = String::new();
 
         // Header
-        output.push_str(&"🔐 Permission Request\n".to_string());
-        output.push_str(&"─────────────────────\n".to_string());
+        output.push_str("🔐 Permission Request\n");
+        output.push_str("─────────────────────\n");
 
         // Tool and action
         output.push_str(&format!("Tool: {}\n", self.tool));

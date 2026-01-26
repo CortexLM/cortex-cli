@@ -174,12 +174,12 @@ impl SkillMetadata {
         }
 
         // Short description validation: max 1024 chars
-        if let Some(ref short_desc) = self.short_description {
-            if short_desc.len() > MAX_SHORT_DESCRIPTION_LEN {
-                return Err(CortexError::InvalidInput(format!(
-                    "Skill short_description must be at most {MAX_SHORT_DESCRIPTION_LEN} characters"
-                )));
-            }
+        if let Some(ref short_desc) = self.short_description
+            && short_desc.len() > MAX_SHORT_DESCRIPTION_LEN
+        {
+            return Err(CortexError::InvalidInput(format!(
+                "Skill short_description must be at most {MAX_SHORT_DESCRIPTION_LEN} characters"
+            )));
         }
 
         Ok(())
@@ -355,11 +355,11 @@ impl SkillRegistry {
         // This ensures higher priority skills overwrite lower priority ones in the registry
 
         // 4. Admin skills (lowest priority, Unix only)
-        if let Some(ref admin_dir) = self.admin_dir {
-            if admin_dir.exists() {
-                let skills = self.scan_directory(admin_dir, SkillScope::Admin)?;
-                all_skills.extend(skills);
-            }
+        if let Some(ref admin_dir) = self.admin_dir
+            && admin_dir.exists()
+        {
+            let skills = self.scan_directory(admin_dir, SkillScope::Admin)?;
+            all_skills.extend(skills);
         }
 
         // 3. System/plugin skills
@@ -377,11 +377,11 @@ impl SkillRegistry {
         }
 
         // 1. Repo skills (highest priority)
-        if let Some(ref repo_dir) = self.repo_dir {
-            if repo_dir.exists() {
-                let skills = self.scan_directory(repo_dir, SkillScope::Repo)?;
-                all_skills.extend(skills);
-            }
+        if let Some(ref repo_dir) = self.repo_dir
+            && repo_dir.exists()
+        {
+            let skills = self.scan_directory(repo_dir, SkillScope::Repo)?;
+            all_skills.extend(skills);
         }
 
         // Register all skills (later entries overwrite earlier ones with same name)
@@ -462,10 +462,9 @@ impl SkillRegistry {
             if matches!(
                 ext,
                 "md" | "py" | "sh" | "js" | "ts" | "json" | "yaml" | "yml" | "txt"
-            ) {
-                if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
-                    files.push(name.to_string());
-                }
+            ) && let Some(name) = path.file_name().and_then(|n| n.to_str())
+            {
+                files.push(name.to_string());
             }
 
             // Include script directories

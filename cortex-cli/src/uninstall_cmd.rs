@@ -558,7 +558,7 @@ fn collect_windows_items() -> Result<Vec<RemovalItem>> {
 }
 
 /// Collect shell completion file locations.
-fn collect_completion_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
+fn collect_completion_items(_home_dir: &Path) -> Result<Vec<RemovalItem>> {
     let mut items = Vec::new();
 
     #[cfg(not(target_os = "windows"))]
@@ -827,7 +827,7 @@ fn validate_path_safety(path: &Path) -> Result<()> {
 
 /// Clean up shell completion references from rc files.
 fn clean_shell_completions() -> Result<()> {
-    let home_dir = dirs::home_dir().context("Could not determine home directory")?;
+    let _home_dir = dirs::home_dir().context("Could not determine home directory")?;
 
     #[cfg(not(target_os = "windows"))]
     {

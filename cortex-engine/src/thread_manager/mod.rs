@@ -14,7 +14,6 @@ mod tests;
 
 use once_cell::sync::OnceCell;
 use std::sync::Arc;
-use tokio::sync::RwLock;
 
 pub use state::*;
 pub use thread::*;

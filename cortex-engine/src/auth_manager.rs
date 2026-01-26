@@ -36,7 +36,7 @@ use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use tokio::sync::RwLock;
-use tracing::{debug, error, info, trace, warn};
+use tracing::{debug, info, trace, warn};
 
 /// Default service name for keyring entries.
 const KEYRING_SERVICE: &str = "Cortex-cli";
@@ -253,21 +253,12 @@ impl AuthManagerConfig {
 }
 
 /// Cached authentication state.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 struct CachedAuth {
     /// The cached token.
     token: Option<AuthToken>,
     /// Time of last refresh.
     last_refresh: Option<Instant>,
-}
-
-impl Default for CachedAuth {
-    fn default() -> Self {
-        Self {
-            token: None,
-            last_refresh: None,
-        }
-    }
 }
 
 /// Centralized authentication manager providing a single source of truth
@@ -328,11 +319,12 @@ impl AuthManager {
         // First check cache
         {
             let cache = self.cache.read().await;
-            if let Some(ref token) = cache.token {
-                if !token.is_expired() && !token.expires_soon(self.config.refresh_threshold_secs) {
-                    trace!("AuthManager.auth: returning cached token");
-                    return Ok(token.clone());
-                }
+            if let Some(ref token) = cache.token
+                && !token.is_expired()
+                && !token.expires_soon(self.config.refresh_threshold_secs)
+            {
+                trace!("AuthManager.auth: returning cached token");
+                return Ok(token.clone());
             }
         }
 
@@ -392,10 +384,10 @@ impl AuthManager {
 
         // Clear auth file if exists
         let auth_file = self.config.cortex_home.join("auth.json");
-        if auth_file.exists() {
-            if let Err(e) = tokio::fs::remove_file(&auth_file).await {
-                warn!("AuthManager.logout: failed to remove auth file: {}", e);
-            }
+        if auth_file.exists()
+            && let Err(e) = tokio::fs::remove_file(&auth_file).await
+        {
+            warn!("AuthManager.logout: failed to remove auth file: {}", e);
         }
 
         Ok(())
@@ -511,7 +503,7 @@ impl AuthManager {
                 .and_then(|t| t.refresh_token().map(|s| s.to_string()))
         };
 
-        let refresh_token = refresh_token
+        let _refresh_token = refresh_token
             .ok_or_else(|| AuthError::RefreshFailed("No refresh token available".to_string()))?;
 
         // Note: Actual token refresh would be implemented here
@@ -527,11 +519,11 @@ impl AuthManager {
         trace!("AuthManager.load_from_storage: loading credentials");
 
         // Check environment variables first if enabled
-        if self.config.enable_env_api_key {
-            if let Some(token) = self.load_from_env() {
-                debug!("AuthManager: loaded credentials from environment");
-                return Ok(Some(token));
-            }
+        if self.config.enable_env_api_key
+            && let Some(token) = self.load_from_env()
+        {
+            debug!("AuthManager: loaded credentials from environment");
+            return Ok(Some(token));
         }
 
         // Try to load from keyring
@@ -626,23 +618,23 @@ impl AuthManager {
             serde_json::from_str(&content).map_err(|e| AuthError::ParseError(e.to_string()))?;
 
         // Check for API key
-        if let Some(api_key) = auth_data.get("OPENAI_API_KEY").and_then(|v| v.as_str()) {
-            if !api_key.is_empty() {
-                return Ok(Some(AuthToken::new(api_key, "Bearer", "openai")));
-            }
+        if let Some(api_key) = auth_data.get("OPENAI_API_KEY").and_then(|v| v.as_str())
+            && !api_key.is_empty()
+        {
+            return Ok(Some(AuthToken::new(api_key, "Bearer", "openai")));
         }
 
         // Check for tokens
-        if let Some(tokens) = auth_data.get("tokens") {
-            if let Some(access_token) = tokens.get("access_token").and_then(|v| v.as_str()) {
-                let mut token = AuthToken::new(access_token, "Bearer", "chatgpt");
+        if let Some(tokens) = auth_data.get("tokens")
+            && let Some(access_token) = tokens.get("access_token").and_then(|v| v.as_str())
+        {
+            let mut token = AuthToken::new(access_token, "Bearer", "chatgpt");
 
-                if let Some(refresh_token) = tokens.get("refresh_token").and_then(|v| v.as_str()) {
-                    token = token.with_refresh_token(refresh_token);
-                }
-
-                return Ok(Some(token));
+            if let Some(refresh_token) = tokens.get("refresh_token").and_then(|v| v.as_str()) {
+                token = token.with_refresh_token(refresh_token);
             }
+
+            return Ok(Some(token));
         }
 
         Ok(None)

@@ -660,12 +660,11 @@ impl TurnDiffTracker {
 
         // If that fails (file doesn't exist), canonicalize the parent and append filename
         // This ensures consistent paths even for non-existent files
-        if let Some(parent) = path.parent() {
-            if let Ok(canonical_parent) = dunce::canonicalize(parent) {
-                if let Some(filename) = path.file_name() {
-                    return canonical_parent.join(filename);
-                }
-            }
+        if let Some(parent) = path.parent()
+            && let Ok(canonical_parent) = dunce::canonicalize(parent)
+            && let Some(filename) = path.file_name()
+        {
+            return canonical_parent.join(filename);
         }
 
         // Fallback to the original path
@@ -788,10 +787,10 @@ fn file_mode_for_path(path: &Path) -> Option<FileMode> {
 #[cfg(not(unix))]
 fn file_mode_for_path(path: &Path) -> Option<FileMode> {
     // Check for symlink on Windows
-    if let Ok(meta) = fs::symlink_metadata(path) {
-        if meta.file_type().is_symlink() {
-            return Some(FileMode::Symlink);
-        }
+    if let Ok(meta) = fs::symlink_metadata(path)
+        && meta.file_type().is_symlink()
+    {
+        return Some(FileMode::Symlink);
     }
     Some(FileMode::Regular)
 }

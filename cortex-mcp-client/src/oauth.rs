@@ -528,13 +528,10 @@ fn delete_tokens_from_file(key: &str) -> Result<bool> {
 // OAuth 2.0 Flow Types
 // ============================================================================
 
-use base64::Engine;
 use oauth2::{
     AuthorizationCode, CsrfToken, PkceCodeChallenge, PkceCodeVerifier, RedirectUrl,
     TokenResponse as OAuth2TokenResponse, basic::BasicClient,
 };
-use rand::Rng;
-use url::Url;
 
 /// OAuth configuration for an MCP server.
 #[derive(Debug, Clone)]

@@ -42,7 +42,7 @@ impl InstallMethod {
             if which_exists("winget") {
                 return Self::WinGet;
             }
-            return Self::PowerShellScript;
+            Self::PowerShellScript
         }
 
         #[cfg(not(windows))]

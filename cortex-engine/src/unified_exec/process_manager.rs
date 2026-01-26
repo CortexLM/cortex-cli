@@ -4,10 +4,9 @@
 
 use std::collections::HashMap;
 use std::collections::HashSet;
-use std::sync::Arc;
 use std::time::Instant;
 
-use tokio::sync::{Mutex, RwLock, mpsc};
+use tokio::sync::{Mutex, mpsc};
 use uuid::Uuid;
 
 use super::head_tail_buffer::HeadTailBuffer;

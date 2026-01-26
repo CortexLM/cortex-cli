@@ -311,11 +311,11 @@ impl FileSearchManager {
             state.latest_query = query.clone();
 
             // Cancel obsolete search if query changed significantly
-            if let Some(ref active) = state.active_search {
-                if !query.starts_with(&active.query) {
-                    active.cancellation_token.store(true, Ordering::Relaxed);
-                    state.active_search = None;
-                }
+            if let Some(ref active) = state.active_search
+                && !query.starts_with(&active.query)
+            {
+                active.cancellation_token.store(true, Ordering::Relaxed);
+                state.active_search = None;
             }
 
             // Schedule a new search if not already scheduled
@@ -415,10 +415,10 @@ impl FileSearchManager {
             // Clear active search
             {
                 let mut state = state.lock().expect("lock poisoned");
-                if let Some(ref active) = state.active_search {
-                    if Arc::ptr_eq(&active.cancellation_token, &cancellation_token) {
-                        state.active_search = None;
-                    }
+                if let Some(ref active) = state.active_search
+                    && Arc::ptr_eq(&active.cancellation_token, &cancellation_token)
+                {
+                    state.active_search = None;
                 }
             }
 

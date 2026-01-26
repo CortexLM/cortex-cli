@@ -248,7 +248,7 @@ pub async fn spawn_sandboxed_process(
         let mut cmd = Command::new(&command[0]);
         cmd.args(&command[1..]).current_dir(cwd).envs(env);
 
-        return cmd.spawn().map_err(|e| crate::error::CortexError::Io(e));
+        return cmd.spawn().map_err(crate::error::CortexError::Io);
     }
 
     let config = WindowsBackend::create_sandbox_config(policy, writable_roots);
@@ -275,7 +275,7 @@ pub async fn spawn_sandboxed_process(
                 cmd.env(CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR, "1");
             }
 
-            cmd.spawn().map_err(|e| crate::error::CortexError::Io(e))
+            cmd.spawn().map_err(crate::error::CortexError::Io)
         }
         Err(e) => {
             warn!(
@@ -287,7 +287,7 @@ pub async fn spawn_sandboxed_process(
             let mut cmd = Command::new(&command[0]);
             cmd.args(&command[1..]).current_dir(cwd).envs(env);
 
-            cmd.spawn().map_err(|e| crate::error::CortexError::Io(e))
+            cmd.spawn().map_err(crate::error::CortexError::Io)
         }
     }
 }

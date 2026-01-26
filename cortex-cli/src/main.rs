@@ -822,19 +822,19 @@ async fn list_sessions(
             }
 
             // Parse session timestamp for date filtering
-            if since_date.is_some() || until_date.is_some() {
-                if let Ok(session_time) = DateTime::parse_from_rfc3339(&s.timestamp) {
-                    let session_utc = session_time.with_timezone(&Utc);
-                    if let Some(ref since) = since_date {
-                        if session_utc < *since {
-                            return false;
-                        }
-                    }
-                    if let Some(ref until) = until_date {
-                        if session_utc > *until {
-                            return false;
-                        }
-                    }
+            if (since_date.is_some() || until_date.is_some())
+                && let Ok(session_time) = DateTime::parse_from_rfc3339(&s.timestamp)
+            {
+                let session_utc = session_time.with_timezone(&Utc);
+                if let Some(ref since) = since_date
+                    && session_utc < *since
+                {
+                    return false;
+                }
+                if let Some(ref until) = until_date
+                    && session_utc > *until
+                {
+                    return false;
                 }
             }
 

@@ -9,7 +9,7 @@
 //! - Exponential backoff is used for retry logic
 //! - Token rotation is handled automatically
 
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
 use crate::SecureAuthData;
 use crate::error::{AuthError, AuthErrorKind};

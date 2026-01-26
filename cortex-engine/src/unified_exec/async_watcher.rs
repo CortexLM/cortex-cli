@@ -2,13 +2,12 @@
 //!
 //! Provides asynchronous watching and streaming of process output.
 
-use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::Notify;
 use tokio::sync::mpsc;
-use tokio::time::{Instant, Sleep};
+use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
 /// Grace period after exit to collect trailing output.

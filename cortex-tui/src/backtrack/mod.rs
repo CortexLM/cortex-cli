@@ -45,9 +45,10 @@ pub use integration::{
 use std::time::{Duration, Instant};
 
 /// The current phase of the backtrack state machine.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub enum BacktrackPhase {
     /// Default state - no backtrack action in progress.
+    #[default]
     Idle,
     /// First Esc has been pressed, waiting for second Esc within timeout.
     Primed {
@@ -59,12 +60,6 @@ pub enum BacktrackPhase {
         /// Current position in the history (0 = most recent).
         position: usize,
     },
-}
-
-impl Default for BacktrackPhase {
-    fn default() -> Self {
-        Self::Idle
-    }
 }
 
 /// Main state container for the backtrack system.
@@ -298,10 +293,10 @@ impl BacktrackState {
     ///
     /// Should be called periodically (e.g., on tick events).
     pub fn check_timeout(&mut self) {
-        if let BacktrackPhase::Primed { since } = &self.phase {
-            if since.elapsed() >= self.prime_timeout {
-                self.phase = BacktrackPhase::Idle;
-            }
+        if let BacktrackPhase::Primed { since } = &self.phase
+            && since.elapsed() >= self.prime_timeout
+        {
+            self.phase = BacktrackPhase::Idle;
         }
     }
 

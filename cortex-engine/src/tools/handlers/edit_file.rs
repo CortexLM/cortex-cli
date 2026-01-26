@@ -106,9 +106,8 @@ fn atomic_write_file(path: &Path, content: &str) -> std::io::Result<()> {
                 }
             }
         }
-        fs::rename(&temp_path, path).map_err(|e| {
+        fs::rename(&temp_path, path).inspect_err(|e| {
             let _ = fs::remove_file(&temp_path);
-            e
         })?;
     }
 

@@ -12,7 +12,7 @@ use std::net::TcpListener;
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
-use tracing::{debug, error, info, warn};
+use tracing::{debug, info, warn};
 use url::Url;
 
 use crate::oauth::{OAuthConfig, OAuthTokens, exchange_code_for_tokens, start_oauth_flow};
@@ -128,7 +128,7 @@ fn wait_for_callback(listener: TcpListener, timeout: Duration) -> Result<Callbac
         .context("Failed to set listener to blocking mode")?;
 
     // Use a channel to communicate between threads
-    let (tx, rx) = mpsc::channel();
+    let (_tx, rx) = mpsc::channel();
 
     // Spawn a thread to handle the callback
     let handle = thread::spawn(move || -> Result<CallbackResult> {
