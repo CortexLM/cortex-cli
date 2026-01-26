@@ -371,6 +371,10 @@ struct ConfigCommand {
     #[arg(long)]
     json: bool,
 
+    /// Output compact/minified JSON (single line, no whitespace). Only used with --json
+    #[arg(long, requires = "json")]
+    compact: bool,
+
     /// Edit configuration interactively
     #[arg(long)]
     edit: bool,
@@ -919,7 +923,11 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
             "cwd": config.cwd,
             "cortex_home": config.cortex_home,
         });
-        println!("{}", serde_json::to_string_pretty(&json)?);
+        if config_cli.compact {
+            println!("{}", serde_json::to_string(&json)?);
+        } else {
+            println!("{}", serde_json::to_string_pretty(&json)?);
+        }
     } else if config_cli.edit {
         let config_path = config.cortex_home.join("config.toml");
         let editor = std::env::var("EDITOR").unwrap_or_else(|_| "nano".to_string());
