@@ -321,7 +321,7 @@ struct LogoutCommand {
 #[derive(Args)]
 struct CompletionCommand {
     /// Shell to generate completions for
-    #[arg(value_enum, default_value_t = Shell::Bash)]
+    #[arg(value_enum, default_value_t = Shell::Bash, ignore_case = true)]
     shell: Shell,
 }
 
