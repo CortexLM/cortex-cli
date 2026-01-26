@@ -66,6 +66,12 @@ members = [
     "cortex-experimental",
     "cortex-commands",
     
+    # CLI - LM Studio Integration
+    "cortex-lmstudio",
+    
+    # CLI - Ollama Integration
+    "cortex-ollama",
+    
     # CLI - TUI
     "cortex-core",
     "cortex-tui",
@@ -199,6 +205,8 @@ cortex-migrations = { path = "cortex-migrations" }
 cortex-experimental = { path = "cortex-experimental" }
 cortex-linux-sandbox = { path = "cortex-linux-sandbox" }
 cortex-windows-sandbox = { path = "cortex-windows-sandbox" }
+cortex-lmstudio = { path = "cortex-lmstudio" }
+cortex-ollama = { path = "cortex-ollama" }
 
 # OpenTUI crates
 opentui = { path = "opentui-rs" }
