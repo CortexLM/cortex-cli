@@ -472,6 +472,9 @@ async fn main() -> Result<()> {
 
     match cli.command {
         None => {
+            // Check if this is the first run and prompt for completion setup
+            cortex_cli::completion_setup::maybe_prompt_completion_setup();
+
             let initial_prompt = if !cli.interactive.prompt.is_empty() {
                 Some(cli.interactive.prompt.join(" "))
             } else {
