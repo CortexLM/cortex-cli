@@ -56,6 +56,21 @@ impl ImportCommand {
             // Read from local file (expand tilde to home directory)
             let path = expand_home_path(Path::new(&self.source))
                 .map_err(|e| anyhow::anyhow!("Failed to expand path: {}", e))?;
+
+            // Check if the file exists and provide helpful error message
+            if !path.exists() {
+                eprintln!("Error: File not found: {}", path.display());
+                eprintln!();
+                eprintln!("Please check that:");
+                eprintln!("  - The file path is spelled correctly");
+                eprintln!("  - The file exists at the specified location");
+                eprintln!("  - You have permission to read the file");
+                eprintln!();
+                eprintln!("Tip: Session export files are typically saved with a .json extension.");
+                eprintln!("     Use 'cortex export <session-id>' to create an export file first.");
+                std::process::exit(1);
+            }
+
             std::fs::read_to_string(&path)
                 .with_context(|| format!("Failed to read file: {}", path.display()))?
         };
