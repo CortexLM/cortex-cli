@@ -374,6 +374,10 @@ struct ConfigCommand {
     /// Edit configuration interactively
     #[arg(long)]
     edit: bool,
+
+    /// List all available profiles (built-in and custom)
+    #[arg(long = "list-profiles")]
+    list_profiles: bool,
 }
 
 /// Sandbox debug commands.
@@ -912,7 +916,9 @@ async fn list_sessions(
 async fn show_config(config_cli: ConfigCommand) -> Result<()> {
     let config = cortex_engine::Config::default();
 
-    if config_cli.json {
+    if config_cli.list_profiles {
+        list_profiles(&config).await?;
+    } else if config_cli.json {
         let json = serde_json::json!({
             "model": config.model,
             "provider": config.model_provider_id,
@@ -960,7 +966,84 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
         println!("  Cortex Home: {}", config.cortex_home.display());
         println!("\nUse --json for machine-readable output");
         println!("Use --edit to open config in your editor");
+        println!("Use --list-profiles to see available profiles");
     }
+    Ok(())
+}
+
+/// List all available profiles (built-in and custom from config.toml).
+async fn list_profiles(config: &cortex_engine::Config) -> Result<()> {
+    use cortex_engine::agent::AgentProfile;
+    use cortex_engine::config::load_merged_config;
+
+    // Load built-in profiles
+    let builtin_profiles = AgentProfile::defaults();
+
+    // Load custom profiles from config.toml
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let (config_toml, _) = load_merged_config(&config.cortex_home, &cwd).await?;
+
+    println!("Available Profiles:");
+    println!("{:-<70}", "");
+
+    // Display built-in profiles
+    println!("\nBuilt-in Profiles:");
+    for (name, profile) in &builtin_profiles {
+        println!("\n  {} (built-in)", name);
+        println!("    Description: {}", profile.description);
+        if let Some(ref model) = profile.model_overrides.model {
+            println!("    Model: {}", model);
+        }
+        if !profile.tool_permissions.is_empty() {
+            let perms: Vec<String> = profile
+                .tool_permissions
+                .iter()
+                .take(3)
+                .map(|(k, v)| format!("{}: {:?}", k, v))
+                .collect();
+            let suffix = if profile.tool_permissions.len() > 3 {
+                format!(" (+{} more)", profile.tool_permissions.len() - 3)
+            } else {
+                String::new()
+            };
+            println!("    Tool Permissions: {}{}", perms.join(", "), suffix);
+        }
+    }
+
+    // Display custom profiles from config.toml
+    if !config_toml.profiles.is_empty() {
+        println!("\nCustom Profiles (from config.toml):");
+        for (name, profile) in &config_toml.profiles {
+            println!("\n  {} (custom)", name);
+            if let Some(ref model) = profile.model {
+                println!("    Model: {}", model);
+            }
+            if let Some(ref provider) = profile.model_provider {
+                println!("    Provider: {}", provider);
+            }
+            if let Some(ref approval) = profile.approval_policy {
+                println!("    Approval Policy: {:?}", approval);
+            }
+            if let Some(ref sandbox) = profile.sandbox_mode {
+                println!("    Sandbox Mode: {:?}", sandbox);
+            }
+            if let Some(ref instructions) = profile.instructions {
+                let truncated = if instructions.len() > 50 {
+                    format!("{}...", &instructions[..50])
+                } else {
+                    instructions.clone()
+                };
+                println!("    Instructions: {}", truncated);
+            }
+        }
+    } else {
+        println!("\nNo custom profiles defined in config.toml.");
+    }
+
+    println!("\n{:-<70}", "");
+    println!("To use a profile: cortex --profile <name>");
+    println!("To define custom profiles, add [profiles.<name>] sections to config.toml");
+
     Ok(())
 }
 
