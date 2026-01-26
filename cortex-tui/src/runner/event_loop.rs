@@ -1342,6 +1342,10 @@ impl EventLoop {
 
                     // Priority 4: Double Ctrl+C to quit
                     if self.app_state.handle_ctrl_c() {
+                        // Restore terminal state before quitting to ensure cursor is visible
+                        // This fixes the issue where cursor remains hidden after Ctrl+C during a spinner
+                        terminal.show_cursor()?;
+
                         self.app_state.set_quit();
                         return Ok(());
                     } else {
