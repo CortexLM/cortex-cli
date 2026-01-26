@@ -174,6 +174,9 @@ enum Commands {
     /// Generate shell completion scripts
     Completion(CompletionCommand),
 
+    /// Generate man page
+    Man(ManCommand),
+
     /// Run commands within a Cortex-provided sandbox
     #[command(visible_alias = "sb")]
     Sandbox(SandboxArgs),
@@ -323,6 +326,14 @@ struct CompletionCommand {
     /// Shell to generate completions for
     #[arg(value_enum, default_value_t = Shell::Bash, ignore_case = true)]
     shell: Shell,
+}
+
+/// Man page generation command.
+#[derive(Args)]
+struct ManCommand {
+    /// Output directory for man page (defaults to stdout if not specified)
+    #[arg(short, long, value_name = "DIR")]
+    output: Option<PathBuf>,
 }
 
 /// Resume command.
@@ -524,6 +535,10 @@ async fn main() -> Result<()> {
             generate_completions(completion_cli.shell);
             Ok(())
         }
+        Some(Commands::Man(man_cli)) => {
+            generate_man_page(man_cli.output)?;
+            Ok(())
+        }
         Some(Commands::Sandbox(sandbox_args)) => match sandbox_args.cmd {
             SandboxCommand::Macos(cmd) => {
                 cortex_cli::debug_sandbox::run_command_under_seatbelt(cmd, None).await
@@ -703,6 +718,26 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
 fn generate_completions(shell: Shell) {
     let mut cmd = Cli::command();
     generate(shell, &mut cmd, "Cortex", &mut io::stdout());
+}
+
+fn generate_man_page(output_dir: Option<PathBuf>) -> Result<()> {
+    let cmd = Cli::command();
+    let man = clap_mangen::Man::new(cmd);
+
+    match output_dir {
+        Some(dir) => {
+            std::fs::create_dir_all(&dir)?;
+            let path = dir.join("Cortex.1");
+            let mut file = std::fs::File::create(&path)?;
+            man.render(&mut file)?;
+            eprintln!("Man page written to: {}", path.display());
+        }
+        None => {
+            man.render(&mut io::stdout())?;
+        }
+    }
+
+    Ok(())
 }
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
