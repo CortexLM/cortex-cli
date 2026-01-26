@@ -2,26 +2,35 @@
 
 use crate::diff::UnifiedDiff;
 use crate::error::Result;
-use cortex_snapshot::{Snapshot, SnapshotManager};
+use cortex_snapshot::{DEFAULT_MAX_SNAPSHOTS, Snapshot, SnapshotManager, SnapshotStorage};
 use std::path::PathBuf;
-use tracing::{debug, info};
+use tracing::{debug, info, warn};
 
 /// Service for managing snapshots during agent turns.
 pub struct SnapshotService {
     manager: SnapshotManager,
+    storage: SnapshotStorage,
     before_snapshot: Option<Snapshot>,
     after_snapshot: Option<Snapshot>,
     target_files: Vec<PathBuf>,
+    /// Counter for cleanup frequency (cleanup every N operations).
+    operation_count: usize,
 }
+
+/// Cleanup frequency: run cleanup every N snapshot operations.
+const CLEANUP_FREQUENCY: usize = 10;
 
 impl SnapshotService {
     /// Create a new snapshot service.
     pub fn new(workspace_root: impl Into<PathBuf>, data_dir: impl Into<PathBuf>) -> Self {
+        let data_dir = data_dir.into();
         Self {
-            manager: SnapshotManager::new(workspace_root, data_dir),
+            manager: SnapshotManager::new(workspace_root, &data_dir),
+            storage: SnapshotStorage::new(&data_dir),
             before_snapshot: None,
             after_snapshot: None,
             target_files: Vec::new(),
+            operation_count: 0,
         }
     }
 
@@ -38,6 +47,10 @@ impl SnapshotService {
     /// Take a 'before' snapshot.
     pub async fn take_before(&mut self) -> Result<()> {
         info!("Taking 'before' snapshot");
+
+        // Periodic cleanup to prevent accumulation
+        self.maybe_cleanup().await;
+
         let snapshot = self
             .manager
             .create()
@@ -104,10 +117,65 @@ impl SnapshotService {
     }
 
     /// Reset the service state.
+    /// Also triggers cleanup of old snapshots to prevent accumulation.
     pub fn reset(&mut self) {
         self.before_snapshot = None;
         self.after_snapshot = None;
         self.target_files.clear();
+    }
+
+    /// Reset the service state with async cleanup.
+    /// This should be called when an error occurs to ensure orphaned snapshots are cleaned up.
+    pub async fn reset_with_cleanup(&mut self) {
+        self.before_snapshot = None;
+        self.after_snapshot = None;
+        self.target_files.clear();
+
+        // Force cleanup on error/reset
+        if let Err(e) = self.cleanup().await {
+            warn!("Failed to cleanup snapshots on reset: {}", e);
+        }
+    }
+
+    /// Perform periodic cleanup if the operation count threshold is reached.
+    async fn maybe_cleanup(&mut self) {
+        self.operation_count += 1;
+        if self.operation_count >= CLEANUP_FREQUENCY {
+            self.operation_count = 0;
+            if let Err(e) = self.cleanup().await {
+                warn!("Periodic snapshot cleanup failed: {}", e);
+            }
+        }
+    }
+
+    /// Clean up old snapshots to prevent accumulation.
+    pub async fn cleanup(&self) -> Result<()> {
+        debug!("Running snapshot cleanup");
+        let _removed = self
+            .storage
+            .cleanup_old_snapshots(Some(DEFAULT_MAX_SNAPSHOTS), None)
+            .await
+            .map_err(|e: cortex_snapshot::SnapshotError| {
+                crate::error::CortexError::Internal(e.to_string())
+            })?;
+        Ok(())
+    }
+
+    /// Clean up old snapshots with custom limits.
+    pub async fn cleanup_with_limits(
+        &self,
+        max_count: Option<usize>,
+        max_age_secs: Option<i64>,
+    ) -> Result<()> {
+        debug!("Running snapshot cleanup with custom limits");
+        let _removed = self
+            .storage
+            .cleanup_old_snapshots(max_count, max_age_secs)
+            .await
+            .map_err(|e: cortex_snapshot::SnapshotError| {
+                crate::error::CortexError::Internal(e.to_string())
+            })?;
+        Ok(())
     }
 }
 

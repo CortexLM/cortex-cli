@@ -1,11 +1,15 @@
 //! Snapshot storage and persistence.
 
-use crate::{Result, RevertPoint, Snapshot, SnapshotError};
+use crate::{
+    DEFAULT_MAX_SNAPSHOT_AGE_SECS, DEFAULT_MAX_SNAPSHOTS, Result, RevertPoint, Snapshot,
+    SnapshotError,
+};
+use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use tokio::fs;
-use tracing::{debug, info};
+use tracing::{debug, info, warn};
 
 /// Persistent storage for snapshots.
 pub struct SnapshotStorage {
@@ -127,6 +131,81 @@ impl SnapshotStorage {
                 removed += 1;
             }
             info!("Cleaned up {} old snapshots", removed);
+        }
+
+        Ok(removed)
+    }
+
+    /// Clean up old snapshots based on age and count limits.
+    /// This is the recommended method for automatic cleanup on errors.
+    pub async fn cleanup_old_snapshots(
+        &self,
+        max_count: Option<usize>,
+        max_age_secs: Option<i64>,
+    ) -> Result<usize> {
+        let max_count = max_count.unwrap_or(DEFAULT_MAX_SNAPSHOTS);
+        let max_age_secs = max_age_secs.unwrap_or(DEFAULT_MAX_SNAPSHOT_AGE_SECS);
+
+        let snapshots = self.list_snapshots().await?;
+        let mut removed = 0;
+        let now = Utc::now();
+
+        for (idx, snapshot) in snapshots.iter().enumerate() {
+            let should_remove = if idx >= max_count {
+                // Beyond max count
+                true
+            } else {
+                // Check age
+                let age_secs = (now - snapshot.created_at).num_seconds();
+                age_secs > max_age_secs
+            };
+
+            if should_remove {
+                if let Err(e) = self.delete_snapshot(&snapshot.id).await {
+                    warn!("Failed to delete old snapshot {}: {}", snapshot.id, e);
+                } else {
+                    removed += 1;
+                    debug!("Cleaned up old snapshot: {}", snapshot.id);
+                }
+            }
+        }
+
+        if removed > 0 {
+            info!("Cleaned up {} old/orphaned snapshots", removed);
+        }
+
+        Ok(removed)
+    }
+
+    /// Clean up snapshots for a specific session that are older than the given age.
+    /// Useful for cleaning up orphaned snapshots from failed sessions.
+    pub async fn cleanup_session_snapshots(
+        &self,
+        session_id: &str,
+        max_age_secs: Option<i64>,
+    ) -> Result<usize> {
+        let max_age_secs = max_age_secs.unwrap_or(DEFAULT_MAX_SNAPSHOT_AGE_SECS);
+        let snapshots = self.list_session_snapshots(session_id).await?;
+        let mut removed = 0;
+        let now = Utc::now();
+
+        for snapshot in snapshots {
+            let age_secs = (now - snapshot.created_at).num_seconds();
+            if age_secs > max_age_secs {
+                if let Err(e) = self.delete_snapshot(&snapshot.id).await {
+                    warn!("Failed to delete session snapshot {}: {}", snapshot.id, e);
+                } else {
+                    removed += 1;
+                    debug!("Cleaned up session snapshot: {}", snapshot.id);
+                }
+            }
+        }
+
+        if removed > 0 {
+            info!(
+                "Cleaned up {} old session snapshots for {}",
+                removed, session_id
+            );
         }
 
         Ok(removed)
