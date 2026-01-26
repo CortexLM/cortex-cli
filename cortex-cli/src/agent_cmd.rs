@@ -568,10 +568,45 @@ fn load_agents_from_dir(dir: &Path, source: AgentSource) -> Result<Vec<AgentInfo
     Ok(agents)
 }
 
+/// Read file with encoding detection (UTF-8, UTF-16 LE, UTF-16 BE).
+fn read_file_with_encoding(path: &Path) -> Result<String> {
+    let bytes =
+        std::fs::read(path).with_context(|| format!("Failed to read {}", path.display()))?;
+
+    // Try UTF-8 first
+    if let Ok(content) = String::from_utf8(bytes.clone()) {
+        return Ok(content);
+    }
+
+    // Try UTF-16 LE (common on Windows)
+    if bytes.len() >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE {
+        let u16_data: Vec<u16> = bytes[2..]
+            .chunks_exact(2)
+            .map(|c| u16::from_le_bytes([c[0], c[1]]))
+            .collect();
+        return String::from_utf16(&u16_data)
+            .map_err(|e| anyhow::anyhow!("UTF-16 LE decode error: {}", e));
+    }
+
+    // Try UTF-16 BE
+    if bytes.len() >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF {
+        let u16_data: Vec<u16> = bytes[2..]
+            .chunks_exact(2)
+            .map(|c| u16::from_be_bytes([c[0], c[1]]))
+            .collect();
+        return String::from_utf16(&u16_data)
+            .map_err(|e| anyhow::anyhow!("UTF-16 BE decode error: {}", e));
+    }
+
+    bail!(
+        "Unable to decode file as UTF-8 or UTF-16: {}",
+        path.display()
+    )
+}
+
 /// Load an agent from a markdown file with YAML frontmatter.
 fn load_agent_from_md(path: &Path, source: AgentSource) -> Result<AgentInfo> {
-    let content = std::fs::read_to_string(path)
-        .with_context(|| format!("Failed to read {}", path.display()))?;
+    let content = read_file_with_encoding(path)?;
 
     let (frontmatter, body) = parse_frontmatter(&content)?;
 
@@ -768,6 +803,22 @@ async fn run_list(args: ListArgs) -> Result<()> {
     Ok(())
 }
 
+/// Format color with visual preview using ANSI escape codes.
+fn format_color_preview(hex_color: &str) -> String {
+    // Parse hex color (e.g., "#FF5733" or "FF5733")
+    let hex = hex_color.trim_start_matches('#');
+    if hex.len() == 6 {
+        if let (Ok(r), Ok(g), Ok(b)) = (
+            u8::from_str_radix(&hex[0..2], 16),
+            u8::from_str_radix(&hex[2..4], 16),
+            u8::from_str_radix(&hex[4..6], 16),
+        ) {
+            return format!("\x1b[48;2;{};{};{}m   \x1b[0m {}", r, g, b, hex_color);
+        }
+    }
+    hex_color.to_string()
+}
+
 /// Show agent details command.
 async fn run_show(args: ShowArgs) -> Result<()> {
     let agents = load_all_agents()?;
@@ -817,7 +868,7 @@ async fn run_show(args: ShowArgs) -> Result<()> {
     }
 
     if let Some(ref color) = agent.color {
-        println!("Color: {color}");
+        println!("Color: {}", format_color_preview(color));
     }
 
     if !agent.tags.is_empty() {
@@ -1157,7 +1208,11 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         .ok_or_else(|| anyhow::anyhow!("Agent '{}' not found", args.name))?;
 
     if agent.native {
-        bail!("Cannot remove built-in agent '{}'", args.name);
+        eprintln!("Cannot remove built-in agent '{}'.", args.name);
+        eprintln!();
+        eprintln!("Alternative: Create a custom agent with the same name to override it:");
+        eprintln!("  cortex agent create --name {}", args.name);
+        bail!("Built-in agents cannot be removed");
     }
 
     let path = agent

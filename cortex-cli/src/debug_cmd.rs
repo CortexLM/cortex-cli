@@ -124,20 +124,21 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
 
     let environment = if args.env {
         let mut env_vars = HashMap::new();
-        let fabric_vars = [
-            "FABRIC_HOME",
-            "FABRIC_MODEL",
-            "FABRIC_PROVIDER",
+        let cortex_vars = [
+            "CORTEX_HOME",
+            "CORTEX_MODEL",
+            "CORTEX_PROVIDER",
             "CORTEX_API_KEY",
-            "FABRIC_DEBUG",
-            "FABRIC_LOG_LEVEL",
+            "CORTEX_DEBUG",
+            "CORTEX_LOG_LEVEL",
             "CORTEX_AUTH_TOKEN",
             "CORTEX_API_URL",
+            "NO_COLOR",
             "EDITOR",
             "VISUAL",
             "SHELL",
         ];
-        for var in fabric_vars {
+        for var in cortex_vars {
             if let Ok(val) = std::env::var(var) {
                 // Mask API keys
                 let display_val = if var.contains("API_KEY") || var.contains("SECRET") {
@@ -495,13 +496,13 @@ fn format_size(bytes: u64) -> String {
     const GB: u64 = MB * 1024;
 
     if bytes >= GB {
-        format!("{:.2} GB ({} bytes)", bytes as f64 / GB as f64, bytes)
+        format!("{:.2} GB", bytes as f64 / GB as f64)
     } else if bytes >= MB {
-        format!("{:.2} MB ({} bytes)", bytes as f64 / MB as f64, bytes)
+        format!("{:.2} MB", bytes as f64 / MB as f64)
     } else if bytes >= KB {
-        format!("{:.2} KB ({} bytes)", bytes as f64 / KB as f64, bytes)
+        format!("{:.2} KB", bytes as f64 / KB as f64)
     } else {
-        format!("{} bytes", bytes)
+        format!("{} B", bytes)
     }
 }
 
@@ -1535,8 +1536,8 @@ mod tests {
 
     #[test]
     fn test_format_size() {
-        assert_eq!(format_size(500), "500 bytes");
-        assert_eq!(format_size(1024), "1.00 KB (1024 bytes)");
-        assert_eq!(format_size(1048576), "1.00 MB (1048576 bytes)");
+        assert_eq!(format_size(500), "500 B");
+        assert_eq!(format_size(1024), "1.00 KB");
+        assert_eq!(format_size(1048576), "1.00 MB");
     }
 }

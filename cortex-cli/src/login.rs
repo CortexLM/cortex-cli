@@ -113,8 +113,28 @@ pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
 }
 
 /// Run logout.
-pub async fn run_logout(_config_overrides: CliConfigOverrides) -> ! {
+pub async fn run_logout(_config_overrides: CliConfigOverrides, skip_confirmation: bool) -> ! {
     let fabric_home = get_fabric_home();
+
+    if !skip_confirmation {
+        use std::io::Write;
+        print!("Are you sure you want to log out? This will remove your saved credentials. [y/N] ");
+        if std::io::stdout().flush().is_err() {
+            eprintln!("Error flushing stdout");
+            std::process::exit(1);
+        }
+
+        let mut input = String::new();
+        if std::io::stdin().read_line(&mut input).is_err() {
+            eprintln!("Error reading input");
+            std::process::exit(1);
+        }
+
+        if !input.trim().eq_ignore_ascii_case("y") {
+            eprintln!("Logout cancelled.");
+            std::process::exit(0);
+        }
+    }
 
     match logout(&fabric_home, CredentialsStoreMode::default()) {
         Ok(true) => {

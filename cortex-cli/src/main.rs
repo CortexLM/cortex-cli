@@ -45,7 +45,14 @@ use cortex_common::CliConfigOverrides;
 #[command(about = "Cortex - AI Coding Agent", long_about = None)]
 #[command(
     subcommand_negates_reqs = true,
-    override_usage = "cortex [OPTIONS] [PROMPT]\n       cortex [OPTIONS] <COMMAND> [ARGS]"
+    override_usage = "cortex [OPTIONS] [PROMPT]\n       cortex [OPTIONS] <COMMAND> [ARGS]",
+    after_help = "ENVIRONMENT VARIABLES:\n    \
+    CORTEX_HOME         Override default config directory\n    \
+    CORTEX_AUTH_TOKEN   Authentication token (alternative to login)\n    \
+    CORTEX_API_URL      Custom API endpoint URL\n    \
+    CORTEX_MODEL        Default model to use\n    \
+    NO_COLOR            Disable colored output\n    \
+    CORTEX_LOG_LEVEL    Set logging verbosity (trace, debug, info, warn, error)"
 )]
 struct Cli {
     #[clap(flatten)]
@@ -273,6 +280,10 @@ enum LoginSubcommand {
 struct LogoutCommand {
     #[clap(skip)]
     config_overrides: CliConfigOverrides,
+
+    /// Skip confirmation prompt
+    #[arg(short = 'y', long = "yes")]
+    yes: bool,
 }
 
 /// Completion command.
@@ -308,6 +319,18 @@ struct SessionsCommand {
     /// Show all sessions including from other directories
     #[arg(long)]
     all: bool,
+
+    /// Show sessions from the last N days
+    #[arg(long)]
+    days: Option<u32>,
+
+    /// Show sessions since this date (YYYY-MM-DD)
+    #[arg(long)]
+    since: Option<String>,
+
+    /// Show sessions until this date (YYYY-MM-DD)
+    #[arg(long)]
+    until: Option<String>,
 }
 
 /// Config command.
@@ -467,7 +490,7 @@ async fn main() -> Result<()> {
             Ok(())
         }
         Some(Commands::Logout(logout_cli)) => {
-            run_logout(logout_cli.config_overrides).await;
+            run_logout(logout_cli.config_overrides, logout_cli.yes).await;
             Ok(())
         }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
@@ -492,7 +515,15 @@ async fn main() -> Result<()> {
             }
         },
         Some(Commands::Resume(resume_cli)) => run_resume(resume_cli).await,
-        Some(Commands::Sessions(sessions_cli)) => list_sessions(sessions_cli.all).await,
+        Some(Commands::Sessions(sessions_cli)) => {
+            list_sessions(
+                sessions_cli.all,
+                sessions_cli.days,
+                sessions_cli.since.as_deref(),
+                sessions_cli.until.as_deref(),
+            )
+            .await
+        }
         Some(Commands::Export(export_cli)) => export_cli.run().await,
         Some(Commands::Import(import_cli)) => import_cli.run().await,
         Some(Commands::Config(config_cli)) => show_config(config_cli).await,
@@ -809,7 +840,66 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     Ok(())
 }
 
-async fn list_sessions(show_all: bool) -> Result<()> {
+/// Filter sessions by date range.
+fn filter_sessions_by_date(
+    sessions: Vec<cortex_engine::SessionInfo>,
+    days: Option<u32>,
+    since: Option<&str>,
+    until: Option<&str>,
+) -> Result<Vec<cortex_engine::SessionInfo>> {
+    use chrono::{NaiveDate, Utc};
+
+    let now = Utc::now().date_naive();
+
+    let since_date = if let Some(d) = days {
+        Some(now - chrono::Duration::days(d as i64))
+    } else if let Some(s) = since {
+        Some(
+            NaiveDate::parse_from_str(s, "%Y-%m-%d")
+                .map_err(|_| anyhow::anyhow!("Invalid date format for --since. Use YYYY-MM-DD"))?,
+        )
+    } else {
+        None
+    };
+
+    let until_date = until
+        .map(|u| {
+            NaiveDate::parse_from_str(u, "%Y-%m-%d")
+                .map_err(|_| anyhow::anyhow!("Invalid date format for --until. Use YYYY-MM-DD"))
+        })
+        .transpose()?;
+
+    Ok(sessions
+        .into_iter()
+        .filter(|s| {
+            // Parse session timestamp to get date
+            let session_date = chrono::DateTime::parse_from_rfc3339(&s.timestamp)
+                .map(|dt| dt.date_naive())
+                .unwrap_or(now);
+
+            if let Some(since) = since_date {
+                if session_date < since {
+                    return false;
+                }
+            }
+
+            if let Some(until) = until_date {
+                if session_date > until {
+                    return false;
+                }
+            }
+
+            true
+        })
+        .collect())
+}
+
+async fn list_sessions(
+    show_all: bool,
+    days: Option<u32>,
+    since: Option<&str>,
+    until: Option<&str>,
+) -> Result<()> {
     let config = cortex_engine::Config::default();
     let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
 
@@ -819,6 +909,18 @@ async fn list_sessions(show_all: bool) -> Result<()> {
             "Sessions are stored in: {}",
             config.fabric_home.join("sessions").display()
         );
+        return Ok(());
+    }
+
+    // Apply date filtering if any date filters are specified
+    let sessions = if days.is_some() || since.is_some() || until.is_some() {
+        filter_sessions_by_date(sessions, days, since, until)?
+    } else {
+        sessions
+    };
+
+    if sessions.is_empty() {
+        println!("No sessions found matching the date filter.");
         return Ok(());
     }
 
@@ -838,7 +940,27 @@ async fn list_sessions(show_all: bool) -> Result<()> {
         &filtered.iter().map(|s| (*s).clone()).collect()
     };
 
-    println!("Recent Sessions{}:", if show_all { " (all)" } else { "" });
+    let date_filter_desc = if days.is_some() || since.is_some() || until.is_some() {
+        let mut parts = Vec::new();
+        if let Some(d) = days {
+            parts.push(format!("last {} days", d));
+        }
+        if let Some(s) = since {
+            parts.push(format!("since {}", s));
+        }
+        if let Some(u) = until {
+            parts.push(format!("until {}", u));
+        }
+        format!(" ({})", parts.join(", "))
+    } else {
+        String::new()
+    };
+
+    println!(
+        "Recent Sessions{}{}:",
+        if show_all { " (all)" } else { "" },
+        date_filter_desc
+    );
     println!("{:-<80}", "");
 
     for session in display_sessions.iter().take(15) {
@@ -874,6 +996,7 @@ async fn list_sessions(show_all: bool) -> Result<()> {
     if !show_all {
         println!("          cortex sessions --all  (show all directories)");
     }
+    println!("          cortex sessions --days 7  (show last 7 days)");
     Ok(())
 }
 
