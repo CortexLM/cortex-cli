@@ -1005,8 +1005,40 @@ async fn list_features() -> Result<()> {
     Ok(())
 }
 
+/// Check for special IP addresses that may have security implications.
+fn check_special_ip_address(host: &str) {
+    let special_addresses = [
+        (
+            "0.0.0.0",
+            "binds to all interfaces - accessible from network",
+        ),
+        (
+            "255.255.255.255",
+            "broadcast address - not recommended for servers",
+        ),
+        (
+            "224.",
+            "multicast address range - not recommended for servers",
+        ),
+        (
+            "239.",
+            "multicast address range - not recommended for servers",
+        ),
+    ];
+
+    for (pattern, warning) in special_addresses {
+        if host == pattern || host.starts_with(pattern) {
+            eprintln!("Warning: {} - {}", host, warning);
+            break;
+        }
+    }
+}
+
 async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     use cortex_engine::MdnsService;
+
+    // Check for special IP addresses
+    check_special_ip_address(&serve_cli.host);
 
     let config = cortex_app_server::ServerConfig {
         listen_addr: format!("{}:{}", serve_cli.host, serve_cli.port),

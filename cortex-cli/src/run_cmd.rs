@@ -22,9 +22,13 @@
 use anyhow::{Context, Result, bail};
 use clap::{Parser, ValueEnum};
 use serde::{Deserialize, Serialize};
+use std::fs::Metadata;
 use std::io::{self, BufRead, IsTerminal, Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
+
+/// Maximum file size for attachments (10MB)
+const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 
 use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::{Session, list_sessions};
@@ -349,6 +353,9 @@ impl RunCli {
                 format!("Failed to read file metadata: {}", resolved_path.display())
             })?;
 
+            // Validate file is safe to attach
+            validate_file_attachment(&resolved_path, &metadata)?;
+
             let filename = resolved_path
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
@@ -371,7 +378,62 @@ impl RunCli {
 
         Ok(attachments)
     }
+}
 
+/// Validate that a file is safe to attach (not a device file, not too large).
+fn validate_file_attachment(path: &Path, metadata: &Metadata) -> Result<()> {
+    // Check if it's a regular file
+    if !metadata.is_file() {
+        bail!(
+            "Cannot attach '{}': not a regular file (is it a directory or special file?)",
+            path.display()
+        );
+    }
+
+    // Check file size
+    if metadata.len() > MAX_FILE_SIZE {
+        bail!(
+            "File '{}' exceeds maximum size of 10MB ({} bytes)",
+            path.display(),
+            metadata.len()
+        );
+    }
+
+    // Block device files on Unix
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::FileTypeExt;
+        let file_type = metadata.file_type();
+        if file_type.is_block_device() {
+            bail!(
+                "Cannot attach '{}': block device files are not allowed",
+                path.display()
+            );
+        }
+        if file_type.is_char_device() {
+            bail!(
+                "Cannot attach '{}': character device files are not allowed",
+                path.display()
+            );
+        }
+        if file_type.is_fifo() {
+            bail!(
+                "Cannot attach '{}': FIFO/pipe files are not allowed",
+                path.display()
+            );
+        }
+        if file_type.is_socket() {
+            bail!(
+                "Cannot attach '{}': socket files are not allowed",
+                path.display()
+            );
+        }
+    }
+
+    Ok(())
+}
+
+impl RunCli {
     /// Run attached to a remote server.
     async fn run_attached(
         &self,
@@ -538,6 +600,7 @@ impl RunCli {
         let mut event_count = 0u64;
         let mut streaming_started = false;
         let mut error_occurred = false;
+        let mut task_completed = false;
 
         // Set up timeout if specified
         let timeout_duration = if self.timeout > 0 {
@@ -642,6 +705,7 @@ impl RunCli {
                     // Tool call completed
                 }
                 EventMsg::TaskComplete(_) => {
+                    task_completed = true;
                     break;
                 }
                 EventMsg::Error(e) => {
@@ -665,6 +729,15 @@ impl RunCli {
                 }
                 _ => {}
             }
+        }
+
+        // Verify task completion and warn about partial responses
+        if !task_completed && !error_occurred {
+            eprintln!(
+                "{}Warning:{} Response may be incomplete. The task did not complete successfully.",
+                TermColor::Yellow.ansi_code(),
+                TermColor::Default.ansi_code()
+            );
         }
 
         // Final output handling
@@ -749,6 +822,16 @@ enum SessionMode {
 /// Resolve and validate a session ID, supporting both full UUID and 8-char short IDs.
 /// Returns the full ConversationId if the session exists.
 fn resolve_session_id(session_id: &str, fabric_home: &PathBuf) -> Result<ConversationId> {
+    // Validate session ID format - must contain only alphanumeric, hyphens, and underscores
+    if !session_id
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    {
+        bail!(
+            "Invalid session ID format. Session IDs must contain only alphanumeric characters, hyphens, and underscores. Example: 'my-session-123' or '550e8400-e29b-41d4-a716-446655440000'"
+        );
+    }
+
     // Try to parse as full UUID first
     let conversation_id: ConversationId = match session_id.parse() {
         Ok(id) => id,
@@ -763,19 +846,22 @@ fn resolve_session_id(session_id: &str, fabric_home: &PathBuf) -> Result<Convers
                     .collect();
 
                 match matching.len() {
-                    0 => bail!("No session found with ID prefix: {}", session_id),
+                    0 => bail!(
+                        "No session found with ID prefix '{}'. Use 'cortex sessions' to list available sessions.",
+                        session_id
+                    ),
                     1 => matching[0].id.parse().map_err(|_| {
                         anyhow::anyhow!("Internal error: invalid session ID format")
                     })?,
                     _ => bail!(
-                        "Ambiguous session ID prefix '{}' matches {} sessions. Please provide more characters.",
+                        "Ambiguous session ID prefix '{}' matches {} sessions. Please provide more characters or use the full UUID.",
                         session_id,
                         matching.len()
                     ),
                 }
             } else {
                 bail!(
-                    "Invalid session ID: {}. Expected full UUID or 8-character prefix.",
+                    "Invalid session ID: '{}'. Expected a full UUID (e.g., '550e8400-e29b-41d4-a716-446655440000') or an 8-character prefix.",
                     session_id
                 );
             }
@@ -785,7 +871,10 @@ fn resolve_session_id(session_id: &str, fabric_home: &PathBuf) -> Result<Convers
     // Verify the session exists by checking if the rollout file exists
     let rollout_path = get_rollout_path(fabric_home, &conversation_id);
     if !rollout_path.exists() {
-        bail!("Session not found: {}", session_id);
+        bail!(
+            "Session not found: '{}'. The session may have been deleted. Use 'cortex sessions' to list available sessions.",
+            session_id
+        );
     }
 
     Ok(conversation_id)

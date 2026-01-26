@@ -79,11 +79,11 @@ impl ImportCommand {
             } else if content_preview.is_empty() {
                 "\nHint: The response was empty. Make sure the URL is accessible and returns JSON content."
             } else {
-                "\nHint: Make sure the source contains valid JSON export data."
+                "\nHint: Ensure the file contains valid JSON. Check for syntax errors like missing commas, unclosed brackets, or invalid characters."
             };
 
             anyhow::anyhow!(
-                "Failed to parse session export JSON from {}: {}\n\nReceived content (first {} bytes):\n{}{}\n{}",
+                "Failed to parse JSON from {}: {}\n\nReceived content (first {} bytes):\n{}{}\n{}",
                 source_type,
                 e,
                 preview_len,

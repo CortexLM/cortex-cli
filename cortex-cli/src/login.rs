@@ -5,8 +5,31 @@ use cortex_login::{
     AuthMode, CredentialsStoreMode, SecureAuthData, load_auth_with_fallback, logout,
     safe_format_key, save_auth_with_fallback,
 };
+use std::collections::HashSet;
 use std::io::{IsTerminal, Read};
 use std::path::PathBuf;
+
+/// Check for duplicate config override keys and warn the user.
+fn check_duplicate_config_overrides(config_overrides: &CliConfigOverrides) {
+    let mut seen_keys = HashSet::new();
+    let mut has_duplicates = false;
+
+    for raw in &config_overrides.raw_overrides {
+        // Extract key from KEY=VALUE format
+        if let Some(key) = raw.split('=').next() {
+            let key = key.trim();
+            if !seen_keys.insert(key.to_string()) {
+                has_duplicates = true;
+            }
+        }
+    }
+
+    if has_duplicates {
+        eprintln!(
+            "Warning: Duplicate config override keys detected. Only the last value for each key will be used."
+        );
+    }
+}
 
 /// Get the fabric home directory using unified directory management.
 fn get_fabric_home() -> PathBuf {
@@ -18,7 +41,8 @@ fn get_fabric_home() -> PathBuf {
 }
 
 /// Run login with API key.
-pub async fn run_login_with_api_key(_config_overrides: CliConfigOverrides, api_key: String) -> ! {
+pub async fn run_login_with_api_key(config_overrides: CliConfigOverrides, api_key: String) -> ! {
+    check_duplicate_config_overrides(&config_overrides);
     let fabric_home = get_fabric_home();
 
     // Create secure auth data
@@ -50,10 +74,11 @@ pub async fn run_login_with_api_key(_config_overrides: CliConfigOverrides, api_k
 
 /// Run login with device code flow.
 pub async fn run_login_with_device_code(
-    _config_overrides: CliConfigOverrides,
+    config_overrides: CliConfigOverrides,
     issuer_base_url: Option<String>,
     client_id: Option<String>,
 ) -> ! {
+    check_duplicate_config_overrides(&config_overrides);
     let fabric_home = get_fabric_home();
 
     let mut opts = cortex_login::device_code_auth::DeviceCodeOptions::new(
@@ -78,7 +103,8 @@ pub async fn run_login_with_device_code(
 }
 
 /// Run login status check.
-pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
+pub async fn run_login_status(config_overrides: CliConfigOverrides) -> ! {
+    check_duplicate_config_overrides(&config_overrides);
     let fabric_home = get_fabric_home();
 
     // Use load_auth_with_fallback for automatic keyring -> encrypted file -> legacy fallback
@@ -113,7 +139,8 @@ pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
 }
 
 /// Run logout.
-pub async fn run_logout(_config_overrides: CliConfigOverrides) -> ! {
+pub async fn run_logout(config_overrides: CliConfigOverrides) -> ! {
+    check_duplicate_config_overrides(&config_overrides);
     let fabric_home = get_fabric_home();
 
     match logout(&fabric_home, CredentialsStoreMode::default()) {
