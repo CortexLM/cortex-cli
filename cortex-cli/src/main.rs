@@ -965,21 +965,21 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
 }
 
 async fn list_features() -> Result<()> {
-    println!("{:<30} {:<12} {:<8}", "Feature", "Stage", "Enabled");
-    println!("{}", "-".repeat(52));
+    use cortex_engine::cortex_experimental::registry::get_builtin_features;
 
-    // List known features - these would come from cortex_engine::features
-    let features = [
-        ("unified_exec", "stable", true),
-        ("web_search", "beta", false),
-        ("mcp_servers", "stable", true),
-        ("rmcp_client", "experimental", false),
-        ("plan_tool", "beta", true),
-        ("ghost_snapshots", "experimental", false),
-    ];
+    println!(
+        "{:<20} {:<14} {:<8} {}",
+        "Feature", "Stage", "Enabled", "Description"
+    );
+    println!("{}", "-".repeat(80));
 
-    for (name, stage, enabled) in features {
-        println!("{name:<30} {stage:<12} {enabled:<8}");
+    let features = get_builtin_features();
+
+    for feature in features {
+        println!(
+            "{:<20} {:<14} {:<8} {}",
+            feature.id, feature.stage, feature.default_enabled, feature.description
+        );
     }
 
     Ok(())
