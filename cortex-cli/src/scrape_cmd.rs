@@ -183,8 +183,9 @@ impl ScrapeCommand {
 
         // If a selector is provided, extract only that content
         let content_html = if let Some(selector_str) = &self.selector {
-            let selector = Selector::parse(selector_str)
-                .map_err(|e| anyhow::anyhow!("Invalid CSS selector: {e:?}"))?;
+            let selector = Selector::parse(selector_str).map_err(|_| {
+                anyhow::anyhow!("Invalid CSS selector syntax in \"{selector_str}\"")
+            })?;
 
             let mut selected = String::new();
             for element in document.select(&selector) {
