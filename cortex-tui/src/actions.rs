@@ -736,6 +736,12 @@ impl ActionMapper {
                 KeyAction::SelectAll,
                 "Select all",
             ),
+            // Allow '?' to be typed as a character (override global Help binding)
+            KeyBinding::input(
+                KeyEvent::new(KeyCode::Char('?'), KeyModifiers::NONE),
+                KeyAction::None,
+                "Insert ?",
+            ),
         ]);
 
         // === Chat context bindings ===
