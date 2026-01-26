@@ -25,7 +25,7 @@ url = { workspace = true }
 uuid = { workspace = true }
 chrono = { workspace = true }
 dirs = { workspace = true }
-keyring = { workspace = true, features = ["linux-native"] }
+keyring = { workspace = true, features = ["windows-native", "apple-native", "linux-native"] }
 urlencoding = { workspace = true }
 rand = { workspace = true }
 

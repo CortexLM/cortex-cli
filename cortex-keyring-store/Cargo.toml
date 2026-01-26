@@ -13,7 +13,7 @@ default = []
 serde = ["dep:serde"]
 
 [dependencies]
-keyring = { workspace = true, features = ["linux-native"] }
+keyring = { workspace = true, features = ["windows-native", "apple-native", "linux-native"] }
 tracing = { workspace = true }
 serde = { workspace = true, optional = true }
 

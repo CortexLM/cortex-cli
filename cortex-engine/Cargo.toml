@@ -100,7 +100,7 @@ walkdir = "2.5"
 ignore = "0.4"
 
 # Security - credential encryption
-keyring = { workspace = true, features = ["linux-native"] }
+keyring = { workspace = true, features = ["windows-native", "apple-native", "linux-native"] }
 secrecy = { version = "0.10", features = ["serde"] }
 aes-gcm = "0.10"
 argon2 = "0.5"
