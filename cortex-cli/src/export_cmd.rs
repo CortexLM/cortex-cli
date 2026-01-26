@@ -96,7 +96,10 @@ impl ExportCommand {
         // Get session ID - either from arg or interactive picker
         let session_id = match self.session_id {
             Some(id) => id,
-            None => select_session(&cortex_home).await?,
+            None => match select_session(&cortex_home).await? {
+                Some(id) => id,
+                None => return Ok(()),
+            },
         };
 
         // Parse conversation ID
@@ -162,11 +165,12 @@ impl ExportCommand {
 }
 
 /// Select a session interactively.
-async fn select_session(cortex_home: &PathBuf) -> Result<String> {
+async fn select_session(cortex_home: &PathBuf) -> Result<Option<String>> {
     let sessions = list_sessions(cortex_home)?;
 
     if sessions.is_empty() {
-        bail!("No sessions found. Create a session first.");
+        println!("No sessions found. Create a session first.");
+        return Ok(None);
     }
 
     // For non-interactive mode, just pick the most recent
@@ -196,7 +200,7 @@ async fn select_session(cortex_home: &PathBuf) -> Result<String> {
     }
 
     println!("\nUsing most recent session: {}", sessions[0].id);
-    Ok(sessions[0].id.clone())
+    Ok(Some(sessions[0].id.clone()))
 }
 
 /// Derive a title from the session content.
