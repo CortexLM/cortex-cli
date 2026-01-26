@@ -7,10 +7,31 @@
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
+use cortex_engine::text_encoding::{Encoding, decode};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
+
+/// Read a file's contents, automatically detecting and handling various text encodings.
+///
+/// This function reads raw bytes from the file, detects the encoding (including UTF-16),
+/// and decodes it to a UTF-8 string. This is more robust than `std::fs::read_to_string`
+/// which only handles UTF-8.
+fn read_file_with_encoding(path: &Path) -> Result<String> {
+    let bytes =
+        std::fs::read(path).with_context(|| format!("Failed to read {}", path.display()))?;
+    let encoding = Encoding::detect(&bytes);
+    decode(&bytes, encoding)
+        .map(|cow| cow.into_owned())
+        .with_context(|| {
+            format!(
+                "Failed to decode file '{}' with encoding {}",
+                path.display(),
+                encoding.name()
+            )
+        })
+}
 
 /// Agent management CLI.
 #[derive(Debug, Parser)]
@@ -613,8 +634,7 @@ fn load_agents_from_dir(dir: &Path, source: AgentSource) -> Result<Vec<AgentInfo
 
 /// Load an agent from a markdown file with YAML frontmatter.
 fn load_agent_from_md(path: &Path, source: AgentSource) -> Result<AgentInfo> {
-    let content = std::fs::read_to_string(path)
-        .with_context(|| format!("Failed to read {}", path.display()))?;
+    let content = read_file_with_encoding(path)?;
 
     let (frontmatter, body) = parse_frontmatter(&content)?;
 
@@ -643,8 +663,7 @@ fn load_agent_from_md(path: &Path, source: AgentSource) -> Result<AgentInfo> {
 
 /// Load an agent from a JSON file.
 fn load_agent_from_json(path: &Path, source: AgentSource) -> Result<AgentInfo> {
-    let content = std::fs::read_to_string(path)
-        .with_context(|| format!("Failed to read {}", path.display()))?;
+    let content = read_file_with_encoding(path)?;
 
     let frontmatter: AgentFrontmatter = serde_json::from_str(&content)
         .with_context(|| format!("Failed to parse {}", path.display()))?;
@@ -653,7 +672,7 @@ fn load_agent_from_json(path: &Path, source: AgentSource) -> Result<AgentInfo> {
     let prompt = if let Some(parent) = path.parent() {
         let prompt_file = parent.join("prompt.md");
         if prompt_file.exists() {
-            Some(std::fs::read_to_string(&prompt_file)?)
+            Some(read_file_with_encoding(&prompt_file)?)
         } else {
             None
         }

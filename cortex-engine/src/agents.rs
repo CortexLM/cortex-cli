@@ -25,6 +25,27 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::error::{CortexError, Result};
+use crate::text_encoding::{Encoding, decode};
+
+/// Read a file's contents, automatically detecting and handling various text encodings.
+///
+/// This function reads raw bytes from the file, detects the encoding (including UTF-16),
+/// and decodes it to a UTF-8 string. This is more robust than `std::fs::read_to_string`
+/// which only handles UTF-8.
+fn read_file_with_encoding(path: &Path) -> Result<String> {
+    let bytes = std::fs::read(path)?;
+    let encoding = Encoding::detect(&bytes);
+    decode(&bytes, encoding)
+        .map(|cow| cow.into_owned())
+        .map_err(|e| {
+            CortexError::InvalidInput(format!(
+                "Failed to decode file '{}' with encoding {}: {}",
+                path.display(),
+                encoding.name(),
+                e
+            ))
+        })
+}
 
 // ============================================================================
 // OS-Specific Agents Directory
@@ -461,7 +482,7 @@ impl AgentRegistry {
         agent_md: &Path,
         source: AgentSource,
     ) -> Result<Agent> {
-        let content = std::fs::read_to_string(agent_md)?;
+        let content = read_file_with_encoding(agent_md)?;
         let (metadata, prompt) = parse_agent_md(&content)?;
 
         metadata.validate()?;
@@ -469,7 +490,7 @@ impl AgentRegistry {
         // Resolve system prompt
         let system_prompt = if let Some(ref prompt_file) = metadata.prompt_file {
             let prompt_path = agent_dir.join(prompt_file);
-            std::fs::read_to_string(&prompt_path)?
+            read_file_with_encoding(&prompt_path)?
         } else if let Some(ref prompt) = metadata.system_prompt {
             prompt.clone()
         } else {
@@ -491,7 +512,7 @@ impl AgentRegistry {
         agent_json: &Path,
         source: AgentSource,
     ) -> Result<Agent> {
-        let content = std::fs::read_to_string(agent_json)?;
+        let content = read_file_with_encoding(agent_json)?;
         let metadata: AgentMetadata = serde_json::from_str(&content)?;
 
         metadata.validate()?;
@@ -499,7 +520,7 @@ impl AgentRegistry {
         // Resolve system prompt
         let system_prompt = if let Some(ref prompt_file) = metadata.prompt_file {
             let prompt_path = agent_dir.join(prompt_file);
-            std::fs::read_to_string(&prompt_path)?
+            read_file_with_encoding(&prompt_path)?
         } else {
             metadata.system_prompt.clone().unwrap_or_default()
         };
