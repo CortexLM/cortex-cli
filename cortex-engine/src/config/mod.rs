@@ -28,8 +28,11 @@ pub use types::*;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::time::Duration;
 
 use cortex_protocol::{AskForApproval, SandboxPolicy};
+
+use crate::retry::{BackoffStrategy, RetryConfig};
 
 /// Main configuration struct.
 #[derive(Debug, Clone)]
@@ -81,6 +84,8 @@ pub struct Config {
     /// Small model for lightweight tasks (title generation, summaries).
     /// Format: "provider/model" (e.g., "openai/gpt-4o-mini").
     pub small_model: Option<String>,
+    /// API retry configuration for handling transient failures.
+    pub retry_config: RetryConfig,
 }
 
 impl Default for Config {
@@ -110,6 +115,7 @@ impl Default for Config {
             current_agent: None,
             permission: PermissionConfig::default(),
             small_model: None, // Auto-detected based on available providers
+            retry_config: RetryConfig::default(),
         }
     }
 }
@@ -161,6 +167,10 @@ impl Config {
 
     /// Create config from TOML and overrides.
     pub fn from_toml(toml: ConfigToml, overrides: ConfigOverrides, cortex_home: PathBuf) -> Self {
+        // Extract retry-related overrides before consuming overrides
+        let max_retries_override = overrides.max_retries;
+        let retry_initial_delay_ms_override = overrides.retry_initial_delay_ms;
+
         let cwd = overrides
             .cwd
             .or_else(|| std::env::current_dir().ok())
@@ -201,6 +211,13 @@ impl Config {
             })
             .unwrap_or_default();
 
+        // Build retry configuration from TOML and extracted CLI overrides
+        let retry_config = Self::build_retry_config(
+            &toml.retry,
+            max_retries_override,
+            retry_initial_delay_ms_override,
+        );
+
         Self {
             model,
             model_provider_id,
@@ -225,7 +242,48 @@ impl Config {
             current_agent: toml.current_agent,
             permission: toml.permission,
             small_model: toml.small_model,
+            retry_config,
         }
+    }
+
+    /// Build retry configuration from TOML and CLI overrides.
+    fn build_retry_config(
+        toml_retry: &Option<RetryTomlConfig>,
+        max_retries_override: Option<u32>,
+        retry_initial_delay_ms_override: Option<u64>,
+    ) -> RetryConfig {
+        let mut config = RetryConfig::default();
+
+        // Apply TOML configuration first
+        if let Some(retry) = toml_retry {
+            if let Some(max_retries) = retry.max_retries {
+                config.max_attempts = max_retries;
+            }
+            if let Some(initial_delay_ms) = retry.initial_delay_ms {
+                config.initial_delay = Duration::from_millis(initial_delay_ms);
+            }
+            if let Some(max_delay_ms) = retry.max_delay_ms {
+                config.max_delay = Duration::from_millis(max_delay_ms);
+            }
+            if let Some(ref strategy) = retry.backoff_strategy {
+                config.strategy = match strategy.to_lowercase().as_str() {
+                    "fixed" => BackoffStrategy::Fixed,
+                    "linear" => BackoffStrategy::Linear { increment: 1.0 },
+                    "exponential" => BackoffStrategy::ExponentialBackoff { multiplier: 2.0 },
+                    _ => BackoffStrategy::ExponentialBackoff { multiplier: 2.0 },
+                };
+            }
+        }
+
+        // CLI overrides take precedence
+        if let Some(max_retries) = max_retries_override {
+            config.max_attempts = max_retries;
+        }
+        if let Some(initial_delay_ms) = retry_initial_delay_ms_override {
+            config.initial_delay = Duration::from_millis(initial_delay_ms);
+        }
+
+        config
     }
 }
 
@@ -238,4 +296,8 @@ pub struct ConfigOverrides {
     pub approval_policy: Option<AskForApproval>,
     pub sandbox_mode: Option<SandboxMode>,
     pub additional_writable_roots: Vec<PathBuf>,
+    /// Maximum number of retry attempts for API calls.
+    pub max_retries: Option<u32>,
+    /// Initial delay between retries in milliseconds.
+    pub retry_initial_delay_ms: Option<u64>,
 }

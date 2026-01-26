@@ -194,6 +194,9 @@ pub fn merge_configs(global: ConfigToml, project: Option<ConfigToml>) -> ConfigT
 
         // Small model for lightweight tasks: project overrides global
         small_model: project.small_model.or(global.small_model),
+
+        // Retry configuration: project overrides global
+        retry: project.retry.or(global.retry),
     }
 }
 

@@ -141,7 +141,7 @@ pub mod turn_diff_tracker;
 // Re-exports
 pub use agent::CortexAgent;
 pub use client::{CompletionRequest, ModelClient, ResponseEvent};
-pub use config::{Config, ConfigOverrides};
+pub use config::{Config, ConfigOverrides, RetryTomlConfig};
 pub use conversation::ConversationManager;
 pub use error::{CortexError, Result};
 pub use message_parts::MessagePartsBuilder;

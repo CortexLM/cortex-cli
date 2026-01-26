@@ -109,6 +109,22 @@ pub struct ConfigToml {
     /// Small model for lightweight tasks (e.g., "openai/gpt-4o-mini").
     /// Auto-detected if not specified.
     pub small_model: Option<String>,
+    /// API retry configuration.
+    #[serde(default)]
+    pub retry: Option<RetryTomlConfig>,
+}
+
+/// Retry configuration from TOML.
+#[derive(Debug, Clone, Deserialize)]
+pub struct RetryTomlConfig {
+    /// Maximum number of retry attempts (default: 3).
+    pub max_retries: Option<u32>,
+    /// Initial delay between retries in milliseconds (default: 1000).
+    pub initial_delay_ms: Option<u64>,
+    /// Maximum delay between retries in milliseconds (default: 30000).
+    pub max_delay_ms: Option<u64>,
+    /// Backoff strategy: "fixed", "linear", or "exponential" (default: "exponential").
+    pub backoff_strategy: Option<String>,
 }
 
 /// Profile configuration - named presets.
