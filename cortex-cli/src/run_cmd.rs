@@ -566,10 +566,10 @@ impl RunCli {
 
                 match self.format {
                     OutputFormat::Json => {
-                        eprintln!("{}", serde_json::to_string(&event_json)?);
+                        println!("{}", serde_json::to_string(&event_json)?);
                     }
                     OutputFormat::Jsonl => {
-                        eprintln!("{}", serde_json::to_string(&event_json)?);
+                        println!("{}", serde_json::to_string(&event_json)?);
                     }
                     _ => {}
                 }
@@ -648,7 +648,7 @@ impl RunCli {
                             "message": e.message,
                             "session_id": session_id,
                         });
-                        eprintln!("{}", serde_json::to_string(&err_json)?);
+                        println!("{}", serde_json::to_string(&err_json)?);
                     } else {
                         eprintln!(
                             "{}Error:{} {}",
