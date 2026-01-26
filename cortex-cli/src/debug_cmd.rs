@@ -888,6 +888,8 @@ async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
             println!("  macOS:   brew install ripgrep");
             println!("  Linux:   apt install ripgrep / dnf install ripgrep");
             println!("  Windows: winget install BurntSushi.ripgrep.MSVC");
+            println!("           scoop install ripgrep");
+            println!("           choco install ripgrep");
         }
     }
 
