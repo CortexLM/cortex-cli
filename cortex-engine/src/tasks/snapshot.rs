@@ -306,7 +306,6 @@ impl SnapshotManager {
                     // Write content
                     fs::write(path, content)?;
 
-                    // Set permissions
                     #[cfg(unix)]
                     if let Some(mode) = permissions {
                         use std::os::unix::fs::PermissionsExt;

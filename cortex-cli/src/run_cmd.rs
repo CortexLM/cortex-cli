@@ -532,6 +532,16 @@ impl RunCli {
             input_parts
         };
 
+        // Set up timeout if specified
+        let timeout_duration = if self.timeout > 0 {
+            Some(Duration::from_secs(self.timeout))
+        } else {
+            None
+        };
+
+        // Start timing before submission to include connection time
+        let start_time = std::time::Instant::now();
+
         // Send the submission
         let submission = Submission {
             id: uuid::Uuid::new_v4().to_string(),
@@ -545,15 +555,6 @@ impl RunCli {
         let mut streaming_started = false;
         let mut error_occurred = false;
         let mut completed = false;
-
-        // Set up timeout if specified
-        let timeout_duration = if self.timeout > 0 {
-            Some(Duration::from_secs(self.timeout))
-        } else {
-            None
-        };
-
-        let start_time = std::time::Instant::now();
 
         while let Ok(event) = handle.event_rx.recv().await {
             // Check timeout
