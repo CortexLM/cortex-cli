@@ -1087,19 +1087,34 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
     use cortex_engine::MdnsBrowser;
     use std::time::Duration;
 
-    println!("Discovering Cortex servers on local network...");
-    println!();
-
-    let browser = MdnsBrowser::with_timeout(Duration::from_secs(servers_cli.timeout)).await?;
-    let services = browser.browse().await?;
-
-    if services.is_empty() {
-        println!("No Cortex servers found on the local network.");
+    if !servers_cli.json {
+        println!("Discovering Cortex servers on local network...");
         println!();
-        println!("Tip: Start a server with mDNS advertising:");
-        println!("  Cortex serve --mdns");
-        return Ok(());
     }
+
+    let browser = match MdnsBrowser::with_timeout(Duration::from_secs(servers_cli.timeout)).await {
+        Ok(b) => b,
+        Err(e) => {
+            if servers_cli.json {
+                println!("{}", serde_json::json!({"error": e.to_string()}));
+                return Ok(());
+            } else {
+                return Err(e.into());
+            }
+        }
+    };
+
+    let services = match browser.browse().await {
+        Ok(s) => s,
+        Err(e) => {
+            if servers_cli.json {
+                println!("{}", serde_json::json!({"error": e.to_string()}));
+                return Ok(());
+            } else {
+                return Err(e.into());
+            }
+        }
+    };
 
     if servers_cli.json {
         let json_services: Vec<_> = services
@@ -1120,6 +1135,14 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
             .collect();
         println!("{}", serde_json::to_string_pretty(&json_services)?);
     } else {
+        if services.is_empty() {
+            println!("No Cortex servers found on the local network.");
+            println!();
+            println!("Tip: Start a server with mDNS advertising:");
+            println!("  Cortex serve --mdns");
+            return Ok(());
+        }
+
         println!("Found {} Cortex server(s):", services.len());
         println!("{:-<70}", "");
 
