@@ -170,6 +170,7 @@ pub fn grapheme_display_width_with_tab(grapheme: &str, tab_width: usize) -> usiz
 /// - Zero Width Joiner (U+200D)
 /// - Combining marks (general category Mn, Mc, Me)
 /// - Variation selectors
+/// - Thai combining marks (vowels and tone marks)
 /// - Other format characters
 #[inline]
 pub fn is_zero_width_char(c: char) -> bool {
@@ -189,6 +190,10 @@ pub fn is_zero_width_char(c: char) -> bool {
         | '\u{1DC0}'..='\u{1DFF}' // Combining Diacritical Marks Supplement
         | '\u{20D0}'..='\u{20FF}' // Combining Diacritical Marks for Symbols
         | '\u{FE20}'..='\u{FE2F}' // Combining Half Marks
+        // Thai combining marks - vowels and tone marks that render on base consonants
+        | '\u{0E31}' // Thai Mai Han-Akat
+        | '\u{0E34}'..='\u{0E3A}' // Thai vowels (Sara I, Sara Ii, Sara Ue, Sara Uee, Sara U, Sara Uu, Phinthu)
+        | '\u{0E47}'..='\u{0E4E}' // Thai tone marks (Maitaikhu, Mai Ek, Mai Tho, Mai Tri, Mai Chattawa, Thanthakhat, Nikhahit, Yamakkan)
     ) || c.width() == Some(0)
 }
 
@@ -470,5 +475,24 @@ mod tests {
         assert_eq!(grapheme_byte_offset("日本語", 0), Some(0));
         assert_eq!(grapheme_byte_offset("日本語", 1), Some(3));
         assert_eq!(grapheme_byte_offset("日本語", 2), Some(6));
+    }
+
+    #[test]
+    fn test_thai_combining_marks() {
+        // Thai combining marks should be zero-width
+        assert!(is_zero_width_char('\u{0E31}')); // Mai Han-Akat
+        assert!(is_zero_width_char('\u{0E34}')); // Sara I
+        assert!(is_zero_width_char('\u{0E47}')); // Maitaikhu
+        assert!(is_zero_width_char('\u{0E48}')); // Mai Ek (tone mark)
+
+        // Thai base consonants should NOT be zero-width
+        assert!(!is_zero_width_char('\u{0E01}')); // Ko Kai
+
+        // "ก็" (Ko Kai + Mai Tai Khu) should be width 1 (base consonant width)
+        // as the tone mark is zero-width and combines with the base
+        assert_eq!(grapheme_display_width("ก็"), 1);
+
+        // Thai text with vowel marks
+        assert_eq!(grapheme_display_width("กิ"), 1); // Ko Kai + Sara I
     }
 }
