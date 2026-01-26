@@ -141,6 +141,13 @@ fn apply_sandbox_policy(
         return Ok(());
     }
 
+    // Set a fixed umask to ensure consistent file permissions inside the sandbox,
+    // regardless of the host's umask setting. 0o022 allows owner full access,
+    // and group/other read+execute access (standard restrictive default).
+    unsafe {
+        libc::umask(0o022);
+    }
+
     // Set no_new_privs first
     set_no_new_privs()?;
 
