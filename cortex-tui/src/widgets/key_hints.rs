@@ -6,6 +6,7 @@
 
 use crate::permissions::PermissionMode;
 use crate::ui::colors::AdaptiveColors;
+use cortex_common::model_presets::get_model_display_name;
 use ratatui::prelude::*;
 use ratatui::widgets::Widget;
 
@@ -242,10 +243,10 @@ impl Widget for KeyHints {
         // Build and render model info on the right
         let mut right_spans: Vec<Span<'static>> = Vec::new();
         if let Some(ref model) = self.model_name {
-            // Extract short model name (after last /)
-            let short_name = model.rsplit('/').next().unwrap_or(model);
+            // Get human-readable model name from presets (falls back to short ID if not found)
+            let display_name = get_model_display_name(model);
             right_spans.push(Span::styled(
-                short_name.to_string(),
+                display_name,
                 Style::default().fg(self.colors.text_dim),
             ));
         }

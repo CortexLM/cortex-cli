@@ -1045,6 +1045,38 @@ pub fn get_model_preset(id: &str) -> Option<&'static ModelPreset> {
     MODEL_PRESETS.iter().find(|m| m.id == id)
 }
 
+/// Get the human-readable display name for a model ID.
+///
+/// This function looks up the model preset by ID and returns its human-readable name.
+/// If the model is not found in the presets, it falls back to extracting
+/// the last segment of the ID (after the last '/') as a display name.
+///
+/// # Examples
+/// ```
+/// use cortex_common::model_presets::get_model_display_name;
+///
+/// // Known model returns the preset name
+/// assert_eq!(get_model_display_name("anthropic/claude-opus-4.5"), "Claude Opus 4.5 (via OpenRouter) - DEFAULT");
+///
+/// // Unknown model falls back to extracting the last segment
+/// assert_eq!(get_model_display_name("custom/my-model"), "my-model");
+/// ```
+pub fn get_model_display_name(model_id: &str) -> String {
+    // First try to find the model preset by full ID
+    if let Some(preset) = get_model_preset(model_id) {
+        return preset.name.to_string();
+    }
+
+    // Try with just the model name part (after last '/')
+    let short_id = model_id.rsplit('/').next().unwrap_or(model_id);
+    if let Some(preset) = MODEL_PRESETS.iter().find(|m| m.id == short_id) {
+        return preset.name.to_string();
+    }
+
+    // Fallback: return the short ID as display name
+    short_id.to_string()
+}
+
 /// Get models for a specific provider.
 pub fn get_models_for_provider(provider: &str) -> Vec<&'static ModelPreset> {
     MODEL_PRESETS

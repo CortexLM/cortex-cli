@@ -17,6 +17,7 @@ use ratatui::widgets::{
     Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget, Widget,
 };
 
+use cortex_common::model_presets::get_model_display_name;
 use cortex_core::widgets::{Brain, Message, MessageRole};
 
 use crate::app::{AppState, SubagentDisplayStatus, SubagentTaskDisplay};
@@ -922,13 +923,8 @@ impl<'a> MinimalSessionView<'a> {
         let text_color = self.colors.text;
         let dim = self.colors.text_dim;
 
-        // Extract short model name (after last /) for cleaner display
-        let short_model = self
-            .app_state
-            .model
-            .rsplit('/')
-            .next()
-            .unwrap_or(&self.app_state.model);
+        // Get human-readable model name from presets
+        let short_model = get_model_display_name(&self.app_state.model);
 
         let lines: Vec<Line<'static>> = vec![
             Line::from(Span::styled(
@@ -1009,6 +1005,8 @@ impl<'a> MinimalSessionView<'a> {
             // Not enough space, just show a minimal header
             let accent = self.colors.accent;
             let dim = self.colors.text_dim;
+            // Get human-readable model name from presets
+            let model_name = get_model_display_name(&self.app_state.model);
             let line = Line::from(vec![
                 Span::styled(
                     "Cortex",
@@ -1016,15 +1014,8 @@ impl<'a> MinimalSessionView<'a> {
                 ),
                 Span::styled(" | ", Style::default().fg(dim)),
                 Span::styled(&self.app_state.provider, Style::default().fg(dim)),
-                Span::styled("/", Style::default().fg(dim)),
-                Span::styled(
-                    self.app_state
-                        .model
-                        .rsplit('/')
-                        .next()
-                        .unwrap_or(&self.app_state.model),
-                    Style::default().fg(self.colors.text),
-                ),
+                Span::styled(" · ", Style::default().fg(dim)),
+                Span::styled(model_name, Style::default().fg(self.colors.text)),
             ]);
             Paragraph::new(line).render(area, buf);
             return;
@@ -1056,12 +1047,8 @@ impl<'a> MinimalSessionView<'a> {
         let text_color = self.colors.text;
         let dim = self.colors.text_dim;
 
-        let short_model = self
-            .app_state
-            .model
-            .rsplit('/')
-            .next()
-            .unwrap_or(&self.app_state.model);
+        // Get human-readable model name from presets
+        let short_model = get_model_display_name(&self.app_state.model);
 
         let lines: Vec<Line<'static>> = vec![
             Line::from(Span::styled(
@@ -1071,7 +1058,7 @@ impl<'a> MinimalSessionView<'a> {
             Line::from(Span::styled("─────────────────", Style::default().fg(dim))),
             Line::from(vec![
                 Span::styled("Model: ", Style::default().fg(dim)),
-                Span::styled(short_model.to_string(), Style::default().fg(text_color)),
+                Span::styled(short_model, Style::default().fg(text_color)),
             ]),
             Line::from(vec![
                 Span::styled("Provider: ", Style::default().fg(dim)),
