@@ -237,7 +237,7 @@ impl AcpHandler {
         let conversation_id: cortex_protocol::ConversationId =
             params.session_id.parse().map_err(|_| {
                 anyhow::anyhow!(
-                    "Invalid session ID: {}. Session IDs should be a valid UUID \
+                    "Invalid session ID format: {}. Session IDs should be a valid UUID \
                      (e.g., f876129e-1234-5678-9abc-def012345678).",
                     params.session_id
                 )

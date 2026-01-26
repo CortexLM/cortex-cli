@@ -105,7 +105,7 @@ impl ExportCommand {
         // Parse conversation ID
         let conversation_id: ConversationId = session_id.parse().map_err(|_| {
             anyhow::anyhow!(
-                "Invalid session ID: {session_id}. Session IDs should be a valid UUID \
+                "Invalid session ID format: {session_id}. Session IDs should be a valid UUID \
                  (e.g., f876129e-1234-5678-9abc-def012345678)."
             )
         })?;
