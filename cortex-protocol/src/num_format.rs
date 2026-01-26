@@ -70,8 +70,8 @@ pub fn format_relative_time_compact(time: DateTime<Utc>) -> String {
         return format!("{}w ago", weeks);
     }
 
-    // Fall back to date format for older times
-    time.format("%b %d").to_string()
+    // Fall back to date format for older times, including UTC suffix for clarity
+    time.format("%b %d UTC").to_string()
 }
 
 /// Format a number with thousand separators based on locale.

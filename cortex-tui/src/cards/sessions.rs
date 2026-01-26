@@ -84,7 +84,8 @@ impl SessionInfo {
         } else if diff.num_weeks() < 4 {
             format!("{} weeks ago", diff.num_weeks())
         } else {
-            self.created_at.format("%b %d, %Y").to_string()
+            // Include UTC suffix for unambiguous timezone in absolute dates
+            self.created_at.format("%b %d, %Y UTC").to_string()
         }
     }
 

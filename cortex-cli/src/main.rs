@@ -872,9 +872,15 @@ async fn list_sessions(
     } else {
         for session in display_sessions.iter().take(15) {
             let model = session.model.as_deref().unwrap_or("unknown");
-            let date = if session.timestamp.len() >= 19 {
-                session.timestamp[..19].replace('T', " ")
+            // Display timestamp in ISO8601 format with UTC timezone suffix for clarity
+            let date = if let Ok(parsed) = DateTime::parse_from_rfc3339(&session.timestamp) {
+                // Format as "YYYY-MM-DD HH:MM:SS UTC" for unambiguous timezone
+                parsed
+                    .with_timezone(&Utc)
+                    .format("%Y-%m-%d %H:%M:%S UTC")
+                    .to_string()
             } else {
+                // Fallback: use raw timestamp (already includes timezone info)
                 session.timestamp.clone()
             };
 
