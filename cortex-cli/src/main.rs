@@ -328,11 +328,11 @@ struct CompletionCommand {
 /// Resume command.
 #[derive(Args)]
 struct ResumeCommand {
-    /// Session ID to resume (or "last" for most recent)
+    /// Session ID to resume. If not provided, the most recent session is automatically resumed
     #[arg(value_name = "SESSION_ID")]
     session_id: Option<String>,
 
-    /// Continue the most recent session without showing the picker
+    /// Continue the most recent session (same as omitting SESSION_ID)
     #[arg(long = "last", default_value_t = false, conflicts_with = "session_id")]
     last: bool,
 
