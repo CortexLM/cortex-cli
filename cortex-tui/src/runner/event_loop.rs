@@ -6024,6 +6024,8 @@ impl EventLoop {
             // Load session from storage
             let session_id_str = session_id.to_string();
             if let Ok(loaded_session) = CortexSession::load(&session_id_str) {
+                // Clear existing messages before loading session messages
+                self.app_state.messages.clear();
                 // Load messages into app state
                 for msg in loaded_session.messages() {
                     // Use cortex_core::widgets::Message constructors for UI display
