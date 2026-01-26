@@ -945,6 +945,8 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
             std::fs::write(&config_path, default_config)?;
         }
 
+        println!("Opening config in {}...", editor);
+
         let status = std::process::Command::new(&editor)
             .arg(&config_path)
             .status()?;
