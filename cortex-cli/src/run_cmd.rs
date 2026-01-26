@@ -57,7 +57,6 @@ impl std::fmt::Display for OutputFormat {
 pub struct RunCli {
     /// Message to send to the AI agent.
     /// Multiple arguments are joined with spaces.
-    #[arg(trailing_var_arg = true)]
     pub message: Vec<String>,
 
     /// Execute a predefined command instead of a prompt.
