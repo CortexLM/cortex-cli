@@ -437,7 +437,7 @@ where
     let selector = SmallModelSelector::new();
     let (provider, model) = selector
         .select()
-        .ok_or_else(|| anyhow!("No small model available. Please configure an API key."))?;
+        .ok_or_else(|| anyhow!("No small model available. Run 'cortex login' to configure your API key, or set the appropriate environment variable (e.g., OPENAI_API_KEY)."))?;
 
     let client = client_factory(&provider, &model)?;
 

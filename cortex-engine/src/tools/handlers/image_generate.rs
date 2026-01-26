@@ -212,7 +212,7 @@ impl ImageGenerateHandler {
             Some(key) => key,
             None => {
                 return Ok(ToolResult::error(
-                    "OpenAI API key not found. Set OPENAI_API_KEY environment variable.",
+                    "OpenAI API key not found. Run 'cortex login' to configure your API key, or set the OPENAI_API_KEY environment variable.",
                 ));
             }
         };

@@ -24,7 +24,9 @@ pub enum CortexError {
     #[error("Authentication failed: {0}")]
     Auth(String),
 
-    #[error("API key not found for provider: {provider}")]
+    #[error(
+        "API key not found for provider: {provider}. Run 'cortex login' to configure your API key, or set the appropriate environment variable (e.g., {provider}_API_KEY)."
+    )]
     ApiKeyNotFound { provider: String },
 
     #[error("Token expired")]

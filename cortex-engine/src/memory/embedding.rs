@@ -175,10 +175,12 @@ impl OpenAIEmbedder {
         let api_key = config
             .api_key
             .as_ref()
-            .ok_or_else(|| CortexError::config("OpenAI API key required"))?;
+            .ok_or_else(|| CortexError::config("OpenAI API key required. Run 'cortex login' to configure, or set the OPENAI_API_KEY environment variable."))?;
 
         if api_key.is_empty() {
-            return Err(CortexError::config("OpenAI API key cannot be empty"));
+            return Err(CortexError::config(
+                "OpenAI API key cannot be empty. Run 'cortex login' to configure, or set the OPENAI_API_KEY environment variable.",
+            ));
         }
 
         Ok(Self {
@@ -211,7 +213,7 @@ impl Embedder for OpenAIEmbedder {
             .config
             .api_key
             .as_ref()
-            .ok_or_else(|| CortexError::config("API key not configured"))?;
+            .ok_or_else(|| CortexError::config("API key not configured. Run 'cortex login' to configure, or set the OPENAI_API_KEY environment variable."))?;
 
         let response = self
             .client
@@ -296,7 +298,7 @@ impl Embedder for OpenAIEmbedder {
                 .config
                 .api_key
                 .as_ref()
-                .ok_or_else(|| CortexError::config("API key not configured"))?;
+                .ok_or_else(|| CortexError::config("API key not configured. Run 'cortex login' to configure, or set the OPENAI_API_KEY environment variable."))?;
 
             let response = self
                 .client

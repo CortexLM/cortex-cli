@@ -424,7 +424,7 @@ impl ImageGenTool {
     async fn generate_openai(&self, request: &ImageGenRequest) -> Result<ImageGenResult> {
         let api_key = self.openai_key.as_ref().ok_or_else(|| {
             CortexError::InvalidInput(
-                "OpenAI API key not found. Set OPENAI_API_KEY environment variable.".into(),
+                "OpenAI API key not found. Run 'cortex login' to configure your API key, or set the OPENAI_API_KEY environment variable.".into(),
             )
         })?;
 
@@ -541,7 +541,7 @@ impl ImageGenTool {
     async fn generate_stability(&self, request: &ImageGenRequest) -> Result<ImageGenResult> {
         let api_key = self.stability_key.as_ref().ok_or_else(|| {
             CortexError::InvalidInput(
-                "Stability API key not found. Set STABILITY_API_KEY environment variable.".into(),
+                "Stability API key not found. Run 'cortex login' to configure your API key, or set the STABILITY_API_KEY environment variable.".into(),
             )
         })?;
 
@@ -643,7 +643,7 @@ impl ImageGenTool {
     async fn generate_replicate(&self, request: &ImageGenRequest) -> Result<ImageGenResult> {
         let api_key = self.replicate_key.as_ref().ok_or_else(|| {
             CortexError::InvalidInput(
-                "Replicate API token not found. Set REPLICATE_API_TOKEN environment variable."
+                "Replicate API token not found. Run 'cortex login' to configure your API key, or set the REPLICATE_API_TOKEN environment variable."
                     .into(),
             )
         })?;
@@ -1101,7 +1101,7 @@ impl ImageEditTool {
     ) -> Result<Vec<GeneratedImage>> {
         let api_key = self.openai_key.as_ref().ok_or_else(|| {
             CortexError::InvalidInput(
-                "OpenAI API key not found. Set OPENAI_API_KEY environment variable.".into(),
+                "OpenAI API key not found. Run 'cortex login' to configure your API key, or set the OPENAI_API_KEY environment variable.".into(),
             )
         })?;
 
@@ -1182,7 +1182,7 @@ impl ImageEditTool {
     ) -> Result<Vec<GeneratedImage>> {
         let api_key = self.openai_key.as_ref().ok_or_else(|| {
             CortexError::InvalidInput(
-                "OpenAI API key not found. Set OPENAI_API_KEY environment variable.".into(),
+                "OpenAI API key not found. Run 'cortex login' to configure your API key, or set the OPENAI_API_KEY environment variable.".into(),
             )
         })?;
 

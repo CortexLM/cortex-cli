@@ -138,8 +138,8 @@ impl ExecutorConfig {
         }
         .map_err(|_| {
             CortexError::Config(format!(
-                "API key not found for provider '{}'. Set the appropriate environment variable.",
-                provider
+                "API key not found for provider '{}'. Run 'cortex login' to configure your API key, or set the appropriate environment variable (e.g., {}_API_KEY).",
+                provider, provider.to_uppercase()
             ))
         })?;
 
