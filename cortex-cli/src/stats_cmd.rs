@@ -12,11 +12,14 @@ use cortex_common::dirs::get_cortex_home;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
+/// Maximum allowed days for stats (10 years).
+const MAX_STATS_DAYS: u32 = 3650;
+
 /// Stats CLI.
 #[derive(Debug, Parser)]
 pub struct StatsCli {
-    /// Number of days to include (default: 30)
-    #[arg(long, short = 'd', default_value = "30")]
+    /// Number of days to include (default: 30, max: 3650)
+    #[arg(long, short = 'd', default_value = "30", value_parser = clap::value_parser!(u32).range(1..=MAX_STATS_DAYS as i64))]
     pub days: u32,
 
     /// Filter by specific provider
@@ -604,5 +607,31 @@ mod tests {
         // Free local model
         let cost = calculate_cost("ollama:llama3", 1_000_000, 1_000_000);
         assert_eq!(cost, 0.0);
+    }
+
+    #[test]
+    fn test_days_validation() {
+        // Valid values should parse successfully
+        let result = StatsCli::try_parse_from(["stats", "--days", "30"]);
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap().days, 30);
+
+        let result = StatsCli::try_parse_from(["stats", "--days", "1"]);
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap().days, 1);
+
+        let result = StatsCli::try_parse_from(["stats", "--days", "3650"]);
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap().days, 3650);
+
+        // Invalid values should fail
+        let result = StatsCli::try_parse_from(["stats", "--days", "0"]);
+        assert!(result.is_err());
+
+        let result = StatsCli::try_parse_from(["stats", "--days", "3651"]);
+        assert!(result.is_err());
+
+        let result = StatsCli::try_parse_from(["stats", "--days", "1000000"]);
+        assert!(result.is_err());
     }
 }
