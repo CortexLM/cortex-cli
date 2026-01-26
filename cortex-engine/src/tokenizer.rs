@@ -126,7 +126,9 @@ impl TokenCounter {
 
     /// Approximate token count based on characters.
     fn count_approximate(&self, text: &str) -> u32 {
-        let chars = text.len() as f32;
+        // Use chars().count() to get the correct Unicode character count
+        // instead of len() which returns byte count (inflates counts for multi-byte chars)
+        let chars = text.chars().count() as f32;
         (chars / self.tokenizer.chars_per_token()).ceil() as u32
     }
 

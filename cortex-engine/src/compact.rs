@@ -500,7 +500,9 @@ impl Default for SimpleTokenCounter {
 
 impl TokenCounter for SimpleTokenCounter {
     fn count(&self, text: &str) -> u32 {
-        (text.len() as f32 / self.chars_per_token).ceil() as u32
+        // Use chars().count() to get the correct Unicode character count
+        // instead of len() which returns byte count (inflates counts for multi-byte chars)
+        (text.chars().count() as f32 / self.chars_per_token).ceil() as u32
     }
 }
 
