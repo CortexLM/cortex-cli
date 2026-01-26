@@ -99,6 +99,8 @@ pub fn create_client(
                 model.to_string(),
                 base_url.map(std::string::ToString::to_string),
             );
+            // CortexClient::new() already loads auth from keyring,
+            // but if an explicit api_key is provided, use that instead
             if !api_key.is_empty() {
                 client = client.with_api_key(api_key.to_string());
             }
