@@ -110,20 +110,10 @@ pub fn create_client(
             model.to_string(),
             base_url.map(std::string::ToString::to_string),
         ))),
-        // For any other provider, try OpenAI-compatible API
-        _ => {
-            if api_key.is_empty() {
-                Err(crate::error::CortexError::ApiKeyNotFound {
-                    provider: provider_id.to_string(),
-                })
-            } else {
-                Ok(Box::new(OpenAiClient::new(
-                    model.to_string(),
-                    api_key.to_string(),
-                    base_url.map(std::string::ToString::to_string),
-                )))
-            }
-        }
+        // Unknown provider - return clear error
+        _ => Err(crate::error::CortexError::ProviderNotFound {
+            provider: provider_id.to_string(),
+        }),
     }
 }
 
