@@ -349,10 +349,23 @@ pub fn is_binary(data: &[u8]) -> bool {
     non_printable > threshold
 }
 
+/// Check if a character is an interlinear annotation character (U+FFF9-U+FFFB).
+/// These characters are used for Ruby annotations but can corrupt terminal display.
+fn is_interlinear_annotation(c: char) -> bool {
+    matches!(c, '\u{FFF9}'..='\u{FFFB}')
+}
+
 /// Sanitize text by removing or replacing invalid characters.
 pub fn sanitize(text: &str) -> String {
     text.chars()
-        .filter(|&c| !c.is_control() || c == '\n' || c == '\r' || c == '\t')
+        .filter(|&c| {
+            // Allow common whitespace characters
+            if c == '\n' || c == '\r' || c == '\t' {
+                return true;
+            }
+            // Filter out control characters and interlinear annotation characters
+            !c.is_control() && !is_interlinear_annotation(c)
+        })
         .collect()
 }
 
@@ -425,5 +438,22 @@ mod tests {
         let text = "héllo";
         let truncated = truncate_bytes(text, 3);
         assert_eq!(truncated, "hé");
+    }
+
+    #[test]
+    fn test_sanitize_removes_interlinear_annotations() {
+        // U+FFF9 = Interlinear Annotation Anchor
+        // U+FFFA = Interlinear Annotation Separator
+        // U+FFFB = Interlinear Annotation Terminator
+        let text = "Text\u{FFF9}annotation\u{FFFA}\u{FFFB}";
+        let sanitized = sanitize(text);
+        assert_eq!(sanitized, "Textannotation");
+    }
+
+    #[test]
+    fn test_sanitize_preserves_whitespace() {
+        let text = "hello\nworld\r\ntest\ttab";
+        let sanitized = sanitize(text);
+        assert_eq!(sanitized, "hello\nworld\r\ntest\ttab");
     }
 }
