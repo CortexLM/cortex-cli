@@ -462,10 +462,7 @@ async fn main() -> Result<()> {
             eprintln!("MCP server mode not yet implemented");
             Ok(())
         }
-        Some(Commands::Completion(completion_cli)) => {
-            generate_completions(completion_cli.shell);
-            Ok(())
-        }
+        Some(Commands::Completion(completion_cli)) => generate_completions(completion_cli.shell),
         Some(Commands::Sandbox(sandbox_args)) => match sandbox_args.cmd {
             SandboxCommand::Macos(cmd) => {
                 cortex_cli::debug_sandbox::run_command_under_seatbelt(cmd, None).await
@@ -634,9 +631,24 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
     Ok(())
 }
 
-fn generate_completions(shell: Shell) {
+fn generate_completions(shell: Shell) -> Result<()> {
+    use std::io::Write;
+
     let mut cmd = Cli::command();
-    generate(shell, &mut cmd, "Cortex", &mut io::stdout());
+
+    // Write to buffer first, then flush to stdout to handle write errors gracefully
+    let mut buffer = Vec::new();
+    generate(shell, &mut cmd, "Cortex", &mut buffer);
+
+    let mut stdout = io::stdout().lock();
+    stdout
+        .write_all(&buffer)
+        .map_err(|e| anyhow::anyhow!("failed to write completion: {}", e))?;
+    stdout
+        .flush()
+        .map_err(|e| anyhow::anyhow!("failed to flush completion output: {}", e))?;
+
+    Ok(())
 }
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
@@ -860,14 +872,12 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     let result = cortex_app_server::run(config).await;
 
     // Stop mDNS advertising on shutdown
-    if let Some(ref mut mdns) = mdns_service {
-        if let Err(e) = mdns.stop_advertising().await {
+    if let Some(ref mut mdns) = mdns_service
+        && let Err(e) = mdns.stop_advertising().await {
             eprintln!("Warning: Failed to stop mDNS advertising: {e}");
         }
-    }
 
-    result.map_err(Into::into)
-}
+    result}
 
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
     use cortex_engine::MdnsBrowser;
