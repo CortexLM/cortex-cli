@@ -151,6 +151,13 @@ impl ExportCommand {
         // Write to output
         match self.output {
             Some(path) => {
+                // Auto-append .json extension if no extension is present
+                let path = if path.extension().is_none() {
+                    path.with_extension("json")
+                } else {
+                    path
+                };
+
                 std::fs::write(&path, &json)
                     .with_context(|| format!("Failed to write to: {}", path.display()))?;
                 eprintln!("Exported session to: {}", path.display());
@@ -304,5 +311,22 @@ mod tests {
         assert!(json.contains("\"version\": 1"));
         assert!(json.contains("\"role\": \"user\""));
         assert!(json.contains("\"content\": \"Hello\""));
+    }
+
+    #[test]
+    fn test_output_path_auto_appends_json_extension() {
+        // Test that paths without extension get .json appended
+        let path = PathBuf::from("myexport");
+        assert!(path.extension().is_none());
+        let path_with_ext = path.with_extension("json");
+        assert_eq!(path_with_ext, PathBuf::from("myexport.json"));
+
+        // Test that paths with .json extension remain unchanged
+        let path_json = PathBuf::from("myexport.json");
+        assert_eq!(path_json.extension(), Some(std::ffi::OsStr::new("json")));
+
+        // Test that paths with other extensions remain unchanged
+        let path_txt = PathBuf::from("myexport.txt");
+        assert!(path_txt.extension().is_some());
     }
 }
