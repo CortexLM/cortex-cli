@@ -9,7 +9,7 @@
 //! - Debug sandbox commands
 //! - Shell completions
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use clap_complete::{Shell, generate};
 use std::io;
@@ -613,6 +613,11 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
     use std::io::Write;
 
     let is_json = exec_cli.format == "json" || exec_cli.format == "jsonl";
+
+    // Validate prompt is not empty before authentication
+    if exec_cli.prompt.trim().is_empty() {
+        bail!("Prompt cannot be empty");
+    }
 
     let config = cortex_engine::Config::default();
 
