@@ -96,11 +96,27 @@ pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
 }
 
 /// Run logout.
-pub async fn run_logout(_config_overrides: CliConfigOverrides) -> ! {
+pub async fn run_logout(_config_overrides: CliConfigOverrides, skip_confirmation: bool) -> ! {
     let Some(cortex_home) = get_cortex_home() else {
         eprintln!("Error: Could not determine home directory");
         std::process::exit(1);
     };
+
+    // Prompt for confirmation unless --yes flag is provided
+    if !skip_confirmation {
+        eprintln!(
+            "Are you sure you want to log out? This will remove your stored credentials. [y/N]"
+        );
+        let mut input = String::new();
+        if std::io::stdin().read_line(&mut input).is_err() {
+            eprintln!("Error reading input");
+            std::process::exit(1);
+        }
+        if !input.trim().eq_ignore_ascii_case("y") && !input.trim().eq_ignore_ascii_case("yes") {
+            eprintln!("Logout cancelled.");
+            std::process::exit(0);
+        }
+    }
 
     match logout(&cortex_home, CredentialsStoreMode::default()) {
         Ok(true) => {
