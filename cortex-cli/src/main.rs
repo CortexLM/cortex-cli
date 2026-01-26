@@ -374,6 +374,10 @@ struct ConfigCommand {
     /// Edit configuration interactively
     #[arg(long)]
     edit: bool,
+
+    /// Validate configuration file(s) without running a command
+    #[arg(long)]
+    validate: bool,
 }
 
 /// Sandbox debug commands.
@@ -912,7 +916,9 @@ async fn list_sessions(
 async fn show_config(config_cli: ConfigCommand) -> Result<()> {
     let config = cortex_engine::Config::default();
 
-    if config_cli.json {
+    if config_cli.validate {
+        return validate_config(&config).await;
+    } else if config_cli.json {
         let json = serde_json::json!({
             "model": config.model,
             "provider": config.model_provider_id,
@@ -960,7 +966,122 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
         println!("  Cortex Home: {}", config.cortex_home.display());
         println!("\nUse --json for machine-readable output");
         println!("Use --edit to open config in your editor");
+        println!("Use --validate to check config file validity");
     }
+    Ok(())
+}
+
+/// Validate configuration files (global and local).
+///
+/// This function checks if config.toml files are valid by attempting to parse them.
+/// It reports any syntax errors or invalid configuration values.
+async fn validate_config(config: &cortex_engine::Config) -> Result<()> {
+    let mut has_errors = false;
+    let mut validated_count = 0;
+
+    println!("Validating configuration files...\n");
+
+    // Check global config
+    let global_config_path = config.cortex_home.join("config.toml");
+    if global_config_path.exists() {
+        print!("Global config: {} ... ", global_config_path.display());
+        match validate_config_file(&global_config_path) {
+            Ok(()) => {
+                println!("OK");
+                validated_count += 1;
+            }
+            Err(e) => {
+                println!("INVALID");
+                eprintln!("  Error: {}", e);
+                has_errors = true;
+            }
+        }
+    } else {
+        println!(
+            "Global config: {} ... not found (using defaults)",
+            global_config_path.display()
+        );
+    }
+
+    // Check local/project config (.cortex/config.toml)
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let local_config_path = cwd.join(".cortex").join("config.toml");
+    if local_config_path.exists() {
+        print!("Local config:  {} ... ", local_config_path.display());
+        match validate_config_file(&local_config_path) {
+            Ok(()) => {
+                println!("OK");
+                validated_count += 1;
+            }
+            Err(e) => {
+                println!("INVALID");
+                eprintln!("  Error: {}", e);
+                has_errors = true;
+            }
+        }
+    }
+
+    // Check Cortex.toml in project root
+    let project_config_path = cwd.join("Cortex.toml");
+    if project_config_path.exists() {
+        print!("Project config: {} ... ", project_config_path.display());
+        match validate_config_file(&project_config_path) {
+            Ok(()) => {
+                println!("OK");
+                validated_count += 1;
+            }
+            Err(e) => {
+                println!("INVALID");
+                eprintln!("  Error: {}", e);
+                has_errors = true;
+            }
+        }
+    }
+
+    // Also check for JSON/JSONC config files
+    let global_json_path = config.cortex_home.join("config.json");
+    if global_json_path.exists() {
+        print!("Global config (JSON): {} ... ", global_json_path.display());
+        match validate_config_file(&global_json_path) {
+            Ok(()) => {
+                println!("OK");
+                validated_count += 1;
+            }
+            Err(e) => {
+                println!("INVALID");
+                eprintln!("  Error: {}", e);
+                has_errors = true;
+            }
+        }
+    }
+
+    println!();
+
+    if has_errors {
+        eprintln!("Configuration validation failed!");
+        eprintln!("\nTip: Fix the errors above and run 'cortex config --validate' again.");
+        std::process::exit(1);
+    } else if validated_count == 0 {
+        println!("No configuration files found. Using default settings.");
+        println!("\nTo create a config file, run: cortex config --edit");
+    } else {
+        println!("All {} configuration file(s) are valid.", validated_count);
+    }
+
+    Ok(())
+}
+
+/// Validate a single configuration file.
+fn validate_config_file(path: &std::path::Path) -> Result<(), String> {
+    use cortex_engine::config::{ConfigFormat, parse_config_content};
+
+    let content =
+        std::fs::read_to_string(path).map_err(|e| format!("Failed to read file: {}", e))?;
+
+    let format = ConfigFormat::from_path(path);
+
+    parse_config_content(&content, format).map_err(|e| e.to_string())?;
+
     Ok(())
 }
 
