@@ -361,6 +361,7 @@ impl ModelClient for CortexClient {
                                                 input_tokens: u.input_tokens as i64,
                                                 output_tokens: u.output_tokens as i64,
                                                 total_tokens: u.total_tokens as i64,
+                                                cached_tokens: 0,
                                             };
                                         }
 

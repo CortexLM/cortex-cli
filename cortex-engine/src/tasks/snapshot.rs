@@ -305,9 +305,11 @@ impl SnapshotManager {
 
                     // Set permissions
                     #[cfg(unix)]
-                    if let Some(mode) = permissions {
-                        use std::os::unix::fs::PermissionsExt;
-                        fs::set_permissions(path, std::fs::Permissions::from_mode(*mode))?;
+                    if let FileState::Exists { permissions, .. } = state {
+                        if let Some(mode) = permissions {
+                            use std::os::unix::fs::PermissionsExt;
+                            fs::set_permissions(path, std::fs::Permissions::from_mode(*mode))?;
+                        }
                     }
 
                     result.restored.push(path.clone());

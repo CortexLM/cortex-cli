@@ -437,6 +437,7 @@ impl ModelClient for BackendClient {
                                                 input_tokens: u.prompt_tokens as i64,
                                                 output_tokens: u.completion_tokens as i64,
                                                 total_tokens: u.total_tokens as i64,
+                                                cached_tokens: 0,
                                             })
                                             .unwrap_or_default();
 
@@ -561,6 +562,7 @@ impl ModelClient for BackendClient {
                 input_tokens: backend_resp.usage.prompt_tokens as i64,
                 output_tokens: backend_resp.usage.completion_tokens as i64,
                 total_tokens: backend_resp.usage.total_tokens as i64,
+                cached_tokens: 0,
             },
             finish_reason,
             tool_calls: vec![],

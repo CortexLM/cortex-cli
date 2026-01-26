@@ -308,6 +308,7 @@ pub struct TokenUsage {
     pub input_tokens: i64,
     pub output_tokens: i64,
     pub total_tokens: i64,
+    pub cached_tokens: i64,
 }
 
 impl TokenUsage {
@@ -317,6 +318,7 @@ impl TokenUsage {
             input_tokens: prompt as i64,
             output_tokens: completion as i64,
             total_tokens: (prompt + completion) as i64,
+            cached_tokens: 0,
         }
     }
 }

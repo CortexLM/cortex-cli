@@ -205,7 +205,10 @@ impl Session {
         // Initialize with system prompt (including skills if available)
         let skills_section = load_skills_section(&config.cwd);
         let mut messages = Vec::new();
-        messages.push(Message::system(build_system_prompt_with_skills(&config, skills_section.as_deref())));
+        messages.push(Message::system(build_system_prompt_with_skills(
+            &config,
+            skills_section.as_deref(),
+        )));
 
         // Initialize snapshot manager
         let snapshot_dir = config
@@ -726,8 +729,14 @@ impl Session {
             // Emit token count event before starting request
             self.emit(EventMsg::TokenCount(TokenCountEvent {
                 info: Some(TokenUsageInfo {
-                    total_token_usage: self.total_usage.clone(),
-                    last_token_usage: TokenUsage::default(),
+                    total_token_usage: cortex_protocol::TokenUsage {
+                        input_tokens: self.total_usage.input_tokens,
+                        cached_input_tokens: self.total_usage.cached_tokens,
+                        output_tokens: self.total_usage.output_tokens,
+                        reasoning_output_tokens: 0,
+                        total_tokens: self.total_usage.total_tokens,
+                    },
+                    last_token_usage: cortex_protocol::TokenUsage::default(),
                     model_context_window: self.config.model_context_window,
                     context_tokens: total_context_tokens as i64,
                 }),
@@ -784,15 +793,23 @@ impl Session {
                         self.total_usage.input_tokens += response.usage.input_tokens;
                         self.total_usage.output_tokens += response.usage.output_tokens;
                         self.total_usage.total_tokens += response.usage.total_tokens;
+                        self.total_usage.cached_tokens += response.usage.cached_tokens;
 
                         self.emit(EventMsg::TokenCount(TokenCountEvent {
                             info: Some(TokenUsageInfo {
-                                total_token_usage: self.total_usage.clone(),
-                                last_token_usage: TokenUsage {
+                                total_token_usage: cortex_protocol::TokenUsage {
+                                    input_tokens: self.total_usage.input_tokens,
+                                    cached_input_tokens: self.total_usage.cached_tokens,
+                                    output_tokens: self.total_usage.output_tokens,
+                                    reasoning_output_tokens: 0,
+                                    total_tokens: self.total_usage.total_tokens,
+                                },
+                                last_token_usage: cortex_protocol::TokenUsage {
                                     input_tokens: response.usage.input_tokens,
+                                    cached_input_tokens: response.usage.cached_tokens,
                                     output_tokens: response.usage.output_tokens,
+                                    reasoning_output_tokens: 0,
                                     total_tokens: response.usage.total_tokens,
-                                    ..Default::default()
                                 },
                                 model_context_window: self.config.model_context_window,
                                 context_tokens: response.usage.input_tokens
@@ -1897,14 +1914,14 @@ fn get_system_info() -> String {
 fn load_skills_section(cwd: &PathBuf) -> Option<String> {
     // Try to get the global skills manager
     let manager = try_get_skills_manager()?;
-    
+
     // Load skills for current working directory (synchronously)
     let outcome = manager.skills_for_cwd_sync(cwd, false);
-    
+
     if outcome.skills.is_empty() {
         return None;
     }
-    
+
     // Render skills section for system prompt
     render_skills_section(&outcome.skills)
 }

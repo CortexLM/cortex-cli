@@ -191,6 +191,19 @@ pub struct OpenAIUsage {
     pub input_tokens: Option<u32>,
     #[serde(alias = "output_tokens")]
     pub output_tokens: Option<u32>,
+    // For prompt caching (Anthropic style)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_creation_input_tokens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_read_input_tokens: Option<u32>,
+    // For prompt caching (OpenAI/Gemini style)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt_tokens_details: Option<OpenAiCompatiblePromptTokensDetails>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct OpenAiCompatiblePromptTokensDetails {
+    pub cached_tokens: Option<u32>,
 }
 
 impl OpenAIUsage {
@@ -208,6 +221,23 @@ impl OpenAIUsage {
     pub fn get_total_tokens(&self) -> u32 {
         self.total_tokens
             .unwrap_or_else(|| self.get_input_tokens() + self.get_output_tokens())
+    }
+
+    /// Get cached tokens (handles Anthropic/OpenAI/Gemini formats).
+    pub fn get_cached_tokens(&self) -> u32 {
+        // Try Anthropic style first
+        if let Some(cached) = self.cache_read_input_tokens {
+            return cached;
+        }
+
+        // Try OpenAI/Gemini style
+        if let Some(details) = &self.prompt_tokens_details {
+            if let Some(cached) = details.cached_tokens {
+                return cached;
+            }
+        }
+
+        0
     }
 }
 
@@ -263,6 +293,7 @@ impl From<OpenAIResponse> for CompletionResponse {
                 input_tokens: u.get_input_tokens() as i64,
                 output_tokens: u.get_output_tokens() as i64,
                 total_tokens: u.get_total_tokens() as i64,
+                cached_tokens: u.get_cached_tokens() as i64,
             })
             .unwrap_or_default();
 

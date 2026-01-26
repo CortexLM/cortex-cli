@@ -250,6 +250,12 @@ struct OpenAiUsage {
     input_tokens: u32,
     output_tokens: u32,
     total_tokens: u32,
+    prompt_tokens_details: Option<OpenAiPromptTokensDetails>,
+}
+
+#[derive(Debug, Deserialize)]
+struct OpenAiPromptTokensDetails {
+    cached_tokens: Option<u32>,
 }
 
 impl From<OpenAiResponse> for CompletionResponse {
@@ -298,6 +304,10 @@ impl From<OpenAiResponse> for CompletionResponse {
                 input_tokens: u.input_tokens as i64,
                 output_tokens: u.output_tokens as i64,
                 total_tokens: u.total_tokens as i64,
+                cached_tokens: u
+                    .prompt_tokens_details
+                    .and_then(|d| d.cached_tokens)
+                    .unwrap_or(0) as i64,
             })
             .unwrap_or_default();
 

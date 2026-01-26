@@ -1638,6 +1638,7 @@ pub enum FileChange {
 #[derive(Debug, Clone, Deserialize, Serialize, Default, JsonSchema)]
 pub struct TokenUsage {
     pub input_tokens: i64,
+    #[serde(alias = "cached_tokens")] // Backward compatibility
     pub cached_input_tokens: i64,
     pub output_tokens: i64,
     pub reasoning_output_tokens: i64,
