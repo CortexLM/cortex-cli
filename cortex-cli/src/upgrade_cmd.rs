@@ -168,10 +168,9 @@ impl UpgradeCli {
         match comparison {
             VersionCompare::Same => {
                 println!("\n✓ You are already on the latest version (v{target_version}).");
-                if !self.force {
-                    return Ok(());
+                if self.force {
+                    println!("  (forcing reinstall due to --force flag)");
                 }
-                println!("  (forcing reinstall due to --force flag)");
             }
             VersionCompare::Newer => {
                 println!("\n→ Update available: v{current_version} → v{target_version}");
@@ -189,6 +188,11 @@ impl UpgradeCli {
                 Ok(changelog) => println!("{changelog}"),
                 Err(e) => println!("(Could not fetch changelog: {e})"),
             }
+        }
+
+        // If already on latest version and not forcing, stop here after showing changelog
+        if comparison == VersionCompare::Same && !self.force {
+            return Ok(());
         }
 
         // If check-only mode, stop here
