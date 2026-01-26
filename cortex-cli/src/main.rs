@@ -115,7 +115,7 @@ struct InteractiveArgs {
     debug: bool,
 
     /// Initial prompt (if no subcommand)
-    #[arg(trailing_var_arg = true)]
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     prompt: Vec<String>,
 }
 
