@@ -234,10 +234,14 @@ impl AcpHandler {
         drop(sessions);
 
         // Try to resume from storage
-        let conversation_id: cortex_protocol::ConversationId = params
-            .session_id
-            .parse()
-            .map_err(|_| anyhow::anyhow!("Invalid session ID"))?;
+        let conversation_id: cortex_protocol::ConversationId =
+            params.session_id.parse().map_err(|_| {
+                anyhow::anyhow!(
+                    "Invalid session ID: {}. Session IDs should be a valid UUID \
+                     (e.g., f876129e-1234-5678-9abc-def012345678).",
+                    params.session_id
+                )
+            })?;
 
         let config = self.config.clone();
         let (mut session, handle) = Session::resume(config, conversation_id)?;
