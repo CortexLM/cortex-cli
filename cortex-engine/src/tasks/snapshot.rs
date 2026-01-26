@@ -292,7 +292,7 @@ impl SnapshotManager {
             match state {
                 FileState::Exists {
                     content,
-                    permissions: _,
+                    permissions,
                     ..
                 } => {
                     // Create parent directories

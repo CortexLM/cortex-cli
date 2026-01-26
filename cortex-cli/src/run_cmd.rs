@@ -519,6 +519,7 @@ impl RunCli {
 
         // Process events
         let mut final_message = String::new();
+        let mut final_message_printed_len = 0;
         let mut event_count = 0u64;
         let mut streaming_started = false;
         let mut error_occurred = false;
@@ -576,6 +577,7 @@ impl RunCli {
                         }
                         print!("{}", delta.delta);
                         io::stdout().flush()?;
+                        final_message_printed_len += delta.delta.len();
                     }
                     final_message.push_str(&delta.delta);
                 }
@@ -626,6 +628,13 @@ impl RunCli {
                     // Tool call completed
                 }
                 EventMsg::TaskComplete(_) => {
+                    // Check if there's any remaining content in the final message that wasn't streamed
+                    if self.stream && !is_json && final_message.len() > final_message_printed_len {
+                        let remaining = &final_message[final_message_printed_len..];
+                        print!("{}", remaining);
+                        io::stdout().flush()?;
+                        final_message_printed_len = final_message.len();
+                    }
                     break;
                 }
                 EventMsg::Error(e) => {
