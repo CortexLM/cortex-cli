@@ -78,6 +78,23 @@ pub struct DateRange {
     pub start: String,
     pub end: String,
     pub days: u32,
+    /// Human-readable description of the date range (e.g., "Last 30 days")
+    pub description: String,
+}
+
+/// Generate a human-readable description for a date range based on days.
+fn format_date_range_description(days: u32) -> String {
+    match days {
+        1 => "Last 24 hours".to_string(),
+        7 => "Last week".to_string(),
+        14 => "Last 2 weeks".to_string(),
+        30 => "Last 30 days".to_string(),
+        60 => "Last 2 months".to_string(),
+        90 => "Last 3 months".to_string(),
+        180 => "Last 6 months".to_string(),
+        365 => "Last year".to_string(),
+        _ => format!("Last {} days", days),
+    }
 }
 
 /// Pricing information per 1M tokens.
@@ -246,6 +263,7 @@ async fn collect_stats(sessions_dir: &PathBuf, cli: &StatsCli) -> Result<UsageSt
         start: start_date.format("%Y-%m-%d").to_string(),
         end: now.format("%Y-%m-%d").to_string(),
         days: cli.days,
+        description: format_date_range_description(cli.days),
     };
 
     // Read session files
@@ -604,5 +622,19 @@ mod tests {
         // Free local model
         let cost = calculate_cost("ollama:llama3", 1_000_000, 1_000_000);
         assert_eq!(cost, 0.0);
+    }
+
+    #[test]
+    fn test_format_date_range_description() {
+        assert_eq!(format_date_range_description(1), "Last 24 hours");
+        assert_eq!(format_date_range_description(7), "Last week");
+        assert_eq!(format_date_range_description(14), "Last 2 weeks");
+        assert_eq!(format_date_range_description(30), "Last 30 days");
+        assert_eq!(format_date_range_description(60), "Last 2 months");
+        assert_eq!(format_date_range_description(90), "Last 3 months");
+        assert_eq!(format_date_range_description(180), "Last 6 months");
+        assert_eq!(format_date_range_description(365), "Last year");
+        assert_eq!(format_date_range_description(15), "Last 15 days");
+        assert_eq!(format_date_range_description(45), "Last 45 days");
     }
 }
