@@ -1,7 +1,7 @@
 //! Run command for non-interactive Cortex CLI execution.
 //!
 //! Provides a comprehensive run command similar to OpenCode's run functionality:
-//! - `Cortex run [message..]` - Execute with a message prompt
+//! - `Cortex run [prompt..]` - Execute with a prompt
 //! - `--command` - Execute a predefined command
 //! - `--continue/-c` - Continue the last session
 //! - `--session/-s` - Specify session ID to continue
@@ -9,7 +9,7 @@
 //! - `--model/-m` - Model override (provider/model format)
 //! - `--agent` - Select specific agent
 //! - `--format` - Output format (default/json)
-//! - `--file/-f` - Attach file(s) to the message
+//! - `--file/-f` - Attach file(s) to the prompt
 //! - `--title` - Set session title
 //! - `--attach` - Attach to a running server
 //! - `--temperature/-t` - Model temperature (0.0-2.0)
@@ -55,13 +55,13 @@ impl std::fmt::Display for OutputFormat {
 /// Run CLI command for non-interactive execution.
 #[derive(Debug, Parser)]
 pub struct RunCli {
-    /// Message to send to the AI agent.
+    /// Prompt to send to the AI agent.
     /// Multiple arguments are joined with spaces.
     #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-    pub message: Vec<String>,
+    pub prompt: Vec<String>,
 
     /// Execute a predefined command instead of a prompt.
-    /// Use message arguments as command arguments.
+    /// Use prompt arguments as command arguments.
     #[arg(long = "command")]
     pub command: Option<String>,
 
@@ -241,23 +241,25 @@ impl RunCli {
     pub async fn run(self) -> Result<()> {
         // Validate temperature if provided
         if let Some(temp) = self.temperature
-            && !(0.0..=2.0).contains(&temp) {
-                bail!("Temperature must be between 0.0 and 2.0, got {temp}");
-            }
+            && !(0.0..=2.0).contains(&temp)
+        {
+            bail!("Temperature must be between 0.0 and 2.0, got {temp}");
+        }
 
         // Validate top_p if provided
         if let Some(top_p) = self.top_p
-            && !(0.0..=1.0).contains(&top_p) {
-                bail!("top-p must be between 0.0 and 1.0, got {top_p}");
-            }
+            && !(0.0..=1.0).contains(&top_p)
+        {
+            bail!("top-p must be between 0.0 and 1.0, got {top_p}");
+        }
 
-        // Check if original message args are all whitespace (before quote-wrapping)
+        // Check if original prompt args are all whitespace (before quote-wrapping)
         // This catches cases like `cortex run "   "` which would otherwise pass validation
-        let message_args_all_whitespace = self.message.iter().all(|s| s.trim().is_empty());
+        let prompt_args_all_whitespace = self.prompt.iter().all(|s| s.trim().is_empty());
 
-        // Build the message from arguments
-        let mut message = self
-            .message
+        // Build the prompt from arguments
+        let mut prompt = self
+            .prompt
             .iter()
             .map(|arg| {
                 if arg.contains(' ') {
@@ -276,17 +278,17 @@ impl RunCli {
             io::stdin().lock().read_to_string(&mut stdin_content)?;
             if !stdin_content.trim().is_empty() {
                 has_stdin_content = true;
-                if !message.is_empty() {
-                    message.push('\n');
+                if !prompt.is_empty() {
+                    prompt.push('\n');
                 }
-                message.push_str(&stdin_content);
+                prompt.push_str(&stdin_content);
             }
         }
 
         // Validate we have something to do
-        // Use the pre-quote-wrap check for message args to catch whitespace-only prompts
-        if message_args_all_whitespace && !has_stdin_content && self.command.is_none() {
-            bail!("You must provide a message or a --command");
+        // Use the pre-quote-wrap check for prompt args to catch whitespace-only prompts
+        if prompt_args_all_whitespace && !has_stdin_content && self.command.is_none() {
+            bail!("You must provide a prompt or a --command");
         }
 
         // Process file attachments
@@ -302,10 +304,10 @@ impl RunCli {
                 if t.is_empty() {
                     // Use truncated prompt as title
 
-                    if message.len() > 50 {
-                        format!("{}...", &message[..50])
+                    if prompt.len() > 50 {
+                        format!("{}...", &prompt[..50])
                     } else {
-                        message.clone()
+                        prompt.clone()
                     }
                 } else {
                     t.clone()
@@ -316,10 +318,10 @@ impl RunCli {
 
         // Execute based on whether we're attaching to a server or running locally
         if let Some(ref server_url) = self.attach {
-            self.run_attached(server_url, &message, &attachments, session_mode)
+            self.run_attached(server_url, &prompt, &attachments, session_mode)
                 .await
         } else {
-            self.run_local(&message, &attachments, session_mode).await
+            self.run_local(&prompt, &attachments, session_mode).await
         }
     }
 
@@ -386,7 +388,7 @@ impl RunCli {
     async fn run_attached(
         &self,
         _server_url: &str,
-        message: &str,
+        prompt: &str,
         attachments: &[FileAttachment],
         session_mode: SessionMode,
     ) -> Result<()> {
@@ -396,20 +398,20 @@ impl RunCli {
         if self.verbose {
             eprintln!("Attaching to server: {_server_url}");
             eprintln!("Session mode: {session_mode:?}");
-            eprintln!("Message length: {} chars", message.len());
+            eprintln!("Prompt length: {} chars", prompt.len());
             eprintln!("Attachments: {}", attachments.len());
         }
 
         // TODO: Implement full server attachment when Cortex SDK client is available
         // For now, fall back to local execution with a warning
         eprintln!("Warning: Server attachment not yet fully implemented, running locally");
-        self.run_local(message, attachments, session_mode).await
+        self.run_local(prompt, attachments, session_mode).await
     }
 
     /// Run locally with a new session.
     async fn run_local(
         &self,
-        message: &str,
+        prompt: &str,
         attachments: &[FileAttachment],
         session_mode: SessionMode,
     ) -> Result<()> {
@@ -460,9 +462,10 @@ impl RunCli {
             SessionMode::New { title } => {
                 let id = uuid::Uuid::new_v4().to_string();
                 if let Some(ref t) = title
-                    && self.verbose {
-                        eprintln!("New session: {id} (title: {t})");
-                    }
+                    && self.verbose
+                {
+                    eprintln!("New session: {id} (title: {t})");
+                }
                 id
             }
         };
@@ -487,10 +490,10 @@ impl RunCli {
             });
         }
 
-        // Add the main message
-        if !message.is_empty() {
+        // Add the main prompt
+        if !prompt.is_empty() {
             input_parts.push(UserInput::Text {
-                text: message.to_string(),
+                text: prompt.to_string(),
             });
         }
 
@@ -499,7 +502,7 @@ impl RunCli {
             // Try to get the custom command registry
             if let Some(registry) = cortex_engine::try_custom_command_registry() {
                 // Try to execute the custom command
-                let ctx = cortex_engine::TemplateContext::new(message).with_cwd(
+                let ctx = cortex_engine::TemplateContext::new(prompt).with_cwd(
                     std::env::current_dir()
                         .unwrap_or_default()
                         .to_string_lossy()
@@ -507,25 +510,25 @@ impl RunCli {
                 );
 
                 // Use blocking runtime to get the command
-                let prompt = tokio::task::block_in_place(|| {
+                let cmd_result = tokio::task::block_in_place(|| {
                     tokio::runtime::Handle::current()
                         .block_on(async { registry.execute(cmd, &ctx).await })
                 });
 
-                if let Some(result) = prompt {
+                if let Some(result) = cmd_result {
                     vec![UserInput::Text {
                         text: result.prompt,
                     }]
                 } else {
                     // Fallback to simple format if command not found
                     vec![UserInput::Text {
-                        text: format!("Execute command: {} with arguments: {}", cmd, message),
+                        text: format!("Execute command: {} with arguments: {}", cmd, prompt),
                     }]
                 }
             } else {
                 // No registry, use simple format
                 vec![UserInput::Text {
-                    text: format!("Execute command: {} with arguments: {}", cmd, message),
+                    text: format!("Execute command: {} with arguments: {}", cmd, prompt),
                 }]
             }
         } else {
@@ -558,11 +561,12 @@ impl RunCli {
         while let Ok(event) = handle.event_rx.recv().await {
             // Check timeout
             if let Some(timeout) = timeout_duration
-                && start_time.elapsed() > timeout {
-                    eprintln!("Timeout reached after {} seconds", self.timeout);
-                    error_occurred = true;
-                    break;
-                }
+                && start_time.elapsed() > timeout
+            {
+                eprintln!("Timeout reached after {} seconds", self.timeout);
+                error_occurred = true;
+                break;
+            }
 
             event_count += 1;
 
