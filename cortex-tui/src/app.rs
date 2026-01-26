@@ -312,7 +312,7 @@ impl AutocompleteState {
             trigger_position: 0,
             items: Vec::new(),
             selected: 0,
-            max_visible: 10,
+            max_visible: 8,
             scroll_offset: 0,
         }
     }
