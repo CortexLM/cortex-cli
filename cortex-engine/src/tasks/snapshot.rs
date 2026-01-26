@@ -292,7 +292,7 @@ impl SnapshotManager {
             match state {
                 FileState::Exists {
                     content,
-                    permissions: _,
+                    permissions,
                     ..
                 } => {
                     // Create parent directories
@@ -309,6 +309,8 @@ impl SnapshotManager {
                         use std::os::unix::fs::PermissionsExt;
                         fs::set_permissions(path, std::fs::Permissions::from_mode(*mode))?;
                     }
+                    #[cfg(not(unix))]
+                    let _ = permissions; // Silence unused warning on non-Unix
 
                     result.restored.push(path.clone());
                 }
