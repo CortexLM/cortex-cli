@@ -7,6 +7,8 @@
 //! - Text rendering with style support
 
 use smallvec::SmallVec;
+use unicode_segmentation::UnicodeSegmentation;
+use unicode_width::UnicodeWidthStr;
 
 use opentui_core::{Color, Rect, Style};
 
@@ -443,6 +445,7 @@ impl Buffer {
     ///
     /// Characters are placed left-to-right starting at (x, y).
     /// Wide characters (CJK, emoji) will occupy multiple cells.
+    /// Grapheme clusters (like flag emoji) are properly handled as single units.
     /// Respects the current scissor rectangle.
     ///
     /// Returns the number of cells written (including wide character cells).
@@ -450,43 +453,46 @@ impl Buffer {
         let mut cursor_x = x;
         let mut cells_written = 0u16;
 
-        for ch in text.chars() {
+        // Iterate over grapheme clusters instead of individual chars
+        // to properly handle multi-codepoint sequences like flag emoji
+        for grapheme in text.graphemes(true) {
             if cursor_x >= self.width {
                 break;
             }
 
-            // Calculate character width using unicode-width crate behavior:
-            // - Control characters: 0
-            // - Most ASCII: 1
-            // - CJK: 2
-            // - Emoji: varies (simplified to 2 for common emoji)
-            let char_width = Self::char_width(ch);
+            // Calculate grapheme width using unicode-width
+            let grapheme_width = Self::grapheme_width(grapheme);
 
-            if char_width == 0 {
-                // Skip zero-width characters (combining marks, etc.)
+            if grapheme_width == 0 {
+                // Skip zero-width graphemes
                 continue;
             }
 
-            // Check if character fits
-            if cursor_x + char_width as u16 > self.width {
+            // Check if grapheme fits
+            if cursor_x + grapheme_width as u16 > self.width {
                 break;
             }
 
+            // Get the first character of the grapheme for the cell
+            // For single-char graphemes this is the char itself
+            // For multi-char graphemes (like flags), this stores the base
+            let first_char = grapheme.chars().next().unwrap_or(' ');
+
             // Create the main cell
-            let cell = Cell::with_style(ch, style).with_width(char_width);
+            let cell = Cell::with_style(first_char, style).with_width(grapheme_width);
 
             if self.set(cursor_x, y, cell) {
                 cells_written += 1;
 
-                // Add continuation cells for wide characters
-                for i in 1..char_width {
+                // Add continuation cells for wide graphemes
+                for i in 1..grapheme_width {
                     if self.set(cursor_x + i as u16, y, Cell::continuation()) {
                         cells_written += 1;
                     }
                 }
             }
 
-            cursor_x += char_width as u16;
+            cursor_x += grapheme_width as u16;
         }
 
         cells_written
@@ -526,7 +532,48 @@ impl Buffer {
         }
     }
 
-    /// Calculates the display width of a character.
+    /// Calculates the display width of a grapheme cluster.
+    ///
+    /// This properly handles multi-codepoint sequences like flag emoji,
+    /// ZWJ sequences, and other complex grapheme clusters.
+    fn grapheme_width(grapheme: &str) -> u8 {
+        if grapheme.is_empty() {
+            return 0;
+        }
+
+        // Check for Regional Indicator sequences (flag emoji)
+        // These consist of two Regional Indicator symbols (U+1F1E6..U+1F1FF)
+        let chars: Vec<char> = grapheme.chars().collect();
+        if chars.len() >= 2 && chars.iter().all(|&c| Self::is_regional_indicator(c)) {
+            return 2;
+        }
+
+        // Check for ZWJ sequences (emoji with ZWJ joiner)
+        if grapheme.contains('\u{200D}') {
+            return 2;
+        }
+
+        // Check for variation selector sequences (emoji with VS16)
+        if grapheme.contains('\u{FE0F}') {
+            return 2;
+        }
+
+        // Use unicode-width for the grapheme
+        let width = grapheme.width();
+        if width > u8::MAX as usize {
+            u8::MAX
+        } else {
+            width as u8
+        }
+    }
+
+    /// Checks if a character is a Regional Indicator (used in flag emoji).
+    #[inline]
+    fn is_regional_indicator(c: char) -> bool {
+        ('\u{1F1E6}'..='\u{1F1FF}').contains(&c)
+    }
+
+    /// Calculates the display width of a single character.
     ///
     /// This is a simplified implementation. For full Unicode support,
     /// use the `unicode-width` crate.
@@ -716,11 +763,13 @@ mod tests {
         assert_eq!(buffer.get(10, 5).unwrap().character, 'H');
         assert_eq!(buffer.get(14, 5).unwrap().character, 'o');
         assert_eq!(buffer.get(10, 5).unwrap().fg, Color::GREEN);
-        assert!(buffer
-            .get(10, 5)
-            .unwrap()
-            .attributes
-            .contains(TextAttributes::BOLD));
+        assert!(
+            buffer
+                .get(10, 5)
+                .unwrap()
+                .attributes
+                .contains(TextAttributes::BOLD)
+        );
     }
 
     #[test]
@@ -790,5 +839,76 @@ mod tests {
         // Alpha should be multiplied by 0.5
         let retrieved = buffer.get(5, 5).unwrap();
         assert!((retrieved.fg.a - 0.5).abs() < 0.001);
+    }
+
+    #[test]
+    fn test_buffer_draw_flag_emoji() {
+        let mut buffer = Buffer::new(20, 5);
+
+        // Draw a flag emoji (US flag = Regional Indicator U + Regional Indicator S)
+        let cells = buffer.draw_str(0, 0, "\u{1F1FA}\u{1F1F8}", Style::default());
+
+        // Flag emoji should occupy 2 cells (width 2)
+        assert_eq!(cells, 2);
+
+        // First cell should have the first Regional Indicator character
+        let first_cell = buffer.get(0, 0).unwrap();
+        assert_eq!(first_cell.character, '\u{1F1FA}');
+        assert_eq!(first_cell.width, 2);
+
+        // Second cell should be a continuation cell
+        let second_cell = buffer.get(1, 0).unwrap();
+        assert!(second_cell.is_continuation());
+
+        // Draw text after the flag
+        let more_cells = buffer.draw_str(2, 0, " test", Style::default());
+        assert_eq!(more_cells, 5);
+
+        // Verify the space and 't' are in the right positions
+        assert_eq!(buffer.get(2, 0).unwrap().character, ' ');
+        assert_eq!(buffer.get(3, 0).unwrap().character, 't');
+    }
+
+    #[test]
+    fn test_buffer_draw_multiple_flags() {
+        let mut buffer = Buffer::new(20, 5);
+
+        // Draw multiple flags: US, Japan, Germany
+        let text = "\u{1F1FA}\u{1F1F8}\u{1F1EF}\u{1F1F5}\u{1F1E9}\u{1F1EA}";
+        let cells = buffer.draw_str(0, 0, text, Style::default());
+
+        // 3 flags * 2 cells each = 6 cells
+        assert_eq!(cells, 6);
+
+        // Verify first flag (US)
+        assert_eq!(buffer.get(0, 0).unwrap().width, 2);
+        assert!(buffer.get(1, 0).unwrap().is_continuation());
+
+        // Verify second flag (Japan)
+        assert_eq!(buffer.get(2, 0).unwrap().width, 2);
+        assert!(buffer.get(3, 0).unwrap().is_continuation());
+
+        // Verify third flag (Germany)
+        assert_eq!(buffer.get(4, 0).unwrap().width, 2);
+        assert!(buffer.get(5, 0).unwrap().is_continuation());
+    }
+
+    #[test]
+    fn test_grapheme_width_flags() {
+        // US flag
+        assert_eq!(Buffer::grapheme_width("\u{1F1FA}\u{1F1F8}"), 2);
+        // Japan flag
+        assert_eq!(Buffer::grapheme_width("\u{1F1EF}\u{1F1F5}"), 2);
+        // Germany flag
+        assert_eq!(Buffer::grapheme_width("\u{1F1E9}\u{1F1EA}"), 2);
+    }
+
+    #[test]
+    fn test_grapheme_width_zwj_sequences() {
+        // Family emoji (ZWJ sequence)
+        assert_eq!(
+            Buffer::grapheme_width("\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"),
+            2
+        );
     }
 }
