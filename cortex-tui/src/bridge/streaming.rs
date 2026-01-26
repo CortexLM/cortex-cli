@@ -42,6 +42,7 @@
 
 use std::time::{Duration, Instant};
 
+use cortex_common::sanitize::sanitize_bidi;
 use cortex_core::animation::Typewriter;
 
 // ============================================================
@@ -459,6 +460,12 @@ impl StreamController {
     /// the pending buffer until a newline is encountered. Only complete lines
     /// are moved to the committed buffer for display.
     ///
+    /// # BiDi Sanitization
+    ///
+    /// BiDi (bidirectional) control characters (RLO, LRO, etc.) are stripped
+    /// from the input to prevent terminal spoofing attacks where text appears
+    /// reordered or reversed.
+    ///
     /// # Arguments
     ///
     /// * `text` - The text to append (typically a single token).
@@ -469,6 +476,10 @@ impl StreamController {
         }
 
         self.token_count += 1;
+
+        // Sanitize BiDi control characters to prevent terminal spoofing
+        let sanitized = sanitize_bidi(text);
+        let text = sanitized.as_str();
 
         if self.newline_gated {
             // Add to pending buffer
@@ -1158,5 +1169,78 @@ mod tests {
         // start_streaming should work from reasoning state
         controller.start_streaming();
         assert!(controller.state().is_streaming());
+    }
+
+    // --------------------------------------------------------
+    // BiDi Sanitization Tests
+    // --------------------------------------------------------
+
+    #[test]
+    fn test_bidi_sanitization_rlo() {
+        // Test that RLO/PDF (Right-to-Left Override) characters are stripped
+        let mut controller = StreamController::new().immediate_display();
+        controller.start_processing();
+
+        // Input contains RLO (\u{202E}) and PDF (\u{202C})
+        controller.append_text("Say: \u{202E}desrever\u{202C} text");
+
+        // BiDi characters should be stripped
+        assert_eq!(controller.committed_text(), "Say: desrever text");
+    }
+
+    #[test]
+    fn test_bidi_sanitization_lro() {
+        // Test that LRO (Left-to-Right Override) characters are stripped
+        let mut controller = StreamController::new().immediate_display();
+        controller.start_processing();
+
+        controller.append_text("File: \u{202D}txt.exe\u{202C}");
+
+        assert_eq!(controller.committed_text(), "File: txt.exe");
+    }
+
+    #[test]
+    fn test_bidi_sanitization_multiple() {
+        // Test multiple BiDi characters
+        let mut controller = StreamController::new().immediate_display();
+        controller.start_processing();
+
+        controller.append_text("\u{200E}\u{200F}\u{202A}test\u{202B}\u{202C}");
+
+        assert_eq!(controller.committed_text(), "test");
+    }
+
+    #[test]
+    fn test_bidi_sanitization_isolates() {
+        // Test BiDi isolate characters (newer controls)
+        let mut controller = StreamController::new().immediate_display();
+        controller.start_processing();
+
+        controller.append_text("start\u{2066}isolated\u{2069}end");
+
+        assert_eq!(controller.committed_text(), "startisolatedend");
+    }
+
+    #[test]
+    fn test_bidi_sanitization_clean_text() {
+        // Normal text should pass through unchanged
+        let mut controller = StreamController::new().immediate_display();
+        controller.start_processing();
+
+        controller.append_text("Hello, world!");
+
+        assert_eq!(controller.committed_text(), "Hello, world!");
+    }
+
+    #[test]
+    fn test_bidi_sanitization_with_newlines() {
+        // BiDi in newline-gated mode
+        let mut controller = StreamController::new();
+        controller.start_processing();
+
+        controller.append_text("Line 1 \u{202E}evil\u{202C}\n");
+        controller.append_text("Line 2\n");
+
+        assert_eq!(controller.committed_text(), "Line 1 evil\nLine 2\n");
     }
 }
