@@ -325,11 +325,11 @@ async fn run_file(args: FileArgs) -> Result<()> {
                 let modified = meta
                     .modified()
                     .ok()
-                    .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339());
+                    .map(|t| chrono::DateTime::<chrono::Local>::from(t).to_rfc3339());
                 let created = meta
                     .created()
                     .ok()
-                    .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339());
+                    .map(|t| chrono::DateTime::<chrono::Local>::from(t).to_rfc3339());
 
                 // Get symlink target if this is a symlink
                 let symlink_target = if meta.file_type().is_symlink() {
@@ -1157,7 +1157,7 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
                         let modified = meta
                             .modified()
                             .ok()
-                            .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339())
+                            .map(|t| chrono::DateTime::<chrono::Local>::from(t).to_rfc3339())
                             .unwrap_or_else(|| "unknown".to_string());
 
                         snapshots.push(SnapshotInfo {
