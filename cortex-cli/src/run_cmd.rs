@@ -398,8 +398,13 @@ impl RunCli {
         let is_json = matches!(self.format, OutputFormat::Json | OutputFormat::Jsonl);
         let is_terminal = io::stdout().is_terminal();
 
-        // Create or resume session
-        let config = cortex_engine::Config::default();
+        // Create or resume session with CLI overrides
+        let overrides = cortex_engine::ConfigOverrides {
+            model: self.model.clone(),
+            cwd: self.cwd.clone(),
+            ..Default::default()
+        };
+        let config = cortex_engine::Config::load_sync(overrides).unwrap_or_default();
 
         // Initialize custom command registry if not already initialized
         let project_root = self.cwd.clone().or_else(|| std::env::current_dir().ok());
