@@ -271,11 +271,15 @@ impl RunCli {
         if !io::stdin().is_terminal() {
             let mut stdin_content = String::new();
             io::stdin().lock().read_to_string(&mut stdin_content)?;
+            // Strip UTF-8 BOM if present (U+FEFF at the start of the content)
+            let stdin_content = stdin_content
+                .strip_prefix('\u{FEFF}')
+                .unwrap_or(&stdin_content);
             if !stdin_content.is_empty() {
                 if !message.is_empty() {
                     message.push('\n');
                 }
-                message.push_str(&stdin_content);
+                message.push_str(stdin_content);
             }
         }
 
