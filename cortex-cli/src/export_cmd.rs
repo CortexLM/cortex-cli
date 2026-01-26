@@ -102,10 +102,13 @@ impl ExportCommand {
             },
         };
 
+        // Resolve session ID (supports prefix matching for short IDs like "cc7c7198")
+        let full_session_id = resolve_session_id(&cortex_home, &session_id)?;
+
         // Parse conversation ID
-        let conversation_id: ConversationId = session_id.parse().map_err(|_| {
+        let conversation_id: ConversationId = full_session_id.parse().map_err(|_| {
             anyhow::anyhow!(
-                "Invalid session ID: {session_id}. Session IDs should be a valid UUID \
+                "Invalid session ID: {full_session_id}. Session IDs should be a valid UUID \
                  (e.g., f876129e-1234-5678-9abc-def012345678)."
             )
         })?;
@@ -161,6 +164,47 @@ impl ExportCommand {
         }
 
         Ok(())
+    }
+}
+
+/// Resolve a session ID prefix to a full session ID.
+///
+/// This function allows users to specify truncated session IDs (e.g., the 8-character
+/// prefixes shown by `cortex sessions`) and resolves them to full UUIDs.
+///
+/// Returns an error if:
+/// - No sessions match the prefix
+/// - Multiple sessions match the prefix (ambiguous)
+fn resolve_session_id(cortex_home: &PathBuf, prefix: &str) -> Result<String> {
+    // First, try parsing as a full UUID
+    if prefix.parse::<ConversationId>().is_ok() {
+        return Ok(prefix.to_string());
+    }
+
+    // Otherwise, search for sessions matching this prefix
+    let sessions = list_sessions(cortex_home)?;
+    let matches: Vec<_> = sessions
+        .iter()
+        .filter(|s| s.id.starts_with(prefix))
+        .collect();
+
+    match matches.len() {
+        0 => bail!("No session found with ID prefix: {prefix}"),
+        1 => Ok(matches[0].id.clone()),
+        _ => {
+            eprintln!("Multiple sessions match prefix '{prefix}':");
+            for session in &matches {
+                let date = if session.timestamp.len() >= 19 {
+                    session.timestamp[..19].replace('T', " ")
+                } else {
+                    session.timestamp.clone()
+                };
+                eprintln!("  {} | {}", &session.id[..16.min(session.id.len())], date);
+            }
+            bail!(
+                "Ambiguous session ID prefix: {prefix}. Please provide a longer prefix to uniquely identify the session."
+            )
+        }
     }
 }
 
