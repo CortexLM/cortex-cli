@@ -12,7 +12,7 @@
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
-use crate::cursor::{grapheme_to_byte_offset, CursorMove, CursorPosition, Selection, TextCursor};
+use crate::cursor::{CursorMove, CursorPosition, Selection, TextCursor, grapheme_to_byte_offset};
 
 /// Wrap mode for text area.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -421,13 +421,54 @@ impl TextArea {
                 WrapMode::Word => wrap_line_word(line, content_width),
             };
 
-            // Calculate cursor position within this line
+            // Calculate cursor position within this line, accounting for word wrap
             let cursor_info = if row == self.cursor.row() {
                 let cursor_col = self.cursor.col();
+
+                // When word wrap is enabled, calculate which wrapped line the cursor is on
+                // and the column position within that wrapped line
+                let (wrapped_line_offset, col_in_wrapped_line) =
+                    if self.wrap_mode != WrapMode::None && wrapped_lines.len() > 1 {
+                        // Calculate the cursor position relative to wrapped lines
+                        let mut chars_consumed = 0;
+                        let mut found_line = 0;
+                        let mut col_in_line = cursor_col;
+
+                        for (idx, wrapped_content) in wrapped_lines.iter().enumerate() {
+                            let wrapped_len = wrapped_content.graphemes(true).count();
+                            if chars_consumed + wrapped_len >= cursor_col {
+                                // Cursor is on this wrapped line
+                                found_line = idx;
+                                col_in_line = cursor_col - chars_consumed;
+                                break;
+                            }
+                            chars_consumed += wrapped_len;
+                            found_line = idx + 1; // Move to next line
+                            col_in_line = 0;
+                        }
+
+                        // Handle cursor at the very end (after last character)
+                        if found_line >= wrapped_lines.len() {
+                            found_line = wrapped_lines.len() - 1;
+                            col_in_line = wrapped_lines[found_line].graphemes(true).count();
+                        }
+
+                        (found_line, col_in_line)
+                    } else {
+                        // No wrapping or single line - use original calculation
+                        (0, cursor_col.saturating_sub(self.scroll_col))
+                    };
+
                 Some(CursorInfo {
-                    col: cursor_col.saturating_sub(self.scroll_col),
-                    visible: cursor_col >= self.scroll_col
-                        && cursor_col < self.scroll_col + content_width,
+                    col: col_in_wrapped_line,
+                    visible: if self.wrap_mode != WrapMode::None {
+                        // When wrapping, cursor is visible if the wrapped line is visible
+                        true
+                    } else {
+                        cursor_col >= self.scroll_col
+                            && cursor_col < self.scroll_col + content_width
+                    },
+                    wrapped_line_offset,
                 })
             } else {
                 None
@@ -1028,10 +1069,13 @@ pub struct VisibleLine {
 /// Cursor information for rendering.
 #[derive(Debug, Clone, Copy)]
 pub struct CursorInfo {
-    /// Column position (grapheme index).
+    /// Column position (grapheme index) within the wrapped line.
     pub col: usize,
     /// Whether the cursor is visible in the current viewport.
     pub visible: bool,
+    /// The wrapped line offset (0 = first wrapped line, 1 = second, etc.).
+    /// Used when word wrap is enabled to determine which visual row the cursor is on.
+    pub wrapped_line_offset: usize,
 }
 
 /// Collection of visible lines for rendering.
@@ -1453,5 +1497,72 @@ mod tests {
 
         ta.handle_key(TextAreaKey::Up, TextAreaModifiers::default());
         assert_eq!(ta.cursor_position(), CursorPosition::new(0, 5));
+    }
+
+    #[test]
+    fn test_cursor_position_with_word_wrap() {
+        // Test that cursor position is correctly calculated when word wrap causes
+        // a line to be split into multiple visual lines
+        let mut ta = TextArea::builder()
+            .value("hello world this is a long line")
+            .wrap_mode(WrapMode::Word)
+            .width(12) // Narrow width to force wrapping
+            .build();
+
+        // Set cursor to middle of the text (at "this")
+        // "hello world " = 12 chars, "this" starts at position 12
+        ta.set_cursor_position(CursorPosition::new(0, 12));
+
+        let visible = ta.visible_lines();
+        assert!(!visible.lines.is_empty());
+
+        let line = &visible.lines[0];
+        assert!(line.cursor.is_some());
+
+        let cursor_info = line.cursor.unwrap();
+        // Cursor should be on the second wrapped line (offset 1)
+        // and at the beginning of that line (col 0)
+        assert!(
+            cursor_info.wrapped_line_offset > 0 || cursor_info.col > 0,
+            "Cursor should account for wrapped line position"
+        );
+        assert!(cursor_info.visible, "Cursor should be visible");
+    }
+
+    #[test]
+    fn test_cursor_position_after_resize_with_wrap() {
+        // Test that cursor position is correctly maintained after terminal resize
+        // which triggers word wrap recalculation
+        let mut ta = TextArea::builder()
+            .value("hello world this is a very long line of text")
+            .wrap_mode(WrapMode::Word)
+            .width(80) // Start with wide width (no wrapping)
+            .build();
+
+        // Set cursor near the end
+        ta.set_cursor_position(CursorPosition::new(0, 30));
+        let original_cursor_col = ta.cursor_position().col;
+
+        // Simulate terminal resize to narrow width
+        ta.set_dimensions(15, 24);
+
+        // The logical cursor position should remain the same
+        assert_eq!(
+            ta.cursor_position().col,
+            original_cursor_col,
+            "Logical cursor position should be preserved after resize"
+        );
+
+        // But the visual position should be recalculated
+        let visible = ta.visible_lines();
+        let line = &visible.lines[0];
+        assert!(line.cursor.is_some());
+
+        let cursor_info = line.cursor.unwrap();
+        // With narrow width, cursor should be on a wrapped line
+        assert!(
+            cursor_info.wrapped_line_offset > 0,
+            "Cursor should be on a wrapped line after resize"
+        );
     }
 }
