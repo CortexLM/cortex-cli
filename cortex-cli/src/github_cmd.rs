@@ -56,8 +56,8 @@ pub struct InstallArgs {
 /// Arguments for run command.
 #[derive(Debug, Parser)]
 pub struct RunArgs {
-    /// GitHub event type (issue_comment, pull_request, issues, etc.).
-    #[arg(long, short)]
+    /// GitHub event type.
+    #[arg(long, short, value_parser = clap::builder::PossibleValuesParser::new(["issue_comment", "pull_request", "pull_request_review", "issues"]))]
     pub event: String,
 
     /// GitHub token for API access.
