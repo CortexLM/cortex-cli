@@ -1,21 +1,12 @@
-//! Model client implementations.
+//! Cortex Backend Client
 //!
-//! Provides unified interface for LLM providers:
-//! - **Backend** - Cortex Backend (centralized routing)
-//! - **Cortex** - Cortex Backend with OAuth, credits, Responses API
-//! - **OpenAI** - OpenAI API (GPT-4, GPT-4o, o1, etc.)
-//! - **OpenAI-compatible** - Any OpenAI-compatible API
+//! Provides unified interface for the Cortex Backend API.
+//! All LLM requests go through the Cortex backend with OAuth authentication.
 
-mod backend;
 mod cortex;
-mod openai;
-mod openai_compatible;
 pub mod types;
 
-pub use backend::BackendClient;
-pub use cortex::CortexClient;
-pub use openai::OpenAiClient;
-pub use openai_compatible::{OpenAICompatibleClient, RateLimitInfo};
+pub use cortex::{CortexClient, CortexModel, PricingInfo};
 pub use types::*;
 
 use async_trait::async_trait;
@@ -23,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use std::pin::Pin;
 use tokio_stream::Stream;
 
-use crate::error::Result;
+use crate::error::{CortexError, Result};
 
 /// Stream type for response events.
 pub type ResponseStream = Pin<Box<dyn Stream<Item = Result<ResponseEvent>> + Send>>;
@@ -49,8 +40,6 @@ pub trait ModelClient: Send + Sync {
     fn capabilities(&self) -> &ModelCapabilities;
 
     /// Validate authentication credentials before making requests.
-    /// This allows checking auth early to avoid side effects on auth failure.
-    /// Returns Ok(()) if auth is valid, or an error if authentication fails.
     async fn validate_auth(&self) -> Result<()>;
 
     /// Send a completion request and get a stream of responses.
@@ -60,184 +49,64 @@ pub trait ModelClient: Send + Sync {
     async fn complete_sync(&self, request: CompletionRequest) -> Result<CompletionResponse>;
 }
 
-/// Create a model client for the given provider and model.
+/// Get the Cortex auth token from environment or keyring.
+fn get_auth_token() -> Result<String> {
+    // First check environment variable
+    if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN") {
+        return Ok(token);
+    }
+
+    // Try to load from cortex-login keyring storage
+    if let Some(token) = cortex_login::get_auth_token() {
+        return Ok(token);
+    }
+
+    // Not authenticated
+    Err(CortexError::Auth(
+        "Not authenticated. Run 'cortex login' first or set CORTEX_AUTH_TOKEN environment variable.".to_string()
+    ))
+}
+
+/// Create a Cortex backend client.
 ///
-/// By default, uses the Cortex Backend if available (cortex_BACKEND_URL).
-/// Falls back to direct provider access if backend is unavailable.
+/// All requests go through the Cortex backend with OAuth authentication.
+///
+/// # Legacy signature compatibility
+/// The `_provider_id` and `_base_url` parameters are ignored - all requests
+/// go through Cortex backend. The `api_key` parameter is used as the auth token.
 pub fn create_client(
-    provider_id: &str,
+    _provider_id: &str,
     model: &str,
     api_key: &str,
-    base_url: Option<&str>,
+    _base_url: Option<&str>,
 ) -> Result<Box<dyn ModelClient>> {
-    // Check if we should use the backend
-    let use_backend = std::env::var("cortex_USE_BACKEND")
-        .map(|v| v == "true" || v == "1")
-        .unwrap_or(false);
+    // Use provided api_key as auth token, or try to get from environment/keyring
+    let auth_token = if !api_key.is_empty() {
+        api_key.to_string()
+    } else {
+        get_auth_token()?
+    };
 
-    if use_backend {
-        let backend_url = std::env::var("cortex_BACKEND_URL").ok();
-        if backend_url.is_some() || std::env::var("cortex_BACKEND_URL").is_err() {
-            return Ok(Box::new(BackendClient::new(model.to_string(), backend_url)));
-        }
-    }
-
-    // Route to appropriate provider
-    match provider_id {
-        "openai" | "lmstudio" => Ok(Box::new(OpenAiClient::new(
-            model.to_string(),
-            api_key.to_string(),
-            base_url.map(std::string::ToString::to_string),
-        ))),
-        "openai-compatible" | "custom" => Ok(Box::new(OpenAiClient::new(
-            model.to_string(),
-            api_key.to_string(),
-            base_url.map(std::string::ToString::to_string),
-        ))),
-        "cortex" => {
-            let mut client = CortexClient::new(
-                model.to_string(),
-                base_url.map(std::string::ToString::to_string),
-            );
-            // CortexClient::new() already loads auth from keyring,
-            // but if an explicit api_key is provided, use that instead
-            if !api_key.is_empty() {
-                client = client.with_api_key(api_key.to_string());
-            }
-            Ok(Box::new(client))
-        }
-        "Cortex-backend" | "backend" => Ok(Box::new(BackendClient::new(
-            model.to_string(),
-            base_url.map(std::string::ToString::to_string),
-        ))),
-        // For any other provider, try OpenAI-compatible API
-        _ => {
-            if api_key.is_empty() {
-                Err(crate::error::CortexError::ApiKeyNotFound {
-                    provider: provider_id.to_string(),
-                })
-            } else {
-                Ok(Box::new(OpenAiClient::new(
-                    model.to_string(),
-                    api_key.to_string(),
-                    base_url.map(std::string::ToString::to_string),
-                )))
-            }
-        }
-    }
-}
-
-/// Create a backend client directly.
-pub fn create_backend_client(model: &str, base_url: Option<&str>) -> Box<dyn ModelClient> {
-    Box::new(BackendClient::new(
-        model.to_string(),
-        base_url.map(std::string::ToString::to_string),
+    let base_url = std::env::var("CORTEX_API_URL").ok();
+    Ok(Box::new(
+        CortexClient::new(model.to_string(), base_url).with_auth_token(auth_token),
     ))
 }
 
-/// Create a Cortex backend client directly.
-pub fn create_cortex_client(model: &str, base_url: Option<&str>) -> Box<dyn ModelClient> {
-    Box::new(CortexClient::new(
-        model.to_string(),
-        base_url.map(std::string::ToString::to_string),
-    ))
+/// Create a Cortex client with explicit auth token.
+pub fn create_client_with_auth(model: &str, auth_token: &str) -> Box<dyn ModelClient> {
+    let base_url = std::env::var("CORTEX_API_URL").ok();
+    Box::new(CortexClient::new(model.to_string(), base_url).with_auth_token(auth_token.to_string()))
 }
 
-// =============================================================================
-// PROVIDER CONFIG TYPES (for BYOP support)
-// =============================================================================
-
-/// Provider type enumeration.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum ProviderType {
-    /// Cortex Backend (OAuth + credits + Responses API)
-    Cortex,
-    /// OpenAI-compatible (Chat Completions API)
-    OpenAI,
-    /// Custom provider with configurable format
-    Custom,
-    /// Cortex Backend
-    Backend,
-}
-
-/// API format for custom providers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum ApiFormat {
-    /// OpenAI Chat Completions format (/v1/chat/completions)
-    #[default]
-    Completions,
-    /// Responses API format (/v1/responses)
-    Responses,
-}
-
-/// Provider configuration.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ProviderConfig {
-    /// Provider type
-    #[serde(rename = "type")]
-    pub provider_type: ProviderType,
-    /// Base URL for the provider
-    pub url: String,
-    /// API key (can be env var reference like "$OPENAI_API_KEY")
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub api_key: Option<String>,
-    /// API format (for custom providers)
-    #[serde(default)]
-    pub format: ApiFormat,
-    /// Whether this provider is enabled
-    #[serde(default = "default_true")]
-    pub enabled: bool,
-    /// Whether this is the default provider
-    #[serde(default)]
-    pub default: bool,
-    /// Default model for this provider
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub default_model: Option<String>,
-}
-
-fn default_true() -> bool {
-    true
-}
-
-impl ProviderConfig {
-    /// Create a Cortex provider config.
-    pub fn cortex(url: &str) -> Self {
-        Self {
-            provider_type: ProviderType::Cortex,
-            url: url.to_string(),
-            api_key: None,
-            format: ApiFormat::Responses,
-            enabled: true,
-            default: true,
-            default_model: Some("cortex-opus".to_string()),
-        }
-    }
-
-    /// Create an OpenAI-compatible provider config.
-    pub fn openai(url: &str, api_key: &str) -> Self {
-        Self {
-            provider_type: ProviderType::OpenAI,
-            url: url.to_string(),
-            api_key: Some(api_key.to_string()),
-            format: ApiFormat::Completions,
-            enabled: true,
-            default: false,
-            default_model: None,
-        }
-    }
-
-    /// Resolve API key from value or environment variable.
-    pub fn resolve_api_key(&self) -> Option<String> {
-        self.api_key.as_ref().and_then(|key| {
-            if key.starts_with('$') {
-                std::env::var(&key[1..]).ok()
-            } else if key.starts_with("env:") {
-                std::env::var(&key[4..]).ok()
-            } else {
-                Some(key.clone())
-            }
-        })
-    }
+/// Create a Cortex client with custom base URL.
+pub fn create_client_with_url(
+    model: &str,
+    auth_token: &str,
+    base_url: &str,
+) -> Box<dyn ModelClient> {
+    Box::new(
+        CortexClient::new(model.to_string(), Some(base_url.to_string()))
+            .with_auth_token(auth_token.to_string()),
+    )
 }

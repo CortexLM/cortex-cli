@@ -76,6 +76,7 @@ pub mod ai_utils;
 pub mod async_utils;
 pub mod auth;
 pub mod auth_manager;
+pub mod auth_token;
 pub mod code_analysis;
 pub mod config_loader;
 pub mod context_utils;

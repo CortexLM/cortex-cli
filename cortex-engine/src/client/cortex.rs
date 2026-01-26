@@ -15,9 +15,10 @@ use tokio_stream::wrappers::ReceiverStream;
 
 use super::{
     CompletionRequest, CompletionResponse, FinishReason, Message, MessageContent, MessageRole,
-    ModelCapabilities, ModelClient, ResponseEvent, ResponseStream, TokenUsage,
+    ModelCapabilities, ModelClient, ResponseEvent, ResponseStream, TokenUsage, ToolCallEvent,
 };
 use crate::error::{CortexError, Result};
+use cortex_common::http_client::{HEALTH_CHECK_TIMEOUT, USER_AGENT, create_streaming_client};
 
 const DEFAULT_CORTEX_URL: &str = "https://api.cortex.foundation";
 
@@ -33,11 +34,21 @@ pub struct PricingInfo {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CortexModel {
     pub id: String,
+    #[serde(default)]
+    pub object: String,
+    #[serde(default)]
+    pub created: i64,
+    #[serde(default)]
+    pub owned_by: String,
     pub display_name: String,
     pub context_length: i32,
     pub max_output_tokens: i32,
+    #[serde(default)]
+    pub capabilities: serde_json::Value,
     pub credit_multiplier_input: String,
     pub credit_multiplier_output: String,
+    #[serde(default)]
+    pub credit_multiplier_cached_input: String,
     pub price_version: i32,
 }
 
@@ -58,13 +69,16 @@ pub struct CortexClient {
 impl CortexClient {
     /// Create a new Cortex client.
     pub fn new(model: String, base_url: Option<String>) -> Self {
-        let client = Client::builder()
-            .tcp_nodelay(true)
-            .build()
-            .unwrap_or_else(|_| Client::new());
-
-        // Try to load OAuth token from keyring (device flow login)
-        let auth_token = cortex_login::get_auth_token();
+        // Always use create_streaming_client to ensure User-Agent is set
+        // Fall back to a client with explicit User-Agent if that fails
+        let client = create_streaming_client().unwrap_or_else(|e| {
+            tracing::warn!("Failed to create streaming client: {}, using fallback", e);
+            Client::builder()
+                .user_agent(USER_AGENT)
+                .timeout(std::time::Duration::from_secs(300))
+                .build()
+                .unwrap_or_else(|_| Client::new())
+        });
 
         Self {
             client,
@@ -79,7 +93,7 @@ impl CortexClient {
                 context_window: 200_000,
                 max_output_tokens: Some(8192),
             },
-            auth_token,
+            auth_token: None,
             api_key: None,
             expected_price_version: None,
         }
@@ -104,11 +118,11 @@ impl CortexClient {
     }
 
     /// Get authorization header value.
+    /// Uses centralized auth module with priority: instance token → api_key → env var → keyring
     fn auth_header(&self) -> Option<String> {
-        self.auth_token
-            .as_ref()
-            .or(self.api_key.as_ref())
-            .map(|token| format!("Bearer {}", token))
+        // Combine instance token and api_key as override
+        let instance_override = self.auth_token.as_deref().or(self.api_key.as_deref());
+        crate::auth_token::auth_header(instance_override)
     }
 
     /// Check if the backend is available.
@@ -117,7 +131,7 @@ impl CortexClient {
         let resp = self
             .client
             .get(&url)
-            .timeout(std::time::Duration::from_secs(5))
+            .timeout(HEALTH_CHECK_TIMEOUT)
             .send()
             .await
             .map_err(|e| CortexError::BackendUnavailable(e.to_string()))?;
@@ -127,23 +141,54 @@ impl CortexClient {
     /// List available models with pricing.
     pub async fn list_models(&self) -> Result<Vec<CortexModel>> {
         let url = format!("{}/v1/models", self.base_url);
+        let user_agent = USER_AGENT;
 
-        let mut req = self.client.get(&url);
+        tracing::debug!(url = %url, user_agent = %user_agent, has_auth = self.auth_token.is_some(), "Fetching models");
+
+        let mut req = self
+            .client
+            .get(&url)
+            .header(reqwest::header::USER_AGENT, user_agent);
         if let Some(auth) = self.auth_header() {
+            tracing::debug!("Adding Authorization header");
             req = req.header("Authorization", auth);
         }
 
-        let resp = req
-            .send()
-            .await
-            .map_err(|e| CortexError::BackendUnavailable(e.to_string()))?;
+        let resp = req.send().await.map_err(|e| {
+            tracing::error!(error = %e, url = %url, "Request failed");
+            CortexError::BackendUnavailable(e.to_string())
+        })?;
+
+        tracing::debug!(status = %resp.status(), "Response received");
 
         if !resp.status().is_success() {
             let status = resp.status();
+            let is_json = resp
+                .headers()
+                .get("content-type")
+                .and_then(|v| v.to_str().ok())
+                .map(|ct| ct.contains("application/json"))
+                .unwrap_or(false);
+
             let body = resp.text().await.unwrap_or_default();
-            return Err(CortexError::BackendError {
-                message: format!("Failed to list models: {} - {}", status, body),
-            });
+
+            let message = if is_json {
+                serde_json::from_str::<serde_json::Value>(&body)
+                    .ok()
+                    .and_then(|v| v.get("error")?.get("message")?.as_str().map(String::from))
+                    .unwrap_or_else(|| format!("Failed to list models ({}): {}", status, body))
+            } else {
+                // Include response body for debugging
+                let body_preview = if body.len() > 200 {
+                    format!("{}...", &body[..200])
+                } else {
+                    body.clone()
+                };
+                format!("HTTP {} from {}: {}", status, self.base_url, body_preview)
+            };
+
+            tracing::error!(status = %status, url = %self.base_url, body = %body, "list_models failed");
+            return Err(CortexError::BackendError { message });
         }
 
         #[derive(Deserialize)]
@@ -170,12 +215,71 @@ impl CortexClient {
                     MessageRole::Assistant => "assistant",
                     MessageRole::Tool => "tool",
                 };
+
+                // Log tool messages for debugging
+                if m.role == MessageRole::Tool {
+                    tracing::info!(
+                        role = %role,
+                        tool_call_id = ?m.tool_call_id,
+                        content_len = m.content.as_text().map(|s| s.len()).unwrap_or(0),
+                        "Building tool result message"
+                    );
+                }
+                if m.tool_calls.is_some() {
+                    tracing::info!(
+                        role = %role,
+                        tool_calls_count = m.tool_calls.as_ref().map(|t| t.len()).unwrap_or(0),
+                        "Building assistant message with tool_calls"
+                    );
+                }
+
+                // Convert tool_calls from Message to InputToolCall format
+                let tool_calls = m.tool_calls.as_ref().map(|tcs| {
+                    tcs.iter()
+                        .map(|tc| InputToolCall {
+                            id: tc.id.clone(),
+                            call_type: "function".to_string(),
+                            function: InputToolCallFunction {
+                                name: tc.function.name.clone(),
+                                arguments: tc.function.arguments.clone(),
+                            },
+                        })
+                        .collect()
+                });
+
                 InputMessage {
                     role: role.to_string(),
                     content: m.content.as_text().unwrap_or("").to_string(),
+                    tool_call_id: m.tool_call_id.clone(),
+                    tool_calls,
                 }
             })
             .collect();
+
+        // Convert tools to request format
+        let tools = if request.tools.is_empty() {
+            None
+        } else {
+            Some(
+                request
+                    .tools
+                    .iter()
+                    .map(|t| RequestToolDefinition {
+                        tool_type: "function".to_string(),
+                        name: t.function.name.clone(),
+                        description: Some(t.function.description.clone()),
+                        parameters: Some(t.function.parameters.clone()),
+                    })
+                    .collect(),
+            )
+        };
+
+        // Set tool_choice to "auto" if tools are provided
+        let tool_choice = if tools.is_some() {
+            Some("auto".to_string())
+        } else {
+            None
+        };
 
         ResponsesRequest {
             model: request.model.clone(),
@@ -184,6 +288,8 @@ impl CortexClient {
             max_output_tokens: request.max_tokens.map(|t| t as i32),
             temperature: request.temperature,
             expected_price_version: self.expected_price_version,
+            tools,
+            tool_choice,
         }
     }
 }
@@ -204,6 +310,22 @@ struct ResponsesRequest {
     temperature: Option<f32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     expected_price_version: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tools: Option<Vec<RequestToolDefinition>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tool_choice: Option<String>,
+}
+
+/// Tool definition for the Responses API request
+#[derive(Debug, Serialize)]
+struct RequestToolDefinition {
+    #[serde(rename = "type")]
+    tool_type: String,
+    name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    parameters: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Serialize)]
@@ -217,6 +339,47 @@ enum ResponsesInput {
 struct InputMessage {
     role: String,
     content: String,
+    /// Tool call ID - required for tool result messages
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tool_call_id: Option<String>,
+    /// Tool calls - for assistant messages that made function calls
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tool_calls: Option<Vec<InputToolCall>>,
+}
+
+/// Tool call for serialization in InputMessage
+#[derive(Debug, Serialize)]
+struct InputToolCall {
+    id: String,
+    #[serde(rename = "type")]
+    call_type: String,
+    function: InputToolCallFunction,
+}
+
+#[derive(Debug, Serialize)]
+struct InputToolCallFunction {
+    name: String,
+    arguments: String,
+}
+
+/// Output item from the response (message or function call)
+#[derive(Debug, Deserialize)]
+#[serde(tag = "type")]
+enum OutputItem {
+    #[serde(rename = "message")]
+    Message {
+        id: String,
+        role: String,
+        status: String,
+    },
+    #[serde(rename = "function_call")]
+    FunctionCall {
+        id: String,
+        call_id: String,
+        name: String,
+        arguments: String,
+        status: String,
+    },
 }
 
 #[derive(Debug, Deserialize)]
@@ -224,6 +387,12 @@ struct InputMessage {
 enum CortexResponseEvent {
     #[serde(rename = "response.created")]
     ResponseCreated { response: ResponseObject },
+
+    #[serde(rename = "response.output_item.added")]
+    OutputItemAdded { output_index: u32, item: OutputItem },
+
+    #[serde(rename = "response.output_item.done")]
+    OutputItemDone { output_index: u32, item: OutputItem },
 
     #[serde(rename = "response.output_text.delta")]
     OutputTextDelta {
@@ -305,7 +474,6 @@ impl ModelClient for CortexClient {
     }
 
     async fn validate_auth(&self) -> Result<()> {
-        // Use existing health_check to validate connectivity and auth
         match self.health_check().await {
             Ok(true) => Ok(()),
             Ok(false) => Err(CortexError::BackendUnavailable(
@@ -319,26 +487,79 @@ impl ModelClient for CortexClient {
         let url = format!("{}/v1/responses", self.base_url);
         let body = self.build_request(&request);
 
+        // Explicitly set all required headers including User-Agent
+        let user_agent = USER_AGENT;
         let mut req = self
             .client
             .post(&url)
             .header("Content-Type", "application/json")
-            .header("Accept", "text/event-stream");
+            .header("Accept", "text/event-stream")
+            .header(reqwest::header::USER_AGENT, user_agent);
 
-        if let Some(auth) = self.auth_header() {
+        let auth = self.auth_header();
+
+        // Log everything we're sending
+        tracing::info!(
+            url = %url,
+            user_agent = %user_agent,
+            content_type = "application/json",
+            accept = "text/event-stream",
+            has_auth = auth.is_some(),
+            auth_prefix = auth.as_ref().map(|a| &a[..20.min(a.len())]),
+            body_model = %request.model,
+            ">>> OUTGOING REQUEST"
+        );
+
+        if let Some(auth) = auth {
             req = req.header("Authorization", auth);
+        } else {
+            tracing::warn!("No authorization header - request will likely fail with 401");
+        }
+
+        // Log the full request body for debugging
+        if let Ok(body_json) = serde_json::to_string(&body) {
+            tracing::info!(body = %body_json, "Request body");
         }
 
         let resp = req.json(&body).send().await.map_err(|e| {
+            tracing::error!(error = %e, "Failed to send request");
             CortexError::BackendUnavailable(format!("Failed to connect to Cortex: {}", e))
         })?;
 
+        tracing::info!(
+            status = %resp.status(),
+            headers = ?resp.headers(),
+            "<<< RESPONSE RECEIVED"
+        );
+
         if !resp.status().is_success() {
             let status = resp.status();
+            let is_json = resp
+                .headers()
+                .get("content-type")
+                .and_then(|v| v.to_str().ok())
+                .map(|ct| ct.contains("application/json"))
+                .unwrap_or(false);
+
             let body = resp.text().await.unwrap_or_default();
-            return Err(CortexError::BackendError {
-                message: format!("Cortex API error: {} - {}", status, body),
-            });
+
+            let message = if is_json {
+                serde_json::from_str::<serde_json::Value>(&body)
+                    .ok()
+                    .and_then(|v| v.get("error")?.get("message")?.as_str().map(String::from))
+                    .unwrap_or_else(|| format!("API error {}: {}", status, body))
+            } else {
+                // Include response body for debugging
+                let body_preview = if body.len() > 200 {
+                    format!("{}...", &body[..200])
+                } else {
+                    body.clone()
+                };
+                format!("HTTP {} from {}: {}", status, self.base_url, body_preview)
+            };
+
+            tracing::error!(status = %status, url = %self.base_url, body = %body, "API request failed");
+            return Err(CortexError::BackendError { message });
         }
 
         // Create channel for streaming events
@@ -360,10 +581,35 @@ impl ModelClient for CortexClient {
 
                         match serde_json::from_str::<CortexResponseEvent>(&event.data) {
                             Ok(cortex_event) => {
+                                tracing::debug!(event_type = ?std::mem::discriminant(&cortex_event), "Received SSE event");
                                 let response_event = match cortex_event {
                                     CortexResponseEvent::OutputTextDelta { delta, .. } => {
+                                        tracing::info!(delta_len = delta.len(), "Got text delta");
                                         accumulated_text.push_str(&delta);
                                         Some(ResponseEvent::Delta(delta))
+                                    }
+                                    CortexResponseEvent::OutputItemDone { item, .. } => {
+                                        // Handle function calls from output_item.done
+                                        match item {
+                                            OutputItem::FunctionCall {
+                                                call_id,
+                                                name,
+                                                arguments,
+                                                ..
+                                            } => {
+                                                tracing::debug!(
+                                                    name = %name,
+                                                    call_id = %call_id,
+                                                    "Received function call from Cortex"
+                                                );
+                                                Some(ResponseEvent::ToolCall(ToolCallEvent {
+                                                    id: call_id,
+                                                    name,
+                                                    arguments,
+                                                }))
+                                            }
+                                            OutputItem::Message { .. } => None,
+                                        }
                                     }
                                     CortexResponseEvent::ResponseCompleted {
                                         response,
@@ -418,10 +664,10 @@ impl ModelClient for CortexClient {
                                     _ => None,
                                 };
 
-                                if let Some(event) = response_event
-                                    && tx.send(Ok(event)).await.is_err()
-                                {
-                                    break;
+                                if let Some(event) = response_event {
+                                    if tx.send(Ok(event)).await.is_err() {
+                                        break;
+                                    }
                                 }
                             }
                             Err(e) => {
