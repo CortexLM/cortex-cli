@@ -104,7 +104,7 @@ struct InteractiveArgs {
     sandbox_mode: Option<CliSandboxMode>,
 
     /// Configure when the model requires human approval
-    #[arg(long = "ask-for-approval", short = 'a')]
+    #[arg(long = "ask-for-approval", short = 'a', value_parser = ["untrusted", "on-failure", "on-request", "never"])]
     approval_policy: Option<String>,
 
     /// Enable automatic execution without approval prompts.
