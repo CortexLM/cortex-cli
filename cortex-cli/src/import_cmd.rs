@@ -51,8 +51,13 @@ impl ImportCommand {
             };
 
         // Parse the export
-        let export: SessionExport = serde_json::from_str(&json_content)
-            .with_context(|| "Failed to parse session export JSON")?;
+        let export: SessionExport = match serde_json::from_str(&json_content) {
+            Ok(export) => export,
+            Err(e) => {
+                eprintln!("Error: Failed to parse session export JSON: {e}");
+                std::process::exit(1);
+            }
+        };
 
         // Validate version
         if export.version != 1 {
