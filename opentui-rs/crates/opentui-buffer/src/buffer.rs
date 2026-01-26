@@ -528,47 +528,11 @@ impl Buffer {
 
     /// Calculates the display width of a character.
     ///
-    /// This is a simplified implementation. For full Unicode support,
-    /// use the `unicode-width` crate.
+    /// Uses the unicode-width crate for accurate width calculation of all
+    /// Unicode characters including CJK, Hiragana, Katakana, and emoji.
     fn char_width(ch: char) -> u8 {
-        // Control characters
-        if ch.is_control() {
-            return 0;
-        }
-
-        // ASCII printable
-        if ch.is_ascii() {
-            return 1;
-        }
-
-        // CJK characters (simplified range check)
-        let cp = ch as u32;
-
-        // CJK Unified Ideographs and related blocks
-        if (0x4E00..=0x9FFF).contains(&cp)       // CJK Unified Ideographs
-            || (0x3400..=0x4DBF).contains(&cp)   // CJK Extension A
-            || (0x20000..=0x2A6DF).contains(&cp) // CJK Extension B
-            || (0xF900..=0xFAFF).contains(&cp)   // CJK Compatibility Ideographs
-            || (0x2F800..=0x2FA1F).contains(&cp) // CJK Compatibility Supplement
-            || (0x3000..=0x303F).contains(&cp)   // CJK Symbols and Punctuation
-            || (0xFF00..=0xFFEF).contains(&cp)   // Halfwidth and Fullwidth Forms
-            || (0xAC00..=0xD7AF).contains(&cp)
-        // Hangul Syllables
-        {
-            return 2;
-        }
-
-        // Common emoji ranges (simplified)
-        if (0x1F300..=0x1F9FF).contains(&cp) // Miscellaneous Symbols and Pictographs to Supplemental Symbols
-            || (0x2600..=0x26FF).contains(&cp) // Miscellaneous Symbols
-            || (0x2700..=0x27BF).contains(&cp)
-        // Dingbats
-        {
-            return 2;
-        }
-
-        // Default to single width
-        1
+        use unicode_width::UnicodeWidthChar;
+        UnicodeWidthChar::width(ch).unwrap_or(0) as u8
     }
 
     // ========================================================================
@@ -716,11 +680,13 @@ mod tests {
         assert_eq!(buffer.get(10, 5).unwrap().character, 'H');
         assert_eq!(buffer.get(14, 5).unwrap().character, 'o');
         assert_eq!(buffer.get(10, 5).unwrap().fg, Color::GREEN);
-        assert!(buffer
-            .get(10, 5)
-            .unwrap()
-            .attributes
-            .contains(TextAttributes::BOLD));
+        assert!(
+            buffer
+                .get(10, 5)
+                .unwrap()
+                .attributes
+                .contains(TextAttributes::BOLD)
+        );
     }
 
     #[test]
