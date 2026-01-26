@@ -174,7 +174,7 @@ enum Commands {
     /// Generate shell completion scripts
     Completion(CompletionCommand),
 
-    /// Run commands within a Cortex-provided sandbox
+    /// Run commands within a Cortex-provided sandbox (supports read-only, workspace-write, and danger-full-access modes)
     #[command(visible_alias = "sb")]
     Sandbox(SandboxArgs),
 
@@ -377,7 +377,29 @@ struct ConfigCommand {
 }
 
 /// Sandbox debug commands.
+///
+/// The sandbox restricts what shell commands can access on your system.
+/// Use these subcommands to test sandbox behavior on your platform.
 #[derive(Args)]
+#[command(after_help = r#"SANDBOX MODES:
+    read-only           Read-only filesystem access. Commands cannot write to any
+                        files or directories. This is the most restrictive mode.
+
+    workspace-write     Read access everywhere + write access to the workspace
+                        directory. Commands can modify files within your project
+                        but cannot affect system files or other directories.
+
+    danger-full-access  Full filesystem access with no restrictions (DANGEROUS).
+                        Commands can read and write anywhere. Use only when you
+                        trust the commands being executed.
+
+EXAMPLES:
+    # Test a command with workspace-write sandbox on Linux
+    cortex sandbox linux --full-auto -- ls -la
+
+    # Test a command with default sandbox on macOS
+    cortex sandbox macos -- cat /etc/passwd
+"#)]
 struct SandboxArgs {
     #[command(subcommand)]
     cmd: SandboxCommand,
