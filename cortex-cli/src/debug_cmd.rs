@@ -341,7 +341,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
             println!();
             println!("Metadata");
             println!("{}", "-".repeat(40));
-            println!("  Size:     {} bytes", format_bytes(meta.size));
+            println!("  Size:     {}", format_bytes(meta.size));
             println!(
                 "  Type:     {}",
                 if meta.is_file {
