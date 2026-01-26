@@ -773,6 +773,8 @@ struct RipgrepDebugOutput {
     #[serde(skip_serializing_if = "Option::is_none")]
     path: Option<PathBuf>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    searched_paths: Option<Vec<PathBuf>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     test_result: Option<RipgrepTestResult>,
 }
 
@@ -787,8 +789,22 @@ struct RipgrepTestResult {
     error: Option<String>,
 }
 
+/// Get the directories in the PATH environment variable.
+fn get_path_directories() -> Vec<PathBuf> {
+    std::env::var_os("PATH")
+        .map(|path| std::env::split_paths(&path).collect())
+        .unwrap_or_default()
+}
+
 async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
     let (available, path, version) = check_command_installed("rg").await;
+
+    // When ripgrep is not found, include the searched paths for debugging
+    let searched_paths = if !available {
+        Some(get_path_directories())
+    } else {
+        None
+    };
 
     let test_result = if let Some(pattern) = args.test {
         let dir = args
@@ -850,6 +866,7 @@ async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
         available,
         version,
         path,
+        searched_paths,
         test_result,
     };
 
@@ -883,6 +900,18 @@ async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
         }
 
         if !output.available {
+            println!();
+            if let Some(ref paths) = output.searched_paths {
+                println!("Searched Paths");
+                println!("{}", "-".repeat(40));
+                if paths.is_empty() {
+                    println!("  (PATH environment variable is empty or not set)");
+                } else {
+                    for p in paths {
+                        println!("  {}", p.display());
+                    }
+                }
+            }
             println!();
             println!("To install ripgrep:");
             println!("  macOS:   brew install ripgrep");
