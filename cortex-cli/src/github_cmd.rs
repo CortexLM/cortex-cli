@@ -40,7 +40,7 @@ pub struct InstallArgs {
     #[arg(short, long)]
     pub force: bool,
 
-    /// Include PR review automation.
+    /// Include PR review automation. When enabled, the agent will automatically review pull requests, suggest improvements, and can approve/request changes based on configured policies
     #[arg(long, default_value_t = true)]
     pub pr_review: bool,
 
