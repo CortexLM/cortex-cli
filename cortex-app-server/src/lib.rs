@@ -36,6 +36,7 @@ use std::sync::Arc;
 use axum::Router;
 use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
+use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::trace::TraceLayer;
 use tracing::{info, warn};
 
@@ -111,9 +112,16 @@ pub fn create_router(state: AppState) -> Router {
         .merge(websocket::routes())
         .merge(streaming::routes());
 
+    // Get max body size from config for the body limit layer
+    let max_body_size = state.config.max_body_size;
+
     Router::new()
         .nest("/api/v1", api_routes)
         .layer(TraceLayer::new_for_http())
         .layer(CorsLayer::permissive())
+        // Apply RequestBodyLimitLayer to enforce body size limits during actual body reading.
+        // This rejects oversized requests early, before the entire body is read into memory,
+        // preventing memory spikes from malicious or misconfigured clients.
+        .layer(RequestBodyLimitLayer::new(max_body_size))
         .with_state(Arc::new(state))
 }
