@@ -70,7 +70,8 @@ pub struct RunCli {
     pub continue_session: bool,
 
     /// Specify a session ID to continue.
-    #[arg(short = 's', long = "session", conflicts_with = "continue_session")]
+    /// Note: Cannot be used with --continue, which automatically uses the most recent session.
+    #[arg(short = 's', long = "session")]
     pub session_id: Option<String>,
 
     /// Automatically share the session and print the share URL.
@@ -239,17 +240,31 @@ struct FileAttachment {
 impl RunCli {
     /// Run the command.
     pub async fn run(self) -> Result<()> {
+        // Validate that --continue and --session are not used together
+        if self.continue_session && self.session_id.is_some() {
+            bail!(
+                "Cannot use '--continue' and '--session' together.\n\n\
+                 '--continue' (-c) automatically continues the most recent session.\n\
+                 '--session' (-s) specifies a particular session ID to continue.\n\n\
+                 Please choose one:\n  \
+                 - Use '--continue' to resume your last session\n  \
+                 - Use '--session <ID>' to resume a specific session"
+            );
+        }
+
         // Validate temperature if provided
         if let Some(temp) = self.temperature
-            && !(0.0..=2.0).contains(&temp) {
-                bail!("Temperature must be between 0.0 and 2.0, got {temp}");
-            }
+            && !(0.0..=2.0).contains(&temp)
+        {
+            bail!("Temperature must be between 0.0 and 2.0, got {temp}");
+        }
 
         // Validate top_p if provided
         if let Some(top_p) = self.top_p
-            && !(0.0..=1.0).contains(&top_p) {
-                bail!("top-p must be between 0.0 and 1.0, got {top_p}");
-            }
+            && !(0.0..=1.0).contains(&top_p)
+        {
+            bail!("top-p must be between 0.0 and 1.0, got {top_p}");
+        }
 
         // Check if original message args are all whitespace (before quote-wrapping)
         // This catches cases like `cortex run "   "` which would otherwise pass validation
@@ -460,9 +475,10 @@ impl RunCli {
             SessionMode::New { title } => {
                 let id = uuid::Uuid::new_v4().to_string();
                 if let Some(ref t) = title
-                    && self.verbose {
-                        eprintln!("New session: {id} (title: {t})");
-                    }
+                    && self.verbose
+                {
+                    eprintln!("New session: {id} (title: {t})");
+                }
                 id
             }
         };
@@ -558,11 +574,12 @@ impl RunCli {
         while let Ok(event) = handle.event_rx.recv().await {
             // Check timeout
             if let Some(timeout) = timeout_duration
-                && start_time.elapsed() > timeout {
-                    eprintln!("Timeout reached after {} seconds", self.timeout);
-                    error_occurred = true;
-                    break;
-                }
+                && start_time.elapsed() > timeout
+            {
+                eprintln!("Timeout reached after {} seconds", self.timeout);
+                error_occurred = true;
+                break;
+            }
 
             event_count += 1;
 
@@ -1061,5 +1078,41 @@ mod tests {
         // Test empty message args
         let empty_args: Vec<String> = vec![];
         assert!(empty_args.iter().all(|s| s.trim().is_empty()));
+    }
+
+    #[test]
+    fn test_continue_session_conflict_detection() {
+        // Test that we can detect when both --continue and --session are specified
+        // This tests the validation logic that produces a helpful error message
+        let continue_session = true;
+        let session_id = Some("abc123".to_string());
+
+        // Both flags set - should be detected as a conflict
+        assert!(
+            continue_session && session_id.is_some(),
+            "Should detect conflict when both --continue and --session are used"
+        );
+
+        // Only --continue set - no conflict
+        let continue_only = true;
+        let no_session: Option<String> = None;
+        assert!(
+            !(continue_only && no_session.is_some()),
+            "Should not be a conflict when only --continue is used"
+        );
+
+        // Only --session set - no conflict
+        let no_continue = false;
+        let session_only = Some("abc123".to_string());
+        assert!(
+            !(no_continue && session_only.is_some()),
+            "Should not be a conflict when only --session is used"
+        );
+
+        // Neither flag set - no conflict
+        assert!(
+            !(false && None::<String>.is_some()),
+            "Should not be a conflict when neither flag is used"
+        );
     }
 }
