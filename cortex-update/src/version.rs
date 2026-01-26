@@ -1,6 +1,7 @@
 //! Version caching and comparison.
 
 use chrono::{DateTime, Duration, Utc};
+use cortex_common::dirs::AppDirs;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -34,9 +35,9 @@ impl VersionCache {
         }
     }
 
-    /// Get the path to the cache file.
+    /// Get the path to the cache file (respects XDG Base Directory Specification).
     pub fn cache_path() -> Option<PathBuf> {
-        dirs::home_dir().map(|h| h.join(".cortex").join("update_cache.json"))
+        AppDirs::new().map(|dirs| dirs.cache_dir.join("update_cache.json"))
     }
 
     /// Load the cache from disk.

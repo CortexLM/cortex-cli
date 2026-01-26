@@ -12,6 +12,7 @@ path = "src/lib.rs"
 [dependencies]
 # Internal
 cortex-protocol = { workspace = true }
+cortex-common = { workspace = true }
 
 # HTTP
 reqwest = { workspace = true, features = ["json", "stream"] }

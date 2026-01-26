@@ -1,5 +1,6 @@
 //! Update configuration types.
 
+use cortex_common::dirs::AppDirs;
 use serde::{Deserialize, Serialize};
 
 /// Release channel for updates.
@@ -95,10 +96,10 @@ impl Default for UpdateConfig {
 }
 
 impl UpdateConfig {
-    /// Load config from the standard location (~/.cortex/update.json).
+    /// Load config from the standard location (respects XDG Base Directory Specification).
     pub fn load() -> Self {
-        let config_path = dirs::home_dir()
-            .map(|h| h.join(".cortex").join("update.json"))
+        let config_path = AppDirs::new()
+            .map(|dirs| dirs.config_dir.join("update.json"))
             .filter(|p| p.exists());
 
         if let Some(path) = config_path
@@ -111,15 +112,18 @@ impl UpdateConfig {
         Self::default()
     }
 
-    /// Save config to the standard location.
+    /// Save config to the standard location (respects XDG Base Directory Specification).
     pub fn save(&self) -> Result<(), std::io::Error> {
-        let config_dir = dirs::home_dir().map(|h| h.join(".cortex")).ok_or_else(|| {
-            std::io::Error::new(std::io::ErrorKind::NotFound, "No home directory")
+        let app_dirs = AppDirs::new().ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "Could not determine application directories",
+            )
         })?;
 
-        std::fs::create_dir_all(&config_dir)?;
+        std::fs::create_dir_all(&app_dirs.config_dir)?;
 
-        let config_path = config_dir.join("update.json");
+        let config_path = app_dirs.config_dir.join("update.json");
         let content = serde_json::to_string_pretty(self)?;
         std::fs::write(config_path, content)?;
 

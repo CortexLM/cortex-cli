@@ -2160,6 +2160,7 @@ name = "cortex-update"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "cortex-common",
  "cortex-protocol",
  "dirs 6.0.0",
  "flate2",
