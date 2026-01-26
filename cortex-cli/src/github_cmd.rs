@@ -573,6 +573,16 @@ async fn run_status(args: StatusArgs) -> Result<()> {
     if args.json {
         let json = serde_json::to_string_pretty(&status)?;
         println!("{}", json);
+        // Return non-zero exit code if workflow is not properly installed
+        if !status.is_git_repo {
+            bail!("Not a git repository");
+        }
+        if !status.github_dir_exists {
+            bail!(".github directory not found");
+        }
+        if !status.workflow_installed {
+            bail!("Cortex workflow not found");
+        }
         return Ok(());
     }
 
@@ -583,13 +593,13 @@ async fn run_status(args: StatusArgs) -> Result<()> {
     if !status.is_git_repo {
         println!("⚠️  Not a git repository");
         println!("   Run this command from a git repository root.");
-        return Ok(());
+        bail!("Not a git repository");
     }
 
     if !status.github_dir_exists {
         println!("❌ .github directory not found");
         println!("   Run `Cortex github install` to set up GitHub Actions.");
-        return Ok(());
+        bail!(".github directory not found");
     }
 
     if status.workflow_installed {
@@ -602,12 +612,12 @@ async fn run_status(args: StatusArgs) -> Result<()> {
         for feature in &status.features {
             println!("  • {}", feature);
         }
+        Ok(())
     } else {
         println!("❌ Cortex workflow not found");
         println!("   Run `Cortex github install` to set up GitHub Actions.");
+        bail!("Cortex workflow not found");
     }
-
-    Ok(())
 }
 
 /// Installation status information.
