@@ -54,6 +54,50 @@ pub enum CliSandboxMode {
     WorkspaceWrite,
 }
 
+/// Log verbosity level for CLI output.
+///
+/// Controls the amount of logging detail shown. Can also be set via
+/// the FABRIC_LOG_LEVEL environment variable.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum)]
+pub enum LogLevel {
+    /// Only show errors
+    Error,
+    /// Show warnings and errors
+    Warn,
+    /// Show informational messages, warnings, and errors (default)
+    #[default]
+    Info,
+    /// Show debug messages and above
+    Debug,
+    /// Show all messages including trace-level details
+    Trace,
+}
+
+impl LogLevel {
+    /// Convert to tracing filter string
+    fn as_filter_str(&self) -> &'static str {
+        match self {
+            LogLevel::Error => "error",
+            LogLevel::Warn => "warn",
+            LogLevel::Info => "info",
+            LogLevel::Debug => "debug",
+            LogLevel::Trace => "trace",
+        }
+    }
+
+    /// Parse from string (case-insensitive)
+    fn from_str_loose(s: &str) -> Option<LogLevel> {
+        match s.to_lowercase().as_str() {
+            "error" => Some(LogLevel::Error),
+            "warn" | "warning" => Some(LogLevel::Warn),
+            "info" => Some(LogLevel::Info),
+            "debug" => Some(LogLevel::Debug),
+            "trace" => Some(LogLevel::Trace),
+            _ => None,
+        }
+    }
+}
+
 /// Cortex CLI - AI Coding Agent
 ///
 /// If no subcommand is specified, starts the interactive TUI.
@@ -137,8 +181,13 @@ struct InteractiveArgs {
     #[arg(long = "image", short = 'i', value_delimiter = ',', num_args = 1..)]
     images: Vec<PathBuf>,
 
-    /// Working directory
-    #[arg(long)]
+    /// Set log verbosity level (error, warn, info, debug, trace)
+    /// Can also be set via FABRIC_LOG_LEVEL environment variable
+    #[arg(long = "log-level", short = 'L', value_enum, default_value = "info")]
+    log_level: LogLevel,
+
+    /// Enable debug logging (deprecated: use --log-level debug instead)
+    #[arg(long, hide = true)]
     debug: bool,
 
     /// Initial prompt (if no subcommand)
@@ -462,12 +511,19 @@ async fn main() -> Result<()> {
     // Initialize logging only for non-TUI commands
     // TUI mode has its own file-based logging to avoid stdout pollution
     if cli.command.is_some() {
+        // Determine log level with precedence: --debug flag > --log-level > FABRIC_LOG_LEVEL env > default (info)
         let log_level = if cli.interactive.debug {
-            "debug"
+            // Deprecated --debug flag takes precedence for backward compatibility
+            LogLevel::Debug
+        } else if let Ok(env_level) = std::env::var("FABRIC_LOG_LEVEL") {
+            // Check environment variable
+            LogLevel::from_str_loose(&env_level).unwrap_or(cli.interactive.log_level)
         } else {
-            "info"
+            cli.interactive.log_level
         };
-        tracing_subscriber::fmt().with_env_filter(log_level).init();
+        tracing_subscriber::fmt()
+            .with_env_filter(log_level.as_filter_str())
+            .init();
     }
 
     match cli.command {
