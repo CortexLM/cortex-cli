@@ -308,6 +308,10 @@ pub struct AddArgs {
     /// Name for the MCP server configuration.
     pub name: String,
 
+    /// Overwrite existing server configuration if it exists.
+    #[arg(long, short = 'f')]
+    pub force: bool,
+
     #[command(flatten)]
     pub transport_args: AddMcpTransportArgs,
 }
@@ -658,15 +662,17 @@ async fn run_get(args: GetArgs) -> Result<()> {
 async fn run_add(args: AddArgs) -> Result<()> {
     let AddArgs {
         name,
+        force,
         transport_args,
     } = args;
 
     validate_server_name(&name)?;
 
     // Check if server already exists
-    if get_mcp_server(&name)?.is_some() {
+    let server_exists = get_mcp_server(&name)?.is_some();
+    if server_exists && !force {
         bail!(
-            "MCP server '{}' already exists. Use 'cortex mcp remove {}' first.",
+            "MCP server '{}' already exists. Use --force to overwrite, or 'cortex mcp remove {}' first.",
             name,
             name
         );
@@ -693,6 +699,30 @@ async fn run_add(args: AddArgs) -> Result<()> {
     let fabric_home =
         find_fabric_home().map_err(|e| anyhow::anyhow!("Failed to find fabric home: {}", e))?;
     let config_path = fabric_home.join("config.toml");
+
+    // If force mode and server exists, remove it first
+    if server_exists && force {
+        // Parse, remove the server, and re-serialize
+        if config_path.exists() {
+            let content = std::fs::read_to_string(&config_path)
+                .with_context(|| format!("failed to read config: {}", config_path.display()))?;
+            let mut config: toml::Value =
+                toml::from_str(&content).with_context(|| "failed to parse config")?;
+
+            if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut())
+            {
+                mcp_servers.remove(&name);
+            }
+
+            // Write back the config without the old server
+            let updated_content =
+                toml::to_string_pretty(&config).with_context(|| "failed to serialize config")?;
+            std::fs::write(&config_path, &updated_content)
+                .with_context(|| format!("failed to write config: {}", config_path.display()))?;
+
+            println!("✓ Removed existing MCP server '{name}' (--force)");
+        }
+    }
 
     // Load existing config or create new
     let mut config_content = if config_path.exists() {
