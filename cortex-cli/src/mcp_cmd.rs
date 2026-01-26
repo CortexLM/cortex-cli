@@ -300,7 +300,15 @@ pub struct GetArgs {
 
 /// Arguments for add command.
 #[derive(Debug, Parser)]
-#[command(override_usage = "Cortex mcp add [OPTIONS] <NAME> (--url <URL> | -- <COMMAND>...)")]
+#[command(
+    override_usage = "Cortex mcp add [OPTIONS] <NAME> (--url <URL> | -- <COMMAND>...)",
+    after_help = "Note: When adding a stdio server, use '--' before the command to separate it from options.
+
+Examples:
+  Cortex mcp add myserver -- npx @example/server
+  Cortex mcp add myserver -- python -m my_server
+  Cortex mcp add myserver --url https://example.com/mcp"
+)]
 pub struct AddArgs {
     /// Name for the MCP server configuration.
     pub name: String,
@@ -954,7 +962,9 @@ fn validate_server_name(name: &str) -> Result<()> {
         .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
 
     if !is_valid_chars {
-        bail!("invalid server name '{name}' (use ASCII letters a-z/A-Z, digits 0-9, '-', or '_'); example: 'my-server'");
+        bail!(
+            "invalid server name '{name}' (use ASCII letters a-z/A-Z, digits 0-9, '-', or '_'); example: 'my-server'"
+        );
     }
 
     // Must start with a letter or underscore
