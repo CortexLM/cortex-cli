@@ -56,7 +56,7 @@ pub struct ScrapeCommand {
     #[arg(short, long, default_value = "30")]
     pub timeout: u64,
 
-    /// Custom user agent string.
+    /// Custom User-Agent string. Examples: 'Mozilla/5.0 (compatible; Googlebot/2.1)', 'curl/7.68.0', 'PostmanRuntime/7.29.0'
     #[arg(long)]
     pub user_agent: Option<String>,
 
@@ -72,7 +72,7 @@ pub struct ScrapeCommand {
     #[arg(long)]
     pub no_links: bool,
 
-    /// CSS selector to extract specific content.
+    /// CSS selector to extract specific elements. Examples: 'article', '.content', '#main', 'div.post > p', 'table tbody tr'
     #[arg(long, value_name = "SELECTOR")]
     pub selector: Option<String>,
 

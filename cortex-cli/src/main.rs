@@ -65,7 +65,7 @@ struct InteractiveArgs {
     #[arg(short, long)]
     model: Option<String>,
 
-    /// Use local open source model provider
+    /// Use open-source/local LLM providers. Supported: ollama, lmstudio, llamacpp, vllm, openrouter
     #[arg(long = "oss", default_value_t = false)]
     oss: bool,
 
@@ -77,11 +77,11 @@ struct InteractiveArgs {
     #[arg(long = "sandbox", short = 's')]
     sandbox_mode: Option<String>,
 
-    /// Configure when the model requires human approval
+    /// Set the approval policy for tool executions. Valid values: ask (always ask), medium (risky only), low (rarely ask), yolo (never ask)
     #[arg(long = "ask-for-approval", short = 'a')]
     approval_policy: Option<String>,
 
-    /// Convenience alias for low-friction sandboxed automatic execution
+    /// Enable fully automatic mode with sandboxed execution. Equivalent to --dangerously-skip-permissions combined with workspace-write sandbox. Use for non-destructive automated workflows
     #[arg(long = "full-auto", default_value_t = false)]
     full_auto: bool,
 
@@ -98,7 +98,7 @@ struct InteractiveArgs {
     #[arg(long = "cd", short = 'C', value_name = "DIR")]
     cwd: Option<PathBuf>,
 
-    /// Enable web search
+    /// Enable web search capability. Allows the agent to search the web for up-to-date information, documentation, and code examples during the conversation
     #[arg(long = "search", default_value_t = false)]
     web_search: bool,
 
@@ -215,7 +215,7 @@ struct ExecCommand {
     #[arg(short, long, default_value = "human")]
     format: String,
 
-    /// JSON schema file for structured output
+    /// Path to a JSON Schema file (.json) that defines the expected structure of the output. The schema should follow JSON Schema draft-07 or later format
     #[arg(long)]
     output_schema: Option<PathBuf>,
 

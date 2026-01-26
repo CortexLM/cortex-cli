@@ -68,6 +68,16 @@ pub struct ShowArgs {
 
 /// Arguments for create command.
 #[derive(Debug, Parser)]
+#[command(
+    about = "Create a new custom agent",
+    long_about = "Create a new custom agent with a specific persona and capabilities.\n\n\
+    Agents can be customized with:\n\
+    - Custom system prompts\n\
+    - Tool restrictions (allowed/disallowed tools)\n\
+    - Model preferences\n\
+    - Color themes for identification\n\n\
+    Example: cortex agent create my-agent --model gpt-4o --color '#FF5733'"
+)]
 pub struct CreateArgs {
     /// Agent name (if not provided, interactive mode will prompt).
     #[arg(short, long)]
@@ -798,7 +808,15 @@ async fn run_show(args: ShowArgs) -> Result<()> {
     println!("Source: {}", agent.source);
     println!("Native: {}", agent.native);
     println!("Hidden: {}", agent.hidden);
-    println!("Can Delegate: {}", agent.can_delegate);
+    println!(
+        "Can Delegate: {} ({})",
+        if agent.can_delegate { "Yes" } else { "No" },
+        if agent.can_delegate {
+            "can spawn sub-agents for parallel tasks"
+        } else {
+            "runs tasks sequentially"
+        }
+    );
 
     if let Some(ref model) = agent.model {
         println!("Model: {model}");
