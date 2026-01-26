@@ -23,6 +23,14 @@ pub struct ExportCommand {
     #[arg(short, long, value_name = "FILE")]
     pub output: Option<PathBuf>,
 
+    /// Export all sessions (batch export)
+    #[arg(long, short = 'a')]
+    pub all: bool,
+
+    /// Output directory for batch exports (required with --all)
+    #[arg(long, value_name = "DIR")]
+    pub output_dir: Option<PathBuf>,
+
     /// Pretty-print the JSON output
     #[arg(long, default_value_t = true)]
     pub pretty: bool,
@@ -93,15 +101,51 @@ impl ExportCommand {
             .map(|h| h.join(".cortex"))
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
+        // Handle batch export mode
+        if self.all {
+            return self.run_batch_export(&cortex_home).await;
+        }
+
         // Get session ID - either from arg or interactive picker
-        let session_id = match self.session_id {
-            Some(id) => id,
+        let session_id = match &self.session_id {
+            Some(id) => id.clone(),
             None => match select_session(&cortex_home).await? {
                 Some(id) => id,
                 None => return Ok(()),
             },
         };
 
+        // Export single session
+        let export = self.export_single_session(&cortex_home, &session_id)?;
+
+        // Serialize to JSON
+        let json = if self.pretty {
+            serde_json::to_string_pretty(&export)?
+        } else {
+            serde_json::to_string(&export)?
+        };
+
+        // Write to output
+        match self.output {
+            Some(path) => {
+                std::fs::write(&path, &json)
+                    .with_context(|| format!("Failed to write to: {}", path.display()))?;
+                eprintln!("Exported session to: {}", path.display());
+            }
+            None => {
+                println!("{json}");
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Export a single session and return the SessionExport.
+    fn export_single_session(
+        &self,
+        cortex_home: &PathBuf,
+        session_id: &str,
+    ) -> Result<SessionExport> {
         // Parse conversation ID
         let conversation_id: ConversationId = session_id.parse().map_err(|_| {
             anyhow::anyhow!(
@@ -111,7 +155,7 @@ impl ExportCommand {
         })?;
 
         // Read rollout file
-        let rollout_path = get_rollout_path(&cortex_home, &conversation_id);
+        let rollout_path = get_rollout_path(cortex_home, &conversation_id);
         if !rollout_path.exists() {
             bail!("Session not found: {session_id}");
         }
@@ -135,30 +179,82 @@ impl ExportCommand {
         let messages = extract_messages(&entries);
 
         // Build export
-        let export = SessionExport {
+        Ok(SessionExport {
             version: 1,
             session: session_meta,
             messages,
-        };
+        })
+    }
 
-        // Serialize to JSON
-        let json = if self.pretty {
-            serde_json::to_string_pretty(&export)?
-        } else {
-            serde_json::to_string(&export)?
-        };
+    /// Run batch export of all sessions.
+    async fn run_batch_export(&self, cortex_home: &PathBuf) -> Result<()> {
+        // Require output directory for batch export
+        let output_dir = self.output_dir.as_ref().ok_or_else(|| {
+            anyhow::anyhow!("--output-dir is required when using --all for batch export")
+        })?;
 
-        // Write to output
-        match self.output {
-            Some(path) => {
-                std::fs::write(&path, &json)
-                    .with_context(|| format!("Failed to write to: {}", path.display()))?;
-                eprintln!("Exported session to: {}", path.display());
-            }
-            None => {
-                println!("{json}");
+        // Create output directory if it doesn't exist
+        std::fs::create_dir_all(output_dir).with_context(|| {
+            format!(
+                "Failed to create output directory: {}",
+                output_dir.display()
+            )
+        })?;
+
+        // Get all sessions
+        let sessions = list_sessions(cortex_home)?;
+
+        if sessions.is_empty() {
+            println!("No sessions found to export.");
+            return Ok(());
+        }
+
+        println!(
+            "Exporting {} sessions to {}...",
+            sessions.len(),
+            output_dir.display()
+        );
+
+        let mut exported_count = 0;
+        let mut failed_count = 0;
+
+        for session in &sessions {
+            match self.export_single_session(cortex_home, &session.id) {
+                Ok(export) => {
+                    // Generate filename from session ID and timestamp
+                    let filename =
+                        format!("session_{}.json", &session.id[..8.min(session.id.len())]);
+                    let output_path = output_dir.join(&filename);
+
+                    // Serialize to JSON
+                    let json = if self.pretty {
+                        serde_json::to_string_pretty(&export)?
+                    } else {
+                        serde_json::to_string(&export)?
+                    };
+
+                    // Write to file
+                    match std::fs::write(&output_path, &json) {
+                        Ok(()) => {
+                            exported_count += 1;
+                        }
+                        Err(e) => {
+                            eprintln!("Failed to write {}: {}", output_path.display(), e);
+                            failed_count += 1;
+                        }
+                    }
+                }
+                Err(e) => {
+                    eprintln!("Failed to export session {}: {}", session.id, e);
+                    failed_count += 1;
+                }
             }
         }
+
+        println!(
+            "Batch export complete: {} exported, {} failed",
+            exported_count, failed_count
+        );
 
         Ok(())
     }
@@ -270,6 +366,7 @@ fn extract_messages(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::Parser;
 
     #[test]
     fn test_session_export_serialization() {
@@ -304,5 +401,33 @@ mod tests {
         assert!(json.contains("\"version\": 1"));
         assert!(json.contains("\"role\": \"user\""));
         assert!(json.contains("\"content\": \"Hello\""));
+    }
+
+    #[test]
+    fn test_export_command_all_flag() {
+        // Test that --all flag is parsed correctly
+        let cmd = ExportCommand::try_parse_from(["export", "--all", "--output-dir", "./exports"])
+            .expect("Failed to parse command");
+        assert!(cmd.all);
+        assert_eq!(cmd.output_dir, Some(PathBuf::from("./exports")));
+    }
+
+    #[test]
+    fn test_export_command_short_flag() {
+        // Test that -a short flag works
+        let cmd = ExportCommand::try_parse_from(["export", "-a", "--output-dir", "/tmp/exports"])
+            .expect("Failed to parse command");
+        assert!(cmd.all);
+        assert_eq!(cmd.output_dir, Some(PathBuf::from("/tmp/exports")));
+    }
+
+    #[test]
+    fn test_export_command_single_session() {
+        // Test single session export (default behavior)
+        let cmd = ExportCommand::try_parse_from(["export", "session-id-123"])
+            .expect("Failed to parse command");
+        assert!(!cmd.all);
+        assert_eq!(cmd.session_id, Some("session-id-123".to_string()));
+        assert!(cmd.output_dir.is_none());
     }
 }
