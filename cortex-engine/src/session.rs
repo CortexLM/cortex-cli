@@ -760,7 +760,8 @@ impl Session {
                 model: self.config.model.clone(),
                 messages: self.messages.clone(),
                 max_tokens: Some(4096),
-                temperature: Some(0.7),
+                // Use CLI-provided temperature or default to 0.7
+                temperature: Some(self.config.temperature.unwrap_or(0.7)),
                 tools,
                 stream: true,
             };

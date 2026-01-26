@@ -81,6 +81,9 @@ pub struct Config {
     /// Small model for lightweight tasks (title generation, summaries).
     /// Format: "provider/model" (e.g., "openai/gpt-4o-mini").
     pub small_model: Option<String>,
+    /// Temperature for generation (0.0-2.0).
+    /// CLI override takes precedence over agent default.
+    pub temperature: Option<f32>,
 }
 
 impl Default for Config {
@@ -110,6 +113,7 @@ impl Default for Config {
             current_agent: None,
             permission: PermissionConfig::default(),
             small_model: None, // Auto-detected based on available providers
+            temperature: None,
         }
     }
 }
@@ -225,6 +229,8 @@ impl Config {
             current_agent: toml.current_agent,
             permission: toml.permission,
             small_model: toml.small_model,
+            // CLI temperature override takes precedence
+            temperature: overrides.temperature,
         }
     }
 }
@@ -238,4 +244,6 @@ pub struct ConfigOverrides {
     pub approval_policy: Option<AskForApproval>,
     pub sandbox_mode: Option<SandboxMode>,
     pub additional_writable_roots: Vec<PathBuf>,
+    /// Temperature override from CLI (0.0-2.0).
+    pub temperature: Option<f32>,
 }
