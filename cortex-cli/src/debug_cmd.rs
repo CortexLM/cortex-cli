@@ -1384,6 +1384,14 @@ pub struct WaitArgs {
     #[arg(long, default_value = "http://127.0.0.1:3000")]
     pub server_url: String,
 
+    /// Wait for a TCP port to be available on localhost.
+    #[arg(long)]
+    pub port: Option<u16>,
+
+    /// Host to check when using --port (default: 127.0.0.1).
+    #[arg(long, default_value = "127.0.0.1")]
+    pub host: String,
+
     /// Timeout in seconds.
     #[arg(long, default_value = "30")]
     pub timeout: u64,
@@ -1462,8 +1470,43 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
         }
 
         (condition, success, error)
+    } else if let Some(port) = args.port {
+        // Wait for TCP port to be available
+        let addr = format!("{}:{}", args.host, port);
+        let condition = format!("port_ready ({})", addr);
+        let mut success = false;
+        let mut error = None;
+
+        while start.elapsed() < timeout {
+            match std::net::TcpStream::connect_timeout(
+                &addr.parse().unwrap_or_else(|_| {
+                    std::net::SocketAddr::new(
+                        std::net::IpAddr::V4(std::net::Ipv4Addr::new(127, 0, 0, 1)),
+                        port,
+                    )
+                }),
+                Duration::from_secs(1),
+            ) {
+                Ok(_) => {
+                    success = true;
+                    break;
+                }
+                Err(_) => {
+                    tokio::time::sleep(interval).await;
+                }
+            }
+        }
+
+        if !success {
+            error = Some(format!(
+                "Timeout waiting for port {} on {}",
+                port, args.host
+            ));
+        }
+
+        (condition, success, error)
     } else {
-        bail!("No condition specified. Use --lsp-ready or --server-ready");
+        bail!("No condition specified. Use --lsp-ready, --server-ready, or --port <PORT>");
     };
 
     let waited_ms = start.elapsed().as_millis() as u64;
