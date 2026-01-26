@@ -566,6 +566,17 @@ async fn main() -> Result<()> {
 }
 
 async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Result<()> {
+    // Check if the terminal supports the TUI before attempting to initialize it
+    #[cfg(feature = "cortex-tui")]
+    if !cortex_tui::is_tui_supported() {
+        eprintln!(
+            "Error: Interactive mode requires a terminal.\n\n\
+             Use 'cortex run <prompt>' for non-interactive execution,\n\
+             or 'cortex --help' for usage information."
+        );
+        std::process::exit(1);
+    }
+
     let mut config = cortex_engine::Config::default();
 
     // Apply working directory override if specified
