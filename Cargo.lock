@@ -1490,6 +1490,8 @@ dependencies = [
  "cortex-engine",
  "cortex-exec",
  "cortex-login",
+ "cortex-mcp-server",
+ "cortex-mcp-types",
  "cortex-process-hardening",
  "cortex-protocol",
  "cortex-tui",

@@ -168,8 +168,8 @@ enum Commands {
     /// Manage agents (list, create, show)
     Agent(AgentCli),
 
-    /// Run the MCP server (stdio transport)
-    McpServer,
+    /// Run the MCP server for integration with MCP clients
+    McpServer(McpServerCommand),
 
     /// Generate shell completion scripts
     Completion(CompletionCommand),
@@ -436,6 +436,26 @@ struct ServeCommand {
     mdns_name: Option<String>,
 }
 
+/// MCP Server command - runs MCP server for integration with MCP clients.
+#[derive(Args)]
+struct McpServerCommand {
+    /// Transport to use (stdio or http)
+    #[arg(short, long, default_value = "stdio", value_parser = ["stdio", "http"])]
+    transport: String,
+
+    /// Port to listen on (only used with http transport)
+    #[arg(short, long, default_value = "3001")]
+    port: u16,
+
+    /// Host to bind to (only used with http transport)
+    #[arg(long, default_value = "127.0.0.1")]
+    host: String,
+
+    /// Server name advertised to clients
+    #[arg(long, default_value = "cortex-mcp-server")]
+    name: String,
+}
+
 /// Servers command - discover Cortex servers on the network.
 #[derive(Args)]
 struct ServersCommand {
@@ -516,10 +536,7 @@ async fn main() -> Result<()> {
         }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
         Some(Commands::Agent(agent_cli)) => agent_cli.run().await,
-        Some(Commands::McpServer) => {
-            eprintln!("MCP server mode not yet implemented");
-            Ok(())
-        }
+        Some(Commands::McpServer(mcp_server_cli)) => run_mcp_server(mcp_server_cli).await,
         Some(Commands::Completion(completion_cli)) => {
             generate_completions(completion_cli.shell);
             Ok(())
@@ -1081,6 +1098,66 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     }
 
     result
+}
+
+async fn run_mcp_server(mcp_server_cli: McpServerCommand) -> Result<()> {
+    use cortex_mcp_server::McpServerBuilder;
+    use cortex_mcp_types::Tool;
+
+    let version = env!("CARGO_PKG_VERSION");
+
+    // Build the MCP server with tools capability
+    let server = McpServerBuilder::new(&mcp_server_cli.name, version)
+        .with_tools_capability()
+        .with_logging_capability()
+        .tool(Tool::new("ping", "Test connectivity to the MCP server"))
+        .build()?;
+
+    match mcp_server_cli.transport.as_str() {
+        "stdio" => {
+            eprintln!(
+                "Starting MCP server '{}' v{} with stdio transport",
+                mcp_server_cli.name, version
+            );
+            server.run_stdio().await?;
+        }
+        "http" => {
+            // Validate the host address
+            if let Some(warning) = check_special_ip_address(&mcp_server_cli.host) {
+                eprintln!("{}", warning);
+            }
+
+            let addr: std::net::SocketAddr =
+                format!("{}:{}", mcp_server_cli.host, mcp_server_cli.port).parse()?;
+
+            println!(
+                "Starting MCP server '{}' v{} with HTTP transport on {}",
+                mcp_server_cli.name, version, addr
+            );
+
+            #[cfg(feature = "http")]
+            {
+                server.run_http(addr).await?;
+            }
+
+            #[cfg(not(feature = "http"))]
+            {
+                let _ = addr;
+                anyhow::bail!(
+                    "HTTP transport requires the 'http' feature. \
+                     Use --transport stdio or rebuild with --features http"
+                );
+            }
+        }
+        _ => {
+            anyhow::bail!(
+                "Unknown transport '{}'. Supported transports: stdio, http",
+                mcp_server_cli.transport
+            );
+        }
+    }
+
+    Ok(())
 }
 
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
