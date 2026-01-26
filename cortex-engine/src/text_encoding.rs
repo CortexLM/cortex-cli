@@ -1,7 +1,7 @@
 //! Text encoding utilities.
 //!
 //! Provides text encoding detection and conversion for handling
-//! various file encodings.
+//! various file encodings including GB18030 for Chinese text.
 
 use std::borrow::Cow;
 use std::io::{self, Read};
@@ -29,12 +29,17 @@ pub enum Encoding {
     Latin1,
     /// Windows-1252.
     Windows1252,
+    /// GB18030 (Chinese encoding, includes GBK and GB2312).
+    Gb18030,
     /// Unknown encoding.
     Unknown,
 }
 
 impl Encoding {
     /// Detect encoding from bytes.
+    ///
+    /// Uses chardetng for automatic detection of non-UTF-8 encodings,
+    /// including GB18030 for Chinese text with 4-byte sequences.
     pub fn detect(data: &[u8]) -> Self {
         // Check for BOM
         if data.starts_with(&[0xEF, 0xBB, 0xBF]) {
@@ -56,12 +61,24 @@ impl Encoding {
             return Self::Utf8;
         }
 
-        // Check for likely Latin-1/Windows-1252
-        if data.iter().all(|&b| b < 128 || (160..=255).contains(&b)) {
-            return Self::Latin1;
-        }
+        // Use chardetng for automatic encoding detection (including GB18030)
+        let mut detector = chardetng::EncodingDetector::new();
+        detector.feed(data, true);
+        let detected = detector.guess(None, true);
 
-        Self::Unknown
+        // Map encoding_rs encoding to our Encoding enum
+        match detected.name() {
+            "gb18030" | "GBK" | "GB2312" => Self::Gb18030,
+            "windows-1252" => Self::Windows1252,
+            "ISO-8859-1" => Self::Latin1,
+            _ => {
+                // Check for likely Latin-1/Windows-1252 as fallback
+                if data.iter().all(|&b| b < 128 || (160..=255).contains(&b)) {
+                    return Self::Latin1;
+                }
+                Self::Unknown
+            }
+        }
     }
 
     /// Detect encoding from file.
@@ -93,6 +110,7 @@ impl Encoding {
             Self::Ascii => "ASCII",
             Self::Latin1 => "ISO-8859-1",
             Self::Windows1252 => "Windows-1252",
+            Self::Gb18030 => "GB18030",
             Self::Unknown => "Unknown",
         }
     }
@@ -138,11 +156,27 @@ pub fn decode(data: &[u8], encoding: Encoding) -> Result<Cow<'_, str>, EncodingE
             // Latin-1 maps directly to Unicode code points
             Ok(Cow::Owned(data.iter().map(|&b| b as char).collect()))
         }
+        Encoding::Gb18030 => {
+            // Use encoding_rs for GB18030 decoding (supports 4-byte sequences)
+            let (result, _, had_errors) = encoding_rs::GB18030.decode(data);
+            if had_errors {
+                Err(EncodingError::InvalidGb18030)
+            } else {
+                Ok(Cow::Owned(result.into_owned()))
+            }
+        }
         Encoding::Unknown => {
-            // Try UTF-8, then Latin-1
-            std::str::from_utf8(data)
-                .map(Cow::Borrowed)
-                .or_else(|_| Ok(Cow::Owned(data.iter().map(|&b| b as char).collect())))
+            // Try UTF-8, then use chardetng for automatic detection
+            if let Ok(s) = std::str::from_utf8(data) {
+                return Ok(Cow::Borrowed(s));
+            }
+
+            // Use chardetng to detect encoding and decode
+            let mut detector = chardetng::EncodingDetector::new();
+            detector.feed(data, true);
+            let detected = detector.guess(None, true);
+            let (result, _, _) = detected.decode(data);
+            Ok(Cow::Owned(result.into_owned()))
         }
     }
 }
@@ -226,6 +260,11 @@ pub fn encode(text: &str, encoding: Encoding) -> Vec<u8> {
             .filter(|&c| (c as u32) < 256)
             .map(|c| c as u8)
             .collect(),
+        Encoding::Gb18030 => {
+            // Use encoding_rs for GB18030 encoding
+            let (result, _, _) = encoding_rs::GB18030.encode(text);
+            result.into_owned()
+        }
         Encoding::Unknown => text.as_bytes().to_vec(),
     }
 }
@@ -241,6 +280,8 @@ pub enum EncodingError {
     InvalidCodePoint(u32),
     /// Invalid length for encoding.
     InvalidLength,
+    /// Invalid GB18030 byte sequence.
+    InvalidGb18030,
     /// IO error.
     Io(String),
 }
@@ -252,6 +293,7 @@ impl std::fmt::Display for EncodingError {
             Self::InvalidAscii => write!(f, "Invalid ASCII byte"),
             Self::InvalidCodePoint(cp) => write!(f, "Invalid code point: U+{cp:04X}"),
             Self::InvalidLength => write!(f, "Invalid length for encoding"),
+            Self::InvalidGb18030 => write!(f, "Invalid GB18030 byte sequence"),
             Self::Io(msg) => write!(f, "IO error: {msg}"),
         }
     }
@@ -379,6 +421,18 @@ pub fn count_lines(text: &str) -> usize {
     }
 }
 
+/// Read a file and decode it with automatic encoding detection.
+///
+/// This function reads raw bytes from a file, detects the encoding
+/// (including GB18030 for Chinese text), and returns the decoded string.
+pub fn read_file_with_encoding(path: impl AsRef<Path>) -> io::Result<String> {
+    let data = std::fs::read(path)?;
+    let encoding = Encoding::detect(&data);
+    decode(&data, encoding)
+        .map(|s| s.into_owned())
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e.to_string()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -425,5 +479,74 @@ mod tests {
         let text = "héllo";
         let truncated = truncate_bytes(text, 3);
         assert_eq!(truncated, "hé");
+    }
+
+    #[test]
+    fn test_gb18030_decode_2byte_sequence() {
+        // GB18030 2-byte sequence for common Chinese character "zhong" (middle)
+        // In GB18030, 中 is encoded as D6 D0
+        let gb18030_bytes = vec![0xD6, 0xD0];
+        let decoded = decode(&gb18030_bytes, Encoding::Gb18030).unwrap();
+        assert_eq!(decoded, "中");
+    }
+
+    #[test]
+    fn test_gb18030_decode_4byte_sequence() {
+        // GB18030 4-byte sequence for rare character
+        // 4-byte sequences cover characters outside the BMP and rare CJK characters
+        // Example: U+20000 (CJK Unified Ideographs Extension B)
+        // GB18030 encoding for U+20000 is 95 32 82 36
+        let gb18030_4byte = vec![0x95, 0x32, 0x82, 0x36];
+        let decoded = decode(&gb18030_4byte, Encoding::Gb18030).unwrap();
+        // This should decode to the character at U+20000
+        assert!(!decoded.is_empty());
+    }
+
+    #[test]
+    fn test_gb18030_encode() {
+        // Test encoding Chinese text to GB18030
+        let text = "中文";
+        let encoded = encode(text, Encoding::Gb18030);
+        // GB18030 encoding for 中 is D6 D0, for 文 is CE C4
+        assert_eq!(encoded, vec![0xD6, 0xD0, 0xCE, 0xC4]);
+    }
+
+    #[test]
+    fn test_gb18030_roundtrip() {
+        // Test roundtrip: encode then decode should give same result
+        let original = "你好世界";
+        let encoded = encode(original, Encoding::Gb18030);
+        let decoded = decode(&encoded, Encoding::Gb18030).unwrap();
+        assert_eq!(decoded, original);
+    }
+
+    #[test]
+    fn test_detect_gb18030() {
+        // GB18030 encoded Chinese text should be detected correctly
+        let gb18030_text = vec![0xD6, 0xD0, 0xCE, 0xC4]; // "中文" in GB18030
+        let encoding = Encoding::detect(&gb18030_text);
+        assert_eq!(encoding, Encoding::Gb18030);
+    }
+
+    #[test]
+    fn test_gb18030_mixed_content() {
+        // Test GB18030 with mixed ASCII and Chinese
+        let text = "Hello中文World";
+        let encoded = encode(text, Encoding::Gb18030);
+        let decoded = decode(&encoded, Encoding::Gb18030).unwrap();
+        assert_eq!(decoded, text);
+    }
+
+    #[test]
+    fn test_unknown_encoding_detects_gb18030() {
+        // Test that Unknown encoding can detect and decode GB18030
+        let gb18030_bytes = vec![0xD6, 0xD0, 0xCE, 0xC4]; // "中文"
+        let decoded = decode(&gb18030_bytes, Encoding::Unknown).unwrap();
+        assert_eq!(decoded, "中文");
+    }
+
+    #[test]
+    fn test_encoding_name_gb18030() {
+        assert_eq!(Encoding::Gb18030.name(), "GB18030");
     }
 }

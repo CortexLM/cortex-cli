@@ -1,6 +1,8 @@
 //! Session import command for Cortex CLI.
 //!
 //! Imports a session from a portable JSON format (exported or shared).
+//!
+//! Supports multiple file encodings including GB18030 for Chinese text.
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
@@ -10,6 +12,7 @@ use cortex_common::path_utils::expand_home_path;
 
 use cortex_engine::rollout::recorder::{RolloutRecorder, SessionMeta};
 use cortex_engine::rollout::{SESSIONS_SUBDIR, get_rollout_path};
+use cortex_engine::text_encoding::read_file_with_encoding;
 use cortex_protocol::{
     AgentMessageEvent, ConversationId, Event, EventMsg, ExecCommandEndEvent, ExecCommandSource,
     ParsedCommand, UserMessageEvent,
@@ -40,7 +43,7 @@ impl ImportCommand {
             .map(|h| h.join(".cortex"))
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
-        // Read the export data
+        // Read the export data with encoding detection (supports UTF-8, GB18030, etc.)
         let json_content = if self.source == "-" {
             // Read from stdin (standard Unix convention)
             use std::io::Read;
@@ -53,10 +56,11 @@ impl ImportCommand {
             // Fetch from URL
             fetch_url(&self.source).await?
         } else {
-            // Read from local file (expand tilde to home directory)
+            // Read from local file with encoding detection (expand tilde to home directory)
+            // This supports UTF-8, GB18030 (Chinese), and other encodings
             let path = expand_home_path(Path::new(&self.source))
                 .map_err(|e| anyhow::anyhow!("Failed to expand path: {}", e))?;
-            std::fs::read_to_string(&path)
+            read_file_with_encoding(&path)
                 .with_context(|| format!("Failed to read file: {}", path.display()))?
         };
 
