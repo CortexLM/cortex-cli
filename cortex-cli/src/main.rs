@@ -933,6 +933,14 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
 # default = "claude-sonnet-4-20250514"
 # provider = "anthropic"
 
+# Context window configuration for cost control
+# model_context_window: Maximum context window size in tokens (default: 128000)
+# model_context_window = 128000
+
+# model_auto_compact_token_limit: Token limit at which to trigger auto-compaction
+# When the conversation reaches this limit, older messages will be compacted
+# model_auto_compact_token_limit = 100000
+
 [sandbox]
 # mode = "workspace-write"
 
