@@ -256,11 +256,8 @@ pub struct McpCli {
 #[derive(Debug, clap::Subcommand)]
 pub enum McpSubcommand {
     /// List configured MCP servers.
-    List(ListArgs),
-
-    /// List configured MCP servers (alias for list).
     #[command(visible_alias = "ls")]
-    Ls(ListArgs),
+    List(ListArgs),
 
     /// Show details for a configured MCP server.
     Get(GetArgs),
@@ -447,7 +444,7 @@ impl McpCli {
         } = self;
 
         match subcommand {
-            McpSubcommand::List(args) | McpSubcommand::Ls(args) => run_list(args).await,
+            McpSubcommand::List(args) => run_list(args).await,
             McpSubcommand::Get(args) => run_get(args).await,
             McpSubcommand::Add(args) => run_add(args).await,
             McpSubcommand::Remove(args) => run_remove(args).await,
