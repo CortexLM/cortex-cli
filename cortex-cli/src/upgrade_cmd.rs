@@ -212,8 +212,9 @@ impl UpgradeCli {
             }
         }
 
-        // Perform the upgrade
-        perform_upgrade(&client, &github_repo, &target_version).await
+        // Perform the upgrade (or reinstall if same version with --force)
+        let is_reinstall = comparison == VersionCompare::Same;
+        perform_upgrade(&client, &github_repo, &target_version, is_reinstall).await
     }
 }
 
@@ -304,8 +305,23 @@ async fn get_release(client: &reqwest::Client, repo: &str, version: &str) -> Res
 }
 
 /// Perform the actual upgrade.
-async fn perform_upgrade(client: &reqwest::Client, repo: &str, version: &str) -> Result<()> {
-    println!("\nDownloading v{version}...");
+///
+/// # Arguments
+/// * `client` - HTTP client for API requests
+/// * `repo` - GitHub repository (owner/repo format)
+/// * `version` - Target version to install
+/// * `is_reinstall` - Whether this is a reinstall of the same version (via --force)
+async fn perform_upgrade(
+    client: &reqwest::Client,
+    repo: &str,
+    version: &str,
+    is_reinstall: bool,
+) -> Result<()> {
+    if is_reinstall {
+        println!("\nReinstalling v{version}...");
+    } else {
+        println!("\nDownloading v{version}...");
+    }
 
     let release = get_release(client, repo, version).await?;
 
@@ -380,7 +396,11 @@ async fn perform_upgrade(client: &reqwest::Client, repo: &str, version: &str) ->
     // Clean up temp file
     let _ = std::fs::remove_file(&temp_path);
 
-    println!("\n✓ Successfully upgraded to v{version}!");
+    if is_reinstall {
+        println!("\n✓ Successfully reinstalled v{version}!");
+    } else {
+        println!("\n✓ Successfully upgraded to v{version}!");
+    }
     println!("  Run `Cortex --version` to verify.");
 
     // On Windows, remind user that old backup can be removed
