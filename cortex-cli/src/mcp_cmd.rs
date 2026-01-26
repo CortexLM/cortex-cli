@@ -539,10 +539,10 @@ async fn run_list(args: ListArgs) -> Result<()> {
     }
 
     println!(
-        "{:<20} {:<12} {:<8} {:<35}",
-        "Name", "Status", "Tools", "Transport"
+        "{:<20} {:<12} {:<8} {:<18} {:<30}",
+        "Name", "Status", "Tools", "Auth", "Transport"
     );
-    println!("{}", "-".repeat(77));
+    println!("{}", "-".repeat(90));
 
     for (name, server) in &servers {
         let enabled = server
@@ -558,7 +558,8 @@ async fn run_list(args: ListArgs) -> Result<()> {
             .map(|n| n.to_string())
             .unwrap_or_else(|| "-".to_string());
 
-        let transport_info = if let Some(transport) = server.get("transport") {
+        // Get transport info and auth status
+        let (transport_info, auth_status) = if let Some(transport) = server.get("transport") {
             let transport_type = transport
                 .get("type")
                 .and_then(|v| v.as_str())
@@ -569,24 +570,29 @@ async fn run_list(args: ListArgs) -> Result<()> {
                         .get("command")
                         .and_then(|v| v.as_str())
                         .unwrap_or("?");
-                    format!("stdio: {cmd}")
+                    (format!("stdio: {cmd}"), "N/A".to_string())
                 }
                 "http" => {
                     let url = transport.get("url").and_then(|v| v.as_str()).unwrap_or("?");
+                    // Get auth status for HTTP servers
+                    let auth = get_auth_status_for_display(name, url)
+                        .await
+                        .unwrap_or_else(|_| "Unknown".to_string());
                     // Truncate URL if too long
-                    if url.len() > 32 {
-                        format!("http: {}...", &url[..29])
+                    let transport_str = if url.len() > 27 {
+                        format!("http: {}...", &url[..24])
                     } else {
                         format!("http: {url}")
-                    }
+                    };
+                    (transport_str, auth)
                 }
-                _ => transport_type.to_string(),
+                _ => (transport_type.to_string(), "N/A".to_string()),
             }
         } else {
-            "unknown".to_string()
+            ("unknown".to_string(), "N/A".to_string())
         };
 
-        println!("{name:<20} {status:<12} {tools_count:<8} {transport_info:<35}");
+        println!("{name:<20} {status:<12} {tools_count:<8} {auth_status:<18} {transport_info:<30}");
     }
 
     println!("\nTotal: {} server(s)", servers.len());
@@ -954,7 +960,9 @@ fn validate_server_name(name: &str) -> Result<()> {
         .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
 
     if !is_valid_chars {
-        bail!("invalid server name '{name}' (use ASCII letters a-z/A-Z, digits 0-9, '-', or '_'); example: 'my-server'");
+        bail!(
+            "invalid server name '{name}' (use ASCII letters a-z/A-Z, digits 0-9, '-', or '_'); example: 'my-server'"
+        );
     }
 
     // Must start with a letter or underscore
