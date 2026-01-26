@@ -46,6 +46,7 @@ mod exec_options_tests {
             streaming: false,
             enabled_tools: Some(vec!["Read".to_string(), "Create".to_string()]),
             disabled_tools: vec!["Execute".to_string()],
+            max_retries: 0,
         };
 
         assert_eq!(opts.prompt, "Create a Tailwind project");
