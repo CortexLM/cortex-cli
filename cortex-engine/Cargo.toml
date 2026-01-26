@@ -109,6 +109,9 @@ zeroize = { version = "1.8", features = ["derive"] }
 # Tiktoken for token counting
 tiktoken-rs = "0.6"
 
+# Unicode text processing
+unicode-segmentation = { workspace = true }
+
 # mDNS / Service Discovery
 mdns-sd = { workspace = true }
 hostname = { workspace = true }

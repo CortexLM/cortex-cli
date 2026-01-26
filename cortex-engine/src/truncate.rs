@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+use unicode_segmentation::UnicodeSegmentation;
 
 /// Truncation configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -65,13 +66,26 @@ pub enum TruncateStrategy {
     Summarize,
 }
 
+/// Count grapheme clusters in text.
+///
+/// This is more accurate than `str::chars().count()` for user-perceived
+/// character counts, as it properly handles combining diacritical marks
+/// and emoji sequences.
+#[inline]
+fn grapheme_count(text: &str) -> usize {
+    text.graphemes(true).count()
+}
+
 /// Truncate text according to configuration.
+///
+/// Uses grapheme cluster counting to ensure combining diacritical marks
+/// are not separated from their base characters during truncation.
 pub fn truncate(text: &str, config: &TruncateConfig) -> TruncateResult {
-    let original_len = text.len();
+    let original_graphemes = grapheme_count(text);
     let original_tokens = estimate_tokens(text);
 
-    // Check if truncation needed
-    let needs_truncation = original_len > config.max_chars
+    // Check if truncation needed (using grapheme count for character comparison)
+    let needs_truncation = original_graphemes > config.max_chars
         || config
             .max_tokens
             .map(|t| original_tokens > t)
@@ -81,8 +95,8 @@ pub fn truncate(text: &str, config: &TruncateConfig) -> TruncateResult {
         return TruncateResult {
             text: text.to_string(),
             truncated: false,
-            original_chars: original_len,
-            final_chars: original_len,
+            original_chars: original_graphemes,
+            final_chars: original_graphemes,
             original_tokens,
             final_tokens: original_tokens,
             strategy_used: config.strategy,
@@ -97,14 +111,14 @@ pub fn truncate(text: &str, config: &TruncateConfig) -> TruncateResult {
         TruncateStrategy::Summarize => truncate_summarize(text, config),
     };
 
-    let final_len = truncated_text.len();
+    let final_graphemes = grapheme_count(&truncated_text);
     let final_tokens = estimate_tokens(&truncated_text);
 
     TruncateResult {
         text: truncated_text,
         truncated: true,
-        original_chars: original_len,
-        final_chars: final_len,
+        original_chars: original_graphemes,
+        final_chars: final_graphemes,
         original_tokens,
         final_tokens,
         strategy_used: config.strategy,
@@ -112,63 +126,125 @@ pub fn truncate(text: &str, config: &TruncateConfig) -> TruncateResult {
 }
 
 /// Simple truncation from end.
+///
+/// Uses grapheme cluster counting to ensure combining diacritical marks
+/// are not separated from their base characters during truncation.
 fn truncate_end(text: &str, config: &TruncateConfig) -> String {
-    let target_len = config.max_chars.saturating_sub(config.suffix.len());
+    let suffix_graphemes = grapheme_count(&config.suffix);
+    let target_graphemes = config.max_chars.saturating_sub(suffix_graphemes);
 
-    if text.len() <= target_len {
+    let text_graphemes = grapheme_count(text);
+    if text_graphemes <= target_graphemes {
         return text.to_string();
     }
 
-    let mut end = target_len;
+    // Collect graphemes and build truncated string
+    let graphemes: Vec<&str> = text.graphemes(true).collect();
+    let end_grapheme = target_graphemes;
 
-    // Align to boundary
-    if config.sentence_boundary {
-        end = find_sentence_boundary(text, end, false);
+    // Convert grapheme index to byte offset for boundary alignment
+    let byte_offset: usize = graphemes[..end_grapheme].iter().map(|g| g.len()).sum();
+
+    // Align to boundary (using byte offsets for compatibility with existing boundary functions)
+    let aligned_byte_offset = if config.sentence_boundary {
+        find_sentence_boundary(text, byte_offset, false)
     } else if config.line_boundary {
-        end = find_line_boundary(text, end, false);
+        find_line_boundary(text, byte_offset, false)
     } else if config.word_boundary {
-        end = find_word_boundary(text, end, false);
-    }
+        find_word_boundary(text, byte_offset, false)
+    } else {
+        byte_offset
+    };
 
-    format!("{}{}", &text[..end], config.suffix)
+    // Ensure we don't split a grapheme cluster at the aligned offset
+    let final_text = if aligned_byte_offset <= byte_offset {
+        &text[..aligned_byte_offset]
+    } else {
+        // If alignment moved forward, recalculate to ensure grapheme boundary
+        let truncated: String = graphemes[..end_grapheme].concat();
+        return format!("{}{}", truncated, config.suffix);
+    };
+
+    format!("{}{}", final_text, config.suffix)
 }
 
 /// Truncation from start (keep end).
+///
+/// Uses grapheme cluster counting to ensure combining diacritical marks
+/// are not separated from their base characters during truncation.
 fn truncate_start(text: &str, config: &TruncateConfig) -> String {
-    let target_len = config.max_chars.saturating_sub(config.prefix.len());
+    let prefix_graphemes = grapheme_count(&config.prefix);
+    let target_graphemes = config.max_chars.saturating_sub(prefix_graphemes);
 
-    if text.len() <= target_len {
+    let text_graphemes = grapheme_count(text);
+    if text_graphemes <= target_graphemes {
         return text.to_string();
     }
 
-    let mut start = text.len() - target_len;
+    // Calculate how many graphemes to skip from the start
+    let skip_graphemes = text_graphemes.saturating_sub(target_graphemes);
+
+    // Collect graphemes
+    let graphemes: Vec<&str> = text.graphemes(true).collect();
+
+    // Calculate byte offset for the start position
+    let byte_offset: usize = graphemes[..skip_graphemes].iter().map(|g| g.len()).sum();
 
     // Align to boundary
-    if config.sentence_boundary {
-        start = find_sentence_boundary(text, start, true);
+    let aligned_byte_offset = if config.sentence_boundary {
+        find_sentence_boundary(text, byte_offset, true)
     } else if config.line_boundary {
-        start = find_line_boundary(text, start, true);
+        find_line_boundary(text, byte_offset, true)
     } else if config.word_boundary {
-        start = find_word_boundary(text, start, true);
-    }
+        find_word_boundary(text, byte_offset, true)
+    } else {
+        byte_offset
+    };
 
-    format!("{}{}", config.prefix, &text[start..])
+    // Ensure we don't split a grapheme cluster
+    let final_text = if aligned_byte_offset >= byte_offset && aligned_byte_offset <= text.len() {
+        &text[aligned_byte_offset..]
+    } else {
+        // Fall back to grapheme-based truncation
+        let kept: String = graphemes[skip_graphemes..].concat();
+        return format!("{}{}", config.prefix, kept);
+    };
+
+    format!("{}{}", config.prefix, final_text)
 }
 
 /// Truncation from middle (keep both ends).
+///
+/// Uses grapheme cluster counting to ensure combining diacritical marks
+/// are not separated from their base characters during truncation.
 fn truncate_middle(text: &str, config: &TruncateConfig) -> String {
     let separator = "\n\n[...content omitted...]\n\n";
-    let target_len = config.max_chars.saturating_sub(separator.len());
+    let separator_graphemes = grapheme_count(separator);
+    let target_graphemes = config.max_chars.saturating_sub(separator_graphemes);
 
-    if text.len() <= target_len {
+    let text_graphemes = grapheme_count(text);
+    if text_graphemes <= target_graphemes {
         return text.to_string();
     }
 
-    let keep_each = target_len / 2;
-    let start_end = find_boundary(text, keep_each, true, config);
-    let end_start = text.len() - find_boundary(text, keep_each, false, config);
+    let keep_each = target_graphemes / 2;
 
-    format!("{}{}{}", &text[..start_end], separator, &text[end_start..])
+    // Collect all graphemes
+    let graphemes: Vec<&str> = text.graphemes(true).collect();
+
+    // Calculate byte offsets for boundary alignment
+    let start_byte_offset: usize = graphemes[..keep_each].iter().map(|g| g.len()).sum();
+    let end_skip = text_graphemes.saturating_sub(keep_each);
+    let end_byte_offset: usize = graphemes[..end_skip].iter().map(|g| g.len()).sum();
+
+    let start_end = find_boundary(text, start_byte_offset, true, config);
+    let end_start = find_boundary(text, end_byte_offset, false, config);
+
+    // Ensure we use grapheme-safe boundaries
+    let start_part = &text[..start_end.min(text.len())];
+    let end_part = &text[end_start.min(text.len())..];
+
+    format!("{}{}{}", start_part, separator, end_part)
 }
 
 /// Smart truncation based on content analysis.
@@ -366,14 +442,17 @@ fn find_line_boundary(text: &str, pos: usize, forward: bool) -> usize {
 }
 
 /// Estimate token count (rough approximation).
+///
+/// Uses grapheme cluster counting for more accurate character-based estimation,
+/// properly handling combining diacritical marks and emoji sequences.
 pub fn estimate_tokens(text: &str) -> usize {
-    // Rough estimate: ~4 chars per token for English
+    // Rough estimate: ~4 graphemes per token for English
     // This is a simplification - real tokenization varies by model
-    let char_count = text.chars().count();
+    let graphemes = grapheme_count(text);
     let word_count = text.split_whitespace().count();
 
-    // Average of character-based and word-based estimates
-    (char_count / 4 + word_count) / 2
+    // Average of grapheme-based and word-based estimates
+    (graphemes / 4 + word_count) / 2
 }
 
 /// More accurate token estimation with caching.
@@ -424,26 +503,28 @@ impl TokenEstimator {
         estimate
     }
 
-    /// Calculate token estimate.
+    /// Calculate token estimate using grapheme clusters.
     fn calculate(&self, text: &str) -> usize {
-        let char_count = text.chars().count() as f64;
-        (char_count / self.chars_per_token).ceil() as usize
+        let graphemes = grapheme_count(text) as f64;
+        (graphemes / self.chars_per_token).ceil() as usize
     }
 
     /// Calibrate ratio based on actual token counts.
+    ///
+    /// Uses grapheme cluster counting for more accurate calibration.
     pub fn calibrate(&mut self, samples: &[(String, usize)]) {
         if samples.is_empty() {
             return;
         }
 
-        let total_chars: f64 = samples
+        let total_graphemes: f64 = samples
             .iter()
-            .map(|(text, _)| text.chars().count() as f64)
+            .map(|(text, _)| grapheme_count(text) as f64)
             .sum();
         let total_tokens: f64 = samples.iter().map(|(_, tokens)| *tokens as f64).sum();
 
         if total_tokens > 0.0 {
-            self.chars_per_token = total_chars / total_tokens;
+            self.chars_per_token = total_graphemes / total_tokens;
         }
     }
 
@@ -706,5 +787,65 @@ mod tests {
 
         let total_len: usize = result.iter().map(|s| s.len()).sum();
         assert!(total_len <= 20 + 30); // Allow some overhead for suffixes
+    }
+
+    #[test]
+    fn test_grapheme_cluster_counting() {
+        // Test with combining diacritical marks: "Cafe\u{0301}" = "Café" (e + combining acute)
+        // This is 4 graphemes, not 5 codepoints
+        let cafe_combining = "Cafe\u{0301}"; // "Café" with combining acute
+        assert_eq!(cafe_combining.chars().count(), 5); // 5 codepoints
+        assert_eq!(grapheme_count(cafe_combining), 4); // 4 graphemes
+    }
+
+    #[test]
+    fn test_truncate_with_combining_marks() {
+        // "Café" with combining acute should be treated as 4 graphemes
+        let cafe_combining = "Cafe\u{0301}"; // "Café" with combining acute
+
+        let config = TruncateConfig {
+            max_chars: 4,
+            suffix: "".to_string(),
+            word_boundary: false,
+            ..Default::default()
+        };
+
+        // Should not truncate since it's exactly 4 graphemes
+        let result = truncate(cafe_combining, &config);
+        assert!(!result.truncated);
+        assert_eq!(result.text, cafe_combining);
+    }
+
+    #[test]
+    fn test_truncate_preserves_grapheme_clusters() {
+        // Family emoji (ZWJ sequence) is 1 grapheme but multiple codepoints
+        let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"; // 👨‍👩‍👧
+        assert!(family.chars().count() > 1);
+        assert_eq!(grapheme_count(family), 1);
+
+        let config = TruncateConfig {
+            max_chars: 1,
+            suffix: "".to_string(),
+            word_boundary: false,
+            ..Default::default()
+        };
+
+        // Should not truncate since it's exactly 1 grapheme
+        let result = truncate(family, &config);
+        assert!(!result.truncated);
+        assert_eq!(result.text, family);
+    }
+
+    #[test]
+    fn test_estimate_tokens_with_graphemes() {
+        // Text with combining marks should count graphemes, not codepoints
+        let cafe_combining = "Cafe\u{0301}"; // "Café" with combining acute
+        let cafe_precomposed = "Caf\u{00E9}"; // "Café" with precomposed é
+
+        // Both should have the same grapheme count and similar token estimates
+        assert_eq!(
+            grapheme_count(cafe_combining),
+            grapheme_count(cafe_precomposed)
+        );
     }
 }

@@ -7,6 +7,7 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+use unicode_segmentation::UnicodeSegmentation;
 
 /// Text statistics.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -153,38 +154,52 @@ pub fn similarity_ratio(a: &str, b: &str) -> f32 {
 }
 
 /// Truncate text with ellipsis.
+///
+/// Uses grapheme cluster counting to ensure combining diacritical marks
+/// are not separated from their base characters during truncation.
 pub fn truncate(text: &str, max_len: usize) -> Cow<'_, str> {
-    if text.len() <= max_len {
+    let grapheme_count = text.graphemes(true).count();
+
+    if grapheme_count <= max_len {
         return Cow::Borrowed(text);
     }
 
-    let mut end = max_len.saturating_sub(3);
-    while end > 0 && !text.is_char_boundary(end) {
-        end -= 1;
-    }
+    let target_graphemes = max_len.saturating_sub(3);
+    let truncated: String = text.graphemes(true).take(target_graphemes).collect();
 
-    Cow::Owned(format!("{}...", &text[..end]))
+    Cow::Owned(format!("{}...", truncated))
 }
 
 /// Truncate text at word boundary.
+///
+/// Uses grapheme cluster counting to ensure combining diacritical marks
+/// are not separated from their base characters during truncation.
 pub fn truncate_words(text: &str, max_len: usize) -> Cow<'_, str> {
-    if text.len() <= max_len {
+    let grapheme_count = text.graphemes(true).count();
+
+    if grapheme_count <= max_len {
         return Cow::Borrowed(text);
     }
 
-    let target = max_len.saturating_sub(3);
-    let mut end = target.min(text.len());
+    let target_graphemes = max_len.saturating_sub(3);
 
-    // Find word boundary
-    while end > 0 && !text[..end].ends_with(char::is_whitespace) {
-        end -= 1;
+    // Collect graphemes up to target
+    let graphemes: Vec<&str> = text.graphemes(true).collect();
+    let end_grapheme = target_graphemes.min(graphemes.len());
+
+    // Build string up to end_grapheme and find word boundary
+    let partial: String = graphemes[..end_grapheme].concat();
+
+    // Find word boundary by searching backward for whitespace
+    if let Some(last_space) = partial.rfind(char::is_whitespace) {
+        let trimmed = partial[..=last_space].trim_end();
+        if !trimmed.is_empty() {
+            return Cow::Owned(format!("{}...", trimmed));
+        }
     }
 
-    if end == 0 {
-        return truncate(text, max_len);
-    }
-
-    Cow::Owned(format!("{}...", text[..end].trim()))
+    // No word boundary found, fall back to grapheme truncation
+    truncate(text, max_len)
 }
 
 /// Wrap text at specified width.
@@ -511,6 +526,37 @@ mod tests {
     fn test_truncate() {
         assert_eq!(truncate("hello world", 8), "hello...");
         assert_eq!(truncate("short", 10), "short");
+    }
+
+    #[test]
+    fn test_truncate_grapheme_clusters() {
+        // Test with combining diacritical marks: "Cafe\u{0301}" = "Café" (e + combining acute)
+        // This is 4 graphemes, not 5 codepoints
+        let cafe_combining = "Cafe\u{0301}"; // "Café" with combining acute
+        assert_eq!(cafe_combining.chars().count(), 5); // 5 codepoints
+        assert_eq!(cafe_combining.graphemes(true).count(), 4); // 4 graphemes
+
+        // Truncating to 4 graphemes should keep the whole string
+        assert_eq!(truncate(cafe_combining, 4), cafe_combining);
+
+        // Truncating to 5 graphemes should also keep the whole string (4 < 5)
+        assert_eq!(truncate(cafe_combining, 5), cafe_combining);
+
+        // Truncating to 3 graphemes (minus 3 for "...") means 0 graphemes + "..."
+        // But since 4 > 3, we truncate to 0 graphemes
+        let result = truncate(cafe_combining, 3);
+        assert!(result.ends_with("..."));
+    }
+
+    #[test]
+    fn test_truncate_emoji_sequences() {
+        // Family emoji (ZWJ sequence) is 1 grapheme but multiple codepoints
+        let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"; // 👨‍👩‍👧
+        assert!(family.chars().count() > 1);
+        assert_eq!(family.graphemes(true).count(), 1);
+
+        // Truncating to 1 should keep the emoji
+        assert_eq!(truncate(family, 1), family);
     }
 
     #[test]
