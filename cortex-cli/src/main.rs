@@ -241,8 +241,23 @@ struct ExecCommand {
     #[arg(short, long, default_value = "human")]
     format: String,
 
-    /// JSON schema file for structured output
-    #[arg(long)]
+    /// JSON Schema file (draft-07+) defining the expected output structure.
+    /// See https://json-schema.org for format details
+    #[arg(
+        long,
+        value_name = "FILE",
+        long_help = "Path to a JSON Schema file (draft-07 or later) for structured output.\n\n\
+                     The schema defines the expected structure of the output. Example:\n\n\
+                     {\n  \
+                       \"type\": \"object\",\n  \
+                       \"properties\": {\n    \
+                         \"summary\": { \"type\": \"string\" },\n    \
+                         \"items\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } }\n  \
+                       },\n  \
+                       \"required\": [\"summary\"]\n\
+                     }\n\n\
+                     See https://json-schema.org for the full JSON Schema specification."
+    )]
     output_schema: Option<PathBuf>,
 
     /// Additional writable directories
