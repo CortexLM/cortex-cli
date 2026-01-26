@@ -8,6 +8,7 @@
 //! - Skill validation
 //! - Snapshot inspection
 //! - Path inspection
+//! - System information (OS, arch, shell, etc.)
 //! - Wait for conditions
 
 use anyhow::{Result, bail};
@@ -49,6 +50,9 @@ pub enum DebugSubcommand {
 
     /// Show all Cortex paths.
     Paths(PathsArgs),
+
+    /// Show system information (OS, architecture, shell, etc.) for bug reports.
+    System(SystemArgs),
 
     /// Wait for a condition (useful for scripts).
     Wait(WaitArgs),
@@ -1362,6 +1366,251 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
 }
 
 // =============================================================================
+// System subcommand
+// =============================================================================
+
+/// Arguments for system subcommand.
+#[derive(Debug, Parser)]
+pub struct SystemArgs {
+    /// Output as JSON.
+    #[arg(long)]
+    pub json: bool,
+}
+
+/// System debug output.
+#[derive(Debug, Serialize)]
+struct SystemDebugOutput {
+    os: OsInfo,
+    hardware: HardwareInfo,
+    environment: EnvironmentInfo,
+    cortex: CortexInfo,
+}
+
+/// Operating system information.
+#[derive(Debug, Serialize)]
+struct OsInfo {
+    name: String,
+    version: Option<String>,
+    family: String,
+}
+
+/// Hardware information.
+#[derive(Debug, Serialize)]
+struct HardwareInfo {
+    arch: String,
+    cpu_cores: Option<usize>,
+}
+
+/// Environment information.
+#[derive(Debug, Serialize)]
+struct EnvironmentInfo {
+    shell: Option<String>,
+    home_dir: Option<PathBuf>,
+    current_dir: Option<PathBuf>,
+    user: Option<String>,
+    term: Option<String>,
+}
+
+/// Cortex-specific information.
+#[derive(Debug, Serialize)]
+struct CortexInfo {
+    version: String,
+    cortex_home: PathBuf,
+    rust_version: Option<String>,
+}
+
+async fn run_system(args: SystemArgs) -> Result<()> {
+    // Gather OS information
+    let os_name = std::env::consts::OS.to_string();
+    let os_family = std::env::consts::FAMILY.to_string();
+
+    // Try to get OS version
+    let os_version = get_os_version().await;
+
+    let os = OsInfo {
+        name: os_name,
+        version: os_version,
+        family: os_family,
+    };
+
+    // Gather hardware information
+    let arch = std::env::consts::ARCH.to_string();
+    let cpu_cores = std::thread::available_parallelism().map(|p| p.get()).ok();
+
+    let hardware = HardwareInfo { arch, cpu_cores };
+
+    // Gather environment information
+    let shell = std::env::var("SHELL")
+        .ok()
+        .or_else(|| std::env::var("COMSPEC").ok());
+    let home_dir = dirs::home_dir();
+    let current_dir = std::env::current_dir().ok();
+    let user = std::env::var("USER")
+        .ok()
+        .or_else(|| std::env::var("USERNAME").ok());
+    let term = std::env::var("TERM").ok();
+
+    let environment = EnvironmentInfo {
+        shell,
+        home_dir,
+        current_dir,
+        user,
+        term,
+    };
+
+    // Gather Cortex-specific information
+    let version = env!("CARGO_PKG_VERSION").to_string();
+    let cortex_home = get_cortex_home_or_default();
+    let rust_version = get_rust_version().await;
+
+    let cortex = CortexInfo {
+        version,
+        cortex_home,
+        rust_version,
+    };
+
+    let output = SystemDebugOutput {
+        os,
+        hardware,
+        environment,
+        cortex,
+    };
+
+    if args.json {
+        println!("{}", serde_json::to_string_pretty(&output)?);
+    } else {
+        println!("System Information");
+        println!("{}", "=".repeat(50));
+
+        println!();
+        println!("Operating System");
+        println!("{}", "-".repeat(40));
+        println!("  Name:    {}", output.os.name);
+        if let Some(ref version) = output.os.version {
+            println!("  Version: {}", version);
+        }
+        println!("  Family:  {}", output.os.family);
+
+        println!();
+        println!("Hardware");
+        println!("{}", "-".repeat(40));
+        println!("  Architecture: {}", output.hardware.arch);
+        if let Some(cores) = output.hardware.cpu_cores {
+            println!("  CPU Cores:    {}", cores);
+        }
+
+        println!();
+        println!("Environment");
+        println!("{}", "-".repeat(40));
+        if let Some(ref shell) = output.environment.shell {
+            println!("  Shell:       {}", shell);
+        }
+        if let Some(ref home) = output.environment.home_dir {
+            println!("  Home Dir:    {}", home.display());
+        }
+        if let Some(ref cwd) = output.environment.current_dir {
+            println!("  Current Dir: {}", cwd.display());
+        }
+        if let Some(ref user) = output.environment.user {
+            println!("  User:        {}", user);
+        }
+        if let Some(ref term) = output.environment.term {
+            println!("  Terminal:    {}", term);
+        }
+
+        println!();
+        println!("Cortex");
+        println!("{}", "-".repeat(40));
+        println!("  Version:     {}", output.cortex.version);
+        println!("  Cortex Home: {}", output.cortex.cortex_home.display());
+        if let Some(ref rust_ver) = output.cortex.rust_version {
+            println!("  Rust:        {}", rust_ver);
+        }
+    }
+
+    Ok(())
+}
+
+/// Get OS version using platform-specific commands.
+async fn get_os_version() -> Option<String> {
+    #[cfg(target_os = "windows")]
+    {
+        // Try to get Windows version
+        let output = tokio::process::Command::new("cmd")
+            .args(["/c", "ver"])
+            .output()
+            .await
+            .ok()?;
+        if output.status.success() {
+            let ver = String::from_utf8_lossy(&output.stdout);
+            return Some(ver.trim().to_string());
+        }
+        None
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        // Try to get macOS version
+        let output = tokio::process::Command::new("sw_vers")
+            .arg("-productVersion")
+            .output()
+            .await
+            .ok()?;
+        if output.status.success() {
+            let ver = String::from_utf8_lossy(&output.stdout);
+            return Some(ver.trim().to_string());
+        }
+        None
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        // Try to read /etc/os-release
+        if let Ok(content) = std::fs::read_to_string("/etc/os-release") {
+            for line in content.lines() {
+                if line.starts_with("PRETTY_NAME=") {
+                    let name = line
+                        .trim_start_matches("PRETTY_NAME=")
+                        .trim_matches('"')
+                        .to_string();
+                    return Some(name);
+                }
+            }
+        }
+        // Fallback to uname
+        let output = tokio::process::Command::new("uname")
+            .arg("-r")
+            .output()
+            .await
+            .ok()?;
+        if output.status.success() {
+            let ver = String::from_utf8_lossy(&output.stdout);
+            return Some(ver.trim().to_string());
+        }
+        None
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    {
+        None
+    }
+}
+
+/// Get Rust version if rustc is available.
+async fn get_rust_version() -> Option<String> {
+    let output = tokio::process::Command::new("rustc")
+        .arg("--version")
+        .output()
+        .await
+        .ok()?;
+    if output.status.success() {
+        let ver = String::from_utf8_lossy(&output.stdout);
+        return Some(ver.trim().to_string());
+    }
+    None
+}
+
+// =============================================================================
 // Wait subcommand
 // =============================================================================
 
@@ -1515,6 +1764,7 @@ impl DebugCli {
             DebugSubcommand::Skill(args) => run_skill(args).await,
             DebugSubcommand::Snapshot(args) => run_snapshot(args).await,
             DebugSubcommand::Paths(args) => run_paths(args).await,
+            DebugSubcommand::System(args) => run_system(args).await,
             DebugSubcommand::Wait(args) => run_wait(args).await,
         }
     }
