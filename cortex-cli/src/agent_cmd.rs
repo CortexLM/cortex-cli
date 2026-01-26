@@ -730,7 +730,7 @@ async fn run_list(args: ListArgs) -> Result<()> {
     let agents = load_all_agents()?;
 
     // Filter agents
-    let filtered: Vec<_> = agents
+    let mut filtered: Vec<_> = agents
         .iter()
         .filter(|a| {
             // Filter by visibility
@@ -747,6 +747,9 @@ async fn run_list(args: ListArgs) -> Result<()> {
             true
         })
         .collect();
+
+    // Sort agents alphabetically by name for deterministic output
+    filtered.sort_by(|a, b| a.name.cmp(&b.name));
 
     if args.json {
         let json = serde_json::to_string_pretty(&filtered)?;
