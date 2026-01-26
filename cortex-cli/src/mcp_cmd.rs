@@ -723,8 +723,8 @@ async fn run_add(args: AddArgs) -> Result<()> {
         String::new()
     };
 
-    // Create MCP server entry
-    let transport_toml = match transport_args {
+    // Create MCP server entry and success message (deferred until after config write)
+    let (transport_toml, success_msg) = match transport_args {
         AddMcpTransportArgs {
             stdio: Some(stdio), ..
         } => {
@@ -789,13 +789,14 @@ command = "{command_bin_escaped}"
                 }
             }
 
-            println!("✓ Added stdio MCP server '{name}'");
-            println!("  Command: {command_bin}");
+            // Build success message to print after config is successfully written
+            let mut success_msg = format!("✓ Added stdio MCP server '{name}'\n");
+            success_msg.push_str(&format!("  Command: {command_bin}\n"));
             if !command_args.is_empty() {
-                println!("  Args: {}", command_args.join(" "));
+                success_msg.push_str(&format!("  Args: {}\n", command_args.join(" ")));
             }
 
-            toml
+            (toml, success_msg)
         }
         AddMcpTransportArgs {
             streamable_http:
@@ -830,13 +831,14 @@ url = "{url_escaped}"
                 toml.push_str(&format!("bearer_token_env_var = \"{token_var}\"\n"));
             }
 
-            println!("✓ Added HTTP MCP server '{name}'");
-            println!("  URL: {url}");
+            // Build success message to print after config is successfully written
+            let mut success_msg = format!("✓ Added HTTP MCP server '{name}'\n");
+            success_msg.push_str(&format!("  URL: {url}\n"));
             if let Some(ref token_var) = bearer_token_env_var {
-                println!("  Bearer Token Env Var: {token_var}");
+                success_msg.push_str(&format!("  Bearer Token Env Var: {token_var}\n"));
             }
 
-            toml
+            (toml, success_msg)
         }
         _ => bail!("exactly one of --command or --url must be provided"),
     };
@@ -852,7 +854,9 @@ url = "{url_escaped}"
     std::fs::write(&config_path, &config_content)
         .with_context(|| format!("failed to write config: {}", config_path.display()))?;
 
-    println!("\nUse 'Cortex mcp debug {name}' to test the connection.");
+    // Only print success message after config was successfully written
+    print!("{success_msg}");
+    println!("Use 'Cortex mcp debug {name}' to test the connection.");
 
     Ok(())
 }
@@ -954,7 +958,9 @@ fn validate_server_name(name: &str) -> Result<()> {
         .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
 
     if !is_valid_chars {
-        bail!("invalid server name '{name}' (use ASCII letters a-z/A-Z, digits 0-9, '-', or '_'); example: 'my-server'");
+        bail!(
+            "invalid server name '{name}' (use ASCII letters a-z/A-Z, digits 0-9, '-', or '_'); example: 'my-server'"
+        );
     }
 
     // Must start with a letter or underscore
