@@ -106,7 +106,7 @@ struct InteractiveArgs {
     #[arg(long = "cd", short = 'C', value_name = "DIR")]
     cwd: Option<PathBuf>,
 
-    /// Enable web search
+    /// Enable web search for the agent to find information online (returns relevant results that can be cited)
     #[arg(long = "search", default_value_t = false)]
     web_search: bool,
 
