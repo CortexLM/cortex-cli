@@ -702,7 +702,102 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
 
 fn generate_completions(shell: Shell) {
     let mut cmd = Cli::command();
-    generate(shell, &mut cmd, "Cortex", &mut io::stdout());
+
+    // Generate the base completion script
+    let mut base_completion = Vec::new();
+    generate(shell, &mut cmd, "Cortex", &mut base_completion);
+    let base_str = String::from_utf8_lossy(&base_completion);
+
+    // For shells that support dynamic completion, inject custom agent completion
+    match shell {
+        Shell::Bash => {
+            // Output the base completion script first
+            print!("{}", base_str);
+
+            // Add dynamic agent completion function for bash
+            println!(
+                r#"
+# Dynamic agent completion for --agent flag
+_cortex_complete_agents() {{
+    local agents
+    agents=$(Cortex agent list --names-only 2>/dev/null)
+    COMPREPLY=($(compgen -W "$agents" -- "${{COMP_WORDS[COMP_CWORD]}}"))
+}}
+
+# Override completion for run --agent
+_cortex_dynamic() {{
+    local cur prev words cword
+    _init_completion || return
+
+    # Check if we're completing --agent value
+    if [[ "$prev" == "--agent" ]]; then
+        _cortex_complete_agents
+        return
+    fi
+
+    # Fall back to default completion
+    _Cortex
+}}
+
+# Re-register with dynamic completion
+complete -F _cortex_dynamic Cortex
+"#
+            );
+        }
+        Shell::Zsh => {
+            // Output the base completion script first
+            print!("{}", base_str);
+
+            // Add dynamic agent completion for zsh
+            println!(
+                r#"
+# Dynamic agent completion for --agent flag
+_cortex_agents() {{
+    local agents
+    agents=(${{(f)"$(Cortex agent list --names-only 2>/dev/null)"}})
+    _describe 'agent' agents
+}}
+
+# Override --agent completion
+zstyle ':completion:*:Cortex:*' fake-files '--agent:agents:_cortex_agents'
+"#
+            );
+        }
+        Shell::Fish => {
+            // Output the base completion script first
+            print!("{}", base_str);
+
+            // Add dynamic agent completion for fish
+            println!(
+                r#"
+# Dynamic agent completion for --agent flag
+complete -c Cortex -l agent -xa "(Cortex agent list --names-only 2>/dev/null)"
+"#
+            );
+        }
+        Shell::PowerShell => {
+            // Output the base completion script first
+            print!("{}", base_str);
+
+            // Add dynamic agent completion for PowerShell
+            println!(
+                r#"
+# Dynamic agent completion for --agent flag
+Register-ArgumentCompleter -CommandName Cortex -ParameterName agent -ScriptBlock {{
+    param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
+    $agents = Cortex agent list --names-only 2>$null
+    $agents | Where-Object {{ $_ -like "$wordToComplete*" }} | ForEach-Object {{
+        [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
+    }}
+}}
+"#
+            );
+        }
+        _ => {
+            // For other shells, just output the base completion without dynamic agent support
+            print!("{}", base_str);
+        }
+    }
 }
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {

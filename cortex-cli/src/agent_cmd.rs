@@ -103,6 +103,10 @@ pub struct ListArgs {
     /// Show all agents including hidden ones.
     #[arg(long)]
     pub all: bool,
+
+    /// Output only agent names, one per line (for shell completion scripts).
+    #[arg(long, hide = true)]
+    pub names_only: bool,
 }
 
 /// Arguments for show command.
@@ -750,6 +754,14 @@ async fn run_list(args: ListArgs) -> Result<()> {
 
     // Sort agents alphabetically by name for deterministic output
     filtered.sort_by(|a, b| a.name.cmp(&b.name));
+
+    // Output only agent names for shell completion
+    if args.names_only {
+        for agent in &filtered {
+            println!("{}", agent.name);
+        }
+        return Ok(());
+    }
 
     if args.json {
         let json = serde_json::to_string_pretty(&filtered)?;
