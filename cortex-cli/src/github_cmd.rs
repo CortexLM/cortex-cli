@@ -40,7 +40,9 @@ pub struct InstallArgs {
     #[arg(short, long)]
     pub force: bool,
 
-    /// Include PR review automation.
+    /// Enable PR review automation: posts welcome messages on new PRs, enables
+    /// /cortex review command in PR comments, and triggers re-review on new commits.
+    /// Adds pull_request and pull_request_review event triggers to the workflow.
     #[arg(long, default_value_t = true)]
     pub pr_review: bool,
 
