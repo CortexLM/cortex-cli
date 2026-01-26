@@ -20,6 +20,7 @@ cortex-common = { workspace = true }
 cortex-mcp-types = { path = "../cortex-mcp-types" }
 cortex-utils-git = { path = "../cortex-utils/git" }
 cortex-keyring-store = { path = "../cortex-keyring-store", features = ["serde"] }
+cortex-login = { path = "../cortex-login" }
 
 # New feature crates (Phase 1)
 cortex-lsp = { path = "../cortex-lsp" }

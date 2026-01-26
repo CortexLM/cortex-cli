@@ -721,6 +721,77 @@ pub fn safe_format_key(key: &str) -> String {
     format!("{prefix}***{suffix}")
 }
 
+/// Get the current authentication token from keyring storage.
+///
+/// This function attempts to load the auth token from the system keyring.
+/// It returns the access token for OAuth auth or the API key for API key auth.
+/// If the token is expired, it will return None.
+///
+/// # Returns
+/// * `Some(String)` - The authentication token if available and valid
+/// * `None` - If no token is stored or the token is expired
+///
+/// # Example
+/// ```ignore
+/// if let Some(token) = cortex_login::get_auth_token() {
+///     // Use the token for API requests
+///     client.with_auth_token(token);
+/// }
+/// ```
+pub fn get_auth_token() -> Option<String> {
+    match load_from_keyring() {
+        Ok(Some(auth_data)) => {
+            // Check if token is expired
+            if auth_data.is_expired() {
+                tracing::debug!("Auth token is expired");
+                return None;
+            }
+            // Return the appropriate token based on auth mode
+            auth_data.get_token().map(|s| s.to_string())
+        }
+        Ok(None) => {
+            tracing::debug!("No auth data found in keyring");
+            None
+        }
+        Err(e) => {
+            tracing::warn!("Failed to load auth from keyring: {}", e);
+            None
+        }
+    }
+}
+
+/// Check if valid authentication is available in keyring storage.
+///
+/// This function checks if there is a valid (non-expired) auth token
+/// stored in the system keyring without actually retrieving the token value.
+///
+/// # Returns
+/// * `true` - If a valid authentication token exists
+/// * `false` - If no token exists or the token is expired
+///
+/// # Example
+/// ```ignore
+/// if cortex_login::has_valid_auth() {
+///     println!("User is authenticated");
+/// } else {
+///     println!("Please run 'cortex login' to authenticate");
+/// }
+/// ```
+pub fn has_valid_auth() -> bool {
+    match load_from_keyring() {
+        Ok(Some(auth_data)) => {
+            // Check if token exists and is not expired
+            if auth_data.is_expired() {
+                return false;
+            }
+            // Check if we actually have a token
+            auth_data.get_token().is_some()
+        }
+        Ok(None) => false,
+        Err(_) => false,
+    }
+}
+
 /// Migrate from legacy storage to secure storage.
 pub fn migrate_to_secure_storage(cortex_home: &Path) -> Result<bool> {
     // Try to load from legacy file

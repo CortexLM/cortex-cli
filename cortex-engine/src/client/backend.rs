@@ -37,10 +37,16 @@ impl BackendClient {
             .build()
             .unwrap_or_else(|_| Client::new());
 
-        // Get auth token from environment
+        // Get auth token with priority:
+        // 1. Environment variables (cortex_AUTH_TOKEN, cortex_API_KEY)
+        // 2. System keyring (OAuth tokens from device flow login)
         let auth_token = std::env::var("cortex_AUTH_TOKEN")
             .or_else(|_| std::env::var("cortex_API_KEY"))
-            .ok();
+            .ok()
+            .or_else(|| {
+                // Fall back to keyring for OAuth tokens
+                cortex_login::get_auth_token()
+            });
 
         Self {
             client,

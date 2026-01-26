@@ -63,6 +63,9 @@ impl CortexClient {
             .build()
             .unwrap_or_else(|_| Client::new());
 
+        // Try to load OAuth token from keyring (device flow login)
+        let auth_token = cortex_login::get_auth_token();
+
         Self {
             client,
             base_url: base_url.unwrap_or_else(|| {
@@ -76,7 +79,7 @@ impl CortexClient {
                 context_window: 200_000,
                 max_output_tokens: Some(8192),
             },
-            auth_token: None,
+            auth_token,
             api_key: None,
             expected_price_version: None,
         }
