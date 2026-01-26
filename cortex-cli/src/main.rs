@@ -10,7 +10,7 @@
 //! - Shell completions
 
 use anyhow::Result;
-use clap::{Args, CommandFactory, Parser, Subcommand};
+use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use clap_complete::{Shell, generate};
 use std::io;
 use std::path::PathBuf;
@@ -35,6 +35,24 @@ use cortex_cli::uninstall_cmd::UninstallCli;
 use cortex_cli::upgrade_cmd::UpgradeCli;
 use cortex_cli::{LandlockCommand, SeatbeltCommand, WindowsCommand};
 use cortex_common::CliConfigOverrides;
+
+/// Sandbox mode for CLI argument parsing.
+///
+/// This enum is used by clap for argument validation and help text.
+/// It maps directly to the engine's SandboxMode type.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum)]
+pub enum CliSandboxMode {
+    /// Full access, no restrictions (DANGEROUS - use with caution)
+    #[value(name = "danger-full-access")]
+    DangerFullAccess,
+    /// Read-only filesystem access
+    #[value(name = "read-only")]
+    ReadOnly,
+    /// Read access + write to workspace (default)
+    #[default]
+    #[value(name = "workspace-write")]
+    WorkspaceWrite,
+}
 
 /// Cortex CLI - AI Coding Agent
 ///
@@ -82,8 +100,8 @@ struct InteractiveArgs {
     config_profile: Option<String>,
 
     /// Select the sandbox policy for shell commands
-    #[arg(long = "sandbox", short = 's')]
-    sandbox_mode: Option<String>,
+    #[arg(long = "sandbox", short = 's', value_enum)]
+    sandbox_mode: Option<CliSandboxMode>,
 
     /// Configure when the model requires human approval
     #[arg(long = "ask-for-approval", short = 'a')]
