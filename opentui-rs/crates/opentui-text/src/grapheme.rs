@@ -198,6 +198,7 @@ pub fn is_zero_width_char(c: char) -> bool {
 /// - ZWJ sequences (family emoji, profession emoji, etc.)
 /// - Emoji with variation selectors (VS16 for emoji presentation)
 /// - Flag sequences (regional indicators)
+/// - Subdivision flag sequences (tag sequences like Scotland flag)
 fn is_emoji_sequence(grapheme: &str) -> bool {
     let chars: Vec<char> = grapheme.chars().collect();
 
@@ -225,6 +226,14 @@ fn is_emoji_sequence(grapheme: &str) -> bool {
         return true;
     }
 
+    // Check for tag sequences (subdivision flags like Scotland, Wales, England)
+    // Tag characters are in range U+E0000-U+E007F
+    // A subdivision flag starts with U+1F3F4 (black flag) followed by tag characters
+    // and ends with U+E007F (cancel tag)
+    if chars.iter().any(|&c| is_tag_character(c)) {
+        return true;
+    }
+
     // Check if first character is an emoji base
     is_emoji_base(chars[0]) && chars.len() > 1
 }
@@ -233,6 +242,18 @@ fn is_emoji_sequence(grapheme: &str) -> bool {
 #[inline]
 fn is_regional_indicator(c: char) -> bool {
     ('\u{1F1E6}'..='\u{1F1FF}').contains(&c)
+}
+
+/// Check if a character is a tag character (used in subdivision flag sequences).
+///
+/// Tag characters are in the range U+E0000-U+E007F. These are used for subdivision
+/// flags like Scotland, Wales, and England. A subdivision flag consists of:
+/// - U+1F3F4 (black flag base)
+/// - Tag characters representing the subdivision code (e.g., gbsct for Scotland)
+/// - U+E007F (cancel tag) to terminate the sequence
+#[inline]
+fn is_tag_character(c: char) -> bool {
+    ('\u{E0000}'..='\u{E007F}').contains(&c)
 }
 
 /// Check if a character is an emoji base character.
@@ -411,6 +432,22 @@ mod tests {
     fn test_emoji() {
         // Basic emoji should be width 2
         assert_eq!(grapheme_display_width("😀"), 2);
+    }
+
+    #[test]
+    fn test_subdivision_flag_emoji() {
+        // Scotland flag (subdivision flag using tag characters)
+        // U+1F3F4 U+E0067 U+E0062 U+E0073 U+E0063 U+E0074 U+E007F
+        let scotland_flag = "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}";
+        assert_eq!(grapheme_display_width(scotland_flag), 2);
+
+        // Wales flag
+        let wales_flag = "\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}";
+        assert_eq!(grapheme_display_width(wales_flag), 2);
+
+        // England flag
+        let england_flag = "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
+        assert_eq!(grapheme_display_width(england_flag), 2);
     }
 
     #[test]
