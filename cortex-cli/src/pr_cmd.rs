@@ -301,8 +301,10 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     }
 
     println!();
-    println!("✅ Successfully checked out PR #{}", pr_number);
-    println!("   Branch: {}", branch_name);
+    println!(
+        "✅ Checked out PR #{} to branch '{}' from '{}:{}'",
+        pr_number, branch_name, pr_info.author, pr_info.head_branch
+    );
     println!();
     println!("Commands:");
     // SECURITY: Validate base_branch before displaying in commands
