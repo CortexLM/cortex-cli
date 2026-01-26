@@ -899,6 +899,15 @@ async fn run_show(args: ShowArgs) -> Result<()> {
         .find(|a| a.name == args.name)
         .ok_or_else(|| anyhow::anyhow!("Agent '{}' not found", args.name))?;
 
+    // Warn when showing a hidden agent
+    if agent.hidden {
+        eprintln!(
+            "Note: '{}' is a hidden agent (not shown in default listings).",
+            agent.name
+        );
+        eprintln!();
+    }
+
     if args.json {
         let json = serde_json::to_string_pretty(&agent)?;
         println!("{json}");
