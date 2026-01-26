@@ -74,6 +74,7 @@ impl UnixPty {
     }
 
     /// Get the name of the slave PTY.
+    #[cfg(target_os = "linux")]
     fn get_slave_name(master_fd: RawFd) -> io::Result<CString> {
         let mut buf = [0i8; 256];
         let result = unsafe { libc::ptsname_r(master_fd, buf.as_mut_ptr(), buf.len()) };
@@ -82,6 +83,19 @@ impl UnixPty {
         }
 
         let cstr = unsafe { std::ffi::CStr::from_ptr(buf.as_ptr()) };
+        Ok(cstr.to_owned())
+    }
+
+    /// Get the name of the slave PTY.
+    /// macOS doesn't have ptsname_r, use ptsname instead.
+    #[cfg(target_os = "macos")]
+    fn get_slave_name(master_fd: RawFd) -> io::Result<CString> {
+        let ptr = unsafe { libc::ptsname(master_fd) };
+        if ptr.is_null() {
+            return Err(io::Error::last_os_error());
+        }
+
+        let cstr = unsafe { std::ffi::CStr::from_ptr(ptr) };
         Ok(cstr.to_owned())
     }
 
@@ -127,13 +141,15 @@ impl UnixPty {
         }
 
         // Set environment variables
+        // SAFETY: We are in the child process after fork, single-threaded at this point
         for (key, value) in &config.env {
-            std::env::set_var(key, value);
+            unsafe { std::env::set_var(key, value) };
         }
 
         // Set TERM if not already set
+        // SAFETY: We are in the child process after fork, single-threaded at this point
         if !config.env.contains_key("TERM") {
-            std::env::set_var("TERM", "xterm-256color");
+            unsafe { std::env::set_var("TERM", "xterm-256color") };
         }
 
         // Build the command arguments

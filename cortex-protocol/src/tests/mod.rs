@@ -1,4 +1,5 @@
 //! Comprehensive tests for Cortex-protocol
+#![allow(clippy::unwrap_used, clippy::expect_used)]
 
 #[cfg(test)]
 pub mod approvals_tests;

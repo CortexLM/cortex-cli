@@ -1,0 +1,7 @@
+﻿gh : run 21363633308 is still in progress; logs will be available when it is complete
+Au caractère Ligne:1 : 38
++ ... ocuments\cortex-cli; gh run view --job=61489287108 --log 2>&1 | Out-F ...
++                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (run 21363633308... it is complete:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

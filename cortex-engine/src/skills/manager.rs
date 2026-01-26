@@ -13,7 +13,6 @@ use once_cell::sync::OnceCell;
 use tracing::warn;
 
 use super::{Skill, SkillRegistry, SkillScope};
-use crate::error::Result;
 
 /// Error that occurred while loading a skill.
 #[derive(Debug, Clone)]
