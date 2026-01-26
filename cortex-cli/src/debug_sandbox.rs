@@ -1,5 +1,6 @@
 //! Debug sandbox commands for testing sandbox functionality.
 
+use std::io::Write;
 use std::path::PathBuf;
 
 use anyhow::Result;
@@ -29,6 +30,7 @@ pub async fn run_command_under_seatbelt(
     // For now, just run the command without sandbox on macOS
     // Full seatbelt implementation would use cortex_sandbox::seatbelt
     eprintln!("Running command with sandbox mode: {:?}", sandbox_mode);
+    let _ = std::io::stderr().flush();
 
     let status = tokio::process::Command::new(&command[0])
         .args(&command[1..])
@@ -70,6 +72,7 @@ pub async fn run_command_under_landlock(
     #[cfg(target_os = "linux")]
     {
         eprintln!("Running command with sandbox mode: {sandbox_mode:?}");
+        let _ = std::io::stderr().flush();
 
         // Use cortex_sandbox for landlock
         let status = tokio::process::Command::new(&command[0])
@@ -111,6 +114,7 @@ pub async fn run_command_under_windows(
     #[cfg(windows)]
     {
         eprintln!("Running command with sandbox mode: {:?}", sandbox_mode);
+        let _ = std::io::stderr().flush();
 
         let status = tokio::process::Command::new(&command[0])
             .args(&command[1..])
