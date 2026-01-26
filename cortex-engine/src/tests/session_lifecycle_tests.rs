@@ -44,6 +44,10 @@ impl ModelClient for MockModelClient {
     async fn complete_sync(&self, _request: CompletionRequest) -> Result<CompletionResponse> {
         Ok(CompletionResponse::default())
     }
+
+    async fn validate_auth(&self) -> Result<()> {
+        Ok(())
+    }
 }
 
 #[tokio::test]

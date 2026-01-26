@@ -752,5 +752,9 @@ mod tests {
         ) -> crate::error::Result<crate::client::types::CompletionResponse> {
             Err(crate::error::CortexError::Internal("Mock".into()))
         }
+
+        async fn validate_auth(&self) -> crate::error::Result<()> {
+            Ok(())
+        }
     }
 }

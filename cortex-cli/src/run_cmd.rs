@@ -27,7 +27,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use cortex_engine::Session;
-use cortex_protocol::{EventMsg, Op, Submission, UserInput};
+use cortex_protocol::{ConversationId, EventMsg, Op, Submission, UserInput};
 
 /// Output format options.
 #[derive(Debug, Clone, Copy, Default, ValueEnum, Serialize, Deserialize)]
@@ -451,15 +451,15 @@ impl RunCli {
                 // Full implementation would load the session state
                 uuid::Uuid::new_v4().to_string()
             }
-            SessionMode::Continue(id) => {
+            SessionMode::Continue(ref id) => {
                 if self.verbose {
                     eprintln!("Continuing session: {id}");
                 }
-                id
+                id.clone()
             }
-            SessionMode::New { title } => {
+            SessionMode::New { ref title } => {
                 let id = uuid::Uuid::new_v4().to_string();
-                if let Some(ref t) = title
+                if let Some(t) = title
                     && self.verbose {
                         eprintln!("New session: {id} (title: {t})");
                     }
@@ -760,16 +760,18 @@ impl RunCli {
         if error_occurred {
             // If it was a new session and an error occurred, we should probably clean up
             // the history entry so it doesn't pollute the logs with failed runs.
-            if let SessionMode::New { .. } = session_mode {
-                let rollout_path =
-                    cortex_engine::rollout::get_rollout_path(&config.cortex_home, &session_id);
-                if rollout_path.exists() {
-                    if let Err(e) = std::fs::remove_file(&rollout_path) {
-                        if self.verbose {
-                            eprintln!("Failed to remove failed session history: {}", e);
+            if let SessionMode::New { .. } = &session_mode {
+                if let Ok(conv_id) = ConversationId::from_string(&session_id) {
+                    let rollout_path =
+                        cortex_engine::rollout::get_rollout_path(&config.cortex_home, &conv_id);
+                    if rollout_path.exists() {
+                        if let Err(e) = std::fs::remove_file(&rollout_path) {
+                            if self.verbose {
+                                eprintln!("Failed to remove failed session history: {}", e);
+                            }
+                        } else if self.verbose {
+                            eprintln!("Removed failed session history: {}", session_id);
                         }
-                    } else if self.verbose {
-                        eprintln!("Removed failed session history: {}", session_id);
                     }
                 }
             }
