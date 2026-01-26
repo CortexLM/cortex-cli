@@ -1214,6 +1214,9 @@ async fn run_create(args: CreateArgs) -> Result<()> {
 
     // Create the agent file
     let agents_dir = get_agents_dir()?;
+    if !agents_dir.exists() {
+        println!("Creating agents directory: {}", agents_dir.display());
+    }
     std::fs::create_dir_all(&agents_dir)?;
 
     let agent_file = agents_dir.join(format!("{name}.md"));
@@ -1477,6 +1480,9 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
 /// Save a generated agent to disk.
 fn save_generated_agent(agent: &cortex_engine::agent::GeneratedAgent) -> Result<()> {
     let agents_dir = get_agents_dir()?;
+    if !agents_dir.exists() {
+        println!("Creating agents directory: {}", agents_dir.display());
+    }
     std::fs::create_dir_all(&agents_dir)?;
 
     let agent_file = agents_dir.join(agent.filename());
