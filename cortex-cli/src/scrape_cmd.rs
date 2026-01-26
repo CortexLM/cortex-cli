@@ -72,6 +72,13 @@ pub struct ScrapeCommand {
     pub no_links: bool,
 
     /// CSS selector to extract specific content.
+    ///
+    /// Examples:
+    ///   - 'div.main' - Select divs with class "main"
+    ///   - '#content' - Select element with id "content"
+    ///   - 'article p' - Select all paragraphs inside articles
+    ///   - 'h1, h2, h3' - Select all h1, h2, and h3 headings
+    ///   - '.post-content' - Select elements with class "post-content"
     #[arg(long, value_name = "SELECTOR")]
     pub selector: Option<String>,
 
