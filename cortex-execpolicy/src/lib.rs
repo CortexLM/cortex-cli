@@ -9,9 +9,21 @@
 //! - Comprehensive dangerous command detection
 //! - Proper shell argument parsing (not string matching)
 //! - Context-aware detection (container vs host)
-//! - Configurable policy rules
+//! - Configurable policy rules (Starlark-based)
 //! - Fork bomb detection
 //! - Privilege escalation detection
+//!
+//! # Starlark Rules
+//!
+//! Policy rules can be defined using Starlark syntax:
+//!
+//! ```starlark
+//! prefix_rule(
+//!     pattern=["git", ["push", "pull"]],
+//!     decision="prompt",
+//!     justification="Network operations require confirmation"
+//! )
+//! ```
 //!
 //! # Default Policy
 //!
@@ -45,6 +57,37 @@
 //!                  │   ASK   │                │  ALLOW  │
 //!                  └─────────┘                └─────────┘
 //! ```
+
+// Starlark-based rules system
+pub mod rules_parser;
+pub mod rules_loader;
+pub mod policy_manager;
+
+// Re-export key types from the rules system
+pub use rules_parser::{
+    Decision as RulesDecision,
+    ParseError,
+    PatternToken,
+    PrefixRule,
+    PrefixRuleMatch,
+    RulesParser,
+};
+pub use rules_loader::{
+    LoadError,
+    LoadedRules,
+    RulesIndex,
+    RulesLoader,
+    RulesLoaderConfig,
+    RulesChangeEvent,
+};
+pub use policy_manager::{
+    Evaluation as PolicyEvaluation,
+    HeuristicResult,
+    PolicyManager,
+    PolicyManagerBuilder,
+    PolicyManagerConfig,
+    RuleMatchResult,
+};
 
 #[cfg(test)]
 mod tests;

@@ -10,13 +10,25 @@
 //! - Encrypted file storage with AES-256-GCM
 //! - Secure memory handling with secrecy crate
 //! - File permissions enforcement (0600)
+//! - Automatic token refresh with configurable thresholds
 
 pub mod device_code_auth;
+pub mod error;
 pub mod pkce;
 mod server;
+pub mod token_refresh;
 
 pub use device_code_auth::run_device_code_login;
 pub use server::{LoginServer, ServerOptions, ShutdownHandle, run_login_server};
+
+// Re-export error types
+pub use error::{AuthError, AuthErrorKind, AuthResult};
+
+// Re-export token refresh types
+pub use token_refresh::{
+    RefreshError, RefreshResult, TokenRefreshConfig,
+    is_token_valid, needs_refresh, should_refresh, time_until_expiration, try_refresh_token,
+};
 
 use anyhow::{Context, Result};
 use secrecy::{ExposeSecret, SecretString};

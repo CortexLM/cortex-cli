@@ -34,6 +34,7 @@ mod prompt_store;
 mod remote;
 mod repl;
 mod rules_library;
+mod sandbox;
 mod settings;
 mod ssh_terminal;
 mod system_specs;

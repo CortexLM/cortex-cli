@@ -487,6 +487,115 @@ fn timestamp_now() -> u64 {
         .unwrap_or(0)
 }
 
+// =============================================================================
+// Skill Events
+// =============================================================================
+
+/// Events related to skill system operations.
+///
+/// These events are emitted when skills are mentioned, loaded, or invoked.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum SkillEvent {
+    /// A skill mention was detected in user input.
+    ///
+    /// Emitted when the parser finds $skill-name patterns in text.
+    SkillMentionDetected {
+        /// Names of skills mentioned (without $ prefix).
+        names: Vec<String>,
+    },
+
+    /// A skill was successfully loaded.
+    ///
+    /// Emitted when a skill is loaded from disk or cache.
+    SkillLoaded {
+        /// Name of the loaded skill.
+        name: String,
+        /// Scope of the skill (repo, user, system, admin).
+        scope: String,
+    },
+
+    /// A skill invocation was requested.
+    ///
+    /// Emitted when the agent decides to use a skill.
+    SkillInvoked {
+        /// Name of the invoked skill.
+        name: String,
+        /// Optional prompt used with the skill.
+        prompt: Option<String>,
+    },
+
+    /// A skill completed execution.
+    ///
+    /// Emitted when a skill finishes running.
+    SkillCompleted {
+        /// Name of the skill.
+        name: String,
+        /// Whether execution was successful.
+        success: bool,
+        /// Optional error message if failed.
+        error: Option<String>,
+    },
+}
+
+impl SkillEvent {
+    /// Create a SkillMentionDetected event.
+    pub fn mention_detected(names: Vec<String>) -> Self {
+        Self::SkillMentionDetected { names }
+    }
+
+    /// Create a SkillLoaded event.
+    pub fn loaded(name: impl Into<String>, scope: impl Into<String>) -> Self {
+        Self::SkillLoaded {
+            name: name.into(),
+            scope: scope.into(),
+        }
+    }
+
+    /// Create a SkillInvoked event.
+    pub fn invoked(name: impl Into<String>, prompt: Option<String>) -> Self {
+        Self::SkillInvoked {
+            name: name.into(),
+            prompt,
+        }
+    }
+
+    /// Create a SkillCompleted event (success).
+    pub fn completed_success(name: impl Into<String>) -> Self {
+        Self::SkillCompleted {
+            name: name.into(),
+            success: true,
+            error: None,
+        }
+    }
+
+    /// Create a SkillCompleted event (failure).
+    pub fn completed_failure(name: impl Into<String>, error: impl Into<String>) -> Self {
+        Self::SkillCompleted {
+            name: name.into(),
+            success: false,
+            error: Some(error.into()),
+        }
+    }
+
+    /// Get the event type name.
+    pub fn event_type(&self) -> &'static str {
+        match self {
+            Self::SkillMentionDetected { .. } => "skill_mention_detected",
+            Self::SkillLoaded { .. } => "skill_loaded",
+            Self::SkillInvoked { .. } => "skill_invoked",
+            Self::SkillCompleted { .. } => "skill_completed",
+        }
+    }
+
+    /// Convert to a generic Event.
+    pub fn to_event(&self) -> Event {
+        Event::new(self.event_type())
+            .category(EventCategory::Agent)
+            .payload(self.clone())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

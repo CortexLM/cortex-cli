@@ -1,9 +1,9 @@
 [package]
 name = "cortex-utils-pty"
 version.workspace = true
-edition = "2021"
+edition.workspace = true
 license.workspace = true
-description = "PTY utilities for Cortex CLI"
+description = "PTY utilities for Cortex CLI - cross-platform pseudo-terminal support"
 
 [lib]
 name = "cortex_utils_pty"
@@ -14,5 +14,9 @@ workspace = true
 
 [dependencies]
 anyhow = { workspace = true }
-portable-pty = { workspace = true }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+# Windows dependencies are handled via linking to kernel32

@@ -58,6 +58,7 @@
 pub mod actions;
 pub mod agent;
 pub mod app;
+pub mod backtrack;
 pub mod events;
 
 // Command system (slash commands)
@@ -71,6 +72,9 @@ pub mod cards;
 pub mod modal;
 pub mod ui;
 
+// Rendering utilities (streaming markdown, line utils)
+pub mod render;
+
 // Legacy UI modules (being migrated)
 pub mod views;
 pub mod widgets;
@@ -83,6 +87,9 @@ pub mod session;
 
 // Text selection for copy/paste
 pub mod selection;
+
+// File search for @filename autocomplete
+pub mod search;
 
 // Permission system for tool execution
 pub mod permissions;
@@ -117,11 +124,13 @@ pub use input::{
 };
 pub use modal::{Modal, ModalAction, ModalResult, ModalStack};
 pub use providers::{CortexConfig, ModelInfo, ProviderConfig, ProviderManager};
+pub use render::{MarkdownStreamCollector, is_blank_line_spaces_only};
 pub use runner::{
     app_runner::{AppExitInfo, AppRunner, ExitReason, resume, run, run_demo},
     event_loop::EventLoop,
     terminal::{CortexTerminal, TerminalGuard, TerminalOptions},
 };
+pub use search::{FileMatch, FileSearchConfig, FileSearchManager, FileSearchResult};
 pub use selection::TextSelection;
 pub use session::{CortexSession, ExportFormat, SessionMeta, SessionStorage, StoredMessage};
 

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// Protocol version constant
-pub const LATEST_PROTOCOL_VERSION: &str = "2025-03-26";
+pub const LATEST_PROTOCOL_VERSION: &str = "2025-06-18";
 
 // =====================
 // Configuration Types
@@ -90,6 +90,9 @@ pub struct ClientCapabilities {
     pub sampling: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub roots: Option<RootsCapabilities>,
+    /// Elicitation capability - allows servers to request additional information from clients.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub elicitation: Option<serde_json::Value>,
 }
 
 impl Default for ClientCapabilities {
@@ -100,6 +103,7 @@ impl Default for ClientCapabilities {
             roots: Some(RootsCapabilities {
                 list_changed: Some(true),
             }),
+            elicitation: None,
         }
     }
 }

@@ -14,6 +14,7 @@ workspace = true
 
 [dependencies]
 cortex-common = { path = "../cortex-common" }
+cortex-keyring-store = { path = "../cortex-keyring-store" }
 cortex-mcp-types = { workspace = true }
 reqwest = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
@@ -23,3 +24,16 @@ anyhow = { workspace = true }
 tracing = { workspace = true }
 async-trait = { workspace = true }
 url = { workspace = true }
+schemars = { workspace = true }
+
+# OAuth dependencies
+oauth2 = "5"
+sha2 = "0.10"
+webbrowser = "1.0"
+base64 = { workspace = true }
+rand = { workspace = true }
+futures = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+keyring = { workspace = true }

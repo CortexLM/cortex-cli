@@ -98,8 +98,8 @@ pub struct LoadedSkill {
     pub content: String,
     /// Path to the skill file or directory.
     pub path: PathBuf,
-    /// Source of the skill.
-    pub source: SkillSource,
+    /// Scope/source of the skill (determines priority).
+    pub scope: SkillScope,
 }
 
 impl LoadedSkill {
@@ -152,27 +152,55 @@ impl LoadedSkill {
     }
 }
 
-/// Source of a skill.
+/// Scope/source of a skill with hierarchical priority.
+///
+/// Skills can be loaded from multiple locations with different priorities.
+/// Lower priority values take precedence (Local/Repo override User, etc.).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum SkillSource {
-    /// Personal skill from ~/.cortex/skills/
-    Personal,
-    /// Project skill from .cortex/skills/
-    Project,
-    /// Current directory SKILL.md
+pub enum SkillScope {
+    /// Current directory SKILL.md (highest priority - local override)
     Local,
+    /// Repository skill from .cortex/skills/ (repo-level)
+    Repo,
+    /// User skill from ~/.cortex/skills/
+    User,
+    /// Bundled system skills
+    System,
+    /// Admin skills from /etc/cortex/skills/ (Unix only, lowest priority)
+    Admin,
 }
 
-impl std::fmt::Display for SkillSource {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl SkillScope {
+    /// Get the priority of this scope (lower = higher priority).
+    ///
+    /// Local (0) > Repo (1) > User (2) > System (3) > Admin (4)
+    pub fn priority(&self) -> u8 {
         match self {
-            Self::Personal => write!(f, "personal"),
-            Self::Project => write!(f, "project"),
-            Self::Local => write!(f, "local"),
+            Self::Local => 0,
+            Self::Repo => 1,
+            Self::User => 2,
+            Self::System => 3,
+            Self::Admin => 4,
         }
     }
 }
+
+impl std::fmt::Display for SkillScope {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Local => write!(f, "local"),
+            Self::Repo => write!(f, "repo"),
+            Self::User => write!(f, "user"),
+            Self::System => write!(f, "system"),
+            Self::Admin => write!(f, "admin"),
+        }
+    }
+}
+
+/// Legacy alias for backward compatibility.
+#[deprecated(since = "1.0.0", note = "Use SkillScope instead")]
+pub type SkillSource = SkillScope;
 
 /// Skill loader that discovers and loads skills.
 pub struct SkillLoader {
@@ -201,39 +229,42 @@ impl SkillLoader {
     }
 
     /// Load a skill by name.
+    ///
+    /// Search order follows priority (highest first):
+    /// Local SKILL.md -> Project/Repo skills -> Personal/User skills
     pub async fn load(&self, name: &str) -> Result<LoadedSkill> {
-        // Search order: local SKILL.md, project skills, personal skills
+        // Search order: local SKILL.md, repo/project skills, user/personal skills
 
-        // 1. Check for SKILL.md in current directory
+        // 1. Check for SKILL.md in current directory (highest priority)
         let local_skill = self.cwd.join("SKILL.md");
         if local_skill.exists() {
             let skill = self
-                .load_skill_file(&local_skill, SkillSource::Local)
+                .load_skill_file(&local_skill, SkillScope::Local)
                 .await?;
             if skill.definition.name == name || name == "local" {
                 return Ok(skill);
             }
         }
 
-        // 2. Check project skills
+        // 2. Check repo/project skills
         if let Some(ref project_dir) = self.project_dir
             && let Some(skill) = self
-                .find_skill_in_dir(project_dir, name, SkillSource::Project)
+                .find_skill_in_dir(project_dir, name, SkillScope::Repo)
                 .await?
         {
             return Ok(skill);
         }
 
-        // 3. Check personal skills
+        // 3. Check user/personal skills
         if let Some(skill) = self
-            .find_skill_in_dir(&self.personal_dir, name, SkillSource::Personal)
+            .find_skill_in_dir(&self.personal_dir, name, SkillScope::User)
             .await?
         {
             return Ok(skill);
         }
 
         Err(CortexError::NotFound(format!(
-            "Skill not found: {}. Searched in:\n  - {}/SKILL.md (local)\n  - {} (project)\n  - {} (personal)",
+            "Skill not found: {}. Searched in:\n  - {}/SKILL.md (local)\n  - {} (repo)\n  - {} (user)",
             name,
             self.cwd.display(),
             self.project_dir
@@ -249,7 +280,7 @@ impl SkillLoader {
         &self,
         dir: &Path,
         name: &str,
-        source: SkillSource,
+        scope: SkillScope,
     ) -> Result<Option<LoadedSkill>> {
         if !dir.exists() {
             return Ok(None);
@@ -259,13 +290,13 @@ impl SkillLoader {
         let skill_dir = dir.join(name);
         let skill_file = skill_dir.join("SKILL.md");
         if skill_file.exists() {
-            return Ok(Some(self.load_skill_file(&skill_file, source).await?));
+            return Ok(Some(self.load_skill_file(&skill_file, scope).await?));
         }
 
         // Check for direct SKILL.md file with matching name
         let direct_file = dir.join(format!("{}.md", name));
         if direct_file.exists() {
-            return Ok(Some(self.load_skill_file(&direct_file, source).await?));
+            return Ok(Some(self.load_skill_file(&direct_file, scope).await?));
         }
 
         // Scan all subdirectories for matching skill
@@ -275,7 +306,7 @@ impl SkillLoader {
                 if path.is_dir() {
                     let skill_md = path.join("SKILL.md");
                     if skill_md.exists()
-                        && let Ok(skill) = self.load_skill_file(&skill_md, source).await
+                        && let Ok(skill) = self.load_skill_file(&skill_md, scope).await
                         && skill.definition.name == name
                     {
                         return Ok(Some(skill));
@@ -288,7 +319,7 @@ impl SkillLoader {
     }
 
     /// Load a skill from a file.
-    async fn load_skill_file(&self, path: &Path, source: SkillSource) -> Result<LoadedSkill> {
+    async fn load_skill_file(&self, path: &Path, scope: SkillScope) -> Result<LoadedSkill> {
         let content = tokio::fs::read_to_string(path).await?;
         let (definition, markdown) = parse_skill_md(&content)?;
 
@@ -298,42 +329,47 @@ impl SkillLoader {
             definition,
             content: markdown,
             path: path.to_path_buf(),
-            source,
+            scope,
         })
     }
 
     /// List all available skills.
+    ///
+    /// Returns skills sorted by priority (highest priority first).
     pub async fn list(&self) -> Result<Vec<LoadedSkill>> {
         let mut skills = Vec::new();
 
-        // Check local SKILL.md
+        // Check local SKILL.md (highest priority)
         let local_skill = self.cwd.join("SKILL.md");
         if local_skill.exists()
-            && let Ok(skill) = self.load_skill_file(&local_skill, SkillSource::Local).await
+            && let Ok(skill) = self.load_skill_file(&local_skill, SkillScope::Local).await
         {
             skills.push(skill);
         }
 
-        // Scan project skills
+        // Scan repo/project skills
         if let Some(ref project_dir) = self.project_dir
-            && let Ok(project_skills) = self.scan_directory(project_dir, SkillSource::Project).await
+            && let Ok(project_skills) = self.scan_directory(project_dir, SkillScope::Repo).await
         {
             skills.extend(project_skills);
         }
 
-        // Scan personal skills
+        // Scan user/personal skills
         if let Ok(personal_skills) = self
-            .scan_directory(&self.personal_dir, SkillSource::Personal)
+            .scan_directory(&self.personal_dir, SkillScope::User)
             .await
         {
             skills.extend(personal_skills);
         }
 
+        // Sort by priority (highest priority first)
+        skills.sort_by_key(|s| s.scope.priority());
+
         Ok(skills)
     }
 
     /// Scan a directory for skills.
-    async fn scan_directory(&self, dir: &Path, source: SkillSource) -> Result<Vec<LoadedSkill>> {
+    async fn scan_directory(&self, dir: &Path, scope: SkillScope) -> Result<Vec<LoadedSkill>> {
         let mut skills = Vec::new();
 
         if !dir.exists() {
@@ -351,12 +387,12 @@ impl SkillLoader {
             if path.is_dir() {
                 let skill_md = path.join("SKILL.md");
                 if skill_md.exists()
-                    && let Ok(skill) = self.load_skill_file(&skill_md, source).await
+                    && let Ok(skill) = self.load_skill_file(&skill_md, scope).await
                 {
                     skills.push(skill);
                 }
             } else if path.extension().is_some_and(|e| e == "md")
-                && let Ok(skill) = self.load_skill_file(&path, source).await
+                && let Ok(skill) = self.load_skill_file(&path, scope).await
             {
                 skills.push(skill);
             }
@@ -519,8 +555,8 @@ impl SkillHandler {
         let mut output = String::from("Available Skills:\n\n");
         for skill in &skills {
             output.push_str(&format!(
-                "📚 {} ({}) - {}\n",
-                skill.definition.name, skill.source, skill.definition.description
+                "📚 {} ({:?}) - {}\n",
+                skill.definition.name, skill.scope, skill.definition.description
             ));
 
             if !skill.definition.args.is_empty() {
@@ -565,8 +601,8 @@ impl SkillHandler {
             skill.definition.name
         );
         output.push_str(&format!(
-            "📍 Source: {} ({})\n",
-            skill.source,
+            "📍 Source: {:?} ({})\n",
+            skill.scope,
             skill.path.display()
         ));
         output.push_str(&format!(
@@ -729,7 +765,7 @@ Analyze {{target}} with verbose={{verbose}}.
             },
             content: "Hello {{name}}, count is {{count}}".to_string(),
             path: PathBuf::from("/test"),
-            source: SkillSource::Local,
+            scope: SkillScope::Local,
         };
 
         let mut args = HashMap::new();
@@ -766,7 +802,7 @@ Analyze {{target}} with verbose={{verbose}}.
             },
             content: String::new(),
             path: PathBuf::from("/test"),
-            source: SkillSource::Local,
+            scope: SkillScope::Local,
         };
 
         // Missing required arg should fail
@@ -793,7 +829,7 @@ Analyze {{target}} with verbose={{verbose}}.
             },
             content: String::new(),
             path: PathBuf::from("/test"),
-            source: SkillSource::Local,
+            scope: SkillScope::Local,
         };
 
         assert!(restricted.allows_tool("Read"));
@@ -813,10 +849,25 @@ Analyze {{target}} with verbose={{verbose}}.
             },
             content: String::new(),
             path: PathBuf::from("/test"),
-            source: SkillSource::Local,
+            scope: SkillScope::Local,
         };
 
         assert!(unrestricted.allows_tool("Execute"));
         assert!(unrestricted.allows_tool("Write"));
+    }
+
+    #[test]
+    fn test_skill_scope_priority() {
+        assert_eq!(SkillScope::Local.priority(), 0);
+        assert_eq!(SkillScope::Repo.priority(), 1);
+        assert_eq!(SkillScope::User.priority(), 2);
+        assert_eq!(SkillScope::System.priority(), 3);
+        assert_eq!(SkillScope::Admin.priority(), 4);
+
+        // Verify ordering: lower priority value = higher precedence
+        assert!(SkillScope::Local.priority() < SkillScope::Repo.priority());
+        assert!(SkillScope::Repo.priority() < SkillScope::User.priority());
+        assert!(SkillScope::User.priority() < SkillScope::System.priority());
+        assert!(SkillScope::System.priority() < SkillScope::Admin.priority());
     }
 }

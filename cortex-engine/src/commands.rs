@@ -581,17 +581,17 @@ impl CommandHandler for SkillsCommand {
 
             let mut output = String::from("Available Skills:\n\n");
 
-            // Group by source
-            let mut by_source: HashMap<String, Vec<_>> = HashMap::new();
+            // Group by scope
+            let mut by_scope: HashMap<String, Vec<_>> = HashMap::new();
             for skill in &skills {
-                by_source
-                    .entry(skill.source.to_string())
+                by_scope
+                    .entry(format!("{:?}", skill.scope))
                     .or_default()
                     .push(skill);
             }
 
-            for (source, skills) in by_source {
-                output.push_str(&format!("{}:\n", source.to_uppercase()));
+            for (scope, skills) in by_scope {
+                output.push_str(&format!("{}:\n", scope.to_uppercase()));
                 for skill in skills {
                     output.push_str(&format!(
                         "  {} - {}\n",

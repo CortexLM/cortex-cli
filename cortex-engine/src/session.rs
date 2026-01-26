@@ -30,6 +30,7 @@ use crate::error::{CortexError, Result};
 use crate::rollout::reader::{RolloutItem, get_events, get_session_meta};
 use crate::rollout::recorder::SessionMeta;
 use crate::rollout::{RolloutRecorder, SESSIONS_SUBDIR, get_rollout_path, read_rollout};
+use crate::skills::{SkillsManager, render_skills_section, try_get_skills_manager};
 use crate::summarization::SummarizationStrategy;
 use crate::tools::context::ToolOutputChunk;
 use crate::tools::{ToolContext, ToolRouter};
@@ -201,9 +202,10 @@ impl Session {
         };
         recorder.record_meta(&meta)?;
 
-        // Initialize with system prompt
+        // Initialize with system prompt (including skills if available)
+        let skills_section = load_skills_section(&config.cwd);
         let mut messages = Vec::new();
-        messages.push(Message::system(build_system_prompt(&config)));
+        messages.push(Message::system(build_system_prompt_with_skills(&config, skills_section.as_deref())));
 
         // Initialize snapshot manager
         let snapshot_dir = config
@@ -1709,6 +1711,11 @@ const SYSTEM_PROMPT: &str = include_str!("../../cortex_prompt.txt");
 
 /// Build the system prompt for the agent.
 fn build_system_prompt(config: &Config) -> String {
+    build_system_prompt_with_skills(config, None)
+}
+
+/// Build the system prompt with optional skills section.
+fn build_system_prompt_with_skills(config: &Config, skills_section: Option<&str>) -> String {
     let cwd = config.cwd.display().to_string();
     let user_instructions = config.user_instructions.as_deref().unwrap_or("");
 
@@ -1784,6 +1791,15 @@ fn build_system_prompt(config: &Config) -> String {
         additional.push_str("## User Instructions\n");
         additional.push_str(user_instructions);
         additional.push('\n');
+    }
+
+    // Add skills section if provided
+    if let Some(skills) = skills_section {
+        if !skills.is_empty() {
+            additional.push_str("\n## Available Skills\n");
+            additional.push_str(skills);
+            additional.push('\n');
+        }
     }
 
     prompt = prompt.replace("{{ADDITIONAL_CONTEXT}}", &additional);
@@ -1874,4 +1890,21 @@ fn get_system_info() -> String {
     } else {
         format!("{os} {arch} ({kernel})")
     }
+}
+
+/// Load skills section for system prompt.
+/// Returns None if SkillsManager is not initialized or no skills are available.
+fn load_skills_section(cwd: &PathBuf) -> Option<String> {
+    // Try to get the global skills manager
+    let manager = try_get_skills_manager()?;
+    
+    // Load skills for current working directory (synchronously)
+    let outcome = manager.skills_for_cwd_sync(cwd, false);
+    
+    if outcome.skills.is_empty() {
+        return None;
+    }
+    
+    // Render skills section for system prompt
+    render_skills_section(&outcome.skills)
 }

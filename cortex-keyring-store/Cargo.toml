@@ -8,9 +8,13 @@ description = "Keyring-based credential storage for Cortex CLI"
 [lints]
 workspace = true
 
+[features]
+default = []
+serde = ["dep:serde"]
+
 [dependencies]
 keyring = { workspace = true, features = ["linux-native"] }
 tracing = { workspace = true }
-thiserror = { workspace = true }
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]

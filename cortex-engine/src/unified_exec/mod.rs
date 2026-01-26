@@ -3,10 +3,25 @@
 //! Provides a unified interface for executing commands, tools, and
 //! scripts with consistent error handling, timeouts, and output capture.
 
+pub mod async_watcher;
 pub mod errors;
+pub mod head_tail_buffer;
+pub mod process_manager;
 pub mod session;
 
+pub use async_watcher::{
+    collect_output_until_deadline, split_valid_utf8_prefix, AsyncOutputWatcher, OutputBuffer,
+    OutputChunk, OutputHandles, OutputStreamProcessor, MAX_OUTPUT_DELTAS_PER_CALL,
+    OUTPUT_DELTA_MAX_BYTES, TRAILING_OUTPUT_GRACE,
+};
 pub use errors::{ExecError, ExecErrorKind};
+pub use head_tail_buffer::{
+    HeadTailBuffer, DEFAULT_HEAD_LIMIT, DEFAULT_HEAD_TAIL_MAX_BYTES, DEFAULT_TAIL_LIMIT,
+};
+pub use process_manager::{
+    ManagedProcess, ProcessError, ProcessId, ProcessInfo, ProcessManager, ProcessStatus,
+    ProcessStore, MAX_UNIFIED_EXEC_PROCESSES, WARNING_UNIFIED_EXEC_PROCESSES,
+};
 pub use session::{ExecSession, ExecSessionManager, SessionConfig};
 
 use std::collections::HashMap;

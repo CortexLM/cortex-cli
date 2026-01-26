@@ -6,6 +6,7 @@
 //! # Features
 //! - JSON-RPC 2.0 request/response types
 //! - Tool, Resource, and Prompt definitions
+//! - Elicitation support for interactive server-client communication
 //! - Serialization/deserialization with serde
 //! - JSON Schema generation with schemars
 //!
@@ -19,6 +20,8 @@
 //!         .required(vec!["query"]));
 //! ```
 
+pub mod elicitation;
+
 use std::collections::HashMap;
 
 use schemars::JsonSchema;
@@ -30,10 +33,10 @@ use serde_json::Value;
 // ============================================================================
 
 /// Current MCP protocol version.
-pub const PROTOCOL_VERSION: &str = "2024-11-05";
+pub const PROTOCOL_VERSION: &str = "2025-06-18";
 
 /// Latest MCP protocol version.
-pub const LATEST_PROTOCOL_VERSION: &str = "2024-11-05";
+pub const LATEST_PROTOCOL_VERSION: &str = "2025-06-18";
 
 // ============================================================================
 // JSON-RPC 2.0 Types
@@ -397,6 +400,10 @@ pub struct ClientCapabilities {
     /// Roots capability.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub roots: Option<RootsCapability>,
+    /// Elicitation capability - allows servers to request additional information from clients.
+    /// See: https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub elicitation: Option<Value>,
 }
 
 /// Server capabilities.
@@ -946,6 +953,10 @@ pub struct CallToolResult {
     /// Whether the result is an error.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_error: Option<bool>,
+    /// Structured content for tools that return structured data.
+    /// This allows tools to return JSON data that can be parsed by clients.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub structured_content: Option<Value>,
 }
 
 impl CallToolResult {
@@ -954,6 +965,7 @@ impl CallToolResult {
         Self {
             content: vec![Content::text(text)],
             is_error: None,
+            structured_content: None,
         }
     }
 
@@ -962,6 +974,7 @@ impl CallToolResult {
         Self {
             content: vec![Content::text(message)],
             is_error: Some(true),
+            structured_content: None,
         }
     }
 
@@ -970,7 +983,14 @@ impl CallToolResult {
         Self {
             content,
             is_error: None,
+            structured_content: None,
         }
+    }
+
+    /// Create a result with structured content.
+    pub fn with_structured_content(mut self, structured_content: Value) -> Self {
+        self.structured_content = Some(structured_content);
+        self
     }
 
     /// Check if result is an error.
@@ -1403,6 +1423,55 @@ pub enum Role {
 // Content Types
 // ============================================================================
 
+/// Optional annotations for the client.
+/// The client can use annotations to inform how objects are used or displayed.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct Annotations {
+    /// Intended audience for this content.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audience: Option<Vec<Role>>,
+    /// Last modification timestamp.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_modified: Option<String>,
+    /// Priority hint for display ordering.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub priority: Option<f64>,
+}
+
+/// Audio content provided to or from an LLM.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioContent {
+    /// Content type - always "audio".
+    pub r#type: String,
+    /// Base64-encoded audio data.
+    pub data: String,
+    /// MIME type of the audio (e.g., "audio/wav", "audio/mp3").
+    pub mime_type: String,
+    /// Optional annotations for the audio content.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub annotations: Option<Annotations>,
+}
+
+impl AudioContent {
+    /// Create new audio content.
+    pub fn new(data: impl Into<String>, mime_type: impl Into<String>) -> Self {
+        Self {
+            r#type: "audio".to_string(),
+            data: data.into(),
+            mime_type: mime_type.into(),
+            annotations: None,
+        }
+    }
+
+    /// Add annotations to the audio content.
+    pub fn with_annotations(mut self, annotations: Annotations) -> Self {
+        self.annotations = Some(annotations);
+        self
+    }
+}
+
 /// Content item.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "type", rename_all = "camelCase")]
@@ -1419,6 +1488,17 @@ pub enum Content {
         /// MIME type of the image.
         #[serde(rename = "mimeType")]
         mime_type: String,
+    },
+    /// Audio content.
+    Audio {
+        /// Base64-encoded audio data.
+        data: String,
+        /// MIME type of the audio.
+        #[serde(rename = "mimeType")]
+        mime_type: String,
+        /// Optional annotations.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        annotations: Option<Annotations>,
     },
     /// Resource content reference.
     Resource {
@@ -1438,6 +1518,15 @@ impl Content {
         Self::Image {
             data: data.into(),
             mime_type: mime_type.into(),
+        }
+    }
+
+    /// Create audio content.
+    pub fn audio(data: impl Into<String>, mime_type: impl Into<String>) -> Self {
+        Self::Audio {
+            data: data.into(),
+            mime_type: mime_type.into(),
+            annotations: None,
         }
     }
 

@@ -15,10 +15,12 @@
 // === CORE MODULES ===
 pub mod agent;
 pub mod client;
+pub mod collaboration;
 pub mod config;
 pub mod error;
 pub mod message_parts;
 pub mod session;
+pub mod thread_manager;
 pub mod tools;
 
 // === EXECUTION & SAFETY ===
@@ -73,6 +75,7 @@ pub mod skills;
 pub mod ai_utils;
 pub mod async_utils;
 pub mod auth;
+pub mod auth_manager;
 pub mod code_analysis;
 pub mod config_loader;
 pub mod context_utils;
@@ -94,6 +97,9 @@ pub mod language_utils;
 pub mod logging;
 pub mod metrics;
 pub mod model_family;
+
+// === PROJECT DOCUMENTATION ===
+pub mod project_doc;
 
 pub mod output;
 pub mod parse_command;
@@ -125,6 +131,9 @@ pub mod workspace_scripts;
 // Background terminal management (different from TUI terminal)
 pub mod terminal;
 
+// Turn diff tracking
+pub mod turn_diff_tracker;
+
 // REMOVED: These belong in Cortex-tui or Cortex-cli
 // pub mod tui_terminal;   // UI code - moved to Cortex-tui
 // pub mod cli_utils;  // CLI code - moved to Cortex-cli
@@ -139,8 +148,26 @@ pub use message_parts::MessagePartsBuilder;
 pub use safety::{RiskLevel, SafetyAnalysis, analyze_command};
 pub use session::{Session, SessionHandle, SessionInfo, list_sessions};
 
+// Thread manager re-exports
+pub use thread_manager::{
+    CortexThread, ThreadEvent, ThreadId, ThreadManager, ThreadManagerState,
+    init_thread_manager, get_thread_manager, try_get_thread_manager, is_thread_manager_initialized,
+};
+
+// Collaboration re-exports
+pub use collaboration::{
+    CollaborationMode, CollaborationModeMask, ModeKind, ReasoningEffort,
+};
+
 // Auth re-exports
 pub use auth::{AuthConfig, AuthManager, CredentialStore};
+
+// Auth Manager re-exports (centralized authentication)
+pub use auth_manager::{
+    AuthError, AuthManagerConfig, AuthResult, AuthToken,
+    get_auth_manager, init_auth_manager, init_auth_manager_with_keyring,
+    is_auth_manager_initialized, try_get_auth_manager,
+};
 
 // Environment re-exports
 pub use environment::{EnvironmentContext, EnvironmentContextBuilder};
@@ -153,6 +180,9 @@ pub use truncate::{TruncateConfig, TruncateResult, TruncateStrategy, truncate};
 
 // Diff re-exports
 pub use diff::{DiffBuilder, DiffLine, FileDiff, Hunk, UnifiedDiff};
+
+// Turn diff tracker re-exports
+pub use turn_diff_tracker::{ChangeType, FileChange, FileSnapshot, TurnDiffTracker};
 
 // Embeddings re-exports
 pub use embeddings::{EmbeddingClient, TextChunker, VectorStore, cosine_similarity};
@@ -242,6 +272,13 @@ pub use text_encoding::{Encoding, LineEnding, decode, encode};
 // Project re-exports
 pub use project::{Framework, ProjectInfo, ProjectType};
 
+// Project documentation re-exports
+pub use project_doc::{
+    DEFAULT_PROJECT_DOC_FILENAME, LOCAL_PROJECT_DOC_FILENAME, ProjectDocConfig,
+    discover_project_doc_paths, find_git_root, get_user_instructions as get_project_user_instructions,
+    read_project_docs, read_project_docs_sync,
+};
+
 // MCP re-exports (OAuth support only - runtime code removed)
 pub use mcp::{McpConfig, McpServerConfig};
 
@@ -258,7 +295,17 @@ pub use acp::{AcpServer, InitializeRequest, NewSessionRequest, PromptRequest};
 pub use mdns::{DiscoveredService, MdnsBrowser, MdnsService, ServiceBrowser, ServiceInfo};
 
 // Skills re-exports
-pub use skills::{Skill, SkillBuilder, SkillMetadata, SkillRegistry, SkillSource};
+pub use skills::{
+    Skill, SkillBuilder, SkillMetadata, SkillRegistry, SkillScope,
+    // Manager types
+    SkillLoadError, SkillLoadOutcome, SkillsManager,
+    get_skills_manager, init_skills_manager, is_skills_manager_initialized, try_get_skills_manager,
+};
+#[allow(deprecated)]
+pub use skills::SkillSource; // Legacy alias for backward compatibility
+
+// Skill events re-export
+pub use events::SkillEvent;
 
 // Hooks re-exports
 pub use hooks::{

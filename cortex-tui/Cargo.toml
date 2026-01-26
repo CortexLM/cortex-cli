@@ -44,6 +44,10 @@ tracing = { workspace = true }
 base64 = { workspace = true }
 dirs = { workspace = true }
 
+# File search
+walkdir = { workspace = true }
+tokio-util = { workspace = true }
+
 # Clipboard
 arboard = { workspace = true }
 
