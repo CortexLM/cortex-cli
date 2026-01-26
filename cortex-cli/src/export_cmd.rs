@@ -100,9 +100,12 @@ impl ExportCommand {
         };
 
         // Parse conversation ID
-        let conversation_id: ConversationId = session_id
-            .parse()
-            .map_err(|_| anyhow::anyhow!("Invalid session ID: {session_id}"))?;
+        let conversation_id: ConversationId = session_id.parse().map_err(|_| {
+            anyhow::anyhow!(
+                "Invalid session ID: {session_id}. Session IDs should be a valid UUID \
+                 (e.g., f876129e-1234-5678-9abc-def012345678)."
+            )
+        })?;
 
         // Read rollout file
         let rollout_path = get_rollout_path(&cortex_home, &conversation_id);

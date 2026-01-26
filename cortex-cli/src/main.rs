@@ -657,9 +657,13 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
         }
     };
 
-    let conversation_id: ConversationId = id_str
-        .parse()
-        .map_err(|_| anyhow::anyhow!("Invalid session ID: {id_str}"))?;
+    let conversation_id: ConversationId = id_str.parse().map_err(|_| {
+        anyhow::anyhow!(
+            "Invalid session ID: {id_str}. Session IDs should be a valid UUID \
+             (e.g., f876129e-1234-5678-9abc-def012345678) or use 'fabric resume --last' \
+             for the most recent session."
+        )
+    })?;
 
     println!("Resuming session: {conversation_id}");
 
