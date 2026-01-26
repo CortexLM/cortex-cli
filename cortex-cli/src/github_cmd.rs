@@ -154,6 +154,14 @@ async fn run_install(args: InstallArgs) -> Result<()> {
     use cortex_engine::github::{WorkflowConfig, generate_workflow};
 
     let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
+
+    // Check if we're in a git repository
+    if !repo_path.join(".git").exists() {
+        bail!(
+            "Not a git repository. GitHub Actions workflows should only be installed in a git repository."
+        );
+    }
+
     let workflows_dir = repo_path.join(".github").join("workflows");
     let workflow_file = workflows_dir.join(format!("{}.yml", args.workflow_name));
 
