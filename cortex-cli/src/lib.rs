@@ -38,6 +38,22 @@ pub mod wsl_paths;
 use clap::Parser;
 use cortex_common::CliConfigOverrides;
 
+/// Parse a port number with a user-friendly error message.
+///
+/// Returns an error message like "Port must be between 0 and 65535, got 99999"
+/// instead of the default Rust range syntax "99999 is not in 0..=65535".
+pub fn parse_port(s: &str) -> Result<u16, String> {
+    let port: u64 = s
+        .parse()
+        .map_err(|_| format!("'{}' is not a valid port number", s))?;
+
+    if port > 65535 {
+        return Err(format!("Port must be between 0 and 65535, got {}", port));
+    }
+
+    Ok(port as u16)
+}
+
 /// Seatbelt sandbox command (macOS).
 #[derive(Debug, Parser)]
 pub struct SeatbeltCommand {

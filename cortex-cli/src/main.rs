@@ -416,7 +416,7 @@ enum FeaturesSubcommand {
 #[derive(Args)]
 struct ServeCommand {
     /// Port to listen on
-    #[arg(short, long, default_value = "3000")]
+    #[arg(short, long, default_value = "3000", value_parser = cortex_cli::parse_port)]
     port: u16,
 
     /// Host to bind to

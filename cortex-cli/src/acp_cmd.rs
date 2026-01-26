@@ -18,7 +18,7 @@ pub struct AcpCli {
 
     /// Port to listen on (default: random available port).
     /// If 0, uses stdio transport instead of HTTP.
-    #[arg(long = "port", short = 'p', default_value = "0")]
+    #[arg(long = "port", short = 'p', default_value = "0", value_parser = crate::parse_port)]
     pub port: u16,
 
     /// Host address to bind to.
