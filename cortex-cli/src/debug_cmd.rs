@@ -969,7 +969,9 @@ async fn run_skill(args: SkillArgs) -> Result<()> {
                         // Try YAML first, then TOML
                         serde_yaml::from_str(&content)
                             .map_err(|e| e.to_string())
-                            .or_else(|_| toml::from_str(&content).map_err(|e| e.to_string()))
+                            .or_else(|yaml_err| {
+                                toml::from_str(&content).map_err(|_| yaml_err) // Preserve YAML error since YAML is tried first
+                            })
                     }
                 };
 
