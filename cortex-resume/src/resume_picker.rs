@@ -1,6 +1,7 @@
 //! Resume picker UI functionality.
 
 use crate::{Result, SessionStore, SessionSummary};
+use cortex_utils_string::truncate_with_ellipsis;
 
 /// Resume picker for selecting sessions to resume.
 pub struct ResumePicker {
@@ -122,7 +123,7 @@ pub fn format_session_summary(summary: &SessionSummary, width: usize) -> Vec<Str
     let info = format!(
         "{} turns | {} | {}",
         summary.turns,
-        format_relative_time(&summary.last_used),
+        cortex_protocol::num_format::format_relative_time_compact(summary.last_used),
         summary.cwd.display()
     );
     lines.push(truncate_string(&info, width));
@@ -135,45 +136,21 @@ pub fn format_session_summary(summary: &SessionSummary, width: usize) -> Vec<Str
     lines
 }
 
-/// Format time relative to now.
-fn format_relative_time(time: &chrono::DateTime<chrono::Utc>) -> String {
-    let now = chrono::Utc::now();
-    let duration = now.signed_duration_since(*time);
-
-    if duration.num_minutes() < 1 {
-        "just now".to_string()
-    } else if duration.num_hours() < 1 {
-        format!("{}m ago", duration.num_minutes())
-    } else if duration.num_days() < 1 {
-        format!("{}h ago", duration.num_hours())
-    } else if duration.num_days() < 7 {
-        format!("{}d ago", duration.num_days())
-    } else {
-        time.format("%Y-%m-%d").to_string()
-    }
-}
-
 /// Truncate string to fit width.
 fn truncate_string(s: &str, width: usize) -> String {
-    if s.len() <= width {
-        s.to_string()
-    } else if width > 3 {
-        format!("{}...", &s[..width - 3])
-    } else {
-        s.chars().take(width).collect()
-    }
+    truncate_with_ellipsis(s, width)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use cortex_protocol::num_format::format_relative_time_compact;
 
     #[test]
     fn test_format_relative_time() {
         let now = chrono::Utc::now();
-        assert_eq!(format_relative_time(&now), "just now");
+        assert_eq!(format_relative_time_compact(now), "just now");
 
         let hour_ago = now - chrono::Duration::hours(2);
-        assert_eq!(format_relative_time(&hour_ago), "2h ago");
+        assert_eq!(format_relative_time_compact(hour_ago), "2h ago");
     }
 }

@@ -1,5 +1,6 @@
 //! Output formatting for headless execution.
 
+use cortex_utils_string::truncate_with_ellipsis;
 use std::io::{self, Write};
 
 /// Output format.
@@ -166,11 +167,7 @@ impl OutputWriter {
 }
 
 fn truncate(s: &str, max_len: usize) -> String {
-    if s.len() <= max_len {
-        s.to_string()
-    } else {
-        format!("{}...", &s[..max_len])
-    }
+    truncate_with_ellipsis(s, max_len)
 }
 
 impl Default for OutputWriter {

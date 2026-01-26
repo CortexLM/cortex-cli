@@ -2,6 +2,7 @@
 
 use anyhow::{Context, Result, bail};
 use clap::{ArgGroup, Parser};
+use cortex_common::dirs::get_cortex_home;
 use cortex_common::CliConfigOverrides;
 use std::io::{self, BufRead, Write};
 
@@ -453,16 +454,14 @@ impl McpCli {
     }
 }
 
-/// Get the Cortex home directory.
-fn get_cortex_home() -> Result<std::path::PathBuf> {
-    dirs::home_dir()
-        .map(|h| h.join(".cortex"))
-        .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))
+/// Get the Cortex home directory, converting Option to Result.
+fn get_cortex_home_result() -> Result<std::path::PathBuf> {
+    get_cortex_home().ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))
 }
 
 /// Load the config file as a toml::Value.
 fn load_config() -> Result<Option<toml::Value>> {
-    let config_path = get_cortex_home()?.join("config.toml");
+    let config_path = get_cortex_home_result()?.join("config.toml");
 
     if !config_path.exists() {
         return Ok(None);
@@ -677,7 +676,7 @@ async fn run_add(args: AddArgs) -> Result<()> {
         );
     }
 
-    let cortex_home = get_cortex_home()?;
+    let cortex_home = get_cortex_home_result()?;
     let config_path = cortex_home.join("config.toml");
 
     // Load existing config or create new
@@ -846,7 +845,7 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         }
     }
 
-    let cortex_home = get_cortex_home()?;
+    let cortex_home = get_cortex_home_result()?;
     let config_path = cortex_home.join("config.toml");
 
     if !config_path.exists() {

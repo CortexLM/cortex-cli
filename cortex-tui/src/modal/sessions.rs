@@ -59,56 +59,12 @@ impl SessionInfo {
     /// Formats the creation time as a relative string (compact form).
     /// Returns "2h ago", "5d ago", etc.
     pub fn relative_time(&self) -> String {
-        let now = Utc::now();
-        let diff = now.signed_duration_since(self.created_at);
-
-        if diff.num_seconds() < 60 {
-            "now".to_string()
-        } else if diff.num_minutes() < 60 {
-            format!("{}m ago", diff.num_minutes())
-        } else if diff.num_hours() < 24 {
-            format!("{}h ago", diff.num_hours())
-        } else if diff.num_days() < 7 {
-            format!("{}d ago", diff.num_days())
-        } else if diff.num_weeks() < 4 {
-            format!("{}w ago", diff.num_weeks())
-        } else {
-            self.created_at.format("%b %d").to_string()
-        }
+        cortex_protocol::num_format::format_relative_time_compact(self.created_at)
     }
 
     /// Formats the creation time as a relative string (verbose form).
     pub fn format_time(&self) -> String {
-        let now = Utc::now();
-        let diff = now.signed_duration_since(self.created_at);
-
-        if diff.num_seconds() < 60 {
-            "just now".to_string()
-        } else if diff.num_minutes() < 60 {
-            let mins = diff.num_minutes();
-            if mins == 1 {
-                "1 minute ago".to_string()
-            } else {
-                format!("{} minutes ago", mins)
-            }
-        } else if diff.num_hours() < 24 {
-            let hours = diff.num_hours();
-            if hours == 1 {
-                "1 hour ago".to_string()
-            } else {
-                format!("{} hours ago", hours)
-            }
-        } else if diff.num_days() == 1 {
-            "yesterday".to_string()
-        } else if diff.num_days() < 7 {
-            format!("{} days ago", diff.num_days())
-        } else if diff.num_weeks() == 1 {
-            "1 week ago".to_string()
-        } else if diff.num_weeks() < 4 {
-            format!("{} weeks ago", diff.num_weeks())
-        } else {
-            self.created_at.format("%b %d, %Y").to_string()
-        }
+        cortex_protocol::num_format::format_relative_time(self.created_at)
     }
 
     /// Gets a short model name for display.

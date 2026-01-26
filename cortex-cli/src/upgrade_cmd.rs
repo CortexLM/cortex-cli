@@ -56,6 +56,14 @@ fn github_releases_page_url(repo: &str) -> String {
     format!("https://github.com/{}/releases", repo)
 }
 
+/// Create the shared HTTP client for upgrade operations.
+fn create_upgrade_client() -> reqwest::Result<reqwest::Client> {
+    reqwest::Client::builder()
+        .user_agent("Cortex-cli")
+        .timeout(std::time::Duration::from_secs(30))
+        .build()
+}
+
 // ============================================================================
 // CLI Definitions
 // ============================================================================
@@ -125,6 +133,9 @@ impl UpgradeCli {
         // Resolve the GitHub repository to use
         let github_repo = get_github_repo(self.repo.as_deref());
 
+        // Create a single HTTP client for all upgrade operations
+        let client = create_upgrade_client().context("Failed to create HTTP client")?;
+
         println!("Cortex CLI Upgrade");
         println!("{}", "=".repeat(40));
         println!("Current version: v{current_version}");
@@ -139,7 +150,7 @@ impl UpgradeCli {
             normalize_version(v)
         } else {
             println!("\nChecking for updates...");
-            match get_latest_release(&github_repo).await {
+            match get_latest_release(&client, &github_repo).await {
                 Ok(release) => normalize_version(&release.tag_name),
                 Err(e) => {
                     eprintln!("Failed to check for updates: {e}");
@@ -174,7 +185,7 @@ impl UpgradeCli {
         if self.changelog {
             println!("\nChangelog for v{target_version}:");
             println!("{}", "-".repeat(40));
-            match get_release_changelog(&github_repo, &target_version).await {
+            match get_release_changelog(&client, &github_repo, &target_version).await {
                 Ok(changelog) => println!("{changelog}"),
                 Err(e) => println!("(Could not fetch changelog: {e})"),
             }
@@ -198,7 +209,7 @@ impl UpgradeCli {
         }
 
         // Perform the upgrade
-        perform_upgrade(&github_repo, &target_version).await
+        perform_upgrade(&client, &github_repo, &target_version).await
     }
 }
 
@@ -231,11 +242,7 @@ fn compare_versions(current: &str, target: &str) -> VersionCompare {
 }
 
 /// Get the latest release from GitHub.
-async fn get_latest_release(repo: &str) -> Result<GitHubRelease> {
-    let client = reqwest::Client::builder()
-        .user_agent("Cortex-cli")
-        .build()?;
-
+async fn get_latest_release(client: &reqwest::Client, repo: &str) -> Result<GitHubRelease> {
     let url = format!("{}/latest", github_releases_url(repo));
     let response = client
         .get(&url)
@@ -256,11 +263,11 @@ async fn get_latest_release(repo: &str) -> Result<GitHubRelease> {
 }
 
 /// Get changelog for a specific version.
-async fn get_release_changelog(repo: &str, version: &str) -> Result<String> {
-    let client = reqwest::Client::builder()
-        .user_agent("Cortex-cli")
-        .build()?;
-
+async fn get_release_changelog(
+    client: &reqwest::Client,
+    repo: &str,
+    version: &str,
+) -> Result<String> {
     let tag = format!("v{version}");
     let url = format!("{}/tags/{}", github_releases_url(repo), tag);
 
@@ -278,11 +285,11 @@ async fn get_release_changelog(repo: &str, version: &str) -> Result<String> {
 }
 
 /// Get a release by version tag.
-async fn get_release(repo: &str, version: &str) -> Result<GitHubRelease> {
-    let client = reqwest::Client::builder()
-        .user_agent("Cortex-cli")
-        .build()?;
-
+async fn get_release(
+    client: &reqwest::Client,
+    repo: &str,
+    version: &str,
+) -> Result<GitHubRelease> {
     let tag = format!("v{version}");
     let url = format!("{}/tags/{}", github_releases_url(repo), tag);
 
@@ -297,10 +304,10 @@ async fn get_release(repo: &str, version: &str) -> Result<GitHubRelease> {
 }
 
 /// Perform the actual upgrade.
-async fn perform_upgrade(repo: &str, version: &str) -> Result<()> {
+async fn perform_upgrade(client: &reqwest::Client, repo: &str, version: &str) -> Result<()> {
     println!("\nDownloading v{version}...");
 
-    let release = get_release(repo, version).await?;
+    let release = get_release(client, repo, version).await?;
 
     // Determine the correct asset for this platform
     let asset_name = get_platform_asset_name();
@@ -314,10 +321,6 @@ async fn perform_upgrade(repo: &str, version: &str) -> Result<()> {
     println!("  Size: {} bytes", asset.size);
 
     // Download the asset
-    let client = reqwest::Client::builder()
-        .user_agent("Cortex-cli")
-        .build()?;
-
     let response = client.get(&asset.browser_download_url).send().await?;
 
     if !response.status().is_success() {

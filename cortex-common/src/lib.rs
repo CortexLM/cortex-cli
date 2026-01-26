@@ -8,6 +8,7 @@ pub mod fuzzy_match;
 pub mod http_client;
 pub mod model_presets;
 pub mod path_utils;
+pub mod sanitize;
 
 #[cfg(feature = "cli")]
 pub mod config_override;

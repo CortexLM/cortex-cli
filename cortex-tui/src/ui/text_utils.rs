@@ -6,64 +6,14 @@
 
 use unicode_width::UnicodeWidthStr;
 
+// Re-export truncate_with_ellipsis from centralized location
+pub use cortex_utils_string::truncate_with_ellipsis;
+
 /// Minimum terminal width we support gracefully.
 ///
 /// Below this width, the TUI may not render all elements properly,
 /// but we still attempt to show something useful.
 pub const MIN_TERMINAL_WIDTH: u16 = 40;
-
-/// Truncate text with ellipsis if it exceeds max_width.
-///
-/// Uses unicode-aware width calculation for proper handling of
-/// CJK characters and other wide glyphs.
-///
-/// # Arguments
-///
-/// * `text` - The text to potentially truncate
-/// * `max_width` - Maximum display width in terminal columns
-///
-/// # Returns
-///
-/// The original text if it fits within `max_width`, otherwise
-/// a truncated version with "..." appended.
-///
-/// # Examples
-///
-/// ```
-/// use cortex_tui::ui::text_utils::truncate_with_ellipsis;
-///
-/// assert_eq!(truncate_with_ellipsis("Hello World", 8), "Hello...");
-/// assert_eq!(truncate_with_ellipsis("Hi", 8), "Hi");
-/// assert_eq!(truncate_with_ellipsis("Test", 3), "...");
-/// ```
-pub fn truncate_with_ellipsis(text: &str, max_width: usize) -> String {
-    let text_width = UnicodeWidthStr::width(text);
-
-    if text_width <= max_width {
-        return text.to_string();
-    }
-
-    // Need at least 3 columns for "..."
-    if max_width < 3 {
-        return "...".chars().take(max_width).collect();
-    }
-
-    let target_width = max_width.saturating_sub(3);
-    let mut result = String::new();
-    let mut current_width = 0;
-
-    for ch in text.chars() {
-        let ch_width = unicode_width::UnicodeWidthChar::width(ch).unwrap_or(0);
-        if current_width + ch_width > target_width {
-            break;
-        }
-        result.push(ch);
-        current_width += ch_width;
-    }
-
-    result.push_str("...");
-    result
-}
 
 /// Abbreviated versions of common hint descriptions.
 ///
@@ -302,76 +252,6 @@ pub fn adaptive_hints(hints: &[(&'static str, &'static str)], available_width: u
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    // ==================== truncate_with_ellipsis tests ====================
-
-    #[test]
-    fn should_return_original_text_when_shorter_than_max_width() {
-        assert_eq!(truncate_with_ellipsis("Hi", 10), "Hi");
-        assert_eq!(truncate_with_ellipsis("Hello", 5), "Hello");
-        assert_eq!(truncate_with_ellipsis("", 5), "");
-    }
-
-    #[test]
-    fn should_truncate_with_ellipsis_when_exceeds_max_width() {
-        assert_eq!(truncate_with_ellipsis("Hello World", 8), "Hello...");
-        assert_eq!(truncate_with_ellipsis("Hello World", 6), "Hel...");
-    }
-
-    #[test]
-    fn should_handle_exact_boundary_length() {
-        // "Test" is 4 chars, max_width=4 should return as-is
-        assert_eq!(truncate_with_ellipsis("Test", 4), "Test");
-        // "Test" is 4 chars, max_width=3 should truncate
-        assert_eq!(truncate_with_ellipsis("Test", 3), "...");
-    }
-
-    #[test]
-    fn should_handle_very_small_max_width() {
-        assert_eq!(truncate_with_ellipsis("Hello", 3), "...");
-        assert_eq!(truncate_with_ellipsis("Hello", 2), "..");
-        assert_eq!(truncate_with_ellipsis("Hello", 1), ".");
-        assert_eq!(truncate_with_ellipsis("Hello", 0), "");
-    }
-
-    #[test]
-    fn should_handle_unicode_characters() {
-        // CJK characters are typically 2 columns wide
-        // "日本語" = 6 columns (3 chars × 2 columns each)
-        let japanese = "日本語";
-        assert_eq!(UnicodeWidthStr::width(japanese), 6);
-
-        // With max_width=6, should fit exactly
-        assert_eq!(truncate_with_ellipsis(japanese, 6), "日本語");
-
-        // With max_width=5, need ellipsis (3 cols), so only 2 cols for text
-        // "日" = 2 cols, fits in target_width=2
-        assert_eq!(truncate_with_ellipsis(japanese, 5), "日...");
-    }
-
-    #[test]
-    fn should_handle_emoji() {
-        // Most emoji are 2 columns wide
-        // "Hi 👋" = 1 + 1 + 1 + 2 = 5 columns
-        let emoji_text = "Hi 👋";
-        assert_eq!(UnicodeWidthStr::width(emoji_text), 5);
-
-        // Fits exactly in 5 columns
-        assert_eq!(truncate_with_ellipsis(emoji_text, 5), "Hi 👋");
-
-        // With max_width=4, need ellipsis (3 cols), so only 1 col for text = "H..."
-        assert_eq!(truncate_with_ellipsis(emoji_text, 4), "H...");
-
-        // Longer emoji text: "Hello 🌍 World" = 5 + 1 + 2 + 1 + 5 = 14 columns
-        // At max_width=10: target_width=7, "Hello " = 6 cols, but adding 🌍 (2 cols) = 8 > 7
-        // So we get "Hello " (6 cols) + "..." = "Hello ..."
-        let long_emoji = "Hello 🌍 World";
-        assert_eq!(UnicodeWidthStr::width(long_emoji), 14);
-        assert_eq!(truncate_with_ellipsis(long_emoji, 10), "Hello ...");
-
-        // At max_width=11: target_width=8, "Hello 🌍" = 8 cols exactly
-        assert_eq!(truncate_with_ellipsis(long_emoji, 11), "Hello 🌍...");
-    }
 
     // ==================== abbreviate_hint tests ====================
 

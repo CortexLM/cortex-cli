@@ -3,6 +3,7 @@
 //! Generates custom agent configuration files for project or personal use.
 
 use async_trait::async_trait;
+use cortex_common::sanitize::sanitize_filename;
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
@@ -19,9 +20,14 @@ impl CreateAgentHandler {
         Self
     }
 
-    /// Sanitize description to create a valid filename.
-    fn sanitize_filename(description: &str) -> String {
-        let sanitized: String = description
+    /// Generate a valid agent name from description.
+    /// Uses cortex_common::sanitize::sanitize_filename for unsafe character handling.
+    fn generate_agent_name(description: &str) -> String {
+        // First sanitize using the common utility
+        let sanitized = sanitize_filename(description);
+        
+        // Then apply agent-specific transformations
+        let result: String = sanitized
             .to_lowercase()
             .chars()
             .map(|c| {
@@ -35,7 +41,7 @@ impl CreateAgentHandler {
             })
             .collect();
 
-        sanitized
+        result
             .split('-')
             .filter(|s| !s.is_empty())
             .collect::<Vec<_>>()
@@ -100,7 +106,7 @@ impl ToolHandler for CreateAgentHandler {
             )));
         }
 
-        let agent_name = Self::sanitize_filename(description);
+        let agent_name = Self::generate_agent_name(description);
         if agent_name.is_empty() {
             return Err(CortexError::InvalidInput(
                 "Could not generate valid agent name from description".to_string(),
@@ -190,7 +196,7 @@ mod tests {
         assert!(tool_result.output.contains("Agent created successfully"));
         assert!(tool_result.output.contains("process-and-transform-data-files"));
 
-        let expected_name = CreateAgentHandler::sanitize_filename(description);
+        let expected_name = CreateAgentHandler::generate_agent_name(description);
         let agent_path = temp_dir.path().join(format!(".cortex/agents/{}.toml", expected_name));
         assert!(agent_path.exists(), "Agent file should exist at {:?}", agent_path);
 
@@ -306,7 +312,7 @@ mod tests {
         let tool_result = result.unwrap();
         assert!(tool_result.success);
 
-        let expected_name = CreateAgentHandler::sanitize_filename(description);
+        let expected_name = CreateAgentHandler::generate_agent_name(description);
         let agent_path = temp_dir.path().join(format!(".cortex/agents/{}.toml", expected_name));
         assert!(agent_path.exists(), "Agent file should exist at {:?}", agent_path);
     }
@@ -346,25 +352,25 @@ mod tests {
     }
 
     #[test]
-    fn test_sanitize_filename() {
+    fn test_generate_agent_name() {
         assert_eq!(
-            CreateAgentHandler::sanitize_filename("Simple Test"),
+            CreateAgentHandler::generate_agent_name("Simple Test"),
             "simple-test"
         );
         assert_eq!(
-            CreateAgentHandler::sanitize_filename("Test with Special!@# Characters"),
+            CreateAgentHandler::generate_agent_name("Test with Special!@# Characters"),
             "test-with-special-characters"
         );
         assert_eq!(
-            CreateAgentHandler::sanitize_filename("Multiple   Spaces"),
+            CreateAgentHandler::generate_agent_name("Multiple   Spaces"),
             "multiple-spaces"
         );
         assert_eq!(
-            CreateAgentHandler::sanitize_filename("CamelCaseTest"),
+            CreateAgentHandler::generate_agent_name("CamelCaseTest"),
             "camelcasetest"
         );
         assert_eq!(
-            CreateAgentHandler::sanitize_filename("test_with_underscores"),
+            CreateAgentHandler::generate_agent_name("test_with_underscores"),
             "test_with_underscores"
         );
     }

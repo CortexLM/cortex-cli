@@ -10,6 +10,9 @@ name = "cortex_update"
 path = "src/lib.rs"
 
 [dependencies]
+# Internal
+cortex-protocol = { workspace = true }
+
 # HTTP
 reqwest = { workspace = true, features = ["json", "stream"] }
 

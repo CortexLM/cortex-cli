@@ -1,6 +1,5 @@
 //! REST API routes and handlers.
 
-use std::path::Component;
 use std::sync::Arc;
 
 use axum::{
@@ -15,30 +14,12 @@ use crate::error::{AppError, AppResult};
 use crate::mdns::{DiscoveredServer, MdnsDiscovery};
 use crate::state::{AppState, CreateSessionOptions, SessionMessage, SessionStatus};
 
+// Use centralized path utilities from cortex-common
+use cortex_common::path_utils::normalize_path;
+
 // ============================================================================
 // Path Traversal Protection
 // ============================================================================
-
-/// Normalizes a path by resolving `.` and `..` components without filesystem access.
-fn normalize_path(path: &std::path::Path) -> std::path::PathBuf {
-    let mut normalized = std::path::PathBuf::new();
-
-    for component in path.components() {
-        match component {
-            Component::ParentDir => {
-                if !normalized.pop() && !path.is_absolute() {
-                    normalized.push("..");
-                }
-            }
-            Component::CurDir => {}
-            _ => {
-                normalized.push(component);
-            }
-        }
-    }
-
-    normalized
-}
 
 /// Validates that a path is safe for file operations.
 /// Prevents path traversal attacks by canonicalizing and checking against allowed roots.

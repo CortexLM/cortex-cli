@@ -1,0 +1,311 @@
+/**
+ * FigmaActivityBar - Pixel-perfect activity bar matching Figma design
+ * Figma node 1579:54342: x:8, y:69, 40×480px
+ * 
+ * Structure:
+ * - Card container: 40×480px with rounded corners and dark background
+ * - Inner padding: 4px
+ * - Icons: 32×32px containers with 20×20px icons, 8px gap (40px total per item)
+ * - Active icon: lime background with dark icon
+ */
+
+import { Component, JSX, splitProps, createSignal, For, Show } from "solid-js";
+import { FigmaIcon, FigmaTooltip, FigmaToggle } from "./primitives";
+
+export interface ActivityBarItem {
+  id: string;
+  icon: string;
+  label: string;
+  badge?: number;
+}
+
+export interface FigmaActivityBarProps {
+  items?: ActivityBarItem[];
+  activeId?: string | null;
+  onItemClick?: (id: string) => void;
+  avatarUrl?: string;
+  onAvatarClick?: () => void;
+  showToggle?: boolean;
+  toggleValue?: boolean;
+  onToggleChange?: (value: boolean) => void;
+  class?: string;
+  style?: JSX.CSSProperties;
+}
+
+// Default navigation items matching Figma design
+const DEFAULT_ITEMS: ActivityBarItem[] = [
+  { id: "home", icon: "home", label: "Home" },
+  { id: "new", icon: "plus", label: "New" },
+  { id: "explorer", icon: "folder", label: "Explorer" },
+  { id: "git", icon: "git", label: "Source Control" },
+  { id: "debug", icon: "play", label: "Run & Debug" },
+  { id: "extensions", icon: "box", label: "Extensions" },
+  { id: "agents", icon: "users", label: "AI Agents" },
+  { id: "packages", icon: "cube", label: "Packages" },
+  { id: "factory", icon: "grid", label: "Factory" },
+  { id: "docs", icon: "book", label: "Documentation" },
+  { id: "maps", icon: "map", label: "Code Maps" },
+  { id: "themes", icon: "paintbrush", label: "Themes" },
+];
+
+export const FigmaActivityBar: Component<FigmaActivityBarProps> = (props) => {
+  const [local, others] = splitProps(props, [
+    "items",
+    "activeId",
+    "onItemClick",
+    "avatarUrl",
+    "onAvatarClick",
+    "showToggle",
+    "toggleValue",
+    "onToggleChange",
+    "class",
+    "style",
+  ]);
+
+  const items = () => local.items || DEFAULT_ITEMS;
+
+  // Main container - 40px width with card background (Figma: Sidebar Container)
+  const containerStyle = (): JSX.CSSProperties => ({
+    display: "flex",
+    "flex-direction": "column",
+    width: "40px",
+    height: "auto", // Auto height based on content
+    "max-height": "calc(100% - 28px)", // Leave space for status bar
+    background: "var(--figma-bg-secondary, #1A1A1A)", // Card background per Figma
+    "border-radius": "12px", // Rounded card corners
+    padding: "0",
+    "flex-shrink": "0",
+    "margin-top": "8px", // Gap from titlebar
+    ...local.style,
+  });
+
+  // Main navigation section - inner container with 4px padding
+  const mainNavStyle = (): JSX.CSSProperties => ({
+    display: "flex",
+    "flex-direction": "column",
+    padding: "4px",
+    gap: "8px", // 40px total per item (32px icon + 8px gap)
+    flex: "1",
+    "overflow-y": "auto",
+    "overflow-x": "hidden",
+  });
+
+  // Bottom section - 40×77px
+  const bottomSectionStyle = (): JSX.CSSProperties => ({
+    display: "flex",
+    "flex-direction": "column",
+    "align-items": "center",
+    padding: "4px",
+    gap: "12px",
+    "border-top": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+  });
+
+  // Hide scrollbar
+  const scrollbarHideStyle = `
+    .figma-activity-bar-nav::-webkit-scrollbar {
+      display: none;
+    }
+  `;
+
+  return (
+    <>
+      <style>{scrollbarHideStyle}</style>
+      <aside class={`${local.class || ""}`} style={containerStyle()} {...others}>
+        {/* Main Navigation */}
+        <nav class="figma-activity-bar-nav" style={mainNavStyle()}>
+          <For each={items()}>
+            {(item) => (
+              <ActivityBarButton
+                item={item}
+                isActive={local.activeId === item.id}
+                onClick={() => local.onItemClick?.(item.id)}
+              />
+            )}
+          </For>
+        </nav>
+
+        {/* Bottom Section */}
+        <div style={bottomSectionStyle()}>
+          {/* Avatar */}
+          <AvatarButton
+            avatarUrl={local.avatarUrl}
+            onClick={local.onAvatarClick}
+          />
+
+          {/* Toggle (if enabled) */}
+          <Show when={local.showToggle}>
+            <FigmaToggle
+              checked={local.toggleValue}
+              onChange={local.onToggleChange}
+              size="sm"
+            />
+          </Show>
+        </div>
+      </aside>
+    </>
+  );
+};
+
+/**
+ * ActivityBarButton - Individual navigation button
+ * Container: 32×32px, Icon: 20×20px, Padding: 6px
+ */
+interface ActivityBarButtonProps {
+  item: ActivityBarItem;
+  isActive: boolean;
+  onClick: () => void;
+}
+
+const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
+  const [isHovered, setIsHovered] = createSignal(false);
+
+  const buttonStyle = (): JSX.CSSProperties => ({
+    position: "relative",
+    display: "flex",
+    "align-items": "center",
+    "justify-content": "center",
+    width: "32px",
+    height: "32px",
+    background: props.isActive || isHovered()
+      ? "var(--figma-bg-hover, rgba(255,255,255,0.05))"
+      : "transparent",
+    border: "none",
+    "border-radius": "var(--figma-radius-md, 8px)",
+    cursor: "pointer",
+    transition: "all var(--figma-transition-fast, 100ms ease)",
+    padding: "0",
+  });
+
+  const activeIndicatorStyle = (): JSX.CSSProperties => ({
+    position: "absolute",
+    left: "0",
+    top: "6px",
+    bottom: "6px",
+    width: "2px",
+    background: "var(--figma-accent-primary, #BFFF00)",
+    "border-radius": "1px",
+    opacity: props.isActive ? "1" : "0",
+    transition: "opacity var(--figma-transition-fast, 100ms ease)",
+  });
+
+  const iconColor = () => {
+    if (props.isActive) return "var(--figma-accent-primary, #BFFF00)";
+    if (isHovered()) return "var(--figma-accent-primary, #BFFF00)";
+    return "var(--figma-text-muted, #808080)";
+  };
+
+  const badgeStyle = (): JSX.CSSProperties => ({
+    position: "absolute",
+    top: "2px",
+    right: "2px",
+    "min-width": "14px",
+    height: "14px",
+    display: "flex",
+    "align-items": "center",
+    "justify-content": "center",
+    padding: "0 4px",
+    background: "var(--figma-accent-primary, #BFFF00)",
+    color: "var(--figma-accent-text, #0D0D0D)",
+    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-size": "9px",
+    "font-weight": "600",
+    "border-radius": "7px",
+    "line-height": "1",
+  });
+
+  return (
+    <FigmaTooltip content={props.item.label} position="right">
+      <button
+        style={buttonStyle()}
+        onClick={props.onClick}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        aria-pressed={props.isActive}
+        aria-label={props.item.label}
+      >
+        {/* Active Indicator */}
+        <div style={activeIndicatorStyle()} />
+
+        {/* Icon */}
+        <FigmaIcon
+          name={props.item.icon}
+          size={20}
+          color={iconColor()}
+          style={{ transition: "color var(--figma-transition-fast, 100ms ease)" }}
+        />
+
+        {/* Badge */}
+        <Show when={(props.item.badge ?? 0) > 0}>
+          <span style={badgeStyle()}>
+            {(props.item.badge ?? 0) > 99 ? "99+" : props.item.badge}
+          </span>
+        </Show>
+      </button>
+    </FigmaTooltip>
+  );
+};
+
+/**
+ * AvatarButton - User avatar button
+ * Size: 32×32px
+ */
+interface AvatarButtonProps {
+  avatarUrl?: string;
+  onClick?: () => void;
+}
+
+const AvatarButton: Component<AvatarButtonProps> = (props) => {
+  const [isHovered, setIsHovered] = createSignal(false);
+
+  const buttonStyle = (): JSX.CSSProperties => ({
+    width: "32px",
+    height: "32px",
+    "border-radius": "50%",
+    background: "var(--figma-bg-tertiary, #262626)",
+    border: isHovered()
+      ? "2px solid var(--figma-accent-primary, #BFFF00)"
+      : "2px solid var(--figma-border-default, rgba(255,255,255,0.2))",
+    cursor: "pointer",
+    display: "flex",
+    "align-items": "center",
+    "justify-content": "center",
+    overflow: "hidden",
+    transition: "border-color var(--figma-transition-fast, 100ms ease)",
+    padding: "0",
+  });
+
+  return (
+    <FigmaTooltip content="Account" position="right">
+      <button
+        style={buttonStyle()}
+        onClick={props.onClick}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        aria-label="User account"
+      >
+        <Show
+          when={props.avatarUrl}
+          fallback={
+            <FigmaIcon
+              name="user"
+              size={18}
+              color="var(--figma-text-muted, #808080)"
+            />
+          }
+        >
+          <img
+            src={props.avatarUrl}
+            alt="User avatar"
+            style={{
+              width: "100%",
+              height: "100%",
+              "object-fit": "cover",
+            }}
+          />
+        </Show>
+      </button>
+    </FigmaTooltip>
+  );
+};
+
+export default FigmaActivityBar;

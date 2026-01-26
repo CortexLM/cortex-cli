@@ -1,6 +1,7 @@
 //! LSP server downloader for auto-downloading language servers from GitHub releases.
 
 use crate::{LspError, Result};
+use cortex_common::path_utils::validate_archive_path;
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -561,71 +562,6 @@ impl LspDownloader {
         )))
     }
 
-    /// Validate that a path does not escape the destination directory.
-    /// Prevents ZIP slip / path traversal attacks.
-    fn validate_path_safe(
-        dest_dir: &Path,
-        entry_name: &str,
-    ) -> std::result::Result<PathBuf, String> {
-        // Reject paths with null bytes
-        if entry_name.contains('\0') {
-            return Err("Path contains null byte".to_string());
-        }
-
-        // Reject absolute paths
-        let entry_path = std::path::Path::new(entry_name);
-        if entry_path.is_absolute() {
-            return Err(format!("Absolute path not allowed: {}", entry_name));
-        }
-
-        // Check for path traversal patterns
-        for component in entry_path.components() {
-            match component {
-                std::path::Component::ParentDir => {
-                    return Err(format!(
-                        "Path traversal (parent directory) not allowed: {}",
-                        entry_name
-                    ));
-                }
-                std::path::Component::Prefix(_) => {
-                    return Err(format!("Path prefix not allowed: {}", entry_name));
-                }
-                std::path::Component::RootDir => {
-                    return Err(format!("Root directory not allowed: {}", entry_name));
-                }
-                _ => {}
-            }
-        }
-
-        // Build the full path
-        let full_path = dest_dir.join(entry_name);
-
-        // Canonicalize destination to resolve any symlinks
-        let canonical_dest = dest_dir
-            .canonicalize()
-            .unwrap_or_else(|_| dest_dir.to_path_buf());
-
-        // For the full path, we can't canonicalize yet since it may not exist
-        // Instead, we verify each component doesn't escape
-        let mut current = canonical_dest.clone();
-        for component in entry_path.components() {
-            if let std::path::Component::Normal(name) = component {
-                current = current.join(name);
-            }
-        }
-
-        // Verify the resolved path is still under dest_dir
-        // This handles edge cases with symlinks in the destination
-        if !current.starts_with(&canonical_dest) {
-            return Err(format!(
-                "Path would escape destination directory: {}",
-                entry_name
-            ));
-        }
-
-        Ok(full_path)
-    }
-
     /// Extract a ZIP archive.
     async fn extract_zip(&self, archive_path: &Path, dest_dir: &Path) -> Result<()> {
         let archive_path = archive_path.to_path_buf();
@@ -643,9 +579,9 @@ impl LspDownloader {
 
                 let entry_name = file.name().to_string();
 
-                // Validate path to prevent directory traversal
-                let outpath = Self::validate_path_safe(&dest_dir, &entry_name)
-                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
+                // Validate path to prevent directory traversal (using centralized path_utils)
+                let outpath = validate_archive_path(&dest_dir, &entry_name)
+                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e.to_string()))?;
 
                 if entry_name.ends_with('/') {
                     std::fs::create_dir_all(&outpath)?;
@@ -684,9 +620,9 @@ impl LspDownloader {
             let entry_path = entry.path()?;
             let entry_name = entry_path.to_string_lossy().to_string();
 
-            // Validate path to prevent directory traversal
-            let outpath = Self::validate_path_safe(dest_dir, &entry_name)
-                .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
+            // Validate path to prevent directory traversal (using centralized path_utils)
+            let outpath = validate_archive_path(dest_dir, &entry_name)
+                .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e.to_string()))?;
 
             let entry_type = entry.header().entry_type();
 
@@ -1389,41 +1325,41 @@ mod tests {
     fn test_path_validation_safe_paths() {
         let dest = std::env::temp_dir().join("test");
 
-        // Normal paths should be accepted
-        assert!(LspDownloader::validate_path_safe(&dest, "file.txt").is_ok());
-        assert!(LspDownloader::validate_path_safe(&dest, "subdir/file.txt").is_ok());
-        assert!(LspDownloader::validate_path_safe(&dest, "a/b/c/file.txt").is_ok());
+        // Normal paths should be accepted (using centralized validate_archive_path)
+        assert!(validate_archive_path(&dest, "file.txt").is_ok());
+        assert!(validate_archive_path(&dest, "subdir/file.txt").is_ok());
+        assert!(validate_archive_path(&dest, "a/b/c/file.txt").is_ok());
     }
 
     #[test]
     fn test_path_validation_traversal_attacks() {
         let dest = std::env::temp_dir().join("test");
 
-        // Parent directory traversal should be rejected
-        assert!(LspDownloader::validate_path_safe(&dest, "../etc/passwd").is_err());
-        assert!(LspDownloader::validate_path_safe(&dest, "foo/../../../etc/passwd").is_err());
-        assert!(LspDownloader::validate_path_safe(&dest, "..").is_err());
-        assert!(LspDownloader::validate_path_safe(&dest, "foo/..").is_err());
+        // Parent directory traversal should be rejected (using centralized validate_archive_path)
+        assert!(validate_archive_path(&dest, "../etc/passwd").is_err());
+        assert!(validate_archive_path(&dest, "foo/../../../etc/passwd").is_err());
+        assert!(validate_archive_path(&dest, "..").is_err());
+        assert!(validate_archive_path(&dest, "foo/..").is_err());
     }
 
     #[test]
     fn test_path_validation_absolute_paths() {
         let dest = std::env::temp_dir().join("test");
 
-        // Absolute paths should be rejected
+        // Absolute paths should be rejected (using centralized validate_archive_path)
         #[cfg(unix)]
-        assert!(LspDownloader::validate_path_safe(&dest, "/etc/passwd").is_err());
+        assert!(validate_archive_path(&dest, "/etc/passwd").is_err());
 
         #[cfg(windows)]
-        assert!(LspDownloader::validate_path_safe(&dest, "C:\\Windows\\System32").is_err());
+        assert!(validate_archive_path(&dest, "C:\\Windows\\System32").is_err());
     }
 
     #[test]
     fn test_path_validation_null_bytes() {
         let dest = std::env::temp_dir().join("test");
 
-        // Null bytes should be rejected
-        assert!(LspDownloader::validate_path_safe(&dest, "file\0.txt").is_err());
+        // Null bytes should be rejected (using centralized validate_archive_path)
+        assert!(validate_archive_path(&dest, "file\0.txt").is_err());
     }
 
     #[test]

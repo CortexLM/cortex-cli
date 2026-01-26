@@ -3,8 +3,8 @@
 //! Provides utilities for extracting git repository information.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
+use cortex_utils_git::run_git_command;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{CortexError, Result};
@@ -143,14 +143,10 @@ impl GitInfo {
 
 /// Find the git root directory.
 pub fn find_git_root(path: &Path) -> Result<PathBuf> {
-    let output = Command::new("git")
-        .args(["rev-parse", "--show-toplevel"])
-        .current_dir(path)
-        .output()
-        .map_err(CortexError::Io)?;
+    let output = run_git_command(&["rev-parse", "--show-toplevel"], path).map_err(CortexError::Io)?;
 
-    if output.status.success() {
-        let root = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if output.success {
+        let root = output.stdout_trimmed().to_string();
         Ok(PathBuf::from(root))
     } else {
         Err(CortexError::NotFound("Not a git repository".to_string()))
@@ -159,18 +155,12 @@ pub fn find_git_root(path: &Path) -> Result<PathBuf> {
 
 /// Run a git command and return trimmed stdout.
 fn git_command(cwd: &Path, args: &[&str]) -> Result<String> {
-    let output = Command::new("git")
-        .args(args)
-        .current_dir(cwd)
-        .output()
-        .map_err(CortexError::Io)?;
+    let output = run_git_command(args, cwd).map_err(CortexError::Io)?;
 
-    if output.status.success() {
-        Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+    if output.success {
+        Ok(output.stdout_trimmed().to_string())
     } else {
-        Err(CortexError::Internal(
-            String::from_utf8_lossy(&output.stderr).to_string(),
-        ))
+        Err(CortexError::Internal(output.stderr))
     }
 }
 

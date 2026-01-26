@@ -5,6 +5,9 @@ edition = "2021"
 description = "LSP (Language Server Protocol) support for Cortex CLI"
 
 [dependencies]
+# Internal crates
+cortex-common = { path = "../cortex-common" }
+
 tokio = { version = "1", features = ["full", "process"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

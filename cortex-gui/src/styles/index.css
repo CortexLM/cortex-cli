@@ -22,6 +22,9 @@
 /* Design tokens define all CSS custom properties - MUST come after Tailwind */
 @import "./design-tokens.css";
 
+/* Figma design system tokens - pixel-perfect UI from Figma */
+@import "./figma-tokens.css";
+
 /* Base styles use design tokens - MUST come after design-tokens */
 @import "./base.css";
 @import "./layout.css";

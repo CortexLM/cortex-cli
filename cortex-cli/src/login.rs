@@ -1,22 +1,18 @@
 //! Login command handlers.
 
+use cortex_common::dirs::get_cortex_home;
 use cortex_common::CliConfigOverrides;
 use cortex_login::{
     AuthMode, CredentialsStoreMode, load_auth, login_with_api_key, logout, safe_format_key,
 };
 use std::io::{IsTerminal, Read};
-use std::path::PathBuf;
-
-/// Get the Cortex home directory.
-fn get_cortex_home() -> PathBuf {
-    dirs::home_dir()
-        .map(|h| h.join(".cortex"))
-        .unwrap_or_else(|| PathBuf::from(".cortex"))
-}
 
 /// Run login with API key.
 pub async fn run_login_with_api_key(_config_overrides: CliConfigOverrides, api_key: String) -> ! {
-    let cortex_home = get_cortex_home();
+    let Some(cortex_home) = get_cortex_home() else {
+        eprintln!("Error: Could not determine home directory");
+        std::process::exit(1);
+    };
 
     match login_with_api_key(&cortex_home, &api_key, CredentialsStoreMode::default()) {
         Ok(()) => {
@@ -36,7 +32,10 @@ pub async fn run_login_with_device_code(
     issuer_base_url: Option<String>,
     client_id: Option<String>,
 ) -> ! {
-    let cortex_home = get_cortex_home();
+    let Some(cortex_home) = get_cortex_home() else {
+        eprintln!("Error: Could not determine home directory");
+        std::process::exit(1);
+    };
 
     let mut opts = cortex_login::device_code_auth::DeviceCodeOptions::new(
         cortex_home,
@@ -61,7 +60,10 @@ pub async fn run_login_with_device_code(
 
 /// Run login status check.
 pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
-    let cortex_home = get_cortex_home();
+    let Some(cortex_home) = get_cortex_home() else {
+        eprintln!("Error: Could not determine home directory");
+        std::process::exit(1);
+    };
 
     match load_auth(&cortex_home, CredentialsStoreMode::default()) {
         Ok(Some(auth)) => match auth.mode {
@@ -95,7 +97,10 @@ pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
 
 /// Run logout.
 pub async fn run_logout(_config_overrides: CliConfigOverrides) -> ! {
-    let cortex_home = get_cortex_home();
+    let Some(cortex_home) = get_cortex_home() else {
+        eprintln!("Error: Could not determine home directory");
+        std::process::exit(1);
+    };
 
     match logout(&cortex_home, CredentialsStoreMode::default()) {
         Ok(true) => {

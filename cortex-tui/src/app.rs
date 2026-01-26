@@ -431,18 +431,7 @@ impl SessionSummary {
 
     /// Get a human-readable relative time string
     pub fn relative_time(&self) -> String {
-        let elapsed = chrono::Utc::now().signed_duration_since(self.timestamp);
-        let secs = elapsed.num_seconds();
-
-        if secs < 60 {
-            "just now".to_string()
-        } else if secs < 3600 {
-            format!("{}m ago", secs / 60)
-        } else if secs < 86400 {
-            format!("{}h ago", secs / 3600)
-        } else {
-            format!("{}d ago", secs / 86400)
-        }
+        cortex_protocol::num_format::format_relative_time_compact(self.timestamp)
     }
 
     pub fn with_message_count(mut self, count: usize) -> Self {

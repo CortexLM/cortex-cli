@@ -12,6 +12,8 @@
 
 use anyhow::{Result, bail};
 use clap::Parser;
+use cortex_common::dirs::get_cortex_home;
+use cortex_protocol::num_format::format_bytes;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -339,7 +341,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
             println!();
             println!("Metadata");
             println!("{}", "-".repeat(40));
-            println!("  Size:     {} bytes", format_size(meta.size));
+            println!("  Size:     {} bytes", format_bytes(meta.size));
             println!(
                 "  Type:     {}",
                 if meta.is_file {
@@ -487,23 +489,6 @@ fn detect_encoding_and_binary(path: &PathBuf) -> (Option<String>, Option<bool>) 
     let is_binary = Some(has_null);
 
     (encoding, is_binary)
-}
-
-/// Format file size in human-readable format.
-fn format_size(bytes: u64) -> String {
-    const KB: u64 = 1024;
-    const MB: u64 = KB * 1024;
-    const GB: u64 = MB * 1024;
-
-    if bytes >= GB {
-        format!("{:.2} GB ({} bytes)", bytes as f64 / GB as f64, bytes)
-    } else if bytes >= MB {
-        format!("{:.2} MB ({} bytes)", bytes as f64 / MB as f64, bytes)
-    } else if bytes >= KB {
-        format!("{:.2} KB ({} bytes)", bytes as f64 / KB as f64, bytes)
-    } else {
-        format!("{} bytes", bytes)
-    }
 }
 
 // =============================================================================
@@ -903,7 +888,7 @@ struct SkillCommand {
 }
 
 async fn run_skill(args: SkillArgs) -> Result<()> {
-    let cortex_home = get_cortex_home();
+    let cortex_home = get_cortex_home_or_default();
     let skills_dir = cortex_home.join("skills");
 
     // Try to find the skill
@@ -1077,7 +1062,7 @@ struct SnapshotInfo {
 }
 
 async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
-    let cortex_home = get_cortex_home();
+    let cortex_home = get_cortex_home_or_default();
     let snapshots_dir = cortex_home.join("snapshots");
 
     let snapshots_dir_exists = snapshots_dir.exists();
@@ -1149,7 +1134,7 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
             }
         );
         println!("  Count:     {}", output.snapshot_count);
-        println!("  Total Size: {}", format_size(output.total_size_bytes));
+        println!("  Total Size: {}", format_bytes(output.total_size_bytes));
 
         if let Some(ref snapshots) = output.session_snapshots {
             println!();
@@ -1162,7 +1147,7 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
                     println!(
                         "  {} ({}) - {}",
                         snap.id,
-                        format_size(snap.size_bytes),
+                        format_bytes(snap.size_bytes),
                         snap.timestamp
                     );
                 }
@@ -1254,7 +1239,7 @@ fn dir_size(path: &PathBuf) -> Result<u64> {
 }
 
 async fn run_paths(args: PathsArgs) -> Result<()> {
-    let cortex_home = get_cortex_home();
+    let cortex_home = get_cortex_home_or_default();
 
     let output = PathsDebugOutput {
         cortex_home: PathInfo::new(cortex_home.clone()),
@@ -1306,7 +1291,7 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
             if let Some(size) = info.size_bytes
                 && size > 0
             {
-                println!("{:>62}", format!("({} )", format_size(size)));
+                println!("{:>62}", format!("({} )", format_bytes(size)));
             }
         }
     }
@@ -1448,11 +1433,9 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
 // Main entry point
 // =============================================================================
 
-/// Get the Cortex home directory.
-fn get_cortex_home() -> PathBuf {
-    dirs::home_dir()
-        .map(|h| h.join(".cortex"))
-        .unwrap_or_else(|| PathBuf::from(".cortex"))
+/// Get the Cortex home directory, with fallback.
+fn get_cortex_home_or_default() -> PathBuf {
+    get_cortex_home().unwrap_or_else(|| PathBuf::from(".cortex"))
 }
 
 impl DebugCli {
@@ -1484,9 +1467,9 @@ mod tests {
     }
 
     #[test]
-    fn test_format_size() {
-        assert_eq!(format_size(500), "500 bytes");
-        assert_eq!(format_size(1024), "1.00 KB (1024 bytes)");
-        assert_eq!(format_size(1048576), "1.00 MB (1048576 bytes)");
+    fn test_format_bytes() {
+        assert_eq!(format_bytes(500), "500 B");
+        assert_eq!(format_bytes(1024), "1.0 KB");
+        assert_eq!(format_bytes(1048576), "1.0 MB");
     }
 }

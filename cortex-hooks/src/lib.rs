@@ -27,6 +27,8 @@ pub enum HookError {
     Io(#[from] std::io::Error),
     #[error("Hook timeout")]
     Timeout,
+    #[error("Invalid hook input: {0}")]
+    InvalidInput(String),
 }
 
 pub type Result<T> = std::result::Result<T, HookError>;

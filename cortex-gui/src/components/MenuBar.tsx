@@ -181,8 +181,19 @@ export function MenuBar(props: MenuBarProps = {}) {
       }
     };
     window.addEventListener("viewmode:change", handleViewModeChange as EventListener);
+    
+    // Listen for titlebar:menu events from TitleBar component
+    const handleTitleBarMenu = (e: CustomEvent<{ menu: string }>) => {
+      const menuName = e.detail.menu;
+      if (menuName) {
+        openMenu(menuName);
+      }
+    };
+    window.addEventListener("titlebar:menu", handleTitleBarMenu as EventListener);
+    
     onCleanup(() => {
       window.removeEventListener("viewmode:change", handleViewModeChange as EventListener);
+      window.removeEventListener("titlebar:menu", handleTitleBarMenu as EventListener);
     });
   });
   

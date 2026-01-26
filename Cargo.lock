@@ -1609,6 +1609,7 @@ dependencies = [
  "cortex-review",
  "cortex-share",
  "cortex-snapshot",
+ "cortex-utils-git",
  "cortex-windows-sandbox",
  "dirs 6.0.0",
  "dunce",
@@ -1671,6 +1672,7 @@ dependencies = [
  "async-channel",
  "cortex-engine",
  "cortex-protocol",
+ "cortex-utils-string",
  "serde",
  "serde_json",
  "tokio",
@@ -1827,6 +1829,7 @@ dependencies = [
 name = "cortex-hooks"
 version = "0.1.0"
 dependencies = [
+ "cortex-common",
  "glob",
  "lazy_static",
  "serde",
@@ -1878,6 +1881,7 @@ name = "cortex-lsp"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "cortex-common",
  "dashmap 5.5.3",
  "dirs 5.0.1",
  "flate2",
@@ -1967,6 +1971,7 @@ name = "cortex-plugins"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "cortex-hooks",
  "dirs 5.0.1",
  "serde",
  "serde_json",
@@ -2017,6 +2022,8 @@ name = "cortex-resume"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "cortex-protocol",
+ "cortex-utils-string",
  "once_cell",
  "serde",
  "serde_json",
@@ -2113,6 +2120,7 @@ dependencies = [
  "cortex-engine",
  "cortex-protocol",
  "cortex-storage",
+ "cortex-utils-string",
  "crossterm",
  "dirs 6.0.0",
  "ratatui",
@@ -2133,6 +2141,7 @@ name = "cortex-update"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "cortex-protocol",
  "dirs 6.0.0",
  "flate2",
  "futures",

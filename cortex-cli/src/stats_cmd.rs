@@ -8,6 +8,7 @@
 
 use anyhow::{Context, Result};
 use clap::Parser;
+use cortex_common::dirs::get_cortex_home;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -88,7 +89,7 @@ struct ModelPricing {
 impl StatsCli {
     /// Run the stats command.
     pub async fn run(self) -> Result<()> {
-        let cortex_home = get_cortex_home();
+        let cortex_home = get_cortex_home_or_default();
         let sessions_dir = cortex_home.join("sessions");
 
         if !sessions_dir.exists() {
@@ -109,11 +110,9 @@ impl StatsCli {
     }
 }
 
-/// Get the Cortex home directory.
-fn get_cortex_home() -> PathBuf {
-    dirs::home_dir()
-        .map(|h| h.join(".cortex"))
-        .unwrap_or_else(|| PathBuf::from(".cortex"))
+/// Get the Cortex home directory, with fallback.
+fn get_cortex_home_or_default() -> PathBuf {
+    get_cortex_home().unwrap_or_else(|| PathBuf::from(".cortex"))
 }
 
 /// Get pricing for a model.

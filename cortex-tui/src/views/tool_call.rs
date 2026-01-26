@@ -3,6 +3,7 @@
 //! Types for displaying tool calls in the UI, including status tracking
 //! and formatted summaries for collapsed/expanded views.
 
+use cortex_utils_string::truncate_with_ellipsis;
 use serde_json::Value;
 
 // ============================================================
@@ -251,12 +252,7 @@ fn shorten_path(path: &str) -> String {
 
 /// Truncate a string to a maximum length, adding ellipsis if needed
 fn truncate_str(s: &str, max_len: usize) -> String {
-    let s = s.trim();
-    if s.len() <= max_len {
-        s.to_string()
-    } else {
-        format!("{}...", &s[..max_len.saturating_sub(3)])
-    }
+    truncate_with_ellipsis(s.trim(), max_len)
 }
 
 /// Format the first argument value for display

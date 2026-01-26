@@ -11,6 +11,8 @@
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
+use cortex_common::path_utils::validate_path_safe_simple;
+use cortex_protocol::num_format::format_bytes;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -141,7 +143,7 @@ impl UninstallCli {
         for (category, items) in &items_by_category {
             println!("\n  {category}:");
             for item in items {
-                let size_str = format_size(item.size);
+                let size_str = format_bytes(item.size);
                 let sudo_indicator = if item.requires_sudo {
                     " (requires sudo)"
                 } else {
@@ -160,7 +162,7 @@ impl UninstallCli {
         }
 
         println!("\n{}", "-".repeat(50));
-        println!("Total space to free: {}", format_size(total_size));
+        println!("Total space to free: {}", format_bytes(total_size));
 
         if has_sudo_items {
             println!("\n⚠️  Some items require elevated privileges to remove.");
@@ -232,7 +234,7 @@ impl UninstallCli {
         println!("\n{}", "=".repeat(50));
         println!("Uninstall Summary:");
         println!("  Items removed: {removed_count}/{}", items_to_remove.len());
-        println!("  Space freed: {}", format_size(total_size));
+        println!("  Space freed: {}", format_bytes(total_size));
 
         if !errors.is_empty() {
             println!("\n⚠️  Some items could not be removed:");
@@ -657,23 +659,6 @@ fn get_dir_size(path: &Path) -> u64 {
     total
 }
 
-/// Format bytes as human-readable size.
-fn format_size(bytes: u64) -> String {
-    const KB: u64 = 1024;
-    const MB: u64 = KB * 1024;
-    const GB: u64 = MB * 1024;
-
-    if bytes >= GB {
-        format!("{:.2} GB", bytes as f64 / GB as f64)
-    } else if bytes >= MB {
-        format!("{:.2} MB", bytes as f64 / MB as f64)
-    } else if bytes >= KB {
-        format!("{:.2} KB", bytes as f64 / KB as f64)
-    } else {
-        format!("{bytes} bytes")
-    }
-}
-
 /// Check if a path requires sudo to modify.
 fn path_requires_sudo(path: &Path) -> bool {
     let path_str = path.to_string_lossy();
@@ -779,7 +764,16 @@ fn remove_item(item: &RemovalItem) -> Result<()> {
 }
 
 /// Validate that a path is safe to delete.
+///
+/// This function performs both generic path validation (using cortex-common) and
+/// uninstall-specific validation to ensure we don't accidentally delete system files.
 fn validate_path_safety(path: &Path) -> Result<()> {
+    // First, use common path validation for basic safety checks (traversal, invalid chars)
+    // Note: We pass None for allowed_root since we have our own root validation logic below
+    if let Err(e) = validate_path_safe_simple(path, None) {
+        bail!("Path validation failed: {}", e);
+    }
+
     let path_str = path.to_string_lossy();
     let canonical = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
     let canonical_str = canonical.to_string_lossy();
@@ -809,14 +803,14 @@ fn validate_path_safety(path: &Path) -> Result<()> {
         bail!("Refusing to delete home directory");
     }
 
-    // Ensure path contains "Cortex" somewhere (sanity check)
-    if !path_str.to_lowercase().contains("Cortex") {
-        // Allow common binary locations even without "Cortex" in parent path
+    // Ensure path contains "cortex" somewhere (sanity check)
+    if !path_str.to_lowercase().contains("cortex") {
+        // Allow common binary locations even without "cortex" in parent path
         let is_binary = path
             .file_name()
             .map(|n| {
                 let name = n.to_string_lossy().to_lowercase();
-                name == "Cortex" || name == "Cortex.exe" || name == "Cortex.old"
+                name == "cortex" || name == "cortex.exe" || name == "cortex.old"
             })
             .unwrap_or(false);
 
@@ -919,13 +913,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_format_size() {
-        assert_eq!(format_size(0), "0 bytes");
-        assert_eq!(format_size(512), "512 bytes");
-        assert_eq!(format_size(1024), "1.00 KB");
-        assert_eq!(format_size(1536), "1.50 KB");
-        assert_eq!(format_size(1048576), "1.00 MB");
-        assert_eq!(format_size(1073741824), "1.00 GB");
+    fn test_format_bytes() {
+        assert_eq!(format_bytes(0), "0 B");
+        assert_eq!(format_bytes(512), "512 B");
+        assert_eq!(format_bytes(1024), "1.0 KB");
+        assert_eq!(format_bytes(1536), "1.5 KB");
+        assert_eq!(format_bytes(1048576), "1.0 MB");
+        assert_eq!(format_bytes(1073741824), "1.0 GB");
     }
 
     #[test]

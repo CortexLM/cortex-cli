@@ -13,18 +13,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
 use std::collections::HashMap;
 use std::sync::Arc;
-use thiserror::Error;
 
-/// Hook execution errors.
-#[derive(Error, Debug)]
-pub enum HookError {
-    #[error("Hook execution failed: {0}")]
-    ExecutionError(String),
-    #[error("Hook not found: {0}")]
-    NotFound(String),
-    #[error("Invalid hook input: {0}")]
-    InvalidInput(String),
-}
+// Re-export HookError from cortex-hooks for unified error handling
+pub use cortex_hooks::HookError;
 
 pub type HookResult<T> = Result<T, HookError>;
 

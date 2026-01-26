@@ -18,6 +18,7 @@ workspace = true
 cortex-protocol = { workspace = true }
 cortex-common = { workspace = true }
 cortex-mcp-types = { path = "../cortex-mcp-types" }
+cortex-utils-git = { path = "../cortex-utils/git" }
 
 # New feature crates (Phase 1)
 cortex-lsp = { path = "../cortex-lsp" }

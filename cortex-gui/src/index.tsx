@@ -92,8 +92,8 @@ const Welcome = lazy(() => import("./pages/Welcome"));
 // Uses dynamic import with explicit chunk name for better caching
 const Session = lazy(() => import("./pages/Session"));
 
-// Layout component - lazy loaded to defer heavy UI framework imports
-const Layout = lazy(() => import("@/components/Layout").then(m => ({ default: m.Layout })));
+// Layout component - Figma pixel-perfect design (replaces old Layout.tsx)
+const Layout = lazy(() => import("@/components/figma/FigmaDesktopLayout").then(m => ({ default: m.FigmaDesktopLayout })));
 
 // ============================================================================
 // INITIAL RENDER OPTIMIZATION: Minimal Fallback
@@ -104,7 +104,7 @@ const Layout = lazy(() => import("@/components/Layout").then(m => ({ default: m.
 const MinimalFallback = () => (
   <div style={{ 
     "min-height": "100vh", 
-    background: "transparent",
+    background: "#0D0D0D",
     display: "flex",
     "align-items": "center",
     "justify-content": "center"
@@ -113,7 +113,7 @@ const MinimalFallback = () => (
       width: "24px", 
       height: "24px", 
       border: "2px solid rgba(255,255,255,0.1)",
-      "border-top-color": "#f38518",
+      "border-top-color": "#BFFF00",
       "border-radius": "50%",
       animation: "spin 0.8s linear infinite"
     }} />

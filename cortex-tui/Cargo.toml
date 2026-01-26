@@ -16,6 +16,7 @@ cortex-engine = { workspace = true }
 cortex-protocol = { workspace = true }
 cortex-storage = { workspace = true }
 cortex-common = { workspace = true }
+cortex-utils-string = { path = "../cortex-utils/string" }
 
 # TUI framework
 ratatui = { workspace = true }
