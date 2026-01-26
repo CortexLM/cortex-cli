@@ -235,7 +235,7 @@ enum Commands {
 #[derive(Args)]
 struct ExecCommand {
     /// Prompt to execute
-    #[arg(required = true)]
+    #[arg(required = true, allow_hyphen_values = true)]
     prompt: String,
 
     /// Output format (human, json, jsonl)
