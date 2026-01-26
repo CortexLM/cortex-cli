@@ -65,7 +65,7 @@ struct InteractiveArgs {
     #[arg(short, long)]
     model: Option<String>,
 
-    /// Use local open source model provider
+    /// Use local open source model provider (supported: ollama)
     #[arg(long = "oss", default_value_t = false)]
     oss: bool,
 
