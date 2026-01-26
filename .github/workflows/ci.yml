@@ -13,7 +13,7 @@ env:
 jobs:
   fmt:
     name: Format
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -23,7 +23,7 @@ jobs:
 
   clippy:
     name: Clippy
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux dependencies
@@ -44,11 +44,11 @@ jobs:
       matrix:
         include:
           - name: ubuntu
-            runner: blacksmith-32vcpu-ubuntu-2404
+            runner: ubuntu-latest
           - name: macos
             runner: macos-latest
           - name: windows
-            runner: windows-64-cli
+            runner: windows-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux dependencies
@@ -71,11 +71,11 @@ jobs:
       matrix:
         include:
           - name: ubuntu
-            runner: blacksmith-32vcpu-ubuntu-2404
+            runner: ubuntu-latest
           - name: macos
             runner: macos-latest
           - name: windows
-            runner: windows-64-cli
+            runner: windows-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux dependencies
@@ -98,11 +98,11 @@ jobs:
       matrix:
         include:
           - name: ubuntu
-            runner: blacksmith-32vcpu-ubuntu-2404
+            runner: ubuntu-latest
           - name: macos
             runner: macos-latest
           - name: windows
-            runner: windows-64-cli
+            runner: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -130,7 +130,7 @@ jobs:
 
   audit:
     name: Security Audit
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     permissions:
       checks: write
       contents: read
