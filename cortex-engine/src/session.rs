@@ -1374,8 +1374,21 @@ impl Session {
             let _ = recorder.record_event(&event);
         }
 
-        // Non-blocking send - never wait
-        let _ = self.event_tx.try_send(event);
+        // Non-blocking send
+        // If the channel is closed (receiver dropped), we should stop the session
+        match self.event_tx.try_send(event) {
+            Ok(_) => {}
+            Err(async_channel::TrySendError::Full(_)) => {
+                // Channel full - dropping event (shouldn't happen with unbounded)
+                tracing::warn!("Event channel full, dropping event");
+            }
+            Err(async_channel::TrySendError::Closed(_)) => {
+                // Channel closed - receiver is gone (e.g. pipe broken)
+                tracing::info!("Event channel closed, stopping session");
+                self.running = false;
+                self.cancelled.store(true, Ordering::SeqCst);
+            }
+        }
     }
 
     /// Resume a session from a rollout file.
