@@ -30,6 +30,7 @@ cortex-common = { workspace = true, features = ["cli"] }
 cortex-login = { workspace = true }
 cortex-process-hardening = { workspace = true }
 cortex-app-server = { workspace = true }
+cortex-share = { workspace = true }
 
 clap = { workspace = true }
 clap_complete = { workspace = true }

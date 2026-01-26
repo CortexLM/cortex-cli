@@ -131,6 +131,7 @@ cortex-storage = { path = "cortex-storage" }
 cortex-core = { path = "cortex-core" }
 cortex-tui = { path = "cortex-tui" }
 cortex-update = { path = "cortex-update" }
+cortex-share = { path = "cortex-share" }
 
 # OpenTUI crates
 opentui = { path = "opentui-rs" }

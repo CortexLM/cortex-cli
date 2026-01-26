@@ -1492,6 +1492,7 @@ dependencies = [
  "cortex-login",
  "cortex-process-hardening",
  "cortex-protocol",
+ "cortex-share",
  "cortex-tui",
  "ctor 0.5.0",
  "dirs 6.0.0",
