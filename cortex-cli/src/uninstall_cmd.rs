@@ -329,9 +329,45 @@ fn collect_removal_items() -> Result<Vec<RemovalItem>> {
 fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     let mut items = Vec::new();
 
-    // Current executable
+    // Try to find the actual binary location using PATH lookup
+    // This ensures we show the real installed location, not just hardcoded paths
+    #[cfg(target_os = "windows")]
+    let binary_names = ["Cortex.exe", "Cortex"];
+    #[cfg(not(target_os = "windows"))]
+    let binary_names = ["Cortex"];
+
+    for binary_name in binary_names {
+        if let Ok(path_binary) = which::which(binary_name) {
+            if path_binary.exists() && !items.iter().any(|i: &RemovalItem| i.path == path_binary) {
+                items.push(RemovalItem {
+                    path: path_binary.clone(),
+                    description: "Cortex binary (found in PATH)".to_string(),
+                    size: get_file_size(&path_binary),
+                    requires_sudo: path_requires_sudo(&path_binary),
+                    category: RemovalCategory::Binary,
+                });
+
+                // Check for backup file (Cortex.old)
+                let backup_path = path_binary.with_extension("old");
+                if backup_path.exists()
+                    && !items.iter().any(|i: &RemovalItem| i.path == backup_path)
+                {
+                    items.push(RemovalItem {
+                        path: backup_path.clone(),
+                        description: "Upgrade backup binary".to_string(),
+                        size: get_file_size(&backup_path),
+                        requires_sudo: path_requires_sudo(&backup_path),
+                        category: RemovalCategory::Binary,
+                    });
+                }
+            }
+        }
+    }
+
+    // Fallback: Current executable (if not already added via PATH lookup)
     if let Ok(current_exe) = std::env::current_exe()
         && current_exe.exists()
+        && !items.iter().any(|i| i.path == current_exe)
     {
         items.push(RemovalItem {
             path: current_exe.clone(),
@@ -343,7 +379,7 @@ fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
 
         // Check for backup file (Cortex.old)
         let backup_path = current_exe.with_extension("old");
-        if backup_path.exists() {
+        if backup_path.exists() && !items.iter().any(|i| i.path == backup_path) {
             items.push(RemovalItem {
                 path: backup_path.clone(),
                 description: "Upgrade backup binary".to_string(),
@@ -354,7 +390,7 @@ fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
         }
     }
 
-    // Common binary locations
+    // Common binary locations (as fallback for paths not in PATH)
     let binary_locations = [
         home_dir.join(".local").join("bin").join("Cortex"),
         home_dir.join(".cargo").join("bin").join("Cortex"),
@@ -526,10 +562,11 @@ fn collect_cortex_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
 fn collect_windows_items() -> Result<Vec<RemovalItem>> {
     let mut items = Vec::new();
 
-    // %LOCALAPPDATA%\Cortex
+    // %LOCALAPPDATA%\Cortex - only add if it contains Cortex-related files
     if let Some(local_app_data) = dirs::data_local_dir() {
         let cortex_dir = local_app_data.join("Cortex");
-        if cortex_dir.exists() {
+        // Verify the directory exists and contains Cortex binary or data
+        if cortex_dir.exists() && contains_cortex_files(&cortex_dir) {
             items.push(RemovalItem {
                 path: cortex_dir.clone(),
                 description: "Windows local app data".to_string(),
@@ -555,6 +592,25 @@ fn collect_windows_items() -> Result<Vec<RemovalItem>> {
     }
 
     Ok(items)
+}
+
+/// Check if a directory contains Cortex-related files (binary or config).
+#[cfg(target_os = "windows")]
+fn contains_cortex_files(dir: &Path) -> bool {
+    if !dir.exists() {
+        return false;
+    }
+    // Check for common Cortex files
+    let cortex_exe = dir.join("Cortex.exe");
+    let cortex_binary = dir.join("Cortex");
+    let config_file = dir.join("config.toml");
+
+    cortex_exe.exists() || cortex_binary.exists() || config_file.exists() || {
+        // Also check if directory is non-empty (has any files/subdirs)
+        fs::read_dir(dir)
+            .map(|mut d| d.next().is_some())
+            .unwrap_or(false)
+    }
 }
 
 /// Collect shell completion file locations.
