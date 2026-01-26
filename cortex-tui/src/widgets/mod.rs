@@ -49,9 +49,9 @@ pub use key_hints::{HintContext, KeyHints};
 pub use model_picker::{ModelItem, ModelPicker, ModelPickerState};
 pub use provider_picker::{PickerFocus, ProviderItem, ProviderPicker, ProviderPickerState};
 pub use selection_list::{SelectionItem, SelectionList, SelectionResult};
+pub use skill_picker::{SkillEntry, SkillPicker};
 pub use status_indicator::{StatusIndicator, fmt_elapsed_compact};
 pub use toast::{Toast, ToastLevel, ToastManager, ToastPosition, ToastWidget};
 pub use transcript_overlay::{
     TranscriptOverlay, TranscriptOverlayColors, TranscriptOverlayState, render_transcript_overlay,
 };
-pub use skill_picker::{SkillEntry, SkillPicker};

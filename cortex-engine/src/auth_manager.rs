@@ -344,9 +344,11 @@ impl AuthManager {
     ///
     /// Returns `None` if no token is cached or if the cached token is expired.
     pub fn auth_cached(&self) -> Option<AuthToken> {
-        // Use blocking read for sync access
-        let cache = self.cache.blocking_read();
-        cache.token.as_ref().filter(|t| !t.is_expired()).cloned()
+        // Try non-blocking read first, fall back to try_read
+        match self.cache.try_read() {
+            Ok(cache) => cache.token.as_ref().filter(|t| !t.is_expired()).cloned(),
+            Err(_) => None, // Lock contention, return None
+        }
     }
 
     /// Force reload authentication from storage.
@@ -392,10 +394,7 @@ impl AuthManager {
         let auth_file = self.config.cortex_home.join("auth.json");
         if auth_file.exists() {
             if let Err(e) = tokio::fs::remove_file(&auth_file).await {
-                warn!(
-                    "AuthManager.logout: failed to remove auth file: {}",
-                    e
-                );
+                warn!("AuthManager.logout: failed to remove auth file: {}", e);
             }
         }
 
@@ -438,7 +437,10 @@ impl AuthManager {
         refresh_token: Option<&str>,
         expires_at: Option<u64>,
     ) -> AuthResult<()> {
-        debug!("AuthManager.save_oauth_tokens: saving tokens for {}", provider);
+        debug!(
+            "AuthManager.save_oauth_tokens: saving tokens for {}",
+            provider
+        );
 
         // Save access token
         let access_account = format!("access_token_{}", provider);
@@ -477,7 +479,8 @@ impl AuthManager {
             let cache = self.cache.read().await;
             if let Some(ref token) = cache.token {
                 token.can_refresh()
-                    && (token.expires_soon(self.config.refresh_threshold_secs) || token.is_expired())
+                    && (token.expires_soon(self.config.refresh_threshold_secs)
+                        || token.is_expired())
             } else {
                 false
             }
@@ -495,10 +498,7 @@ impl AuthManager {
         self.reload().await?;
 
         let cache = self.cache.read().await;
-        cache
-            .token
-            .clone()
-            .ok_or(AuthError::NotAuthenticated)
+        cache.token.clone().ok_or(AuthError::NotAuthenticated)
     }
 
     /// Internal: Attempt to refresh the token.
@@ -511,9 +511,8 @@ impl AuthManager {
                 .and_then(|t| t.refresh_token().map(|s| s.to_string()))
         };
 
-        let refresh_token = refresh_token.ok_or_else(|| {
-            AuthError::RefreshFailed("No refresh token available".to_string())
-        })?;
+        let refresh_token = refresh_token
+            .ok_or_else(|| AuthError::RefreshFailed("No refresh token available".to_string()))?;
 
         // Note: Actual token refresh would be implemented here
         // This would involve calling the OAuth provider's token endpoint
@@ -587,11 +586,7 @@ impl AuthManager {
                 }
                 Ok(None) => continue,
                 Err(e) => {
-                    trace!(
-                        "AuthManager: keyring load error for {}: {}",
-                        provider,
-                        e
-                    );
+                    trace!("AuthManager: keyring load error for {}: {}", provider, e);
                     continue;
                 }
             }
@@ -627,8 +622,8 @@ impl AuthManager {
             .map_err(AuthError::IoError)?;
 
         // Parse the auth file
-        let auth_data: serde_json::Value = serde_json::from_str(&content)
-            .map_err(|e| AuthError::ParseError(e.to_string()))?;
+        let auth_data: serde_json::Value =
+            serde_json::from_str(&content).map_err(|e| AuthError::ParseError(e.to_string()))?;
 
         // Check for API key
         if let Some(api_key) = auth_data.get("OPENAI_API_KEY").and_then(|v| v.as_str()) {
@@ -757,9 +752,8 @@ mod tests {
     #[test]
     fn test_auth_token_with_expiry() {
         let future_time = current_timestamp() + 3600;
-        let token = AuthToken::new("test-token", "Bearer", "openai")
-            .with_expiry(future_time);
-        
+        let token = AuthToken::new("test-token", "Bearer", "openai").with_expiry(future_time);
+
         assert!(!token.is_expired());
         assert!(!token.expires_soon(300));
     }
@@ -767,17 +761,16 @@ mod tests {
     #[test]
     fn test_auth_token_expired() {
         let past_time = current_timestamp() - 100;
-        let token = AuthToken::new("test-token", "Bearer", "openai")
-            .with_expiry(past_time);
-        
+        let token = AuthToken::new("test-token", "Bearer", "openai").with_expiry(past_time);
+
         assert!(token.is_expired());
     }
 
     #[test]
     fn test_auth_token_with_refresh() {
-        let token = AuthToken::new("test-token", "Bearer", "openai")
-            .with_refresh_token("refresh-token");
-        
+        let token =
+            AuthToken::new("test-token", "Bearer", "openai").with_refresh_token("refresh-token");
+
         assert!(token.can_refresh());
         assert_eq!(token.refresh_token(), Some("refresh-token"));
     }
@@ -793,7 +786,10 @@ mod tests {
         let config = AuthManagerConfig::default();
         assert!(config.auto_refresh);
         assert!(config.enable_env_api_key);
-        assert_eq!(config.refresh_threshold_secs, DEFAULT_REFRESH_THRESHOLD_SECS);
+        assert_eq!(
+            config.refresh_threshold_secs,
+            DEFAULT_REFRESH_THRESHOLD_SECS
+        );
     }
 
     #[test]

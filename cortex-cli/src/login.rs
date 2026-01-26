@@ -1,7 +1,7 @@
 //! Login command handlers.
 
-use cortex_common::dirs::get_cortex_home;
 use cortex_common::CliConfigOverrides;
+use cortex_common::dirs::get_cortex_home;
 use cortex_login::{
     AuthMode, CredentialsStoreMode, load_auth, login_with_api_key, logout, safe_format_key,
 };

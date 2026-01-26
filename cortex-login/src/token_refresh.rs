@@ -11,8 +11,8 @@
 
 use std::time::{Duration, SystemTime};
 
-use crate::error::{AuthError, AuthErrorKind};
 use crate::SecureAuthData;
+use crate::error::{AuthError, AuthErrorKind};
 
 /// Configuration for token refresh behavior.
 #[derive(Debug, Clone)]
@@ -88,7 +88,9 @@ impl std::fmt::Display for RefreshError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             RefreshError::Expired => write!(f, "Access token expired"),
-            RefreshError::Exhausted => write!(f, "Refresh token exhausted, re-authentication required"),
+            RefreshError::Exhausted => {
+                write!(f, "Refresh token exhausted, re-authentication required")
+            }
             RefreshError::Revoked => write!(f, "Token has been revoked"),
             RefreshError::Network(msg) => write!(f, "Network error: {}", msg),
             RefreshError::InvalidResponse(msg) => write!(f, "Invalid response: {}", msg),
@@ -107,7 +109,9 @@ impl From<RefreshError> for AuthError {
             RefreshError::Exhausted => AuthError::new(AuthErrorKind::RefreshTokenExhausted),
             RefreshError::Revoked => AuthError::new(AuthErrorKind::TokenRevoked),
             RefreshError::Network(msg) => AuthError::new(AuthErrorKind::Network(msg)),
-            RefreshError::InvalidResponse(msg) => AuthError::new(AuthErrorKind::InvalidResponse(msg)),
+            RefreshError::InvalidResponse(msg) => {
+                AuthError::new(AuthErrorKind::InvalidResponse(msg))
+            }
             RefreshError::NoRefreshToken => AuthError::new(AuthErrorKind::NoRefreshToken),
             RefreshError::ConfigError(msg) => AuthError::new(AuthErrorKind::Configuration(msg)),
         }
@@ -204,7 +208,9 @@ pub async fn try_refresh_token(
 
                 // Don't retry for certain error types
                 match &last_error {
-                    RefreshError::Revoked | RefreshError::Exhausted | RefreshError::NoRefreshToken => {
+                    RefreshError::Revoked
+                    | RefreshError::Exhausted
+                    | RefreshError::NoRefreshToken => {
                         break;
                     }
                     _ => continue,
@@ -286,7 +292,10 @@ async fn perform_token_refresh(
         if error == "invalid_grant" {
             return Err(RefreshError::Exhausted);
         }
-        return Err(RefreshError::InvalidResponse(format!("{}: {}", error, desc)));
+        return Err(RefreshError::InvalidResponse(format!(
+            "{}: {}",
+            error, desc
+        )));
     }
 
     // Calculate new expiration time
@@ -295,7 +304,9 @@ async fn perform_token_refresh(
         .map(|secs| chrono::Utc::now().timestamp() + secs as i64);
 
     // Use new refresh token if provided, otherwise keep the old one
-    let new_refresh_token = token.refresh_token.unwrap_or_else(|| refresh_token.to_string());
+    let new_refresh_token = token
+        .refresh_token
+        .unwrap_or_else(|| refresh_token.to_string());
 
     Ok(SecureAuthData::with_oauth(
         token.access_token,
@@ -368,10 +379,7 @@ mod tests {
 
     #[test]
     fn test_refresh_error_display() {
-        assert_eq!(
-            format!("{}", RefreshError::Expired),
-            "Access token expired"
-        );
+        assert_eq!(format!("{}", RefreshError::Expired), "Access token expired");
         assert_eq!(
             format!("{}", RefreshError::Network("timeout".to_string())),
             "Network error: timeout"

@@ -33,11 +33,7 @@ pub fn format_relative_time(time: DateTime<Utc>) -> String {
 
     let months = days / 30;
     if months < 12 {
-        return format!(
-            "{} month{} ago",
-            months,
-            if months == 1 { "" } else { "s" }
-        );
+        return format!("{} month{} ago", months, if months == 1 { "" } else { "s" });
     }
 
     let years = days / 365;
@@ -170,10 +166,7 @@ mod tests {
 
         // Days
         assert_eq!(format_relative_time(now - TimeDelta::days(1)), "1 day ago");
-        assert_eq!(
-            format_relative_time(now - TimeDelta::days(5)),
-            "5 days ago"
-        );
+        assert_eq!(format_relative_time(now - TimeDelta::days(5)), "5 days ago");
 
         // Months
         assert_eq!(

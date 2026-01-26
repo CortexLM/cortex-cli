@@ -3,13 +3,11 @@
 //! This module provides functions to create and manage local Windows users
 //! for sandbox isolation. Note: Creating users requires administrator privileges.
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use std::ptr;
 use windows_sys::Win32::NetworkManagement::NetManagement::{
-    NetUserAdd, NetUserDel, NetLocalGroupAddMembers,
-    USER_INFO_1, LOCALGROUP_MEMBERS_INFO_3,
-    USER_PRIV_USER, UF_SCRIPT, UF_DONT_EXPIRE_PASSWD,
-    NERR_Success,
+    LOCALGROUP_MEMBERS_INFO_3, NERR_Success, NetLocalGroupAddMembers, NetUserAdd, NetUserDel,
+    UF_DONT_EXPIRE_PASSWD, UF_SCRIPT, USER_INFO_1, USER_PRIV_USER,
 };
 
 use super::winutil::str_to_wide;
@@ -65,8 +63,8 @@ pub fn create_sandbox_user(username: &str, password: &str) -> Result<()> {
     // SAFETY: user_info contains valid pointers to null-terminated strings
     let result = unsafe {
         NetUserAdd(
-            ptr::null(),  // local computer
-            1,            // level
+            ptr::null(), // local computer
+            1,           // level
             &user_info as *const _ as *const u8,
             &mut parm_err,
         )
@@ -75,7 +73,9 @@ pub fn create_sandbox_user(username: &str, password: &str) -> Result<()> {
     if result != NERR_Success {
         return Err(anyhow!(
             "Failed to create user '{}': error {} (param {})",
-            username, result, parm_err
+            username,
+            result,
+            parm_err
         ));
     }
 
@@ -95,7 +95,7 @@ pub fn delete_sandbox_user(username: &str) -> Result<()> {
     // SAFETY: wide_username is null-terminated
     let result = unsafe {
         NetUserDel(
-            ptr::null(),  // local computer
+            ptr::null(), // local computer
             wide_username.as_ptr(),
         )
     };
@@ -103,7 +103,8 @@ pub fn delete_sandbox_user(username: &str) -> Result<()> {
     if result != NERR_Success {
         return Err(anyhow!(
             "Failed to delete user '{}': error {}",
-            username, result
+            username,
+            result
         ));
     }
 
@@ -126,18 +127,20 @@ pub fn add_user_to_group(username: &str, group_name: &str) -> Result<()> {
     // SAFETY: member_info contains valid pointer to null-terminated string
     let result = unsafe {
         NetLocalGroupAddMembers(
-            ptr::null(),  // local computer
+            ptr::null(), // local computer
             wide_group.as_ptr(),
-            3,            // level
+            3, // level
             &member_info as *const _ as *const u8,
-            1,            // total entries
+            1, // total entries
         )
     };
 
     if result != NERR_Success {
         return Err(anyhow!(
             "Failed to add '{}' to group '{}': error {}",
-            username, group_name, result
+            username,
+            group_name,
+            result
         ));
     }
 
@@ -150,10 +153,10 @@ pub fn add_user_to_group(username: &str, group_name: &str) -> Result<()> {
 pub fn create_sandbox_user_with_random_password(username: &str) -> Result<SandboxUser> {
     let password = generate_secure_password();
     create_sandbox_user(username, &password)?;
-    
+
     // Try to add to Users group (may fail if already member)
     let _ = add_user_to_group(username, "Users");
-    
+
     Ok(SandboxUser {
         username: username.to_string(),
         password,
@@ -164,9 +167,10 @@ pub fn create_sandbox_user_with_random_password(username: &str) -> Result<Sandbo
 /// Generate a cryptographically secure password.
 fn generate_secure_password() -> String {
     use rand::Rng;
-    const CHARSET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
+    const CHARSET: &[u8] =
+        b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
     let mut rng = rand::thread_rng();
-    
+
     (0..24)
         .map(|_| {
             let idx = rng.r#gen_range(0..CHARSET.len());
@@ -180,7 +184,7 @@ pub fn user_exists(username: &str) -> bool {
     // Try to get user info - if it fails, user doesn't exist
     // For simplicity, we'll try to delete and catch the specific error
     // In production, would use NetUserGetInfo
-    
+
     // This is a placeholder - proper implementation would use NetUserGetInfo
     false
 }
@@ -205,13 +209,13 @@ mod tests {
     fn test_create_delete_user() {
         let username = "cortex_test_user_12345";
         let password = "TestP@ssw0rd!";
-        
+
         // Clean up if exists
         let _ = delete_sandbox_user(username);
-        
+
         // Create
         create_sandbox_user(username, password).unwrap();
-        
+
         // Delete
         delete_sandbox_user(username).unwrap();
     }

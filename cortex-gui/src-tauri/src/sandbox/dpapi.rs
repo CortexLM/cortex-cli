@@ -3,13 +3,12 @@
 //! This module provides encryption/decryption using Windows DPAPI,
 //! which ties encrypted data to the current user or machine.
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use std::ptr;
-use windows_sys::Win32::Security::Cryptography::{
-    CryptProtectData, CryptUnprotectData, CRYPTPROTECT_LOCAL_MACHINE,
-    CRYPT_INTEGER_BLOB,
-};
 use windows_sys::Win32::Foundation::LocalFree;
+use windows_sys::Win32::Security::Cryptography::{
+    CRYPT_INTEGER_BLOB, CRYPTPROTECT_LOCAL_MACHINE, CryptProtectData, CryptUnprotectData,
+};
 
 /// Encryption scope for DPAPI.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,10 +47,10 @@ pub fn encrypt(data: &[u8], scope: DpapiScope) -> Result<Vec<u8>> {
     let result = unsafe {
         CryptProtectData(
             &mut input_blob,
-            ptr::null(),      // description
-            ptr::null_mut(),  // optional entropy
-            ptr::null_mut(),  // reserved
-            ptr::null_mut(),  // prompt struct
+            ptr::null(),     // description
+            ptr::null_mut(), // optional entropy
+            ptr::null_mut(), // reserved
+            ptr::null_mut(), // prompt struct
             flags,
             &mut output_blob,
         )
@@ -98,11 +97,11 @@ pub fn decrypt(encrypted: &[u8]) -> Result<Vec<u8>> {
     let result = unsafe {
         CryptUnprotectData(
             &mut input_blob,
-            ptr::null_mut(),  // description output
-            ptr::null_mut(),  // optional entropy
-            ptr::null_mut(),  // reserved
-            ptr::null_mut(),  // prompt struct
-            0,                // flags
+            ptr::null_mut(), // description output
+            ptr::null_mut(), // optional entropy
+            ptr::null_mut(), // reserved
+            ptr::null_mut(), // prompt struct
+            0,               // flags
             &mut output_blob,
         )
     };
@@ -144,10 +143,10 @@ mod tests {
     #[test]
     fn test_encrypt_decrypt_roundtrip() {
         let original = b"Hello, World!";
-        
+
         let encrypted = encrypt(original, DpapiScope::CurrentUser).unwrap();
         assert_ne!(encrypted, original);
-        
+
         let decrypted = decrypt(&encrypted).unwrap();
         assert_eq!(decrypted, original);
     }
@@ -155,10 +154,10 @@ mod tests {
     #[test]
     fn test_encrypt_decrypt_password() {
         let password = "super_secret_password_123!";
-        
+
         let encrypted = encrypt_password(password, DpapiScope::CurrentUser).unwrap();
         let decrypted = decrypt_password(&encrypted).unwrap();
-        
+
         assert_eq!(decrypted, password);
     }
 

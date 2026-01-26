@@ -46,10 +46,6 @@ pub mod file_search;
 
 // Re-export main types for convenience
 pub use file_search::{
-    FileMatch,
-    FileSearchConfig,
-    FileSearchManager,
-    FileSearchResult,
-    fuzzy_match,
+    FileMatch, FileSearchConfig, FileSearchManager, FileSearchResult, fuzzy_match,
     fuzzy_match_with_indices,
 };

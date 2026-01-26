@@ -4,7 +4,7 @@
 
 use std::ffi::OsStr;
 use std::io::{self, Read, Write};
-use std::mem::{size_of, zeroed, MaybeUninit};
+use std::mem::{MaybeUninit, size_of, zeroed};
 use std::os::windows::ffi::OsStrExt;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::Path;
@@ -233,18 +233,17 @@ impl ConPty {
 
             // Build the command line
             let command_line = Self::build_command_line(cmd, args);
-            let mut command_line_wide: Vec<u16> = command_line.encode_utf16().chain(Some(0)).collect();
+            let mut command_line_wide: Vec<u16> =
+                command_line.encode_utf16().chain(Some(0)).collect();
 
             // Build the environment block
             let env_block = Self::build_environment_block(config);
 
             // Set the current directory
-            let cwd_wide: Option<Vec<u16>> = config.cwd.as_ref().map(|p| {
-                p.as_os_str()
-                    .encode_wide()
-                    .chain(Some(0))
-                    .collect()
-            });
+            let cwd_wide: Option<Vec<u16>> = config
+                .cwd
+                .as_ref()
+                .map(|p| p.as_os_str().encode_wide().chain(Some(0)).collect());
 
             // Create the process
             let mut proc_info: PROCESS_INFORMATION = zeroed();
@@ -255,7 +254,9 @@ impl ConPty {
                 null(),
                 0, // Don't inherit handles
                 EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT,
-                env_block.map(|b| b.as_ptr() as LPVOID).unwrap_or(null_mut()),
+                env_block
+                    .map(|b| b.as_ptr() as LPVOID)
+                    .unwrap_or(null_mut()),
                 cwd_wide.as_ref().map(|s| s.as_ptr()).unwrap_or(null()),
                 &startup_info,
                 &mut proc_info,
@@ -421,7 +422,10 @@ impl ConPty {
 
         // Override/add specified environment variables
         for (key, value) in &config.env {
-            if let Some(pos) = env_vars.iter().position(|(k, _)| k.eq_ignore_ascii_case(key)) {
+            if let Some(pos) = env_vars
+                .iter()
+                .position(|(k, _)| k.eq_ignore_ascii_case(key))
+            {
                 env_vars[pos] = (key.clone(), value.clone());
             } else {
                 env_vars.push((key.clone(), value.clone()));

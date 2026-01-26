@@ -143,7 +143,8 @@ impl GitInfo {
 
 /// Find the git root directory.
 pub fn find_git_root(path: &Path) -> Result<PathBuf> {
-    let output = run_git_command(&["rev-parse", "--show-toplevel"], path).map_err(CortexError::Io)?;
+    let output =
+        run_git_command(&["rev-parse", "--show-toplevel"], path).map_err(CortexError::Io)?;
 
     if output.success {
         let root = output.stdout_trimmed().to_string();

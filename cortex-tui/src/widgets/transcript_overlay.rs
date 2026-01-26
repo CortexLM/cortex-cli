@@ -173,17 +173,17 @@ impl<'a> TranscriptOverlay<'a> {
                 // Truncate message for display
                 let max_msg_len = (width as usize).saturating_sub(15);
                 let msg_display = if entry.user_message.len() > max_msg_len {
-                    format!("{}...", &entry.user_message[..max_msg_len.saturating_sub(3)])
+                    format!(
+                        "{}...",
+                        &entry.user_message[..max_msg_len.saturating_sub(3)]
+                    )
                 } else {
                     entry.user_message.clone()
                 };
 
                 // Format: "▶ [turn_id] message..."
                 let line = Line::from(vec![
-                    Span::styled(
-                        indicator,
-                        Style::default().fg(self.colors.accent),
-                    ),
+                    Span::styled(indicator, Style::default().fg(self.colors.accent)),
                     Span::styled(
                         format!("[{}] ", idx + 1),
                         Style::default()

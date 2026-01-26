@@ -580,8 +580,9 @@ impl LspDownloader {
                 let entry_name = file.name().to_string();
 
                 // Validate path to prevent directory traversal (using centralized path_utils)
-                let outpath = validate_archive_path(&dest_dir, &entry_name)
-                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e.to_string()))?;
+                let outpath = validate_archive_path(&dest_dir, &entry_name).map_err(|e| {
+                    std::io::Error::new(std::io::ErrorKind::InvalidInput, e.to_string())
+                })?;
 
                 if entry_name.ends_with('/') {
                     std::fs::create_dir_all(&outpath)?;
@@ -621,8 +622,9 @@ impl LspDownloader {
             let entry_name = entry_path.to_string_lossy().to_string();
 
             // Validate path to prevent directory traversal (using centralized path_utils)
-            let outpath = validate_archive_path(dest_dir, &entry_name)
-                .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e.to_string()))?;
+            let outpath = validate_archive_path(dest_dir, &entry_name).map_err(|e| {
+                std::io::Error::new(std::io::ErrorKind::InvalidInput, e.to_string())
+            })?;
 
             let entry_type = entry.header().entry_type();
 

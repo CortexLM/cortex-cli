@@ -53,7 +53,11 @@ pub struct InjectedSkill {
 
 impl InjectedSkill {
     /// Create a new injected skill.
-    pub fn new(name: impl Into<String>, content: impl Into<String>, path: impl Into<PathBuf>) -> Self {
+    pub fn new(
+        name: impl Into<String>,
+        content: impl Into<String>,
+        path: impl Into<PathBuf>,
+    ) -> Self {
         Self {
             name: name.into(),
             content: content.into(),
@@ -83,14 +87,12 @@ impl InjectedSkill {
 ///
 /// # Returns
 /// * `io::Result<SkillInjections>` - Collection of loaded skills with their content
-pub async fn build_skill_injections(
-    mentioned_skills: &[&Skill],
-) -> io::Result<SkillInjections> {
+pub async fn build_skill_injections(mentioned_skills: &[&Skill]) -> io::Result<SkillInjections> {
     let mut injections = SkillInjections::new();
 
     for skill in mentioned_skills {
         let skill_md_path = skill.path.join("SKILL.md");
-        
+
         match tokio::fs::read_to_string(&skill_md_path).await {
             Ok(content) => {
                 injections.skills.push(InjectedSkill::new(
@@ -119,21 +121,17 @@ pub async fn build_skill_injections(
 ///
 /// This is a more flexible version that works with skill references
 /// rather than full Skill objects.
-pub async fn build_skill_injections_from_refs(
-    skill_refs: &[(&str, &PathBuf)],
-) -> SkillInjections {
+pub async fn build_skill_injections_from_refs(skill_refs: &[(&str, &PathBuf)]) -> SkillInjections {
     let mut injections = SkillInjections::new();
 
     for (name, path) in skill_refs {
         let skill_md_path = path.join("SKILL.md");
-        
+
         match tokio::fs::read_to_string(&skill_md_path).await {
             Ok(content) => {
-                injections.skills.push(InjectedSkill::new(
-                    *name,
-                    content,
-                    (*path).clone(),
-                ));
+                injections
+                    .skills
+                    .push(InjectedSkill::new(*name, content, (*path).clone()));
             }
             Err(err) => {
                 let warning = format!(
@@ -197,9 +195,13 @@ mod tests {
 
     #[test]
     fn test_injected_skill_format_for_context() {
-        let skill = InjectedSkill::new("my-skill", "Do something", PathBuf::from("/skills/my-skill"));
+        let skill = InjectedSkill::new(
+            "my-skill",
+            "Do something",
+            PathBuf::from("/skills/my-skill"),
+        );
         let formatted = skill.format_for_context();
-        
+
         assert!(formatted.contains("# Skill: my-skill"));
         assert!(formatted.contains("Do something"));
     }
@@ -241,7 +243,9 @@ mod tests {
             "Content A",
             PathBuf::from("/path/a"),
         ));
-        injections.warnings.push("Failed to load skill-b".to_string());
+        injections
+            .warnings
+            .push("Failed to load skill-b".to_string());
 
         let result = format_injections_for_context(&injections).unwrap();
         assert!(result.contains("## Skill Loading Warnings"));

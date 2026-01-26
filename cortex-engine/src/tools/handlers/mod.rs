@@ -92,12 +92,12 @@ pub use browser::{
 };
 
 // Skill exports
+#[allow(deprecated)]
+pub use skill::SkillSource;
 pub use skill::{
     LoadedSkill, SkillArg, SkillDefinition, SkillHandler, SkillLoader,
     SkillRegistry as SkillToolRegistry, SkillScope,
-};
-#[allow(deprecated)]
-pub use skill::SkillSource; // Legacy alias for backward compatibility
+}; // Legacy alias for backward compatibility
 
 // Subagent and Task exports
 pub use subagent::{

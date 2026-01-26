@@ -12,8 +12,8 @@ mod thread;
 #[cfg(test)]
 mod tests;
 
-use std::sync::Arc;
 use once_cell::sync::OnceCell;
+use std::sync::Arc;
 use tokio::sync::RwLock;
 
 pub use state::*;

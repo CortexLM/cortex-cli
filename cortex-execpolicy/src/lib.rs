@@ -59,34 +59,20 @@
 //! ```
 
 // Starlark-based rules system
-pub mod rules_parser;
-pub mod rules_loader;
 pub mod policy_manager;
+pub mod rules_loader;
+pub mod rules_parser;
 
 // Re-export key types from the rules system
-pub use rules_parser::{
-    Decision as RulesDecision,
-    ParseError,
-    PatternToken,
-    PrefixRule,
-    PrefixRuleMatch,
-    RulesParser,
+pub use policy_manager::{
+    Evaluation as PolicyEvaluation, HeuristicResult, PolicyManager, PolicyManagerBuilder,
+    PolicyManagerConfig, RuleMatchResult,
 };
 pub use rules_loader::{
-    LoadError,
-    LoadedRules,
-    RulesIndex,
-    RulesLoader,
-    RulesLoaderConfig,
-    RulesChangeEvent,
+    LoadError, LoadedRules, RulesChangeEvent, RulesIndex, RulesLoader, RulesLoaderConfig,
 };
-pub use policy_manager::{
-    Evaluation as PolicyEvaluation,
-    HeuristicResult,
-    PolicyManager,
-    PolicyManagerBuilder,
-    PolicyManagerConfig,
-    RuleMatchResult,
+pub use rules_parser::{
+    Decision as RulesDecision, ParseError, PatternToken, PrefixRule, PrefixRuleMatch, RulesParser,
 };
 
 #[cfg(test)]

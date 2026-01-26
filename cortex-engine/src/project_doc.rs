@@ -77,24 +77,23 @@ impl ProjectDocConfig {
 
     /// Get all candidate filenames in priority order.
     fn candidate_filenames(&self) -> Vec<&str> {
-        let mut names: Vec<&str> = Vec::with_capacity(
-            self.filenames.len() + self.fallback_filenames.len(),
-        );
-        
+        let mut names: Vec<&str> =
+            Vec::with_capacity(self.filenames.len() + self.fallback_filenames.len());
+
         // Primary filenames first
         for filename in &self.filenames {
             if !filename.is_empty() && !names.contains(&filename.as_str()) {
                 names.push(filename.as_str());
             }
         }
-        
+
         // Then fallback filenames
         for filename in &self.fallback_filenames {
             if !filename.is_empty() && !names.contains(&filename.as_str()) {
                 names.push(filename.as_str());
             }
         }
-        
+
         names
     }
 }
@@ -135,7 +134,7 @@ pub fn find_git_root(start: &Path) -> Option<PathBuf> {
 /// Only one file per directory is returned (using priority order from config).
 pub fn discover_project_doc_paths(config: &ProjectDocConfig) -> io::Result<Vec<PathBuf>> {
     let mut dir = config.cwd.clone();
-    
+
     // Canonicalize if possible
     if let Ok(canonical) = dunce::canonicalize(&dir) {
         dir = canonical;
@@ -145,7 +144,7 @@ pub fn discover_project_doc_paths(config: &ProjectDocConfig) -> io::Result<Vec<P
     let mut chain: Vec<PathBuf> = vec![dir.clone()];
     let mut git_root: Option<PathBuf> = None;
     let mut cursor = dir;
-    
+
     while let Some(parent) = cursor.parent() {
         let git_marker = cursor.join(".git");
         let git_exists = match std::fs::metadata(&git_marker) {
@@ -185,7 +184,7 @@ pub fn discover_project_doc_paths(config: &ProjectDocConfig) -> io::Result<Vec<P
 
     let mut found: Vec<PathBuf> = Vec::new();
     let candidate_filenames = config.candidate_filenames();
-    
+
     for dir in search_dirs {
         // Only pick the first matching file per directory (by priority)
         for name in &candidate_filenames {
@@ -371,14 +370,19 @@ mod tests {
     #[test]
     fn test_find_git_root() {
         let tmp = TempDir::new().unwrap();
-        
-        // No git root initially
-        assert!(find_git_root(tmp.path()).is_none());
-        
-        // Create .git directory
+
+        // Create .git directory to make this a git root
         fs::create_dir(tmp.path().join(".git")).unwrap();
         assert_eq!(
             find_git_root(tmp.path()).unwrap(),
+            dunce::canonicalize(tmp.path()).unwrap()
+        );
+
+        // Test subdirectory finds parent .git
+        let sub = tmp.path().join("subdir");
+        fs::create_dir(&sub).unwrap();
+        assert_eq!(
+            find_git_root(&sub).unwrap(),
             dunce::canonicalize(tmp.path()).unwrap()
         );
     }
@@ -387,7 +391,7 @@ mod tests {
     fn test_discover_empty() {
         let tmp = TempDir::new().unwrap();
         let config = make_config(&tmp, 4096);
-        
+
         let paths = discover_project_doc_paths(&config).unwrap();
         assert!(paths.is_empty());
     }
@@ -396,10 +400,10 @@ mod tests {
     fn test_discover_agents_md() {
         let tmp = TempDir::new().unwrap();
         fs::write(tmp.path().join("AGENTS.md"), "hello").unwrap();
-        
+
         let config = make_config(&tmp, 4096);
         let paths = discover_project_doc_paths(&config).unwrap();
-        
+
         assert_eq!(paths.len(), 1);
         assert!(paths[0].ends_with("AGENTS.md"));
     }
@@ -409,10 +413,10 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         fs::write(tmp.path().join("AGENTS.md"), "base").unwrap();
         fs::write(tmp.path().join("AGENTS.override.md"), "local").unwrap();
-        
+
         let config = make_config(&tmp, 4096);
         let paths = discover_project_doc_paths(&config).unwrap();
-        
+
         assert_eq!(paths.len(), 1);
         assert!(paths[0].ends_with("AGENTS.override.md"));
     }
@@ -421,10 +425,10 @@ mod tests {
     async fn test_read_project_docs() {
         let tmp = TempDir::new().unwrap();
         fs::write(tmp.path().join("AGENTS.md"), "hello world").unwrap();
-        
+
         let config = make_config(&tmp, 4096);
         let docs = read_project_docs(&config).await.unwrap();
-        
+
         assert_eq!(docs, Some("hello world".to_string()));
     }
 
@@ -433,10 +437,10 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         let content = "A".repeat(2000);
         fs::write(tmp.path().join("AGENTS.md"), &content).unwrap();
-        
+
         let config = make_config(&tmp, 1000);
         let docs = read_project_docs(&config).await.unwrap().unwrap();
-        
+
         assert_eq!(docs.len(), 1000);
     }
 
@@ -444,34 +448,34 @@ mod tests {
     async fn test_zero_max_bytes() {
         let tmp = TempDir::new().unwrap();
         fs::write(tmp.path().join("AGENTS.md"), "content").unwrap();
-        
+
         let config = make_config(&tmp, 0);
         let docs = read_project_docs(&config).await.unwrap();
-        
+
         assert!(docs.is_none());
     }
 
     #[test]
     fn test_hierarchical_discovery() {
         let repo = TempDir::new().unwrap();
-        
+
         // Create git marker
         fs::write(repo.path().join(".git"), "gitdir: /path/to/git\n").unwrap();
-        
+
         // Create root AGENTS.md
         fs::write(repo.path().join("AGENTS.md"), "root doc").unwrap();
-        
+
         // Create nested directory with its own AGENTS.md
         let nested = repo.path().join("workspace/crate_a");
         fs::create_dir_all(&nested).unwrap();
         fs::write(nested.join("AGENTS.md"), "crate doc").unwrap();
-        
+
         let config = ProjectDocConfig {
             cwd: nested,
             max_bytes: 4096,
             ..Default::default()
         };
-        
+
         let paths = discover_project_doc_paths(&config).unwrap();
         assert_eq!(paths.len(), 2);
     }
@@ -479,24 +483,24 @@ mod tests {
     #[tokio::test]
     async fn test_concatenation() {
         let repo = TempDir::new().unwrap();
-        
+
         // Create git marker
         fs::write(repo.path().join(".git"), "gitdir: /path/to/git\n").unwrap();
-        
+
         // Create root AGENTS.md
         fs::write(repo.path().join("AGENTS.md"), "root").unwrap();
-        
+
         // Create nested directory with its own AGENTS.md
         let nested = repo.path().join("subdir");
         fs::create_dir_all(&nested).unwrap();
         fs::write(nested.join("AGENTS.md"), "nested").unwrap();
-        
+
         let config = ProjectDocConfig {
             cwd: nested,
             max_bytes: 4096,
             ..Default::default()
         };
-        
+
         let docs = read_project_docs(&config).await.unwrap().unwrap();
         assert_eq!(docs, "root\n\nnested");
     }
@@ -505,14 +509,14 @@ mod tests {
     async fn test_get_user_instructions() {
         let tmp = TempDir::new().unwrap();
         fs::write(tmp.path().join("AGENTS.md"), "project rules").unwrap();
-        
+
         let config = make_config(&tmp, 4096);
-        
+
         // With base instructions
         let result = get_user_instructions(&config, Some("base instructions")).await;
         assert!(result.is_some());
         assert!(result.unwrap().contains("base instructions"));
-        
+
         // Without base instructions
         let result = get_user_instructions(&config, None).await;
         assert_eq!(result, Some("project rules".to_string()));

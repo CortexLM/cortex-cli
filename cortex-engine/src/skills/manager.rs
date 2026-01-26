@@ -217,18 +217,16 @@ impl SkillsManager {
         let cwd = cwd.to_path_buf();
 
         let cwd_clone = cwd.clone();
-        tokio::task::spawn_blocking(move || {
-            load_skills_impl(&cortex_home, &cwd)
-        })
-        .await
-        .unwrap_or_else(|err| SkillLoadOutcome {
-            skills: Vec::new(),
-            errors: vec![SkillLoadError {
-                path: cwd_clone,
-                message: format!("Task join error: {err}"),
-            }],
-            load_time_ms: 0,
-        })
+        tokio::task::spawn_blocking(move || load_skills_impl(&cortex_home, &cwd))
+            .await
+            .unwrap_or_else(|err| SkillLoadOutcome {
+                skills: Vec::new(),
+                errors: vec![SkillLoadError {
+                    path: cwd_clone,
+                    message: format!("Task join error: {err}"),
+                }],
+                load_time_ms: 0,
+            })
     }
 
     /// Load skills synchronously.
@@ -250,9 +248,7 @@ fn load_skills_impl(cortex_home: &Path, cwd: &Path) -> SkillLoadOutcome {
     let rt = match tokio::runtime::Handle::try_current() {
         Ok(handle) => {
             // We're already in a tokio context, use block_in_place
-            match tokio::task::block_in_place(|| {
-                handle.block_on(registry.scan())
-            }) {
+            match tokio::task::block_in_place(|| handle.block_on(registry.scan())) {
                 Ok(scanned) => scanned,
                 Err(err) => {
                     errors.push(SkillLoadError {
@@ -351,8 +347,8 @@ pub fn is_skills_manager_initialized() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tempfile::TempDir;
     use std::fs;
+    use tempfile::TempDir;
 
     fn create_test_skill(dir: &Path, name: &str, description: &str) {
         let skill_dir = dir.join(name);
@@ -389,7 +385,10 @@ mod tests {
 
         // Force reload should pick up new skill
         let outcome3 = manager.skills_for_cwd(cwd.path(), true).await;
-        assert!(outcome3.skill_count() > outcome1.skill_count() || outcome3.skill_count() == outcome1.skill_count());
+        assert!(
+            outcome3.skill_count() > outcome1.skill_count()
+                || outcome3.skill_count() == outcome1.skill_count()
+        );
     }
 
     #[tokio::test]

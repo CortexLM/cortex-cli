@@ -122,8 +122,6 @@ impl FileMetadata {
     }
 }
 
-
-
 /// Read a file to string.
 pub async fn read_string(path: impl AsRef<Path>) -> Result<String> {
     fs::read_to_string(path.as_ref()).await.map_err(Into::into)

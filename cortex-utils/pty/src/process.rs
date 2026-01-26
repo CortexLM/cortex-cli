@@ -5,10 +5,10 @@ use std::io::{self, Read, Write};
 use std::path::PathBuf;
 use std::process::ExitStatus;
 
-#[cfg(unix)]
-use crate::pty::UnixPty;
 #[cfg(windows)]
 use crate::conpty::ConPty;
+#[cfg(unix)]
+use crate::pty::UnixPty;
 
 /// Configuration for spawning a PTY process.
 #[derive(Debug, Clone)]

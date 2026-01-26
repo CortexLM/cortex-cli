@@ -9,8 +9,15 @@ description = "PTY utilities for Cortex CLI - cross-platform pseudo-terminal sup
 name = "cortex_utils_pty"
 path = "src/lib.rs"
 
-[lints]
-workspace = true
+# Override workspace lints to allow unsafe code for PTY system calls
+[lints.rust]
+unsafe_code = "allow"
+
+[lints.clippy]
+expect_used = "warn"
+unwrap_used = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
 
 [dependencies]
 anyhow = { workspace = true }

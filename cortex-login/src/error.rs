@@ -27,10 +27,7 @@ pub enum AuthErrorKind {
     /// Keyring/credential storage error.
     Storage(String),
     /// OAuth protocol error.
-    OAuthError {
-        error: String,
-        description: String,
-    },
+    OAuthError { error: String, description: String },
     /// CSRF/state mismatch error.
     StateMismatch,
     /// User cancelled authentication.
@@ -40,9 +37,7 @@ pub enum AuthErrorKind {
     /// Invalid credentials provided.
     InvalidCredentials,
     /// Rate limited by auth server.
-    RateLimited {
-        retry_after: Option<u64>,
-    },
+    RateLimited { retry_after: Option<u64> },
     /// Unknown or internal error.
     Internal(String),
 }
@@ -265,7 +260,9 @@ mod tests {
 
     #[test]
     fn test_rate_limited_display() {
-        let err = AuthErrorKind::RateLimited { retry_after: Some(30) };
+        let err = AuthErrorKind::RateLimited {
+            retry_after: Some(30),
+        };
         assert_eq!(format!("{}", err), "Rate limited, retry after 30 seconds");
 
         let err = AuthErrorKind::RateLimited { retry_after: None };

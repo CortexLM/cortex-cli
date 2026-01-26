@@ -565,8 +565,8 @@ pub mod tests {
 
 #[cfg(test)]
 mod unit_tests {
-    use super::*;
     use super::tests::MockKeyringStore;
+    use super::*;
 
     #[test]
     fn default_keyring_store_is_debug() {

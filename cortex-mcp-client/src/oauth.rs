@@ -132,11 +132,7 @@ impl OAuthPersistor {
     /// * `server_name` - Human-readable name for the MCP server
     /// * `url` - URL of the MCP server (used for key computation)
     /// * `store_mode` - Storage backend to use
-    pub fn new(
-        server_name: String,
-        url: String,
-        store_mode: OAuthCredentialsStoreMode,
-    ) -> Self {
+    pub fn new(server_name: String, url: String, store_mode: OAuthCredentialsStoreMode) -> Self {
         Self {
             server_name,
             url,
@@ -210,16 +206,11 @@ impl OAuthPersistor {
     /// * `tokens` - The OAuth tokens to save
     pub async fn save(&self, tokens: &StoredOAuthTokens) -> Result<()> {
         match self.store_mode {
-            OAuthCredentialsStoreMode::Auto => {
-                self.save_with_keyring_fallback_to_file(tokens)
-            }
-            OAuthCredentialsStoreMode::File => {
-                save_tokens_to_file(tokens)
-            }
-            OAuthCredentialsStoreMode::Keyring => {
-                self.save_to_keyring(tokens)
-                    .context("failed to save OAuth tokens to keyring")
-            }
+            OAuthCredentialsStoreMode::Auto => self.save_with_keyring_fallback_to_file(tokens),
+            OAuthCredentialsStoreMode::File => save_tokens_to_file(tokens),
+            OAuthCredentialsStoreMode::Keyring => self
+                .save_to_keyring(tokens)
+                .context("failed to save OAuth tokens to keyring"),
         }
     }
 
@@ -237,16 +228,11 @@ impl OAuthPersistor {
     /// `Err` on storage access failure.
     pub async fn load(&self) -> Result<Option<StoredOAuthTokens>> {
         match self.store_mode {
-            OAuthCredentialsStoreMode::Auto => {
-                self.load_with_keyring_fallback_to_file()
-            }
-            OAuthCredentialsStoreMode::File => {
-                load_tokens_from_file(&self.server_name, &self.url)
-            }
-            OAuthCredentialsStoreMode::Keyring => {
-                self.load_from_keyring()
-                    .context("failed to load OAuth tokens from keyring")
-            }
+            OAuthCredentialsStoreMode::Auto => self.load_with_keyring_fallback_to_file(),
+            OAuthCredentialsStoreMode::File => load_tokens_from_file(&self.server_name, &self.url),
+            OAuthCredentialsStoreMode::Keyring => self
+                .load_from_keyring()
+                .context("failed to load OAuth tokens from keyring"),
         }
     }
 
@@ -263,7 +249,7 @@ impl OAuthPersistor {
     pub async fn delete(&self) -> Result<bool> {
         let key = self.compute_full_key();
         let keyring = self.get_keyring();
-        
+
         let keyring_result = keyring.delete(KEYRING_SERVICE, &key);
         let keyring_removed = match keyring_result {
             Ok(removed) => removed,
@@ -286,8 +272,8 @@ impl OAuthPersistor {
 
     /// Save tokens to keyring.
     fn save_to_keyring(&self, tokens: &StoredOAuthTokens) -> Result<()> {
-        let serialized = serde_json::to_string(tokens)
-            .context("failed to serialize OAuth tokens")?;
+        let serialized =
+            serde_json::to_string(tokens).context("failed to serialize OAuth tokens")?;
         let key = self.compute_full_key();
         let keyring = self.get_keyring();
 
@@ -404,8 +390,7 @@ type FallbackFile = BTreeMap<String, FallbackTokenEntry>;
 
 /// Get the path to the fallback credentials file.
 fn fallback_file_path() -> Result<PathBuf> {
-    let home = get_cortex_home()
-        .context("failed to determine Cortex home directory")?;
+    let home = get_cortex_home().context("failed to determine Cortex home directory")?;
     Ok(home.join(FALLBACK_FILENAME))
 }
 
@@ -490,11 +475,7 @@ fn load_tokens_from_file(server_name: &str, url: &str) -> Result<Option<StoredOA
         return Ok(None);
     };
 
-    let key = format!(
-        "{}|{}",
-        server_name,
-        OAuthPersistor::compute_store_key(url)
-    );
+    let key = format!("{}|{}", server_name, OAuthPersistor::compute_store_key(url));
 
     // First try exact key match
     if let Some(entry) = store.get(&key) {
@@ -549,8 +530,8 @@ fn delete_tokens_from_file(key: &str) -> Result<bool> {
 
 use base64::Engine;
 use oauth2::{
-    AuthorizationCode, CsrfToken, PkceCodeChallenge, PkceCodeVerifier,
-    RedirectUrl, TokenResponse as OAuth2TokenResponse, basic::BasicClient,
+    AuthorizationCode, CsrfToken, PkceCodeChallenge, PkceCodeVerifier, RedirectUrl,
+    TokenResponse as OAuth2TokenResponse, basic::BasicClient,
 };
 use rand::Rng;
 use url::Url;
@@ -607,10 +588,8 @@ pub struct OAuthFlowState {
 pub fn start_oauth_flow(config: &OAuthConfig) -> Result<OAuthFlowState> {
     use oauth2::{AuthUrl, ClientId, ClientSecret, TokenUrl};
 
-    let auth_url = AuthUrl::new(config.auth_url.clone())
-        .context("Invalid authorization URL")?;
-    let token_url = TokenUrl::new(config.token_url.clone())
-        .context("Invalid token URL")?;
+    let auth_url = AuthUrl::new(config.auth_url.clone()).context("Invalid authorization URL")?;
+    let token_url = TokenUrl::new(config.token_url.clone()).context("Invalid token URL")?;
 
     let mut client = BasicClient::new(ClientId::new(config.client_id.clone()))
         .set_auth_uri(auth_url)
@@ -620,8 +599,8 @@ pub fn start_oauth_flow(config: &OAuthConfig) -> Result<OAuthFlowState> {
         client = client.set_client_secret(ClientSecret::new(secret.clone()));
     }
 
-    let redirect_url = RedirectUrl::new(config.redirect_uri.clone())
-        .context("Invalid redirect URI")?;
+    let redirect_url =
+        RedirectUrl::new(config.redirect_uri.clone()).context("Invalid redirect URI")?;
     client = client.set_redirect_uri(redirect_url);
 
     // Generate PKCE challenge
@@ -663,10 +642,8 @@ pub async fn exchange_code_for_tokens(
 ) -> Result<OAuthTokens> {
     use oauth2::{AuthUrl, ClientId, ClientSecret, TokenUrl};
 
-    let auth_url = AuthUrl::new(config.auth_url.clone())
-        .context("Invalid authorization URL")?;
-    let token_url = TokenUrl::new(config.token_url.clone())
-        .context("Invalid token URL")?;
+    let auth_url = AuthUrl::new(config.auth_url.clone()).context("Invalid authorization URL")?;
+    let token_url = TokenUrl::new(config.token_url.clone()).context("Invalid token URL")?;
 
     let mut client = BasicClient::new(ClientId::new(config.client_id.clone()))
         .set_auth_uri(auth_url)
@@ -676,8 +653,8 @@ pub async fn exchange_code_for_tokens(
         client = client.set_client_secret(ClientSecret::new(secret.clone()));
     }
 
-    let redirect_url = RedirectUrl::new(config.redirect_uri.clone())
-        .context("Invalid redirect URI")?;
+    let redirect_url =
+        RedirectUrl::new(config.redirect_uri.clone()).context("Invalid redirect URI")?;
     client = client.set_redirect_uri(redirect_url);
 
     let http_client = reqwest::Client::new();
@@ -692,9 +669,12 @@ pub async fn exchange_code_for_tokens(
         access_token: token_result.access_token().secret().to_string(),
         refresh_token: token_result.refresh_token().map(|t| t.secret().to_string()),
         expires_in: token_result.expires_in().map(|d| d.as_secs()),
-        scope: token_result
-            .scopes()
-            .map(|s| s.iter().map(|sc| sc.to_string()).collect::<Vec<_>>().join(" ")),
+        scope: token_result.scopes().map(|s| {
+            s.iter()
+                .map(|sc| sc.to_string())
+                .collect::<Vec<_>>()
+                .join(" ")
+        }),
     })
 }
 
@@ -714,10 +694,8 @@ pub async fn refresh_access_token(
 ) -> Result<OAuthTokens> {
     use oauth2::{AuthUrl, ClientId, ClientSecret, RefreshToken, TokenUrl};
 
-    let auth_url = AuthUrl::new(config.auth_url.clone())
-        .context("Invalid authorization URL")?;
-    let token_url = TokenUrl::new(config.token_url.clone())
-        .context("Invalid token URL")?;
+    let auth_url = AuthUrl::new(config.auth_url.clone()).context("Invalid authorization URL")?;
+    let token_url = TokenUrl::new(config.token_url.clone()).context("Invalid token URL")?;
 
     let mut client = BasicClient::new(ClientId::new(config.client_id.clone()))
         .set_auth_uri(auth_url)
@@ -738,9 +716,12 @@ pub async fn refresh_access_token(
         access_token: token_result.access_token().secret().to_string(),
         refresh_token: token_result.refresh_token().map(|t| t.secret().to_string()),
         expires_in: token_result.expires_in().map(|d| d.as_secs()),
-        scope: token_result
-            .scopes()
-            .map(|s| s.iter().map(|sc| sc.to_string()).collect::<Vec<_>>().join(" ")),
+        scope: token_result.scopes().map(|s| {
+            s.iter()
+                .map(|sc| sc.to_string())
+                .collect::<Vec<_>>()
+                .join(" ")
+        }),
     })
 }
 

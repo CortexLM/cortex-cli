@@ -3,11 +3,11 @@
 //! This module provides a cross-platform PTY (pseudo-terminal) abstraction
 //! that works on both Unix (using standard PTY) and Windows (using ConPTY).
 
-#[cfg(unix)]
-mod pty;
 #[cfg(windows)]
 mod conpty;
 mod process;
+#[cfg(unix)]
+mod pty;
 
 pub use process::{ProcessHandle, PtyConfig, SpawnResult};
 

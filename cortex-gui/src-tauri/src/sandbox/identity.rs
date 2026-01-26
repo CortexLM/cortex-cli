@@ -3,12 +3,12 @@
 //! This module manages sandbox user identities and their credentials.
 
 use anyhow::Result;
-use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
-use super::dpapi::{encrypt_password, decrypt_password, DpapiScope};
+use super::dpapi::{DpapiScope, decrypt_password, encrypt_password};
 
 /// A sandbox identity with encrypted credentials.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -26,7 +26,7 @@ impl SandboxIdentity {
     /// Create a new sandbox identity with encrypted password.
     pub fn new(username: String, password: &str) -> Result<Self> {
         let password_encrypted = encrypt_password(password, DpapiScope::LocalMachine)?;
-        
+
         Ok(Self {
             username,
             password_encrypted,
@@ -72,7 +72,7 @@ impl IdentityCache {
     pub fn save(&self) -> Result<()> {
         let identities = self.identities.lock().unwrap();
         let content = serde_json::to_string_pretty(&*identities)?;
-        
+
         if let Some(parent) = self.storage_path.parent() {
             std::fs::create_dir_all(parent)?;
         }
@@ -83,7 +83,7 @@ impl IdentityCache {
     /// Get or create an identity for a given purpose.
     pub fn get_or_create(&self, purpose: &str) -> Result<SandboxIdentity> {
         let mut identities = self.identities.lock().unwrap();
-        
+
         // Look for existing identity
         if let Some(identity) = identities.iter().find(|i| i.username.contains(purpose)) {
             return Ok(identity.clone());
@@ -93,10 +93,10 @@ impl IdentityCache {
         let username = format!("cortex_sandbox_{}", purpose);
         let password = generate_secure_password();
         let identity = SandboxIdentity::new(username, &password)?;
-        
+
         identities.push(identity.clone());
         drop(identities);
-        
+
         self.save()?;
         Ok(identity)
     }
@@ -108,7 +108,7 @@ impl IdentityCache {
         identities.retain(|i| i.username != username);
         let removed = identities.len() < len_before;
         drop(identities);
-        
+
         if removed {
             self.save()?;
         }
@@ -122,7 +122,7 @@ static IDENTITY_CACHE: Lazy<IdentityCache> = Lazy::new(|| {
         .unwrap_or_else(|| PathBuf::from("."))
         .join("cortex")
         .join("sandbox_identities.json");
-    
+
     let cache = IdentityCache::new(path);
     let _ = cache.load();
     cache
@@ -136,9 +136,10 @@ pub fn get_identity_cache() -> &'static IdentityCache {
 /// Generate a cryptographically secure random password.
 fn generate_secure_password() -> String {
     use rand::Rng;
-    const CHARSET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+    const CHARSET: &[u8] =
+        b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
     let mut rng = rand::thread_rng();
-    
+
     (0..32)
         .map(|_| {
             let idx = rng.r#gen_range(0..CHARSET.len());
@@ -149,8 +150,8 @@ fn generate_secure_password() -> String {
 
 // Helper module for base64 serialization
 mod base64_serde {
-    use serde::{Deserialize, Deserializer, Serialize, Serializer};
     use base64::{Engine as _, engine::general_purpose::STANDARD};
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     pub fn serialize<S>(bytes: &Vec<u8>, serializer: S) -> Result<S::Ok, S::Error>
     where
@@ -193,10 +194,10 @@ mod tests {
     fn test_identity_cache() {
         let dir = tempdir().unwrap();
         let cache = IdentityCache::new(dir.path().join("identities.json"));
-        
+
         let identity = cache.get_or_create("test").unwrap();
         assert!(identity.username.contains("test"));
-        
+
         // Should return same identity on second call
         let identity2 = cache.get_or_create("test").unwrap();
         assert_eq!(identity.username, identity2.username);

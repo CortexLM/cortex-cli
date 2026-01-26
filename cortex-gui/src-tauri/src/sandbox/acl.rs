@@ -3,18 +3,15 @@
 //! This module provides safe wrappers for Windows ACL operations
 //! used to restrict file access in the sandbox.
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
+use std::ffi::c_void;
 use std::path::Path;
 use std::ptr;
 use windows_sys::Win32::Foundation::LocalFree;
 use windows_sys::Win32::Security::Authorization::{
-    ConvertStringSidToSidW, GetNamedSecurityInfoW, SetNamedSecurityInfoW,
-    SE_FILE_OBJECT,
+    ConvertStringSidToSidW, GetNamedSecurityInfoW, SE_FILE_OBJECT, SetNamedSecurityInfoW,
 };
-use windows_sys::Win32::Security::{
-    DACL_SECURITY_INFORMATION, ACL, PSECURITY_DESCRIPTOR,
-};
-use std::ffi::c_void;
+use windows_sys::Win32::Security::{ACL, DACL_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR};
 
 use super::winutil::str_to_wide;
 
@@ -122,14 +119,14 @@ pub fn free_security_descriptor(sd: PSECURITY_DESCRIPTOR) {
 pub fn is_world_writable(path: &Path) -> Result<bool> {
     // Get the DACL
     let (dacl, sd) = get_dacl(path)?;
-    
+
     // For now, return false as a safe default
     // Full implementation would iterate through ACEs
     let result = false;
-    
+
     // Clean up
     free_security_descriptor(sd);
-    
+
     Ok(result)
 }
 

@@ -3,7 +3,7 @@
 //! This module generates custom Capability SIDs used to identify
 //! sandbox instances and control access via ACLs.
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use std::path::Path;
 
 /// A pair of capability SIDs for workspace access control.
@@ -23,7 +23,7 @@ impl CapabilitySids {
     pub fn generate_sid() -> String {
         use rand::Rng;
         let mut rng = rand::thread_rng();
-        
+
         format!(
             "S-1-15-3-{}-{}-{}-{}",
             rng.r#gen::<u32>(),
@@ -81,7 +81,8 @@ impl CapabilitySids {
         }
 
         Ok(Self {
-            workspace_write: workspace_write.ok_or_else(|| anyhow!("Missing workspace_write SID"))?,
+            workspace_write: workspace_write
+                .ok_or_else(|| anyhow!("Missing workspace_write SID"))?,
             readonly: readonly.ok_or_else(|| anyhow!("Missing readonly SID"))?,
         })
     }
@@ -99,12 +100,12 @@ pub fn is_valid_sid_format(sid: &str) -> bool {
     if !sid.starts_with("S-1-") {
         return false;
     }
-    
+
     let parts: Vec<&str> = sid.split('-').collect();
     if parts.len() < 3 {
         return false;
     }
-    
+
     // All parts after S-1 should be numeric
     parts[2..].iter().all(|p| p.parse::<u64>().is_ok())
 }

@@ -1618,6 +1618,7 @@ mod tests {
     use super::*;
 
     #[tokio::test]
+    #[cfg_attr(windows, ignore)] // echo behaves differently on Windows
     async fn test_execute_shell() {
         let executor = ToolExecutor::new(std::env::current_dir().unwrap());
         let result = executor

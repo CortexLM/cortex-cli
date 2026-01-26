@@ -49,6 +49,8 @@ pub use event_adapter::{
     is_tool_event,
 };
 pub use session_bridge::SessionBridge;
-pub use skills_bridge::{load_skills_for_picker, refresh_skills_for_picker, get_matching_skill_names};
+pub use skills_bridge::{
+    get_matching_skill_names, load_skills_for_picker, refresh_skills_for_picker,
+};
 pub use streaming::{StreamController, StreamState};
 pub use submission_builder::{SubmissionBuilder, SubmissionSender};

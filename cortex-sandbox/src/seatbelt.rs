@@ -808,7 +808,10 @@ impl SeatbeltSandbox {
                     }
 
                     // Generate the require-all clause
-                    let policy = format!("(allow file-write* (require-all {}))\n\n", require_parts.join(" "));
+                    let policy = format!(
+                        "(allow file-write* (require-all {}))\n\n",
+                        require_parts.join(" ")
+                    );
                     profile.push_str(&policy);
                 }
             }
@@ -834,7 +837,8 @@ impl SeatbeltSandbox {
             profile.push_str("    (global-name \"com.apple.networkd\")\n");
             profile.push_str("    (global-name \"com.apple.ocspd\")\n");
             profile.push_str("    (global-name \"com.apple.trustd.agent\")\n");
-            profile.push_str("    (global-name \"com.apple.SystemConfiguration.DNSConfiguration\")\n");
+            profile
+                .push_str("    (global-name \"com.apple.SystemConfiguration.DNSConfiguration\")\n");
             profile.push_str("    (global-name \"com.apple.SystemConfiguration.configd\")\n");
             profile.push_str(")\n\n");
 
@@ -1300,17 +1304,18 @@ mod tests {
         wr.add_read_only_subpath(PathBuf::from("/tmp/project/.git"));
 
         let writable = vec![wr];
-        let args = SeatbeltSandbox::create_seatbelt_args(
-            vec!["ls".to_string()],
-            &writable,
-            false,
-        );
+        let args = SeatbeltSandbox::create_seatbelt_args(vec!["ls".to_string()], &writable, false);
 
         // Should have -D parameters for writable root and read-only subpath
         let has_writable_root_param = args.iter().any(|a| a.starts_with("-DWRITABLE_ROOT_0="));
-        let has_ro_param = args.iter().any(|a| a.starts_with("-DWRITABLE_ROOT_0_RO_0="));
+        let has_ro_param = args
+            .iter()
+            .any(|a| a.starts_with("-DWRITABLE_ROOT_0_RO_0="));
 
-        assert!(has_writable_root_param, "Should have WRITABLE_ROOT_0 parameter");
+        assert!(
+            has_writable_root_param,
+            "Should have WRITABLE_ROOT_0 parameter"
+        );
         assert!(has_ro_param, "Should have WRITABLE_ROOT_0_RO_0 parameter");
     }
 
@@ -1331,6 +1336,12 @@ mod tests {
         // Test with a path that doesn't have a .git directory
         let root = WritableRoot::with_git_protection(PathBuf::from("/tmp"));
         // Should have no read-only subpaths since /tmp/.git doesn't exist
-        assert!(root.read_only_subpaths.is_empty() || !root.read_only_subpaths.iter().any(|p| p.to_string_lossy().contains(".git")));
+        assert!(
+            root.read_only_subpaths.is_empty()
+                || !root
+                    .read_only_subpaths
+                    .iter()
+                    .any(|p| p.to_string_lossy().contains(".git"))
+        );
     }
 }

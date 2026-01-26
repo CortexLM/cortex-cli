@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Instant;
 
-use tokio::sync::{mpsc, Mutex, RwLock};
+use tokio::sync::{Mutex, RwLock, mpsc};
 use uuid::Uuid;
 
 use super::head_tail_buffer::HeadTailBuffer;
@@ -484,7 +484,9 @@ impl std::fmt::Display for ProcessError {
             ProcessError::MaxProcessesReached { max } => {
                 write!(f, "Maximum number of processes reached: {}", max)
             }
-            ProcessError::SpawnFailed { reason } => write!(f, "Failed to spawn process: {}", reason),
+            ProcessError::SpawnFailed { reason } => {
+                write!(f, "Failed to spawn process: {}", reason)
+            }
             ProcessError::StdinWriteFailed => write!(f, "Failed to write to process stdin"),
             ProcessError::StdinClosed => write!(f, "Process stdin is closed"),
         }
@@ -517,7 +519,10 @@ mod tests {
 
         // Third spawn should fail
         let result = manager.spawn("cmd3", &[]).await;
-        assert!(matches!(result, Err(ProcessError::MaxProcessesReached { .. })));
+        assert!(matches!(
+            result,
+            Err(ProcessError::MaxProcessesReached { .. })
+        ));
     }
 
     #[tokio::test]
@@ -558,10 +563,18 @@ mod tests {
     fn test_process_status() {
         assert!(!ProcessStatus::Running.is_finished());
         assert!(ProcessStatus::Completed { exit_code: 0 }.is_finished());
-        assert!(ProcessStatus::Failed { error: "test".to_string() }.is_finished());
+        assert!(
+            ProcessStatus::Failed {
+                error: "test".to_string()
+            }
+            .is_finished()
+        );
         assert!(ProcessStatus::Killed.is_finished());
 
-        assert_eq!(ProcessStatus::Completed { exit_code: 42 }.exit_code(), Some(42));
+        assert_eq!(
+            ProcessStatus::Completed { exit_code: 42 }.exit_code(),
+            Some(42)
+        );
         assert_eq!(ProcessStatus::Running.exit_code(), None);
     }
 

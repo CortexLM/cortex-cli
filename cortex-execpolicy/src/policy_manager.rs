@@ -212,15 +212,19 @@ impl PolicyManager {
         let rule_matches = self.get_rule_matches(parsed);
 
         // Get heuristic result
-        let (heuristic_decision, heuristic_danger) =
-            self.heuristic_policy.evaluate_with_details(&[
-                std::iter::once(parsed.program.clone())
-                    .chain(parsed.args.iter().cloned())
-                    .collect::<Vec<_>>()
-            ].concat().as_slice().to_vec().as_slice());
+        let (heuristic_decision, heuristic_danger) = self.heuristic_policy.evaluate_with_details(
+            &[std::iter::once(parsed.program.clone())
+                .chain(parsed.args.iter().cloned())
+                .collect::<Vec<_>>()]
+            .concat()
+            .as_slice()
+            .to_vec()
+            .as_slice(),
+        );
 
         // Determine final decision
-        let decision = self.compute_final_decision(&rule_matches, heuristic_decision, &heuristic_danger);
+        let decision =
+            self.compute_final_decision(&rule_matches, heuristic_decision, &heuristic_danger);
 
         // Build reason string
         let reason = self.build_reason(&rule_matches, &heuristic_danger);
@@ -577,16 +581,16 @@ mod tests {
 
     #[test]
     fn test_rules_priority() {
-        let mut manager = PolicyManager::with_config(
-            PolicyManagerConfig::default().with_rules_priority(true),
-        );
+        let mut manager =
+            PolicyManager::with_config(PolicyManagerConfig::default().with_rules_priority(true));
 
         // Add a rule that allows rm -rf (for testing purposes)
         let rule = create_test_rule(vec!["rm", "-rf"], RulesDecision::Allow);
         manager.add_rule(rule);
 
         // With rules_priority=true, the explicit rule should win over heuristics
-        let result = manager.evaluate(&["rm".to_string(), "-rf".to_string(), "/tmp/test".to_string()]);
+        let result =
+            manager.evaluate(&["rm".to_string(), "-rf".to_string(), "/tmp/test".to_string()]);
         assert_eq!(result.decision, Decision::Allow);
     }
 }

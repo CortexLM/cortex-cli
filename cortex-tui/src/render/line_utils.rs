@@ -100,8 +100,7 @@ mod tests {
         assert!(is_blank_line_spaces_only(&blank_spans));
 
         // One span with content
-        let has_content =
-            Line::from(vec![Span::raw("  "), Span::raw("Hello"), Span::raw("  ")]);
+        let has_content = Line::from(vec![Span::raw("  "), Span::raw("Hello"), Span::raw("  ")]);
         assert!(!is_blank_line_spaces_only(&has_content));
     }
 

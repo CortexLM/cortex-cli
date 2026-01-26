@@ -7,8 +7,8 @@ mod integration_tests {
 
     use crate::config::Config;
     use crate::thread_manager::{
-        ThreadManager, ThreadEvent, ThreadId,
-        init_thread_manager, try_get_thread_manager, is_thread_manager_initialized,
+        ThreadEvent, ThreadId, ThreadManager, init_thread_manager, is_thread_manager_initialized,
+        try_get_thread_manager,
     };
 
     fn test_config() -> Config {
@@ -25,7 +25,7 @@ mod integration_tests {
     async fn test_thread_manager_creation() {
         let config = test_config();
         let manager = ThreadManager::new(config);
-        
+
         assert_eq!(manager.thread_count().await, 0);
         assert!(manager.active_thread().await.is_none());
     }
@@ -34,7 +34,7 @@ mod integration_tests {
     async fn test_thread_manager_list_empty() {
         let config = test_config();
         let manager = ThreadManager::new(config);
-        
+
         let threads = manager.list_threads().await;
         assert!(threads.is_empty());
     }
@@ -43,10 +43,10 @@ mod integration_tests {
     async fn test_thread_manager_switch_nonexistent() {
         let config = test_config();
         let manager = ThreadManager::new(config);
-        
+
         let fake_id = ThreadId::new();
         let result = manager.switch_to(fake_id).await;
-        
+
         assert!(result.is_err());
     }
 
@@ -54,10 +54,10 @@ mod integration_tests {
     async fn test_thread_manager_close_nonexistent() {
         let config = test_config();
         let manager = ThreadManager::new(config);
-        
+
         let fake_id = ThreadId::new();
         let result = manager.close_thread(fake_id).await;
-        
+
         assert!(result.is_err());
     }
 
@@ -65,10 +65,10 @@ mod integration_tests {
     async fn test_thread_manager_event_subscription() {
         let config = test_config();
         let manager = ThreadManager::new(config);
-        
+
         // Subscribe to events
         let mut rx = manager.subscribe();
-        
+
         // Subscription should work
         assert!(rx.try_recv().is_err()); // No events yet
     }
@@ -77,17 +77,17 @@ mod integration_tests {
     async fn test_thread_manager_config_update() {
         let mut config = test_config();
         config.model = "gpt-3.5-turbo".to_string();
-        
+
         let manager = ThreadManager::new(config.clone());
-        
+
         let current = manager.config().await;
         assert_eq!(current.model, "gpt-3.5-turbo");
-        
+
         // Update config
         let mut new_config = config;
         new_config.model = "claude-3".to_string();
         manager.update_config(new_config).await;
-        
+
         let updated = manager.config().await;
         assert_eq!(updated.model, "claude-3");
     }
@@ -96,7 +96,7 @@ mod integration_tests {
     fn test_thread_id_uniqueness() {
         let id1 = ThreadId::new();
         let id2 = ThreadId::new();
-        
+
         assert_ne!(id1, id2);
     }
 
@@ -104,7 +104,7 @@ mod integration_tests {
     fn test_thread_id_display() {
         let id = ThreadId::new();
         let display = format!("{}", id);
-        
+
         // Should be a valid UUID string
         assert!(!display.is_empty());
         assert!(display.contains('-')); // UUID format

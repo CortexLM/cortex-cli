@@ -205,7 +205,10 @@ impl Session {
         // Initialize with system prompt (including skills if available)
         let skills_section = load_skills_section(&config.cwd);
         let mut messages = Vec::new();
-        messages.push(Message::system(build_system_prompt_with_skills(&config, skills_section.as_deref())));
+        messages.push(Message::system(build_system_prompt_with_skills(
+            &config,
+            skills_section.as_deref(),
+        )));
 
         // Initialize snapshot manager
         let snapshot_dir = config
@@ -1897,14 +1900,14 @@ fn get_system_info() -> String {
 fn load_skills_section(cwd: &PathBuf) -> Option<String> {
     // Try to get the global skills manager
     let manager = try_get_skills_manager()?;
-    
+
     // Load skills for current working directory (synchronously)
     let outcome = manager.skills_for_cwd_sync(cwd, false);
-    
+
     if outcome.skills.is_empty() {
         return None;
     }
-    
+
     // Render skills section for system prompt
     render_skills_section(&outcome.skills)
 }

@@ -6,7 +6,7 @@
 //! 3. Receives the authorization code via callback
 //! 4. Exchanges the code for tokens
 
-use anyhow::{anyhow, bail, Context, Result};
+use anyhow::{Context, Result, anyhow, bail};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::mpsc;
@@ -15,7 +15,7 @@ use std::time::Duration;
 use tracing::{debug, error, info, warn};
 use url::Url;
 
-use crate::oauth::{exchange_code_for_tokens, start_oauth_flow, OAuthConfig, OAuthTokens};
+use crate::oauth::{OAuthConfig, OAuthTokens, exchange_code_for_tokens, start_oauth_flow};
 
 /// Default port range for the callback server.
 const DEFAULT_PORT_START: u16 = 9876;
@@ -72,7 +72,10 @@ pub async fn perform_oauth_login(config: &OAuthConfig, open_browser: bool) -> Re
                 info!("Opened browser for authentication");
             }
             Err(e) => {
-                warn!("Failed to open browser: {}. Please open the URL manually.", e);
+                warn!(
+                    "Failed to open browser: {}. Please open the URL manually.",
+                    e
+                );
                 println!("\nPlease open the following URL in your browser to authenticate:");
                 println!("{}\n", flow_state.auth_url);
             }
@@ -192,8 +195,8 @@ fn parse_callback_request(request: &str) -> Result<CallbackResult> {
     let path = parts[1];
 
     // Parse URL to extract query parameters
-    let url = Url::parse(&format!("http://localhost{}", path))
-        .context("Failed to parse callback URL")?;
+    let url =
+        Url::parse(&format!("http://localhost{}", path)).context("Failed to parse callback URL")?;
 
     // Check for error response
     if let Some(error) = url.query_pairs().find(|(k, _)| k == "error") {

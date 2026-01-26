@@ -3,7 +3,7 @@
 //! This module provides functions to spawn processes with restricted
 //! tokens and controlled environment for sandbox isolation.
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
@@ -11,17 +11,14 @@ use std::path::Path;
 use std::process::ExitStatus;
 use std::ptr;
 
-use windows_sys::Win32::Foundation::{
-    CloseHandle, HANDLE, WAIT_OBJECT_0, WAIT_TIMEOUT,
-};
+use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0, WAIT_TIMEOUT};
 use windows_sys::Win32::System::Threading::{
-    CreateProcessW, GetExitCodeProcess, TerminateProcess, WaitForSingleObject,
-    CREATE_NEW_CONSOLE, CREATE_UNICODE_ENVIRONMENT, PROCESS_INFORMATION,
-    STARTUPINFOW, INFINITE,
+    CREATE_NEW_CONSOLE, CREATE_UNICODE_ENVIRONMENT, CreateProcessW, GetExitCodeProcess, INFINITE,
+    PROCESS_INFORMATION, STARTUPINFOW, TerminateProcess, WaitForSingleObject,
 };
 
-use super::winutil::{str_to_wide, get_last_error};
-use super::env::{get_network_blocking_env_vars, NetworkBlockConfig};
+use super::env::{NetworkBlockConfig, get_network_blocking_env_vars};
+use super::winutil::{get_last_error, str_to_wide};
 
 /// Configuration for sandboxed process execution.
 #[derive(Debug, Clone)]
@@ -72,7 +69,10 @@ impl SandboxProcess {
 
         // Working directory
         let working_dir = config.working_dir.as_ref().map(|d| str_to_wide(d));
-        let working_dir_ptr = working_dir.as_ref().map(|d| d.as_ptr()).unwrap_or(ptr::null());
+        let working_dir_ptr = working_dir
+            .as_ref()
+            .map(|d| d.as_ptr())
+            .unwrap_or(ptr::null());
 
         // Startup info
         let mut startup_info: STARTUPINFOW = unsafe { std::mem::zeroed() };
@@ -96,15 +96,18 @@ impl SandboxProcess {
                 ptr::null(),                          // thread attributes
                 0,                                    // inherit handles = false
                 flags,
-                env_block.as_ptr() as *const _,       // environment
-                working_dir_ptr,                      // current directory
+                env_block.as_ptr() as *const _, // environment
+                working_dir_ptr,                // current directory
                 &startup_info,
                 &mut process_info,
             )
         };
 
         if result == 0 {
-            return Err(anyhow!("Failed to create process: error {}", get_last_error()));
+            return Err(anyhow!(
+                "Failed to create process: error {}",
+                get_last_error()
+            ));
         }
 
         Ok(Self {
@@ -253,13 +256,19 @@ mod tests {
 
     #[test]
     fn test_build_command_line() {
-        let cmd = build_command_line("cmd.exe", &["/c".to_string(), "echo".to_string(), "hello".to_string()]);
+        let cmd = build_command_line(
+            "cmd.exe",
+            &["/c".to_string(), "echo".to_string(), "hello".to_string()],
+        );
         assert_eq!(cmd, "cmd.exe /c echo hello");
     }
 
     #[test]
     fn test_build_command_line_with_spaces() {
-        let cmd = build_command_line("C:\\Program Files\\app.exe", &["arg with space".to_string()]);
+        let cmd = build_command_line(
+            "C:\\Program Files\\app.exe",
+            &["arg with space".to_string()],
+        );
         assert_eq!(cmd, "\"C:\\Program Files\\app.exe\" \"arg with space\"");
     }
 

@@ -6,8 +6,8 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
-use tokio::sync::mpsc;
 use tokio::sync::Notify;
+use tokio::sync::mpsc;
 use tokio::time::{Instant, Sleep};
 use tokio_util::sync::CancellationToken;
 
@@ -487,14 +487,14 @@ mod tests {
 
     #[test]
     fn test_output_stream_processor_limit() {
-        let mut processor = OutputStreamProcessor::new(2);
+        let mut processor = OutputStreamProcessor::new(3);
 
         processor.process_chunk(b"one");
         processor.process_chunk(b"two");
-        assert!(!processor.is_delta_limit_reached());
+        assert!(!processor.is_delta_limit_reached()); // 2 < 3
 
         processor.process_chunk(b"three");
-        assert!(processor.is_delta_limit_reached());
+        assert!(processor.is_delta_limit_reached()); // 3 >= 3
     }
 
     #[test]

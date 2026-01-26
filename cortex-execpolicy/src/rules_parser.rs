@@ -16,10 +16,10 @@ use starlark::eval::Evaluator;
 use starlark::starlark_module;
 use starlark::syntax::AstModule;
 use starlark::syntax::Dialect;
+use starlark::values::Value;
 use starlark::values::list::ListRef;
 use starlark::values::list::UnpackList;
 use starlark::values::none::NoneType;
-use starlark::values::Value;
 use thiserror::Error;
 
 // ============================================================================
@@ -238,7 +238,11 @@ impl RulesParser {
     }
 
     /// Parse a policy file, tagging errors with the identifier.
-    pub fn parse(&mut self, policy_identifier: &str, policy_file_contents: &str) -> Result<(), ParseError> {
+    pub fn parse(
+        &mut self,
+        policy_identifier: &str,
+        policy_file_contents: &str,
+    ) -> Result<(), ParseError> {
         let mut dialect = Dialect::Extended.clone();
         dialect.enable_f_strings = true;
 
@@ -285,10 +289,7 @@ impl RulesBuilder {
     }
 
     fn build(self) -> Vec<PrefixRule> {
-        self.rules
-            .into_iter()
-            .map(|arc| (*arc).clone())
-            .collect()
+        self.rules.into_iter().map(|arc| (*arc).clone()).collect()
     }
 }
 
@@ -304,7 +305,9 @@ fn parse_pattern<'v>(pattern: UnpackList<Value<'v>>) -> Result<Vec<PatternToken>
         .collect::<Result<_, _>>()?;
 
     if tokens.is_empty() {
-        Err(ParseError::InvalidPattern("pattern cannot be empty".to_string()))
+        Err(ParseError::InvalidPattern(
+            "pattern cannot be empty".to_string(),
+        ))
     } else {
         Ok(tokens)
     }
@@ -439,7 +442,9 @@ fn validate_match_examples(
     if unmatched.is_empty() {
         Ok(())
     } else {
-        Err(ParseError::ExampleDidNotMatch { examples: unmatched })
+        Err(ParseError::ExampleDidNotMatch {
+            examples: unmatched,
+        })
     }
 }
 
@@ -506,7 +511,9 @@ fn policy_builtins(builder: &mut GlobalsBuilder) {
 
         let justification = match justification {
             Some(raw) if raw.trim().is_empty() => {
-                return Err(ParseError::InvalidRule("justification cannot be empty".to_string()).into());
+                return Err(
+                    ParseError::InvalidRule("justification cannot be empty".to_string()).into(),
+                );
             }
             Some(raw) => raw.to_string(),
             None => String::new(),
@@ -514,10 +521,8 @@ fn policy_builtins(builder: &mut GlobalsBuilder) {
 
         let pattern_tokens = parse_pattern(pattern)?;
 
-        let matches: Vec<Vec<String>> = r#match
-            .map(parse_examples)
-            .transpose()?
-            .unwrap_or_default();
+        let matches: Vec<Vec<String>> =
+            r#match.map(parse_examples).transpose()?.unwrap_or_default();
         let not_matches: Vec<Vec<String>> = not_match
             .map(parse_examples)
             .transpose()?
@@ -577,7 +582,7 @@ prefix_rule(
         let rules = RulesParser::parse_rules_string(content).unwrap();
         assert_eq!(rules.len(), 1);
         assert_eq!(rules[0].decision, Decision::Prompt);
-        
+
         // Check alternatives
         match &rules[0].pattern[1] {
             PatternToken::Alternatives(alts) => {

@@ -72,10 +72,9 @@ pub fn audit_world_writable(root: &Path, config: &AuditConfig) -> AuditResult {
         // Check timeout
         if start.elapsed() > config.timeout {
             result.truncated = true;
-            result.warnings.push(format!(
-                "Audit timed out after {:?}",
-                config.timeout
-            ));
+            result
+                .warnings
+                .push(format!("Audit timed out after {:?}", config.timeout));
             break;
         }
 
@@ -92,7 +91,9 @@ pub fn audit_world_writable(root: &Path, config: &AuditConfig) -> AuditResult {
         let entry = match entry {
             Ok(e) => e,
             Err(err) => {
-                result.warnings.push(format!("Error accessing path: {}", err));
+                result
+                    .warnings
+                    .push(format!("Error accessing path: {}", err));
                 continue;
             }
         };
@@ -114,13 +115,13 @@ pub fn audit_world_writable(root: &Path, config: &AuditConfig) -> AuditResult {
 /// Quick pre-flight check for common world-writable locations.
 pub fn quick_world_writable_check(paths: &[PathBuf]) -> Vec<PathBuf> {
     let mut results = Vec::new();
-    
+
     for path in paths {
         if let Ok(true) = super::acl::is_world_writable(path) {
             results.push(path.clone());
         }
     }
-    
+
     results
 }
 
@@ -151,7 +152,7 @@ mod tests {
             timeout: Duration::from_millis(500),
             include_hidden: false,
         };
-        
+
         let result = audit_world_writable(&env::temp_dir(), &config);
         assert!(result.paths_checked > 0);
     }

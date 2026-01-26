@@ -285,11 +285,7 @@ async fn get_release_changelog(
 }
 
 /// Get a release by version tag.
-async fn get_release(
-    client: &reqwest::Client,
-    repo: &str,
-    version: &str,
-) -> Result<GitHubRelease> {
+async fn get_release(client: &reqwest::Client, repo: &str, version: &str) -> Result<GitHubRelease> {
     let tag = format!("v{version}");
     let url = format!("{}/tags/{}", github_releases_url(repo), tag);
 

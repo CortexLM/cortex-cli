@@ -2,8 +2,8 @@
 
 use anyhow::{Context, Result, bail};
 use clap::{ArgGroup, Parser};
-use cortex_common::dirs::get_cortex_home;
 use cortex_common::CliConfigOverrides;
+use cortex_common::dirs::get_cortex_home;
 use std::io::{self, BufRead, Write};
 
 // ============================================================================

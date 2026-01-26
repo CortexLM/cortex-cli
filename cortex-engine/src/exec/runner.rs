@@ -411,6 +411,7 @@ mod tests {
     use super::*;
 
     #[tokio::test]
+    #[cfg(unix)] // echo/sleep work differently on Windows
     async fn test_execute_echo() {
         let output = execute_command(
             &["echo".to_string(), "hello".to_string()],
@@ -424,6 +425,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[cfg(unix)] // sleep command doesn't exist on Windows
     async fn test_execute_timeout() {
         let output = execute_command(
             &["sleep".to_string(), "10".to_string()],

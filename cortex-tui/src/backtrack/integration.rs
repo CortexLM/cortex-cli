@@ -58,14 +58,9 @@ use super::{BacktrackAction, BacktrackState};
 /// - `Right`/`Down`: Step forward in overlay
 /// - `q`: Close overlay without action
 /// - Any other key: Reset primed state (if primed)
-pub fn handle_backtrack_key(
-    state: &mut BacktrackState,
-    key: KeyEvent,
-) -> Option<BacktrackAction> {
+pub fn handle_backtrack_key(state: &mut BacktrackState, key: KeyEvent) -> Option<BacktrackAction> {
     // Don't handle modified keys (Ctrl+, Alt+, etc.)
-    if key.modifiers.contains(KeyModifiers::CONTROL)
-        || key.modifiers.contains(KeyModifiers::ALT)
-    {
+    if key.modifiers.contains(KeyModifiers::CONTROL) || key.modifiers.contains(KeyModifiers::ALT) {
         state.handle_other_key();
         return None;
     }
@@ -79,18 +74,12 @@ pub fn handle_backtrack_key(
                 _ => Some(action),
             }
         }
-        KeyCode::Enter if state.is_overlay_open() => {
-            Some(state.handle_enter())
-        }
+        KeyCode::Enter if state.is_overlay_open() => Some(state.handle_enter()),
         KeyCode::Left | KeyCode::Up if state.is_overlay_open() => {
             Some(state.handle_esc()) // Step back
         }
-        KeyCode::Right | KeyCode::Down if state.is_overlay_open() => {
-            Some(state.handle_forward())
-        }
-        KeyCode::Char('q') if state.is_overlay_open() => {
-            Some(state.handle_close())
-        }
+        KeyCode::Right | KeyCode::Down if state.is_overlay_open() => Some(state.handle_forward()),
+        KeyCode::Char('q') if state.is_overlay_open() => Some(state.handle_close()),
         _ => {
             state.handle_other_key();
             None

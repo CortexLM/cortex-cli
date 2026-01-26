@@ -28,8 +28,8 @@ use crate::error::{CortexError, Result};
 
 // Re-export manager types
 pub use manager::{
-    SkillLoadError, SkillLoadOutcome, SkillsManager,
-    get_skills_manager, init_skills_manager, is_skills_manager_initialized, try_get_skills_manager,
+    SkillLoadError, SkillLoadOutcome, SkillsManager, get_skills_manager, init_skills_manager,
+    is_skills_manager_initialized, try_get_skills_manager,
 };
 
 // Re-export render types
@@ -37,8 +37,8 @@ pub use render::{render_skills_section, render_skills_section_detailed};
 
 // Re-export injection types
 pub use injection::{
-    InjectedSkill, SkillInjections,
-    build_skill_injections, build_skill_injections_from_refs, format_injections_for_context,
+    InjectedSkill, SkillInjections, build_skill_injections, build_skill_injections_from_refs,
+    format_injections_for_context,
 };
 
 /// Constants for validation limits
@@ -469,8 +469,7 @@ impl SkillRegistry {
             }
 
             // Include script directories
-            if path.is_dir()
-                && matches!(filename, "scripts" | "templates" | "examples" | "assets")
+            if path.is_dir() && matches!(filename, "scripts" | "templates" | "examples" | "assets")
             {
                 files.push(filename.to_string());
             }
@@ -622,7 +621,11 @@ fn load_skill_interface(skill_dir: &Path) -> Option<SkillInterface> {
     let interface = parsed.interface?;
 
     let skill_interface = SkillInterface {
-        display_name: resolve_str(interface.display_name, MAX_NAME_LEN, "interface.display_name"),
+        display_name: resolve_str(
+            interface.display_name,
+            MAX_NAME_LEN,
+            "interface.display_name",
+        ),
         short_description: resolve_str(
             interface.short_description,
             MAX_SHORT_DESCRIPTION_LEN,
@@ -915,7 +918,10 @@ metadata:
 
         assert_eq!(metadata.name, "test-skill");
         assert_eq!(metadata.description, "A long description for the skill");
-        assert_eq!(metadata.short_description, Some("Short summary".to_string()));
+        assert_eq!(
+            metadata.short_description,
+            Some("Short summary".to_string())
+        );
     }
 
     #[test]

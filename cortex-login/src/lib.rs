@@ -26,8 +26,8 @@ pub use error::{AuthError, AuthErrorKind, AuthResult};
 
 // Re-export token refresh types
 pub use token_refresh::{
-    RefreshError, RefreshResult, TokenRefreshConfig,
-    is_token_valid, needs_refresh, should_refresh, time_until_expiration, try_refresh_token,
+    RefreshError, RefreshResult, TokenRefreshConfig, is_token_valid, needs_refresh, should_refresh,
+    time_until_expiration, try_refresh_token,
 };
 
 use anyhow::{Context, Result};

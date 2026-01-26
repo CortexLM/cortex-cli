@@ -350,7 +350,8 @@ impl TurnDiffTracker {
             let change_type = self.determine_change_type(baseline, &current_path, &current_content);
 
             if let Some(change_type) = change_type {
-                let diff = self.compute_file_diff(baseline, &current_path, current_content.as_deref());
+                let diff =
+                    self.compute_file_diff(baseline, &current_path, current_content.as_deref());
 
                 changes.push(FileChange {
                     path: current_path,
@@ -393,10 +394,11 @@ impl TurnDiffTracker {
     }
 
     fn get_path_for_internal(&self, internal: &str) -> Option<PathBuf> {
-        self.internal_to_current
-            .get(internal)
-            .cloned()
-            .or_else(|| self.baseline_info.get(internal).map(|info| info.path.clone()))
+        self.internal_to_current.get(internal).cloned().or_else(|| {
+            self.baseline_info
+                .get(internal)
+                .map(|info| info.path.clone())
+        })
     }
 
     fn get_file_diff(&mut self, internal: &str) -> String {
@@ -447,9 +449,7 @@ impl TurnDiffTracker {
             return aggregated;
         }
 
-        aggregated.push_str(&format!(
-            "diff --git a/{left_display} b/{right_display}\n"
-        ));
+        aggregated.push_str(&format!("diff --git a/{left_display} b/{right_display}\n"));
 
         let is_add = !left_present && right_bytes.is_some();
         let is_delete = left_present && right_bytes.is_none();
@@ -541,9 +541,7 @@ impl TurnDiffTracker {
             .map(git_blob_sha1_hex)
             .unwrap_or_else(|| ZERO_OID.to_string());
 
-        diff.push_str(&format!(
-            "diff --git a/{left_display} b/{right_display}\n"
-        ));
+        diff.push_str(&format!("diff --git a/{left_display} b/{right_display}\n"));
 
         if is_add {
             diff.push_str(&format!("new file mode {current_mode}\n"));
@@ -733,11 +731,7 @@ impl TurnDiffTracker {
         }
 
         let s = String::from_utf8_lossy(&output.stdout).trim().to_string();
-        if s.len() == 40 {
-            Some(s)
-        } else {
-            None
-        }
+        if s.len() == 40 { Some(s) } else { None }
     }
 }
 

@@ -150,23 +150,20 @@ pub use session::{Session, SessionHandle, SessionInfo, list_sessions};
 
 // Thread manager re-exports
 pub use thread_manager::{
-    CortexThread, ThreadEvent, ThreadId, ThreadManager, ThreadManagerState,
-    init_thread_manager, get_thread_manager, try_get_thread_manager, is_thread_manager_initialized,
+    CortexThread, ThreadEvent, ThreadId, ThreadManager, ThreadManagerState, get_thread_manager,
+    init_thread_manager, is_thread_manager_initialized, try_get_thread_manager,
 };
 
 // Collaboration re-exports
-pub use collaboration::{
-    CollaborationMode, CollaborationModeMask, ModeKind, ReasoningEffort,
-};
+pub use collaboration::{CollaborationMode, CollaborationModeMask, ModeKind, ReasoningEffort};
 
 // Auth re-exports
 pub use auth::{AuthConfig, AuthManager, CredentialStore};
 
 // Auth Manager re-exports (centralized authentication)
 pub use auth_manager::{
-    AuthError, AuthManagerConfig, AuthResult, AuthToken,
-    get_auth_manager, init_auth_manager, init_auth_manager_with_keyring,
-    is_auth_manager_initialized, try_get_auth_manager,
+    AuthError, AuthManagerConfig, AuthResult, AuthToken, get_auth_manager, init_auth_manager,
+    init_auth_manager_with_keyring, is_auth_manager_initialized, try_get_auth_manager,
 };
 
 // Environment re-exports
@@ -275,8 +272,9 @@ pub use project::{Framework, ProjectInfo, ProjectType};
 // Project documentation re-exports
 pub use project_doc::{
     DEFAULT_PROJECT_DOC_FILENAME, LOCAL_PROJECT_DOC_FILENAME, ProjectDocConfig,
-    discover_project_doc_paths, find_git_root, get_user_instructions as get_project_user_instructions,
-    read_project_docs, read_project_docs_sync,
+    discover_project_doc_paths, find_git_root,
+    get_user_instructions as get_project_user_instructions, read_project_docs,
+    read_project_docs_sync,
 };
 
 // MCP re-exports (OAuth support only - runtime code removed)
@@ -295,14 +293,23 @@ pub use acp::{AcpServer, InitializeRequest, NewSessionRequest, PromptRequest};
 pub use mdns::{DiscoveredService, MdnsBrowser, MdnsService, ServiceBrowser, ServiceInfo};
 
 // Skills re-exports
-pub use skills::{
-    Skill, SkillBuilder, SkillMetadata, SkillRegistry, SkillScope,
-    // Manager types
-    SkillLoadError, SkillLoadOutcome, SkillsManager,
-    get_skills_manager, init_skills_manager, is_skills_manager_initialized, try_get_skills_manager,
-};
 #[allow(deprecated)]
-pub use skills::SkillSource; // Legacy alias for backward compatibility
+pub use skills::SkillSource;
+pub use skills::{
+    Skill,
+    SkillBuilder,
+    // Manager types
+    SkillLoadError,
+    SkillLoadOutcome,
+    SkillMetadata,
+    SkillRegistry,
+    SkillScope,
+    SkillsManager,
+    get_skills_manager,
+    init_skills_manager,
+    is_skills_manager_initialized,
+    try_get_skills_manager,
+}; // Legacy alias for backward compatibility
 
 // Skill events re-export
 pub use events::SkillEvent;

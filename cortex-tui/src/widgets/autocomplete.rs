@@ -442,7 +442,7 @@ pub fn is_file_search_query(query: &str) -> bool {
     // - It contains a file extension pattern (has a '.')
     // - It's longer than 4 chars and doesn't match a mention type
     // - It's not a mention type prefix
-    query.contains('/') 
+    query.contains('/')
         || query.contains('\\')
         || (query.contains('.') && query.len() > 2)
         || (query.len() > 4 && !is_mention_prefix)

@@ -4,8 +4,8 @@
 //! that common tools respect (HTTP_PROXY, NPM_CONFIG_OFFLINE, etc.).
 
 use std::collections::HashMap;
-use std::path::Path;
 use std::io;
+use std::path::Path;
 
 /// Configuration for network blocking via environment variables.
 #[derive(Debug, Clone, Default)]
@@ -82,9 +82,11 @@ pub fn create_stub_executables(stub_dir: &Path) -> io::Result<()> {
     std::fs::create_dir_all(stub_dir)?;
 
     let stub_content = "@echo off\r\nexit /b 1\r\n";
-    
-    let stubs = ["ssh.bat", "ssh.cmd", "scp.bat", "scp.cmd", "sftp.bat", "sftp.cmd"];
-    
+
+    let stubs = [
+        "ssh.bat", "ssh.cmd", "scp.bat", "scp.cmd", "sftp.bat", "sftp.cmd",
+    ];
+
     for stub in &stubs {
         std::fs::write(stub_dir.join(stub), stub_content)?;
     }
@@ -110,8 +112,11 @@ mod tests {
     fn test_network_block_config() {
         let config = NetworkBlockConfig::block_all();
         let vars = get_network_blocking_env_vars(&config);
-        
-        assert_eq!(vars.get("HTTP_PROXY"), Some(&"http://127.0.0.1:9".to_string()));
+
+        assert_eq!(
+            vars.get("HTTP_PROXY"),
+            Some(&"http://127.0.0.1:9".to_string())
+        );
         assert_eq!(vars.get("CARGO_NET_OFFLINE"), Some(&"true".to_string()));
     }
 
@@ -123,7 +128,7 @@ mod tests {
             ..Default::default()
         };
         let vars = get_network_blocking_env_vars(&config);
-        
+
         assert!(vars.contains_key("HTTP_PROXY"));
         assert!(vars.contains_key("CARGO_NET_OFFLINE"));
         assert!(!vars.contains_key("NPM_CONFIG_OFFLINE"));

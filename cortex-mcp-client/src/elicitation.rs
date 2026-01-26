@@ -7,8 +7,8 @@
 //! See: <https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation>
 
 use anyhow::Result;
-use cortex_mcp_types::elicitation::{ElicitationRequestParams, ElicitationResult};
 use cortex_mcp_types::RequestId;
+use cortex_mcp_types::elicitation::{ElicitationRequestParams, ElicitationResult};
 use futures::future::BoxFuture;
 
 /// Type alias for elicitation request parameters.
@@ -45,9 +45,7 @@ pub type SendElicitation = Box<
 ///
 /// This is useful for non-interactive contexts where elicitation is not supported.
 pub fn declining_elicitation_handler() -> SendElicitation {
-    Box::new(|_request_id, _params| {
-        Box::pin(async move { Ok(ElicitationResult::decline()) })
-    })
+    Box::new(|_request_id, _params| Box::pin(async move { Ok(ElicitationResult::decline()) }))
 }
 
 /// Create a default elicitation handler that always cancels.
@@ -55,9 +53,7 @@ pub fn declining_elicitation_handler() -> SendElicitation {
 /// This is useful when the client wants to abort any operation that requires
 /// user interaction.
 pub fn cancelling_elicitation_handler() -> SendElicitation {
-    Box::new(|_request_id, _params| {
-        Box::pin(async move { Ok(ElicitationResult::cancel()) })
-    })
+    Box::new(|_request_id, _params| Box::pin(async move { Ok(ElicitationResult::cancel()) }))
 }
 
 #[cfg(test)]

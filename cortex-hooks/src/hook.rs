@@ -278,13 +278,18 @@ mod tests {
             vec!["echo".to_string(), "{file}".to_string()],
         );
 
-        // Attempt command injection via file path
+        // Attempt command injection via file path with $() syntax
         let context = HookContext::new().with_file("/project/$(rm -rf /)/main.ts");
 
         let cmd = hook.build_command(&context);
-        // The dangerous characters should be escaped
+        // The $ character should be escaped
         assert!(cmd[1].contains("\\$"));
-        assert!(cmd[1].contains("\\`"));
+
+        // Test with backtick injection
+        let context2 = HookContext::new().with_file("/project/`rm -rf /`/main.ts");
+        let cmd2 = hook.build_command(&context2);
+        // The backtick should be escaped
+        assert!(cmd2[1].contains("\\`"));
     }
 
     #[test]

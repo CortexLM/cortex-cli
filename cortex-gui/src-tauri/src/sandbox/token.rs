@@ -3,13 +3,12 @@
 //! This module provides functions to create restricted tokens
 //! for sandboxed process execution.
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use std::ptr;
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
 use windows_sys::Win32::Security::{
-    AdjustTokenPrivileges, DuplicateTokenEx,
-    SecurityIdentification, TokenPrimary, TOKEN_ADJUST_PRIVILEGES, TOKEN_DUPLICATE,
-    TOKEN_PRIVILEGES, TOKEN_QUERY,
+    AdjustTokenPrivileges, DuplicateTokenEx, SecurityIdentification, TOKEN_ADJUST_PRIVILEGES,
+    TOKEN_DUPLICATE, TOKEN_PRIVILEGES, TOKEN_QUERY, TokenPrimary,
 };
 use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
@@ -46,7 +45,7 @@ impl Drop for RestrictedToken {
 /// Get the current process token.
 pub fn get_current_process_token() -> Result<HANDLE> {
     let mut token: HANDLE = ptr::null_mut();
-    
+
     // SAFETY: GetCurrentProcess always returns a valid pseudo-handle,
     // OpenProcessToken is safe with valid handles
     let result = unsafe {
@@ -58,7 +57,10 @@ pub fn get_current_process_token() -> Result<HANDLE> {
     };
 
     if result == 0 {
-        return Err(anyhow!("Failed to open process token: {}", super::winutil::get_last_error()));
+        return Err(anyhow!(
+            "Failed to open process token: {}",
+            super::winutil::get_last_error()
+        ));
     }
 
     Ok(token)
@@ -81,7 +83,10 @@ pub fn duplicate_token(source: HANDLE) -> Result<HANDLE> {
     };
 
     if result == 0 {
-        return Err(anyhow!("Failed to duplicate token: {}", super::winutil::get_last_error()));
+        return Err(anyhow!(
+            "Failed to duplicate token: {}",
+            super::winutil::get_last_error()
+        ));
     }
 
     Ok(new_token)
@@ -93,10 +98,10 @@ pub fn duplicate_token(source: HANDLE) -> Result<HANDLE> {
 /// sandboxed execution.
 pub fn create_restricted_token(config: &TokenConfig) -> Result<RestrictedToken> {
     let source_token = get_current_process_token()?;
-    
+
     // Duplicate the token
     let new_token = duplicate_token(source_token)?;
-    
+
     // Close the source token
     // SAFETY: source_token is valid
     unsafe { CloseHandle(source_token) };
@@ -123,7 +128,10 @@ fn disable_all_privileges(token: HANDLE) -> Result<()> {
     };
 
     if result == 0 {
-        return Err(anyhow!("Failed to disable privileges: {}", super::winutil::get_last_error()));
+        return Err(anyhow!(
+            "Failed to disable privileges: {}",
+            super::winutil::get_last_error()
+        ));
     }
 
     Ok(())

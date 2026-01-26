@@ -446,15 +446,18 @@ impl RulesWatcher {
                     Ok(event) => {
                         use notify::EventKind;
                         match event.kind {
-                            EventKind::Create(_) => {
-                                event.paths.first().map(|p| RulesChangeEvent::Created(p.clone()))
-                            }
-                            EventKind::Modify(_) => {
-                                event.paths.first().map(|p| RulesChangeEvent::Modified(p.clone()))
-                            }
-                            EventKind::Remove(_) => {
-                                event.paths.first().map(|p| RulesChangeEvent::Deleted(p.clone()))
-                            }
+                            EventKind::Create(_) => event
+                                .paths
+                                .first()
+                                .map(|p| RulesChangeEvent::Created(p.clone())),
+                            EventKind::Modify(_) => event
+                                .paths
+                                .first()
+                                .map(|p| RulesChangeEvent::Modified(p.clone())),
+                            EventKind::Remove(_) => event
+                                .paths
+                                .first()
+                                .map(|p| RulesChangeEvent::Deleted(p.clone())),
                             _ => None,
                         }
                     }

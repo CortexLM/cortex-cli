@@ -175,7 +175,11 @@ impl ThreadManager {
     ///
     /// The caller must provide a cloned/forked session since Session cloning
     /// requires specific initialization logic.
-    pub async fn fork_thread(&self, parent_id: ThreadId, forked_session: crate::Session) -> Result<ThreadId> {
+    pub async fn fork_thread(
+        &self,
+        parent_id: ThreadId,
+        forked_session: crate::Session,
+    ) -> Result<ThreadId> {
         // Verify parent exists
         {
             let state = self.state.read().await;

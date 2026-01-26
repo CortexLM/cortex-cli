@@ -343,8 +343,14 @@ mod tests {
 
     #[test]
     fn test_from_kind() {
-        assert_eq!(CollaborationMode::from_kind(ModeKind::Plan).kind, ModeKind::Plan);
-        assert_eq!(CollaborationMode::from_kind(ModeKind::Code).kind, ModeKind::Code);
+        assert_eq!(
+            CollaborationMode::from_kind(ModeKind::Plan).kind,
+            ModeKind::Plan
+        );
+        assert_eq!(
+            CollaborationMode::from_kind(ModeKind::Code).kind,
+            ModeKind::Code
+        );
         assert_eq!(
             CollaborationMode::from_kind(ModeKind::PairProgramming).kind,
             ModeKind::PairProgramming

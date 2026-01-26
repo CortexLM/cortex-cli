@@ -187,7 +187,12 @@ pub struct FileSearchResult {
 
 impl FileSearchResult {
     /// Creates a new search result.
-    pub fn new(query: String, matches: Vec<FileMatch>, truncated: bool, files_scanned: usize) -> Self {
+    pub fn new(
+        query: String,
+        matches: Vec<FileMatch>,
+        truncated: bool,
+        files_scanned: usize,
+    ) -> Self {
         Self {
             query,
             matches,
@@ -263,7 +268,10 @@ impl FileSearchManager {
     /// Creates a new file search manager.
     ///
     /// Returns the manager and a receiver for search results.
-    pub fn new(config: FileSearchConfig, search_dir: PathBuf) -> (Self, mpsc::Receiver<FileSearchResult>) {
+    pub fn new(
+        config: FileSearchConfig,
+        search_dir: PathBuf,
+    ) -> (Self, mpsc::Receiver<FileSearchResult>) {
         let (result_tx, result_rx) = mpsc::channel(16);
 
         let manager = Self {
@@ -401,12 +409,8 @@ impl FileSearchManager {
             };
 
             // Perform the search
-            let result = Self::perform_search(
-                &query,
-                &search_dir,
-                &config,
-                &cancellation_token,
-            ).await;
+            let result =
+                Self::perform_search(&query, &search_dir, &config, &cancellation_token).await;
 
             // Clear active search
             {
@@ -487,7 +491,11 @@ impl FileSearchManager {
             if !config.include_extensions.is_empty() {
                 if let Some(ext) = path.extension() {
                     let ext_str = ext.to_string_lossy().to_lowercase();
-                    if !config.include_extensions.iter().any(|e| e.to_lowercase() == ext_str) {
+                    if !config
+                        .include_extensions
+                        .iter()
+                        .any(|e| e.to_lowercase() == ext_str)
+                    {
                         continue;
                     }
                 } else {
@@ -502,11 +510,8 @@ impl FileSearchManager {
                     .map(|p| p.to_string_lossy().to_string())
                     .unwrap_or_else(|_| filename.clone());
 
-                let file_match = FileMatch::new(
-                    path.to_path_buf(),
-                    relative_path,
-                    score,
-                ).with_indices(indices);
+                let file_match =
+                    FileMatch::new(path.to_path_buf(), relative_path, score).with_indices(indices);
 
                 matches.push(file_match);
             }

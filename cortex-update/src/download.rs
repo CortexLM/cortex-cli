@@ -36,8 +36,6 @@ impl DownloadProgress {
     }
 }
 
-
-
 /// Download manager for update assets.
 pub struct Downloader {
     client: CortexSoftwareClient,
