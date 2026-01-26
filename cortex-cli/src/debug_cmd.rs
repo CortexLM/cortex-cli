@@ -68,6 +68,10 @@ pub struct ConfigArgs {
     /// Show environment variables related to Cortex.
     #[arg(long)]
     pub env: bool,
+
+    /// Show differences between local and global config files.
+    #[arg(long)]
+    pub diff: bool,
 }
 
 /// Config debug output.
@@ -80,7 +84,20 @@ struct ConfigDebugOutput {
     #[serde(skip_serializing_if = "Option::is_none")]
     local_config_content: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    config_diff: Option<ConfigDiff>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     environment: Option<HashMap<String, String>>,
+}
+
+/// Configuration diff between local and global config.
+#[derive(Debug, Serialize)]
+struct ConfigDiff {
+    /// Lines only in global config.
+    only_in_global: Vec<String>,
+    /// Lines only in local config.
+    only_in_local: Vec<String>,
+    /// Unified diff output.
+    unified_diff: String,
 }
 
 /// Resolved configuration values.
@@ -182,11 +199,22 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         None
     };
 
+    // Compute diff between global and local configs if requested
+    let config_diff = if args.diff {
+        compute_config_diff(
+            global_config_content.as_deref(),
+            local_config_content.as_deref(),
+        )
+    } else {
+        None
+    };
+
     let output = ConfigDebugOutput {
         resolved,
         locations,
         global_config_content,
         local_config_content,
+        config_diff,
         environment,
     };
 
@@ -244,6 +272,47 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
             }
         }
 
+        // Display config diff if requested
+        if let Some(ref diff) = output.config_diff {
+            println!();
+            println!("Configuration Differences");
+            println!("{}", "=".repeat(50));
+
+            if diff.only_in_global.is_empty()
+                && diff.only_in_local.is_empty()
+                && diff.unified_diff.is_empty()
+            {
+                println!("  (no differences found)");
+            } else {
+                if !diff.only_in_global.is_empty() {
+                    println!();
+                    println!("Lines only in global config:");
+                    println!("{}", "-".repeat(40));
+                    for line in &diff.only_in_global {
+                        println!("  - {}", line);
+                    }
+                }
+
+                if !diff.only_in_local.is_empty() {
+                    println!();
+                    println!("Lines only in local config:");
+                    println!("{}", "-".repeat(40));
+                    for line in &diff.only_in_local {
+                        println!("  + {}", line);
+                    }
+                }
+
+                if !diff.unified_diff.is_empty() {
+                    println!();
+                    println!("Unified Diff:");
+                    println!("{}", "-".repeat(40));
+                    for line in diff.unified_diff.lines() {
+                        println!("{}", line);
+                    }
+                }
+            }
+        }
+
         if let Some(ref env) = output.environment {
             println!();
             println!("Environment Variables");
@@ -259,6 +328,143 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
     }
 
     Ok(())
+}
+
+/// Compute the difference between global and local config files.
+fn compute_config_diff(
+    global_content: Option<&str>,
+    local_content: Option<&str>,
+) -> Option<ConfigDiff> {
+    use std::collections::HashSet;
+
+    match (global_content, local_content) {
+        (Some(global), Some(local)) => {
+            let global_lines: HashSet<&str> =
+                global.lines().filter(|l| !l.trim().is_empty()).collect();
+            let local_lines: HashSet<&str> =
+                local.lines().filter(|l| !l.trim().is_empty()).collect();
+
+            let only_in_global: Vec<String> = global_lines
+                .difference(&local_lines)
+                .map(|s| s.to_string())
+                .collect();
+
+            let only_in_local: Vec<String> = local_lines
+                .difference(&global_lines)
+                .map(|s| s.to_string())
+                .collect();
+
+            // Generate unified diff
+            let unified_diff = generate_unified_diff(global, local);
+
+            Some(ConfigDiff {
+                only_in_global,
+                only_in_local,
+                unified_diff,
+            })
+        }
+        (Some(global), None) => {
+            let only_in_global: Vec<String> = global
+                .lines()
+                .filter(|l| !l.trim().is_empty())
+                .map(|s| s.to_string())
+                .collect();
+
+            Some(ConfigDiff {
+                only_in_global,
+                only_in_local: Vec::new(),
+                unified_diff: String::from("(local config does not exist)"),
+            })
+        }
+        (None, Some(local)) => {
+            let only_in_local: Vec<String> = local
+                .lines()
+                .filter(|l| !l.trim().is_empty())
+                .map(|s| s.to_string())
+                .collect();
+
+            Some(ConfigDiff {
+                only_in_global: Vec::new(),
+                only_in_local,
+                unified_diff: String::from("(global config does not exist)"),
+            })
+        }
+        (None, None) => Some(ConfigDiff {
+            only_in_global: Vec::new(),
+            only_in_local: Vec::new(),
+            unified_diff: String::from("(neither global nor local config exists)"),
+        }),
+    }
+}
+
+/// Generate a simple unified diff between two strings.
+fn generate_unified_diff(old: &str, new: &str) -> String {
+    let old_lines: Vec<&str> = old.lines().collect();
+    let new_lines: Vec<&str> = new.lines().collect();
+
+    if old_lines == new_lines {
+        return String::new();
+    }
+
+    let mut result = String::new();
+    result.push_str("--- global config\n");
+    result.push_str("+++ local config\n");
+
+    // Simple line-by-line diff
+    let max_len = old_lines.len().max(new_lines.len());
+    let mut old_idx = 0;
+    let mut new_idx = 0;
+
+    while old_idx < old_lines.len() || new_idx < new_lines.len() {
+        let old_line = old_lines.get(old_idx);
+        let new_line = new_lines.get(new_idx);
+
+        match (old_line, new_line) {
+            (Some(o), Some(n)) if o == n => {
+                result.push_str(&format!(" {}\n", o));
+                old_idx += 1;
+                new_idx += 1;
+            }
+            (Some(o), Some(n)) => {
+                // Lines differ - check if it's a modification or insertion/deletion
+                // Look ahead to see if the old line appears later in new
+                let old_in_new_later = new_lines[new_idx..].contains(o);
+                let new_in_old_later = old_lines[old_idx..].contains(n);
+
+                if old_in_new_later && !new_in_old_later {
+                    // New line was inserted
+                    result.push_str(&format!("+{}\n", n));
+                    new_idx += 1;
+                } else if new_in_old_later && !old_in_new_later {
+                    // Old line was deleted
+                    result.push_str(&format!("-{}\n", o));
+                    old_idx += 1;
+                } else {
+                    // Line was modified
+                    result.push_str(&format!("-{}\n", o));
+                    result.push_str(&format!("+{}\n", n));
+                    old_idx += 1;
+                    new_idx += 1;
+                }
+            }
+            (Some(o), None) => {
+                result.push_str(&format!("-{}\n", o));
+                old_idx += 1;
+            }
+            (None, Some(n)) => {
+                result.push_str(&format!("+{}\n", n));
+                new_idx += 1;
+            }
+            (None, None) => break,
+        }
+
+        // Safety limit to avoid infinite loops
+        if old_idx + new_idx > max_len * 2 + 10 {
+            break;
+        }
+    }
+
+    result
 }
 
 // =============================================================================
@@ -1537,5 +1743,67 @@ mod tests {
         assert_eq!(format_bytes(500), "500 B");
         assert_eq!(format_bytes(1024), "1.0 KB");
         assert_eq!(format_bytes(1048576), "1.0 MB");
+    }
+
+    #[test]
+    fn test_compute_config_diff_both_exist() {
+        let global = "model = \"gpt-4\"\nprovider = \"openai\"";
+        let local = "model = \"claude-3\"\nprovider = \"anthropic\"";
+
+        let diff = compute_config_diff(Some(global), Some(local)).unwrap();
+        assert!(!diff.only_in_global.is_empty());
+        assert!(!diff.only_in_local.is_empty());
+        assert!(!diff.unified_diff.is_empty());
+    }
+
+    #[test]
+    fn test_compute_config_diff_identical() {
+        let content = "model = \"gpt-4\"\nprovider = \"openai\"";
+
+        let diff = compute_config_diff(Some(content), Some(content)).unwrap();
+        assert!(diff.only_in_global.is_empty());
+        assert!(diff.only_in_local.is_empty());
+        // Unified diff should be empty when files are identical
+        assert!(diff.unified_diff.is_empty());
+    }
+
+    #[test]
+    fn test_compute_config_diff_only_global() {
+        let global = "model = \"gpt-4\"";
+
+        let diff = compute_config_diff(Some(global), None).unwrap();
+        assert!(!diff.only_in_global.is_empty());
+        assert!(diff.only_in_local.is_empty());
+        assert!(diff.unified_diff.contains("local config does not exist"));
+    }
+
+    #[test]
+    fn test_compute_config_diff_only_local() {
+        let local = "model = \"claude-3\"";
+
+        let diff = compute_config_diff(None, Some(local)).unwrap();
+        assert!(diff.only_in_global.is_empty());
+        assert!(!diff.only_in_local.is_empty());
+        assert!(diff.unified_diff.contains("global config does not exist"));
+    }
+
+    #[test]
+    fn test_compute_config_diff_neither_exist() {
+        let diff = compute_config_diff(None, None).unwrap();
+        assert!(diff.only_in_global.is_empty());
+        assert!(diff.only_in_local.is_empty());
+        assert!(diff.unified_diff.contains("neither"));
+    }
+
+    #[test]
+    fn test_generate_unified_diff() {
+        let old = "line1\nline2\nline3";
+        let new = "line1\nmodified\nline3";
+
+        let diff = generate_unified_diff(old, new);
+        assert!(diff.contains("--- global config"));
+        assert!(diff.contains("+++ local config"));
+        assert!(diff.contains("-line2"));
+        assert!(diff.contains("+modified"));
     }
 }
