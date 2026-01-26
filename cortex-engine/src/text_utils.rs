@@ -8,6 +8,17 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
+/// Unicode variation selectors that control emoji presentation.
+/// VS15 (U+FE0E) requests text presentation, VS16 (U+FE0F) requests emoji presentation.
+const VS15: char = '\u{FE0E}';
+const VS16: char = '\u{FE0F}';
+
+/// Check if a character is a Unicode variation selector (VS15 or VS16).
+#[inline]
+fn is_variation_selector(c: char) -> bool {
+    c == VS15 || c == VS16
+}
+
 /// Text statistics.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct TextStats {
@@ -84,7 +95,7 @@ pub fn word_frequency(text: &str) -> HashMap<String, usize> {
         let word = word
             .to_lowercase()
             .chars()
-            .filter(|c| c.is_alphanumeric())
+            .filter(|c| c.is_alphanumeric() || is_variation_selector(*c))
             .collect::<String>();
 
         if !word.is_empty() {
@@ -465,7 +476,7 @@ pub fn reverse(text: &str) -> String {
 pub fn is_palindrome(text: &str) -> bool {
     let cleaned: String = text
         .chars()
-        .filter(|c| c.is_alphanumeric())
+        .filter(|c| c.is_alphanumeric() || is_variation_selector(*c))
         .flat_map(char::to_lowercase)
         .collect();
 
@@ -492,6 +503,21 @@ mod tests {
 
         assert_eq!(freq.get("hello"), Some(&2));
         assert_eq!(freq.get("world"), Some(&1));
+    }
+
+    #[test]
+    fn test_word_frequency_preserves_variation_selectors() {
+        // Test that variation selectors (VS16: U+FE0F) are preserved when combined with alphanumeric chars
+        // Using digits with variation selectors (keycap sequences)
+        let digit_with_vs = "1\u{FE0F}"; // Digit 1 with VS16
+        let digit_without_vs = "1"; // Just digit 1
+        let text = format!("{} vs {}", digit_with_vs, digit_without_vs);
+        let freq = word_frequency(&text);
+
+        // The digit with VS16 should be different from digit without VS16
+        assert_eq!(freq.get(digit_with_vs), Some(&1));
+        assert_eq!(freq.get(digit_without_vs), Some(&1));
+        assert_eq!(freq.get("vs"), Some(&1));
     }
 
     #[test]
