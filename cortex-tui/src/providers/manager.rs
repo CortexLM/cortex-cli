@@ -342,9 +342,26 @@ impl ProviderManager {
     }
 
     /// Reloads configuration from file.
+    ///
+    /// This method reloads the configuration and recomputes derived values
+    /// (current_provider and current_model) to ensure they reflect the new config.
     pub fn reload_config(&mut self) -> Result<()> {
         self.config = CortexConfig::load()?;
         self.client = None; // Invalidate client
+
+        // Recompute derived values from new config
+        let (new_provider, new_model) =
+            if let Some((provider, model)) = self.config.get_last_model() {
+                (provider.to_string(), model.to_string())
+            } else {
+                (
+                    self.config.default_provider.clone(),
+                    self.config.default_model.clone(),
+                )
+            };
+        self.current_provider = new_provider;
+        self.current_model = new_model;
+
         Ok(())
     }
 }
