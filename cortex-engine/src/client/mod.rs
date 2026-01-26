@@ -48,6 +48,11 @@ pub trait ModelClient: Send + Sync {
     /// Get model capabilities.
     fn capabilities(&self) -> &ModelCapabilities;
 
+    /// Validate authentication credentials before making requests.
+    /// This allows checking auth early to avoid side effects on auth failure.
+    /// Returns Ok(()) if auth is valid, or an error if authentication fails.
+    async fn validate_auth(&self) -> Result<()>;
+
     /// Send a completion request and get a stream of responses.
     async fn complete(&self, request: CompletionRequest) -> Result<ResponseStream>;
 
