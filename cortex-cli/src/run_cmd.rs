@@ -745,6 +745,21 @@ impl RunCli {
         let _ = session_task.await;
 
         if error_occurred {
+            // If it was a new session and an error occurred, we should probably clean up
+            // the history entry so it doesn't pollute the logs with failed runs.
+            if let SessionMode::New { .. } = session_mode {
+                let rollout_path =
+                    cortex_engine::rollout::get_rollout_path(&config.cortex_home, &session_id);
+                if rollout_path.exists() {
+                    if let Err(e) = std::fs::remove_file(&rollout_path) {
+                        if self.verbose {
+                            eprintln!("Failed to remove failed session history: {}", e);
+                        }
+                    } else if self.verbose {
+                        eprintln!("Removed failed session history: {}", session_id);
+                    }
+                }
+            }
             std::process::exit(1);
         }
 
