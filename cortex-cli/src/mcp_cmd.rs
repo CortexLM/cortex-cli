@@ -597,8 +597,26 @@ async fn run_list(args: ListArgs) -> Result<()> {
 }
 
 async fn run_get(args: GetArgs) -> Result<()> {
-    let server = get_mcp_server(&args.name)?
-        .ok_or_else(|| anyhow::anyhow!("No MCP server named '{}' found", args.name))?;
+    let server = match get_mcp_server(&args.name) {
+        Ok(Some(s)) => s,
+        Ok(None) => {
+            let err_msg = format!("No MCP server named '{}' found", args.name);
+            if args.json {
+                let json = serde_json::json!({ "error": err_msg });
+                println!("{}", serde_json::to_string_pretty(&json)?);
+                return Ok(());
+            }
+            bail!(err_msg);
+        }
+        Err(e) => {
+            if args.json {
+                let json = serde_json::json!({ "error": e.to_string() });
+                println!("{}", serde_json::to_string_pretty(&json)?);
+                return Ok(());
+            }
+            return Err(e);
+        }
+    };
 
     if args.json {
         let json = serde_json::to_string_pretty(&server)?;
@@ -954,7 +972,9 @@ fn validate_server_name(name: &str) -> Result<()> {
         .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
 
     if !is_valid_chars {
-        bail!("invalid server name '{name}' (use ASCII letters a-z/A-Z, digits 0-9, '-', or '_'); example: 'my-server'");
+        bail!(
+            "invalid server name '{name}' (use ASCII letters a-z/A-Z, digits 0-9, '-', or '_'); example: 'my-server'"
+        );
     }
 
     // Must start with a letter or underscore
@@ -1231,19 +1251,59 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         timeout,
     } = args;
 
-    validate_server_name(&name)?;
+    // Helper to output JSON error and return early
+    let output_json_error = |err_msg: &str| {
+        let json_output = serde_json::json!({ "error": err_msg });
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json_output)
+                .unwrap_or_else(|_| format!("{{\"error\": \"{}\"}}", err_msg))
+        );
+    };
 
-    let server = get_mcp_server(&name)?
-        .ok_or_else(|| anyhow::anyhow!("No MCP server named '{}' found", name))?;
+    if let Err(e) = validate_server_name(&name) {
+        if json {
+            output_json_error(&e.to_string());
+            return Ok(());
+        }
+        return Err(e);
+    }
+
+    let server = match get_mcp_server(&name) {
+        Ok(Some(s)) => s,
+        Ok(None) => {
+            let err_msg = format!("No MCP server named '{}' found", name);
+            if json {
+                output_json_error(&err_msg);
+                return Ok(());
+            }
+            bail!(err_msg);
+        }
+        Err(e) => {
+            if json {
+                output_json_error(&e.to_string());
+                return Ok(());
+            }
+            return Err(e);
+        }
+    };
 
     let enabled = server
         .get("enabled")
         .and_then(toml::Value::as_bool)
         .unwrap_or(true);
 
-    let transport = server
-        .get("transport")
-        .ok_or_else(|| anyhow::anyhow!("MCP server '{name}' has no transport configured"))?;
+    let transport = match server.get("transport") {
+        Some(t) => t,
+        None => {
+            let err_msg = format!("MCP server '{name}' has no transport configured");
+            if json {
+                output_json_error(&err_msg);
+                return Ok(());
+            }
+            bail!(err_msg);
+        }
+    };
 
     let transport_type = transport
         .get("type")
