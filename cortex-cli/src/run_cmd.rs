@@ -253,6 +253,10 @@ impl RunCli {
             bail!("top-p must be between 0.0 and 1.0, got {top_p}");
         }
 
+        // Check if all message arguments are whitespace-only BEFORE quote-wrapping
+        // This prevents whitespace-only prompts like "   " from bypassing validation
+        let mut all_args_whitespace = self.message.iter().all(|arg| arg.trim().is_empty());
+
         // Build the message from arguments
         let mut message = self
             .message
@@ -271,16 +275,19 @@ impl RunCli {
         if !io::stdin().is_terminal() {
             let mut stdin_content = String::new();
             io::stdin().lock().read_to_string(&mut stdin_content)?;
-            if !stdin_content.is_empty() {
+            if !stdin_content.trim().is_empty() {
                 if !message.is_empty() {
                     message.push('\n');
                 }
                 message.push_str(&stdin_content);
+                // We have non-whitespace stdin content, so input is valid
+                all_args_whitespace = false;
             }
         }
 
         // Validate we have something to do
-        if message.trim().is_empty() && self.command.is_none() {
+        // Check original args for whitespace-only content (before quote-wrapping)
+        if (all_args_whitespace || message.trim().is_empty()) && self.command.is_none() {
             bail!("You must provide a message or a --command");
         }
 
@@ -979,5 +986,26 @@ mod tests {
         // Invalid temperatures
         assert!(!(0.0..=2.0).contains(&-0.1));
         assert!(!(0.0..=2.0).contains(&2.1));
+    }
+
+    #[test]
+    fn test_whitespace_only_message_detection() {
+        // Test that whitespace-only messages are correctly detected
+        let whitespace_args: Vec<String> = vec!["   ".to_string()];
+        assert!(whitespace_args.iter().all(|arg| arg.trim().is_empty()));
+
+        let whitespace_args: Vec<String> = vec!["  ".to_string(), "\t".to_string()];
+        assert!(whitespace_args.iter().all(|arg| arg.trim().is_empty()));
+
+        // Test that non-whitespace messages are not flagged
+        let valid_args: Vec<String> = vec!["hello".to_string()];
+        assert!(!valid_args.iter().all(|arg| arg.trim().is_empty()));
+
+        let mixed_args: Vec<String> = vec!["  ".to_string(), "hello".to_string()];
+        assert!(!mixed_args.iter().all(|arg| arg.trim().is_empty()));
+
+        // Empty args should also be detected as all-whitespace
+        let empty_args: Vec<String> = vec![];
+        assert!(empty_args.iter().all(|arg| arg.trim().is_empty()));
     }
 }
