@@ -8,7 +8,7 @@ use std::ffi::CString;
 use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 
 /// Apply read-only bind mounts for the specified paths.
 ///
@@ -30,10 +30,8 @@ pub fn apply_read_only_mounts(paths: &[PathBuf]) -> Result<()> {
         unshare_mount_namespace()?;
     } else {
         // Non-root needs user namespace to gain capabilities
-        let original_euid = unsafe { libc::geteuid() };
-        let original_egid = unsafe { libc::getegid() };
         unshare_user_and_mount_namespaces()?;
-        write_user_namespace_maps(original_euid, original_egid)?;
+        write_user_namespace_maps()?;
     }
 
     // Make mounts private so remounting doesn't propagate outside namespace
@@ -73,14 +71,26 @@ fn unshare_user_and_mount_namespaces() -> Result<()> {
     Ok(())
 }
 
-/// Write uid/gid maps for the user namespace.
-fn write_user_namespace_maps(uid: libc::uid_t, gid: libc::gid_t) -> Result<()> {
+/// Opaque UID used for namespace mapping to prevent host identity leakage.
+/// Uses 65534 (commonly "nobody") as a fixed, non-informative value.
+const OPAQUE_UID: libc::uid_t = 65534;
+
+/// Opaque GID used for namespace mapping to prevent host identity leakage.
+/// Uses 65534 (commonly "nogroup") as a fixed, non-informative value.
+const OPAQUE_GID: libc::gid_t = 65534;
+
+/// Write uid/gid maps for the user namespace using opaque values.
+///
+/// This function uses fixed UID/GID values (65534) instead of the actual
+/// host UID/GID to prevent sandboxed processes from inferring the host
+/// user identity by reading /proc/self/uid_map and /proc/self/gid_map.
+fn write_user_namespace_maps() -> Result<()> {
     // Deny setgroups first
     std::fs::write("/proc/self/setgroups", "deny\n")?;
 
-    // Map the original uid/gid to root inside the namespace
-    std::fs::write("/proc/self/uid_map", format!("0 {} 1\n", uid))?;
-    std::fs::write("/proc/self/gid_map", format!("0 {} 1\n", gid))?;
+    // Map opaque uid/gid to root inside the namespace to prevent host identity leakage
+    std::fs::write("/proc/self/uid_map", format!("0 {} 1\n", OPAQUE_UID))?;
+    std::fs::write("/proc/self/gid_map", format!("0 {} 1\n", OPAQUE_GID))?;
 
     Ok(())
 }
