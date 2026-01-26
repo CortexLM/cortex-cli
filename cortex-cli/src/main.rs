@@ -245,7 +245,7 @@ struct LoginCommand {
     #[clap(skip)]
     config_overrides: CliConfigOverrides,
 
-    /// Read the API key from stdin
+    /// Read the API key from stdin (e.g., `printenv OPENAI_API_KEY | cortex login --with-api-key`)
     #[arg(long = "with-api-key")]
     with_api_key: bool,
 
