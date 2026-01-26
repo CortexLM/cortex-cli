@@ -26,8 +26,8 @@ pub use error::{AuthError, AuthErrorKind, AuthResult};
 
 // Re-export token refresh types
 pub use token_refresh::{
-    RefreshError, RefreshResult, TokenRefreshConfig,
-    is_token_valid, needs_refresh, should_refresh, time_until_expiration, try_refresh_token,
+    RefreshError, RefreshResult, TokenRefreshConfig, is_token_valid, needs_refresh, should_refresh,
+    time_until_expiration, try_refresh_token,
 };
 
 use anyhow::{Context, Result};
@@ -112,10 +112,11 @@ pub struct SecureAuthData {
 
 impl SecureAuthData {
     /// Create new secure auth data with API key.
+    /// Whitespace is automatically trimmed from the API key.
     pub fn with_api_key(api_key: String) -> Self {
         Self {
             mode: AuthMode::ApiKey,
-            api_key: Some(SecretString::from(api_key)),
+            api_key: Some(SecretString::from(api_key.trim().to_string())),
             access_token: None,
             refresh_token: None,
             expires_at: None,
@@ -124,6 +125,7 @@ impl SecureAuthData {
     }
 
     /// Create new secure auth data with OAuth tokens.
+    /// Whitespace is automatically trimmed from tokens.
     pub fn with_oauth(
         access_token: String,
         refresh_token: Option<String>,
@@ -132,8 +134,8 @@ impl SecureAuthData {
         Self {
             mode: AuthMode::OAuth,
             api_key: None,
-            access_token: Some(SecretString::from(access_token)),
-            refresh_token: refresh_token.map(SecretString::from),
+            access_token: Some(SecretString::from(access_token.trim().to_string())),
+            refresh_token: refresh_token.map(|t| SecretString::from(t.trim().to_string())),
             expires_at,
             account_id: None,
         }
@@ -269,12 +271,13 @@ pub fn delete_auth(cortex_home: &Path, mode: CredentialsStoreMode) -> Result<boo
 }
 
 /// Login with API key (stores securely).
+/// Whitespace is automatically trimmed from the API key.
 pub fn login_with_api_key(
     cortex_home: &Path,
     api_key: &str,
     mode: CredentialsStoreMode,
 ) -> Result<()> {
-    let data = SecureAuthData::with_api_key(api_key.to_string());
+    let data = SecureAuthData::with_api_key(api_key.trim().to_string());
     save_auth(cortex_home, &data, mode)?;
     Ok(())
 }
@@ -769,10 +772,37 @@ mod tests {
     }
 
     #[test]
+    fn test_secure_auth_data_api_key_trims_whitespace() {
+        // Test leading and trailing whitespace
+        let data = SecureAuthData::with_api_key("  test-key  ".to_string());
+        assert_eq!(data.get_token(), Some("test-key"));
+
+        // Test with newlines (common when pasting from clipboard)
+        let data = SecureAuthData::with_api_key("test-key\n".to_string());
+        assert_eq!(data.get_token(), Some("test-key"));
+
+        // Test with tabs
+        let data = SecureAuthData::with_api_key("\ttest-key\t".to_string());
+        assert_eq!(data.get_token(), Some("test-key"));
+    }
+
+    #[test]
     fn test_secure_auth_data_oauth() {
         let data =
             SecureAuthData::with_oauth("access".to_string(), Some("refresh".to_string()), None);
         assert_eq!(data.mode, AuthMode::OAuth);
+        assert_eq!(data.get_token(), Some("access"));
+        assert_eq!(data.get_refresh_token(), Some("refresh"));
+    }
+
+    #[test]
+    fn test_secure_auth_data_oauth_trims_whitespace() {
+        // Test leading and trailing whitespace on OAuth tokens
+        let data = SecureAuthData::with_oauth(
+            "  access  ".to_string(),
+            Some("  refresh  ".to_string()),
+            None,
+        );
         assert_eq!(data.get_token(), Some("access"));
         assert_eq!(data.get_refresh_token(), Some("refresh"));
     }
