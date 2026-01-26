@@ -26,6 +26,7 @@ use std::io::{self, BufRead, IsTerminal, Read, Write};
 use std::path::PathBuf;
 use std::time::Duration;
 
+use cortex_common::resolve_model_alias;
 use cortex_engine::Session;
 use cortex_protocol::{EventMsg, Op, Submission, UserInput};
 
@@ -241,15 +242,17 @@ impl RunCli {
     pub async fn run(self) -> Result<()> {
         // Validate temperature if provided
         if let Some(temp) = self.temperature
-            && !(0.0..=2.0).contains(&temp) {
-                bail!("Temperature must be between 0.0 and 2.0, got {temp}");
-            }
+            && !(0.0..=2.0).contains(&temp)
+        {
+            bail!("Temperature must be between 0.0 and 2.0, got {temp}");
+        }
 
         // Validate top_p if provided
         if let Some(top_p) = self.top_p
-            && !(0.0..=1.0).contains(&top_p) {
-                bail!("top-p must be between 0.0 and 1.0, got {top_p}");
-            }
+            && !(0.0..=1.0).contains(&top_p)
+        {
+            bail!("top-p must be between 0.0 and 1.0, got {top_p}");
+        }
 
         // Check if original message args are all whitespace (before quote-wrapping)
         // This catches cases like `cortex run "   "` which would otherwise pass validation
@@ -417,8 +420,13 @@ impl RunCli {
         let is_terminal = io::stdout().is_terminal();
 
         // Create or resume session with CLI overrides
+        // Resolve model alias if provided (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+        let resolved_model = self
+            .model
+            .as_ref()
+            .map(|m| resolve_model_alias(m).to_string());
         let overrides = cortex_engine::ConfigOverrides {
-            model: self.model.clone(),
+            model: resolved_model,
             cwd: self.cwd.clone(),
             ..Default::default()
         };
@@ -460,9 +468,10 @@ impl RunCli {
             SessionMode::New { title } => {
                 let id = uuid::Uuid::new_v4().to_string();
                 if let Some(ref t) = title
-                    && self.verbose {
-                        eprintln!("New session: {id} (title: {t})");
-                    }
+                    && self.verbose
+                {
+                    eprintln!("New session: {id} (title: {t})");
+                }
                 id
             }
         };
@@ -558,11 +567,12 @@ impl RunCli {
         while let Ok(event) = handle.event_rx.recv().await {
             // Check timeout
             if let Some(timeout) = timeout_duration
-                && start_time.elapsed() > timeout {
-                    eprintln!("Timeout reached after {} seconds", self.timeout);
-                    error_occurred = true;
-                    break;
-                }
+                && start_time.elapsed() > timeout
+            {
+                eprintln!("Timeout reached after {} seconds", self.timeout);
+                error_occurred = true;
+                break;
+            }
 
             event_count += 1;
 
@@ -1061,5 +1071,22 @@ mod tests {
         // Test empty message args
         let empty_args: Vec<String> = vec![];
         assert!(empty_args.iter().all(|s| s.trim().is_empty()));
+    }
+
+    #[test]
+    fn test_model_alias_resolution() {
+        // Test that model aliases are resolved correctly
+        assert_eq!(
+            resolve_model_alias("sonnet"),
+            "anthropic/claude-sonnet-4-20250514"
+        );
+        assert_eq!(resolve_model_alias("gpt4"), "openai/gpt-4o");
+        assert_eq!(resolve_model_alias("opus"), "anthropic/claude-opus-4.5");
+        assert_eq!(resolve_model_alias("haiku"), "anthropic/claude-haiku-4.5");
+        // Unknown aliases should pass through unchanged
+        assert_eq!(
+            resolve_model_alias("anthropic/claude-3-opus"),
+            "anthropic/claude-3-opus"
+        );
     }
 }

@@ -566,7 +566,14 @@ async fn main() -> Result<()> {
 }
 
 async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Result<()> {
+    use cortex_common::resolve_model_alias;
+
     let mut config = cortex_engine::Config::default();
+
+    // Apply model override if specified, resolving alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+    if let Some(ref model) = args.model {
+        config.model = resolve_model_alias(model).to_string();
+    }
 
     // Apply working directory override if specified
     if let Some(ref cwd) = args.cwd {
