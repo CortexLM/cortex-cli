@@ -30,7 +30,7 @@ use crate::error::{CortexError, Result};
 use crate::rollout::reader::{RolloutItem, get_events, get_session_meta};
 use crate::rollout::recorder::SessionMeta;
 use crate::rollout::{RolloutRecorder, SESSIONS_SUBDIR, get_rollout_path, read_rollout};
-use crate::skills::{SkillsManager, render_skills_section, try_get_skills_manager};
+use crate::skills::{render_skills_section, try_get_skills_manager};
 use crate::summarization::SummarizationStrategy;
 use crate::tools::context::ToolOutputChunk;
 use crate::tools::{ToolContext, ToolRouter};
@@ -120,6 +120,8 @@ pub struct Session {
     token_counter: Arc<TokenCounter>,
     /// Whether session is running.
     running: bool,
+    /// Current agent profile.
+    pub current_agent_profile: Option<crate::agent::AgentProfile>,
     /// Rollout recorder for persistence.
     recorder: Option<RolloutRecorder>,
     /// Pending approval requests (call_id -> (tool_call, args)).
@@ -205,7 +207,18 @@ impl Session {
         // Initialize with system prompt (including skills if available)
         let skills_section = load_skills_section(&config.cwd);
         let mut messages = Vec::new();
-        messages.push(Message::system(build_system_prompt_with_skills(&config, skills_section.as_deref())));
+        messages.push(Message::system(build_system_prompt_with_skills(
+            &config,
+            skills_section.as_deref(),
+        )));
+
+        // Load current agent profile if set
+        let current_agent_profile = if let Some(agent_name) = &config.current_agent {
+            let profiles = crate::agent::AgentProfile::load_all().unwrap_or_default();
+            profiles.get(agent_name).cloned()
+        } else {
+            None
+        };
 
         // Initialize snapshot manager
         let snapshot_dir = config
@@ -239,6 +252,7 @@ impl Session {
             total_usage: TokenUsage::default(),
             token_counter: Arc::new(TokenCounter),
             running: true,
+            current_agent_profile,
             recorder: Some(recorder),
             pending_approvals: std::collections::HashMap::new(),
             cancelled: cancelled.clone(),
@@ -405,7 +419,11 @@ impl Session {
             }
             Op::SwitchAgent { name } => {
                 info!("Switching agent to: {}", name);
-                self.config.current_agent = Some(name);
+                self.config.current_agent = Some(name.clone());
+                // Load and set the agent profile
+                let profiles = crate::agent::AgentProfile::load_all().unwrap_or_default();
+                self.current_agent_profile = profiles.get(&name).cloned();
+
                 // Update system prompt in existing message history
                 if let Some(msg) = self.messages.first_mut()
                     && matches!(msg.role, crate::client::MessageRole::System)
@@ -849,6 +867,48 @@ impl Session {
                 tracing::info!("Processing tool call: {} (id: {})", tool_name, tool_call.id);
                 let args: serde_json::Value = serde_json::from_str(&tool_call.function.arguments)
                     .unwrap_or(serde_json::Value::Null);
+
+                // Check agent permissions first
+                // Use a local boolean to avoid borrowing self mutably later
+                let mut agent_denied = false;
+                if let Some(profile) = &self.current_agent_profile
+                    && let crate::agent::ToolPermission::Deny = profile.can_use_tool(tool_name)
+                {
+                    agent_denied = true;
+                }
+
+                if agent_denied {
+                    let profile_name = self
+                        .current_agent_profile
+                        .as_ref()
+                        .map(|p| p.name.clone())
+                        .unwrap_or_default();
+
+                    tracing::warn!(
+                        "Agent '{}' denied access to tool '{}'",
+                        profile_name,
+                        tool_name
+                    );
+
+                    self.emit(EventMsg::Error(ErrorEvent {
+                        message: format!(
+                            "Agent '{}' is not allowed to use tool '{}'.",
+                            profile_name, tool_name
+                        ),
+                        cortex_error_info: None,
+                    }))
+                    .await;
+
+                    // Add rejection message as tool result
+                    self.messages.push(Message::tool_result(
+                        &tool_call.id,
+                        format!(
+                            "Permission denied: Agent '{}' is not allowed to use tool '{}'.",
+                            profile_name, tool_name
+                        ),
+                    ));
+                    continue;
+                }
 
                 // Check if approval is needed for shell commands
                 let needs_approval = if tool_name == "Execute" {
@@ -1437,7 +1497,6 @@ impl Session {
         let cancelled = Arc::new(AtomicBool::new(false));
 
         let session = Self {
-            config,
             conversation_id,
             client,
             tool_router,
@@ -1448,6 +1507,16 @@ impl Session {
             total_usage: TokenUsage::default(),
             token_counter: Arc::new(TokenCounter),
             running: true,
+            // Resume session: load profile if configured
+            current_agent_profile: {
+                if let Some(agent_name) = &config.current_agent {
+                    let profiles = crate::agent::AgentProfile::load_all().unwrap_or_default();
+                    profiles.get(agent_name).cloned()
+                } else {
+                    None
+                }
+            },
+            config,
             recorder: Some(recorder),
             pending_approvals: std::collections::HashMap::new(),
             cancelled: cancelled.clone(),
@@ -1601,7 +1670,6 @@ impl Session {
         let cancelled = Arc::new(AtomicBool::new(false));
 
         let session = Self {
-            config,
             conversation_id: new_conversation_id,
             client,
             tool_router,
@@ -1612,6 +1680,15 @@ impl Session {
             total_usage: TokenUsage::default(),
             token_counter: Arc::new(TokenCounter),
             running: true,
+            current_agent_profile: {
+                if let Some(agent_name) = &config.current_agent {
+                    let profiles = crate::agent::AgentProfile::load_all().unwrap_or_default();
+                    profiles.get(agent_name).cloned()
+                } else {
+                    None
+                }
+            },
+            config,
             recorder: Some(recorder),
             pending_approvals: std::collections::HashMap::new(),
             cancelled: cancelled.clone(),
@@ -1794,12 +1871,12 @@ fn build_system_prompt_with_skills(config: &Config, skills_section: Option<&str>
     }
 
     // Add skills section if provided
-    if let Some(skills) = skills_section {
-        if !skills.is_empty() {
-            additional.push_str("\n## Available Skills\n");
-            additional.push_str(skills);
-            additional.push('\n');
-        }
+    if let Some(skills) = skills_section
+        && !skills.is_empty()
+    {
+        additional.push_str("\n## Available Skills\n");
+        additional.push_str(skills);
+        additional.push('\n');
     }
 
     prompt = prompt.replace("{{ADDITIONAL_CONTEXT}}", &additional);
@@ -1897,14 +1974,14 @@ fn get_system_info() -> String {
 fn load_skills_section(cwd: &PathBuf) -> Option<String> {
     // Try to get the global skills manager
     let manager = try_get_skills_manager()?;
-    
+
     // Load skills for current working directory (synchronously)
     let outcome = manager.skills_for_cwd_sync(cwd, false);
-    
+
     if outcome.skills.is_empty() {
         return None;
     }
-    
+
     // Render skills section for system prompt
     render_skills_section(&outcome.skills)
 }
