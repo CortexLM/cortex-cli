@@ -1135,7 +1135,13 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         .ok_or_else(|| anyhow::anyhow!("Agent '{}' not found", args.name))?;
 
     if agent.native {
-        bail!("Cannot remove built-in agent '{}'", args.name);
+        bail!(
+            "Cannot remove built-in agent '{}'. \
+            Tip: You can create a custom version of this agent using \
+            'cortex agent create' with similar settings, or copy it to \
+            ~/.cortex/agents/ and modify it there.",
+            args.name
+        );
     }
 
     let path = agent
