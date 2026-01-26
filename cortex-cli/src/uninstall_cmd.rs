@@ -558,13 +558,13 @@ fn collect_windows_items() -> Result<Vec<RemovalItem>> {
 }
 
 /// Collect shell completion file locations.
-fn collect_completion_items(_home_dir: &Path) -> Result<Vec<RemovalItem>> {
+fn collect_completion_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     let mut items = Vec::new();
 
     #[cfg(not(target_os = "windows"))]
     {
         // Bash completions
-        let bash_completions = [
+        let bash_completions: [PathBuf; 3] = [
             home_dir.join(".local/share/bash-completion/completions/Cortex"),
             PathBuf::from("/etc/bash_completion.d/Cortex"),
             PathBuf::from("/usr/local/etc/bash_completion.d/Cortex"),
@@ -583,7 +583,7 @@ fn collect_completion_items(_home_dir: &Path) -> Result<Vec<RemovalItem>> {
         }
 
         // Zsh completions
-        let zsh_completions = [
+        let zsh_completions: [PathBuf; 3] = [
             home_dir.join(".zfunc/_Cortex"),
             home_dir.join(".local/share/zsh/site-functions/_Cortex"),
             PathBuf::from("/usr/local/share/zsh/site-functions/_Cortex"),
@@ -827,7 +827,7 @@ fn validate_path_safety(path: &Path) -> Result<()> {
 
 /// Clean up shell completion references from rc files.
 fn clean_shell_completions() -> Result<()> {
-    let _home_dir = dirs::home_dir().context("Could not determine home directory")?;
+    let home_dir = dirs::home_dir().context("Could not determine home directory")?;
 
     #[cfg(not(target_os = "windows"))]
     {
