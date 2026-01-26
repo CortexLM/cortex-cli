@@ -570,24 +570,19 @@ impl RunCli {
 
             event_count += 1;
 
-            // Output JSON event if in JSON mode
+            // Output JSON event if in JSON mode (JSONL format with full event data)
             if is_json {
+                // Serialize the full event using serde, which properly includes all data
+                // and uses the correct type tags from the EventMsg enum's serde attributes
                 let event_json = serde_json::json!({
-                    "type": format!("{:?}", event.msg).split('(').next().unwrap_or("Unknown"),
                     "event_id": event_count,
                     "session_id": session_id,
                     "timestamp": chrono::Utc::now().to_rfc3339(),
+                    "event": event.msg,
                 });
 
-                match self.format {
-                    OutputFormat::Json => {
-                        println!("{}", serde_json::to_string(&event_json)?);
-                    }
-                    OutputFormat::Jsonl => {
-                        println!("{}", serde_json::to_string(&event_json)?);
-                    }
-                    _ => {}
-                }
+                // Output as a single JSON line (JSONL format)
+                println!("{}", serde_json::to_string(&event_json)?);
             }
 
             match &event.msg {
