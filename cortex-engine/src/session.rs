@@ -30,7 +30,7 @@ use crate::error::{CortexError, Result};
 use crate::rollout::reader::{RolloutItem, get_events, get_session_meta};
 use crate::rollout::recorder::SessionMeta;
 use crate::rollout::{RolloutRecorder, SESSIONS_SUBDIR, get_rollout_path, read_rollout};
-use crate::skills::{SkillsManager, render_skills_section, try_get_skills_manager};
+use crate::skills::{render_skills_section, try_get_skills_manager};
 use crate::summarization::SummarizationStrategy;
 use crate::tools::context::ToolOutputChunk;
 use crate::tools::{ToolContext, ToolRouter};
@@ -502,6 +502,22 @@ impl Session {
             model_context_window: self.config.model_context_window,
         }))
         .await;
+
+        // Validate authentication before creating any side effects (like git snapshots)
+        // This ensures we fail early if credentials are invalid
+        if let Err(e) = self.client.validate_auth().await {
+            tracing::error!("Authentication validation failed: {}", e);
+            self.emit(EventMsg::Error(ErrorEvent {
+                message: format!("Authentication failed: {}", e),
+                cortex_error_info: None,
+            }))
+            .await;
+            self.emit(EventMsg::TaskComplete(TaskCompleteEvent {
+                last_agent_message: None,
+            }))
+            .await;
+            return Err(e);
+        }
 
         // Fast git-based snapshot (uses git write-tree, instant)
         // Only track if the cwd is a git repository (has .git directory)
@@ -1797,12 +1813,12 @@ fn build_system_prompt_with_skills(config: &Config, skills_section: Option<&str>
     }
 
     // Add skills section if provided
-    if let Some(skills) = skills_section {
-        if !skills.is_empty() {
-            additional.push_str("\n## Available Skills\n");
-            additional.push_str(skills);
-            additional.push('\n');
-        }
+    if let Some(skills) = skills_section
+        && !skills.is_empty()
+    {
+        additional.push_str("\n## Available Skills\n");
+        additional.push_str(skills);
+        additional.push('\n');
     }
 
     prompt = prompt.replace("{{ADDITIONAL_CONTEXT}}", &additional);

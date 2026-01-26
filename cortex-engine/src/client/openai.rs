@@ -108,6 +108,31 @@ impl ModelClient for OpenAiClient {
         &self.capabilities
     }
 
+    async fn validate_auth(&self) -> Result<()> {
+        // Make a lightweight models list request to validate the API key
+        let response = self
+            .client
+            .get(format!("{}/models", self.base_url))
+            .header("Authorization", format!("Bearer {}", self.api_key))
+            .timeout(std::time::Duration::from_secs(10))
+            .send()
+            .await?;
+
+        if response.status().is_success() {
+            Ok(())
+        } else if response.status() == reqwest::StatusCode::UNAUTHORIZED {
+            Err(CortexError::AuthenticationError {
+                message: "Invalid API key".to_string(),
+            })
+        } else {
+            let status = response.status();
+            let body = response.text().await.unwrap_or_default();
+            Err(CortexError::model(format!(
+                "Auth validation failed {status}: {body}"
+            )))
+        }
+    }
+
     async fn complete(&self, request: CompletionRequest) -> Result<ResponseStream> {
         let mut req = self.build_request(&request);
         req.stream = Some(true);

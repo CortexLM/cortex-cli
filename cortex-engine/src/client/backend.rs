@@ -241,6 +241,17 @@ impl ModelClient for BackendClient {
         &self.capabilities
     }
 
+    async fn validate_auth(&self) -> Result<()> {
+        // Use existing health_check to validate connectivity and auth
+        match self.health_check().await {
+            Ok(true) => Ok(()),
+            Ok(false) => Err(CortexError::BackendUnavailable(
+                "Backend health check failed".to_string(),
+            )),
+            Err(e) => Err(e),
+        }
+    }
+
     async fn complete(&self, request: CompletionRequest) -> Result<ResponseStream> {
         let url = format!("{}/api/v1/completions/stream", self.base_url);
 

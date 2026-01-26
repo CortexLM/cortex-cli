@@ -301,6 +301,17 @@ impl ModelClient for CortexClient {
         &self.capabilities
     }
 
+    async fn validate_auth(&self) -> Result<()> {
+        // Use existing health_check to validate connectivity and auth
+        match self.health_check().await {
+            Ok(true) => Ok(()),
+            Ok(false) => Err(CortexError::BackendUnavailable(
+                "Cortex backend health check failed".to_string(),
+            )),
+            Err(e) => Err(e),
+        }
+    }
+
     async fn complete(&self, request: CompletionRequest) -> Result<ResponseStream> {
         let url = format!("{}/v1/responses", self.base_url);
         let body = self.build_request(&request);
