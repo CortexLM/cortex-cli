@@ -18,7 +18,7 @@ serde = { workspace = true }
 serde_yaml = "0.9"
 
 # Async
-tokio = { workspace = true, features = ["fs", "io-util"] }
+tokio = { workspace = true, features = ["fs", "io-util", "rt"] }
 
 # Error handling
 thiserror = { workspace = true }

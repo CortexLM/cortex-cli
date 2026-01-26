@@ -229,6 +229,9 @@ enum Commands {
 
     /// Discover Cortex servers on the local network
     Servers(ServersCommand),
+
+    /// Clean up old temporary files
+    Cleanup(CleanupCommand),
 }
 
 /// Non-interactive execution command.
@@ -448,6 +451,22 @@ struct ServersCommand {
     json: bool,
 }
 
+/// Cleanup command - remove old temporary files.
+#[derive(Args)]
+struct CleanupCommand {
+    /// Only remove files older than the specified number of days (default: 7)
+    #[arg(long = "older-than", default_value = "7")]
+    older_than_days: u64,
+
+    /// Show what would be removed without actually removing files
+    #[arg(long, short = 'n')]
+    dry_run: bool,
+
+    /// Show detailed output about each file
+    #[arg(long, short = 'v')]
+    verbose: bool,
+}
+
 /// Apply process hardening measures early in startup.
 #[cfg(not(debug_assertions))]
 #[ctor::ctor]
@@ -562,6 +581,7 @@ async fn main() -> Result<()> {
         Some(Commands::Acp(acp_cli)) => acp_cli.run().await,
         Some(Commands::Debug(debug_cli)) => debug_cli.run().await,
         Some(Commands::Servers(servers_cli)) => run_servers(servers_cli).await,
+        Some(Commands::Cleanup(cleanup_cli)) => run_cleanup(cleanup_cli).await,
     }
 }
 
@@ -1138,6 +1158,48 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
                 println!("  Host: {hostname}");
             }
             println!();
+        }
+    }
+
+    Ok(())
+}
+
+async fn run_cleanup(cleanup_cli: CleanupCommand) -> Result<()> {
+    use cortex_commands::builtin::{CleanupCommand as CleanupCmd, CleanupOptions};
+
+    let options = CleanupOptions {
+        max_age_days: cleanup_cli.older_than_days,
+        dry_run: cleanup_cli.dry_run,
+        verbose: cleanup_cli.verbose,
+        additional_dirs: Vec::new(),
+    };
+
+    let cmd = CleanupCmd::with_options(options);
+
+    if cleanup_cli.dry_run {
+        println!("Dry run mode - no files will be removed.");
+        println!();
+    }
+
+    println!(
+        "Cleaning up temporary files older than {} day(s)...",
+        cleanup_cli.older_than_days
+    );
+    println!();
+
+    let result = cmd.execute_async().await;
+
+    if cleanup_cli.verbose || cleanup_cli.dry_run {
+        println!();
+    }
+
+    println!("{}", result.message());
+
+    if !result.errors.is_empty() && cleanup_cli.verbose {
+        println!();
+        println!("Errors encountered:");
+        for error in &result.errors {
+            eprintln!("  - {}", error);
         }
     }
 

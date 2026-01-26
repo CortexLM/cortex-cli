@@ -183,6 +183,47 @@ pub fn get_cortex_home() -> Option<PathBuf> {
     Some(dirs.effective_home())
 }
 
+/// Get the Cortex-specific temp directory.
+///
+/// Returns the platform-appropriate temp directory with a "Cortex" subdirectory:
+/// - Windows: %TEMP%\Cortex or %LOCALAPPDATA%\Temp\Cortex
+/// - Unix: /tmp/cortex or $TMPDIR/cortex
+///
+/// This directory is used for temporary files like patches, screenshots, etc.
+pub fn get_cortex_temp_dir() -> PathBuf {
+    let base_temp = get_system_temp_dir();
+    #[cfg(target_os = "windows")]
+    {
+        base_temp.join("Cortex")
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        base_temp.join("cortex")
+    }
+}
+
+/// Get the system temp directory.
+///
+/// Returns the platform-appropriate temp directory:
+/// - Windows: %TEMP% or %TMP% or C:\Windows\Temp
+/// - Unix: $TMPDIR or /tmp
+pub fn get_system_temp_dir() -> PathBuf {
+    #[cfg(target_os = "windows")]
+    {
+        std::env::var_os("TEMP")
+            .or_else(|| std::env::var_os("TMP"))
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("C:\\Windows\\Temp"))
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        std::env::var_os("TMPDIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("/tmp"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

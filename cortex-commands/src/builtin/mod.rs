@@ -6,6 +6,7 @@
 //! # Available Commands
 //!
 //! - `/init` - Initialize a project with AGENTS.md
+//! - `cleanup` - Clean up old temporary files
 //!
 //! # Usage
 //!
@@ -22,9 +23,13 @@
 //! }
 //! ```
 
+mod cleanup;
 mod init;
 mod templates;
 
+pub use cleanup::{
+    CleanupCommand, CleanupError, CleanupOptions, CleanupResult, DEFAULT_MAX_AGE_DAYS,
+};
 pub use init::{
     InitCommand, InitError, InitOptions, InitResult, KeyFile, ProjectInfo, ProjectType,
 };
@@ -51,11 +56,19 @@ impl BuiltinCommand for InitCommand {
     const USAGE: &'static str = "/init [--force]";
 }
 
+impl BuiltinCommand for CleanupCommand {
+    const NAME: &'static str = "cleanup";
+    const DESCRIPTION: &'static str = "Clean up old temporary files from the Cortex temp directory";
+    const USAGE: &'static str = "cortex cleanup [--older-than DAYS] [--dry-run] [--verbose]";
+}
+
 /// Registry of all built-in commands.
 #[derive(Debug, Default)]
 pub struct BuiltinRegistry {
     /// Init command handler.
     pub init: InitCommand,
+    /// Cleanup command handler.
+    pub cleanup: CleanupCommand,
 }
 
 impl BuiltinRegistry {
@@ -66,21 +79,28 @@ impl BuiltinRegistry {
 
     /// Get the names of all built-in commands.
     pub fn command_names() -> &'static [&'static str] {
-        &["init"]
+        &["init", "cleanup"]
     }
 
     /// Check if a command name is a built-in command.
     pub fn is_builtin(name: &str) -> bool {
-        matches!(name.to_lowercase().as_str(), "init")
+        matches!(name.to_lowercase().as_str(), "init" | "cleanup")
     }
 
     /// Get information about all built-in commands.
     pub fn command_info() -> Vec<BuiltinCommandInfo> {
-        vec![BuiltinCommandInfo {
-            name: InitCommand::NAME,
-            description: InitCommand::DESCRIPTION,
-            usage: InitCommand::USAGE,
-        }]
+        vec![
+            BuiltinCommandInfo {
+                name: InitCommand::NAME,
+                description: InitCommand::DESCRIPTION,
+                usage: InitCommand::USAGE,
+            },
+            BuiltinCommandInfo {
+                name: CleanupCommand::NAME,
+                description: CleanupCommand::DESCRIPTION,
+                usage: CleanupCommand::USAGE,
+            },
+        ]
     }
 }
 
@@ -104,6 +124,9 @@ mod tests {
         assert!(BuiltinRegistry::is_builtin("init"));
         assert!(BuiltinRegistry::is_builtin("INIT"));
         assert!(BuiltinRegistry::is_builtin("Init"));
+        assert!(BuiltinRegistry::is_builtin("cleanup"));
+        assert!(BuiltinRegistry::is_builtin("CLEANUP"));
+        assert!(BuiltinRegistry::is_builtin("Cleanup"));
         assert!(!BuiltinRegistry::is_builtin("unknown"));
     }
 
@@ -111,6 +134,7 @@ mod tests {
     fn test_command_names() {
         let names = BuiltinRegistry::command_names();
         assert!(names.contains(&"init"));
+        assert!(names.contains(&"cleanup"));
     }
 
     #[test]
@@ -118,6 +142,7 @@ mod tests {
         let info = BuiltinRegistry::command_info();
         assert!(!info.is_empty());
         assert!(info.iter().any(|i| i.name == "init"));
+        assert!(info.iter().any(|i| i.name == "cleanup"));
     }
 
     #[test]
@@ -125,5 +150,12 @@ mod tests {
         assert_eq!(InitCommand::NAME, "init");
         assert!(!InitCommand::DESCRIPTION.is_empty());
         assert!(InitCommand::USAGE.contains("/init"));
+    }
+
+    #[test]
+    fn test_cleanup_command_trait() {
+        assert_eq!(CleanupCommand::NAME, "cleanup");
+        assert!(!CleanupCommand::DESCRIPTION.is_empty());
+        assert!(CleanupCommand::USAGE.contains("cleanup"));
     }
 }

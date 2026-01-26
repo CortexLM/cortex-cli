@@ -27,6 +27,7 @@ cortex-protocol = { workspace = true }
 cortex-tui = { workspace = true, optional = true }
 cortex-exec = { workspace = true }
 cortex-common = { workspace = true, features = ["cli"] }
+cortex-commands = { workspace = true }
 cortex-login = { workspace = true }
 cortex-process-hardening = { workspace = true }
 cortex-app-server = { workspace = true }
