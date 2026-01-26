@@ -84,6 +84,11 @@ pub enum EngineEvent {
 
     /// The engine encountered an error while reading events.
     Error(String),
+
+    /// A paste event was received (bracketed paste mode).
+    ///
+    /// Contains the pasted text content.
+    Paste(String),
 }
 
 /// High-performance frame engine for TUI applications.
@@ -365,11 +370,7 @@ impl FrameEngine {
                 // Focus events are typically not needed for TUI apps
                 None
             }
-            Event::Paste(_) => {
-                // Paste events could be handled here if bracketed paste is enabled
-                // For now, we filter them out as they're handled through Key events
-                None
-            }
+            Event::Paste(text) => Some(EngineEvent::Paste(text)),
         }
     }
 

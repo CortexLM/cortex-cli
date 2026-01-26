@@ -15,6 +15,10 @@ use std::fmt;
 pub enum CommandCategory {
     /// General commands (help, quit, version, etc.)
     General,
+    /// Authentication commands (login, logout, account)
+    Auth,
+    /// Billing and usage commands (billing, usage)
+    Billing,
     /// Session management commands (new, clear, fork, etc.)
     Session,
     /// Navigation commands (diff, transcript, history)
@@ -34,6 +38,8 @@ impl CommandCategory {
     pub fn name(&self) -> &'static str {
         match self {
             CommandCategory::General => "General",
+            CommandCategory::Auth => "Auth",
+            CommandCategory::Billing => "Billing",
             CommandCategory::Session => "Session",
             CommandCategory::Navigation => "Navigation",
             CommandCategory::Files => "Files",
@@ -47,6 +53,8 @@ impl CommandCategory {
     pub fn description(&self) -> &'static str {
         match self {
             CommandCategory::General => "General application commands",
+            CommandCategory::Auth => "Authentication and account management",
+            CommandCategory::Billing => "Billing, usage, and subscription information",
             CommandCategory::Session => "Session and conversation management",
             CommandCategory::Navigation => "Navigate through content and history",
             CommandCategory::Files => "File and context management",
@@ -60,6 +68,8 @@ impl CommandCategory {
     pub fn all() -> &'static [CommandCategory] {
         &[
             CommandCategory::General,
+            CommandCategory::Auth,
+            CommandCategory::Billing,
             CommandCategory::Session,
             CommandCategory::Navigation,
             CommandCategory::Files,
@@ -125,8 +135,7 @@ pub enum ModalType {
     Timeline,
     /// Theme picker modal
     ThemePicker,
-    /// Provider picker modal
-    ProviderPicker,
+    // ProviderPicker removed: provider is now always "cortex"
     /// Model picker modal
     ModelPicker,
     /// File picker modal
@@ -141,6 +150,10 @@ pub enum ModalType {
     LogLevelPicker,
     /// MCP Server manager modal
     McpManager,
+    /// Login modal for device code authentication
+    Login,
+    /// Upgrade modal for self-update
+    Upgrade,
 }
 
 impl ModalType {
@@ -155,7 +168,7 @@ impl ModalType {
             ModalType::Export(_) => "Export",
             ModalType::Timeline => "Timeline",
             ModalType::ThemePicker => "Theme",
-            ModalType::ProviderPicker => "Provider",
+            // ProviderPicker removed: provider is now always "cortex"
             ModalType::ModelPicker => "Model",
             ModalType::FilePicker => "Files",
             ModalType::Confirm(_) => "Confirm",
@@ -163,6 +176,8 @@ impl ModalType {
             ModalType::ApprovalPicker => "Approval Mode",
             ModalType::LogLevelPicker => "Log Level",
             ModalType::McpManager => "MCP Servers",
+            ModalType::Login => "Login",
+            ModalType::Upgrade => "Upgrade",
         }
     }
 }
@@ -280,6 +295,25 @@ impl ParsedCommand {
     /// Returns all arguments joined by space.
     pub fn args_string(&self) -> String {
         self.args.join(" ")
+    }
+
+    /// Returns all arguments joined by space, with proper quoting for args containing spaces.
+    ///
+    /// This is useful for passing arguments through an intermediate string representation
+    /// while preserving the ability to correctly parse them back using `CommandParser::split_args`.
+    pub fn args_string_quoted(&self) -> String {
+        self.args
+            .iter()
+            .map(|arg| {
+                if arg.contains(' ') || arg.contains('"') || arg.contains('\'') {
+                    // Escape existing double quotes and wrap in double quotes
+                    format!("\"{}\"", arg.replace('\\', "\\\\").replace('"', "\\\""))
+                } else {
+                    arg.clone()
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
     }
 
     /// Returns the argument at the given index.
@@ -400,8 +434,9 @@ mod tests {
     #[test]
     fn test_command_category_all() {
         let categories = CommandCategory::all();
-        assert_eq!(categories.len(), 7);
+        assert_eq!(categories.len(), 9);
         assert_eq!(categories[0], CommandCategory::General);
+        assert!(categories.contains(&CommandCategory::Billing));
     }
 
     #[test]
@@ -489,5 +524,45 @@ mod tests {
     fn test_view_type_name() {
         assert_eq!(ViewType::Session.name(), "Session");
         assert_eq!(ViewType::Help.name(), "Help");
+    }
+
+    #[test]
+    fn test_args_string_quoted_simple() {
+        // Simple args without spaces should not be quoted
+        let cmd = ParsedCommand::new(
+            "remove".to_string(),
+            vec!["file1.txt".to_string(), "file2.txt".to_string()],
+            "/remove file1.txt file2.txt".to_string(),
+        );
+        assert_eq!(cmd.args_string_quoted(), "file1.txt file2.txt");
+    }
+
+    #[test]
+    fn test_args_string_quoted_with_spaces() {
+        // Args with spaces should be quoted
+        let cmd = ParsedCommand::new(
+            "remove".to_string(),
+            vec!["my file.txt".to_string(), "other.txt".to_string()],
+            "/remove \"my file.txt\" other.txt".to_string(),
+        );
+        assert_eq!(cmd.args_string_quoted(), "\"my file.txt\" other.txt");
+    }
+
+    #[test]
+    fn test_args_string_quoted_with_internal_quotes() {
+        // Args with internal quotes should be escaped
+        let cmd = ParsedCommand::new(
+            "remove".to_string(),
+            vec!["file \"with\" quotes.txt".to_string()],
+            "/remove".to_string(),
+        );
+        assert_eq!(cmd.args_string_quoted(), "\"file \\\"with\\\" quotes.txt\"");
+    }
+
+    #[test]
+    fn test_args_string_quoted_empty() {
+        // No args should return empty string
+        let cmd = ParsedCommand::new("remove".to_string(), vec![], "/remove".to_string());
+        assert_eq!(cmd.args_string_quoted(), "");
     }
 }

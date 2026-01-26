@@ -1,6 +1,6 @@
 //! Plugin system for Cortex CLI.
 //!
-//! This module provides a comprehensive plugin architecture for extending Cortex
+//! This module provides a comprehensive plugin architecture for extending Fabric
 //! with custom tools, hooks, providers, and functionality.
 //!
 //! # Plugin Types
@@ -12,8 +12,8 @@
 //! # Plugin Locations
 //!
 //! Plugins are discovered from:
-//! - `~/.cortex/plugins/` - User plugins
-//! - `.cortex/plugins/` - Project-specific plugins
+//! - `~/.fabric/plugins/` - User plugins
+//! - `.fabric/plugins/` - Project-specific plugins
 //!
 //! # Configuration
 //!
@@ -22,7 +22,7 @@
 //! ```toml
 //! [[plugins]]
 //! name = "my-plugin"
-//! path = "~/.cortex/plugins/my-plugin.wasm"
+//! path = "~/.fabric/plugins/my-plugin.wasm"
 //! enabled = true
 //! priority = 0
 //! granted_permissions = ["read_files", "network"]
@@ -57,7 +57,7 @@
 //! use cortex_engine::plugin::{PluginManager, PluginConfig};
 //!
 //! // Create plugin manager
-//! let manager = PluginManager::new("~/.cortex")
+//! let manager = PluginManager::new("~/.fabric")
 //!     .with_project_root(".");
 //!
 //! // Load plugins
@@ -103,19 +103,19 @@ pub type PluginRegistry = PluginManager;
 /// Initialize the plugin system with default settings.
 ///
 /// This creates and registers a global plugin manager.
-pub async fn init(cortex_home: impl Into<std::path::PathBuf>) -> crate::error::Result<()> {
-    let manager = std::sync::Arc::new(PluginManager::new(cortex_home));
+pub async fn init(fabric_home: impl Into<std::path::PathBuf>) -> crate::error::Result<()> {
+    let manager = std::sync::Arc::new(PluginManager::new(fabric_home));
     init_global_manager(manager)?;
     Ok(())
 }
 
 /// Initialize the plugin system with project root.
 pub async fn init_with_project(
-    cortex_home: impl Into<std::path::PathBuf>,
+    fabric_home: impl Into<std::path::PathBuf>,
     project_root: impl Into<std::path::PathBuf>,
 ) -> crate::error::Result<()> {
     let manager =
-        std::sync::Arc::new(PluginManager::new(cortex_home).with_project_root(project_root));
+        std::sync::Arc::new(PluginManager::new(fabric_home).with_project_root(project_root));
     init_global_manager(manager)?;
     Ok(())
 }

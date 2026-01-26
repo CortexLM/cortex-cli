@@ -1,7 +1,7 @@
 //! Plugin type definitions.
 //!
-//! This module contains the core traits and types for the Cortex plugin system.
-//! Plugins can extend Cortex with custom tools, hooks, and functionality.
+//! This module contains the core traits and types for the Fabric plugin system.
+//! Plugins can extend Fabric with custom tools, hooks, and functionality.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -77,8 +77,8 @@ pub struct PluginInfo {
     /// Keywords for discovery.
     #[serde(default)]
     pub keywords: Vec<String>,
-    /// Minimum Cortex version required.
-    pub min_cortex_version: Option<String>,
+    /// Minimum Fabric version required.
+    pub min_fabric_version: Option<String>,
     /// Required permissions.
     #[serde(default)]
     pub permissions: Vec<PluginPermission>,
@@ -97,7 +97,7 @@ impl PluginInfo {
             repository: None,
             plugin_type: PluginKind::default(),
             keywords: Vec::new(),
-            min_cortex_version: None,
+            min_fabric_version: None,
             permissions: Vec::new(),
         }
     }
@@ -511,10 +511,8 @@ impl HookContext {
 /// Response from a hook handler.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "action")]
-#[derive(Default)]
 pub enum HookResponse {
     /// Continue with default behavior.
-    #[default]
     Continue,
     /// Continue with modified data.
     ContinueWith {
@@ -583,6 +581,12 @@ impl HookResponse {
             self,
             Self::Continue | Self::ContinueWith { .. } | Self::Skip | Self::InjectMessage { .. }
         )
+    }
+}
+
+impl Default for HookResponse {
+    fn default() -> Self {
+        Self::Continue
     }
 }
 

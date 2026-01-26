@@ -8,29 +8,37 @@ use std::path::PathBuf;
 /// Response to a permission request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
-#[derive(Default)]
 pub enum PermissionResponse {
     /// Allow the operation.
     Allow,
     /// Ask the user for permission.
-    #[default]
     Ask,
     /// Deny the operation.
     Deny,
 }
 
+impl Default for PermissionResponse {
+    fn default() -> Self {
+        Self::Ask
+    }
+}
+
 /// Scope of a permission grant.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
-#[derive(Default)]
 pub enum PermissionScope {
     /// Permission applies only to this specific request.
-    #[default]
     Once,
     /// Permission applies for the duration of the session.
     Session,
     /// Permission is persisted and applies always.
     Always,
+}
+
+impl Default for PermissionScope {
+    fn default() -> Self {
+        Self::Once
+    }
 }
 
 /// Risk level for operations.

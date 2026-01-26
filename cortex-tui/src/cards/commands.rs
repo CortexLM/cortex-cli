@@ -146,12 +146,6 @@ impl CommandsCard {
             )
             .with_shortcut("Ctrl+M"),
             CommandEntry::new(
-                "provider",
-                "Change Provider",
-                "Change the AI provider",
-                CommandCategory::Session,
-            ),
-            CommandEntry::new(
                 "sessions",
                 "View Sessions",
                 "Browse and restore previous sessions",
@@ -248,11 +242,11 @@ impl CardView for CommandsCard {
             KeyCode::Esc => CardResult::Close,
             KeyCode::Enter => {
                 // First let the list handle it to get the selection
-                if let SelectionResult::Selected(idx) = self.list.handle_key(key)
-                    && let Some(cmd) = self.commands.get(idx)
-                {
-                    self.completed = true;
-                    return CardResult::Action(CardAction::ExecuteCommand(cmd.name.clone()));
+                if let SelectionResult::Selected(idx) = self.list.handle_key(key) {
+                    if let Some(cmd) = self.commands.get(idx) {
+                        self.completed = true;
+                        return CardResult::Action(CardAction::ExecuteCommand(cmd.name.clone()));
+                    }
                 }
                 CardResult::Continue
             }
@@ -321,7 +315,7 @@ mod tests {
     #[test]
     fn test_new_creates_default_commands() {
         let card = CommandsCard::new();
-        assert_eq!(card.commands.len(), 10);
+        assert_eq!(card.commands.len(), 9);
         assert_eq!(card.commands[0].name, "model");
         assert_eq!(card.commands[0].display, "Change Model");
     }
@@ -406,12 +400,11 @@ mod tests {
     fn test_navigation_and_select() {
         let mut card = CommandsCard::new();
 
-        // Move down twice
+        // Move down once
         let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
-        card.handle_key(down.clone());
         card.handle_key(down);
 
-        // Select (should be "sessions" now, index 2)
+        // Select (should be "sessions" now, index 1)
         let enter = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
         let result = card.handle_key(enter);
 
@@ -449,7 +442,7 @@ mod tests {
     #[test]
     fn test_default_impl() {
         let card = CommandsCard::default();
-        assert_eq!(card.commands.len(), 10);
+        assert_eq!(card.commands.len(), 9);
     }
 
     #[test]

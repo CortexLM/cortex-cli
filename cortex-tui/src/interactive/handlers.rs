@@ -147,17 +147,16 @@ fn is_shortcut(state: &InteractiveState, c: char) -> bool {
 /// Try to select an item by its shortcut.
 fn try_shortcut(state: &mut InteractiveState, c: char) -> Option<InteractiveResult> {
     // Special handling for Resume Picker: 'f' = Fork current selection
-    if c == 'f'
-        && matches!(state.action, InteractiveAction::ResumeSession)
-        && let Some(item) = state.selected_item()
-        && !item.disabled
-        && !item.id.starts_with("__")
-    {
-        return Some(InteractiveResult::Selected {
-            action: InteractiveAction::ForkSession,
-            item_id: item.id.clone(),
-            item_ids: vec![item.id.clone()],
-        });
+    if c == 'f' && matches!(state.action, InteractiveAction::ResumeSession) {
+        if let Some(item) = state.selected_item() {
+            if !item.disabled && !item.id.starts_with("__") {
+                return Some(InteractiveResult::Selected {
+                    action: InteractiveAction::ForkSession,
+                    item_id: item.id.clone(),
+                    item_ids: vec![item.id.clone()],
+                });
+            }
+        }
     }
 
     for (idx, item) in state.items.iter().enumerate() {

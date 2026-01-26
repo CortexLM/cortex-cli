@@ -3,6 +3,10 @@
 //! This crate provides the core widgets for building terminal user interfaces
 //! with OpenTUI. It includes fundamental building blocks like containers and
 //! text displays, along with the `Widget` trait that all widgets implement.
+
+// Allow complex types and manual div_ceil in this crate
+#![allow(clippy::type_complexity)]
+#![allow(clippy::manual_div_ceil)]
 //!
 //! # Overview
 //!

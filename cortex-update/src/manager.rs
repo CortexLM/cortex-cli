@@ -1,5 +1,7 @@
 //! Update manager - main API for update operations.
 
+use std::path::PathBuf;
+
 use crate::CURRENT_VERSION;
 use crate::api::{CortexSoftwareClient, ReleaseAsset, ReleaseInfo};
 use crate::config::{ReleaseChannel, UpdateConfig};
@@ -86,13 +88,13 @@ impl UpdateManager {
     /// Check if an update is available (uses cache if valid).
     pub async fn check_update(&self) -> UpdateResult<Option<UpdateInfo>> {
         // Try to use cache first
-        if let Some(cache) = VersionCache::load()
-            && cache.is_valid(&self.config)
-        {
-            if cache.has_update() && !self.config.is_version_skipped(&cache.latest.version) {
-                return Ok(Some(self.build_update_info(&cache.latest)?));
+        if let Some(cache) = VersionCache::load() {
+            if cache.is_valid(&self.config) {
+                if cache.has_update() && !self.config.is_version_skipped(&cache.latest.version) {
+                    return Ok(Some(self.build_update_info(&cache.latest)?));
+                }
+                return Ok(None);
             }
-            return Ok(None);
         }
 
         // Cache invalid or missing, check server

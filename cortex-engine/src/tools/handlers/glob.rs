@@ -16,7 +16,7 @@ pub struct GlobHandler;
 #[derive(Debug, Deserialize)]
 struct GlobArgs {
     patterns: Vec<String>,
-    folder: Option<String>,
+    directory: Option<String>,
     #[serde(default)]
     exclude_patterns: Vec<String>,
 }
@@ -36,13 +36,13 @@ impl Default for GlobHandler {
 #[async_trait]
 impl ToolHandler for GlobHandler {
     fn name(&self) -> &str {
-        "Glob"
+        "Find"
     }
 
     async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
         let args: GlobArgs = serde_json::from_value(arguments)?;
         let search_path = args
-            .folder
+            .directory
             .map(|p| context.resolve_path(&p))
             .unwrap_or_else(|| context.cwd.clone());
 

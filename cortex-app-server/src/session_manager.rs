@@ -1,6 +1,6 @@
-//! Session manager - bridges WebSocket clients to Cortex-core Sessions.
+//! Session manager - bridges WebSocket clients to fabric-core Sessions.
 //!
-//! This module creates real Cortex-core Sessions and routes WebSocket messages
+//! This module creates real fabric-core Sessions and routes WebSocket messages
 //! to the CLI's SQ/EQ (Submission Queue / Event Queue) system.
 
 use std::collections::HashMap;
@@ -37,7 +37,7 @@ impl std::fmt::Debug for SessionManager {
 pub struct ManagedSession {
     /// Session ID.
     pub id: String,
-    /// Conversation ID from Cortex-core.
+    /// Conversation ID from fabric-core.
     pub conversation_id: ConversationId,
     /// Handle to interact with the session.
     pub handle: SessionHandle,
@@ -90,7 +90,7 @@ impl SessionManager {
     ) -> Result<SessionInfo, SessionError> {
         let session_id = Uuid::new_v4().to_string();
 
-        // Build Cortex-core Config
+        // Build fabric-core Config
         let mut config = CoreConfig::default();
 
         // In cloud/server mode, never ask for approval - auto-approve everything
@@ -492,7 +492,7 @@ impl SessionManager {
 
         let new_session_id = Uuid::new_v4().to_string();
 
-        // Build Cortex-core Config from original
+        // Build fabric-core Config from original
         let mut config = CoreConfig::default();
         config.model = model;
         config.cwd = cwd;
@@ -767,7 +767,7 @@ async fn forward_events_shared(
     debug!(session_id = %sid, "Event forwarder (shared) finished");
 }
 
-/// Convert a Cortex-protocol Event to a WebSocket message.
+/// Convert a fabric-protocol Event to a WebSocket message.
 fn convert_event_to_ws(event: &Event) -> Option<WsMessage> {
     match &event.msg {
         // Streaming content

@@ -1,5 +1,7 @@
 //! User input types with validation support.
 
+#![allow(clippy::map_clone, clippy::collapsible_if)]
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -130,7 +132,7 @@ impl UserInput {
     /// Returns an error if the text is empty or exceeds the maximum size.
     pub fn text_validated(text: impl Into<String>) -> Result<Self, UserInputValidationError> {
         let text = text.into();
-        Self::Text { text }.validate().cloned()
+        Self::Text { text }.validate().map(|input| input.clone())
     }
 
     /// Create an image input from base64 data.
@@ -152,7 +154,7 @@ impl UserInput {
             data: data.into(),
             media_type: media_type.into(),
         };
-        input.validate().cloned()
+        input.validate().map(|i| i.clone())
     }
 
     /// Create an image input from URL.
@@ -171,7 +173,7 @@ impl UserInput {
             url: url.into(),
             detail: None,
         };
-        input.validate().cloned()
+        input.validate().map(|i| i.clone())
     }
 
     /// Create a file reference.
@@ -190,7 +192,7 @@ impl UserInput {
             path: path.into(),
             content: None,
         };
-        input.validate().cloned()
+        input.validate().map(|i| i.clone())
     }
 
     /// Create a file reference with content.
@@ -212,7 +214,7 @@ impl UserInput {
             path: path.into(),
             content: Some(content.into()),
         };
-        input.validate().cloned()
+        input.validate().map(|i| i.clone())
     }
 
     /// Check if this is a text input.
@@ -292,13 +294,13 @@ impl UserInput {
                         max: MAX_PATH_LENGTH,
                     });
                 }
-                if let Some(c) = content
-                    && c.len() > MAX_FILE_CONTENT_SIZE
-                {
-                    return Err(UserInputValidationError::FileContentTooLarge {
-                        size: c.len(),
-                        max: MAX_FILE_CONTENT_SIZE,
-                    });
+                if let Some(c) = content {
+                    if c.len() > MAX_FILE_CONTENT_SIZE {
+                        return Err(UserInputValidationError::FileContentTooLarge {
+                            size: c.len(),
+                            max: MAX_FILE_CONTENT_SIZE,
+                        });
+                    }
                 }
             }
         }

@@ -8,7 +8,6 @@
 
 use anyhow::{Context, Result};
 use clap::Parser;
-use cortex_common::dirs::get_cortex_home;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -89,11 +88,29 @@ struct ModelPricing {
 impl StatsCli {
     /// Run the stats command.
     pub async fn run(self) -> Result<()> {
-        let cortex_home = get_cortex_home_or_default();
-        let sessions_dir = cortex_home.join("sessions");
+        let fabric_home = get_fabric_home();
+        let sessions_dir = fabric_home.join("sessions");
 
         if !sessions_dir.exists() {
-            println!("No sessions found. Start using Cortex to generate statistics!");
+            if self.json {
+                // Output empty stats as valid JSON
+                let now = chrono::Utc::now();
+                let start_date = now - chrono::Duration::days(self.days as i64);
+
+                let stats = UsageStats {
+                    date_range: DateRange {
+                        start: start_date.format("%Y-%m-%d").to_string(),
+                        end: now.format("%Y-%m-%d").to_string(),
+                        days: self.days,
+                    },
+                    ..Default::default()
+                };
+
+                let json_output = serde_json::to_string_pretty(&stats)?;
+                println!("{json_output}");
+            } else {
+                println!("No sessions found. Start using Cortex to generate statistics!");
+            }
             return Ok(());
         }
 
@@ -110,9 +127,11 @@ impl StatsCli {
     }
 }
 
-/// Get the Cortex home directory, with fallback.
-fn get_cortex_home_or_default() -> PathBuf {
-    get_cortex_home().unwrap_or_else(|| PathBuf::from(".cortex"))
+/// Get the fabric home directory.
+fn get_fabric_home() -> PathBuf {
+    dirs::home_dir()
+        .map(|h| h.join(".cortex"))
+        .unwrap_or_else(|| PathBuf::from(".cortex"))
 }
 
 /// Get pricing for a model.
@@ -268,27 +287,28 @@ async fn collect_stats(sessions_dir: &PathBuf, cli: &StatsCli) -> Result<UsageSt
         // Try to parse the session
         if let Ok(session_data) = parse_session_file(&path) {
             // Check if session is within date range
-            if let Some(ref timestamp) = session_data.timestamp
-                && let Ok(session_date) = chrono::DateTime::parse_from_rfc3339(timestamp)
-                && session_date < start_date
-            {
-                continue;
+            if let Some(ref timestamp) = session_data.timestamp {
+                if let Ok(session_date) = chrono::DateTime::parse_from_rfc3339(timestamp) {
+                    if session_date < start_date {
+                        continue;
+                    }
+                }
             }
 
             let model = session_data.model.as_deref().unwrap_or("unknown");
             let provider = infer_provider(model);
 
             // Apply filters
-            if let Some(ref filter_provider) = cli.provider
-                && !provider.eq_ignore_ascii_case(filter_provider)
-            {
-                continue;
+            if let Some(ref filter_provider) = cli.provider {
+                if !provider.eq_ignore_ascii_case(filter_provider) {
+                    continue;
+                }
             }
 
-            if let Some(ref filter_model) = cli.model
-                && !model.to_lowercase().contains(&filter_model.to_lowercase())
-            {
-                continue;
+            if let Some(ref filter_model) = cli.model {
+                if !model.to_lowercase().contains(&filter_model.to_lowercase()) {
+                    continue;
+                }
             }
 
             // Aggregate statistics

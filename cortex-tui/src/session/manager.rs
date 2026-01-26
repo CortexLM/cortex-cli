@@ -3,11 +3,11 @@
 //! `CortexSession` wraps the storage layer and provides a convenient API
 //! for managing the current session state.
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use cortex_engine::client::{FunctionCall, Message, TokenUsage, ToolCall};
 
 use super::storage::SessionStorage;
-use super::types::{SessionMeta, SessionSummary, StoredMessage};
+use super::types::{SessionMeta, SessionSummary, StoredMessage, StoredToolCall, TokenUsageInfo};
 
 // ============================================================
 // CORTEX SESSION
@@ -521,7 +521,7 @@ mod tests {
     fn create_test_session() -> (CortexSession, TempDir) {
         let temp_dir = TempDir::new().unwrap();
         let storage = SessionStorage::with_dir(temp_dir.path().to_path_buf());
-        let session = CortexSession::with_storage("openrouter", "test-model", storage).unwrap();
+        let session = CortexSession::with_storage("cortex", "test-model", storage).unwrap();
         (session, temp_dir)
     }
 
@@ -529,7 +529,7 @@ mod tests {
     fn test_new_session() {
         let (session, _temp) = create_test_session();
         assert!(!session.id().is_empty());
-        assert_eq!(session.meta.provider, "openrouter");
+        assert_eq!(session.meta.provider, "cortex");
         assert_eq!(session.message_count(), 0);
     }
 

@@ -4,10 +4,10 @@
 //! They can have their own system prompts, tool restrictions, and configuration.
 //!
 //! Agents can be defined in:
-//! - OS-specific agents directory (Windows: %APPDATA%\Cortex\agents, macOS: ~/Library/Application Support/Cortex/agents, Linux: ~/.local/share/Cortex/agents)
+//! - OS-specific agents directory (Windows: %APPDATA%\Fabric\agents, macOS: ~/Library/Application Support/Fabric/agents, Linux: ~/.local/share/fabric/agents)
 //! - Plugin agents directories
-//! - Project .cortex/agents/ directory
-//! - Personal ~/.cortex/agents/ directory
+//! - Project .fabric/agents/ directory
+//! - Personal ~/.fabric/agents/ directory
 //!
 //! Agent definition format (AGENT.md or agent.json):
 //! - name: Agent identifier
@@ -25,27 +25,6 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::error::{CortexError, Result};
-use crate::text_encoding::{Encoding, decode};
-
-/// Read a file's contents, automatically detecting and handling various text encodings.
-///
-/// This function reads raw bytes from the file, detects the encoding (including UTF-16),
-/// and decodes it to a UTF-8 string. This is more robust than `std::fs::read_to_string`
-/// which only handles UTF-8.
-fn read_file_with_encoding(path: &Path) -> Result<String> {
-    let bytes = std::fs::read(path)?;
-    let encoding = Encoding::detect(&bytes);
-    decode(&bytes, encoding)
-        .map(|cow| cow.into_owned())
-        .map_err(|e| {
-            CortexError::InvalidInput(format!(
-                "Failed to decode file '{}' with encoding {}: {}",
-                path.display(),
-                encoding.name(),
-                e
-            ))
-        })
-}
 
 // ============================================================================
 // OS-Specific Agents Directory
@@ -54,9 +33,9 @@ fn read_file_with_encoding(path: &Path) -> Result<String> {
 /// Get the OS-specific agents directory for custom agents created via IDE/desktop.
 ///
 /// Returns:
-/// - Windows: `%APPDATA%\Cortex\agents` (e.g., `C:\Users\<user>\AppData\Roaming\Cortex\agents`)
-/// - macOS: `~/Library/Application Support/Cortex/agents`
-/// - Linux: `~/.local/share/Cortex/agents`
+/// - Windows: `%APPDATA%\Fabric\agents` (e.g., `C:\Users\<user>\AppData\Roaming\Fabric\agents`)
+/// - macOS: `~/Library/Application Support/Fabric/agents`
+/// - Linux: `~/.local/share/fabric/agents`
 pub fn get_os_agents_dir() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     {
@@ -72,13 +51,13 @@ pub fn get_os_agents_dir() -> Option<PathBuf> {
     }
 }
 
-/// Get the OS-specific Cortex data directory (parent of agents dir).
+/// Get the OS-specific Fabric data directory (parent of agents dir).
 ///
 /// Returns:
-/// - Windows: `%APPDATA%\Cortex`
-/// - macOS: `~/Library/Application Support/Cortex`
-/// - Linux: `~/.local/share/Cortex`
-pub fn get_os_cortex_dir() -> Option<PathBuf> {
+/// - Windows: `%APPDATA%\Fabric`
+/// - macOS: `~/Library/Application Support/Fabric`
+/// - Linux: `~/.local/share/fabric`
+pub fn get_os_fabric_dir() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     {
         dirs::data_dir().map(|p| p.join("Cortex"))
@@ -190,9 +169,9 @@ impl AgentMetadata {
 pub enum AgentSource {
     /// Built-in agent.
     Builtin,
-    /// Personal agent from ~/.cortex/agents/.
+    /// Personal agent from ~/.fabric/agents/.
     Personal,
-    /// Project agent from .cortex/agents/.
+    /// Project agent from .fabric/agents/.
     Project,
     /// Plugin-provided agent.
     Plugin,
@@ -270,9 +249,9 @@ pub struct AgentRegistry {
 
 impl AgentRegistry {
     /// Create a new agent registry.
-    pub fn new(cortex_home: &Path, project_root: Option<&Path>) -> Self {
-        let personal_dir = cortex_home.join("agents");
-        let project_dir = project_root.map(|p| p.join(".cortex").join("agents"));
+    pub fn new(fabric_home: &Path, project_root: Option<&Path>) -> Self {
+        let personal_dir = fabric_home.join("agents");
+        let project_dir = project_root.map(|p| p.join(".fabric").join("agents"));
 
         Self {
             agents: RwLock::new(HashMap::new()),
@@ -296,32 +275,32 @@ impl AgentRegistry {
 
         // Scan OS-specific agents directory (custom agents from IDE/desktop)
         // This takes priority over other sources for custom agents
-        if let Some(os_agents_dir) = get_os_agents_dir()
-            && os_agents_dir.exists()
-        {
-            tracing::debug!(path = %os_agents_dir.display(), "Scanning OS agents directory");
-            match self.scan_directory(&os_agents_dir, AgentSource::Personal) {
-                Ok(agents) => {
-                    // Only include enabled agents
-                    let enabled_agents: Vec<_> =
-                        agents.into_iter().filter(|a| a.metadata.enabled).collect();
-                    tracing::info!(
-                        count = enabled_agents.len(),
-                        "Loaded custom agents from OS directory"
-                    );
-                    all_agents.extend(enabled_agents);
-                }
-                Err(e) => {
-                    tracing::warn!(
-                        path = %os_agents_dir.display(),
-                        error = %e,
-                        "Failed to scan OS agents directory"
-                    );
+        if let Some(os_agents_dir) = get_os_agents_dir() {
+            if os_agents_dir.exists() {
+                tracing::debug!(path = %os_agents_dir.display(), "Scanning OS agents directory");
+                match self.scan_directory(&os_agents_dir, AgentSource::Personal) {
+                    Ok(agents) => {
+                        // Only include enabled agents
+                        let enabled_agents: Vec<_> =
+                            agents.into_iter().filter(|a| a.metadata.enabled).collect();
+                        tracing::info!(
+                            count = enabled_agents.len(),
+                            "Loaded custom agents from OS directory"
+                        );
+                        all_agents.extend(enabled_agents);
+                    }
+                    Err(e) => {
+                        tracing::warn!(
+                            path = %os_agents_dir.display(),
+                            error = %e,
+                            "Failed to scan OS agents directory"
+                        );
+                    }
                 }
             }
         }
 
-        // Scan personal agents (~/.cortex/agents)
+        // Scan personal agents (~/.fabric/agents)
         if self.personal_dir.exists() {
             let agents = self.scan_directory(&self.personal_dir, AgentSource::Personal)?;
             // Filter out disabled agents
@@ -482,7 +461,7 @@ impl AgentRegistry {
         agent_md: &Path,
         source: AgentSource,
     ) -> Result<Agent> {
-        let content = read_file_with_encoding(agent_md)?;
+        let content = std::fs::read_to_string(agent_md)?;
         let (metadata, prompt) = parse_agent_md(&content)?;
 
         metadata.validate()?;
@@ -490,7 +469,7 @@ impl AgentRegistry {
         // Resolve system prompt
         let system_prompt = if let Some(ref prompt_file) = metadata.prompt_file {
             let prompt_path = agent_dir.join(prompt_file);
-            read_file_with_encoding(&prompt_path)?
+            std::fs::read_to_string(&prompt_path)?
         } else if let Some(ref prompt) = metadata.system_prompt {
             prompt.clone()
         } else {
@@ -512,7 +491,7 @@ impl AgentRegistry {
         agent_json: &Path,
         source: AgentSource,
     ) -> Result<Agent> {
-        let content = read_file_with_encoding(agent_json)?;
+        let content = std::fs::read_to_string(agent_json)?;
         let metadata: AgentMetadata = serde_json::from_str(&content)?;
 
         metadata.validate()?;
@@ -520,7 +499,7 @@ impl AgentRegistry {
         // Resolve system prompt
         let system_prompt = if let Some(ref prompt_file) = metadata.prompt_file {
             let prompt_path = agent_dir.join(prompt_file);
-            read_file_with_encoding(&prompt_path)?
+            std::fs::read_to_string(&prompt_path)?
         } else {
             metadata.system_prompt.clone().unwrap_or_default()
         };

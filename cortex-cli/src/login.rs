@@ -1,22 +1,44 @@
 //! Login command handlers.
 
-use cortex_common::CliConfigOverrides;
-use cortex_common::dirs::get_cortex_home;
+use cortex_common::{CliConfigOverrides, get_cortex_home};
 use cortex_login::{
-    AuthMode, CredentialsStoreMode, load_auth, login_with_api_key, logout, safe_format_key,
+    AuthMode, CredentialsStoreMode, SecureAuthData, load_auth_with_fallback, logout,
+    safe_format_key, save_auth_with_fallback,
 };
 use std::io::{IsTerminal, Read};
+use std::path::PathBuf;
+
+/// Get the fabric home directory using unified directory management.
+fn get_fabric_home() -> PathBuf {
+    get_cortex_home().unwrap_or_else(|| {
+        dirs::home_dir()
+            .map(|h| h.join(".cortex"))
+            .unwrap_or_else(|| PathBuf::from(".cortex"))
+    })
+}
 
 /// Run login with API key.
 pub async fn run_login_with_api_key(_config_overrides: CliConfigOverrides, api_key: String) -> ! {
-    let Some(cortex_home) = get_cortex_home() else {
-        eprintln!("Error: Could not determine home directory");
-        std::process::exit(1);
-    };
+    let fabric_home = get_fabric_home();
 
-    match login_with_api_key(&cortex_home, &api_key, CredentialsStoreMode::default()) {
-        Ok(()) => {
-            eprintln!("Successfully logged in");
+    // Create secure auth data
+    let data = SecureAuthData::with_api_key(api_key);
+
+    // Use save_auth_with_fallback for automatic keyring -> encrypted file fallback
+    match save_auth_with_fallback(&fabric_home, &data) {
+        Ok(mode) => {
+            match mode {
+                CredentialsStoreMode::Keyring => {
+                    eprintln!("Successfully logged in (credentials stored in system keyring)");
+                }
+                CredentialsStoreMode::EncryptedFile => {
+                    eprintln!("Successfully logged in (credentials stored in encrypted file)");
+                    eprintln!("Note: System keyring unavailable, using encrypted file storage");
+                }
+                CredentialsStoreMode::File => {
+                    eprintln!("Successfully logged in (legacy storage)");
+                }
+            }
             std::process::exit(0);
         }
         Err(e) => {
@@ -32,13 +54,10 @@ pub async fn run_login_with_device_code(
     issuer_base_url: Option<String>,
     client_id: Option<String>,
 ) -> ! {
-    let Some(cortex_home) = get_cortex_home() else {
-        eprintln!("Error: Could not determine home directory");
-        std::process::exit(1);
-    };
+    let fabric_home = get_fabric_home();
 
     let mut opts = cortex_login::device_code_auth::DeviceCodeOptions::new(
-        cortex_home,
+        fabric_home,
         client_id.unwrap_or_else(|| cortex_login::CLIENT_ID.to_string()),
     );
 
@@ -60,12 +79,10 @@ pub async fn run_login_with_device_code(
 
 /// Run login status check.
 pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
-    let Some(cortex_home) = get_cortex_home() else {
-        eprintln!("Error: Could not determine home directory");
-        std::process::exit(1);
-    };
+    let fabric_home = get_fabric_home();
 
-    match load_auth(&cortex_home, CredentialsStoreMode::default()) {
+    // Use load_auth_with_fallback for automatic keyring -> encrypted file -> legacy fallback
+    match load_auth_with_fallback(&fabric_home) {
         Ok(Some(auth)) => match auth.mode {
             AuthMode::ApiKey => {
                 if let Some(key) = auth.get_token() {
@@ -96,29 +113,10 @@ pub async fn run_login_status(_config_overrides: CliConfigOverrides) -> ! {
 }
 
 /// Run logout.
-pub async fn run_logout(_config_overrides: CliConfigOverrides, skip_confirmation: bool) -> ! {
-    let Some(cortex_home) = get_cortex_home() else {
-        eprintln!("Error: Could not determine home directory");
-        std::process::exit(1);
-    };
+pub async fn run_logout(_config_overrides: CliConfigOverrides) -> ! {
+    let fabric_home = get_fabric_home();
 
-    // Prompt for confirmation unless --yes flag is provided
-    if !skip_confirmation {
-        eprintln!(
-            "Are you sure you want to log out? This will remove your stored credentials. [y/N]"
-        );
-        let mut input = String::new();
-        if std::io::stdin().read_line(&mut input).is_err() {
-            eprintln!("Error reading input");
-            std::process::exit(1);
-        }
-        if !input.trim().eq_ignore_ascii_case("y") && !input.trim().eq_ignore_ascii_case("yes") {
-            eprintln!("Logout cancelled.");
-            std::process::exit(0);
-        }
-    }
-
-    match logout(&cortex_home, CredentialsStoreMode::default()) {
+    match logout(&fabric_home, CredentialsStoreMode::default()) {
         Ok(true) => {
             eprintln!("Successfully logged out");
             std::process::exit(0);
@@ -141,7 +139,7 @@ pub fn read_api_key_from_stdin() -> String {
     if stdin.is_terminal() {
         eprintln!(
             "--with-api-key expects the API key on stdin. Try piping it, e.g. \
-            `printenv OPENAI_API_KEY | Cortex login --with-api-key`."
+            `printenv OPENAI_API_KEY | fabric login --with-api-key`."
         );
         std::process::exit(1);
     }

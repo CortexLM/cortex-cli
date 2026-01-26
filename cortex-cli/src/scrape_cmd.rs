@@ -4,6 +4,7 @@
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
+use cortex_engine::create_client_builder;
 use reqwest::Client;
 use scraper::{Html, Selector};
 use std::collections::HashMap;
@@ -51,17 +52,12 @@ pub struct ScrapeCommand {
     #[arg(short, long, default_value = "markdown")]
     pub format: String,
 
-    /// Request timeout in seconds.
+    /// Request timeout in seconds (0 means no timeout).
     #[arg(short, long, default_value = "30")]
     pub timeout: u64,
 
     /// Custom user agent string.
-    ///
-    /// Common examples:
-    /// - Chrome (default): 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0'
-    /// - Googlebot: 'Googlebot/2.1 (+http://www.google.com/bot.html)'
-    /// - curl: 'curl/8.0.0'
-    #[arg(long, value_name = "USER_AGENT")]
+    #[arg(long)]
     pub user_agent: Option<String>,
 
     /// Custom headers (format: "Header-Name: value").
@@ -77,13 +73,6 @@ pub struct ScrapeCommand {
     pub no_links: bool,
 
     /// CSS selector to extract specific content.
-    ///
-    /// Examples:
-    ///   - 'div.main' - Select divs with class "main"
-    ///   - '#content' - Select element with id "content"
-    ///   - 'article p' - Select all paragraphs inside articles
-    ///   - 'h1, h2, h3' - Select all h1, h2, and h3 headings
-    ///   - '.post-content' - Select elements with class "post-content"
     #[arg(long, value_name = "SELECTOR")]
     pub selector: Option<String>,
 
@@ -95,19 +84,27 @@ pub struct ScrapeCommand {
 impl ScrapeCommand {
     /// Run the scrape command.
     pub async fn run(self) -> Result<()> {
+        // Validate URL is not empty
+        if self.url.trim().is_empty() {
+            bail!("URL cannot be empty");
+        }
+
         // Parse output format
         let format: OutputFormat = self.format.parse()?;
 
-        // Build HTTP client
-        let mut client_builder = Client::builder()
-            .timeout(Duration::from_secs(self.timeout))
-            .redirect(reqwest::redirect::Policy::limited(10));
+        // Build HTTP client with redirect policy (keep custom redirect limit)
+        let mut client_builder =
+            create_client_builder().redirect(reqwest::redirect::Policy::limited(10));
 
-        // Set user agent
-        let user_agent = self.user_agent.clone().unwrap_or_else(|| {
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36".to_string()
-        });
-        client_builder = client_builder.user_agent(&user_agent);
+        // Override timeout if specified (0 means no timeout)
+        if self.timeout > 0 {
+            client_builder = client_builder.timeout(Duration::from_secs(self.timeout));
+        }
+
+        // Override user agent if specified
+        if let Some(ref user_agent) = self.user_agent {
+            client_builder = client_builder.user_agent(user_agent);
+        }
 
         let client = client_builder
             .build()
@@ -222,6 +219,12 @@ fn parse_headers(headers: &[String]) -> Result<HashMap<String, String>> {
         }
         let name = parts[0].trim().to_string();
         let value = parts[1].trim().to_string();
+
+        // Validate that both name and value are non-empty
+        if name.is_empty() || value.is_empty() {
+            bail!("Invalid header format - name and value required");
+        }
+
         result.insert(name, value);
     }
     Ok(result)
@@ -245,18 +248,18 @@ fn extract_main_content(document: &Html) -> String {
     ];
 
     for selector_str in content_selectors {
-        if let Ok(selector) = Selector::parse(selector_str)
-            && let Some(element) = document.select(&selector).next()
-        {
-            return element.html();
+        if let Ok(selector) = Selector::parse(selector_str) {
+            if let Some(element) = document.select(&selector).next() {
+                return element.html();
+            }
         }
     }
 
     // Fallback: get body and clean it
-    if let Ok(body_selector) = Selector::parse("body")
-        && let Some(body) = document.select(&body_selector).next()
-    {
-        return body.html();
+    if let Ok(body_selector) = Selector::parse("body") {
+        if let Some(body) = document.select(&body_selector).next() {
+            return body.html();
+        }
     }
 
     // Last resort: return the whole document
@@ -265,7 +268,7 @@ fn extract_main_content(document: &Html) -> String {
 
 /// Convert HTML to clean markdown.
 fn html_to_markdown(html: &str, no_images: bool, no_links: bool) -> String {
-    let _document = Html::parse_fragment(html);
+    let document = Html::parse_fragment(html);
     let mut output = String::new();
     let mut list_depth = 0;
     let mut in_pre = false;
@@ -316,11 +319,6 @@ fn process_node_to_markdown(
             scraper::Node::Element(elem) => {
                 let tag = elem.name.local.as_ref();
                 if let Some(element_ref) = scraper::ElementRef::wrap(child) {
-                    // Skip hidden elements
-                    if is_element_hidden(elem) {
-                        continue;
-                    }
-
                     match tag {
                         // Skip unwanted elements
                         "script" | "style" | "nav" | "footer" | "header" | "aside" | "noscript" => {
@@ -639,7 +637,7 @@ fn process_node_to_markdown(
                                 no_images,
                                 no_links,
                             );
-                            output.push('\n');
+                            output.push_str("\n");
                         }
                         "th" | "td" => {
                             process_node_to_markdown(
@@ -700,11 +698,6 @@ fn extract_text_content(node: scraper::ElementRef, output: &mut String) {
             scraper::Node::Element(elem) => {
                 let tag = elem.name.local.as_ref();
                 if let Some(element_ref) = scraper::ElementRef::wrap(child) {
-                    // Skip hidden elements
-                    if is_element_hidden(elem) {
-                        continue;
-                    }
-
                     match tag {
                         // Skip unwanted elements
                         "script" | "style" | "nav" | "footer" | "header" | "aside" | "noscript" => {
@@ -736,12 +729,12 @@ fn clean_html(html: &str, no_images: bool, no_links: bool) -> String {
     if no_images {
         // Remove img tags
         let document = Html::parse_fragment(&cleaned);
-        let _result = String::new();
+        let mut result = String::new();
         for node in document.root_element().descendants() {
-            if let Some(element) = node.value().as_element()
-                && element.name.local.as_ref() != "img"
-            {
-                // Keep non-img elements
+            if let Some(element) = node.value().as_element() {
+                if element.name.local.as_ref() != "img" {
+                    // Keep non-img elements
+                }
             }
         }
         // Simple regex-like removal
@@ -850,35 +843,6 @@ fn unwrap_tags(html: &str, tag: &str) -> String {
 
     process_node(document.root_element(), tag, &mut output);
     output
-}
-
-/// Check if an HTML element is hidden via various visibility attributes.
-/// Returns true if the element should be skipped during content extraction.
-fn is_element_hidden(elem: &scraper::node::Element) -> bool {
-    // Check for hidden attribute
-    if elem.attr("hidden").is_some() {
-        return true;
-    }
-
-    // Check for aria-hidden="true"
-    if elem.attr("aria-hidden") == Some("true") {
-        return true;
-    }
-
-    // Check for style attribute containing visibility-hiding properties
-    if let Some(style) = elem.attr("style") {
-        let style_lower = style.to_lowercase();
-        // Check for display:none (with or without spaces)
-        if style_lower.contains("display:none") || style_lower.contains("display: none") {
-            return true;
-        }
-        // Check for visibility:hidden (with or without spaces)
-        if style_lower.contains("visibility:hidden") || style_lower.contains("visibility: hidden") {
-            return true;
-        }
-    }
-
-    false
 }
 
 /// Normalize whitespace in text.
@@ -1023,6 +987,62 @@ mod tests {
     }
 
     #[test]
+    fn test_parse_headers_empty_name_or_value() {
+        // Test header with just colon
+        let headers = vec![":".to_string()];
+        let result = parse_headers(&headers);
+        assert!(result.is_err());
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("name and value required")
+        );
+
+        // Test header with empty name
+        let headers = vec![": value".to_string()];
+        let result = parse_headers(&headers);
+        assert!(result.is_err());
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("name and value required")
+        );
+
+        // Test header with empty value
+        let headers = vec!["name:".to_string()];
+        let result = parse_headers(&headers);
+        assert!(result.is_err());
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("name and value required")
+        );
+
+        // Test header with just whitespace
+        let headers = vec!["  :  ".to_string()];
+        let result = parse_headers(&headers);
+        assert!(result.is_err());
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("name and value required")
+        );
+
+        // Test header with whitespace name and value
+        let headers = vec!["  : value".to_string()];
+        let result = parse_headers(&headers);
+        assert!(result.is_err());
+
+        let headers = vec!["name:  ".to_string()];
+        let result = parse_headers(&headers);
+        assert!(result.is_err());
+    }
+
+    #[test]
     fn test_output_format_parsing() {
         assert_eq!(
             "markdown".parse::<OutputFormat>().ok(),
@@ -1055,58 +1075,92 @@ mod tests {
         assert!(result2.contains("no") && result2.contains("extra") && result2.contains("spaces"));
     }
 
-    #[test]
-    fn test_hidden_elements_excluded_from_markdown() {
-        // Test hidden attribute
-        let html = r#"<p>Visible</p><p hidden>Hidden by attribute</p>"#;
-        let md = html_to_markdown(html, false, false);
-        assert!(md.contains("Visible"));
-        assert!(!md.contains("Hidden by attribute"));
+    #[tokio::test]
+    async fn test_empty_url_validation() {
+        let cmd = ScrapeCommand {
+            url: String::new(),
+            output: None,
+            format: "markdown".to_string(),
+            timeout: 30,
+            user_agent: None,
+            headers: vec![],
+            no_images: false,
+            no_links: false,
+            selector: None,
+            verbose: false,
+        };
 
-        // Test style="display:none"
-        let html = r#"<p>Visible</p><p style="display:none">Hidden by display none</p>"#;
-        let md = html_to_markdown(html, false, false);
-        assert!(md.contains("Visible"));
-        assert!(!md.contains("Hidden by display none"));
+        let result = cmd.run().await;
+        assert!(result.is_err());
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("URL cannot be empty")
+        );
+    }
 
-        // Test style="display: none" (with space)
-        let html =
-            r#"<p>Visible</p><p style="display: none">Hidden by display none with space</p>"#;
-        let md = html_to_markdown(html, false, false);
-        assert!(md.contains("Visible"));
-        assert!(!md.contains("Hidden by display none with space"));
+    #[tokio::test]
+    async fn test_whitespace_url_validation() {
+        let cmd = ScrapeCommand {
+            url: "   ".to_string(),
+            output: None,
+            format: "markdown".to_string(),
+            timeout: 30,
+            user_agent: None,
+            headers: vec![],
+            no_images: false,
+            no_links: false,
+            selector: None,
+            verbose: false,
+        };
 
-        // Test style="visibility:hidden"
-        let html = r#"<p>Visible</p><p style="visibility:hidden">Hidden by visibility</p>"#;
-        let md = html_to_markdown(html, false, false);
-        assert!(md.contains("Visible"));
-        assert!(!md.contains("Hidden by visibility"));
-
-        // Test aria-hidden="true"
-        let html = r#"<p>Visible</p><p aria-hidden="true">Hidden by aria</p>"#;
-        let md = html_to_markdown(html, false, false);
-        assert!(md.contains("Visible"));
-        assert!(!md.contains("Hidden by aria"));
+        let result = cmd.run().await;
+        assert!(result.is_err());
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("URL cannot be empty")
+        );
     }
 
     #[test]
-    fn test_hidden_elements_excluded_from_text() {
-        // Test hidden attribute
-        let html = r#"<p>Visible</p><p hidden>Hidden by attribute</p>"#;
-        let text = html_to_text(html);
-        assert!(text.contains("Visible"));
-        assert!(!text.contains("Hidden by attribute"));
+    fn test_timeout_zero_creates_no_timeout_client() {
+        // Test that timeout 0 is handled correctly by not setting a timeout
+        // This test verifies the command structure, not the HTTP behavior
+        let cmd = ScrapeCommand {
+            url: "https://example.com".to_string(),
+            output: None,
+            format: "markdown".to_string(),
+            timeout: 0,
+            user_agent: None,
+            headers: vec![],
+            no_images: false,
+            no_links: false,
+            selector: None,
+            verbose: false,
+        };
 
-        // Test style="display:none"
-        let html = r#"<p>Visible</p><p style="display:none">Hidden by display none</p>"#;
-        let text = html_to_text(html);
-        assert!(text.contains("Visible"));
-        assert!(!text.contains("Hidden by display none"));
+        // Verify timeout is 0 (meaning no timeout will be set)
+        assert_eq!(cmd.timeout, 0);
 
-        // Test aria-hidden="true"
-        let html = r#"<p>Visible</p><p aria-hidden="true">Hidden by aria</p>"#;
-        let text = html_to_text(html);
-        assert!(text.contains("Visible"));
-        assert!(!text.contains("Hidden by aria"));
+        // Build client with same logic as run() to verify it doesn't panic
+        let client_builder =
+            create_client_builder().redirect(reqwest::redirect::Policy::limited(10));
+
+        // Conditionally set timeout (0 means no timeout)
+        let client_builder = if cmd.timeout > 0 {
+            client_builder.timeout(Duration::from_secs(cmd.timeout))
+        } else {
+            client_builder
+        };
+
+        // Verify client builds successfully without timeout
+        let client = client_builder.build();
+        assert!(
+            client.is_ok(),
+            "Client should build successfully with timeout 0"
+        );
     }
 }

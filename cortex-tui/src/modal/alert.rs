@@ -1,9 +1,10 @@
-//! Alert Modals for Provider Configuration
+//! Alert Modals for Authentication
 //!
-//! Provides interactive alerts when a provider is not configured,
-//! allowing users to configure API keys or switch providers.
+//! Provides interactive alerts when authentication is required,
+//! guiding users to authenticate via `cortex login`.
 
-use super::{Modal, ModalAction, ModalResult};
+use super::{CancelBehavior, Modal, ModalAction, ModalResult};
+use crate::ui::text_utils::truncate_with_ellipsis;
 use crate::widgets::ActionBar;
 use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING};
 use crossterm::event::{KeyCode, KeyEvent};
@@ -15,47 +16,33 @@ use ratatui::{
 };
 
 // ============================================================================
-// PROVIDER ALERT MODAL
+// AUTHENTICATION ALERT MODAL
 // ============================================================================
 
-/// Alert shown when a provider is not configured
-pub struct ProviderAlertModal {
-    provider_id: String,
-    provider_name: String,
-    env_var: String,
-    selected_option: usize, // 0=Configure, 1=Switch, 2=Cancel
+/// Alert shown when authentication is required
+pub struct AuthAlertModal {
+    selected_option: usize, // 0=OK, 1=Cancel
 }
 
-impl ProviderAlertModal {
-    pub fn new(
-        provider_id: impl Into<String>,
-        provider_name: impl Into<String>,
-        env_var: impl Into<String>,
-    ) -> Self {
-        Self {
-            provider_id: provider_id.into(),
-            provider_name: provider_name.into(),
-            env_var: env_var.into(),
-            selected_option: 0,
-        }
-    }
-
-    fn options(&self) -> [(&'static str, &'static str, char); 3] {
-        [
-            ("Configure API Key", "Enter your API key now", 'c'),
-            ("Switch Provider", "Use a different provider", 's'),
-            ("Cancel", "Return to session", ' '),
-        ]
+impl Default for AuthAlertModal {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
-impl Modal for ProviderAlertModal {
+impl AuthAlertModal {
+    pub fn new() -> Self {
+        Self { selected_option: 0 }
+    }
+}
+
+impl Modal for AuthAlertModal {
     fn title(&self) -> &str {
-        "Provider Not Configured"
+        "Authentication Required"
     }
 
     fn desired_height(&self, _max_height: u16, _width: u16) -> u16 {
-        14 // Fixed height for alert
+        10 // Fixed height for alert
     }
 
     fn render(&self, area: Rect, buf: &mut Buffer) {
@@ -63,7 +50,7 @@ impl Modal for ProviderAlertModal {
         Clear.render(area, buf);
 
         let block = Block::default()
-            .title(" Provider Not Configured ")
+            .title(" Authentication Required ")
             .borders(Borders::ALL)
             .border_style(Style::default().fg(WARNING))
             .style(Style::default().bg(SURFACE_1));
@@ -71,23 +58,36 @@ impl Modal for ProviderAlertModal {
         let inner = block.inner(area);
         block.render(area, buf);
 
-        if inner.height < 8 || inner.width < 40 {
+        // Too small to render anything meaningful
+        if inner.height < 4 || inner.width < 20 {
             return;
         }
 
-        // Layout: message area + options + action bar
+        // Minimal fallback for narrow terminals
+        if inner.height < 6 || inner.width < 40 {
+            let msg =
+                truncate_with_ellipsis("Auth Required", inner.width.saturating_sub(2) as usize);
+            buf.set_string(inner.x + 1, inner.y + 1, &msg, Style::default().fg(WARNING));
+            return;
+        }
+
+        // Layout: message area + action bar
         let chunks = Layout::vertical([
-            Constraint::Length(5), // Message
+            Constraint::Length(4), // Message
             Constraint::Length(1), // Spacer
-            Constraint::Min(3),    // Options
+            Constraint::Min(1),    // Options
             Constraint::Length(1), // Action bar
         ])
         .split(inner);
 
-        // Message
-        let msg1 = format!("Provider '{}' is not configured.", self.provider_name);
-        let msg2 = "To use this provider, you need to set an API key.";
-        let msg3 = format!("Environment variable: {}", self.env_var);
+        // Message - truncate if needed
+        let max_msg_width = inner.width.saturating_sub(4) as usize;
+        let msg1 =
+            truncate_with_ellipsis("Please run `cortex login` to authenticate.", max_msg_width);
+        let msg2 = truncate_with_ellipsis(
+            "This will open your browser to complete authentication.",
+            max_msg_width,
+        );
 
         buf.set_string(
             chunks[0].x + 2,
@@ -98,57 +98,38 @@ impl Modal for ProviderAlertModal {
         buf.set_string(
             chunks[0].x + 2,
             chunks[0].y + 2,
-            msg2,
+            &msg2,
             Style::default().fg(TEXT_DIM),
-        );
-        buf.set_string(
-            chunks[0].x + 2,
-            chunks[0].y + 3,
-            &msg3,
-            Style::default().fg(TEXT_MUTED),
         );
 
         // Options
-        let options = self.options();
-        for (i, (label, _desc, key)) in options.iter().enumerate() {
-            let y = chunks[2].y + i as u16;
-            let is_selected = i == self.selected_option;
+        let options = [("OK", 0), ("Cancel", 1)];
+        for (label, idx) in options.iter() {
+            let y = chunks[2].y;
+            let x_offset = if *idx == 0 { 2 } else { 12 };
+            let is_selected = *idx == self.selected_option;
 
             let prefix = if is_selected { ">" } else { " " };
-            let key_str = if *key != ' ' {
-                format!("[{}] ", key.to_ascii_uppercase())
-            } else {
-                "    ".to_string()
-            };
-
             let bg = if is_selected { CYAN_PRIMARY } else { SURFACE_1 };
             let fg = if is_selected { VOID } else { TEXT };
 
-            // Selection indicator
             buf.set_string(
-                chunks[2].x + 2,
+                chunks[2].x + x_offset,
                 y,
                 prefix,
                 Style::default().fg(CYAN_PRIMARY),
             );
-
-            // Key hint
             buf.set_string(
-                chunks[2].x + 4,
+                chunks[2].x + x_offset + 2,
                 y,
-                &key_str,
-                Style::default()
-                    .fg(if is_selected { fg } else { CYAN_PRIMARY })
-                    .bg(bg),
+                *label,
+                Style::default().fg(fg).bg(bg),
             );
-
-            // Label
-            buf.set_string(chunks[2].x + 8, y, *label, Style::default().fg(fg).bg(bg));
         }
 
         // Action bar
         let bar = ActionBar::new()
-            .hint("Up/Dn", "navigate")
+            .hint("←/→", "navigate")
             .hint("Enter", "select")
             .hint("Esc", "cancel");
         bar.render(chunks[3], buf);
@@ -156,171 +137,19 @@ impl Modal for ProviderAlertModal {
 
     fn handle_key(&mut self, key: KeyEvent) -> ModalResult {
         match key.code {
-            KeyCode::Up => {
-                self.selected_option = self.selected_option.saturating_sub(1);
+            KeyCode::Left => {
+                self.selected_option = 0;
                 ModalResult::Continue
             }
-            KeyCode::Down => {
-                self.selected_option = (self.selected_option + 1).min(2);
+            KeyCode::Right => {
+                self.selected_option = 1;
                 ModalResult::Continue
             }
-            KeyCode::Char('c') | KeyCode::Char('C') => {
-                // Open API key form
-                let form =
-                    ApiKeyFormModal::new(self.provider_id.clone(), self.provider_name.clone());
-                ModalResult::Replace(Box::new(form))
-            }
-            KeyCode::Char('s') | KeyCode::Char('S') => {
-                // Switch provider - close this and open provider picker
-                ModalResult::Action(ModalAction::Custom("open_provider_picker".to_string()))
-            }
-            KeyCode::Enter => match self.selected_option {
-                0 => {
-                    let form =
-                        ApiKeyFormModal::new(self.provider_id.clone(), self.provider_name.clone());
-                    ModalResult::Replace(Box::new(form))
-                }
-                1 => ModalResult::Action(ModalAction::Custom("open_provider_picker".to_string())),
-                _ => ModalResult::Close,
-            },
-            KeyCode::Esc => ModalResult::Close,
-            _ => ModalResult::Continue,
-        }
-    }
-
-    fn key_hints(&self) -> Vec<(&'static str, &'static str)> {
-        vec![
-            ("Up/Dn", "navigate"),
-            ("Enter", "select"),
-            ("C", "configure"),
-            ("S", "switch"),
-            ("Esc", "cancel"),
-        ]
-    }
-}
-
-// ============================================================================
-// API KEY FORM MODAL
-// ============================================================================
-
-/// Form for entering an API key
-pub struct ApiKeyFormModal {
-    provider_id: String,
-    provider_name: String,
-    api_key: String,
-}
-
-impl ApiKeyFormModal {
-    pub fn new(provider_id: impl Into<String>, provider_name: impl Into<String>) -> Self {
-        Self {
-            provider_id: provider_id.into(),
-            provider_name: provider_name.into(),
-            api_key: String::new(),
-        }
-    }
-}
-
-impl Modal for ApiKeyFormModal {
-    fn title(&self) -> &str {
-        "Configure Provider"
-    }
-
-    fn desired_height(&self, _max_height: u16, _width: u16) -> u16 {
-        10
-    }
-
-    fn render(&self, area: Rect, buf: &mut Buffer) {
-        Clear.render(area, buf);
-
-        let title = format!(" Configure {} ", self.provider_name);
-        let block = Block::default()
-            .title(title)
-            .borders(Borders::ALL)
-            .border_style(Style::default().fg(CYAN_PRIMARY))
-            .style(Style::default().bg(SURFACE_1));
-
-        let inner = block.inner(area);
-        block.render(area, buf);
-
-        if inner.height < 5 {
-            return;
-        }
-
-        let chunks = Layout::vertical([
-            Constraint::Length(1), // Label
-            Constraint::Length(1), // Input
-            Constraint::Length(1), // Spacer
-            Constraint::Length(1), // Help text
-            Constraint::Min(1),    // Action bar
-        ])
-        .split(inner);
-
-        // Label
-        buf.set_string(
-            chunks[0].x + 2,
-            chunks[0].y,
-            "API Key:",
-            Style::default().fg(TEXT_DIM),
-        );
-
-        // Input field (masked)
-        let display = if self.api_key.is_empty() {
-            "Enter your API key...".to_string()
-        } else {
-            "*".repeat(self.api_key.len().min(40))
-        };
-        let input_style = if self.api_key.is_empty() {
-            Style::default().fg(TEXT_MUTED)
-        } else {
-            Style::default().fg(TEXT)
-        };
-        buf.set_string(
-            chunks[1].x + 2,
-            chunks[1].y,
-            format!("[{}]", display),
-            input_style,
-        );
-
-        // Help text
-        buf.set_string(
-            chunks[3].x + 2,
-            chunks[3].y,
-            "The key will be saved to ~/.config/cortex/config.toml",
-            Style::default().fg(TEXT_MUTED),
-        );
-
-        // Action bar
-        let bar = ActionBar::new()
-            .action('s', "Save")
-            .secondary(' ', "")
-            .hint("Esc", "cancel");
-        bar.render(chunks[4], buf);
-    }
-
-    fn handle_key(&mut self, key: KeyEvent) -> ModalResult {
-        match key.code {
-            KeyCode::Char(c)
-                if !key
-                    .modifiers
-                    .contains(crossterm::event::KeyModifiers::CONTROL) =>
-            {
-                self.api_key.push(c);
-                ModalResult::Continue
-            }
-            KeyCode::Backspace => {
-                self.api_key.pop();
-                ModalResult::Continue
-            }
-            KeyCode::Enter | KeyCode::Char('s') | KeyCode::Char('S')
-                if key.code == KeyCode::Enter || !self.api_key.is_empty() =>
-            {
-                if !self.api_key.is_empty() {
-                    ModalResult::Action(ModalAction::SaveApiKey {
-                        provider: self.provider_id.clone(),
-                        api_key: self.api_key.clone(),
-                    })
+            KeyCode::Enter => {
+                if self.selected_option == 0 {
+                    ModalResult::Action(ModalAction::Custom("run_cortex_login".to_string()))
                 } else {
-                    ModalResult::Continue
+                    ModalResult::Close
                 }
             }
             KeyCode::Esc => ModalResult::Close,
@@ -329,45 +158,67 @@ impl Modal for ApiKeyFormModal {
     }
 
     fn key_hints(&self) -> Vec<(&'static str, &'static str)> {
-        vec![("Enter/S", "save"), ("Esc", "cancel")]
+        vec![("←/→", "navigate"), ("Enter", "select"), ("Esc", "cancel")]
     }
 }
+
+// Legacy alias for backward compatibility
+pub type ProviderAlertModal = AuthAlertModal;
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn test_provider_alert_creation() {
-        let alert = ProviderAlertModal::new("openrouter", "OpenRouter", "OPENROUTER_API_KEY");
-        assert_eq!(alert.provider_id, "openrouter");
+    fn test_auth_alert_creation() {
+        let alert = AuthAlertModal::new();
+        assert_eq!(alert.selected_option, 0);
+        assert_eq!(alert.title(), "Authentication Required");
+    }
+
+    #[test]
+    fn test_auth_alert_default() {
+        let alert = AuthAlertModal::default();
         assert_eq!(alert.selected_option, 0);
     }
 
     #[test]
-    fn test_api_key_form_creation() {
-        let form = ApiKeyFormModal::new("anthropic", "Anthropic");
-        assert_eq!(form.provider_id, "anthropic");
-        assert!(form.api_key.is_empty());
+    fn test_navigation() {
+        let mut alert = AuthAlertModal::new();
+
+        // Navigate right
+        alert.handle_key(KeyEvent::from(KeyCode::Right));
+        assert_eq!(alert.selected_option, 1);
+
+        // Navigate left
+        alert.handle_key(KeyEvent::from(KeyCode::Left));
+        assert_eq!(alert.selected_option, 0);
     }
 
     #[test]
-    fn test_navigation() {
-        let mut alert = ProviderAlertModal::new("test", "Test", "TEST_KEY");
+    fn test_escape_closes() {
+        let mut alert = AuthAlertModal::new();
+        let result = alert.handle_key(KeyEvent::from(KeyCode::Esc));
+        assert!(matches!(result, ModalResult::Close));
+    }
 
-        // Navigate down
-        alert.handle_key(KeyEvent::from(KeyCode::Down));
+    #[test]
+    fn test_enter_on_ok_triggers_login() {
+        let mut alert = AuthAlertModal::new();
+        assert_eq!(alert.selected_option, 0); // OK is selected by default
+        let result = alert.handle_key(KeyEvent::from(KeyCode::Enter));
+        assert!(matches!(
+            result,
+            ModalResult::Action(ModalAction::Custom(ref s)) if s == "run_cortex_login"
+        ));
+    }
+
+    #[test]
+    fn test_enter_on_cancel_closes() {
+        let mut alert = AuthAlertModal::new();
+        alert.handle_key(KeyEvent::from(KeyCode::Right)); // Select Cancel
         assert_eq!(alert.selected_option, 1);
-
-        alert.handle_key(KeyEvent::from(KeyCode::Down));
-        assert_eq!(alert.selected_option, 2);
-
-        // Don't go past last option
-        alert.handle_key(KeyEvent::from(KeyCode::Down));
-        assert_eq!(alert.selected_option, 2);
-
-        // Navigate up
-        alert.handle_key(KeyEvent::from(KeyCode::Up));
-        assert_eq!(alert.selected_option, 1);
+        let result = alert.handle_key(KeyEvent::from(KeyCode::Enter));
+        assert!(matches!(result, ModalResult::Close));
     }
 }

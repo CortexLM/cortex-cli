@@ -311,15 +311,15 @@ mod tests {
     #[test]
     fn test_env_substitution_basic() {
         // SAFETY: Test environment, no concurrent access to this specific var
-        unsafe { set_test_env("TEST_cortex_VAR", "test_value") };
+        unsafe { set_test_env("TEST_FABRIC_VAR", "test_value") };
 
         let sub = ConfigSubstitution::new();
-        let result = sub.substitute("{env:TEST_cortex_VAR}").unwrap();
+        let result = sub.substitute("{env:TEST_FABRIC_VAR}").unwrap();
 
         assert_eq!(result, "test_value");
 
         // SAFETY: Test cleanup
-        unsafe { remove_test_env("TEST_cortex_VAR") };
+        unsafe { remove_test_env("TEST_FABRIC_VAR") };
     }
 
     #[test]

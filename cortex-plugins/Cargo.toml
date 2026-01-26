@@ -12,4 +12,3 @@ tracing = "0.1"
 thiserror = "1"
 async-trait = "0.1"
 dirs = "5"
-cortex-hooks = { path = "../cortex-hooks" }

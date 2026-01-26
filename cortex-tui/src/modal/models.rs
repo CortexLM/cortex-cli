@@ -33,6 +33,12 @@ pub struct ModelInfo {
     pub description: Option<String>,
     /// Whether this is the currently active model.
     pub is_current: bool,
+    /// Credit multiplier for input tokens.
+    pub credit_multiplier_input: Option<String>,
+    /// Credit multiplier for output tokens.
+    pub credit_multiplier_output: Option<String>,
+    /// Price version for price verification.
+    pub price_version: Option<i32>,
 }
 
 impl ModelInfo {
@@ -49,6 +55,9 @@ impl ModelInfo {
             context_length: None,
             description: None,
             is_current: false,
+            credit_multiplier_input: None,
+            credit_multiplier_output: None,
+            price_version: None,
         }
     }
 
@@ -81,6 +90,19 @@ impl ModelInfo {
                 format!("{} context", tokens)
             }
         })
+    }
+
+    /// Formats the pricing info for display (e.g., "1.5x in / 7.5x out").
+    fn format_pricing(&self) -> Option<String> {
+        match (
+            &self.credit_multiplier_input,
+            &self.credit_multiplier_output,
+        ) {
+            (Some(input), Some(output)) => Some(format!("{}x in / {}x out", input, output)),
+            (Some(input), None) => Some(format!("{}x in", input)),
+            (None, Some(output)) => Some(format!("{}x out", output)),
+            (None, None) => None,
+        }
     }
 }
 
@@ -124,10 +146,13 @@ impl ModelsModal {
                     .as_ref()
                     .is_some_and(|current| current == &model.id);
 
-                // Build description: "Provider | 200k context"
+                // Build description: "Provider | 200k context | 1.5x in / 7.5x out"
                 let mut desc_parts = vec![model.provider.clone()];
                 if let Some(context) = model.format_context() {
                     desc_parts.push(context);
+                }
+                if let Some(pricing) = model.format_pricing() {
+                    desc_parts.push(pricing);
                 }
                 let description = desc_parts.join(" | ");
 
@@ -223,9 +248,11 @@ impl ModelsModal {
             }
 
             // Render provider header if multiple providers
-            if self.show_provider_headers && y < area.bottom() {
-                render_section_header(Rect::new(area.x, y, area.width, 1), buf, provider);
-                y += 1;
+            if self.show_provider_headers {
+                if y < area.bottom() {
+                    render_section_header(Rect::new(area.x, y, area.width, 1), buf, provider);
+                    y += 1;
+                }
             }
 
             // Render models in this group
@@ -424,10 +451,10 @@ impl Modal for ModelsModal {
             }
             KeyCode::Enter => {
                 // First let the list handle it to get the selection
-                if let SelectionResult::Selected(idx) = self.list.handle_key(key)
-                    && let Some(model) = self.models.get(idx)
-                {
-                    return ModalResult::Action(ModalAction::SelectModel(model.id.clone()));
+                if let SelectionResult::Selected(idx) = self.list.handle_key(key) {
+                    if let Some(model) = self.models.get(idx) {
+                        return ModalResult::Action(ModalAction::SelectModel(model.id.clone()));
+                    }
                 }
                 ModalResult::Continue
             }
@@ -492,6 +519,9 @@ impl From<crate::providers::ModelInfo> for ModelInfo {
             context_length: Some(model.context_window),
             description: None,
             is_current: false,
+            credit_multiplier_input: model.credit_multiplier_input,
+            credit_multiplier_output: model.credit_multiplier_output,
+            price_version: model.price_version,
         }
     }
 }
@@ -616,7 +646,7 @@ mod tests {
     fn test_from_provider_model_info() {
         let provider_model =
             crate::providers::ModelInfo::new("claude-opus-4", "Claude Opus 4", "anthropic")
-                .context(200_000);
+                .with_context(200_000);
 
         let modal_model: ModelInfo = provider_model.into();
 

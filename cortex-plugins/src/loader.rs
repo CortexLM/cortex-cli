@@ -24,13 +24,12 @@ impl PluginLoader {
 
     /// Add default search paths.
     pub fn with_defaults(mut self) -> Self {
-        // Global plugins
+        // Global plugins - Cortex paths
         if let Some(home) = dirs::home_dir() {
-            self.search_paths.push(home.join(".config/Cortex/plugins"));
             self.search_paths.push(home.join(".cortex/plugins"));
         }
 
-        // Local plugins
+        // Local plugins - Cortex path
         self.search_paths.push(PathBuf::from(".cortex/plugins"));
 
         self

@@ -2,6 +2,15 @@
 //!
 //! Provides utilities for making HTTP API requests
 //! with retry, rate limiting, and error handling.
+//!
+//! # Global HTTP Client Factory
+//!
+//! Use the factory functions to create HTTP clients with consistent configuration:
+//! - `create_default_client()` - Standard 30s timeout
+//! - `create_streaming_client()` - 5min timeout for LLM streaming
+//! - `create_client_with_timeout(duration)` - Custom timeout
+//!
+//! All clients include: User-Agent, tcp_nodelay, and proper error handling.
 
 use std::collections::HashMap;
 use std::time::Duration;
@@ -10,6 +19,115 @@ use reqwest::{Client, Method, Response, StatusCode};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::error::{CortexError, Result};
+
+// ============================================================================
+// Global HTTP Client Constants
+// ============================================================================
+
+/// User-Agent string for all HTTP requests
+pub const USER_AGENT: &str = concat!("cortex-cli/", env!("CARGO_PKG_VERSION"));
+
+/// Default timeout for standard API requests (30 seconds)
+pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Extended timeout for LLM streaming requests (5 minutes)
+pub const STREAMING_TIMEOUT: Duration = Duration::from_secs(300);
+
+/// Short timeout for health checks (5 seconds)
+pub const HEALTH_CHECK_TIMEOUT: Duration = Duration::from_secs(5);
+
+// ============================================================================
+// Global HTTP Client Factory Functions
+// ============================================================================
+
+/// Creates an HTTP client with default configuration (30s timeout).
+///
+/// Includes: User-Agent, tcp_nodelay, 30s timeout.
+///
+/// # Example
+/// ```ignore
+/// let client = create_default_client()?;
+/// let resp = client.get("https://api.example.com/data").send().await?;
+/// ```
+pub fn create_default_client() -> Result<Client> {
+    create_client_with_timeout(DEFAULT_TIMEOUT)
+}
+
+/// Creates an HTTP client for LLM streaming (5min timeout).
+///
+/// Use this for endpoints that stream responses (SSE, chunked transfer).
+///
+/// # Example
+/// ```ignore
+/// let client = create_streaming_client()?;
+/// let resp = client.post("https://api.example.com/chat").send().await?;
+/// ```
+pub fn create_streaming_client() -> Result<Client> {
+    create_client_with_timeout(STREAMING_TIMEOUT)
+}
+
+/// Creates an HTTP client for health checks (5s timeout).
+pub fn create_health_check_client() -> Result<Client> {
+    create_client_with_timeout(HEALTH_CHECK_TIMEOUT)
+}
+
+/// Creates an HTTP client with a custom timeout.
+///
+/// All clients include:
+/// - User-Agent: `cortex-cli/{version}`
+/// - tcp_nodelay: true (for lower latency)
+/// - Specified timeout
+pub fn create_client_with_timeout(timeout: Duration) -> Result<Client> {
+    Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(timeout)
+        .tcp_nodelay(true)
+        .build()
+        .map_err(|e| CortexError::Internal(format!("Failed to build HTTP client: {e}")))
+}
+
+/// Creates an HTTP client builder with standard configuration.
+///
+/// Use this when you need to customize the client further before building.
+///
+/// # Example
+/// ```ignore
+/// let client = create_client_builder()
+///     .redirect(reqwest::redirect::Policy::none())
+///     .build()?;
+/// ```
+pub fn create_client_builder() -> reqwest::ClientBuilder {
+    Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(DEFAULT_TIMEOUT)
+        .tcp_nodelay(true)
+}
+
+// ============================================================================
+// Blocking Client Factory (for sync code)
+// ============================================================================
+
+/// Creates a blocking HTTP client with default configuration.
+pub fn create_blocking_client() -> Result<reqwest::blocking::Client> {
+    reqwest::blocking::Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(DEFAULT_TIMEOUT)
+        .build()
+        .map_err(|e| CortexError::Internal(format!("Failed to build blocking HTTP client: {e}")))
+}
+
+/// Creates a blocking HTTP client with custom timeout.
+pub fn create_blocking_client_with_timeout(timeout: Duration) -> Result<reqwest::blocking::Client> {
+    reqwest::blocking::Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(timeout)
+        .build()
+        .map_err(|e| CortexError::Internal(format!("Failed to build blocking HTTP client: {e}")))
+}
+
+// ============================================================================
+// Legacy ApiClientConfig (kept for backward compatibility)
+// ============================================================================
 
 /// API client configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -43,7 +161,7 @@ fn default_retry_delay() -> u64 {
     1000
 }
 fn default_user_agent() -> String {
-    "Cortex-cli/0.1.0".to_string()
+    USER_AGENT.to_string()
 }
 
 impl Default for ApiClientConfig {
@@ -499,7 +617,7 @@ mod tests {
         let handler = WebhookHandler::new();
         assert!(handler.verify(b"test", "any"));
 
-        let _handler = WebhookHandler::with_secret("secret");
+        let handler = WebhookHandler::with_secret("secret");
         // Signature verification would fail here without proper HMAC
     }
 }

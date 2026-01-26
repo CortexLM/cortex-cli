@@ -2,6 +2,7 @@
 
 use crate::{Result, ShareError, DEFAULT_SHARE_API};
 use chrono::{DateTime, Utc};
+use cortex_common::create_default_client;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use tokio::sync::RwLock;
@@ -65,7 +66,7 @@ impl ShareManager {
             api_url: DEFAULT_SHARE_API.to_string(),
             shares: RwLock::new(HashMap::new()),
             mode: RwLock::new(ShareMode::Manual),
-            client: reqwest::Client::new(),
+            client: create_default_client().expect("HTTP client"),
         }
     }
 

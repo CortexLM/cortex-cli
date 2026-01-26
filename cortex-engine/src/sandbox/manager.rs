@@ -127,11 +127,16 @@ impl SandboxManager {
             return Ok(SandboxedCommand::passthrough(command));
         }
 
-        if let Some(backend) = &self.backend
-            && backend.is_available()
-        {
-            info!("Sandbox: Using {} backend", backend.name());
-            return backend.prepare_command(command, &self.policy, &self.cwd, &self.writable_roots);
+        if let Some(backend) = &self.backend {
+            if backend.is_available() {
+                info!("Sandbox: Using {} backend", backend.name());
+                return backend.prepare_command(
+                    command,
+                    &self.policy,
+                    &self.cwd,
+                    &self.writable_roots,
+                );
+            }
         }
 
         // No sandbox available - pass through with warning
@@ -198,6 +203,7 @@ impl Default for SandboxManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
 
     #[test]
     fn test_sandbox_manager_creation() {

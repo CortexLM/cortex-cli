@@ -1,6 +1,7 @@
 //! Real-time sync for shared sessions.
 
 use crate::{Result, ShareError, SharedSession, DEFAULT_SHARE_API};
+use cortex_common::create_default_client;
 use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
 use tracing::{debug, warn};
@@ -51,7 +52,7 @@ impl ShareSync {
     pub fn new() -> Self {
         Self {
             api_url: DEFAULT_SHARE_API.to_string(),
-            client: reqwest::Client::new(),
+            client: create_default_client().expect("HTTP client"),
             pending: tokio::sync::Mutex::new(Vec::new()),
         }
     }

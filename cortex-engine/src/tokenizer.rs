@@ -486,7 +486,7 @@ mod tests {
 
         let count = counter.count("Hello world");
         // ~11 chars / 4 = ~3 tokens
-        assert!((2..=5).contains(&count));
+        assert!(count >= 2 && count <= 5);
     }
 
     #[test]

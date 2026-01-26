@@ -29,13 +29,10 @@
 //! // Validate path is safe
 //! let root = Path::new("/workspace");
 //! let safe = validate_path_safe(Path::new("/workspace/src/main.rs"), root)?;
-//!
-//! // Simple validation without root requirement
-//! validate_path_safe_simple(Path::new("/workspace/file.txt"), Some(root))?;
 //! ```
 
+use std::io;
 use std::path::{Component, Path, PathBuf};
-use thiserror::Error;
 
 /// Errors that can occur during path operations.
 #[derive(Debug, Clone)]
@@ -83,45 +80,6 @@ impl std::fmt::Display for PathError {
 }
 
 impl std::error::Error for PathError {}
-
-/// Simple path validation error type using thiserror.
-///
-/// This provides a simpler, more ergonomic error type for basic path validation
-/// operations that can be easily converted from/to other error types.
-#[derive(Debug, Error)]
-pub enum PathValidationError {
-    /// Path traversal attempt detected (e.g., `..` in path).
-    #[error("Path traversal attempt detected")]
-    TraversalAttempt,
-
-    /// Invalid character in path (e.g., null bytes).
-    #[error("Invalid character in path")]
-    InvalidCharacter,
-
-    /// Failed to canonicalize path.
-    #[error("Failed to canonicalize path")]
-    CanonicalizeError,
-
-    /// Path is outside the allowed root directory.
-    #[error("Path is outside allowed root")]
-    OutsideRoot,
-
-    /// Path does not exist.
-    #[error("Path does not exist")]
-    NotFound,
-}
-
-impl From<PathError> for PathValidationError {
-    fn from(err: PathError) -> Self {
-        match err {
-            PathError::PathTraversal { .. } => PathValidationError::OutsideRoot,
-            PathError::CanonicalizationFailed { .. } => PathValidationError::CanonicalizeError,
-            PathError::SymlinkEscape { .. } => PathValidationError::OutsideRoot,
-            PathError::PathNotFound { .. } => PathValidationError::NotFound,
-            PathError::CreateDirFailed { .. } => PathValidationError::CanonicalizeError,
-        }
-    }
-}
 
 /// Result type for path operations.
 pub type PathResult<T> = Result<T, PathError>;
@@ -285,170 +243,40 @@ pub fn validate_path_safe(path: &Path, root: &Path) -> PathResult<PathBuf> {
     }
 
     // Check symlinks for existing paths
-    if path.exists()
-        && let Ok(metadata) = std::fs::symlink_metadata(path)
-        && metadata.file_type().is_symlink()
-        && let Ok(target) = std::fs::read_link(path)
-    {
-        let absolute_target = if target.is_absolute() {
-            target
-        } else {
-            path.parent().map(|p| p.join(&target)).unwrap_or(target)
-        };
+    if path.exists() {
+        if let Ok(metadata) = std::fs::symlink_metadata(path) {
+            if metadata.file_type().is_symlink() {
+                if let Ok(target) = std::fs::read_link(path) {
+                    let absolute_target = if target.is_absolute() {
+                        target
+                    } else {
+                        path.parent().map(|p| p.join(&target)).unwrap_or(target)
+                    };
 
-        let target_canonical = if absolute_target.exists() {
-            absolute_target
-                .canonicalize()
-                .map_err(|e| PathError::CanonicalizationFailed {
-                    path: absolute_target.display().to_string(),
-                    reason: e.to_string(),
-                })?
-        } else {
-            normalize_path(&absolute_target)
-        };
+                    let target_canonical = if absolute_target.exists() {
+                        absolute_target.canonicalize().map_err(|e| {
+                            PathError::CanonicalizationFailed {
+                                path: absolute_target.display().to_string(),
+                                reason: e.to_string(),
+                            }
+                        })?
+                    } else {
+                        normalize_path(&absolute_target)
+                    };
 
-        if !target_canonical.starts_with(&canonical_root) {
-            return Err(PathError::SymlinkEscape {
-                link: path.display().to_string(),
-                target: target_canonical.display().to_string(),
-                root: canonical_root.display().to_string(),
-            });
+                    if !target_canonical.starts_with(&canonical_root) {
+                        return Err(PathError::SymlinkEscape {
+                            link: path.display().to_string(),
+                            target: target_canonical.display().to_string(),
+                            root: canonical_root.display().to_string(),
+                        });
+                    }
+                }
+            }
         }
     }
 
     Ok(validated_path)
-}
-
-/// Validate that a path is safe (no traversal attacks, within allowed roots).
-///
-/// This is a simpler validation function that returns a `PathValidationError` and
-/// supports an optional root constraint. When no root is provided, it only checks
-/// for basic path safety (no traversal patterns, no invalid characters).
-///
-/// # Arguments
-/// * `path` - The path to validate
-/// * `allowed_root` - Optional root directory to constrain the path within
-///
-/// # Returns
-/// * `Ok(())` - The path is safe
-/// * `Err(PathValidationError)` - The path failed validation
-///
-/// # Examples
-/// ```rust,ignore
-/// use cortex_common::path_utils::validate_path_safe_simple;
-/// use std::path::Path;
-///
-/// // Basic validation without root constraint
-/// validate_path_safe_simple(Path::new("/home/user/file.txt"), None)?;
-///
-/// // Validation with root constraint
-/// let root = Path::new("/workspace");
-/// validate_path_safe_simple(Path::new("/workspace/src/main.rs"), Some(root))?;
-/// ```
-pub fn validate_path_safe_simple(
-    path: &Path,
-    allowed_root: Option<&Path>,
-) -> Result<(), PathValidationError> {
-    let path_str = path.to_string_lossy();
-
-    // Check for path traversal patterns
-    if path_str.contains("..") {
-        return Err(PathValidationError::TraversalAttempt);
-    }
-
-    // Check for null bytes
-    if path_str.contains('\0') {
-        return Err(PathValidationError::InvalidCharacter);
-    }
-
-    // Check within allowed root if specified
-    if let Some(root) = allowed_root {
-        let canonical_path = path
-            .canonicalize()
-            .map_err(|_| PathValidationError::CanonicalizeError)?;
-        let canonical_root = root
-            .canonicalize()
-            .map_err(|_| PathValidationError::CanonicalizeError)?;
-
-        if !canonical_path.starts_with(&canonical_root) {
-            return Err(PathValidationError::OutsideRoot);
-        }
-    }
-
-    Ok(())
-}
-
-/// Validate a path for archive extraction (ZIP slip prevention).
-///
-/// This function validates that a path entry from an archive doesn't escape
-/// the destination directory through path traversal attacks.
-///
-/// # Arguments
-/// * `dest_dir` - The destination directory for extraction
-/// * `entry_name` - The path entry from the archive
-///
-/// # Returns
-/// * `Ok(PathBuf)` - The full safe path for extraction
-/// * `Err(PathValidationError)` - The path failed validation
-///
-/// # Examples
-/// ```rust,ignore
-/// use cortex_common::path_utils::validate_archive_path;
-/// use std::path::Path;
-///
-/// let dest = Path::new("/tmp/extract");
-/// let safe_path = validate_archive_path(dest, "subdir/file.txt")?;
-/// ```
-pub fn validate_archive_path(
-    dest_dir: &Path,
-    entry_name: &str,
-) -> Result<PathBuf, PathValidationError> {
-    // Reject paths with null bytes
-    if entry_name.contains('\0') {
-        return Err(PathValidationError::InvalidCharacter);
-    }
-
-    // Reject absolute paths
-    let entry_path = Path::new(entry_name);
-    if entry_path.is_absolute() {
-        return Err(PathValidationError::TraversalAttempt);
-    }
-
-    // Check for path traversal patterns
-    for component in entry_path.components() {
-        match component {
-            Component::ParentDir => {
-                return Err(PathValidationError::TraversalAttempt);
-            }
-            Component::Prefix(_) | Component::RootDir => {
-                return Err(PathValidationError::TraversalAttempt);
-            }
-            _ => {}
-        }
-    }
-
-    // Build the full path
-    let full_path = dest_dir.join(entry_name);
-
-    // Canonicalize destination to resolve any symlinks
-    let canonical_dest = dest_dir
-        .canonicalize()
-        .unwrap_or_else(|_| dest_dir.to_path_buf());
-
-    // For the full path, verify each component doesn't escape
-    let mut current = canonical_dest.clone();
-    for component in entry_path.components() {
-        if let Component::Normal(name) = component {
-            current = current.join(name);
-        }
-    }
-
-    // Verify the resolved path is still under dest_dir
-    if !current.starts_with(&canonical_dest) {
-        return Err(PathValidationError::OutsideRoot);
-    }
-
-    Ok(full_path)
 }
 
 /// Ensures that the parent directory of a path exists, creating it if necessary.
@@ -476,14 +304,13 @@ pub fn validate_archive_path(
 /// // /tmp/new_dir/ now exists
 /// ```
 pub fn ensure_parent_dir(path: &Path) -> PathResult<PathBuf> {
-    if let Some(parent) = path.parent()
-        && !parent.as_os_str().is_empty()
-        && !parent.exists()
-    {
-        std::fs::create_dir_all(parent).map_err(|e| PathError::CreateDirFailed {
-            path: parent.display().to_string(),
-            reason: e.to_string(),
-        })?;
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() && !parent.exists() {
+            std::fs::create_dir_all(parent).map_err(|e| PathError::CreateDirFailed {
+                path: parent.display().to_string(),
+                reason: e.to_string(),
+            })?;
+        }
     }
     Ok(path.to_path_buf())
 }
@@ -587,7 +414,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
     fn test_validate_path_safe_nonexistent_within_root() {
         let temp_dir = TempDir::new().unwrap();
         let root = temp_dir.path();

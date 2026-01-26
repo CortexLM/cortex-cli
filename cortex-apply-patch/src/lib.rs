@@ -1,4 +1,4 @@
-//! Cortex Apply Patch - Production-grade file patching utilities.
+//! Fabric Apply Patch - Production-grade file patching utilities.
 //!
 //! This crate provides comprehensive patch parsing and application with:
 //! - Unified diff parsing (standard and git formats)

@@ -23,64 +23,64 @@ pub const CONFIG_FILE_JSON: &str = "config.json";
 pub const CONFIG_FILE_JSONC: &str = "config.jsonc";
 
 /// Environment variable for custom config file path.
-pub const CORTEX_CONFIG_ENV: &str = "CORTEX_CONFIG";
+pub const FABRIC_CONFIG_ENV: &str = "FABRIC_CONFIG";
 
 /// Environment variable for custom config directory.
-pub const CORTEX_CONFIG_DIR_ENV: &str = "CORTEX_CONFIG_DIR";
+pub const FABRIC_CONFIG_DIR_ENV: &str = "FABRIC_CONFIG_DIR";
 
-/// Find the Cortex home directory.
+/// Find the Fabric home directory.
 ///
 /// Checks in order:
-/// 1. `CORTEX_CONFIG_DIR` environment variable
-/// 2. `CORTEX_HOME` environment variable
-/// 3. Default `~/.cortex` directory
-pub fn find_cortex_home() -> std::io::Result<PathBuf> {
-    // Check CORTEX_CONFIG_DIR environment variable first (new)
-    if let Ok(val) = std::env::var(CORTEX_CONFIG_DIR_ENV)
-        && !val.is_empty()
-    {
-        let path = PathBuf::from(&val);
-        debug!(path = %path.display(), "Using CORTEX_CONFIG_DIR");
-        return Ok(path);
+/// 1. `FABRIC_CONFIG_DIR` environment variable
+/// 2. `FABRIC_HOME` environment variable
+/// 3. Default `~/.fabric` directory
+pub fn find_fabric_home() -> std::io::Result<PathBuf> {
+    // Check FABRIC_CONFIG_DIR environment variable first (new)
+    if let Ok(val) = std::env::var(FABRIC_CONFIG_DIR_ENV) {
+        if !val.is_empty() {
+            let path = PathBuf::from(&val);
+            debug!(path = %path.display(), "Using FABRIC_CONFIG_DIR");
+            return Ok(path);
+        }
     }
 
-    // Check CORTEX_HOME environment variable
-    if let Ok(val) = std::env::var("CORTEX_HOME")
-        && !val.is_empty()
-    {
-        let path = PathBuf::from(&val);
-        debug!(path = %path.display(), "Using CORTEX_HOME");
-        return Ok(path);
+    // Check FABRIC_HOME environment variable
+    if let Ok(val) = std::env::var("FABRIC_HOME") {
+        if !val.is_empty() {
+            let path = PathBuf::from(&val);
+            debug!(path = %path.display(), "Using FABRIC_HOME");
+            return Ok(path);
+        }
     }
 
-    // Default to ~/.cortex
+    // Default to ~/.fabric
     let mut home = dirs::home_dir().ok_or_else(|| {
         std::io::Error::new(std::io::ErrorKind::NotFound, "Home directory not found")
     })?;
-    home.push(".cortex");
+    home.push(".fabric");
     Ok(home)
 }
 
-/// Get the config file path, checking cortex_CONFIG env var first.
+/// Get the config file path, checking FABRIC_CONFIG env var first.
 ///
-/// Returns the path to the config file to load. If `cortex_CONFIG` is set,
-/// returns that path directly. Otherwise, returns `{cortex_home}/config.toml`.
-pub fn get_config_path(cortex_home: &Path) -> PathBuf {
-    // Check cortex_CONFIG environment variable
-    if let Ok(val) = std::env::var(CORTEX_CONFIG_ENV)
-        && !val.is_empty()
-    {
-        let path = PathBuf::from(&val);
-        debug!(path = %path.display(), "Using cortex_CONFIG");
-        return path;
+/// Returns the path to the config file to load. If `FABRIC_CONFIG` is set,
+/// returns that path directly. Otherwise, returns `{fabric_home}/config.toml`.
+pub fn get_config_path(fabric_home: &Path) -> PathBuf {
+    // Check FABRIC_CONFIG environment variable
+    if let Ok(val) = std::env::var(FABRIC_CONFIG_ENV) {
+        if !val.is_empty() {
+            let path = PathBuf::from(&val);
+            debug!(path = %path.display(), "Using FABRIC_CONFIG");
+            return path;
+        }
     }
 
-    cortex_home.join(CONFIG_FILE)
+    fabric_home.join(CONFIG_FILE)
 }
 
 /// Load global configuration from disk.
-pub async fn load_config(cortex_home: &Path) -> std::io::Result<ConfigToml> {
-    let config_path = get_config_path(cortex_home);
+pub async fn load_config(fabric_home: &Path) -> std::io::Result<ConfigToml> {
+    let config_path = get_config_path(fabric_home);
     load_config_from_path(&config_path).await
 }
 
@@ -106,8 +106,8 @@ async fn load_config_from_path(config_path: &Path) -> std::io::Result<ConfigToml
 }
 
 /// Load configuration synchronously.
-pub fn load_config_sync(cortex_home: &Path) -> std::io::Result<ConfigToml> {
-    let config_path = get_config_path(cortex_home);
+pub fn load_config_sync(fabric_home: &Path) -> std::io::Result<ConfigToml> {
+    let config_path = get_config_path(fabric_home);
     load_config_from_path_sync(&config_path)
 }
 
@@ -136,22 +136,22 @@ fn load_config_from_path_sync(config_path: &Path) -> std::io::Result<ConfigToml>
 ///
 /// This is the main entry point for loading configuration with project-level
 /// overrides. It:
-/// 1. Loads the global config from `~/.cortex/config.toml`
-/// 2. Discovers and loads project config (`.cortex/config.toml` or `Cortex.toml`)
+/// 1. Loads the global config from `~/.fabric/config.toml`
+/// 2. Discovers and loads project config (`.fabric/config.toml` or `fabric.toml`)
 /// 3. Merges them with project taking precedence over global
 ///
 /// # Arguments
-/// * `cortex_home` - The global Cortex home directory
+/// * `fabric_home` - The global Fabric home directory
 /// * `cwd` - Current working directory for project config discovery
 ///
 /// # Returns
 /// * `Ok((ConfigToml, Option<PathBuf>))` - Merged config and optional project config path
 pub async fn load_merged_config(
-    cortex_home: &Path,
+    fabric_home: &Path,
     cwd: &Path,
 ) -> std::io::Result<(ConfigToml, Option<PathBuf>)> {
     // Load global config
-    let global_config = load_config(cortex_home).await?;
+    let global_config = load_config(fabric_home).await?;
 
     // Try to find and load project config
     let project_config_path = find_project_config(cwd);
@@ -175,11 +175,11 @@ pub async fn load_merged_config(
 
 /// Load merged configuration synchronously.
 pub fn load_merged_config_sync(
-    cortex_home: &Path,
+    fabric_home: &Path,
     cwd: &Path,
 ) -> std::io::Result<(ConfigToml, Option<PathBuf>)> {
     // Load global config
-    let global_config = load_config_sync(cortex_home)?;
+    let global_config = load_config_sync(fabric_home)?;
 
     // Try to find and load project config
     let project_config_path = find_project_config(cwd);
@@ -201,22 +201,22 @@ pub fn load_merged_config_sync(
     Ok((merged, project_config_path))
 }
 
-/// Ensure Cortex home directory exists.
-pub fn ensure_cortex_home(cortex_home: &Path) -> std::io::Result<()> {
-    if !cortex_home.exists() {
-        std::fs::create_dir_all(cortex_home)?;
+/// Ensure fabric home directory exists.
+pub fn ensure_fabric_home(fabric_home: &Path) -> std::io::Result<()> {
+    if !fabric_home.exists() {
+        std::fs::create_dir_all(fabric_home)?;
     }
     Ok(())
 }
 
 /// Get the sessions directory.
-pub fn sessions_dir(cortex_home: &Path) -> PathBuf {
-    cortex_home.join("sessions")
+pub fn sessions_dir(fabric_home: &Path) -> PathBuf {
+    fabric_home.join("sessions")
 }
 
 /// Get the log directory.
-pub fn log_dir(cortex_home: &Path) -> PathBuf {
-    cortex_home.join("log")
+pub fn log_dir(fabric_home: &Path) -> PathBuf {
+    fabric_home.join("log")
 }
 
 /// Detected configuration format.
@@ -288,7 +288,7 @@ pub fn strip_json_comments(input: &str) -> String {
                         // Multi-line comment - skip until */
                         chars.next();
                         let mut found_star = false;
-                        for next in chars.by_ref() {
+                        while let Some(next) = chars.next() {
                             if found_star && next == '/' {
                                 break;
                             }
@@ -390,8 +390,8 @@ model_provider = "global-provider"
         std::fs::create_dir_all(&global_home).unwrap();
 
         let project_dir = temp_dir.path().join("project");
-        let cortex_dir = project_dir.join(".cortex");
-        std::fs::create_dir_all(&cortex_dir).unwrap();
+        let fabric_dir = project_dir.join(".fabric");
+        std::fs::create_dir_all(&fabric_dir).unwrap();
 
         // Write global config
         let global_config = r#"
@@ -404,7 +404,7 @@ model_provider = "global-provider"
         let project_config = r#"
 model = "project-model"
 "#;
-        std::fs::write(cortex_dir.join(CONFIG_FILE), project_config).unwrap();
+        std::fs::write(fabric_dir.join(CONFIG_FILE), project_config).unwrap();
 
         let (config, project_path) = load_merged_config(&global_home, &project_dir)
             .await
@@ -442,12 +442,12 @@ model = "sync-model"
         // SAFETY: This is test code running in a single-threaded test context.
         // No other threads are concurrently accessing this environment variable.
         unsafe {
-            std::env::remove_var(CORTEX_CONFIG_ENV);
+            std::env::remove_var(FABRIC_CONFIG_ENV);
         }
 
-        let cortex_home = PathBuf::from("/test/Cortex");
-        let path = get_config_path(&cortex_home);
-        assert_eq!(path, cortex_home.join(CONFIG_FILE));
+        let fabric_home = PathBuf::from("/test/fabric");
+        let path = get_config_path(&fabric_home);
+        assert_eq!(path, fabric_home.join(CONFIG_FILE));
     }
 
     #[test]

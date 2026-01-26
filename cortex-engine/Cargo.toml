@@ -17,10 +17,8 @@ workspace = true
 # Internal
 cortex-protocol = { workspace = true }
 cortex-common = { workspace = true }
+cortex-login = { workspace = true }
 cortex-mcp-types = { path = "../cortex-mcp-types" }
-cortex-utils-git = { path = "../cortex-utils/git" }
-cortex-keyring-store = { path = "../cortex-keyring-store", features = ["serde"] }
-cortex-login = { path = "../cortex-login" }
 
 # New feature crates (Phase 1)
 cortex-lsp = { path = "../cortex-lsp" }
@@ -84,7 +82,6 @@ similar = { workspace = true }
 once_cell = { workspace = true }
 indexmap = { workspace = true }
 base64 = { workspace = true }
-sha1 = { workspace = true }
 sha2 = { workspace = true }
 hmac = "0.12"
 hex = "0.4"
@@ -100,7 +97,7 @@ walkdir = "2.5"
 ignore = "0.4"
 
 # Security - credential encryption
-keyring = { workspace = true, features = ["linux-native"] }
+# Note: keyring with linux-native is platform-specific, moved to target dependencies
 secrecy = { version = "0.10", features = ["serde"] }
 aes-gcm = "0.10"
 argon2 = "0.5"
@@ -122,15 +119,21 @@ chromiumoxide = { version = "0.7", default-features = false, features = ["tokio-
 landlock = { workspace = true }
 seccompiler = { workspace = true }
 libc = { workspace = true }
+# Linux uses linux-native keyring backend for better integration
+keyring = { workspace = true, features = ["linux-native"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 libc = { workspace = true }
+# macOS uses default keyring backend (Security.framework)
+keyring = { workspace = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+cortex-windows-sandbox = { path = "../cortex-windows-sandbox" }
+# Windows uses default keyring backend (Windows Credential Manager)
+keyring = { workspace = true }
 
 [target.'cfg(unix)'.dependencies]
 libc = { workspace = true }
-
-[target.'cfg(windows)'.dependencies]
-cortex-windows-sandbox = { path = "../cortex-windows-sandbox" }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }

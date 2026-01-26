@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::error::{CortexError, Result};
+use cortex_common::create_default_client;
 
 /// Embedding vector type.
 pub type Embedding = Vec<f32>;
@@ -184,7 +185,7 @@ impl OpenAIEmbedder {
         Ok(Self {
             cache: RwLock::new(EmbeddingCache::new(config.cache_size)),
             config,
-            client: reqwest::Client::new(),
+            client: create_default_client().map_err(|e| CortexError::Internal(e))?,
         })
     }
 }
@@ -386,7 +387,7 @@ impl OllamaEmbedder {
         Self {
             cache: RwLock::new(EmbeddingCache::new(config.cache_size)),
             config,
-            client: reqwest::Client::new(),
+            client: create_default_client().expect("HTTP client"),
         }
     }
 }

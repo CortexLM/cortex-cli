@@ -24,8 +24,8 @@
 //! # Search Paths
 //!
 //! Commands are loaded from:
-//! 1. `.cortex/command/` (project-local)
-//! 2. `~/.config/Cortex/command/` (global)
+//! 1. `.fabric/command/` (project-local)
+//! 2. `~/.config/fabric/command/` (global)
 //!
 //! # Built-in Commands
 //!

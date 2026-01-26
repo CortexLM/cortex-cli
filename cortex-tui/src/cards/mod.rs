@@ -13,7 +13,7 @@ pub mod commands;
 pub mod help;
 pub mod mcp;
 pub mod models;
-pub mod providers;
+// pub mod providers; // REMOVED (single Cortex provider)
 pub mod sessions;
 
 // Future card modules
@@ -25,7 +25,7 @@ pub use commands::{CommandCategory, CommandEntry, CommandsCard};
 pub use help::{HelpCard, HelpItem, HelpSection};
 pub use mcp::{McpCard, McpServerInfo, McpStatus};
 pub use models::{ModelInfo, ModelsCard};
-pub use providers::{ProviderInfo, ProvidersCard, known_providers};
+// pub use providers::{ProviderInfo, ProvidersCard, known_providers}; // REMOVED (single Cortex provider)
 pub use sessions::{SessionInfo, SessionsCard};
 
 /// Result of handling input in a card.

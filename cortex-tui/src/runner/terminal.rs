@@ -643,10 +643,10 @@ pub fn supports_true_color() -> bool {
     }
 
     // Check COLORTERM environment variable
-    if let Ok(colorterm) = std::env::var("COLORTERM")
-        && (colorterm == "truecolor" || colorterm == "24bit")
-    {
-        return true;
+    if let Ok(colorterm) = std::env::var("COLORTERM") {
+        if colorterm == "truecolor" || colorterm == "24bit" {
+            return true;
+        }
     }
 
     // Some terminals set specific TERM values

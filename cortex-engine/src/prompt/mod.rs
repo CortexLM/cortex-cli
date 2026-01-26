@@ -4,4 +4,4 @@
 
 mod system_prompt;
 
-pub use system_prompt::{load_system_prompt, replace_variables, SystemPromptError};
+pub use system_prompt::{SystemPromptError, load_system_prompt, replace_variables};

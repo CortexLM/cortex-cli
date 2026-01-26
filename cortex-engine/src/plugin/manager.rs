@@ -46,22 +46,22 @@ pub struct PluginManager {
     granted_permissions: RwLock<HashMap<String, Vec<PluginPermission>>>,
     /// Plugin configurations.
     configs: RwLock<HashMap<String, PluginConfig>>,
-    /// Cortex home directory.
-    cortex_home: PathBuf,
+    /// Fabric home directory.
+    fabric_home: PathBuf,
     /// Project root directory.
     project_root: Option<PathBuf>,
 }
 
 impl PluginManager {
     /// Create a new plugin manager.
-    pub fn new(cortex_home: impl Into<PathBuf>) -> Self {
+    pub fn new(fabric_home: impl Into<PathBuf>) -> Self {
         Self {
             plugins: RwLock::new(HashMap::new()),
             active_plugins: RwLock::new(HashMap::new()),
             hook_dispatcher: RwLock::new(HookDispatcher::new()),
             granted_permissions: RwLock::new(HashMap::new()),
             configs: RwLock::new(HashMap::new()),
-            cortex_home: cortex_home.into(),
+            fabric_home: fabric_home.into(),
             project_root: None,
         }
     }
@@ -316,10 +316,10 @@ impl PluginManager {
     pub async fn has_permission(&self, plugin_name: &str, permission: PluginPermission) -> bool {
         // Check granted permissions
         let granted = self.granted_permissions.read().await;
-        if let Some(perms) = granted.get(plugin_name)
-            && perms.contains(&permission)
-        {
-            return true;
+        if let Some(perms) = granted.get(plugin_name) {
+            if perms.contains(&permission) {
+                return true;
+            }
         }
 
         // Check plugin's declared permissions
@@ -335,7 +335,7 @@ impl PluginManager {
     pub async fn discover_and_load(&self) -> Result<PluginManagerLoadResult> {
         let configs: Vec<_> = self.configs.read().await.values().cloned().collect();
 
-        let mut loader = PluginLoader::new(&self.cortex_home).with_configs(configs);
+        let mut loader = PluginLoader::new(&self.fabric_home).with_configs(configs);
 
         if let Some(ref project_root) = self.project_root {
             loader = loader.with_project_root(project_root);
@@ -423,8 +423,8 @@ impl Default for PluginManager {
     fn default() -> Self {
         Self::new(
             dirs::home_dir()
-                .map(|h| h.join(".cortex"))
-                .unwrap_or_else(|| PathBuf::from(".cortex")),
+                .map(|h| h.join(".fabric"))
+                .unwrap_or_else(|| PathBuf::from(".fabric")),
         )
     }
 }
@@ -499,14 +499,14 @@ mod tests {
 
     #[tokio::test]
     async fn test_plugin_manager_creation() {
-        let manager = PluginManager::new("/tmp/.cortex");
+        let manager = PluginManager::new("/tmp/.fabric");
         let stats = manager.stats().await;
         assert_eq!(stats.total, 0);
     }
 
     #[tokio::test]
     async fn test_plugin_registration() {
-        let manager = PluginManager::new("/tmp/.cortex");
+        let manager = PluginManager::new("/tmp/.fabric");
 
         let info = PluginInfo::new("test-plugin", "1.0.0");
         let config = PluginConfig::new("test-plugin");
@@ -521,7 +521,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_plugin_enable_disable() {
-        let manager = PluginManager::new("/tmp/.cortex");
+        let manager = PluginManager::new("/tmp/.fabric");
 
         let info = PluginInfo::new("test-plugin", "1.0.0");
         let config = PluginConfig::new("test-plugin");
@@ -542,7 +542,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_permission_granting() {
-        let manager = PluginManager::new("/tmp/.cortex");
+        let manager = PluginManager::new("/tmp/.fabric");
 
         let info = PluginInfo::new("test-plugin", "1.0.0");
         let config = PluginConfig::new("test-plugin");
@@ -570,7 +570,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_hook_calling() {
-        let manager = PluginManager::new("/tmp/.cortex");
+        let manager = PluginManager::new("/tmp/.fabric");
 
         let context = HookContext::new("test-session", "/tmp");
         let response = manager

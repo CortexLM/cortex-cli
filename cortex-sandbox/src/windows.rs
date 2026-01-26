@@ -359,10 +359,10 @@ impl Default for WindowsSandbox {
 
 impl Drop for WindowsSandbox {
     fn drop(&mut self) {
-        if let Some(handle) = self.job_handle.take()
-            && !handle.is_invalid()
-        {
-            let _ = unsafe { CloseHandle(handle) };
+        if let Some(handle) = self.job_handle.take() {
+            if !handle.is_invalid() {
+                let _ = unsafe { CloseHandle(handle) };
+            }
         }
     }
 }

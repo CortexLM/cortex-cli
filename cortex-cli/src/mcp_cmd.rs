@@ -3,7 +3,7 @@
 use anyhow::{Context, Result, bail};
 use clap::{ArgGroup, Parser};
 use cortex_common::CliConfigOverrides;
-use cortex_common::dirs::get_cortex_home;
+use cortex_engine::{config::find_fabric_home, create_default_client};
 use std::io::{self, BufRead, Write};
 
 // ============================================================================
@@ -256,8 +256,11 @@ pub struct McpCli {
 #[derive(Debug, clap::Subcommand)]
 pub enum McpSubcommand {
     /// List configured MCP servers.
-    #[command(visible_alias = "ls")]
     List(ListArgs),
+
+    /// List configured MCP servers (alias for list).
+    #[command(visible_alias = "ls")]
+    Ls(ListArgs),
 
     /// Show details for a configured MCP server.
     Get(GetArgs),
@@ -300,14 +303,10 @@ pub struct GetArgs {
 
 /// Arguments for add command.
 #[derive(Debug, Parser)]
-#[command(override_usage = "Cortex mcp add [OPTIONS] <NAME> (--url <URL> | -- <COMMAND>...)")]
+#[command(override_usage = "cortex mcp add [OPTIONS] <NAME> (--url <URL> | -- <COMMAND>...)")]
 pub struct AddArgs {
     /// Name for the MCP server configuration.
     pub name: String,
-
-    /// Force overwrite if server already exists.
-    #[arg(short, long)]
-    pub force: bool,
 
     #[command(flatten)]
     pub transport_args: AddMcpTransportArgs,
@@ -377,7 +376,6 @@ pub struct AuthCommand {
     pub action: Option<AuthSubcommand>,
 
     /// Name of the MCP server to authenticate with (if no subcommand).
-    #[arg(required_unless_present = "action")]
     pub name: Option<String>,
 
     /// Client ID for OAuth (if not using dynamic registration).
@@ -444,7 +442,7 @@ impl McpCli {
         } = self;
 
         match subcommand {
-            McpSubcommand::List(args) => run_list(args).await,
+            McpSubcommand::List(args) | McpSubcommand::Ls(args) => run_list(args).await,
             McpSubcommand::Get(args) => run_get(args).await,
             McpSubcommand::Add(args) => run_add(args).await,
             McpSubcommand::Remove(args) => run_remove(args).await,
@@ -455,14 +453,11 @@ impl McpCli {
     }
 }
 
-/// Get the Cortex home directory, converting Option to Result.
-fn get_cortex_home_result() -> Result<std::path::PathBuf> {
-    get_cortex_home().ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))
-}
-
 /// Load the config file as a toml::Value.
 fn load_config() -> Result<Option<toml::Value>> {
-    let config_path = get_cortex_home_result()?.join("config.toml");
+    let config_path = find_fabric_home()
+        .map_err(|e| anyhow::anyhow!("Failed to find fabric home: {}", e))?
+        .join("config.toml");
 
     if !config_path.exists() {
         return Ok(None);
@@ -493,34 +488,6 @@ fn get_mcp_server(name: &str) -> Result<Option<toml::Value>> {
     Ok(servers.get(name).cloned())
 }
 
-/// Remove a specific MCP server from config (used by --force).
-fn remove_mcp_server_from_config(name: &str) -> Result<()> {
-    let cortex_home = get_cortex_home_result()?;
-    let config_path = cortex_home.join("config.toml");
-
-    if !config_path.exists() {
-        return Ok(());
-    }
-
-    let content = std::fs::read_to_string(&config_path)
-        .with_context(|| format!("failed to read config: {}", config_path.display()))?;
-
-    let mut config: toml::Value =
-        toml::from_str(&content).with_context(|| "failed to parse config")?;
-
-    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
-        mcp_servers.remove(name);
-    }
-
-    let new_content =
-        toml::to_string_pretty(&config).with_context(|| "failed to serialize config")?;
-
-    std::fs::write(&config_path, new_content)
-        .with_context(|| format!("failed to write config: {}", config_path.display()))?;
-
-    Ok(())
-}
-
 async fn run_list(args: ListArgs) -> Result<()> {
     let servers = get_mcp_servers()?;
 
@@ -533,8 +500,8 @@ async fn run_list(args: ListArgs) -> Result<()> {
     if servers.is_empty() {
         println!("No MCP servers configured yet.");
         println!("\nTo add a server:");
-        println!("  Cortex mcp add my-tool -- my-command      # Local stdio server");
-        println!("  Cortex mcp add my-api --url https://...   # Remote HTTP server");
+        println!("  cortex mcp add my-tool -- my-command      # Local stdio server");
+        println!("  cortex mcp add my-api --url https://...   # Remote HTTP server");
         return Ok(());
     }
 
@@ -590,8 +557,8 @@ async fn run_list(args: ListArgs) -> Result<()> {
     }
 
     println!("\nTotal: {} server(s)", servers.len());
-    println!("\nUse 'Cortex mcp get <name>' for details.");
-    println!("Use 'Cortex mcp debug <name>' to test connection.");
+    println!("\nUse 'cortex mcp get <name>' for details.");
+    println!("Use 'cortex mcp debug <name>' to test connection.");
 
     Ok(())
 }
@@ -633,23 +600,23 @@ async fn run_get(args: GetArgs) -> Result<()> {
                         println!("  Args: {}", args_str.join(" "));
                     }
                 }
-                if let Some(env) = transport.get("env").and_then(|v| v.as_table())
-                    && !env.is_empty()
-                {
-                    println!("  Environment:");
-                    for (key, value) in env {
-                        let val_str = value.as_str().unwrap_or("***");
-                        // Mask sensitive values
-                        let masked = if key.to_lowercase().contains("key")
-                            || key.to_lowercase().contains("secret")
-                            || key.to_lowercase().contains("token")
-                            || key.to_lowercase().contains("password")
-                        {
-                            "***"
-                        } else {
-                            val_str
-                        };
-                        println!("    {key}={masked}");
+                if let Some(env) = transport.get("env").and_then(|v| v.as_table()) {
+                    if !env.is_empty() {
+                        println!("  Environment:");
+                        for (key, value) in env {
+                            let val_str = value.as_str().unwrap_or("***");
+                            // Mask sensitive values
+                            let masked = if key.to_lowercase().contains("key")
+                                || key.to_lowercase().contains("secret")
+                                || key.to_lowercase().contains("token")
+                                || key.to_lowercase().contains("password")
+                            {
+                                "***"
+                            } else {
+                                val_str
+                            };
+                            println!("    {key}={masked}");
+                        }
                     }
                 }
             }
@@ -674,13 +641,13 @@ async fn run_get(args: GetArgs) -> Result<()> {
             .get("type")
             .and_then(|v| v.as_str())
             .unwrap_or("unknown");
-        if transport_type == "http"
-            && let Some(url) = transport.get("url").and_then(|v| v.as_str())
-        {
-            println!("\nOAuth Status:");
-            match get_auth_status_for_display(&args.name, url).await {
-                Ok(status) => println!("  {status}"),
-                Err(_) => println!("  Unknown"),
+        if transport_type == "http" {
+            if let Some(url) = transport.get("url").and_then(|v| v.as_str()) {
+                println!("\nOAuth Status:");
+                match get_auth_status_for_display(&args.name, url).await {
+                    Ok(status) => println!("  {status}"),
+                    Err(_) => println!("  Unknown"),
+                }
             }
         }
     }
@@ -691,7 +658,6 @@ async fn run_get(args: GetArgs) -> Result<()> {
 async fn run_add(args: AddArgs) -> Result<()> {
     let AddArgs {
         name,
-        force,
         transport_args,
     } = args;
 
@@ -699,21 +665,34 @@ async fn run_add(args: AddArgs) -> Result<()> {
 
     // Check if server already exists
     if get_mcp_server(&name)?.is_some() {
-        if force {
-            // Remove existing server before adding the new one
-            remove_mcp_server_from_config(&name)?;
-            println!("Replacing existing MCP server '{name}'...");
-        } else {
-            bail!(
-                "MCP server '{}' already exists. Use --force to overwrite or 'Cortex mcp remove {}' first.",
-                name,
-                name
-            );
+        bail!(
+            "MCP server '{}' already exists. Use 'cortex mcp remove {}' first.",
+            name,
+            name
+        );
+    }
+
+    // Validate that bearer token is not used with stdio transport
+    if let Some(ref http_args) = transport_args.streamable_http {
+        if http_args.bearer_token_env_var.is_some() {
+            if let Some(ref stdio_args) = transport_args.stdio {
+                if !stdio_args.command.is_empty() {
+                    bail!(
+                        "Error: --bearer-token-env-var is only supported for HTTP transport.\n\
+                         You cannot use bearer tokens with stdio transport (command execution).\n\n\
+                         To use bearer token authentication:\n\
+                         • Remove the command arguments (-- <COMMAND>)\n\
+                         • Use --url instead to specify an HTTP MCP server\n\n\
+                         Example: cortex mcp add {name} --url https://api.example.com --bearer-token-env-var MY_TOKEN"
+                    );
+                }
+            }
         }
     }
 
-    let cortex_home = get_cortex_home_result()?;
-    let config_path = cortex_home.join("config.toml");
+    let fabric_home =
+        find_fabric_home().map_err(|e| anyhow::anyhow!("Failed to find fabric home: {}", e))?;
+    let config_path = fabric_home.join("config.toml");
 
     // Load existing config or create new
     let mut config_content = if config_path.exists() {
@@ -852,7 +831,7 @@ url = "{url_escaped}"
     std::fs::write(&config_path, &config_content)
         .with_context(|| format!("failed to write config: {}", config_path.display()))?;
 
-    println!("\nUse 'Cortex mcp debug {name}' to test the connection.");
+    println!("\nUse 'cortex mcp debug {name}' to test the connection.");
 
     Ok(())
 }
@@ -881,8 +860,9 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         }
     }
 
-    let cortex_home = get_cortex_home_result()?;
-    let config_path = cortex_home.join("config.toml");
+    let fabric_home =
+        find_fabric_home().map_err(|e| anyhow::anyhow!("Failed to find fabric home: {}", e))?;
+    let config_path = fabric_home.join("config.toml");
 
     if !config_path.exists() {
         bail!("Config file not found");
@@ -954,9 +934,7 @@ fn validate_server_name(name: &str) -> Result<()> {
         .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
 
     if !is_valid_chars {
-        bail!(
-            "invalid server name '{name}' (use ASCII letters a-z/A-Z, digits 0-9, '-', or '_'); example: 'my-server'"
-        );
+        bail!("invalid server name '{name}' (use letters, numbers, '-', '_')");
     }
 
     // Must start with a letter or underscore
@@ -979,12 +957,20 @@ fn validate_server_name(name: &str) -> Result<()> {
 
 async fn run_auth_command(cmd: AuthCommand) -> Result<()> {
     match cmd.action {
-        Some(AuthSubcommand::List(args)) => run_auth_list(args).await,
+        Some(AuthSubcommand::List(args)) => {
+            // If subcommand is list, name should not be provided
+            if cmd.name.is_some() {
+                bail!("Cannot specify server name with 'list' subcommand");
+            }
+            run_auth_list(args).await
+        }
         None => {
             // Direct auth with server name
-            let name = cmd
-                .name
-                .ok_or_else(|| anyhow::anyhow!("Server name required"))?;
+            let name = cmd.name.ok_or_else(|| {
+                anyhow::anyhow!(
+                    "Server name required. Use 'cortex mcp auth <name>' to authenticate or 'cortex mcp auth list' to list auth status."
+                )
+            })?;
             run_auth(name, cmd.client_id, cmd.client_secret).await
         }
     }
@@ -1070,8 +1056,8 @@ async fn run_auth_list(args: AuthListArgs) -> Result<()> {
         println!("{name:<20} {display_status:<18} {display_url:<40}");
     }
 
-    println!("\nUse 'Cortex mcp auth <name>' to authenticate with a server.");
-    println!("Use 'Cortex mcp logout <name>' to remove credentials.");
+    println!("\nUse 'cortex mcp auth <name>' to authenticate with a server.");
+    println!("Use 'cortex mcp logout <name>' to remove credentials.");
 
     Ok(())
 }
@@ -1087,7 +1073,7 @@ async fn run_auth(
 
     let server = get_mcp_server(&name)?.ok_or_else(|| {
         anyhow::anyhow!(
-            "No MCP server named '{}' found. Add it first with `Cortex mcp add`.",
+            "No MCP server named '{}' found. Add it first with `cortex mcp add`.",
             name
         )
     })?;
@@ -1121,7 +1107,7 @@ async fn run_auth(
     match auth_status {
         mcp::AuthStatus::Authenticated => {
             println!("MCP server '{name}' is already authenticated.");
-            println!("Use `Cortex mcp logout {name}` first if you want to re-authenticate.");
+            println!("Use `cortex mcp logout {name}` first if you want to re-authenticate.");
             return Ok(());
         }
         mcp::AuthStatus::Expired => {
@@ -1489,7 +1475,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                     println!("  {auth_status}");
 
                     if auth_status == "Not Authenticated" {
-                        println!("\n  Use 'Cortex mcp auth {name}' to authenticate.");
+                        println!("\n  Use 'cortex mcp auth {name}' to authenticate.");
                     }
                 }
             }
@@ -1700,7 +1686,7 @@ async fn test_stdio_connection(
 async fn test_http_connection(_name: &str, url: &str, timeout_secs: u64) -> Result<ServerInfo> {
     use tokio::time::{Duration, timeout};
 
-    let client = reqwest::Client::new();
+    let client = create_default_client().context("Failed to create HTTP client")?;
 
     // Send initialize request
     let init_request = serde_json::json!({
@@ -1856,9 +1842,7 @@ async fn check_server_supports_oauth(url: &str) -> Result<bool> {
     // Check for .well-known/oauth-authorization-server
     let well_known_url = format!("{}/.well-known/oauth-authorization-server", base_url);
 
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(5))
-        .build()?;
+    let client = create_default_client()?;
 
     match client.get(&well_known_url).send().await {
         Ok(resp) => Ok(resp.status().is_success()),

@@ -453,7 +453,7 @@ impl ApprovalOverlay {
         buf.set_string(
             x + 2,
             y,
-            truncated[2..].trim_start(),
+            &truncated[2..].trim_start(),
             Style::default().fg(TEXT).bg(SURFACE_0),
         );
 
@@ -514,7 +514,7 @@ impl ApprovalOverlay {
             // Summary (e.g., "+15 -3")
             let summary_x = x + truncated_path.len() as u16 + 1;
             if summary_x + summary.len() as u16 <= x + width {
-                buf.set_string(summary_x, y, format!("({})", summary), summary_style);
+                buf.set_string(summary_x, y, &format!("({})", summary), summary_style);
             }
 
             y += 1;
@@ -581,12 +581,11 @@ impl ApprovalOverlay {
         }
 
         // Join command parts, handling shell commands specially
-        if command.len() >= 3
-            && (command[0].ends_with("sh") || command[0].ends_with("bash"))
-            && (command[1] == "-c" || command[1] == "-lc")
-        {
-            // It's a shell command, show just the actual command
-            return command[2..].join(" ");
+        if command.len() >= 3 && (command[0].ends_with("sh") || command[0].ends_with("bash")) {
+            if command[1] == "-c" || command[1] == "-lc" {
+                // It's a shell command, show just the actual command
+                return command[2..].join(" ");
+            }
         }
 
         command.join(" ")

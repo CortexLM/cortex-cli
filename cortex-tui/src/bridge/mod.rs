@@ -1,6 +1,6 @@
-//! Bridge module for Cortex-core integration.
+//! Bridge module for fabric-core integration.
 //!
-//! This module provides bridge types that wrap Cortex-core APIs to provide
+//! This module provides bridge types that wrap fabric-core APIs to provide
 //! clean async interfaces for cortex-tui.
 //!
 //! ## Architecture
@@ -22,7 +22,7 @@
 //! └──────────────┼─────────────────────┼────────────────────────────┘
 //!                │                     │
 //! ┌──────────────▼─────────────────────▼────────────────────────────┐
-//! │                        Cortex-core                              │
+//! │                        fabric-core                              │
 //! │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐  │
 //! │  │     Session     │  │   ToolRouter    │  │      MCP        │  │
 //! │  └─────────────────┘  └─────────────────┘  └─────────────────┘  │
@@ -31,14 +31,13 @@
 //!
 //! ## Modules
 //!
-//! - [`session_bridge`] - Bridge to Cortex-core's Session API
+//! - [`session_bridge`] - Bridge to fabric-core's Session API
 //! - [`submission_builder`] - Fluent builder for protocol Submission messages
 //! - [`streaming`] - State machine for managing streaming response state
 //! - [`event_adapter`] - Converts cortex_protocol events to cortex-tui AppEvents
 
 pub mod event_adapter;
 pub mod session_bridge;
-pub mod skills_bridge;
 pub mod streaming;
 pub mod submission_builder;
 
@@ -49,8 +48,5 @@ pub use event_adapter::{
     is_tool_event,
 };
 pub use session_bridge::SessionBridge;
-pub use skills_bridge::{
-    get_matching_skill_names, load_skills_for_picker, refresh_skills_for_picker,
-};
 pub use streaming::{StreamController, StreamState};
 pub use submission_builder::{SubmissionBuilder, SubmissionSender};

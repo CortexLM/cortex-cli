@@ -432,9 +432,9 @@ mod tests {
 
     #[test]
     fn test_session_meta_new() {
-        let meta = SessionMeta::new("openrouter", "anthropic/claude-opus-4-20250514");
+        let meta = SessionMeta::new("cortex", "anthropic/claude-opus-4-20250514");
         assert!(!meta.id.is_empty());
-        assert_eq!(meta.provider, "openrouter");
+        assert_eq!(meta.provider, "cortex");
         assert!(meta.model.contains("claude-opus"));
         assert!(!meta.archived);
     }

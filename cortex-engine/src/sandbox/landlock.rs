@@ -47,11 +47,12 @@ impl LandlockBackend {
                 // Parse kernel version
                 if let Some(ver_str) = version.split_whitespace().nth(2) {
                     let parts: Vec<&str> = ver_str.split('.').collect();
-                    if parts.len() >= 2
-                        && let (Ok(major), Ok(minor)) =
+                    if parts.len() >= 2 {
+                        if let (Ok(major), Ok(minor)) =
                             (parts[0].parse::<u32>(), parts[1].parse::<u32>())
-                    {
-                        return major > 5 || (major == 5 && minor >= 13);
+                        {
+                            return major > 5 || (major == 5 && minor >= 13);
+                        }
                     }
                 }
             }
@@ -67,12 +68,12 @@ impl LandlockBackend {
     /// Find the sandbox wrapper binary.
     fn find_wrapper_binary() -> Option<PathBuf> {
         // Check next to the current executable
-        if let Ok(exe_path) = std::env::current_exe()
-            && let Some(exe_dir) = exe_path.parent()
-        {
-            let wrapper = exe_dir.join(LINUX_SANDBOX_BINARY);
-            if wrapper.exists() {
-                return Some(wrapper);
+        if let Ok(exe_path) = std::env::current_exe() {
+            if let Some(exe_dir) = exe_path.parent() {
+                let wrapper = exe_dir.join(LINUX_SANDBOX_BINARY);
+                if wrapper.exists() {
+                    return Some(wrapper);
+                }
             }
         }
 

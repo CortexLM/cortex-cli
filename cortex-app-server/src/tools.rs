@@ -1,4 +1,4 @@
-//! Tool execution module - connects to Cortex-core tools.
+//! Tool execution module - connects to fabric-core tools.
 
 use std::path::PathBuf;
 use std::process::Stdio;
@@ -572,7 +572,7 @@ impl ToolExecutor {
             None => return ToolResult::error("url is required"),
         };
 
-        // Comprehensive SSRF protection using Cortex-core security module
+        // Comprehensive SSRF protection using fabric-core security module
         use cortex_engine::security::ssrf::{DEFAULT_MAX_RESPONSE_SIZE, SsrfProtection};
 
         let ssrf_protection = SsrfProtection::new();
@@ -609,13 +609,13 @@ impl ToolExecutor {
         }
 
         // Check Content-Length before reading
-        if let Some(content_length) = response.content_length()
-            && content_length as usize > DEFAULT_MAX_RESPONSE_SIZE
-        {
-            return ToolResult::error(format!(
-                "Response too large: {} bytes exceeds limit of {} bytes",
-                content_length, DEFAULT_MAX_RESPONSE_SIZE
-            ));
+        if let Some(content_length) = response.content_length() {
+            if content_length as usize > DEFAULT_MAX_RESPONSE_SIZE {
+                return ToolResult::error(format!(
+                    "Response too large: {} bytes exceeds limit of {} bytes",
+                    content_length, DEFAULT_MAX_RESPONSE_SIZE
+                ));
+            }
         }
 
         // Read response with size limit
@@ -701,7 +701,7 @@ impl ToolExecutor {
 
         // Write patch to temp file
         let temp_path =
-            std::env::temp_dir().join(format!("Cortex-patch-{}.diff", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("fabric-patch-{}.diff", uuid::Uuid::new_v4()));
 
         if let Err(e) = tokio::fs::write(&temp_path, patch).await {
             return ToolResult::error(format!("Failed to write patch: {e}"));
@@ -1618,7 +1618,6 @@ mod tests {
     use super::*;
 
     #[tokio::test]
-    #[cfg_attr(windows, ignore)] // echo behaves differently on Windows
     async fn test_execute_shell() {
         let executor = ToolExecutor::new(std::env::current_dir().unwrap());
         let result = executor

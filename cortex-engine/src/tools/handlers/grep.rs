@@ -28,7 +28,16 @@ struct GrepArgs {
     glob_pattern: Option<String>,
     #[serde(default = "default_output_mode")]
     output_mode: String,
-    head_limit: Option<usize>,
+    max_results: Option<usize>,
+    #[serde(default)]
+    multiline: bool,
+    #[serde(default)]
+    fixed_string: bool,
+    file_type: Option<String>,
+    #[serde(default)]
+    include_hidden: bool,
+    #[serde(default)]
+    follow_symlinks: bool,
 }
 
 fn default_output_mode() -> String {
@@ -50,7 +59,7 @@ impl Default for GrepHandler {
 #[async_trait]
 impl ToolHandler for GrepHandler {
     fn name(&self) -> &str {
-        "Grep"
+        "Search"
     }
 
     async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
@@ -60,11 +69,24 @@ impl ToolHandler for GrepHandler {
             .map(|p| context.resolve_path(&p))
             .unwrap_or_else(|| context.cwd.clone());
 
-        // Build regex
-        let pattern = if args.case_insensitive {
-            format!("(?i){}", args.pattern)
+        // Build regex pattern
+        let pattern = if args.fixed_string {
+            // Escape regex special characters for literal matching
+            regex::escape(&args.pattern)
         } else {
             args.pattern.clone()
+        };
+
+        let pattern = if args.case_insensitive {
+            format!("(?i){}", pattern)
+        } else {
+            pattern
+        };
+
+        let pattern = if args.multiline {
+            format!("(?m){}", pattern)
+        } else {
+            pattern
         };
 
         let regex = match Regex::new(&pattern) {
@@ -84,15 +106,18 @@ impl ToolHandler for GrepHandler {
             &search_path,
             &regex,
             &args.glob_pattern,
+            &args.file_type,
             &mut results,
             content_mode,
             args.line_numbers,
             before,
             after,
+            args.include_hidden,
+            args.follow_symlinks,
         );
 
-        // Apply head limit
-        if let Some(limit) = args.head_limit {
+        // Apply max_results limit
+        if let Some(limit) = args.max_results {
             results.truncate(limit);
         }
 
@@ -112,11 +137,14 @@ fn search_content(
     path: &Path,
     regex: &Regex,
     glob_pattern: &Option<String>,
+    file_type: &Option<String>,
     results: &mut Vec<String>,
     content_mode: bool,
     line_numbers: bool,
     context_before: usize,
     context_after: usize,
+    include_hidden: bool,
+    follow_symlinks: bool,
 ) {
     if path.is_file() {
         search_file(
@@ -136,12 +164,15 @@ fn search_content(
             let entry_path = entry.path();
             let name = entry.file_name().to_string_lossy().to_string();
 
-            // Skip hidden and common ignore patterns
-            if name.starts_with('.')
-                || name == "node_modules"
-                || name == "target"
-                || name == ".git"
-                || name == "__pycache__"
+            if entry_path.is_symlink() && !follow_symlinks {
+                continue;
+            }
+
+            if !include_hidden && name.starts_with('.') {
+                continue;
+            }
+
+            if name == "node_modules" || name == "target" || name == ".git" || name == "__pycache__"
             {
                 continue;
             }
@@ -151,19 +182,28 @@ fn search_content(
                     &entry_path,
                     regex,
                     glob_pattern,
+                    file_type,
                     results,
                     content_mode,
                     line_numbers,
                     context_before,
                     context_after,
+                    include_hidden,
+                    follow_symlinks,
                 );
             } else {
-                // Check glob pattern if specified
                 if let Some(glob) = glob_pattern
                     && !glob_match(glob, &name)
                 {
                     continue;
                 }
+
+                if let Some(ftype) = file_type {
+                    if !name.ends_with(&format!(".{}", ftype)) {
+                        continue;
+                    }
+                }
+
                 search_file(
                     &entry_path,
                     regex,

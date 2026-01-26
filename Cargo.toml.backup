@@ -1,0 +1,408 @@
+[workspace]
+resolver = "2"
+members = [
+    # ==========================================================================
+    # Backend Services (API)
+    # ==========================================================================
+    "apps/api-gateway",
+    "apps/admin-gateway",
+
+    # ==========================================================================
+    # Desktop Application (GUI)
+    # ==========================================================================
+    "apps/cortex-gui/src-tauri",
+    "crates/auth-service",
+    "crates/billing-engine",
+    "crates/llm-proxy",
+    "crates/usage-tracker",
+    "crates/privacy-engine",
+    "crates/shared",
+
+    # ==========================================================================
+    # CLI Application
+    # ==========================================================================
+    "crates/cli/cortex-cli",
+    "crates/cli/cortex-engine",
+    "crates/cli/cortex-protocol",
+    "crates/cli/cortex-exec",
+    
+    # CLI - Security
+    "crates/cli/cortex-execpolicy",
+    "crates/cli/cortex-sandbox",
+    "crates/cli/cortex-process-hardening",
+    "crates/cli/cortex-linux-sandbox",
+    "crates/cli/cortex-windows-sandbox",
+    
+    # CLI - MCP
+    "crates/cli/cortex-mcp-server",
+    "crates/cli/cortex-mcp-types",
+    "crates/cli/cortex-mcp-client",
+    
+    # CLI - Tools
+    "crates/cli/cortex-apply-patch",
+    "crates/cli/cortex-file-search",
+    "crates/cli/cortex-common",
+    
+    # CLI - Storage
+    "crates/cli/cortex-storage",
+    
+    # CLI - Authentication
+    "crates/cli/cortex-login",
+    "crates/cli/cortex-keyring-store",
+    
+    # CLI - Feedback & Telemetry
+    "crates/cli/cortex-feedback",
+    "crates/cli/cortex-otel",
+    
+    # CLI - Server
+    "crates/cli/cortex-app-server",
+    
+    # CLI - Utilities
+    "crates/cli/cortex-utils/git",
+    "crates/cli/cortex-utils/pty",
+    "crates/cli/cortex-utils/image",
+    "crates/cli/cortex-utils/string",
+    "crates/cli/cortex-utils/cache",
+    
+    # CLI - Features (Phase 1)
+    "crates/cli/cortex-lsp",
+    "crates/cli/cortex-snapshot",
+    "crates/cli/cortex-agents",
+    "crates/cli/cortex-hooks",
+    "crates/cli/cortex-share",
+    "crates/cli/cortex-plugins",
+    "crates/cli/cortex-batch",
+    
+    # CLI - Features (Phase 2)
+    "crates/cli/cortex-ghost",
+    "crates/cli/cortex-review",
+    "crates/cli/cortex-resume",
+    "crates/cli/cortex-compact",
+    "crates/cli/cortex-ratelimits",
+    "crates/cli/cortex-migrations",
+    "crates/cli/cortex-experimental",
+    "crates/cli/cortex-commands",
+    
+    # CLI - TUI
+    "crates/cli/cortex-core",
+    "crates/cli/cortex-tui",
+    
+    # CLI - Auto-Update
+    "crates/cli/cortex-update",
+    
+    # CLI - OpenTUI Framework
+    "crates/cli/opentui-rs",
+    "crates/cli/opentui-rs/crates/opentui-core",
+    "crates/cli/opentui-rs/crates/opentui-buffer",
+    "crates/cli/opentui-rs/crates/opentui-terminal",
+    "crates/cli/opentui-rs/crates/opentui-layout",
+    "crates/cli/opentui-rs/crates/opentui-widgets",
+    "crates/cli/opentui-rs/crates/opentui-input",
+    "crates/cli/opentui-rs/crates/opentui-text",
+    "crates/cli/opentui-rs/crates/opentui-syntax",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["Cortex Team <team@cortex.foundation>"]
+license = "MIT"
+repository = "https://github.com/CortexLM/cortex-app"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1.49", features = ["full"] }
+
+# Web framework
+axum = { version = "0.8", features = ["macros", "ws"] }
+axum-extra = { version = "0.12", features = ["typed-header"] }
+tower = { version = "0.5", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "timeout", "compression-gzip", "request-id"] }
+
+# Database
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json", "migrate", "rust_decimal"] }
+
+# Redis
+redis = { version = "1.0", features = ["tokio-comp", "connection-manager", "tls-rustls", "tokio-rustls-comp"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+simd-json = "0.14"
+toml = "0.8"
+
+# Auth
+jsonwebtoken = "9.3"
+openidconnect = { version = "4.0", default-features = false, features = ["rustls-tls"] }
+argon2 = "0.5"
+totp-rs = { version = "5.6", features = ["qr"] }
+# WebAuthn - using manual implementation with p256/rsa crates instead of webauthn-rs (avoids openssl dependency)
+p256 = { version = "0.13", features = ["ecdsa"] }
+rsa = "0.9"
+ciborium = "0.2"
+
+# Stripe
+async-stripe = { version = "0.41", default-features = false, features = ["runtime-tokio-hyper-rustls"] }
+
+# HTTP client
+reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls"], default-features = false }
+
+# Error handling
+thiserror = "2.0"
+anyhow = "1.0"
+
+# Tracing & Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+tracing-opentelemetry = "0.28"
+opentelemetry = "0.27"
+opentelemetry_sdk = { version = "0.27", features = ["rt-tokio"] }
+opentelemetry-otlp = { version = "0.27", features = ["tonic"] }
+metrics = "0.24"
+metrics-exporter-prometheus = "0.16"
+
+# Utilities
+uuid = { version = "1.16", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+config = "0.14"
+dotenvy = "0.15"
+futures = "0.3"
+bytes = "1.10"
+base64 = "0.22"
+rand = "0.9"
+sha2 = "0.10"
+regex = "1.11"
+lazy_static = "1.5"
+async-trait = "0.1"
+
+# Crypto (for privacy-engine)
+aes-gcm = "0.10"
+
+# AWS SDK
+aws-config = { version = "1.5", features = ["behavior-version-latest"] }
+aws-sdk-kms = "1.51"
+aws-sdk-s3 = "1.65"
+aws-sdk-sesv2 = "1.58"
+aws-credential-types = "1.2"
+
+# Blockchain/Crypto (for x402)
+x402-rs = "0.11"
+x402-axum = "0.11"
+alloy = { version = "1.4", features = ["providers", "network", "rpc-types", "transport-http"] }
+
+# Utilities (additional)
+zip = { version = "2.2", features = ["deflate"] }
+genpdf = "0.2"
+sysinfo = "0.32"
+hex = "0.4"
+urlencoding = "2.1"
+pin-project-lite = "0.2"
+
+# Testing
+tokio-test = "0.4"
+wiremock = "0.6"
+fake = { version = "3.0", features = ["derive"] }
+
+# Performance optimized types
+smallvec = { version = "1.13", features = ["union", "const_generics", "serde"] }
+compact_str = { version = "0.8", features = ["serde"] }
+
+# Concurrent data structures
+dashmap = "6.0"
+once_cell = "1.19"
+
+# ==========================================================================
+# CLI Dependencies
+# ==========================================================================
+
+# CLI internal crates
+cortex-cli = { path = "crates/cli/cortex-cli" }
+cortex-engine = { path = "crates/cli/cortex-engine" }
+cortex-protocol = { path = "crates/cli/cortex-protocol" }
+cortex-exec = { path = "crates/cli/cortex-exec" }
+cortex-execpolicy = { path = "crates/cli/cortex-execpolicy" }
+cortex-sandbox = { path = "crates/cli/cortex-sandbox" }
+cortex-mcp-server = { path = "crates/cli/cortex-mcp-server" }
+cortex-mcp-types = { path = "crates/cli/cortex-mcp-types" }
+cortex-apply-patch = { path = "crates/cli/cortex-apply-patch" }
+cortex-file-search = { path = "crates/cli/cortex-file-search" }
+cortex-common = { path = "crates/cli/cortex-common" }
+cortex-utils-git = { path = "crates/cli/cortex-utils/git" }
+cortex-utils-pty = { path = "crates/cli/cortex-utils/pty" }
+cortex-utils-image = { path = "crates/cli/cortex-utils/image" }
+cortex-utils-string = { path = "crates/cli/cortex-utils/string" }
+cortex-utils-cache = { path = "crates/cli/cortex-utils/cache" }
+cortex-login = { path = "crates/cli/cortex-login" }
+cortex-keyring-store = { path = "crates/cli/cortex-keyring-store" }
+cortex-feedback = { path = "crates/cli/cortex-feedback" }
+cortex-otel = { path = "crates/cli/cortex-otel" }
+cortex-process-hardening = { path = "crates/cli/cortex-process-hardening" }
+cortex-app-server = { path = "crates/cli/cortex-app-server" }
+cortex-commands = { path = "crates/cli/cortex-commands" }
+cortex-storage = { path = "crates/cli/cortex-storage" }
+cortex-core = { path = "crates/cli/cortex-core" }
+cortex-tui = { path = "crates/cli/cortex-tui" }
+cortex-update = { path = "crates/cli/cortex-update" }
+
+# OpenTUI crates
+opentui = { path = "crates/cli/opentui-rs" }
+opentui-core = { path = "crates/cli/opentui-rs/crates/opentui-core" }
+opentui-buffer = { path = "crates/cli/opentui-rs/crates/opentui-buffer" }
+opentui-terminal = { path = "crates/cli/opentui-rs/crates/opentui-terminal" }
+opentui-layout = { path = "crates/cli/opentui-rs/crates/opentui-layout" }
+opentui-widgets = { path = "crates/cli/opentui-rs/crates/opentui-widgets" }
+opentui-input = { path = "crates/cli/opentui-rs/crates/opentui-input" }
+opentui-text = { path = "crates/cli/opentui-rs/crates/opentui-text" }
+opentui-syntax = { path = "crates/cli/opentui-rs/crates/opentui-syntax" }
+
+# CLI - Async & concurrency
+tokio-stream = "0.1"
+tokio-util = "0.7"
+async-channel = "2"
+async-stream = "0.3"
+
+# CLI - Serialization
+serde_with = { version = "3", features = ["macros", "base64"] }
+toml_edit = "0.23"
+
+# CLI - Arguments
+clap = { version = "4", features = ["derive", "wrap_help"] }
+clap_complete = "4"
+
+# CLI - TUI
+ratatui = { version = "0.29", features = ["scrolling-regions", "unstable-backend-writer", "unstable-rendered-line-info", "unstable-widget-ref"] }
+crossterm = { version = "0.28", features = ["bracketed-paste", "event-stream"] }
+textwrap = "0.16"
+unicode-width = "0.2"
+unicode-segmentation = "1"
+
+# CLI - HTTP & Networking
+eventsource-stream = "0.2"
+url = "2"
+
+# CLI - Error handling
+color-eyre = "0.6"
+
+# CLI - Logging
+tracing-appender = "0.2"
+log = "0.4"
+
+# CLI - Parsing
+pulldown-cmark = "0.10"
+tree-sitter = "0.25"
+tree-sitter-bash = "0.25"
+tree-sitter-highlight = "0.25"
+regex-lite = "0.1"
+
+# CLI - Sandbox & Security (Linux)
+landlock = "0.4"
+seccompiler = "0.5"
+libc = "0.2"
+
+# CLI - Policy engine (Starlark)
+starlark = "0.13"
+
+# CLI - MCP
+rmcp = { version = "0.9", default-features = false }
+schemars = "0.8"
+
+# CLI - Utilities
+time = { version = "0.3", features = ["formatting", "parsing", "local-offset", "macros"] }
+dirs = "6"
+dunce = "1"
+which = "6"
+shlex = "1"
+similar = "2"
+diffy = "0.4"
+walkdir = "2"
+ignore = "0.4"
+pathdiff = "0.2"
+path-absolutize = "3"
+indexmap = "2"
+itertools = "0.14"
+
+# CLI - Clipboard
+arboard = { version = "3", features = ["wayland-data-control"] }
+
+# CLI - Fuzzy matching
+nucleo-matcher = "0.3"
+
+# CLI - Image processing
+image = { version = "0.25", default-features = false }
+
+# CLI - Encoding
+encoding_rs = "0.8"
+chardetng = "0.1"
+
+# CLI - Hashing
+sha1 = "0.10"
+
+# CLI - mDNS / Service Discovery
+mdns-sd = "0.11"
+hostname = "0.4"
+
+# CLI - PTY
+portable-pty = "0.9"
+
+# CLI - Keyring
+keyring = { version = "3", default-features = false }
+
+# CLI - Testing
+insta = "1"
+pretty_assertions = "1"
+assert_matches = "1"
+tempfile = "3"
+serial_test = "3"
+test-log = "0.2"
+assert_cmd = "2"
+predicates = "3"
+
+# CLI - OpenTelemetry
+opentelemetry-semantic-conventions = "0.30"
+opentelemetry-appender-tracing = "0.30"
+
+# CLI - TypeScript bindings
+ts-rs = { version = "11", features = ["uuid-impl", "serde-json-impl", "no-serde-warnings"] }
+
+# CLI - Additional utilities
+ahash = "0.8"
+taffy = "0.6"
+bitflags = "2.6"
+slotmap = "1.0"
+parking_lot = "0.12"
+flume = "0.11"
+tiktoken-rs = "0.6"
+secrecy = { version = "0.10", features = ["serde"] }
+zeroize = { version = "1.8", features = ["derive"] }
+glob = "0.3"
+num_cpus = "1.16"
+notify = "6.1"
+serde_yaml = "0.9"
+hmac = "0.12"
+
+[workspace.lints.rust]
+unsafe_code = "allow"
+
+[workspace.lints.clippy]
+expect_used = "allow"
+unwrap_used = "allow"
+print_stdout = "allow"
+print_stderr = "allow"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+opt-level = 3
+
+[profile.release.build-override]
+opt-level = 3
+
+[profile.dev]
+opt-level = 0
+debug = true
+
+[profile.dev.package.sqlx-macros]
+opt-level = 3

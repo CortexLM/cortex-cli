@@ -23,7 +23,7 @@ use crate::app::{AppState, SubagentDisplayStatus, SubagentTaskDisplay};
 use crate::ui::colors::AdaptiveColors;
 use crate::ui::consts::{CURSOR_BLINK_INTERVAL_MS, border};
 use crate::views::tool_call::{ContentSegment, ToolCallDisplay, ToolStatus};
-use crate::widgets::{HintContext, KeyHints, StatusIndicator};
+use crate::widgets::{AutocompletePopup, HintContext, KeyHints, StatusIndicator};
 
 /// Application version
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -193,47 +193,65 @@ impl<'a> MinimalSessionView<'a> {
                 use cortex_core::markdown::MarkdownRenderer;
 
                 // Create renderer with width
-                let content_width = width.saturating_sub(4); // Leave margin
+                let content_width = width.saturating_sub(4) as u16; // Leave margin
                 let renderer = MarkdownRenderer::new().with_width(content_width);
 
                 // Render markdown content
                 let mut rendered_lines = renderer.render(&msg.content);
 
                 // Add streaming cursor if still streaming
-                if msg.is_streaming
-                    && let Some(last) = rendered_lines.last_mut()
-                {
-                    last.spans
-                        .push(Span::styled("▌", Style::default().fg(self.colors.accent)));
+                if msg.is_streaming {
+                    if let Some(last) = rendered_lines.last_mut() {
+                        last.spans
+                            .push(Span::styled("▌", Style::default().fg(self.colors.accent)));
+                    }
                 }
 
                 lines.extend(rendered_lines);
             }
             MessageRole::System => {
-                // "ℹ message" in muted color
-                let prefix = Span::styled("ℹ ", Style::default().fg(self.colors.text_muted));
+                // Detect error messages - no prefix, show in error color
+                let is_error = msg.content.contains("Check your")
+                    || msg.content.contains("Access denied")
+                    || msg.content.contains("timed out")
+                    || msg.content.contains("failed")
+                    || msg.content.contains("Invalid")
+                    || msg.content.contains("limit")
+                    || msg.content.starts_with("Error:");
 
-                // Calculate available width for text (after "ℹ " prefix)
-                let text_width = (width as usize).saturating_sub(3);
+                let (prefix, text_color) = if is_error {
+                    // Error messages: no prefix, use error color
+                    (Span::raw(""), self.colors.error)
+                } else {
+                    // Info messages: ℹ prefix, use muted color
+                    (
+                        Span::styled("ℹ ", Style::default().fg(self.colors.text_muted)),
+                        self.colors.text_muted,
+                    )
+                };
+
+                // Calculate available width for text
+                let prefix_width = if is_error { 0 } else { 2 };
+                let text_width = (width as usize).saturating_sub(prefix_width + 1);
 
                 // Wrap text and render each line
                 let wrapped_lines = Self::wrap_text(&msg.content, text_width);
                 for (i, line_content) in wrapped_lines.iter().enumerate() {
                     if i == 0 {
-                        lines.push(Line::from(vec![
-                            prefix.clone(),
-                            Span::styled(
-                                line_content.clone(),
-                                Style::default().fg(self.colors.text_muted),
-                            ),
-                        ]));
+                        let mut spans = Vec::new();
+                        if !is_error {
+                            spans.push(prefix.clone());
+                        }
+                        spans.push(Span::styled(
+                            line_content.clone(),
+                            Style::default().fg(text_color),
+                        ));
+                        lines.push(Line::from(spans));
                     } else {
+                        let indent = if is_error { "" } else { "  " };
                         lines.push(Line::from(vec![
-                            Span::raw("  "),
-                            Span::styled(
-                                line_content.clone(),
-                                Style::default().fg(self.colors.text_muted),
-                            ),
+                            Span::raw(indent.to_string()),
+                            Span::styled(line_content.clone(), Style::default().fg(text_color)),
                         ]));
                     }
                 }
@@ -515,7 +533,7 @@ impl<'a> MinimalSessionView<'a> {
         };
 
         // Check if tool is currently executing (for real-time display)
-        let _is_tool_executing = self.app_state.streaming.is_tool_executing();
+        let is_tool_executing = self.app_state.streaming.is_tool_executing();
 
         // Render interleaved content using segments timeline
         // This properly interleaves text and tool calls in arrival order
@@ -705,7 +723,8 @@ impl<'a> MinimalSessionView<'a> {
             .unwrap_or_default()
             .as_millis() as u64
             / CURSOR_BLINK_INTERVAL_MS)
-            .is_multiple_of(2);
+            % 2
+            == 0;
 
         // Content area is inside the box (1 char padding on left/right + 1 space padding)
         // Layout: "│ > content ▌ │"
@@ -836,7 +855,7 @@ impl<'a> MinimalSessionView<'a> {
     fn render_streaming_content(&self, content: &str, width: u16) -> Vec<Line<'static>> {
         use cortex_core::markdown::MarkdownRenderer;
 
-        let content_width = width.saturating_sub(4);
+        let content_width = width.saturating_sub(4) as u16;
         let renderer = MarkdownRenderer::new().with_width(content_width);
         let mut rendered_lines = renderer.render(content);
 
@@ -941,17 +960,6 @@ impl<'a> MinimalSessionView<'a> {
                 Span::styled("Model: ", Style::default().fg(dim)),
                 Span::styled(short_model.to_string(), Style::default().fg(text_color)),
             ]),
-            Line::from(vec![
-                Span::styled("Provider: ", Style::default().fg(dim)),
-                Span::styled(
-                    self.app_state.provider.clone(),
-                    Style::default().fg(text_color),
-                ),
-            ]),
-            Line::from(vec![
-                Span::styled("Version: ", Style::default().fg(dim)),
-                Span::styled(format!("v{}", VERSION), Style::default().fg(text_color)),
-            ]),
             Line::from(""),
             Line::from(Span::styled(
                 "• Type a message to start",
@@ -1015,16 +1023,7 @@ impl<'a> MinimalSessionView<'a> {
                     Style::default().fg(accent).add_modifier(Modifier::BOLD),
                 ),
                 Span::styled(" | ", Style::default().fg(dim)),
-                Span::styled(&self.app_state.provider, Style::default().fg(dim)),
-                Span::styled("/", Style::default().fg(dim)),
-                Span::styled(
-                    self.app_state
-                        .model
-                        .rsplit('/')
-                        .next()
-                        .unwrap_or(&self.app_state.model),
-                    Style::default().fg(self.colors.text),
-                ),
+                Span::styled(&self.app_state.model, Style::default().fg(self.colors.text)),
             ]);
             Paragraph::new(line).render(area, buf);
             return;
@@ -1072,17 +1071,6 @@ impl<'a> MinimalSessionView<'a> {
             Line::from(vec![
                 Span::styled("Model: ", Style::default().fg(dim)),
                 Span::styled(short_model.to_string(), Style::default().fg(text_color)),
-            ]),
-            Line::from(vec![
-                Span::styled("Provider: ", Style::default().fg(dim)),
-                Span::styled(
-                    self.app_state.provider.clone(),
-                    Style::default().fg(text_color),
-                ),
-            ]),
-            Line::from(vec![
-                Span::styled("v", Style::default().fg(dim)),
-                Span::styled(VERSION.to_string(), Style::default().fg(dim)),
             ]),
             Line::from(""),
             Line::from(Span::styled("/ commands  ? help", Style::default().fg(dim))),
@@ -1277,8 +1265,8 @@ impl<'a> Widget for MinimalSessionView<'a> {
                 let items_count = state.filtered_indices.len().min(state.max_visible);
                 let required_height = (items_count as u16) + 4; // items + border(2) + hints(1) + title(1)
 
-                // Max height = 70% of terminal height, minimum 10
-                let max_height = (area.height * 70 / 100).max(10);
+                // Max height = 85% of terminal height, minimum 12
+                let max_height = (area.height * 85 / 100).max(12);
                 let widget_height = required_height.min(max_height);
 
                 // Calculate area - extend upward from input position

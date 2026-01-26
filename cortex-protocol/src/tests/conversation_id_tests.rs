@@ -59,8 +59,6 @@ fn test_conversation_id_from_string_invalid() {
 
 #[test]
 fn test_conversation_id_from_str_trait() {
-    use std::str::FromStr;
-
     let uuid_str = "a0b1c2d3-e4f5-6789-abcd-ef0123456789";
     let id: ConversationId = uuid_str.parse().expect("parse");
 
@@ -147,7 +145,7 @@ fn test_conversation_id_debug() {
 #[test]
 fn test_conversation_id_clone() {
     let id = ConversationId::new();
-    let cloned = id.clone();
+    let cloned = id;
 
     assert_eq!(id, cloned);
 }

@@ -52,8 +52,25 @@ use crate::session::CortexSession;
 
 use anyhow::Result;
 use cortex_engine::Config;
+use cortex_login::{CredentialsStoreMode, load_auth};
 use cortex_protocol::ConversationId;
+use std::path::PathBuf;
 use tracing;
+
+// ============================================================================
+// Authentication Status
+// ============================================================================
+
+/// Authentication status for startup check.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AuthStatus {
+    /// User is authenticated.
+    Authenticated,
+    /// Session has expired.
+    Expired,
+    /// User is not authenticated.
+    NotAuthenticated,
+}
 
 // ============================================================================
 // Exit Information
@@ -64,10 +81,9 @@ use tracing;
 /// This enum captures the different ways the TUI can terminate, which is
 /// useful for downstream handling (e.g., displaying appropriate messages,
 /// setting exit codes, or cleaning up resources).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExitReason {
     /// User quit normally (e.g., via quit command or Ctrl+Q).
-    #[default]
     Normal,
     /// User interrupted the application (e.g., via Ctrl+C).
     Interrupted,
@@ -75,6 +91,12 @@ pub enum ExitReason {
     Error,
     /// The session ended (e.g., backend disconnected).
     SessionEnded,
+}
+
+impl Default for ExitReason {
+    fn default() -> Self {
+        Self::Normal
+    }
 }
 
 impl std::fmt::Display for ExitReason {
@@ -190,7 +212,7 @@ impl AppExitInfo {
 /// 3. **Event Loop**: The main loop processes events until exit
 /// 4. **Cleanup**: Terminal is restored and resources are released
 pub struct AppRunner {
-    /// The Cortex-core configuration.
+    /// The fabric-core configuration.
     config: Config,
     /// Initial prompt to send on startup (optional).
     initial_prompt: Option<String>,
@@ -216,7 +238,7 @@ impl AppRunner {
     ///
     /// # Arguments
     ///
-    /// * `config` - The Cortex-core configuration for the session
+    /// * `config` - The fabric-core configuration for the session
     ///
     /// # Example
     ///
@@ -317,9 +339,9 @@ impl AppRunner {
         self
     }
 
-    /// Use legacy backend mode (requires running Cortex server).
+    /// Use legacy backend mode (requires running fabric server).
     ///
-    /// This mode uses the SessionBridge to communicate with a Cortex-core backend.
+    /// This mode uses the SessionBridge to communicate with a fabric-core backend.
     ///
     /// # Example
     ///
@@ -441,6 +463,115 @@ impl AppRunner {
 
     /// Run using direct provider mode (new architecture).
     async fn run_direct_provider(self) -> Result<AppExitInfo> {
+        // Check authentication before starting
+        let cortex_home = dirs::home_dir()
+            .map(|h| h.join(".cortex"))
+            .unwrap_or_else(|| PathBuf::from(".cortex"));
+
+        // Load provider manager first to check for API keys
+        let mut provider_manager = ProviderManager::load().unwrap_or_else(|e| {
+            tracing::warn!("Failed to load provider config, using defaults: {}", e);
+            ProviderManager::new(Default::default())
+        });
+
+        // Try to load auth token from keyring and set it on the provider manager
+        if let Some(token) = cortex_login::get_auth_token() {
+            tracing::debug!("Loaded auth token from keyring");
+            provider_manager.set_auth_token(token);
+        }
+
+        // Check if user is authenticated (OAuth/API key login) or has API keys configured
+        let auth_status = match load_auth(&cortex_home, CredentialsStoreMode::default()) {
+            Ok(Some(auth)) if !auth.is_expired() => {
+                tracing::info!("User authenticated via {}", auth.mode);
+                AuthStatus::Authenticated
+            }
+            Ok(Some(_)) => {
+                // Token expired
+                AuthStatus::Expired
+            }
+            Ok(None) => {
+                // No OAuth credentials - check if API keys are configured
+                if provider_manager.is_available() {
+                    tracing::info!("Using API key authentication");
+                    AuthStatus::Authenticated
+                } else if std::env::var("CORTEX_API_KEY").is_ok() {
+                    tracing::info!("Using CORTEX_API_KEY environment variable");
+                    AuthStatus::Authenticated
+                } else {
+                    AuthStatus::NotAuthenticated
+                }
+            }
+            Err(e) => {
+                tracing::warn!("Failed to load auth: {}", e);
+                // Continue anyway if API keys are available
+                if provider_manager.is_available() || std::env::var("CORTEX_API_KEY").is_ok() {
+                    AuthStatus::Authenticated
+                } else {
+                    AuthStatus::NotAuthenticated
+                }
+            }
+        };
+
+        // If not authenticated, show the login screen TUI
+        if auth_status != AuthStatus::Authenticated {
+            use super::login_screen::{LoginResult, LoginScreen};
+
+            let message = match auth_status {
+                AuthStatus::Expired => Some("Your session has expired.".to_string()),
+                AuthStatus::NotAuthenticated => None,
+                _ => None,
+            };
+
+            let mut login_screen = LoginScreen::new(cortex_home.clone(), message);
+
+            match login_screen.run().await? {
+                LoginResult::LoggedIn => {
+                    tracing::info!("User logged in successfully");
+                    // Reload auth token after login - this is critical!
+                    if let Some(token) = cortex_login::get_auth_token() {
+                        tracing::info!("Loaded fresh auth token from keyring after login");
+                        provider_manager.set_auth_token(token);
+                    } else {
+                        tracing::warn!("Login succeeded but could not load token from keyring");
+                    }
+                }
+                LoginResult::ContinueWithApiKey => {
+                    tracing::info!("Continuing with API key");
+                    // Also try to load token for API key mode
+                    if let Some(token) = cortex_login::get_auth_token() {
+                        provider_manager.set_auth_token(token);
+                    }
+                }
+                LoginResult::Exit => {
+                    return Ok(AppExitInfo::default().with_exit_reason(ExitReason::Normal));
+                }
+                LoginResult::Failed(e) => {
+                    tracing::error!("Login failed: {}", e);
+                    return Ok(AppExitInfo::default().with_exit_reason(ExitReason::Error));
+                }
+            }
+        }
+
+        // Pre-fetch models from API for the models picker
+        // Use is_available() which checks auth_token, env var, and keyring
+        if provider_manager.is_available() {
+            tracing::debug!("Pre-fetching models from API...");
+            match provider_manager.fetch_models().await {
+                Ok(models) => {
+                    tracing::info!("Loaded {} models from API", models.len());
+                }
+                Err(e) => {
+                    tracing::warn!("Failed to fetch models from API: {}", e);
+                    // Continue with hardcoded fallback
+                }
+            }
+        } else {
+            tracing::warn!(
+                "Not authenticated - models will not be available. Run 'cortex login' to authenticate."
+            );
+        }
+
         // Initialize terminal
         let mut terminal = CortexTerminal::with_options(self.terminal_options)?;
         terminal.set_title("Cortex")?;
@@ -449,12 +580,6 @@ impl AppRunner {
         let (width, height) = terminal.size()?;
         tracing::debug!("Terminal size: {}x{}", width, height);
         tracing::info!("Using direct provider mode");
-
-        // Initialize provider manager
-        let provider_manager = ProviderManager::load().unwrap_or_else(|e| {
-            tracing::warn!("Failed to load provider config, using defaults: {}", e);
-            ProviderManager::new(Default::default())
-        });
 
         let provider = provider_manager.current_provider().to_string();
         let model = provider_manager.current_model().to_string();
@@ -470,7 +595,7 @@ impl AppRunner {
             CortexSession::new(&provider, &model)?
         };
 
-        let _session_id = cortex_session.id().to_string();
+        let session_id = cortex_session.id().to_string();
 
         // Create app state
         let mut app_state = AppState::new()
@@ -502,7 +627,7 @@ impl AppRunner {
             use std::sync::Arc;
 
             // Get API key from provider configuration (not environment variables)
-            // The config handles both direct keys and env var references (e.g., "$OPENROUTER_API_KEY")
+            // The config handles both direct keys and env var references (e.g., "$CORTEX_AUTH_TOKEN")
             let api_key = provider_manager.config().get_api_key(&provider);
             let base_url = provider_manager.config().get_base_url(&provider);
 
@@ -623,7 +748,7 @@ impl AppRunner {
             SessionBridge::new(self.config.clone()).await?
         };
 
-        let conversation_id = *session_bridge.conversation_id();
+        let conversation_id = session_bridge.conversation_id().clone();
 
         // Create app state with configuration
         let mut app_state = AppState::new()
@@ -631,8 +756,8 @@ impl AppRunner {
             .with_provider(self.config.model_provider_id.clone())
             .with_terminal_size(width, height);
 
-        // Load session history from Cortex-core
-        if let Ok(sessions) = cortex_engine::list_sessions(&self.config.cortex_home) {
+        // Load session history from fabric-core
+        if let Ok(sessions) = cortex_engine::list_sessions(&self.config.fabric_home) {
             use crate::app::SessionSummary;
             for session in sessions.into_iter().take(50) {
                 let timestamp = chrono::DateTime::parse_from_rfc3339(&session.timestamp)
@@ -778,7 +903,7 @@ impl AppRunner {
 ///
 /// # Arguments
 ///
-/// * `config` - The Cortex-core configuration
+/// * `config` - The fabric-core configuration
 /// * `initial_prompt` - Optional initial prompt to send on startup
 ///
 /// # Returns
@@ -811,7 +936,7 @@ pub async fn run(config: Config, initial_prompt: Option<String>) -> Result<AppEx
 ///
 /// # Arguments
 ///
-/// * `config` - The Cortex-core configuration
+/// * `config` - The fabric-core configuration
 /// * `conversation_id` - The ID of the conversation to resume
 ///
 /// # Returns
@@ -845,7 +970,7 @@ pub async fn resume(config: Config, conversation_id: ConversationId) -> Result<A
 ///
 /// # Arguments
 ///
-/// * `config` - The Cortex-core configuration (used for UI settings)
+/// * `config` - The fabric-core configuration (used for UI settings)
 ///
 /// # Returns
 ///
@@ -873,7 +998,7 @@ pub async fn run_demo(config: Config) -> Result<AppExitInfo> {
 ///
 /// # Arguments
 ///
-/// * `config` - The Cortex-core configuration
+/// * `config` - The fabric-core configuration
 /// * `initial_prompt` - Optional initial prompt to send on startup
 ///
 /// # Returns
@@ -899,7 +1024,7 @@ pub async fn run_direct(config: Config, initial_prompt: Option<String>) -> Resul
 ///
 /// # Arguments
 ///
-/// * `config` - The Cortex-core configuration
+/// * `config` - The fabric-core configuration
 /// * `session_id` - The Cortex session ID to resume
 ///
 /// # Returns

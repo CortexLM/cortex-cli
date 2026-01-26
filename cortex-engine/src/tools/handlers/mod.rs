@@ -4,7 +4,7 @@ pub mod apply_patch;
 pub mod batch;
 mod browser;
 mod codesearch;
-
+mod create_agent;
 mod edit_file;
 pub mod edit_strategies;
 mod fetch_url;
@@ -16,6 +16,7 @@ mod image_generate;
 mod local_shell;
 pub mod lsp_tool;
 mod plan;
+mod propose;
 mod questions;
 pub mod skill;
 pub mod subagent;
@@ -34,8 +35,8 @@ pub use batch::{
     MAX_BATCH_SIZE, batch_tool_definition, execute_batch,
 };
 pub use codesearch::{CodeSearchArgs, CodeSearchHandler};
-
-pub use edit_file::EditFileHandler;
+pub use create_agent::CreateAgentHandler;
+pub use edit_file::PatchHandler;
 
 // Edit strategies exports - 8 cascading replacement strategies
 pub use edit_strategies::{
@@ -61,7 +62,9 @@ pub use edit_strategies::{
     fuzzy_replace,
 };
 pub use fetch_url::FetchUrlHandler;
-pub use file_ops::{ListDirHandler, ReadFileHandler, SearchFilesHandler, WriteFileHandler};
+pub use file_ops::{ReadFileHandler, SearchFilesHandler, TreeHandler, WriteFileHandler};
+// Backward compatibility alias
+pub use file_ops::TreeHandler as ListDirHandler;
 pub use glob::GlobHandler;
 pub use grep::GrepHandler;
 pub use image_gen::{
@@ -72,6 +75,7 @@ pub use image_generate::ImageGenerateHandler;
 pub use local_shell::LocalShellHandler;
 pub use lsp_tool::{LspOperation, LspParams, execute_lsp, lsp_tool_definition};
 pub use plan::{PlanHandler, PlanTask, PlanTaskStatus};
+pub use propose::ProposeHandler;
 pub use questions::QuestionsHandler;
 pub use terminal::{
     CreateTerminalHandler, GetTerminalLogsHandler, KillTerminalHandler, ListTerminalsHandler,
@@ -83,7 +87,7 @@ pub use transcribe::{
     WhisperModel, Word,
 };
 pub use view_image::ViewImageHandler;
-pub use web_search::WebSearchHandler;
+pub use web_search::WebQueryHandler;
 pub use youtube::YoutubeTranscriptHandler;
 
 // Browser tool exports
@@ -92,12 +96,10 @@ pub use browser::{
 };
 
 // Skill exports
-#[allow(deprecated)]
-pub use skill::SkillSource;
 pub use skill::{
     LoadedSkill, SkillArg, SkillDefinition, SkillHandler, SkillLoader,
-    SkillRegistry as SkillToolRegistry, SkillScope,
-}; // Legacy alias for backward compatibility
+    SkillRegistry as SkillToolRegistry, SkillSource,
+};
 
 // Subagent and Task exports
 pub use subagent::{

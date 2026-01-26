@@ -1,6 +1,6 @@
 //! Local shell tool handler.
 //!
-//! NOTE: Cortex uses DangerFullAccess by default - no sandbox restrictions.
+//! NOTE: Fabric uses DangerFullAccess by default - no sandbox restrictions.
 //! Commands are executed directly without Landlock/seccomp filtering.
 //!
 //! SECURITY: This module uses the exec/runner module which provides:
@@ -37,6 +37,9 @@ struct LocalShellArgs {
     command: Vec<String>,
     workdir: Option<String>,
     timeout: Option<u64>,
+    risk_level: Option<String>,
+    risk_reason: Option<String>,
+    background: Option<bool>,
 }
 
 impl LocalShellHandler {
@@ -96,7 +99,7 @@ impl Default for LocalShellHandler {
 #[async_trait]
 impl ToolHandler for LocalShellHandler {
     fn name(&self) -> &str {
-        "Execute"
+        "Shell"
     }
 
     async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
@@ -119,7 +122,7 @@ impl ToolHandler for LocalShellHandler {
         let timeout = args
             .timeout
             .map(Duration::from_millis)
-            .unwrap_or(Duration::from_secs(120));
+            .unwrap_or(Duration::from_secs(60));
 
         let options = ExecOptions {
             cwd,

@@ -10,6 +10,8 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
+use crate::api_client::create_client_with_timeout;
+
 /// Health status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -410,7 +412,7 @@ impl HealthCheck for HttpHealthCheck {
     async fn check(&self) -> HealthCheckResult {
         let start = Instant::now();
 
-        let client = reqwest::Client::builder().timeout(self.timeout).build();
+        let client = create_client_with_timeout(self.timeout);
 
         let client = match client {
             Ok(c) => c,

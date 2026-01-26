@@ -6,8 +6,8 @@
 //! # Command Sources
 //!
 //! Commands can be defined in three locations (in order of priority):
-//! 1. **Project commands**: `.cortex/commands/*.md` - Shared with team
-//! 2. **Personal commands**: `~/.cortex/commands/*.md` - Personal customizations
+//! 1. **Project commands**: `.fabric/commands/*.md` - Shared with team
+//! 2. **Personal commands**: `~/.fabric/commands/*.md` - Personal customizations
 //! 3. **Config commands**: `[[commands]]` in `config.toml` - Quick inline definitions
 //!
 //! # File Format
@@ -62,7 +62,7 @@
 //! use cortex_engine::custom_command::{CustomCommandRegistry, TemplateContext};
 //!
 //! // Initialize registry
-//! let registry = CustomCommandRegistry::new(&cortex_home, Some(&project_root));
+//! let registry = CustomCommandRegistry::new(&fabric_home, Some(&project_root));
 //! registry.scan().await?;
 //!
 //! // Execute a command

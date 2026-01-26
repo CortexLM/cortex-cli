@@ -94,7 +94,7 @@ impl CommandParser {
         // First character after / should be alphanumeric or valid command char
         rest.chars()
             .next()
-            .is_some_and(|c| c.is_alphanumeric() || c == '?' || c == '_')
+            .map_or(false, |c| c.is_alphanumeric() || c == '?' || c == '_')
     }
 
     /// Check if a command name is valid.
@@ -116,7 +116,10 @@ impl CommandParser {
     /// - Double-quoted arguments containing spaces
     /// - Single-quoted arguments containing spaces
     /// - Escaped quotes within quoted strings
-    fn split_args(args_str: &str) -> Vec<String> {
+    ///
+    /// This method is public to allow reuse in command handlers that need
+    /// to parse argument strings with the same quote-aware logic.
+    pub fn split_args(args_str: &str) -> Vec<String> {
         let mut args = Vec::new();
         let mut current = String::new();
         let mut chars = args_str.chars().peekable();
@@ -397,5 +400,60 @@ mod tests {
         // Unclosed quote - should include everything
         let cmd = CommandParser::parse("/cmd \"unclosed").unwrap();
         assert_eq!(cmd.args, vec!["unclosed"]);
+    }
+
+    #[test]
+    fn test_split_args_public_api() {
+        // Test the public split_args function directly
+        let args = CommandParser::split_args("file1.txt file2.txt");
+        assert_eq!(args, vec!["file1.txt", "file2.txt"]);
+
+        let args = CommandParser::split_args("\"my file.txt\" other.txt");
+        assert_eq!(args, vec!["my file.txt", "other.txt"]);
+
+        let args = CommandParser::split_args("'single quoted.txt' regular.txt");
+        assert_eq!(args, vec!["single quoted.txt", "regular.txt"]);
+    }
+
+    #[test]
+    fn test_split_args_filenames_with_spaces() {
+        // This is the main bug fix test case for issue #409
+        // Filenames with spaces should be parsed correctly when quoted
+        let args = CommandParser::split_args("\"My Documents/file.txt\"");
+        assert_eq!(args, vec!["My Documents/file.txt"]);
+
+        let args = CommandParser::split_args("\"file one.txt\" \"file two.txt\"");
+        assert_eq!(args, vec!["file one.txt", "file two.txt"]);
+
+        // Mixed quoted and unquoted
+        let args = CommandParser::split_args("simple.txt \"has spaces.txt\" another.txt");
+        assert_eq!(args, vec!["simple.txt", "has spaces.txt", "another.txt"]);
+    }
+
+    #[test]
+    fn test_args_quoted_roundtrip() {
+        // Test that args_string_quoted produces output that split_args can parse back correctly
+        use super::ParsedCommand;
+
+        // Create a command with filenames containing spaces
+        let original_args = vec![
+            "my file.txt".to_string(),
+            "other.txt".to_string(),
+            "path with spaces/doc.pdf".to_string(),
+        ];
+        let cmd = ParsedCommand::new(
+            "remove".to_string(),
+            original_args.clone(),
+            "/remove".to_string(),
+        );
+
+        // Get the quoted string representation
+        let quoted = cmd.args_string_quoted();
+
+        // Parse it back using split_args
+        let parsed_args = CommandParser::split_args(&quoted);
+
+        // Should match the original
+        assert_eq!(parsed_args, original_args);
     }
 }

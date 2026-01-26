@@ -8,9 +8,9 @@ mod landlock;
 #[cfg(target_os = "linux")]
 mod mounts;
 #[cfg(target_os = "linux")]
-mod seccomp;
-#[cfg(target_os = "linux")]
 mod run_main;
+#[cfg(target_os = "linux")]
+mod seccomp;
 
 #[cfg(target_os = "linux")]
 pub use landlock::apply_filesystem_rules;

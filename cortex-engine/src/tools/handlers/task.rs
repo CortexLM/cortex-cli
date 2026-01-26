@@ -6,7 +6,6 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Duration;
 
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -66,79 +65,48 @@ impl TaskHandler {
 
     /// Get detailed description.
     fn description() -> &'static str {
-        r#"Spawn a specialized subagent to handle complex, multi-step tasks autonomously.
+        r#"Delegate a task to a custom agent. The agent executes autonomously and returns the result. Use this to offload specialized subtasks to purpose-built agents. Custom agents are defined in .cortex/agents/ (project-level) or ~/.cortex/agents/ (personal).
 
 ## When to Use
-- Complex tasks requiring multiple operations
-- Tasks that benefit from specialization (research, refactoring, testing)
+- Offloading specialized subtasks to custom agents
+- Tasks requiring specific agent expertise
 - Parallel work on independent subtasks
-- Tasks requiring different permission levels
-
-## Available Subagent Types
-
-| Type | Description | Can Modify Files |
-|------|-------------|------------------|
-| code | General coding - implements features, fixes bugs | ✅ Yes |
-| research | Investigation - analyzes code, finds patterns | ❌ No |
-| refactor | Code improvement - restructures, renames | ✅ Yes |
-| test | Testing - writes and runs tests | ✅ Yes |
-| documentation | Docs - creates README, API docs | ✅ Yes |
-| security | Security audit - finds vulnerabilities | ✅ Limited |
-| architect | Architecture - designs systems, plans | ❌ No |
-| reviewer | Code review - finds bugs, suggests fixes | ❌ No |
-
-## Session Management
-- Each task creates a new session with a unique ID
-- Sessions can be continued using `session_id` parameter
-- Session state persists: turns, tool calls, tokens used
-- Use continuation for iterative or multi-phase work
+- Fire-and-forget background tasks
 
 ## Examples
 
-### Basic Usage
+### Basic Delegation
 ```json
 {
-  "description": "Add user auth",
-  "prompt": "Implement JWT-based authentication with login/logout endpoints",
-  "subagent_type": "code"
+  "agent": "code-reviewer",
+  "task": "Review the authentication module for security vulnerabilities and suggest improvements"
 }
 ```
 
-### Research Task
+### With Context
 ```json
 {
-  "description": "Analyze DB queries",
-  "prompt": "Find all database queries and identify potential N+1 problems",
-  "subagent_type": "research"
+  "agent": "documentation-writer",
+  "task": "Generate API documentation for all endpoints",
+  "context": "The API uses OpenAPI 3.0 spec. Focus on request/response examples."
 }
 ```
 
-### Continue Previous Task
+### Fire-and-Forget
 ```json
 {
-  "session_id": "sub_abc123",
-  "prompt": "Now add password reset functionality"
-}
-```
-
-### With Options
-```json
-{
-  "description": "Refactor auth module",
-  "prompt": "Extract authentication logic into a separate service",
-  "subagent_type": "refactor",
-  "max_iterations": 15,
-  "timeout_seconds": 300,
-  "context": "The codebase uses Express.js with TypeScript"
+  "agent": "background-optimizer",
+  "task": "Optimize database indexes",
+  "await_result": false
 }
 ```
 
 ## Best Practices
-1. Use specific, actionable prompts
-2. Choose the right subagent type for the task
-3. Provide context when helpful
-4. Use continuation for complex multi-phase work
-5. Review subagent results before proceeding"#
+1. Ensure the agent exists before delegating
+2. Be specific about expected inputs and outputs
+3. Provide relevant context for better results
+4. Use await_result=false for long-running background tasks
+5. Check agent capabilities before delegation"#
     }
 
     /// Get parameter schema.
@@ -146,131 +114,72 @@ impl TaskHandler {
         json!({
             "type": "object",
             "properties": {
-                "description": {
+                "agent": {
                     "type": "string",
-                    "description": "A short (3-7 words) description of the task. Used for identification."
+                    "description": "Name of the custom agent to invoke. Must exist in .cortex/agents/ or ~/.cortex/agents/"
                 },
-                "prompt": {
+                "task": {
                     "type": "string",
-                    "description": "Detailed instructions for the subagent. Be specific about what should be done."
-                },
-                "subagent_type": {
-                    "type": "string",
-                    "description": "Type of subagent to use. Built-in types: code, research, refactor, test, documentation, security, architect, reviewer. You can also use a custom agent name defined in the AgentRegistry. Default: 'code'"
-                },
-                "session_id": {
-                    "type": "string",
-                    "description": "Session ID to continue a previous task. When provided, continues that session with the new prompt."
-                },
-                "max_iterations": {
-                    "type": "integer",
-                    "description": "Maximum number of tool call iterations. Default varies by subagent type (10-20)."
-                },
-                "timeout_seconds": {
-                    "type": "integer",
-                    "description": "Timeout in seconds for the entire task. Default: 600 (10 minutes)."
+                    "description": "Detailed description of the task to delegate. Be specific about expected inputs and outputs."
                 },
                 "context": {
                     "type": "string",
-                    "description": "Additional context to provide to the subagent (e.g., tech stack, constraints)."
+                    "description": "Additional context for the agent: relevant file paths, constraints, preferences, or background information"
                 },
-                "model": {
-                    "type": "string",
-                    "description": "Override the model used by the subagent."
+                "await_result": {
+                    "type": "boolean",
+                    "description": "Wait for agent to complete and return result (true) or fire-and-forget (false)",
+                    "default": true
                 }
             },
-            "required": ["prompt"]
+            "required": ["agent", "task"],
+            "additionalProperties": false
         })
     }
 
     /// Parse task parameters from arguments.
     fn parse_params(&self, arguments: Value) -> Result<TaskParams> {
-        let prompt = arguments
-            .get("prompt")
-            .and_then(|p| p.as_str())
-            .ok_or_else(|| CortexError::InvalidInput("prompt is required".into()))?
+        let agent = arguments
+            .get("agent")
+            .and_then(|a| a.as_str())
+            .ok_or_else(|| CortexError::InvalidInput("agent is required".into()))?
             .to_string();
 
-        let description = arguments
-            .get("description")
-            .and_then(|d| d.as_str())
-            .map(String::from)
-            .unwrap_or_else(|| {
-                // Generate description from prompt if not provided
-                let words: Vec<&str> = prompt.split_whitespace().take(5).collect();
-                words.join(" ")
-            });
-
-        let subagent_type = arguments
-            .get("subagent_type")
+        let task = arguments
+            .get("task")
             .and_then(|t| t.as_str())
-            .map(SubagentType::from_str)
-            .unwrap_or(SubagentType::Code);
-
-        let session_id = arguments
-            .get("session_id")
-            .and_then(|s| s.as_str())
-            .map(String::from);
-
-        let max_iterations = arguments
-            .get("max_iterations")
-            .and_then(|n| n.as_u64())
-            .map(|n| n as u32);
-
-        let timeout_seconds = arguments
-            .get("timeout_seconds")
-            .and_then(|n| n.as_u64())
-            .map(|n| n);
+            .ok_or_else(|| CortexError::InvalidInput("task is required".into()))?
+            .to_string();
 
         let context = arguments
             .get("context")
             .and_then(|c| c.as_str())
             .map(String::from);
 
-        let model = arguments
-            .get("model")
-            .and_then(|m| m.as_str())
-            .map(String::from);
+        let await_result = arguments
+            .get("await_result")
+            .and_then(|a| a.as_bool())
+            .unwrap_or(true);
 
         Ok(TaskParams {
-            description,
-            prompt,
-            subagent_type,
-            session_id,
-            max_iterations,
-            timeout_seconds,
+            agent,
+            task,
             context,
-            model,
+            await_result,
         })
     }
 
     /// Build subagent config from params.
     fn build_config(&self, params: TaskParams) -> SubagentConfig {
         let mut config = SubagentConfig::new(
-            params.subagent_type,
-            &params.description,
-            &params.prompt,
+            SubagentType::Code,
+            &params.agent,
+            &params.task,
             self.working_dir.clone(),
         );
 
-        if let Some(session_id) = params.session_id {
-            config = config.with_continue_session(session_id);
-        }
-
-        if let Some(max_iter) = params.max_iterations {
-            config = config.with_max_iterations(max_iter);
-        }
-
-        if let Some(timeout) = params.timeout_seconds {
-            config = config.with_timeout(Duration::from_secs(timeout));
-        }
-
         if let Some(context) = params.context {
             config = config.with_context(context);
-        }
-
-        if let Some(model) = params.model {
-            config = config.with_model(model);
         }
 
         config
@@ -291,7 +200,7 @@ impl ToolHandler for TaskHandler {
         };
 
         // Build config
-        let config = self.build_config(params);
+        let config = self.build_config(params.clone());
 
         // Create progress channel (for now we collect but don't stream)
         let (progress_tx, mut progress_rx) = mpsc::unbounded_channel::<ProgressEvent>();
@@ -308,6 +217,21 @@ impl ToolHandler for TaskHandler {
             }
             events
         });
+
+        // If await_result is false, return immediately with task queued message
+        if !params.await_result {
+            let output = format!(
+                r#"## Task Delegated (Fire-and-Forget)
+
+**Agent:** `{}`
+**Task:** {}
+
+The task has been queued for execution by the agent.
+No result will be returned (await_result=false)."#,
+                params.agent, params.task
+            );
+            return Ok(ToolResult::success(output));
+        }
 
         // Execute subagent
         let result = self.executor.execute(config, progress_tx).await;
@@ -349,14 +273,10 @@ impl ToolHandler for TaskHandler {
 /// Parsed task parameters.
 #[derive(Debug, Clone)]
 struct TaskParams {
-    description: String,
-    prompt: String,
-    subagent_type: SubagentType,
-    session_id: Option<String>,
-    max_iterations: Option<u32>,
-    timeout_seconds: Option<u64>,
+    agent: String,
+    task: String,
     context: Option<String>,
-    model: Option<String>,
+    await_result: bool,
 }
 
 /// Create a standalone task handler with minimal dependencies (for registry integration).
@@ -388,72 +308,41 @@ impl ToolHandler for SimpleTaskHandler {
     }
 
     async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
-        // Extract parameters
-        let description = arguments
-            .get("description")
-            .and_then(|d| d.as_str())
-            .unwrap_or("Subagent task");
+        let agent = arguments
+            .get("agent")
+            .and_then(|a| a.as_str())
+            .ok_or_else(|| CortexError::InvalidInput("agent is required".into()))?;
 
-        let prompt = arguments
-            .get("prompt")
-            .and_then(|p| p.as_str())
-            .ok_or_else(|| CortexError::InvalidInput("prompt is required".into()))?;
-
-        let subagent_type = arguments
-            .get("subagent_type")
+        let task = arguments
+            .get("task")
             .and_then(|t| t.as_str())
-            .unwrap_or("code");
+            .ok_or_else(|| CortexError::InvalidInput("task is required".into()))?;
 
-        let session_id = arguments.get("session_id").and_then(|s| s.as_str());
+        let context = arguments.get("context").and_then(|c| c.as_str());
 
-        // Generate a session ID for tracking
-        let new_session_id = session_id.map(String::from).unwrap_or_else(|| {
-            format!(
-                "sub_{}",
-                uuid::Uuid::new_v4()
-                    .to_string()
-                    .split('-')
-                    .next()
-                    .unwrap_or("unknown")
-            )
-        });
+        let await_result = arguments
+            .get("await_result")
+            .and_then(|a| a.as_bool())
+            .unwrap_or(true);
 
-        // Build response with task metadata
-        let output = format!(
+        let mut output = format!(
             r#"## Task Delegated
 
-**Session ID:** `{session_id}`
-**Type:** {subagent_type}
-**Description:** {description}
+**Agent:** `{}`
+**Task:** {}
+**Await Result:** {}
 
-### Instructions
-{prompt}
+"#,
+            agent, task, await_result
+        );
 
-### Status
-Task has been queued for execution by the orchestrator.
+        if let Some(ctx) = context {
+            output.push_str(&format!("**Context:** {}\n\n", ctx));
+        }
 
-The orchestrator will:
-1. Create a child session with the specified configuration
-2. Execute the subagent with the provided instructions
-3. Track tool calls and progress
-4. Return results when complete
-
-### To Continue This Task
-Use the Task tool with:
-```json
-{{
-  "session_id": "{session_id}",
-  "prompt": "Your follow-up instructions"
-}}
-```
-
----
-*Note: Full subagent execution requires orchestrator integration.*
-*The orchestrator handles actual subagent spawning and execution.*"#,
-            session_id = new_session_id,
-            subagent_type = subagent_type,
-            description = description,
-            prompt = prompt
+        output.push_str(
+            "The task has been queued for execution by the agent.\n\
+            The orchestrator will handle agent spawning and execution.",
         );
 
         Ok(ToolResult::success(output))
@@ -571,18 +460,20 @@ impl ToolHandler for ListSubagentsHandler {
         }
 
         // Custom agents
-        if include_custom && let Some(ref executor) = self.executor {
-            let custom_agents = executor.custom_agents().await;
-            if !custom_agents.is_empty() {
-                output.push_str("\n## Custom Agents\n\n");
-                output.push_str("| Name | Description | Source |\n");
-                output.push_str("|------|-------------|--------|\n");
+        if include_custom {
+            if let Some(ref executor) = self.executor {
+                let custom_agents = executor.custom_agents().await;
+                if !custom_agents.is_empty() {
+                    output.push_str("\n## Custom Agents\n\n");
+                    output.push_str("| Name | Description | Source |\n");
+                    output.push_str("|------|-------------|--------|\n");
 
-                for agent in custom_agents {
-                    output.push_str(&format!(
-                        "| `{}` | {} | {} |\n",
-                        agent.metadata.name, agent.metadata.description, agent.source
-                    ));
+                    for agent in custom_agents {
+                        output.push_str(&format!(
+                            "| `{}` | {} | {} |\n",
+                            agent.metadata.name, agent.metadata.description, agent.source
+                        ));
+                    }
                 }
             }
         }
@@ -617,20 +508,19 @@ mod tests {
         );
 
         let args = json!({
-            "description": "Test task",
-            "prompt": "Do something useful",
-            "subagent_type": "research",
-            "max_iterations": 5
+            "agent": "code-reviewer",
+            "task": "Review the authentication module",
+            "await_result": true
         });
 
         let params = handler.parse_params(args).unwrap();
-        assert_eq!(params.description, "Test task");
-        assert_eq!(params.subagent_type, SubagentType::Research);
-        assert_eq!(params.max_iterations, Some(5));
+        assert_eq!(params.agent, "code-reviewer");
+        assert_eq!(params.task, "Review the authentication module");
+        assert!(params.await_result);
     }
 
     #[test]
-    fn test_description_generation() {
+    fn test_task_params_with_context() {
         let handler = TaskHandler::with_executor(
             Arc::new(SubagentExecutor::new(
                 Arc::new(MockClient::new()),
@@ -642,11 +532,16 @@ mod tests {
         );
 
         let args = json!({
-            "prompt": "Analyze the database schema and identify potential improvements"
+            "agent": "doc-writer",
+            "task": "Generate API documentation",
+            "context": "Use OpenAPI 3.0 format",
+            "await_result": false
         });
 
         let params = handler.parse_params(args).unwrap();
-        assert_eq!(params.description, "Analyze the database schema and");
+        assert_eq!(params.agent, "doc-writer");
+        assert_eq!(params.context, Some("Use OpenAPI 3.0 format".to_string()));
+        assert!(!params.await_result);
     }
 
     #[tokio::test]
@@ -655,15 +550,14 @@ mod tests {
         let context = ToolContext::new(PathBuf::from("/project"));
 
         let args = json!({
-            "description": "Test task",
-            "prompt": "Do something",
-            "subagent_type": "research"
+            "agent": "test-agent",
+            "task": "Do something useful"
         });
 
         let result = handler.execute(args, &context).await.unwrap();
         assert!(result.success);
-        assert!(result.output.contains("Session ID"));
-        assert!(result.output.contains("research"));
+        assert!(result.output.contains("test-agent"));
+        assert!(result.output.contains("Do something useful"));
     }
 
     #[tokio::test]
@@ -717,10 +611,6 @@ mod tests {
             _request: crate::client::types::CompletionRequest,
         ) -> crate::error::Result<crate::client::types::CompletionResponse> {
             Err(crate::error::CortexError::Internal("Mock".into()))
-        }
-
-        async fn validate_auth(&self) -> crate::error::Result<()> {
-            Ok(())
         }
     }
 }

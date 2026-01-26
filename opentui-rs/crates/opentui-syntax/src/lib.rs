@@ -99,12 +99,16 @@
 #![warn(clippy::pedantic)]
 #![allow(clippy::module_name_repetitions)]
 #![allow(clippy::must_use_candidate)]
-#![allow(clippy::missing_errors_doc)]
 #![allow(clippy::unused_self)]
 #![allow(clippy::return_self_not_must_use)]
 #![allow(clippy::doc_markdown)]
 #![allow(clippy::redundant_closure_for_method_calls)]
 #![allow(clippy::map_unwrap_or)]
+#![allow(clippy::cast_possible_truncation)]
+#![allow(clippy::cast_sign_loss)]
+#![allow(clippy::uninlined_format_args)]
+#![allow(clippy::missing_errors_doc)]
+#![allow(clippy::reversed_empty_ranges)]
 
 pub mod highlighter;
 pub mod languages;

@@ -59,6 +59,7 @@ impl Theme {
     /// Creates a VS Code Dark+ inspired theme.
     ///
     /// This provides sensible defaults similar to VS Code's dark theme.
+    #[allow(clippy::too_many_lines)]
     pub fn vscode_dark() -> Self {
         let mut theme = Self::new();
 

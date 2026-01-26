@@ -1,4 +1,4 @@
-//! Cortex Sandbox - Cross-platform command sandboxing.
+//! Fabric Sandbox - Cross-platform command sandboxing.
 //!
 //! This module provides sandbox implementations for different platforms:
 //! - **Landlock** (Linux 5.13+) - File system access restriction

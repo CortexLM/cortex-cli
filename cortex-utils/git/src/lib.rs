@@ -1,44 +1,15 @@
-//! Git utilities for Cortex.
+//! Git utilities for Fabric.
 
 use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, Instant};
-
-/// Result of a git command execution
-#[derive(Debug, Clone)]
-pub struct GitOutput {
-    /// Standard output from the command
-    pub stdout: String,
-    /// Standard error from the command
-    pub stderr: String,
-    /// Whether the command succeeded
-    pub success: bool,
-}
-
-impl GitOutput {
-    /// Get stdout with leading/trailing whitespace trimmed
-    pub fn stdout_trimmed(&self) -> &str {
-        self.stdout.trim()
-    }
-}
-
-/// Run a git command and return its output
-pub fn run_git_command(args: &[&str], cwd: &Path) -> Result<GitOutput, std::io::Error> {
-    let output = Command::new("git").args(args).current_dir(cwd).output()?;
-
-    Ok(GitOutput {
-        stdout: String::from_utf8_lossy(&output.stdout).to_string(),
-        stderr: String::from_utf8_lossy(&output.stderr).to_string(),
-        success: output.status.success(),
-    })
-}
 
 /// Default timeout for git operations in seconds
 const DEFAULT_GIT_TIMEOUT_SECS: u64 = 30;
 
 /// Get the configured git timeout duration
 fn get_git_timeout() -> Duration {
-    std::env::var("cortex_GIT_TIMEOUT_SECS")
+    std::env::var("FABRIC_GIT_TIMEOUT_SECS")
         .ok()
         .and_then(|s| s.parse::<u64>().ok())
         .map(Duration::from_secs)

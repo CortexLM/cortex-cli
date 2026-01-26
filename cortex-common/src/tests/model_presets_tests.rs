@@ -4,12 +4,12 @@ use crate::model_presets::*;
 
 #[test]
 fn test_default_model() {
-    assert_eq!(DEFAULT_MODEL, "anthropic/claude-opus-4.5");
+    assert_eq!(DEFAULT_MODEL, "claude-opus-4-5-20251101");
 }
 
 #[test]
 fn test_default_provider() {
-    assert_eq!(DEFAULT_PROVIDER, "openrouter");
+    assert_eq!(DEFAULT_PROVIDER, "cortex");
 }
 
 #[test]

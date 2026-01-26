@@ -14,7 +14,7 @@ const DEFAULT_GIT_TIMEOUT_SECS: u64 = 30;
 
 /// Get the configured git timeout duration
 fn get_git_timeout() -> Duration {
-    std::env::var("cortex_GIT_TIMEOUT_SECS")
+    std::env::var("FABRIC_GIT_TIMEOUT_SECS")
         .ok()
         .and_then(|s| s.parse::<u64>().ok())
         .map(Duration::from_secs)

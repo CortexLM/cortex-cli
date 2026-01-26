@@ -1,10 +1,10 @@
-//! Cortex Storage - Centralized, OS-aware storage for Cortex.
+//! Fabric Storage - Centralized, OS-aware storage for Fabric.
 //!
-//! This crate provides unified storage management for Cortex across all platforms:
+//! This crate provides unified storage management for Fabric across all platforms:
 //!
-//! - **Windows**: `%APPDATA%\Cortex\`
-//! - **macOS**: `~/Library/Application Support/Cortex/`
-//! - **Linux**: `~/.local/share/Cortex/`
+//! - **Windows**: `%APPDATA%\Fabric\`
+//! - **macOS**: `~/Library/Application Support/Fabric/`
+//! - **Linux**: `~/.local/share/Fabric/`
 //!
 //! # Features
 //!
@@ -46,5 +46,5 @@ pub mod sessions;
 
 // Re-export main types at crate root
 pub use error::{Result, StorageError};
-pub use paths::{cortex_config_dir, cortex_data_dir, CortexPaths};
+pub use paths::{fabric_config_dir, fabric_data_dir, FabricPaths};
 pub use sessions::{SessionStorage, SessionSummary, StoredMessage, StoredSession, StoredToolCall};

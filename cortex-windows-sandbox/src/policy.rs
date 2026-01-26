@@ -134,9 +134,9 @@ impl SandboxPolicy {
             allow_network: false,
             allow_registry: false,
             max_processes: 50,
-            max_memory_per_process: 1024 * 1024 * 1024, // 1 GB
-            max_total_memory: 2 * 1024 * 1024 * 1024,   // 2 GB
-            allow_child_processes: true,                // Needed for most build tools
+            max_memory_per_process: 1 * 1024 * 1024 * 1024, // 1 GB
+            max_total_memory: 2 * 1024 * 1024 * 1024,       // 2 GB
+            allow_child_processes: true,                    // Needed for most build tools
             allow_clipboard: false,
             inherit_environment: false,
             allowed_env_vars: vec![

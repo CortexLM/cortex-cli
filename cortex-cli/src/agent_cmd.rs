@@ -7,31 +7,10 @@
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
-use cortex_engine::text_encoding::{Encoding, decode};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
-
-/// Read a file's contents, automatically detecting and handling various text encodings.
-///
-/// This function reads raw bytes from the file, detects the encoding (including UTF-16),
-/// and decodes it to a UTF-8 string. This is more robust than `std::fs::read_to_string`
-/// which only handles UTF-8.
-fn read_file_with_encoding(path: &Path) -> Result<String> {
-    let bytes =
-        std::fs::read(path).with_context(|| format!("Failed to read {}", path.display()))?;
-    let encoding = Encoding::detect(&bytes);
-    decode(&bytes, encoding)
-        .map(|cow| cow.into_owned())
-        .with_context(|| {
-            format!(
-                "Failed to decode file '{}' with encoding {}",
-                path.display(),
-                encoding.name()
-            )
-        })
-}
 
 /// Agent management CLI.
 #[derive(Debug, Parser)]
@@ -50,35 +29,6 @@ pub enum AgentSubcommand {
     Show(ShowArgs),
 
     /// Create a new agent interactively.
-    #[command(
-        long_about = "Create a new agent interactively.\n\n\
-            This command launches an interactive wizard that guides you through creating \
-            a custom agent. You can also use command-line flags to pre-fill values or \
-            skip the interactive prompts entirely with --non-interactive.\n\n\
-            REQUIRED FIELDS:\n  \
-            - name: Unique identifier for the agent (alphanumeric, hyphens, underscores)\n\n\
-            OPTIONAL FIELDS (prompted in interactive mode):\n  \
-            - description: What this agent does\n  \
-            - mode: primary (user-facing), subagent (invoked by others), or all (both)\n  \
-            - system_prompt: Instructions that define the agent's behavior\n  \
-            - allowed_tools: Which tools the agent can use (default: all)\n  \
-            - denied_tools: Which tools the agent cannot use\n  \
-            - temperature: Creativity level 0.0-2.0 (lower = more focused)\n  \
-            - model: Override the default language model\n  \
-            - color: Hex color code for UI display (e.g., #22c55e)",
-        after_help = "EXAMPLES:\n    \
-            # Interactive mode (recommended for first-time users)\n    \
-            cortex agent create\n\n    \
-            # Create with name pre-filled\n    \
-            cortex agent create --name my-helper\n\n    \
-            # Non-interactive with minimal required fields\n    \
-            cortex agent create --name my-agent --non-interactive\n\n    \
-            # AI-generated agent from description\n    \
-            cortex agent create --generate \"A Rust expert focused on memory safety\"\n\n\
-            AGENT FILE LOCATION:\n    \
-            Agents are saved to ~/.fabric/agents/<name>.md\n\n\
-            For more information, see: cortex agent show <name>"
-    )]
     Create(CreateArgs),
 
     /// Remove a user-defined agent.
@@ -119,42 +69,28 @@ pub struct ShowArgs {
 /// Arguments for create command.
 #[derive(Debug, Parser)]
 pub struct CreateArgs {
-    /// Agent name [REQUIRED in non-interactive mode].
-    ///
-    /// Unique identifier for the agent. Must contain only alphanumeric
-    /// characters, hyphens, and underscores. If not provided, interactive
-    /// mode will prompt for it.
+    /// Agent name (if not provided, interactive mode will prompt).
     #[arg(short, long)]
     pub name: Option<String>,
 
-    /// Brief description of what this agent does.
-    ///
-    /// Used in agent listings and help text. Defaults to "Custom agent: <name>".
+    /// Agent description.
     #[arg(short, long)]
     pub description: Option<String>,
 
     /// Agent mode: primary, subagent, or all.
-    ///
-    /// - primary: User-facing agent, appears in main agent selection
-    /// - subagent: Can only be invoked by other agents
-    /// - all: Available as both primary and subagent
-    #[arg(short, long, value_name = "MODE")]
+    #[arg(short, long)]
     pub mode: Option<String>,
 
-    /// Skip interactive prompts and use defaults for optional fields.
-    ///
-    /// Requires --name to be specified. Uses default values for description,
-    /// mode (primary), and system prompt.
+    /// Skip interactive prompts and use defaults.
     #[arg(long)]
     pub non_interactive: bool,
 
     /// Generate agent using AI from a natural language description.
-    ///
     /// Example: --generate "A Rust expert that helps with memory safety and performance"
     #[arg(short, long, value_name = "DESCRIPTION")]
     pub generate: Option<String>,
 
-    /// Model to use for AI generation.
+    /// Model to use for AI generation (default: gpt-4o).
     #[arg(long, default_value = "gpt-4o")]
     pub model: String,
 }
@@ -634,7 +570,8 @@ fn load_agents_from_dir(dir: &Path, source: AgentSource) -> Result<Vec<AgentInfo
 
 /// Load an agent from a markdown file with YAML frontmatter.
 fn load_agent_from_md(path: &Path, source: AgentSource) -> Result<AgentInfo> {
-    let content = read_file_with_encoding(path)?;
+    let content = std::fs::read_to_string(path)
+        .with_context(|| format!("Failed to read {}", path.display()))?;
 
     let (frontmatter, body) = parse_frontmatter(&content)?;
 
@@ -663,7 +600,8 @@ fn load_agent_from_md(path: &Path, source: AgentSource) -> Result<AgentInfo> {
 
 /// Load an agent from a JSON file.
 fn load_agent_from_json(path: &Path, source: AgentSource) -> Result<AgentInfo> {
-    let content = read_file_with_encoding(path)?;
+    let content = std::fs::read_to_string(path)
+        .with_context(|| format!("Failed to read {}", path.display()))?;
 
     let frontmatter: AgentFrontmatter = serde_json::from_str(&content)
         .with_context(|| format!("Failed to parse {}", path.display()))?;
@@ -672,7 +610,7 @@ fn load_agent_from_json(path: &Path, source: AgentSource) -> Result<AgentInfo> {
     let prompt = if let Some(parent) = path.parent() {
         let prompt_file = parent.join("prompt.md");
         if prompt_file.exists() {
-            Some(read_file_with_encoding(&prompt_file)?)
+            Some(std::fs::read_to_string(&prompt_file)?)
         } else {
             None
         }
@@ -730,7 +668,7 @@ async fn run_list(args: ListArgs) -> Result<()> {
     let agents = load_all_agents()?;
 
     // Filter agents
-    let mut filtered: Vec<_> = agents
+    let filtered: Vec<_> = agents
         .iter()
         .filter(|a| {
             // Filter by visibility
@@ -747,9 +685,6 @@ async fn run_list(args: ListArgs) -> Result<()> {
             true
         })
         .collect();
-
-    // Sort agents alphabetically by name for deterministic output
-    filtered.sort_by(|a, b| a.name.cmp(&b.name));
 
     if args.json {
         let json = serde_json::to_string_pretty(&filtered)?;
@@ -805,89 +740,32 @@ async fn run_list(args: ListArgs) -> Result<()> {
         .filter(|a| matches!(a.mode, AgentMode::Subagent | AgentMode::All))
         .count();
 
-    println!(
-        "\nTotal: {} agents ({} primary, {} subagents)",
-        filtered.len(),
-        primary_count,
-        subagent_count
-    );
+    // Calculate hidden agents count
+    let hidden_count = if !args.all {
+        agents.len() - filtered.len()
+    } else {
+        0
+    };
+
+    if hidden_count > 0 {
+        println!(
+            "\nShowing {} agents ({} primary, {} subagents, {} hidden - use --all to show all)",
+            filtered.len(),
+            primary_count,
+            subagent_count,
+            hidden_count
+        );
+    } else {
+        println!(
+            "\nTotal: {} agents ({} primary, {} subagents)",
+            filtered.len(),
+            primary_count,
+            subagent_count
+        );
+    }
     println!("\nUse 'Cortex Agent show <name>' for details.");
 
     Ok(())
-}
-
-/// Parse a hex color string (e.g., "#22c55e") into RGB components.
-fn parse_hex_color(hex: &str) -> Option<(u8, u8, u8)> {
-    let hex = hex.trim_start_matches('#');
-    if hex.len() != 6 {
-        return None;
-    }
-    let r = u8::from_str_radix(&hex[0..2], 16).ok()?;
-    let g = u8::from_str_radix(&hex[2..4], 16).ok()?;
-    let b = u8::from_str_radix(&hex[4..6], 16).ok()?;
-    Some((r, g, b))
-}
-
-/// Get a human-readable approximate color name from RGB values.
-fn approximate_color_name(r: u8, g: u8, b: u8) -> &'static str {
-    // Convert to HSL-like heuristics for color naming
-    let max = r.max(g).max(b);
-    let min = r.min(g).min(b);
-    let lightness = (max as u16 + min as u16) / 2;
-
-    // Check for grayscale colors
-    if max - min < 20 {
-        return if lightness < 50 {
-            "black"
-        } else if lightness > 200 {
-            "white"
-        } else {
-            "gray"
-        };
-    }
-
-    // Determine dominant color
-    if r >= g && r >= b {
-        if r > 200 && g < 100 && b < 100 {
-            "red"
-        } else if g > 100 {
-            "orange"
-        } else if b > 100 {
-            "pink"
-        } else {
-            "red"
-        }
-    } else if g >= r && g >= b {
-        if b > 150 {
-            "cyan"
-        } else if r > 150 {
-            "yellow"
-        } else {
-            "green"
-        }
-    } else {
-        // Blue dominant
-        if r > 150 {
-            "purple"
-        } else if g > 150 {
-            "cyan"
-        } else {
-            "blue"
-        }
-    }
-}
-
-/// Format a hex color with a visual preview and approximate color name.
-fn format_color_with_preview(hex: &str) -> String {
-    if let Some((r, g, b)) = parse_hex_color(hex) {
-        let color_name = approximate_color_name(r, g, b);
-        // Use ANSI true color escape codes: \x1b[48;2;R;G;Bm for background
-        // Display a colored block followed by the hex code and color name
-        format!("\x1b[48;2;{r};{g};{b}m  \x1b[0m {hex} ({color_name})")
-    } else {
-        // If parsing fails, just return the hex string
-        hex.to_string()
-    }
 }
 
 /// Show agent details command.
@@ -920,10 +798,7 @@ async fn run_show(args: ShowArgs) -> Result<()> {
     println!("Source: {}", agent.source);
     println!("Native: {}", agent.native);
     println!("Hidden: {}", agent.hidden);
-    println!(
-        "Can Delegate: {} (allows spawning sub-agents)",
-        if agent.can_delegate { "yes" } else { "no" }
-    );
+    println!("Can Delegate: {}", agent.can_delegate);
 
     if let Some(ref model) = agent.model {
         println!("Model: {model}");
@@ -942,7 +817,7 @@ async fn run_show(args: ShowArgs) -> Result<()> {
     }
 
     if let Some(ref color) = agent.color {
-        println!("Color: {}", format_color_with_preview(color));
+        println!("Color: {color}");
     }
 
     if !agent.tags.is_empty() {
@@ -1041,7 +916,12 @@ async fn run_create(args: CreateArgs) -> Result<()> {
         input
     };
 
-    // Validate name
+    // Validate name is not empty or whitespace-only
+    if name.trim().is_empty() {
+        bail!("Error: Agent name cannot be empty");
+    }
+
+    // Validate name characters
     if !name
         .chars()
         .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
@@ -1277,13 +1157,7 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         .ok_or_else(|| anyhow::anyhow!("Agent '{}' not found", args.name))?;
 
     if agent.native {
-        bail!(
-            "Cannot remove built-in agent '{}'. \
-            Tip: You can create a custom version of this agent using \
-            'cortex agent create' with similar settings, or copy it to \
-            ~/.cortex/agents/ and modify it there.",
-            args.name
-        );
+        bail!("Cannot remove built-in agent '{}'", args.name);
     }
 
     let path = agent
@@ -1354,7 +1228,7 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
         }
     }
 
-    println!("🤖 Cortex AI Agent Generator");
+    println!("🤖 Fabric AI Agent Generator");
     println!("{}", "=".repeat(40));
     println!();
 
@@ -1374,6 +1248,11 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
         }
         input
     };
+
+    // Validate model argument
+    if args.model.trim().is_empty() {
+        bail!("Error: Model name cannot be empty");
+    }
 
     println!();
     println!("🔄 Generating agent configuration...");
@@ -1451,6 +1330,11 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
                     Some(&generated.identifier),
                 )?;
 
+                // Validate that new name is not empty or whitespace-only
+                if new_name.trim().is_empty() {
+                    bail!("Error: Agent name cannot be empty");
+                }
+
                 let final_agent = if new_name != generated.identifier {
                     GeneratedAgent {
                         identifier: new_name.to_lowercase().replace([' ', '-'], "_"),
@@ -1476,6 +1360,11 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
 
 /// Save a generated agent to disk.
 fn save_generated_agent(agent: &cortex_engine::agent::GeneratedAgent) -> Result<()> {
+    // Validate agent identifier is not empty
+    if agent.identifier.trim().is_empty() {
+        bail!("Error: Agent name cannot be empty");
+    }
+
     let agents_dir = get_agents_dir()?;
     std::fs::create_dir_all(&agents_dir)?;
 
@@ -1511,7 +1400,7 @@ fn save_generated_agent(agent: &cortex_engine::agent::GeneratedAgent) -> Result<
         agent.identifier
     );
     println!(
-        "   Use 'Cortex -a {}' to start a session with this agent.",
+        "   Use 'fabric -a {}' to start a session with this agent.",
         agent.identifier
     );
 
@@ -1642,49 +1531,5 @@ This is the system prompt.
         assert!(agents.iter().any(|a| a.name == "build"));
         assert!(agents.iter().any(|a| a.name == "plan"));
         assert!(agents.iter().any(|a| a.name == "explore"));
-    }
-
-    #[test]
-    fn test_parse_hex_color() {
-        // Valid hex colors
-        assert_eq!(parse_hex_color("#22c55e"), Some((0x22, 0xc5, 0x5e)));
-        assert_eq!(parse_hex_color("#3b82f6"), Some((0x3b, 0x82, 0xf6)));
-        assert_eq!(parse_hex_color("#ffffff"), Some((255, 255, 255)));
-        assert_eq!(parse_hex_color("#000000"), Some((0, 0, 0)));
-        assert_eq!(parse_hex_color("ff0000"), Some((255, 0, 0))); // Without #
-
-        // Invalid hex colors
-        assert_eq!(parse_hex_color("#fff"), None); // Too short
-        assert_eq!(parse_hex_color("#fffffff"), None); // Too long
-        assert_eq!(parse_hex_color(""), None);
-    }
-
-    #[test]
-    fn test_approximate_color_name() {
-        // Green color (#22c55e -> rgb(34, 197, 94))
-        assert_eq!(approximate_color_name(34, 197, 94), "green");
-        // Blue color (#3b82f6 -> rgb(59, 130, 246))
-        assert_eq!(approximate_color_name(59, 130, 246), "blue");
-        // Red color
-        assert_eq!(approximate_color_name(255, 50, 50), "red");
-        // White
-        assert_eq!(approximate_color_name(255, 255, 255), "white");
-        // Black
-        assert_eq!(approximate_color_name(10, 10, 10), "black");
-        // Gray
-        assert_eq!(approximate_color_name(128, 128, 128), "gray");
-    }
-
-    #[test]
-    fn test_format_color_with_preview() {
-        // Test with valid color
-        let result = format_color_with_preview("#22c55e");
-        assert!(result.contains("#22c55e"));
-        assert!(result.contains("green"));
-        assert!(result.contains("\x1b[")); // Contains ANSI escape codes
-
-        // Test with invalid color (should return as-is)
-        let result = format_color_with_preview("invalid");
-        assert_eq!(result, "invalid");
     }
 }

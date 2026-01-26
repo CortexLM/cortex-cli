@@ -16,7 +16,7 @@ pub enum SystemPromptError {
 
 pub type Result<T> = std::result::Result<T, SystemPromptError>;
 
-const DEFAULT_SYSTEM_PROMPT: &str = include_str!("../../../../../cortex-new/SYSTEM_PROMPT.md");
+const DEFAULT_SYSTEM_PROMPT: &str = include_str!("../../../cortex_prompt.txt");
 
 pub fn load_system_prompt(path: Option<&Path>) -> Result<String> {
     match path {

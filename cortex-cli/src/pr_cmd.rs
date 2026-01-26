@@ -1,7 +1,7 @@
 //! Pull Request checkout command.
 //!
 //! Provides commands for working with GitHub pull requests:
-//! - `Cortex pr <number>` - Checkout a PR branch locally
+//! - `fabric pr <number>` - Checkout a PR branch locally
 //!
 //! SECURITY: All git command arguments are validated and passed as separate
 //! arguments to prevent shell injection attacks.
@@ -53,27 +53,6 @@ fn validate_refspec(refspec: &str) -> Result<()> {
     Ok(())
 }
 
-/// Maximum reasonable PR number threshold.
-/// GitHub PR numbers are sequential and unlikely to exceed this value.
-/// This prevents wasting API calls on obviously invalid PR numbers.
-const MAX_REASONABLE_PR_NUMBER: u64 = 10_000_000;
-
-/// Validates that a PR number is within a reasonable range before making API calls.
-/// This prevents wasting API rate limit quota on obviously invalid PR numbers.
-fn validate_pr_number(pr_number: u64) -> Result<()> {
-    if pr_number == 0 {
-        bail!("Invalid PR number: PR numbers must be greater than 0.");
-    }
-    if pr_number > MAX_REASONABLE_PR_NUMBER {
-        bail!(
-            "Invalid PR number: {} exceeds the maximum reasonable PR number ({}).",
-            pr_number,
-            MAX_REASONABLE_PR_NUMBER
-        );
-    }
-    Ok(())
-}
-
 /// Pull Request CLI.
 #[derive(Debug, Parser)]
 pub struct PrCli {
@@ -84,7 +63,7 @@ pub struct PrCli {
     #[arg(short, long)]
     pub path: Option<PathBuf>,
 
-    /// Force checkout even if there are uncommitted changes (WARNING: uncommitted changes will be lost).
+    /// Force checkout even if there are uncommitted changes.
     #[arg(short, long)]
     pub force: bool,
 
@@ -95,10 +74,6 @@ pub struct PrCli {
     /// GitHub token for API access (for private repos).
     #[arg(long)]
     pub token: Option<String>,
-
-    /// GitHub repository in "owner/repo" format. Required when using --info outside a git repository.
-    #[arg(short, long)]
-    pub repo: Option<String>,
 }
 
 impl PrCli {
@@ -108,57 +83,33 @@ impl PrCli {
     }
 }
 
-/// Parse a repository string in "owner/repo" format.
-fn parse_repo_arg(repo_arg: &str) -> Result<(String, String)> {
-    let parts: Vec<&str> = repo_arg.split('/').collect();
-    if parts.len() != 2 || parts[0].is_empty() || parts[1].is_empty() {
-        bail!(
-            "Invalid repository format: '{}'. Expected 'owner/repo' format.",
-            repo_arg
-        );
-    }
-    Ok((parts[0].to_string(), parts[1].to_string()))
-}
-
 /// Checkout a pull request branch.
 async fn run_pr_checkout(args: PrCli) -> Result<()> {
     use cortex_engine::github::GitHubClient;
 
+    let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
     let pr_number = args.number;
 
-    // Validate PR number locally before making any API calls
-    validate_pr_number(pr_number)?;
+    // Validate PR number is positive
+    if pr_number == 0 {
+        bail!("Error: PR number must be a positive integer");
+    }
 
-    // Determine the repository - either from --repo flag or from git remote
-    let repository = if let Some(ref repo_arg) = args.repo {
-        // Use the provided --repo flag
-        let (owner, repo) = parse_repo_arg(repo_arg)?;
-        format!("{}/{}", owner, repo)
-    } else {
-        // Need to be in a git repository to determine owner/repo
-        let repo_path = args.path.clone().unwrap_or_else(|| PathBuf::from("."));
+    // Change to repo directory
+    std::env::set_current_dir(&repo_path)
+        .with_context(|| format!("Failed to change to directory: {}", repo_path.display()))?;
 
-        // Change to repo directory
-        std::env::set_current_dir(&repo_path)
-            .with_context(|| format!("Failed to change to directory: {}", repo_path.display()))?;
+    // Check if we're in a git repo
+    if !repo_path.join(".git").exists() {
+        bail!("Not a git repository. Run this command from a git repository root.");
+    }
 
-        // Check if we're in a git repo
-        if !repo_path.join(".git").exists() {
-            if args.info {
-                bail!(
-                    "Not a git repository. Use --repo owner/repo to specify the repository when using --info outside a git repository."
-                );
-            }
-            bail!("Not a git repository. Run this command from a git repository root.");
-        }
+    // Get the remote URL to determine owner/repo
+    let remote_url = get_git_remote_url()?;
+    let (owner, repo) = parse_github_url(&remote_url)
+        .with_context(|| format!("Failed to parse GitHub URL: {}", remote_url))?;
 
-        // Get the remote URL to determine owner/repo
-        let remote_url = get_git_remote_url()?;
-        let (owner, repo) = parse_github_url(&remote_url)
-            .with_context(|| format!("Failed to parse GitHub URL: {}", remote_url))?;
-
-        format!("{}/{}", owner, repo)
-    };
+    let repository = format!("{}/{}", owner, repo);
 
     println!("🔀 Pull Request #{}", pr_number);
     println!("{}", "=".repeat(40));
@@ -182,17 +133,17 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
         "Base: {} ← Head: {}",
         pr_info.base_branch, pr_info.head_branch
     );
-    if let Some(ref body) = pr_info.body
-        && !body.is_empty()
-    {
-        println!();
-        println!("Description:");
-        // Truncate long descriptions
-        let preview: String = body.chars().take(500).collect();
-        if body.len() > 500 {
-            println!("  {}...", preview);
-        } else {
-            println!("  {}", preview);
+    if let Some(ref body) = pr_info.body {
+        if !body.is_empty() {
+            println!();
+            println!("Description:");
+            // Truncate long descriptions
+            let preview: String = body.chars().take(500).collect();
+            if body.len() > 500 {
+                println!("  {}...", preview);
+            } else {
+                println!("  {}", preview);
+            }
         }
     }
     println!();
@@ -201,17 +152,6 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     if args.info {
         println!("URL: https://github.com/{}/pull/{}", repository, pr_number);
         return Ok(());
-    }
-
-    // For checkout operations, we need to be in a git repository
-    // This check is needed when --repo was provided but --info was not
-    if args.repo.is_some() {
-        let repo_path = args.path.clone().unwrap_or_else(|| PathBuf::from("."));
-        std::env::set_current_dir(&repo_path)
-            .with_context(|| format!("Failed to change to directory: {}", repo_path.display()))?;
-        if !repo_path.join(".git").exists() {
-            bail!("Not a git repository. Checkout operations require a git repository.");
-        }
     }
 
     // Check for uncommitted changes
@@ -389,92 +329,22 @@ mod tests {
 
     #[test]
     fn test_parse_github_url_ssh() {
-        let (owner, repo) = parse_github_url("git@github.com:Cortex-ai/Cortex.git").unwrap();
-        assert_eq!(owner, "Cortex-ai");
-        assert_eq!(repo, "Cortex");
+        let (owner, repo) = parse_github_url("git@github.com:fabric-ai/fabric.git").unwrap();
+        assert_eq!(owner, "fabric-ai");
+        assert_eq!(repo, "fabric");
     }
 
     #[test]
     fn test_parse_github_url_https() {
-        let (owner, repo) = parse_github_url("https://github.com/Cortex-ai/Cortex.git").unwrap();
-        assert_eq!(owner, "Cortex-ai");
-        assert_eq!(repo, "Cortex");
+        let (owner, repo) = parse_github_url("https://github.com/fabric-ai/fabric.git").unwrap();
+        assert_eq!(owner, "fabric-ai");
+        assert_eq!(repo, "fabric");
     }
 
     #[test]
     fn test_parse_github_url_https_no_git() {
-        let (owner, repo) = parse_github_url("https://github.com/Cortex-ai/Cortex").unwrap();
-        assert_eq!(owner, "Cortex-ai");
-        assert_eq!(repo, "Cortex");
-    }
-
-    #[test]
-    fn test_validate_pr_number_valid() {
-        assert!(validate_pr_number(1).is_ok());
-        assert!(validate_pr_number(100).is_ok());
-        assert!(validate_pr_number(12345).is_ok());
-        assert!(validate_pr_number(MAX_REASONABLE_PR_NUMBER).is_ok());
-    }
-
-    #[test]
-    fn test_validate_pr_number_zero() {
-        let result = validate_pr_number(0);
-        assert!(result.is_err());
-        assert!(
-            result
-                .unwrap_err()
-                .to_string()
-                .contains("must be greater than 0")
-        );
-    }
-
-    #[test]
-    fn test_validate_pr_number_too_large() {
-        let result = validate_pr_number(999_999_999_999);
-        assert!(result.is_err());
-        assert!(
-            result
-                .unwrap_err()
-                .to_string()
-                .contains("exceeds the maximum")
-        );
-    }
-
-    #[test]
-    fn test_validate_pr_number_boundary() {
-        // Just above the limit should fail
-        let result = validate_pr_number(MAX_REASONABLE_PR_NUMBER + 1);
-        assert!(result.is_err());
-    }
-
-    #[test]
-    fn test_parse_repo_arg_valid() {
-        let (owner, repo) = parse_repo_arg("CortexLM/cortex-cli").unwrap();
-        assert_eq!(owner, "CortexLM");
-        assert_eq!(repo, "cortex-cli");
-    }
-
-    #[test]
-    fn test_parse_repo_arg_invalid_no_slash() {
-        let result = parse_repo_arg("invalid");
-        assert!(result.is_err());
-    }
-
-    #[test]
-    fn test_parse_repo_arg_invalid_empty_owner() {
-        let result = parse_repo_arg("/repo");
-        assert!(result.is_err());
-    }
-
-    #[test]
-    fn test_parse_repo_arg_invalid_empty_repo() {
-        let result = parse_repo_arg("owner/");
-        assert!(result.is_err());
-    }
-
-    #[test]
-    fn test_parse_repo_arg_invalid_too_many_slashes() {
-        let result = parse_repo_arg("owner/repo/extra");
-        assert!(result.is_err());
+        let (owner, repo) = parse_github_url("https://github.com/fabric-ai/fabric").unwrap();
+        assert_eq!(owner, "fabric-ai");
+        assert_eq!(repo, "fabric");
     }
 }

@@ -11,6 +11,7 @@ use serde_json::Value;
 
 use super::{ToolContext, ToolHandler, ToolResult};
 use crate::error::Result;
+use cortex_common::create_client_with_timeout;
 
 /// Handler for image generation tool.
 pub struct ImageGenerateHandler {
@@ -180,27 +181,25 @@ impl ImageGenerateHandler {
     /// Create a new image generation handler.
     pub fn new() -> Self {
         Self {
-            client: reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(120))
-                .build()
-                .unwrap_or_else(|_| reqwest::Client::new()),
+            client: create_client_with_timeout(std::time::Duration::from_secs(120))
+                .expect("HTTP client"),
         }
     }
 
     /// Get API key from environment or config.
     fn get_api_key(&self) -> Option<String> {
         // Try environment variable first
-        if let Ok(key) = std::env::var("OPENAI_API_KEY")
-            && !key.is_empty()
-        {
-            return Some(key);
+        if let Ok(key) = std::env::var("OPENAI_API_KEY") {
+            if !key.is_empty() {
+                return Some(key);
+            }
         }
 
-        // Try cortex_OPENAI_API_KEY
-        if let Ok(key) = std::env::var("cortex_OPENAI_API_KEY")
-            && !key.is_empty()
-        {
-            return Some(key);
+        // Try FABRIC_OPENAI_API_KEY
+        if let Ok(key) = std::env::var("FABRIC_OPENAI_API_KEY") {
+            if !key.is_empty() {
+                return Some(key);
+            }
         }
 
         None

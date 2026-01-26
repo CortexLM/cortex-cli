@@ -14,7 +14,7 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use tracing::{debug, error, info};
 
-use cortex_common::create_default_client;
+use crate::api_client::create_default_client;
 use crate::error::{CortexError, Result};
 
 // ============================================================================
@@ -289,7 +289,7 @@ impl BillingClient {
     pub fn new() -> Result<Self> {
         let base_url =
             std::env::var("CORTEX_API_URL").unwrap_or_else(|_| DEFAULT_API_URL.to_string());
-        let client = create_default_client().map_err(CortexError::internal)?;
+        let client = create_default_client()?;
 
         Ok(Self {
             client,
@@ -300,7 +300,7 @@ impl BillingClient {
 
     /// Creates a billing client with explicit base URL.
     pub fn with_base_url(base_url: String) -> Result<Self> {
-        let client = create_default_client().map_err(CortexError::internal)?;
+        let client = create_default_client()?;
 
         Ok(Self {
             client,

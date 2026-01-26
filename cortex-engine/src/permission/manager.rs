@@ -338,25 +338,26 @@ impl PermissionManager {
         let patterns = self.patterns.read().await;
 
         // Check command patterns
-        if let Some(ref cmd) = context.command
-            && let Some(pattern) = patterns.match_command(cmd)
-        {
-            return Some(pattern.response);
+        if let Some(ref cmd) = context.command {
+            if let Some(pattern) = patterns.match_command(cmd) {
+                return Some(pattern.response);
+            }
         }
 
         // Check path patterns
-        if let Some(ref path) = context.file_path
-            && let Some(pattern) = patterns.match_path(path)
-        {
-            return Some(pattern.response);
+        if let Some(ref path) = context.file_path {
+            if let Some(pattern) = patterns.match_path(path) {
+                return Some(pattern.response);
+            }
         }
 
         // For shell/bash, check if it's a dangerous command
-        if (tool == "bash" || tool == "shell")
-            && let Some(ref cmd) = context.command
-            && patterns.is_dangerous_command(cmd)
-        {
-            return Some(PermissionResponse::Deny);
+        if tool == "bash" || tool == "shell" {
+            if let Some(ref cmd) = context.command {
+                if patterns.is_dangerous_command(cmd) {
+                    return Some(PermissionResponse::Deny);
+                }
+            }
         }
 
         None
@@ -421,37 +422,37 @@ impl PermissionManager {
         }
 
         // If we have a prompt callback, use it
-        if let Some(ref callback) = self.prompt_callback
-            && let Some(response) = callback(prompt.clone())
-        {
-            // Process the response
-            let perm_response = response.to_permission_response();
-            let scope = response.to_scope();
+        if let Some(ref callback) = self.prompt_callback {
+            if let Some(response) = callback(prompt.clone()) {
+                // Process the response
+                let perm_response = response.to_permission_response();
+                let scope = response.to_scope();
 
-            // Store the permission if needed
-            if scope != PermissionScope::Once {
-                let permission =
-                    Permission::new(&prompt.tool, &prompt.pattern, perm_response, scope);
-                self.storage.grant(permission.clone()).await?;
+                // Store the permission if needed
+                if scope != PermissionScope::Once {
+                    let permission =
+                        Permission::new(&prompt.tool, &prompt.pattern, perm_response, scope);
+                    self.storage.grant(permission.clone()).await?;
 
+                    if perm_response == PermissionResponse::Allow {
+                        return Ok(PermissionCheckResult::granted(Some(permission), false));
+                    } else {
+                        return Ok(PermissionCheckResult::denied(
+                            Some(permission),
+                            "User denied permission",
+                        ));
+                    }
+                }
+
+                // One-time response
                 if perm_response == PermissionResponse::Allow {
-                    return Ok(PermissionCheckResult::granted(Some(permission), false));
+                    return Ok(PermissionCheckResult::granted(None, false));
                 } else {
                     return Ok(PermissionCheckResult::denied(
-                        Some(permission),
+                        None,
                         "User denied permission",
                     ));
                 }
-            }
-
-            // One-time response
-            if perm_response == PermissionResponse::Allow {
-                return Ok(PermissionCheckResult::granted(None, false));
-            } else {
-                return Ok(PermissionCheckResult::denied(
-                    None,
-                    "User denied permission",
-                ));
             }
         }
 

@@ -1,7 +1,7 @@
 //! Run command for non-interactive Cortex CLI execution.
 //!
 //! Provides a comprehensive run command similar to OpenCode's run functionality:
-//! - `Cortex run [message..]` - Execute with a message prompt
+//! - `fabric run [message..]` - Execute with a message prompt
 //! - `--command` - Execute a predefined command
 //! - `--continue/-c` - Continue the last session
 //! - `--session/-s` - Specify session ID to continue
@@ -26,7 +26,8 @@ use std::io::{self, BufRead, IsTerminal, Read, Write};
 use std::path::PathBuf;
 use std::time::Duration;
 
-use cortex_engine::Session;
+use cortex_engine::rollout::get_rollout_path;
+use cortex_engine::{Session, list_sessions};
 use cortex_protocol::{ConversationId, EventMsg, Op, Submission, UserInput};
 
 /// Output format options.
@@ -57,7 +58,7 @@ impl std::fmt::Display for OutputFormat {
 pub struct RunCli {
     /// Message to send to the AI agent.
     /// Multiple arguments are joined with spaces.
-    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+    #[arg(trailing_var_arg = true)]
     pub message: Vec<String>,
 
     /// Execute a predefined command instead of a prompt.
@@ -240,22 +241,25 @@ impl RunCli {
     /// Run the command.
     pub async fn run(self) -> Result<()> {
         // Validate temperature if provided
-        if let Some(temp) = self.temperature
-            && !(0.0..=2.0).contains(&temp)
-        {
-            bail!("Temperature must be between 0.0 and 2.0, got {temp}");
+        if let Some(temp) = self.temperature {
+            if !(0.0..=2.0).contains(&temp) {
+                bail!("Temperature must be between 0.0 and 2.0, got {temp}");
+            }
         }
 
         // Validate top_p if provided
-        if let Some(top_p) = self.top_p
-            && !(0.0..=1.0).contains(&top_p)
-        {
-            bail!("top-p must be between 0.0 and 1.0, got {top_p}");
+        if let Some(top_p) = self.top_p {
+            if !(0.0..=1.0).contains(&top_p) {
+                bail!("top-p must be between 0.0 and 1.0, got {top_p}");
+            }
         }
 
-        // Check if original message args are all whitespace (before quote-wrapping)
-        // This catches cases like `cortex run "   "` which would otherwise pass validation
-        let message_args_all_whitespace = self.message.iter().all(|s| s.trim().is_empty());
+        // Validate command is not empty if provided
+        if let Some(ref cmd) = self.command {
+            if cmd.trim().is_empty() {
+                bail!("Error: Command cannot be empty");
+            }
+        }
 
         // Build the message from arguments
         let mut message = self
@@ -272,12 +276,10 @@ impl RunCli {
             .join(" ");
 
         // Read from stdin if not a TTY (piped input)
-        let mut has_stdin_content = false;
         if !io::stdin().is_terminal() {
             let mut stdin_content = String::new();
             io::stdin().lock().read_to_string(&mut stdin_content)?;
-            if !stdin_content.trim().is_empty() {
-                has_stdin_content = true;
+            if !stdin_content.is_empty() {
                 if !message.is_empty() {
                     message.push('\n');
                 }
@@ -286,8 +288,7 @@ impl RunCli {
         }
 
         // Validate we have something to do
-        // Use the pre-quote-wrap check for message args to catch whitespace-only prompts
-        if message_args_all_whitespace && !has_stdin_content && self.command.is_none() {
+        if message.trim().is_empty() && self.command.is_none() {
             bail!("You must provide a message or a --command");
         }
 
@@ -303,12 +304,12 @@ impl RunCli {
             let title = self.title.as_ref().map(|t| {
                 if t.is_empty() {
                     // Use truncated prompt as title
-
-                    if message.len() > 50 {
+                    let truncated = if message.len() > 50 {
                         format!("{}...", &message[..50])
                     } else {
                         message.clone()
-                    }
+                    };
+                    truncated
                 } else {
                     t.clone()
                 }
@@ -347,19 +348,6 @@ impl RunCli {
             let metadata = std::fs::metadata(&resolved_path).with_context(|| {
                 format!("Failed to read file metadata: {}", resolved_path.display())
             })?;
-
-            if !metadata.is_file() && !metadata.is_dir() {
-                bail!(
-                    "File is not a regular file or directory: {}",
-                    file_path.display()
-                );
-            }
-
-            // Max file size check (e.g. 10MB) to prevent OOM
-            const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
-            if metadata.len() > MAX_FILE_SIZE {
-                bail!("File too large (max 10MB): {}", file_path.display());
-            }
 
             let filename = resolved_path
                 .file_name()
@@ -402,7 +390,7 @@ impl RunCli {
             eprintln!("Attachments: {}", attachments.len());
         }
 
-        // TODO: Implement full server attachment when Cortex SDK client is available
+        // TODO: Implement full server attachment when fabric SDK client is available
         // For now, fall back to local execution with a warning
         eprintln!("Warning: Server attachment not yet fully implemented, running locally");
         self.run_local(message, attachments, session_mode).await
@@ -418,18 +406,18 @@ impl RunCli {
         let is_json = matches!(self.format, OutputFormat::Json | OutputFormat::Jsonl);
         let is_terminal = io::stdout().is_terminal();
 
-        // Create or resume session with CLI overrides
-        let overrides = cortex_engine::ConfigOverrides {
-            model: self.model.clone(),
-            cwd: self.cwd.clone(),
-            ..Default::default()
-        };
-        let config = cortex_engine::Config::load_sync(overrides).unwrap_or_default();
+        // Create or resume session
+        let mut config = cortex_engine::Config::default();
+
+        // Set agent if provided
+        if let Some(ref agent_name) = self.agent {
+            config.current_agent = Some(agent_name.clone());
+        }
 
         // Initialize custom command registry if not already initialized
         let project_root = self.cwd.clone().or_else(|| std::env::current_dir().ok());
         let _custom_registry = cortex_engine::init_custom_command_registry(
-            &config.cortex_home,
+            &config.fabric_home,
             project_root.as_deref(),
         );
         if let Err(e) = _custom_registry.scan().await {
@@ -441,7 +429,7 @@ impl RunCli {
         // Handle session resumption if needed
         let session_id = match session_mode {
             SessionMode::ContinueLast => {
-                let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+                let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
                 if sessions.is_empty() {
                     bail!("No sessions found to continue");
                 }
@@ -453,18 +441,21 @@ impl RunCli {
                 // Full implementation would load the session state
                 uuid::Uuid::new_v4().to_string()
             }
-            SessionMode::Continue(ref id) => {
+            SessionMode::Continue(id) => {
+                // Validate that the session exists before continuing
+                let conversation_id = resolve_session_id(&id, &config.fabric_home)?;
+                let validated_id = conversation_id.to_string();
                 if self.verbose {
-                    eprintln!("Continuing session: {id}");
+                    eprintln!("Continuing session: {validated_id}");
                 }
-                id.clone()
+                validated_id
             }
-            SessionMode::New { ref title } => {
+            SessionMode::New { title } => {
                 let id = uuid::Uuid::new_v4().to_string();
-                if let Some(t) = title
-                    && self.verbose
-                {
-                    eprintln!("New session: {id} (title: {t})");
+                if let Some(ref t) = title {
+                    if self.verbose {
+                        eprintln!("New session: {id} (title: {t})");
+                    }
                 }
                 id
             }
@@ -502,7 +493,7 @@ impl RunCli {
             // Try to get the custom command registry
             if let Some(registry) = cortex_engine::try_custom_command_registry() {
                 // Try to execute the custom command
-                let ctx = cortex_engine::TemplateContext::new(message).with_cwd(
+                let ctx = cortex_engine::TemplateContext::new(message.clone()).with_cwd(
                     std::env::current_dir()
                         .unwrap_or_default()
                         .to_string_lossy()
@@ -547,7 +538,6 @@ impl RunCli {
         let mut event_count = 0u64;
         let mut streaming_started = false;
         let mut error_occurred = false;
-        let mut completed = false;
 
         // Set up timeout if specified
         let timeout_duration = if self.timeout > 0 {
@@ -560,12 +550,11 @@ impl RunCli {
 
         while let Ok(event) = handle.event_rx.recv().await {
             // Check timeout
-            if let Some(timeout) = timeout_duration
-                && start_time.elapsed() > timeout
-            {
-                eprintln!("Timeout reached after {} seconds", self.timeout);
-                error_occurred = true;
-                break;
+            if let Some(timeout) = timeout_duration {
+                if start_time.elapsed() > timeout {
+                    eprintln!("Timeout reached after {} seconds", self.timeout);
+                    break;
+                }
             }
 
             event_count += 1;
@@ -581,10 +570,10 @@ impl RunCli {
 
                 match self.format {
                     OutputFormat::Json => {
-                        println!("{}", serde_json::to_string(&event_json)?);
+                        eprintln!("{}", serde_json::to_string(&event_json)?);
                     }
                     OutputFormat::Jsonl => {
-                        println!("{}", serde_json::to_string(&event_json)?);
+                        eprintln!("{}", serde_json::to_string(&event_json)?);
                     }
                     _ => {}
                 }
@@ -653,7 +642,6 @@ impl RunCli {
                     // Tool call completed
                 }
                 EventMsg::TaskComplete(_) => {
-                    completed = true;
                     break;
                 }
                 EventMsg::Error(e) => {
@@ -664,7 +652,7 @@ impl RunCli {
                             "message": e.message,
                             "session_id": session_id,
                         });
-                        println!("{}", serde_json::to_string(&err_json)?);
+                        eprintln!("{}", serde_json::to_string(&err_json)?);
                     } else {
                         eprintln!(
                             "{}Error:{} {}",
@@ -692,28 +680,6 @@ impl RunCli {
             println!("{}", final_message);
             if is_terminal {
                 println!();
-            }
-        }
-
-        // Check for partial response (disconnected without TaskComplete or Error)
-        if !completed && !error_occurred {
-            error_occurred = true;
-            let err_msg = "Response incomplete (stream ended unexpectedly)";
-
-            if is_json {
-                let err_json = serde_json::json!({
-                    "type": "error",
-                    "message": err_msg,
-                    "session_id": session_id,
-                });
-                eprintln!("{}", serde_json::to_string(&err_json)?);
-            } else {
-                eprintln!(
-                    "{}Error:{} {}",
-                    TermColor::Red.ansi_code(),
-                    TermColor::Default.ansi_code(),
-                    err_msg
-                );
             }
         }
 
@@ -762,23 +728,6 @@ impl RunCli {
         let _ = session_task.await;
 
         if error_occurred {
-            // If it was a new session and an error occurred, we should probably clean up
-            // the history entry so it doesn't pollute the logs with failed runs.
-            if let SessionMode::New { .. } = &session_mode
-                && let Ok(conv_id) = ConversationId::from_string(&session_id)
-            {
-                let rollout_path =
-                    cortex_engine::rollout::get_rollout_path(&config.cortex_home, &conv_id);
-                if rollout_path.exists() {
-                    if let Err(e) = std::fs::remove_file(&rollout_path) {
-                        if self.verbose {
-                            eprintln!("Failed to remove failed session history: {}", e);
-                        }
-                    } else if self.verbose {
-                        eprintln!("Removed failed session history: {}", session_id);
-                    }
-                }
-            }
             std::process::exit(1);
         }
 
@@ -795,6 +744,51 @@ enum SessionMode {
     Continue(String),
     /// Create a new session with optional title.
     New { title: Option<String> },
+}
+
+/// Resolve and validate a session ID, supporting both full UUID and 8-char short IDs.
+/// Returns the full ConversationId if the session exists.
+fn resolve_session_id(session_id: &str, fabric_home: &PathBuf) -> Result<ConversationId> {
+    // Try to parse as full UUID first
+    let conversation_id: ConversationId = match session_id.parse() {
+        Ok(id) => id,
+        Err(_) => {
+            // If parsing failed, check if it's a short ID (8 chars)
+            if session_id.len() == 8 {
+                // Try to find a session with matching prefix
+                let sessions = list_sessions(fabric_home)?;
+                let matching: Vec<_> = sessions
+                    .iter()
+                    .filter(|s| s.id.starts_with(session_id))
+                    .collect();
+
+                match matching.len() {
+                    0 => bail!("No session found with ID prefix: {}", session_id),
+                    1 => matching[0].id.parse().map_err(|_| {
+                        anyhow::anyhow!("Internal error: invalid session ID format")
+                    })?,
+                    _ => bail!(
+                        "Ambiguous session ID prefix '{}' matches {} sessions. Please provide more characters.",
+                        session_id,
+                        matching.len()
+                    ),
+                }
+            } else {
+                bail!(
+                    "Invalid session ID: {}. Expected full UUID or 8-character prefix.",
+                    session_id
+                );
+            }
+        }
+    };
+
+    // Verify the session exists by checking if the rollout file exists
+    let rollout_path = get_rollout_path(fabric_home, &conversation_id);
+    if !rollout_path.exists() {
+        bail!("Session not found: {}", session_id);
+    }
+
+    Ok(conversation_id)
 }
 
 /// Determine MIME type from file extension.
@@ -1049,23 +1043,25 @@ mod tests {
     }
 
     #[test]
-    fn test_whitespace_only_message_detection() {
-        // Test that whitespace-only messages are detected before quote-wrapping
-        let whitespace_args = vec!["   ".to_string()];
-        assert!(whitespace_args.iter().all(|s| s.trim().is_empty()));
+    fn test_empty_command_validation() {
+        // Test that empty command strings are detected
+        let empty_commands = vec!["", "   ", "\t", "\n", "  \t\n  "];
+        for cmd in empty_commands {
+            assert!(
+                cmd.trim().is_empty(),
+                "Command '{}' should be considered empty",
+                cmd
+            );
+        }
 
-        let whitespace_args2 = vec!["  ".to_string(), "\t".to_string()];
-        assert!(whitespace_args2.iter().all(|s| s.trim().is_empty()));
-
-        // Test that non-whitespace messages are not detected as whitespace
-        let valid_args = vec!["hello".to_string()];
-        assert!(!valid_args.iter().all(|s| s.trim().is_empty()));
-
-        let mixed_args = vec!["   ".to_string(), "hello".to_string()];
-        assert!(!mixed_args.iter().all(|s| s.trim().is_empty()));
-
-        // Test empty message args
-        let empty_args: Vec<String> = vec![];
-        assert!(empty_args.iter().all(|s| s.trim().is_empty()));
+        // Test that non-empty commands are valid
+        let valid_commands = vec!["test", "  test  ", "a"];
+        for cmd in valid_commands {
+            assert!(
+                !cmd.trim().is_empty(),
+                "Command '{}' should be considered valid",
+                cmd
+            );
+        }
     }
 }

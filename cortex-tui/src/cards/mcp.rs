@@ -112,7 +112,7 @@ impl McpServerInfo {
         self
     }
 
-    /// Formats the server info for display.
+    /// Formats the server info for display (legacy method).
     fn format_display(&self) -> String {
         let symbol = self.status.symbol();
         let name = &self.name;
@@ -121,25 +121,53 @@ impl McpServerInfo {
             McpStatus::Running => {
                 if self.tool_count > 0 {
                     format!(
-                        "{} {:16} {:12} {} tools",
+                        "{} {} - {} - {} tools",
                         symbol,
                         name,
                         self.status.label(),
                         self.tool_count
                     )
                 } else {
-                    format!("{} {:16} {}", symbol, name, self.status.label())
+                    format!("{} {} - {}", symbol, name, self.status.label())
                 }
             }
             McpStatus::Error => {
                 if let Some(ref err) = self.error {
-                    format!("{} {:16} {}: {}", symbol, name, self.status.label(), err)
+                    format!("{} {} - {}: {}", symbol, name, self.status.label(), err)
                 } else {
-                    format!("{} {:16} {}", symbol, name, self.status.label())
+                    format!("{} {} - {}", symbol, name, self.status.label())
                 }
             }
             _ => {
-                format!("{} {:16} {}", symbol, name, self.status.label())
+                format!("{} {} - {}", symbol, name, self.status.label())
+            }
+        }
+    }
+
+    /// Formats the status description for the SelectionItem description field.
+    fn format_status_description(&self) -> String {
+        match self.status {
+            McpStatus::Running => {
+                if self.tool_count > 0 {
+                    format!(
+                        "{} {} - {} tools",
+                        self.status.symbol(),
+                        self.status.label(),
+                        self.tool_count
+                    )
+                } else {
+                    format!("{} {}", self.status.symbol(), self.status.label())
+                }
+            }
+            McpStatus::Error => {
+                if let Some(ref err) = self.error {
+                    format!("{} {}: {}", self.status.symbol(), self.status.label(), err)
+                } else {
+                    format!("{} {}", self.status.symbol(), self.status.label())
+                }
+            }
+            _ => {
+                format!("{} {}", self.status.symbol(), self.status.label())
             }
         }
     }
@@ -182,7 +210,9 @@ impl McpCard {
         let items: Vec<SelectionItem> = servers
             .iter()
             .map(|server| {
-                SelectionItem::new(server.format_display())
+                let status_text = server.format_status_description();
+                SelectionItem::new(&server.name)
+                    .with_description(status_text)
                     .with_current(server.status == McpStatus::Running)
             })
             .collect();

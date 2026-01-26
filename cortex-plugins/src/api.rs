@@ -1,4 +1,4 @@
-//! Plugin API for plugins to interact with Cortex.
+//! Plugin API for plugins to interact with Fabric.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

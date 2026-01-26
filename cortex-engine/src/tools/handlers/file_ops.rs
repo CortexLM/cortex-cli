@@ -1,6 +1,7 @@
 //! File operation tool handlers.
 
 use std::fs;
+use std::path::Path;
 
 use async_trait::async_trait;
 use serde::Deserialize;
@@ -60,13 +61,6 @@ impl ToolHandler for ReadFileHandler {
             )));
         }
 
-        let content = match fs::read_to_string(&path) {
-            Ok(c) => c,
-            Err(e) => {
-                return Ok(ToolResult::error(format!("Failed to read file: {e}")));
-            }
-        };
-
         // Build metadata first (needed for both empty and non-empty files)
         let filename = path
             .file_name()
@@ -79,6 +73,55 @@ impl ToolHandler for ReadFileHandler {
             .unwrap_or("")
             .to_string();
         let file_size = fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+
+        // Check if file is an image (JPEG or PNG)
+        if is_image_file(&path) {
+            // Validate image size (max 5MB)
+            if file_size > 5 * 1024 * 1024 {
+                return Ok(ToolResult::error(format!(
+                    "Image file too large: {} bytes (max 5MB)",
+                    file_size
+                )));
+            }
+
+            // Read image file as binary
+            match fs::read(&path) {
+                Ok(image_data) => {
+                    let metadata = ToolMetadata {
+                        duration_ms: 0,
+                        exit_code: Some(0),
+                        files_modified: vec![],
+                        data: Some(json!({
+                            "path": file_path,
+                            "filename": filename,
+                            "extension": extension,
+                            "size": file_size,
+                            "is_image": true,
+                            "image_format": extension.to_lowercase()
+                        })),
+                    };
+                    // Return image data as base64 for analysis
+                    let base64_data = base64_encode(&image_data);
+                    return Ok(ToolResult::success(format!(
+                        "data:image/{};base64,{}",
+                        extension.to_lowercase(),
+                        base64_data
+                    ))
+                    .with_metadata(metadata));
+                }
+                Err(e) => {
+                    return Ok(ToolResult::error(format!("Failed to read image file: {e}")));
+                }
+            }
+        }
+
+        // Handle text files
+        let content = match fs::read_to_string(&path) {
+            Ok(c) => c,
+            Err(e) => {
+                return Ok(ToolResult::error(format!("Failed to read file: {e}")));
+            }
+        };
 
         // Handle empty files explicitly
         if content.is_empty() {
@@ -104,7 +147,8 @@ impl ToolHandler for ReadFileHandler {
         let lines: Vec<&str> = content.lines().collect();
         let total_lines = lines.len();
         let offset = args.offset.unwrap_or(0);
-        let limit = args.limit.unwrap_or(lines.len());
+        // Default limit is 2400 per spec
+        let limit = args.limit.unwrap_or(2400);
 
         let selected: Vec<&str> = lines.into_iter().skip(offset).take(limit).collect();
         let shown_lines = selected.len();
@@ -159,7 +203,7 @@ impl Default for WriteFileHandler {
 #[async_trait]
 impl ToolHandler for WriteFileHandler {
     fn name(&self) -> &str {
-        "Create"
+        "Write"
     }
 
     async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
@@ -223,46 +267,50 @@ impl ToolHandler for WriteFileHandler {
 }
 
 // ============================================================
-// ListDirHandler
+// TreeHandler (formerly ListDirHandler)
 // ============================================================
 
-/// Handler for list_dir tool.
-pub struct ListDirHandler;
+/// Handler for tree tool - displays directory structure.
+pub struct TreeHandler;
 
 #[derive(Debug, Deserialize)]
-struct ListDirArgs {
+struct TreeArgs {
     // Support both new (directory_path) and legacy (path) parameter names
     #[serde(alias = "path")]
     directory_path: Option<String>,
-    #[serde(default)]
-    recursive: bool,
-    #[serde(default)]
-    include_hidden: bool,
     #[serde(default)]
     #[serde(alias = "ignorePatterns")]
     ignore_patterns: Option<Vec<String>>,
 }
 
-impl ListDirHandler {
+impl TreeHandler {
     pub fn new() -> Self {
         Self
     }
 }
 
-impl Default for ListDirHandler {
+impl Default for TreeHandler {
     fn default() -> Self {
         Self::new()
     }
 }
 
 #[async_trait]
-impl ToolHandler for ListDirHandler {
+impl ToolHandler for TreeHandler {
     fn name(&self) -> &str {
-        "LS"
+        "Tree"
     }
 
     async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
-        let args: ListDirArgs = serde_json::from_value(arguments)?;
+        // Handle null/empty arguments - default to current directory
+        let args: TreeArgs = if arguments.is_null() || arguments == serde_json::json!({}) {
+            TreeArgs {
+                directory_path: None,
+                ignore_patterns: None,
+            }
+        } else {
+            serde_json::from_value(arguments)?
+        };
         // Use directory_path if provided, otherwise default to cwd
         let dir_path = args.directory_path.unwrap_or_else(|| ".".to_string());
         let path = context.resolve_path(&dir_path);
@@ -284,34 +332,14 @@ impl ToolHandler for ListDirHandler {
         let mut entries = Vec::new();
         let mut entries_metadata: Vec<serde_json::Value> = Vec::new();
 
-        if args.recursive {
-            list_recursive(&path, &path, &mut entries, args.include_hidden);
-        } else {
-            match fs::read_dir(&path) {
-                Ok(dir) => {
-                    for entry in dir.flatten() {
-                        let name = entry.file_name().to_string_lossy().to_string();
-                        if !args.include_hidden && name.starts_with('.') {
-                            continue;
-                        }
-
-                        let is_dir = entry.path().is_dir();
-                        let file_type = if is_dir { "dir" } else { "file" };
-                        let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
-
-                        entries.push(format!("{file_type} {name}"));
-                        entries_metadata.push(json!({
-                            "name": name,
-                            "type": if is_dir { "directory" } else { "file" },
-                            "size": size
-                        }));
-                    }
-                }
-                Err(e) => {
-                    return Ok(ToolResult::error(format!("Failed to read directory: {e}")));
-                }
-            }
-        }
+        // Always use recursive tree display
+        list_tree_recursive(
+            &path,
+            &path,
+            &mut entries,
+            &mut entries_metadata,
+            &args.ignore_patterns,
+        );
 
         entries.sort();
         entries_metadata.sort_by(|a, b| {
@@ -345,26 +373,39 @@ impl ToolHandler for ListDirHandler {
     }
 }
 
-fn list_recursive(
+fn list_tree_recursive(
     root: &std::path::Path,
     current: &std::path::Path,
     entries: &mut Vec<String>,
-    include_hidden: bool,
+    entries_metadata: &mut Vec<serde_json::Value>,
+    ignore_patterns: &Option<Vec<String>>,
 ) {
     if let Ok(dir) = fs::read_dir(current) {
         for entry in dir.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
-            if !include_hidden && name.starts_with('.') {
-                continue;
+
+            // Check if name matches any ignore pattern
+            if let Some(patterns) = ignore_patterns {
+                if patterns.iter().any(|pattern| glob_match(pattern, &name)) {
+                    continue;
+                }
             }
 
             let path = entry.path();
             let relative = path.strip_prefix(root).unwrap_or(&path);
-            let file_type = if path.is_dir() { "dir" } else { "file" };
-            entries.push(format!("{} {}", file_type, relative.display()));
+            let is_dir = path.is_dir();
+            let file_type = if is_dir { "dir" } else { "file" };
+            let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
 
-            if path.is_dir() {
-                list_recursive(root, &path, entries, include_hidden);
+            entries.push(format!("{} {}", file_type, relative.display()));
+            entries_metadata.push(json!({
+                "name": name,
+                "type": if is_dir { "directory" } else { "file" },
+                "size": size
+            }));
+
+            if is_dir {
+                list_tree_recursive(root, &path, entries, entries_metadata, ignore_patterns);
             }
         }
     }
@@ -483,4 +524,45 @@ fn glob_match(pattern: &str, text: &str) -> bool {
     }
 
     match_helper(&pattern_chars, &text_chars)
+}
+
+fn is_image_file(path: &Path) -> bool {
+    path.extension()
+        .and_then(|ext| ext.to_str())
+        .map(|ext| {
+            let lower = ext.to_lowercase();
+            lower == "jpg" || lower == "jpeg" || lower == "png"
+        })
+        .unwrap_or(false)
+}
+
+fn base64_encode(data: &[u8]) -> String {
+    use std::fmt::Write;
+    let mut result = String::new();
+    const BASE64_CHARS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+    for chunk in data.chunks(3) {
+        let b1 = chunk[0];
+        let b2 = chunk.get(1).copied().unwrap_or(0);
+        let b3 = chunk.get(2).copied().unwrap_or(0);
+
+        let n = ((b1 as u32) << 16) | ((b2 as u32) << 8) | (b3 as u32);
+
+        let c1 = BASE64_CHARS[((n >> 18) & 0x3F) as usize] as char;
+        let c2 = BASE64_CHARS[((n >> 12) & 0x3F) as usize] as char;
+        let c3 = if chunk.len() > 1 {
+            BASE64_CHARS[((n >> 6) & 0x3F) as usize] as char
+        } else {
+            '='
+        };
+        let c4 = if chunk.len() > 2 {
+            BASE64_CHARS[(n & 0x3F) as usize] as char
+        } else {
+            '='
+        };
+
+        let _ = write!(result, "{}{}{}{}", c1, c2, c3, c4);
+    }
+
+    result
 }

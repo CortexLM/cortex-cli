@@ -1,4 +1,4 @@
-//! Image utilities for Cortex.
+//! Image utilities for Fabric.
 
 use base64::{Engine, engine::general_purpose::STANDARD};
 use std::path::Path;

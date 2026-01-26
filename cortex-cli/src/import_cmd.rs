@@ -4,9 +4,7 @@
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
-use std::path::{Path, PathBuf};
-
-use cortex_common::path_utils::expand_home_path;
+use std::path::PathBuf;
 
 use cortex_engine::rollout::recorder::{RolloutRecorder, SessionMeta};
 use cortex_engine::rollout::{SESSIONS_SUBDIR, get_rollout_path};
@@ -20,7 +18,7 @@ use crate::export_cmd::{ExportMessage, SessionExport};
 /// Import a session from JSON format.
 #[derive(Debug, Parser)]
 pub struct ImportCommand {
-    /// Path to the JSON file to import, URL to fetch, or "-" to read from stdin
+    /// Path to the JSON file to import, or URL to fetch
     #[arg(value_name = "FILE_OR_URL")]
     pub source: String,
 
@@ -36,38 +34,64 @@ pub struct ImportCommand {
 impl ImportCommand {
     /// Run the import command.
     pub async fn run(self) -> Result<()> {
-        let cortex_home = dirs::home_dir()
+        // Validate source argument is not empty
+        if self.source.trim().is_empty() {
+            bail!("Error: Source path cannot be empty\n\nUsage: cortex import <FILE_OR_URL>");
+        }
+
+        let fabric_home = dirs::home_dir()
             .map(|h| h.join(".cortex"))
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
         // Read the export data
-        let json_content = if self.source == "-" {
-            // Read from stdin (standard Unix convention)
-            use std::io::Read;
-            let mut buffer = String::new();
-            std::io::stdin()
-                .read_to_string(&mut buffer)
-                .with_context(|| "Failed to read from stdin")?;
-            buffer
-        } else if self.source.starts_with("http://") || self.source.starts_with("https://") {
-            // Fetch from URL
-            fetch_url(&self.source).await?
-        } else {
-            // Read from local file (expand tilde to home directory)
-            let path = expand_home_path(Path::new(&self.source))
-                .map_err(|e| anyhow::anyhow!("Failed to expand path: {}", e))?;
-            std::fs::read_to_string(&path)
-                .with_context(|| format!("Failed to read file: {}", path.display()))?
-        };
+        let (json_content, is_from_url) =
+            if self.source.starts_with("http://") || self.source.starts_with("https://") {
+                // Fetch from URL
+                (fetch_url(&self.source).await?, true)
+            } else {
+                // Read from local file
+                let path = PathBuf::from(&self.source);
+                let content = std::fs::read_to_string(&path)
+                    .with_context(|| format!("Failed to read file: {}", path.display()))?;
+                (content, false)
+            };
 
-        // Parse the export
-        let export: SessionExport = match serde_json::from_str(&json_content) {
-            Ok(export) => export,
-            Err(e) => {
-                eprintln!("Error: Failed to parse session export JSON: {e}");
-                std::process::exit(1);
-            }
-        };
+        // Parse the export with helpful error messages
+        let export: SessionExport = serde_json::from_str(&json_content).map_err(|e| {
+            // Create a helpful error message with content preview
+            let preview_len = json_content.len().min(200);
+            let content_preview = &json_content[..preview_len];
+            let truncated = if json_content.len() > 200 {
+                "..."
+            } else {
+                ""
+            };
+
+            let source_type = if is_from_url { "URL" } else { "file" };
+
+            // Detect common non-JSON content types
+            let hint = if content_preview.trim_start().starts_with("<!DOCTYPE")
+                || content_preview.trim_start().starts_with("<html")
+            {
+                "\nHint: The URL returned HTML content, not JSON. Make sure the URL points directly to a JSON export file."
+            } else if content_preview.trim_start().starts_with("<?xml") {
+                "\nHint: The URL returned XML content, not JSON. Make sure the URL points directly to a JSON export file."
+            } else if content_preview.is_empty() {
+                "\nHint: The response was empty. Make sure the URL is accessible and returns JSON content."
+            } else {
+                "\nHint: Make sure the source contains valid JSON export data."
+            };
+
+            anyhow::anyhow!(
+                "Failed to parse session export JSON from {}: {}\n\nReceived content (first {} bytes):\n{}{}\n{}",
+                source_type,
+                e,
+                preview_len,
+                content_preview,
+                truncated,
+                hint
+            )
+        })?;
 
         // Validate version
         if export.version != 1 {
@@ -83,7 +107,7 @@ impl ImportCommand {
         // Check if a session with the original ID already exists
         let original_id: Result<ConversationId, _> = export.session.id.parse();
         if let Ok(orig_id) = original_id {
-            let existing_path = get_rollout_path(&cortex_home, &orig_id);
+            let existing_path = get_rollout_path(&fabric_home, &orig_id);
             if existing_path.exists() && !self.force {
                 eprintln!(
                     "Warning: Original session {} already exists locally.",
@@ -94,11 +118,11 @@ impl ImportCommand {
         }
 
         // Create sessions directory if needed
-        let sessions_dir = cortex_home.join(SESSIONS_SUBDIR);
+        let sessions_dir = fabric_home.join(SESSIONS_SUBDIR);
         std::fs::create_dir_all(&sessions_dir)?;
 
         // Initialize rollout recorder for the new session
-        let mut recorder = RolloutRecorder::new(&cortex_home, new_conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&fabric_home, new_conversation_id)?;
         recorder.init()?;
 
         // Record session metadata
@@ -139,7 +163,7 @@ impl ImportCommand {
             println!("  Title: {title}");
         }
         println!("  Messages: {}", export.messages.len());
-        println!("\nTo resume: Cortex resume {new_conversation_id}");
+        println!("\nTo resume: cortex resume {new_conversation_id}");
 
         if self.resume {
             // Launch resume
@@ -170,6 +194,22 @@ async fn fetch_url(url: &str) -> Result<String> {
         if !response.status().is_success() {
             bail!("Failed to fetch URL: HTTP {}", response.status());
         }
+
+        // Check content-type header to warn about non-JSON content
+        if let Some(content_type) = response.headers().get(reqwest::header::CONTENT_TYPE) {
+            let content_type_str = content_type.to_str().unwrap_or("");
+            if !content_type_str.contains("application/json")
+                && !content_type_str.contains("text/plain")
+                && !content_type_str.is_empty()
+            {
+                eprintln!(
+                    "Warning: URL returned Content-Type '{}', expected 'application/json'",
+                    content_type_str
+                );
+                eprintln!("The import may fail if the content is not valid JSON.");
+            }
+        }
+
         Ok(response.text().await?)
     }
 
@@ -307,5 +347,76 @@ mod tests {
 
         let event = message_to_event(&assistant_msg, &mut turn_id, &cwd).unwrap();
         assert!(matches!(event.msg, EventMsg::AgentMessage(_)));
+    }
+
+    #[tokio::test]
+    async fn test_import_empty_source_validation() {
+        let cmd = ImportCommand {
+            source: String::new(),
+            force: false,
+            resume: false,
+        };
+
+        let result = cmd.run().await;
+        assert!(result.is_err());
+        let err_msg = result.unwrap_err().to_string();
+        assert!(err_msg.contains("Source path cannot be empty"));
+    }
+
+    #[tokio::test]
+    async fn test_import_whitespace_source_validation() {
+        let cmd = ImportCommand {
+            source: "   ".to_string(),
+            force: false,
+            resume: false,
+        };
+
+        let result = cmd.run().await;
+        assert!(result.is_err());
+        let err_msg = result.unwrap_err().to_string();
+        assert!(err_msg.contains("Source path cannot be empty"));
+    }
+
+    #[test]
+    fn test_parse_html_provides_helpful_error() {
+        let html_content = "<!DOCTYPE html><html><head><title>Not JSON</title></head></html>";
+
+        let result: Result<SessionExport, _> = serde_json::from_str(html_content);
+        assert!(result.is_err());
+
+        // Verify that our error handling would detect this as HTML
+        assert!(html_content.trim_start().starts_with("<!DOCTYPE"));
+    }
+
+    #[test]
+    fn test_parse_xml_provides_helpful_error() {
+        let xml_content = r#"<?xml version="1.0"?><root><data>Not JSON</data></root>"#;
+
+        let result: Result<SessionExport, _> = serde_json::from_str(xml_content);
+        assert!(result.is_err());
+
+        // Verify that our error handling would detect this as XML
+        assert!(xml_content.trim_start().starts_with("<?xml"));
+    }
+
+    #[test]
+    fn test_parse_empty_content_error() {
+        let empty_content = "";
+
+        let result: Result<SessionExport, _> = serde_json::from_str(empty_content);
+        assert!(result.is_err());
+
+        // Verify that our error handling would detect this as empty
+        assert!(empty_content.is_empty());
+    }
+
+    #[test]
+    fn test_content_preview_truncation() {
+        // Test that preview logic correctly truncates long content
+        let long_content = "a".repeat(500);
+        let preview_len = long_content.len().min(200);
+
+        assert_eq!(preview_len, 200);
+        assert_eq!(&long_content[..preview_len].len(), &200);
     }
 }

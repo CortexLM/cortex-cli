@@ -39,9 +39,6 @@ pub trait ModelClient: Send + Sync {
     /// Get model capabilities.
     fn capabilities(&self) -> &ModelCapabilities;
 
-    /// Validate authentication credentials before making requests.
-    async fn validate_auth(&self) -> Result<()>;
-
     /// Send a completion request and get a stream of responses.
     async fn complete(&self, request: CompletionRequest) -> Result<ResponseStream>;
 

@@ -1,8 +1,8 @@
 //! Custom command registry.
 //!
 //! Manages discovery, loading, and access to custom commands from:
-//! - Personal: ~/.cortex/commands/*.md
-//! - Project: .cortex/commands/*.md
+//! - Personal: ~/.fabric/commands/*.md
+//! - Project: .fabric/commands/*.md
 //! - Config: [[commands]] in config.toml
 
 use std::collections::HashMap;
@@ -33,8 +33,8 @@ pub struct CustomCommandRegistry {
 
 impl CustomCommandRegistry {
     /// Create a new custom command registry.
-    pub fn new(cortex_home: &Path, project_root: Option<&Path>) -> Self {
-        let personal_dir = personal_commands_dir(cortex_home);
+    pub fn new(fabric_home: &Path, project_root: Option<&Path>) -> Self {
+        let personal_dir = personal_commands_dir(fabric_home);
         let project_dir = project_root.map(project_commands_dir);
 
         Self {
@@ -51,13 +51,13 @@ impl CustomCommandRegistry {
         let mut loaded_names: HashMap<String, CustomCommand> = HashMap::new();
 
         // Load project commands first (higher priority)
-        if let Some(ref project_dir) = self.project_dir
-            && project_dir.exists()
-        {
-            let commands = scan_directory(project_dir, CommandSource::Project)?;
-            for cmd in commands {
-                loaded_names.insert(cmd.name.clone(), cmd.clone());
-                all_commands.push(cmd);
+        if let Some(ref project_dir) = self.project_dir {
+            if project_dir.exists() {
+                let commands = scan_directory(project_dir, CommandSource::Project)?;
+                for cmd in commands {
+                    loaded_names.insert(cmd.name.clone(), cmd.clone());
+                    all_commands.push(cmd);
+                }
             }
         }
 
@@ -119,7 +119,7 @@ impl CustomCommandRegistry {
     pub async fn register(&self, command: CustomCommand) -> Result<()> {
         command
             .validate()
-            .map_err(crate::error::CortexError::InvalidInput)?;
+            .map_err(|e| crate::error::CortexError::InvalidInput(e))?;
 
         let mut registry = self.commands.write().await;
         let mut aliases = self.aliases.write().await;
@@ -264,11 +264,11 @@ static GLOBAL_REGISTRY: std::sync::OnceLock<Arc<CustomCommandRegistry>> =
 
 /// Initialize the global registry.
 pub fn init_global_registry(
-    cortex_home: &Path,
+    fabric_home: &Path,
     project_root: Option<&Path>,
 ) -> Arc<CustomCommandRegistry> {
     GLOBAL_REGISTRY
-        .get_or_init(|| Arc::new(CustomCommandRegistry::new(cortex_home, project_root)))
+        .get_or_init(|| Arc::new(CustomCommandRegistry::new(fabric_home, project_root)))
         .clone()
 }
 
@@ -292,10 +292,10 @@ mod tests {
 
     async fn setup_test_registry() -> (CustomCommandRegistry, TempDir) {
         let temp_dir = TempDir::new().unwrap();
-        let cortex_home = temp_dir.path().join(".cortex");
-        std::fs::create_dir_all(&cortex_home).unwrap();
+        let fabric_home = temp_dir.path().join(".fabric");
+        std::fs::create_dir_all(&fabric_home).unwrap();
 
-        let registry = CustomCommandRegistry::new(&cortex_home, None);
+        let registry = CustomCommandRegistry::new(&fabric_home, None);
         (registry, temp_dir)
     }
 

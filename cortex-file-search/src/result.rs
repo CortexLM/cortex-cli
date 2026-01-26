@@ -254,7 +254,7 @@ mod tests {
             SearchMode::FileName,
         );
 
-        let mut matches = [match3.clone(), match2.clone(), match1.clone()];
+        let mut matches = vec![match3.clone(), match2.clone(), match1.clone()];
         matches.sort();
 
         // Higher score first

@@ -1,5 +1,4 @@
-//! Comprehensive tests for Cortex-protocol
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+//! Comprehensive tests for fabric-protocol
 
 #[cfg(test)]
 pub mod approvals_tests;

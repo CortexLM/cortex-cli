@@ -65,7 +65,7 @@ impl VersionCache {
 
     /// Check if the cache is still valid based on config.
     pub fn is_valid(&self, config: &UpdateConfig) -> bool {
-        let max_age = Duration::hours(config.check_interval_hours as i64);
+        let max_age = Duration::minutes(config.check_interval_minutes as i64);
         let age = Utc::now() - self.checked_at;
         age < max_age
     }

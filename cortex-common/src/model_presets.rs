@@ -1,17 +1,13 @@
 //! Model presets and provider information.
 
-/// Default model for Cortex.
-pub const DEFAULT_MODEL: &str = "anthropic/claude-opus-4.5";
+/// Default model for Fabric (must match API model ID).
+pub const DEFAULT_MODEL: &str = "claude-opus-4-5-20251101";
 
 /// Default provider ID.
-pub const DEFAULT_PROVIDER: &str = "openrouter";
+pub const DEFAULT_PROVIDER: &str = "cortex";
 
-/// Default models for OpenRouter provider.
-pub const DEFAULT_MODELS: &[&str] = &[
-    "anthropic/claude-opus-4.5",
-    "anthropic/claude-haiku-4.5",
-    "openai/gpt-5.2-codex",
-];
+/// Default models for Cortex provider.
+pub const DEFAULT_MODELS: &[&str] = &["claude-opus-4-5-20251101"];
 
 /// Model preset information.
 #[derive(Debug, Clone)]
@@ -635,13 +631,13 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
         supports_tools: false,
         supports_reasoning: false,
     },
-    // OpenRouter models (200+ models via unified API)
+    // Cortex models (200+ models via unified API)
     // These are the most popular models accessible through OpenRouter
     // DEFAULT MODELS
     ModelPreset {
         id: "anthropic/claude-opus-4.5",
-        name: "Claude Opus 4.5 (via OpenRouter) - DEFAULT",
-        provider: "openrouter",
+        name: "Claude Opus 4.5 (via Cortex) - DEFAULT",
+        provider: "cortex",
         context_window: 200_000,
         supports_vision: true,
         supports_tools: true,
@@ -649,8 +645,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "anthropic/claude-haiku-4.5",
-        name: "Claude Haiku 4.5 (via OpenRouter) - DEFAULT",
-        provider: "openrouter",
+        name: "Claude Haiku 4.5 (via Cortex) - DEFAULT",
+        provider: "cortex",
         context_window: 200_000,
         supports_vision: true,
         supports_tools: true,
@@ -658,18 +654,18 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "openai/gpt-5.2-codex",
-        name: "GPT-5.2 Codex (via OpenRouter) - DEFAULT",
-        provider: "openrouter",
+        name: "GPT-5.2 Codex (via Cortex) - DEFAULT",
+        provider: "cortex",
         context_window: 256_000,
         supports_vision: true,
         supports_tools: true,
         supports_reasoning: true,
     },
-    // Other OpenRouter models
+    // Other Cortex models
     ModelPreset {
         id: "openai/gpt-4o",
-        name: "GPT-4o (via OpenRouter)",
-        provider: "openrouter",
+        name: "GPT-4o (via Cortex)",
+        provider: "cortex",
         context_window: 128_000,
         supports_vision: true,
         supports_tools: true,
@@ -677,8 +673,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "openai/gpt-4o-mini",
-        name: "GPT-4o Mini (via OpenRouter)",
-        provider: "openrouter",
+        name: "GPT-4o Mini (via Cortex)",
+        provider: "cortex",
         context_window: 128_000,
         supports_vision: true,
         supports_tools: true,
@@ -686,8 +682,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "anthropic/claude-3.5-sonnet",
-        name: "Claude 3.5 Sonnet (via OpenRouter)",
-        provider: "openrouter",
+        name: "Claude 3.5 Sonnet (via Cortex)",
+        provider: "cortex",
         context_window: 200_000,
         supports_vision: true,
         supports_tools: true,
@@ -695,8 +691,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "anthropic/claude-3-opus",
-        name: "Claude 3 Opus (via OpenRouter)",
-        provider: "openrouter",
+        name: "Claude 3 Opus (via Cortex)",
+        provider: "cortex",
         context_window: 200_000,
         supports_vision: true,
         supports_tools: true,
@@ -704,8 +700,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "google/gemini-pro-1.5",
-        name: "Gemini 1.5 Pro (via OpenRouter)",
-        provider: "openrouter",
+        name: "Gemini 1.5 Pro (via Cortex)",
+        provider: "cortex",
         context_window: 2_097_152,
         supports_vision: true,
         supports_tools: true,
@@ -713,8 +709,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "google/gemini-flash-1.5",
-        name: "Gemini 1.5 Flash (via OpenRouter)",
-        provider: "openrouter",
+        name: "Gemini 1.5 Flash (via Cortex)",
+        provider: "cortex",
         context_window: 1_048_576,
         supports_vision: true,
         supports_tools: true,
@@ -722,8 +718,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "meta-llama/llama-3.1-405b-instruct",
-        name: "Llama 3.1 405B Instruct (via OpenRouter)",
-        provider: "openrouter",
+        name: "Llama 3.1 405B Instruct (via Cortex)",
+        provider: "cortex",
         context_window: 128_000,
         supports_vision: false,
         supports_tools: true,
@@ -731,8 +727,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "meta-llama/llama-3.1-70b-instruct",
-        name: "Llama 3.1 70B Instruct (via OpenRouter)",
-        provider: "openrouter",
+        name: "Llama 3.1 70B Instruct (via Cortex)",
+        provider: "cortex",
         context_window: 128_000,
         supports_vision: false,
         supports_tools: true,
@@ -740,8 +736,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "mistralai/mistral-large",
-        name: "Mistral Large (via OpenRouter)",
-        provider: "openrouter",
+        name: "Mistral Large (via Cortex)",
+        provider: "cortex",
         context_window: 128_000,
         supports_vision: false,
         supports_tools: true,
@@ -749,8 +745,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "mistralai/mixtral-8x22b-instruct",
-        name: "Mixtral 8x22B Instruct (via OpenRouter)",
-        provider: "openrouter",
+        name: "Mixtral 8x22B Instruct (via Cortex)",
+        provider: "cortex",
         context_window: 65_536,
         supports_vision: false,
         supports_tools: true,
@@ -758,8 +754,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "deepseek/deepseek-chat",
-        name: "DeepSeek Chat (via OpenRouter)",
-        provider: "openrouter",
+        name: "DeepSeek Chat (via Cortex)",
+        provider: "cortex",
         context_window: 64_000,
         supports_vision: false,
         supports_tools: true,
@@ -767,8 +763,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "deepseek/deepseek-r1",
-        name: "DeepSeek R1 (via OpenRouter)",
-        provider: "openrouter",
+        name: "DeepSeek R1 (via Cortex)",
+        provider: "cortex",
         context_window: 64_000,
         supports_vision: false,
         supports_tools: true,
@@ -776,8 +772,8 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
     },
     ModelPreset {
         id: "cohere/command-r-plus",
-        name: "Command R+ (via OpenRouter)",
-        provider: "openrouter",
+        name: "Command R+ (via Cortex)",
+        provider: "cortex",
         context_window: 128_000,
         supports_vision: false,
         supports_tools: true,

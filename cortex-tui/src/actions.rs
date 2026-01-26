@@ -84,8 +84,7 @@ pub enum KeyAction {
     // === Model ===
     /// Open model switcher.
     SwitchModel,
-    /// Open provider switcher.
-    SwitchProvider,
+    // SwitchProvider - removed: provider is now always "cortex"
 
     // === Cards (new minimalist UI) ===
     /// Open command palette.
@@ -94,6 +93,10 @@ pub enum KeyAction {
     OpenSessions,
     /// Open MCP servers card.
     OpenMcp,
+
+    // === Transcript ===
+    /// View the full conversation transcript.
+    ViewTranscript,
 
     // === Edit ===
     /// Copy selection to clipboard.
@@ -190,12 +193,15 @@ impl fmt::Display for KeyAction {
 
             // Model
             KeyAction::SwitchModel => write!(f, "switch_model"),
-            KeyAction::SwitchProvider => write!(f, "switch_provider"),
+            // SwitchProvider removed: provider is now always "cortex"
 
             // Cards
             KeyAction::OpenCommandPalette => write!(f, "open_command_palette"),
             KeyAction::OpenSessions => write!(f, "open_sessions"),
             KeyAction::OpenMcp => write!(f, "open_mcp"),
+
+            // Transcript
+            KeyAction::ViewTranscript => write!(f, "view_transcript"),
 
             // Edit
             KeyAction::Copy => write!(f, "copy"),
@@ -285,12 +291,15 @@ impl std::str::FromStr for KeyAction {
 
             // Model
             "switch_model" => Ok(KeyAction::SwitchModel),
-            "switch_provider" => Ok(KeyAction::SwitchProvider),
+            // "switch_provider" removed: provider is now always "cortex"
 
             // Cards
             "open_command_palette" => Ok(KeyAction::OpenCommandPalette),
             "open_sessions" => Ok(KeyAction::OpenSessions),
             "open_mcp" => Ok(KeyAction::OpenMcp),
+
+            // Transcript
+            "view_transcript" => Ok(KeyAction::ViewTranscript),
 
             // Edit
             "copy" => Ok(KeyAction::Copy),
@@ -370,12 +379,15 @@ impl KeyAction {
 
             // Model
             KeyAction::SwitchModel => "Switch model",
-            KeyAction::SwitchProvider => "Switch provider",
+            // SwitchProvider removed: provider is now always "cortex"
 
             // Cards
             KeyAction::OpenCommandPalette => "Open command palette",
             KeyAction::OpenSessions => "Open sessions",
             KeyAction::OpenMcp => "Open MCP servers",
+
+            // Transcript
+            KeyAction::ViewTranscript => "View transcript",
 
             // Edit
             KeyAction::Copy => "Copy",
@@ -606,16 +618,17 @@ impl ActionMapper {
                 KeyAction::CyclePermissionMode,
                 "Cycle permission mode",
             ),
-            // Sidebar toggle
-            KeyBinding::global(
-                KeyEvent::new(KeyCode::Char('s'), KeyModifiers::CONTROL),
-                KeyAction::ToggleSidebar,
-                "Toggle sidebar",
-            ),
+            // Sidebar toggle (Ctrl+B only)
             KeyBinding::global(
                 KeyEvent::new(KeyCode::Char('b'), KeyModifiers::CONTROL),
                 KeyAction::ToggleSidebar,
                 "Toggle sidebar",
+            ),
+            // Sessions card (Ctrl+S)
+            KeyBinding::global(
+                KeyEvent::new(KeyCode::Char('s'), KeyModifiers::CONTROL),
+                KeyAction::OpenSessions,
+                "Open sessions",
             ),
             // New session
             KeyBinding::global(
@@ -677,15 +690,14 @@ impl ActionMapper {
                 KeyAction::OpenMcp,
                 "Open MCP servers",
             ),
-            // Provider switching (Ctrl+Shift+P)
+            // View transcript
             KeyBinding::global(
-                KeyEvent::new(
-                    KeyCode::Char('P'),
-                    KeyModifiers::CONTROL.union(KeyModifiers::SHIFT),
-                ),
-                KeyAction::SwitchProvider,
-                "Switch provider",
+                KeyEvent::new(KeyCode::Char('t'), KeyModifiers::CONTROL),
+                KeyAction::ViewTranscript,
+                "View transcript",
             ),
+            // Provider switching (Ctrl+Shift+P) - REMOVED
+            // Provider is now always "cortex", no need for provider picker
         ]);
 
         // === Input context bindings ===
@@ -735,12 +747,6 @@ impl ActionMapper {
                 KeyEvent::new(KeyCode::Char('a'), KeyModifiers::CONTROL),
                 KeyAction::SelectAll,
                 "Select all",
-            ),
-            // Allow '?' to be typed as a character (override global Help binding)
-            KeyBinding::input(
-                KeyEvent::new(KeyCode::Char('?'), KeyModifiers::NONE),
-                KeyAction::None,
-                "Insert ?",
             ),
         ]);
 
@@ -1107,11 +1113,12 @@ pub fn parse_key_string(s: &str) -> Option<KeyEvent> {
 /// Parse a key code from a string.
 fn parse_key_code(s: &str) -> Option<KeyCode> {
     // Check for function keys first
-    if let Some(num) = s.strip_prefix('F').or_else(|| s.strip_prefix('f'))
-        && let Ok(n) = num.parse::<u8>()
-        && (1..=12).contains(&n)
-    {
-        return Some(KeyCode::F(n));
+    if let Some(num) = s.strip_prefix('F').or_else(|| s.strip_prefix('f')) {
+        if let Ok(n) = num.parse::<u8>() {
+            if (1..=12).contains(&n) {
+                return Some(KeyCode::F(n));
+            }
+        }
     }
 
     match s.to_lowercase().as_str() {

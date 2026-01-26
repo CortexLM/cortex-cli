@@ -1,6 +1,6 @@
-//! mDNS service advertiser for Cortex.
+//! mDNS service advertiser for Fabric.
 //!
-//! This module handles advertising Cortex servers on the local network
+//! This module handles advertising Fabric servers on the local network
 //! using mDNS/DNS-SD (Bonjour/Zeroconf).
 
 use std::collections::HashMap;
@@ -10,7 +10,7 @@ use mdns_sd::{ServiceDaemon, ServiceInfo as MdnsServiceInfo};
 use super::{SERVICE_TYPE_SHORT, build_txt_records, txt_keys};
 use crate::error::{CortexError, Result};
 
-/// Information about a Cortex service.
+/// Information about a Fabric service.
 #[derive(Debug, Clone)]
 pub struct ServiceInfo {
     /// The port the service is listening on.
@@ -53,7 +53,7 @@ impl ServiceInfo {
     }
 }
 
-/// mDNS advertiser for broadcasting Cortex services.
+/// mDNS advertiser for broadcasting Fabric services.
 pub struct MdnsAdvertiser {
     /// The service daemon.
     daemon: ServiceDaemon,
@@ -85,11 +85,11 @@ impl MdnsAdvertiser {
         // Get the hostname
         let hostname = hostname::get()
             .map(|h| h.to_string_lossy().to_string())
-            .unwrap_or_else(|_| "Cortex-server".to_string());
+            .unwrap_or_else(|_| "fabric-server".to_string());
 
         // Build the service name (instance name)
         let instance_name = format!(
-            "Cortex-{}-{}",
+            "Fabric-{}-{}",
             self.service_info.name,
             &self
                 .service_info
@@ -108,7 +108,7 @@ impl MdnsAdvertiser {
             .collect();
 
         // Create the mDNS service info
-        let service_type = format!("{}.", SERVICE_TYPE_SHORT);
+        let service_type = super::SERVICE_TYPE;
         let mdns_service = MdnsServiceInfo::new(
             &service_type,
             &instance_name,
@@ -168,7 +168,7 @@ mod tests {
 
     #[test]
     fn test_service_info_full_name() {
-        let info = ServiceInfo::new(8080, "my-Cortex").unwrap();
-        assert!(info.full_name.contains("_Cortex._tcp"));
+        let info = ServiceInfo::new(8080, "my-fabric").unwrap();
+        assert!(info.full_name.contains("_fabric._tcp"));
     }
 }

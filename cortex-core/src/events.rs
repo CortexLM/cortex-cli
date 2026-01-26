@@ -42,7 +42,7 @@ pub enum InputAction {
 }
 
 /// Core actions the engine can dispatch.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
     // Navigation
     /// Quit the application
@@ -92,8 +92,13 @@ pub enum Action {
 
     // No-op
     /// No operation
-    #[default]
     None,
+}
+
+impl Default for Action {
+    fn default() -> Self {
+        Self::None
+    }
 }
 
 /// Manages event distribution via async channels.
@@ -222,17 +227,17 @@ impl DefaultKeyMapper {
 impl KeyMapper for DefaultKeyMapper {
     fn map_key(&self, key: KeyEvent) -> Action {
         // Check for Ctrl+c first
-        if key.modifiers.contains(KeyModifiers::CONTROL)
-            && let KeyCode::Char('c') = key.code
-        {
-            return Action::Quit;
+        if key.modifiers.contains(KeyModifiers::CONTROL) {
+            if let KeyCode::Char('c') = key.code {
+                return Action::Quit;
+            }
         }
 
         // Check for Shift+Tab
-        if key.modifiers.contains(KeyModifiers::SHIFT)
-            && let KeyCode::BackTab = key.code
-        {
-            return Action::FocusPrev;
+        if key.modifiers.contains(KeyModifiers::SHIFT) {
+            if let KeyCode::BackTab = key.code {
+                return Action::FocusPrev;
+            }
         }
 
         // Standard key mappings

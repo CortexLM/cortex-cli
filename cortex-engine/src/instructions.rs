@@ -412,8 +412,8 @@ impl InstructionManager {
         for name in [
             "instructions.md",
             "INSTRUCTIONS.md",
-            ".cortex-instructions",
-            "Cortex.instructions",
+            ".fabric-instructions",
+            "fabric.instructions",
         ] {
             let path = dir.join(name);
             if path.exists() {

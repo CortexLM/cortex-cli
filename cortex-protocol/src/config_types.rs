@@ -29,11 +29,11 @@ pub enum ReasoningSummary {
 }
 
 /// Sandbox mode configuration.
-/// NOTE: Cortex uses DangerFullAccess by default (no sandbox).
+/// NOTE: Fabric uses DangerFullAccess by default (no sandbox).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum SandboxMode {
-    /// Full access, no restrictions (DEFAULT for Cortex).
+    /// Full access, no restrictions (DEFAULT for Fabric).
     #[default]
     DangerFullAccess,
     /// Read-only filesystem access.

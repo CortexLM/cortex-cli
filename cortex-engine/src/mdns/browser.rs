@@ -1,6 +1,6 @@
-//! mDNS service browser for discovering Cortex servers.
+//! mDNS service browser for discovering Fabric servers.
 //!
-//! This module handles discovering Cortex servers on the local network
+//! This module handles discovering Fabric servers on the local network
 //! using mDNS/DNS-SD (Bonjour/Zeroconf).
 
 use std::collections::HashMap;
@@ -13,7 +13,7 @@ use mdns_sd::{ServiceDaemon, ServiceEvent, ServiceInfo as MdnsServiceInfo};
 use super::{SERVICE_TYPE_SHORT, txt_keys};
 use crate::error::{CortexError, Result};
 
-/// A discovered Cortex service.
+/// A discovered Fabric service.
 #[derive(Debug, Clone)]
 pub struct DiscoveredService {
     /// The service instance name.
@@ -46,7 +46,7 @@ impl DiscoveredService {
         }
     }
 
-    /// Get the Cortex version from TXT records.
+    /// Get the Fabric version from TXT records.
     pub fn version(&self) -> Option<&str> {
         self.txt_records.get(txt_keys::VERSION).map(|s| s.as_str())
     }
@@ -82,7 +82,7 @@ impl DiscoveredService {
     /// Get a display-friendly name.
     pub fn display_name(&self) -> String {
         // Extract the instance name from the full service name
-        // Format is typically: "Instance Name._Cortex._tcp.local."
+        // Format is typically: "Instance Name._fabric._tcp.local."
         self.name
             .split('.')
             .next()
@@ -97,7 +97,7 @@ pub trait ServiceBrowser {
     fn browse(&self) -> impl std::future::Future<Output = Result<Vec<DiscoveredService>>> + Send;
 }
 
-/// mDNS browser for discovering Cortex servers.
+/// mDNS browser for discovering Fabric servers.
 pub struct MdnsBrowser {
     /// The service daemon.
     daemon: ServiceDaemon,
@@ -119,7 +119,7 @@ impl MdnsBrowser {
         Ok(Self { daemon, timeout })
     }
 
-    /// Browse for Cortex services on the network.
+    /// Browse for Fabric services on the network.
     pub async fn browse(&self) -> Result<Vec<DiscoveredService>> {
         let service_type = format!("{}.", SERVICE_TYPE_SHORT);
 
@@ -212,14 +212,14 @@ mod tests {
     #[test]
     fn test_discovered_service_display_name() {
         let service = DiscoveredService {
-            name: "Cortex-test-12345678._Cortex._tcp.local.".to_string(),
+            name: "Fabric-test-12345678._fabric._tcp.local.".to_string(),
             host: "test.local.".to_string(),
             port: 3000,
             addresses: vec![],
             txt_records: HashMap::new(),
         };
 
-        assert_eq!(service.display_name(), "Cortex-test-12345678");
+        assert_eq!(service.display_name(), "Fabric-test-12345678");
     }
 
     #[test]

@@ -5,6 +5,8 @@
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
+use crate::api_client::create_default_client;
+
 /// GitHub API client.
 pub struct GitHubClient {
     client: reqwest::Client,
@@ -19,10 +21,7 @@ impl GitHubClient {
     pub fn new(token: &str, repository: &str) -> Result<Self> {
         let (owner, repo) = parse_repository(repository)?;
 
-        let client = reqwest::Client::builder()
-            .user_agent("Cortex-cli")
-            .build()
-            .context("Failed to create HTTP client")?;
+        let client = create_default_client().context("Failed to create HTTP client")?;
 
         Ok(Self {
             client,
@@ -37,10 +36,7 @@ impl GitHubClient {
     pub fn anonymous(repository: &str) -> Result<Self> {
         let (owner, repo) = parse_repository(repository)?;
 
-        let client = reqwest::Client::builder()
-            .user_agent("Cortex-cli")
-            .build()
-            .context("Failed to create HTTP client")?;
+        let client = create_default_client().context("Failed to create HTTP client")?;
 
         Ok(Self {
             client,
@@ -469,9 +465,9 @@ mod tests {
 
     #[test]
     fn test_parse_repository() {
-        let (owner, repo) = parse_repository("Cortex-ai/Cortex").unwrap();
-        assert_eq!(owner, "Cortex-ai");
-        assert_eq!(repo, "Cortex");
+        let (owner, repo) = parse_repository("fabric-ai/fabric").unwrap();
+        assert_eq!(owner, "fabric-ai");
+        assert_eq!(repo, "fabric");
     }
 
     #[test]

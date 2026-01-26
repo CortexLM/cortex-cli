@@ -85,6 +85,7 @@
 #![allow(clippy::missing_panics_doc)]
 #![allow(clippy::missing_fields_in_debug)]
 #![allow(clippy::match_same_arms)]
+#![allow(clippy::float_cmp)]
 
 mod computed;
 mod node;

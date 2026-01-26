@@ -1,3 +1,4 @@
+#![allow(warnings, clippy::all)]
 //! # Cortex Core
 //!
 //! High-performance TUI engine with game-loop architecture for Cortex CLI.

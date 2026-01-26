@@ -36,15 +36,7 @@ pub const SMALL_MODELS: &[(&str, &str)] = &[
 ];
 
 /// Environment variable names for provider API keys.
-pub const PROVIDER_ENV_VARS: &[(&str, &str)] = &[
-    ("openai", "OPENAI_API_KEY"),
-    ("anthropic", "ANTHROPIC_API_KEY"),
-    ("google", "GOOGLE_API_KEY"),
-    ("groq", "GROQ_API_KEY"),
-    ("mistral", "MISTRAL_API_KEY"),
-    ("xai", "XAI_API_KEY"),
-    ("openrouter", "OPENROUTER_API_KEY"),
-];
+pub const PROVIDER_ENV_VARS: &[(&str, &str)] = &[("cortex", "CORTEX_AUTH_TOKEN")];
 
 // ============================================================================
 // Small Model Tasks
@@ -321,7 +313,7 @@ pub fn detect_available_providers() -> Vec<String> {
     }
 
     // Also check for backend availability
-    if std::env::var("cortex_BACKEND_URL").is_ok() {
+    if std::env::var("FABRIC_BACKEND_URL").is_ok() {
         providers.push("backend".to_string());
     }
 

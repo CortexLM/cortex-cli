@@ -1,4 +1,4 @@
-//! Cortex Feedback - Feedback collection and reporting.
+//! Fabric Feedback - Feedback collection and reporting.
 //!
 //! This module provides functionality to collect logs and feedback
 //! from user sessions for debugging and improvement purposes.
@@ -8,9 +8,9 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 use anyhow::Result;
+use cortex_engine::create_default_client;
 use cortex_protocol::ConversationId;
 use tracing_subscriber::fmt::writer::MakeWriter;
 
@@ -22,17 +22,17 @@ const UPLOAD_TIMEOUT_SECS: u64 = 10;
 
 /// Feedback collector that captures logs in a ring buffer.
 #[derive(Clone)]
-pub struct CortexFeedback {
+pub struct FabricFeedback {
     inner: Arc<FeedbackInner>,
 }
 
-impl Default for CortexFeedback {
+impl Default for FabricFeedback {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl CortexFeedback {
+impl FabricFeedback {
     /// Create a new feedback collector with default capacity.
     pub fn new() -> Self {
         Self::with_capacity(DEFAULT_MAX_BYTES)
@@ -185,7 +185,7 @@ impl FeedbackSnapshot {
     /// Save the snapshot to a temporary file.
     pub fn save_to_temp_file(&self) -> io::Result<PathBuf> {
         let dir = std::env::temp_dir();
-        let filename = format!("Cortex-feedback-{}.log", self.thread_id);
+        let filename = format!("fabric-feedback-{}.log", self.thread_id);
         let path = dir.join(filename);
         fs::write(&path, self.as_bytes())?;
         Ok(path)
@@ -200,11 +200,10 @@ impl FeedbackSnapshot {
         rollout_path: Option<&std::path::Path>,
         feedback_endpoint: Option<&str>,
     ) -> Result<()> {
-        let endpoint = feedback_endpoint.unwrap_or("https://feedback.cortex.ai/api/v1/feedback");
+        let endpoint =
+            feedback_endpoint.unwrap_or("https://feedback.cortex.foundation/api/v1/feedback");
 
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_secs(UPLOAD_TIMEOUT_SECS))
-            .build()?;
+        let client = create_default_client()?;
 
         let mut payload = serde_json::json!({
             "thread_id": self.thread_id,
@@ -286,7 +285,7 @@ mod tests {
 
     #[test]
     fn ring_buffer_drops_front_when_full() {
-        let fb = CortexFeedback::with_capacity(8);
+        let fb = FabricFeedback::with_capacity(8);
         {
             let mut w = fb.make_writer().make_writer();
             w.write_all(b"abcdefgh").unwrap();
@@ -299,7 +298,7 @@ mod tests {
 
     #[test]
     fn ring_buffer_handles_large_chunk() {
-        let fb = CortexFeedback::with_capacity(4);
+        let fb = FabricFeedback::with_capacity(4);
         {
             let mut w = fb.make_writer().make_writer();
             w.write_all(b"abcdefgh").unwrap();

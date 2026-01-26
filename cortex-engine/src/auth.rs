@@ -24,7 +24,7 @@ use crate::error::{CortexError, Result};
 use crate::secrets::{KeyringSecretStore, SecretStore, SecretType, SecretValue};
 
 /// Keyring service name for credentials.
-const KEYRING_SERVICE: &str = "Cortex-cli";
+const KEYRING_SERVICE: &str = "fabric-cli";
 
 /// Keyring account prefix for API keys.
 const KEYRING_APIKEY_PREFIX: &str = "apikey-";
@@ -55,7 +55,7 @@ impl Default for AuthConfig {
     fn default() -> Self {
         let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
         Self {
-            credentials_path: home.join(".config/Cortex/credentials.enc"),
+            credentials_path: home.join(".config/fabric/credentials.enc"),
             refresh_threshold: 300,
             max_cached_tokens: 100,
             cache_enabled: true,
@@ -681,14 +681,7 @@ impl CredentialStore {
 
     /// Load credentials from environment.
     pub async fn load_from_env(&self) {
-        let providers = [
-            "openai",
-            "anthropic",
-            "google",
-            "azure",
-            "cohere",
-            "mistral",
-        ];
+        let providers = ["cortex"];
 
         let mut api_keys = self.api_key_metadata.write().await;
         for provider in providers {
@@ -928,20 +921,8 @@ impl AuthCredential {
 }
 
 /// Get environment variable name for a provider.
-fn provider_env_var(provider: &str) -> String {
-    match provider.to_lowercase().as_str() {
-        "openai" => "OPENAI_API_KEY".to_string(),
-        "anthropic" => "ANTHROPIC_API_KEY".to_string(),
-        "google" => "GOOGLE_API_KEY".to_string(),
-        "azure" => "AZURE_OPENAI_API_KEY".to_string(),
-        "cohere" => "COHERE_API_KEY".to_string(),
-        "mistral" => "MISTRAL_API_KEY".to_string(),
-        "groq" => "GROQ_API_KEY".to_string(),
-        "together" => "TOGETHER_API_KEY".to_string(),
-        "deepseek" => "DEEPSEEK_API_KEY".to_string(),
-        "xai" => "XAI_API_KEY".to_string(),
-        other => format!("{}_API_KEY", other.to_uppercase()),
-    }
+fn provider_env_var(_provider: &str) -> String {
+    "CORTEX_AUTH_TOKEN".to_string()
 }
 
 /// Hash an API key for storage.
@@ -1024,9 +1005,8 @@ mod tests {
 
     #[test]
     fn test_provider_env_var() {
-        assert_eq!(provider_env_var("openai"), "OPENAI_API_KEY");
-        assert_eq!(provider_env_var("anthropic"), "ANTHROPIC_API_KEY");
-        assert_eq!(provider_env_var("custom"), "CUSTOM_API_KEY");
+        assert_eq!(provider_env_var("cortex"), "CORTEX_AUTH_TOKEN");
+        assert_eq!(provider_env_var("any_provider"), "CORTEX_AUTH_TOKEN");
     }
 
     #[test]

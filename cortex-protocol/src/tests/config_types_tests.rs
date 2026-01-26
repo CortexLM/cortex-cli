@@ -56,7 +56,7 @@ fn test_reasoning_summary_all_variants() {
 #[test]
 fn test_sandbox_mode_default() {
     let mode = SandboxMode::default();
-    // Default is now DangerFullAccess for Cortex
+    // Default is now DangerFullAccess for Fabric
     assert_eq!(mode, SandboxMode::DangerFullAccess);
 }
 
@@ -186,11 +186,11 @@ fn test_trust_level_equality() {
 #[test]
 fn test_config_types_clone() {
     let effort = ReasoningEffort::High;
-    let cloned = effort.clone();
+    let cloned = effort;
     assert_eq!(effort, cloned);
 
     let summary = ReasoningSummary::Detailed;
-    let cloned_summary = summary.clone();
+    let cloned_summary = summary;
     assert_eq!(summary, cloned_summary);
 }
 

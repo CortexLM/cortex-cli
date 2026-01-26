@@ -9,8 +9,8 @@ use std::path::PathBuf;
 
 use anyhow::{anyhow, Result};
 use landlock::{
-    ABI, Access, AccessFs, CompatLevel, Compatible, Ruleset, RulesetAttr, RulesetCreatedAttr,
-    RulesetStatus,
+    Access, AccessFs, CompatLevel, Compatible, Ruleset, RulesetAttr, RulesetCreatedAttr,
+    RulesetStatus, ABI,
 };
 
 /// Apply Landlock filesystem rules.
@@ -52,6 +52,7 @@ pub fn apply_filesystem_rules(writable_roots: &[PathBuf]) -> Result<()> {
 }
 
 /// Check if Landlock is available on this system.
+#[allow(dead_code)]
 pub fn is_landlock_available() -> bool {
     let abi = ABI::V5;
     let status = Ruleset::default()

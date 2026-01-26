@@ -1,6 +1,6 @@
 [package]
 name = "cortex-cli"
-version.workspace = true
+version = "0.0.4"
 edition.workspace = true
 license.workspace = true
 description = "Cortex CLI - Modern AI coding agent"
@@ -30,6 +30,7 @@ cortex-common = { workspace = true, features = ["cli"] }
 cortex-login = { workspace = true }
 cortex-process-hardening = { workspace = true }
 cortex-app-server = { workspace = true }
+cortex-update = { workspace = true }
 
 clap = { workspace = true }
 clap_complete = { workspace = true }
@@ -45,6 +46,7 @@ toml = { workspace = true }
 serde_yaml = "0.9"
 serde = { workspace = true }
 ctor = "0.5"
+base64 = { workspace = true }
 
 # For upgrade command (HTTP requests)
 reqwest = { workspace = true, features = ["json"] }

@@ -1,12 +1,3 @@
-#![allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cast_lossless,
-    clippy::float_cmp,
-    clippy::missing_errors_doc,
-    clippy::uninlined_format_args
-)]
-
 //! Core types and traits for `OpenTUI`.
 //!
 //! This crate provides the fundamental building blocks for the `OpenTUI` terminal UI framework:
@@ -83,6 +74,16 @@
 #![allow(clippy::module_name_repetitions)]
 #![allow(clippy::must_use_candidate)]
 #![allow(clippy::return_self_not_must_use)]
+#![allow(clippy::cast_possible_truncation)]
+#![allow(clippy::cast_sign_loss)]
+#![allow(clippy::cast_lossless)]
+#![allow(clippy::float_cmp)]
+#![allow(clippy::missing_errors_doc)]
+#![allow(clippy::uninlined_format_args)]
+#![allow(clippy::many_single_char_names)]
+#![allow(clippy::doc_markdown)]
+#![allow(clippy::format_collect)]
+#![allow(clippy::match_same_arms)]
 
 pub mod color;
 pub mod error;

@@ -81,8 +81,9 @@ fn atomic_write_file(path: &Path, content: &str) -> std::io::Result<()> {
     // Atomic rename (on Unix) or replace (on Windows)
     #[cfg(unix)]
     {
-        fs::rename(&temp_path, path).inspect_err(|e| {
+        fs::rename(&temp_path, path).map_err(|e| {
             let _ = fs::remove_file(&temp_path);
+            e
         })?;
     }
 
@@ -106,19 +107,20 @@ fn atomic_write_file(path: &Path, content: &str) -> std::io::Result<()> {
                 }
             }
         }
-        fs::rename(&temp_path, path).inspect_err(|e| {
+        fs::rename(&temp_path, path).map_err(|e| {
             let _ = fs::remove_file(&temp_path);
+            e
         })?;
     }
 
     Ok(())
 }
 
-/// Handler for edit_file tool with fuzzy matching.
-pub struct EditFileHandler;
+/// Handler for Patch tool with fuzzy matching.
+pub struct PatchHandler;
 
 #[derive(Debug, Deserialize)]
-struct EditFileArgs {
+struct PatchArgs {
     file_path: String,
     old_str: String,
     new_str: String,
@@ -126,26 +128,26 @@ struct EditFileArgs {
     change_all: bool,
 }
 
-impl EditFileHandler {
+impl PatchHandler {
     pub fn new() -> Self {
         Self
     }
 }
 
-impl Default for EditFileHandler {
+impl Default for PatchHandler {
     fn default() -> Self {
         Self::new()
     }
 }
 
 #[async_trait]
-impl ToolHandler for EditFileHandler {
+impl ToolHandler for PatchHandler {
     fn name(&self) -> &str {
-        "Edit"
+        "Patch"
     }
 
     async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
-        let args: EditFileArgs = serde_json::from_value(arguments)?;
+        let args: PatchArgs = serde_json::from_value(arguments)?;
 
         // Use validated path resolution to prevent path traversal attacks
         let path = match context.resolve_and_validate_path(&args.file_path) {

@@ -1,12 +1,14 @@
 //! Builder for model selection.
 
 use crate::interactive::state::{InteractiveAction, InteractiveItem, InteractiveState};
-use crate::providers::models::{ModelInfo, get_models_for_provider};
+use crate::providers::models::ModelInfo;
 
 /// Build an interactive state for model selection.
-pub fn build_model_selector(provider: &str, current_model: Option<&str>) -> InteractiveState {
-    let models = get_models_for_provider(provider);
-
+/// Models should be passed from ProviderManager.available_models().
+pub fn build_model_selector(
+    models: Vec<ModelInfo>,
+    current_model: Option<&str>,
+) -> InteractiveState {
     let mut items: Vec<InteractiveItem> = models
         .iter()
         .map(|model| {
@@ -32,7 +34,7 @@ pub fn build_model_selector(provider: &str, current_model: Option<&str>) -> Inte
         }
     });
 
-    let title = format!("Select Model ({})", provider);
+    let title = "Select Model".to_string();
 
     InteractiveState::new(title, items, InteractiveAction::SetModel)
         .with_search()
@@ -71,9 +73,9 @@ mod tests {
 
     #[test]
     fn test_build_model_selector() {
-        let state = build_model_selector("openrouter", None);
+        let state = build_model_selector(Vec::new(), None);
         // May be empty if no models configured, but should not panic
-        assert!(state.title.contains("openrouter"));
+        assert_eq!(state.title, "Select Model");
         assert!(state.searchable);
     }
 }

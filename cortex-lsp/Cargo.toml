@@ -5,8 +5,7 @@ edition = "2021"
 description = "LSP (Language Server Protocol) support for Cortex CLI"
 
 [dependencies]
-# Internal crates
-cortex-common = { path = "../cortex-common" }
+# Internal
 
 tokio = { version = "1", features = ["full", "process"] }
 serde = { version = "1", features = ["derive"] }
@@ -21,7 +20,7 @@ futures = "0.3"
 lazy_static = "1.4"
 
 # For LSP server downloading
-reqwest = { version = "0.11", features = ["json", "stream"] }
+reqwest = { version = "0.11", default-features = false, features = ["json", "stream", "rustls-tls"] }
 dirs = "5"
 zip = "0.6"
 flate2 = "1"

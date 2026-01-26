@@ -23,8 +23,8 @@
 //! manager.install_hook(GitHook::PreCommit, config).await?;
 //!
 //! // List installed hooks
-//! for (hook, is_Cortex) in manager.list_installed()? {
-//!     println!("{}: {}", hook, if is_Cortex { "Cortex" } else { "Other" });
+//! for (hook, is_fabric) in manager.list_installed()? {
+//!     println!("{}: {}", hook, if is_fabric { "Cortex" } else { "Other" });
 //! }
 //! # Ok(())
 //! # }

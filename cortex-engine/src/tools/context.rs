@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
+use cortex_common::normalize_path as normalize_path_util;
 use cortex_protocol::SandboxPolicy;
 use tokio::sync::mpsc;
 
@@ -241,29 +242,7 @@ impl ToolContext {
 
     /// Normalize a path by resolving `.` and `..` components without filesystem access.
     fn normalize_path(path: &Path) -> PathBuf {
-        let mut normalized = PathBuf::new();
-
-        for component in path.components() {
-            match component {
-                Component::ParentDir => {
-                    // Only pop if we have something to pop (not going above root)
-                    if !normalized.pop() {
-                        // If we can't pop and path is relative, preserve the ..
-                        if !path.is_absolute() {
-                            normalized.push("..");
-                        }
-                    }
-                }
-                Component::CurDir => {
-                    // Skip current directory markers
-                }
-                _ => {
-                    normalized.push(component);
-                }
-            }
-        }
-
-        normalized
+        normalize_path_util(path)
     }
 
     /// Check if a path contains path traversal sequences.

@@ -9,8 +9,8 @@
 //! - Debug sandbox commands
 //! - Shell completions
 
-use anyhow::Result;
-use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
+use anyhow::{Context, Result};
+use clap::{Args, CommandFactory, Parser, Subcommand};
 use clap_complete::{Shell, generate};
 use std::io;
 use std::path::PathBuf;
@@ -36,42 +36,16 @@ use cortex_cli::upgrade_cmd::UpgradeCli;
 use cortex_cli::{LandlockCommand, SeatbeltCommand, WindowsCommand};
 use cortex_common::CliConfigOverrides;
 
-/// Sandbox mode for CLI argument parsing.
-///
-/// This enum is used by clap for argument validation and help text.
-/// It maps directly to the engine's SandboxMode type.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum)]
-pub enum CliSandboxMode {
-    /// Full access, no restrictions (DANGEROUS - use with caution)
-    #[value(name = "danger-full-access")]
-    DangerFullAccess,
-    /// Read-only filesystem access
-    #[value(name = "read-only")]
-    ReadOnly,
-    /// Read access + write to workspace (default)
-    #[default]
-    #[value(name = "workspace-write")]
-    WorkspaceWrite,
-}
-
 /// Cortex CLI - AI Coding Agent
 ///
 /// If no subcommand is specified, starts the interactive TUI.
 #[derive(Parser)]
-#[command(name = "Cortex")]
+#[command(name = "cortex")]
 #[command(author, version)]
 #[command(about = "Cortex - AI Coding Agent", long_about = None)]
 #[command(
     subcommand_negates_reqs = true,
-    override_usage = "Cortex [OPTIONS] [PROMPT]\n       Cortex [OPTIONS] <COMMAND> [ARGS]",
-    after_help = r#"ENVIRONMENT VARIABLES:
-    CORTEX_AUTH_TOKEN    Authentication token for API access
-    CORTEX_HOME          Override home directory (affects all directories below)
-    CORTEX_CONFIG_DIR    Override configuration directory path
-    CORTEX_DATA_DIR      Override data directory path
-    CORTEX_CACHE_DIR     Override cache directory path
-    CORTEX_API_URL       Override API endpoint URL
-"#
+    override_usage = "cortex [OPTIONS] [PROMPT]\n       cortex [OPTIONS] <COMMAND> [ARGS]"
 )]
 struct Cli {
     #[clap(flatten)]
@@ -91,7 +65,7 @@ struct InteractiveArgs {
     #[arg(short, long)]
     model: Option<String>,
 
-    /// Use local open source model provider (supported: ollama)
+    /// Use local open source model provider
     #[arg(long = "oss", default_value_t = false)]
     oss: bool,
 
@@ -100,15 +74,14 @@ struct InteractiveArgs {
     config_profile: Option<String>,
 
     /// Select the sandbox policy for shell commands
-    #[arg(long = "sandbox", short = 's', value_enum)]
-    sandbox_mode: Option<CliSandboxMode>,
+    #[arg(long = "sandbox", short = 's')]
+    sandbox_mode: Option<String>,
 
     /// Configure when the model requires human approval
-    #[arg(long = "ask-for-approval", short = 'a', value_parser = ["untrusted", "on-failure", "on-request", "never"])]
+    #[arg(long = "ask-for-approval", short = 'a')]
     approval_policy: Option<String>,
 
-    /// Enable automatic execution without approval prompts.
-    /// Equivalent to --ask-for-approval=never with workspace-write sandbox mode
+    /// Convenience alias for low-friction sandboxed automatic execution
     #[arg(long = "full-auto", default_value_t = false)]
     full_auto: bool,
 
@@ -125,7 +98,7 @@ struct InteractiveArgs {
     #[arg(long = "cd", short = 'C', value_name = "DIR")]
     cwd: Option<PathBuf>,
 
-    /// Enable web search for the agent to find information online (returns relevant results that can be cited)
+    /// Enable web search
     #[arg(long = "search", default_value_t = false)]
     web_search: bool,
 
@@ -142,7 +115,7 @@ struct InteractiveArgs {
     debug: bool,
 
     /// Initial prompt (if no subcommand)
-    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+    #[arg(trailing_var_arg = true)]
     prompt: Vec<String>,
 }
 
@@ -235,31 +208,20 @@ enum Commands {
 #[derive(Args)]
 struct ExecCommand {
     /// Prompt to execute
-    #[arg(required = true, allow_hyphen_values = true)]
+    #[arg(required = true)]
     prompt: String,
 
     /// Output format (human, json, jsonl)
     #[arg(short, long, default_value = "human")]
     format: String,
 
-    /// JSON Schema file (draft-07+) defining the expected output structure.
-    /// See https://json-schema.org for format details
-    #[arg(
-        long,
-        value_name = "FILE",
-        long_help = "Path to a JSON Schema file (draft-07 or later) for structured output.\n\n\
-                     The schema defines the expected structure of the output. Example:\n\n\
-                     {\n  \
-                       \"type\": \"object\",\n  \
-                       \"properties\": {\n    \
-                         \"summary\": { \"type\": \"string\" },\n    \
-                         \"items\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } }\n  \
-                       },\n  \
-                       \"required\": [\"summary\"]\n\
-                     }\n\n\
-                     See https://json-schema.org for the full JSON Schema specification."
-    )]
+    /// JSON schema file for structured output
+    #[arg(long)]
     output_schema: Option<PathBuf>,
+
+    /// Agent to use for this request
+    #[arg(long = "agent")]
+    agent: Option<String>,
 
     /// Additional writable directories
     #[arg(long = "add-dir", action = clap::ArgAction::Append)]
@@ -279,7 +241,7 @@ struct LoginCommand {
     #[clap(skip)]
     config_overrides: CliConfigOverrides,
 
-    /// Read the API key from stdin (e.g., `printenv OPENAI_API_KEY | cortex login --with-api-key`)
+    /// Read the API key from stdin
     #[arg(long = "with-api-key")]
     with_api_key: bool,
 
@@ -311,17 +273,13 @@ enum LoginSubcommand {
 struct LogoutCommand {
     #[clap(skip)]
     config_overrides: CliConfigOverrides,
-
-    /// Skip confirmation prompt
-    #[arg(long, short = 'y')]
-    yes: bool,
 }
 
 /// Completion command.
 #[derive(Args)]
 struct CompletionCommand {
     /// Shell to generate completions for
-    #[arg(value_enum, default_value_t = Shell::Bash, ignore_case = true)]
+    #[arg(value_enum, default_value_t = Shell::Bash)]
     shell: Shell,
 }
 
@@ -350,18 +308,6 @@ struct SessionsCommand {
     /// Show all sessions including from other directories
     #[arg(long)]
     all: bool,
-
-    /// Filter sessions from the last N days
-    #[arg(long, short = 'd')]
-    days: Option<u32>,
-
-    /// Filter sessions since a specific date (YYYY-MM-DD format)
-    #[arg(long)]
-    since: Option<String>,
-
-    /// Filter sessions until a specific date (YYYY-MM-DD format)
-    #[arg(long)]
-    until: Option<String>,
 }
 
 /// Config command.
@@ -470,6 +416,16 @@ async fn main() -> Result<()> {
         tracing_subscriber::fmt().with_env_filter(log_level).init();
     }
 
+    // Background update check (non-blocking, runs in parallel with command execution)
+    // Skip for upgrade command itself and TUI mode (TUI has its own check)
+    let is_upgrade_cmd = matches!(&cli.command, Some(Commands::Upgrade(_)));
+    let is_tui_mode = cli.command.is_none();
+    if !is_upgrade_cmd && !is_tui_mode {
+        tokio::spawn(async {
+            check_for_updates_background().await;
+        });
+    }
+
     match cli.command {
         None => {
             let initial_prompt = if !cli.interactive.prompt.is_empty() {
@@ -511,7 +467,7 @@ async fn main() -> Result<()> {
             Ok(())
         }
         Some(Commands::Logout(logout_cli)) => {
-            run_logout(logout_cli.config_overrides, logout_cli.yes).await;
+            run_logout(logout_cli.config_overrides).await;
             Ok(())
         }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
@@ -536,15 +492,7 @@ async fn main() -> Result<()> {
             }
         },
         Some(Commands::Resume(resume_cli)) => run_resume(resume_cli).await,
-        Some(Commands::Sessions(sessions_cli)) => {
-            list_sessions(
-                sessions_cli.all,
-                sessions_cli.days,
-                sessions_cli.since,
-                sessions_cli.until,
-            )
-            .await
-        }
+        Some(Commands::Sessions(sessions_cli)) => list_sessions(sessions_cli.all).await,
         Some(Commands::Export(export_cli)) => export_cli.run().await,
         Some(Commands::Import(import_cli)) => import_cli.run().await,
         Some(Commands::Config(config_cli)) => show_config(config_cli).await,
@@ -583,7 +531,7 @@ async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Resu
     // Initialize custom command registry
     let project_root = std::env::current_dir().ok();
     let _custom_registry =
-        cortex_engine::init_custom_command_registry(&config.cortex_home, project_root.as_deref());
+        cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
 
     // Scan and load custom commands
     if let Err(e) = _custom_registry.scan().await {
@@ -614,15 +562,84 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
 
     let is_json = exec_cli.format == "json" || exec_cli.format == "jsonl";
 
-    let config = cortex_engine::Config::default();
+    let mut config = cortex_engine::Config::default();
+
+    // Set agent if provided
+    if let Some(ref agent_name) = exec_cli.agent {
+        config.current_agent = Some(agent_name.clone());
+    }
 
     // Initialize custom command registry
     let project_root = std::env::current_dir().ok();
     let _custom_registry =
-        cortex_engine::init_custom_command_registry(&config.cortex_home, project_root.as_deref());
+        cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
     if let Err(e) = _custom_registry.scan().await {
         tracing::warn!("Failed to scan custom commands: {}", e);
     }
+
+    // Validate output schema file if provided
+    if let Some(ref schema_path) = exec_cli.output_schema {
+        let resolved_schema_path = if schema_path.is_absolute() {
+            schema_path.clone()
+        } else {
+            std::env::current_dir()?.join(schema_path)
+        };
+
+        if !resolved_schema_path.exists() {
+            anyhow::bail!("Error: Schema file not found: {}", schema_path.display());
+        }
+    }
+
+    // Process and validate image files
+    let mut input_items = Vec::new();
+
+    // Add images first if provided
+    for image_path in &exec_cli.images {
+        let resolved_path = if image_path.is_absolute() {
+            image_path.clone()
+        } else {
+            std::env::current_dir()?.join(image_path)
+        };
+
+        // Validate image file exists
+        if !resolved_path.exists() {
+            anyhow::bail!("Error: Image file not found: {}", image_path.display());
+        }
+
+        // Read image file as bytes
+        let image_bytes = std::fs::read(&resolved_path)
+            .with_context(|| format!("Failed to read image file: {}", resolved_path.display()))?;
+
+        // Encode as base64
+        use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+        let base64_data = BASE64.encode(&image_bytes);
+
+        // Determine MIME type from extension
+        let media_type = resolved_path
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .map(|ext| match ext.to_lowercase().as_str() {
+                "png" => "image/png",
+                "jpg" | "jpeg" => "image/jpeg",
+                "gif" => "image/gif",
+                "webp" => "image/webp",
+                "bmp" => "image/bmp",
+                "svg" => "image/svg+xml",
+                _ => "application/octet-stream",
+            })
+            .unwrap_or("application/octet-stream")
+            .to_string();
+
+        input_items.push(UserInput::Image {
+            data: base64_data,
+            media_type,
+        });
+    }
+
+    // Add text prompt
+    input_items.push(UserInput::Text {
+        text: exec_cli.prompt.clone(),
+    });
 
     let (mut session, handle) = Session::new(config)?;
 
@@ -630,11 +647,7 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
 
     let submission = Submission {
         id: uuid::Uuid::new_v4().to_string(),
-        op: Op::UserInput {
-            items: vec![UserInput::Text {
-                text: exec_cli.prompt.clone(),
-            }],
-        },
+        op: Op::UserInput { items: input_items },
     };
     handle.submission_tx.send(submission).await?;
 
@@ -701,8 +714,34 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
 }
 
 fn generate_completions(shell: Shell) {
+    use std::io::Write;
+
+    /// Custom writer that silently ignores BrokenPipe errors to prevent SIGPIPE crashes
+    /// when completion output is piped to commands like `head` that close early.
+    struct BrokenPipeIgnorer<W: Write> {
+        inner: W,
+    }
+
+    impl<W: Write> Write for BrokenPipeIgnorer<W> {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            match self.inner.write(buf) {
+                Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(buf.len()),
+                other => other,
+            }
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            match self.inner.flush() {
+                Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+                other => other,
+            }
+        }
+    }
+
     let mut cmd = Cli::command();
-    generate(shell, &mut cmd, "Cortex", &mut io::stdout());
+    let stdout = io::stdout();
+    let mut writer = BrokenPipeIgnorer { inner: stdout };
+    generate(shell, &mut cmd, "cortex", &mut writer);
 }
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
@@ -713,7 +752,7 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     let id_str = match (resume_cli.session_id, resume_cli.last) {
         (Some(id), _) => id,
         (None, true) | (None, false) => {
-            let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+            let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
             if sessions.is_empty() {
                 println!("No sessions found to resume.");
                 return Ok(());
@@ -723,13 +762,37 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
         }
     };
 
-    let conversation_id: ConversationId = id_str.parse().map_err(|_| {
-        anyhow::anyhow!(
-            "Invalid session ID: {id_str}. Session IDs should be a valid UUID \
-             (e.g., f876129e-1234-5678-9abc-def012345678) or use 'fabric resume --last' \
-             for the most recent session."
-        )
-    })?;
+    // Parse conversation ID - accept both full UUID and short 8-char prefix
+    let conversation_id: ConversationId = match id_str.parse() {
+        Ok(id) => id,
+        Err(_) => {
+            // If parsing failed, check if it's a short ID (8 chars)
+            if id_str.len() == 8 {
+                // Try to find a session with matching prefix
+                let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+                let matching: Vec<_> = sessions
+                    .iter()
+                    .filter(|s| s.id.starts_with(&id_str))
+                    .collect();
+
+                match matching.len() {
+                    0 => anyhow::bail!("No session found with ID prefix: {id_str}"),
+                    1 => matching[0].id.parse().map_err(|_| {
+                        anyhow::anyhow!("Internal error: invalid session ID format")
+                    })?,
+                    _ => anyhow::bail!(
+                        "Ambiguous session ID prefix '{}' matches {} sessions. Please provide more characters.",
+                        id_str,
+                        matching.len()
+                    ),
+                }
+            } else {
+                anyhow::bail!(
+                    "Invalid session ID: {id_str}. Expected full UUID or 8-character prefix."
+                );
+            }
+        }
+    };
 
     println!("Resuming session: {conversation_id}");
 
@@ -746,167 +809,89 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     Ok(())
 }
 
-async fn list_sessions(
-    show_all: bool,
-    days: Option<u32>,
-    since: Option<String>,
-    until: Option<String>,
-) -> Result<()> {
-    use chrono::{DateTime, NaiveDate, Utc};
-
+async fn list_sessions(show_all: bool) -> Result<()> {
     let config = cortex_engine::Config::default();
-    let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+    let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
 
     if sessions.is_empty() {
         println!("No sessions found.");
         println!(
             "Sessions are stored in: {}",
-            config.cortex_home.join("sessions").display()
+            config.fabric_home.join("sessions").display()
         );
         return Ok(());
     }
 
-    // Parse date filters
-    let now = Utc::now();
-    let since_date: Option<DateTime<Utc>> = if let Some(days_val) = days {
-        Some(now - chrono::Duration::days(days_val as i64))
-    } else if let Some(ref since_str) = since {
-        match NaiveDate::parse_from_str(since_str, "%Y-%m-%d") {
-            Ok(date) => Some(
-                date.and_hms_opt(0, 0, 0)
-                    .unwrap()
-                    .and_local_timezone(Utc)
-                    .unwrap(),
-            ),
-            Err(_) => {
-                eprintln!(
-                    "Warning: Invalid --since date format '{}'. Expected YYYY-MM-DD.",
-                    since_str
-                );
-                None
-            }
-        }
-    } else {
-        None
-    };
-
-    let until_date: Option<DateTime<Utc>> = if let Some(ref until_str) = until {
-        match NaiveDate::parse_from_str(until_str, "%Y-%m-%d") {
-            Ok(date) => Some(
-                date.and_hms_opt(23, 59, 59)
-                    .unwrap()
-                    .and_local_timezone(Utc)
-                    .unwrap(),
-            ),
-            Err(_) => {
-                eprintln!(
-                    "Warning: Invalid --until date format '{}'. Expected YYYY-MM-DD.",
-                    until_str
-                );
-                None
-            }
-        }
-    } else {
-        None
-    };
-
     let current_dir = std::env::current_dir().ok();
+    let filtered: Vec<_> = if show_all {
+        sessions.iter().collect()
+    } else {
+        sessions
+            .iter()
+            .filter(|s| current_dir.as_ref().is_none_or(|cwd| s.cwd == *cwd))
+            .collect()
+    };
 
-    // Apply all filters: directory, since, and until
-    let filtered: Vec<_> = sessions
-        .iter()
-        .filter(|s| {
-            // Directory filter
-            if !show_all && current_dir.as_ref().is_some_and(|cwd| s.cwd != *cwd) {
-                return false;
-            }
-
-            // Parse session timestamp for date filtering
-            if (since_date.is_some() || until_date.is_some())
-                && let Ok(session_time) = DateTime::parse_from_rfc3339(&s.timestamp)
-            {
-                let session_utc = session_time.with_timezone(&Utc);
-                if let Some(ref since) = since_date
-                    && session_utc < *since
-                {
-                    return false;
-                }
-                if let Some(ref until) = until_date
-                    && session_utc > *until
-                {
-                    return false;
-                }
-            }
-
-            true
-        })
-        .collect();
-
-    let display_sessions = if filtered.is_empty() && since_date.is_none() && until_date.is_none() {
+    let display_sessions = if filtered.is_empty() {
         &sessions
     } else {
         &filtered.iter().map(|s| (*s).clone()).collect()
     };
 
-    // Build header with active filters
-    let mut filter_info = String::new();
-    if show_all {
-        filter_info.push_str(" (all)");
-    }
-    if let Some(days_val) = days {
-        filter_info.push_str(&format!(" (last {} days)", days_val));
-    } else {
-        if since_date.is_some() {
-            filter_info.push_str(&format!(" (since {})", since.as_deref().unwrap_or("")));
-        }
-        if until_date.is_some() {
-            filter_info.push_str(&format!(" (until {})", until.as_deref().unwrap_or("")));
-        }
-    }
-
-    println!("Recent Sessions{}:", filter_info);
+    println!("Recent Sessions{}:", if show_all { " (all)" } else { "" });
     println!("{:-<80}", "");
 
-    if display_sessions.is_empty() {
-        println!("No sessions match the specified filters.");
-    } else {
-        for session in display_sessions.iter().take(15) {
-            let model = session.model.as_deref().unwrap_or("unknown");
-            let date = if session.timestamp.len() >= 19 {
-                session.timestamp[..19].replace('T', " ")
-            } else {
-                session.timestamp.clone()
-            };
+    for session in display_sessions.iter().take(15) {
+        let model = session.model.as_deref().unwrap_or("unknown");
+        let date = if session.timestamp.len() >= 19 {
+            session.timestamp[..19].replace('T', " ")
+        } else {
+            session.timestamp.clone()
+        };
 
-            let branch_info = session
-                .git_branch
-                .as_ref()
-                .map(|b| format!(" [{b}]"))
-                .unwrap_or_default();
+        let branch_info = session
+            .git_branch
+            .as_ref()
+            .map(|b| format!(" [{b}]"))
+            .unwrap_or_default();
 
-            println!(
-                "{} | {} | {} msgs | {}{branch_info}",
-                &session.id[..8.min(session.id.len())],
-                date,
-                session.message_count,
-                model,
-            );
-            println!("  {}", session.cwd.display());
-        }
-
-        if display_sessions.len() > 15 {
-            println!("\n... and {} more sessions", display_sessions.len() - 15);
-        }
+        println!(
+            "{} | {} | {} msgs | {}{branch_info}",
+            &session.id[..8.min(session.id.len())],
+            date,
+            session.message_count,
+            model,
+        );
+        println!("  {}", session.cwd.display());
     }
 
-    println!("\nTo resume: Cortex resume <session-id>");
-    println!("          Cortex resume --last");
+    if display_sessions.len() > 15 {
+        println!("\n... and {} more sessions", display_sessions.len() - 15);
+    }
+
+    println!("\nTo resume: cortex resume <session-id>");
+    println!("          cortex resume --last");
     if !show_all {
-        println!("          Cortex sessions --all  (show all directories)");
+        println!("          cortex sessions --all  (show all directories)");
     }
-    println!("          Cortex sessions --days 7  (last 7 days)");
-    println!("          Cortex sessions --since 2024-01-01 --until 2024-12-31  (date range)");
     Ok(())
+}
+
+/// Returns the default text editor based on the operating system.
+///
+/// On Windows, defaults to `notepad` since Unix editors like `nano` are not available.
+/// On Unix-like systems, checks `EDITOR` and `VISUAL` environment variables, then
+/// falls back to `nano`.
+fn get_default_editor() -> String {
+    if cfg!(windows) {
+        std::env::var("EDITOR")
+            .or_else(|_| std::env::var("VISUAL"))
+            .unwrap_or_else(|_| "notepad".to_string())
+    } else {
+        std::env::var("EDITOR")
+            .or_else(|_| std::env::var("VISUAL"))
+            .unwrap_or_else(|_| "nano".to_string())
+    }
 }
 
 async fn show_config(config_cli: ConfigCommand) -> Result<()> {
@@ -917,17 +902,17 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
             "model": config.model,
             "provider": config.model_provider_id,
             "cwd": config.cwd,
-            "cortex_home": config.cortex_home,
+            "fabric_home": config.fabric_home,
         });
         println!("{}", serde_json::to_string_pretty(&json)?);
     } else if config_cli.edit {
-        let config_path = config.cortex_home.join("config.toml");
-        let editor = std::env::var("EDITOR").unwrap_or_else(|_| "nano".to_string());
+        let config_path = config.fabric_home.join("config.toml");
+        let editor = get_default_editor();
 
         if !config_path.exists() {
             // Create default config
             let default_config = r#"# Cortex CLI Configuration
-# See https://docs.cortex.ai/config for all options
+# See https://docs.cortex.foundation/config for all options
 
 [model]
 # default = "claude-sonnet-4-20250514"
@@ -957,7 +942,42 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
         println!("  Model: {}", config.model);
         println!("  Provider: {}", config.model_provider_id);
         println!("  CWD: {}", config.cwd.display());
-        println!("  Cortex Home: {}", config.cortex_home.display());
+        println!("  Cortex Home: {}", config.fabric_home.display());
+
+        // Also show TUI-specific settings (last selected model/provider)
+        println!("\n  TUI Settings:");
+        if let Some(config_dir) = dirs::config_dir() {
+            let tui_config_path = config_dir.join("cortex").join("config.json");
+            if tui_config_path.exists() {
+                match std::fs::read_to_string(&tui_config_path) {
+                    Ok(content) => match serde_json::from_str::<serde_json::Value>(&content) {
+                        Ok(tui_config) => {
+                            if let Some(last_model) =
+                                tui_config.get("last_model").and_then(|v| v.as_str())
+                            {
+                                println!("    Last Model: {}", last_model);
+                            }
+                            if let Some(last_provider) =
+                                tui_config.get("last_provider").and_then(|v| v.as_str())
+                            {
+                                println!("    Last Provider: {}", last_provider);
+                            }
+                        }
+                        Err(_) => {
+                            println!("    (unable to parse TUI config)");
+                        }
+                    },
+                    Err(_) => {
+                        println!("    (unable to read TUI config)");
+                    }
+                }
+            } else {
+                println!("    (no TUI config found)");
+            }
+        } else {
+            println!("    (config directory not available)");
+        }
+
         println!("\nUse --json for machine-readable output");
         println!("Use --edit to open config in your editor");
     }
@@ -985,57 +1005,8 @@ async fn list_features() -> Result<()> {
     Ok(())
 }
 
-/// Check if an IP address is a special address that may cause issues when binding.
-/// Returns Some(warning_message) if the address is problematic, None otherwise.
-fn check_special_ip_address(host: &str) -> Option<&'static str> {
-    use std::net::IpAddr;
-
-    let ip: IpAddr = match host.parse() {
-        Ok(ip) => ip,
-        Err(_) => return None, // Not a valid IP, could be a hostname - let the server handle it
-    };
-
-    match ip {
-        IpAddr::V4(ipv4) => {
-            // Broadcast address
-            if ipv4.is_broadcast() {
-                return Some(
-                    "Warning: 255.255.255.255 is the broadcast address and cannot be used for binding a server.",
-                );
-            }
-            // Multicast addresses (224.0.0.0 - 239.255.255.255)
-            if ipv4.is_multicast() {
-                return Some(
-                    "Warning: Multicast addresses (224.0.0.0 - 239.255.255.255) are not suitable for binding a server.",
-                );
-            }
-            // Documentation addresses (reserved for documentation, not routable)
-            if ipv4.is_documentation() {
-                return Some(
-                    "Warning: Documentation addresses (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) are reserved and may not work as expected.",
-                );
-            }
-        }
-        IpAddr::V6(ipv6) => {
-            // Multicast addresses
-            if ipv6.is_multicast() {
-                return Some(
-                    "Warning: IPv6 multicast addresses are not suitable for binding a server.",
-                );
-            }
-        }
-    }
-
-    None
-}
-
 async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     use cortex_engine::MdnsService;
-
-    // Validate the host address and warn about special addresses
-    if let Some(warning) = check_special_ip_address(&serve_cli.host) {
-        eprintln!("{}", warning);
-    }
 
     let config = cortex_app_server::ServerConfig {
         listen_addr: format!("{}:{}", serve_cli.host, serve_cli.port),
@@ -1053,7 +1024,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         let service_name = serve_cli.mdns_name.unwrap_or_else(|| {
             hostname::get()
                 .map(|h| h.to_string_lossy().to_string())
-                .unwrap_or_else(|_| "Cortex-server".to_string())
+                .unwrap_or_else(|_| "cortex-server".to_string())
         });
 
         match mdns.advertise(serve_cli.port, &service_name).await {
@@ -1074,13 +1045,13 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     let result = cortex_app_server::run(config).await;
 
     // Stop mDNS advertising on shutdown
-    if let Some(ref mut mdns) = mdns_service
-        && let Err(e) = mdns.stop_advertising().await
-    {
-        eprintln!("Warning: Failed to stop mDNS advertising: {e}");
+    if let Some(ref mut mdns) = mdns_service {
+        if let Err(e) = mdns.stop_advertising().await {
+            eprintln!("Warning: Failed to stop mDNS advertising: {e}");
+        }
     }
 
-    result
+    result.map_err(Into::into)
 }
 
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
@@ -1097,7 +1068,7 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
         println!("No Cortex servers found on the local network.");
         println!();
         println!("Tip: Start a server with mDNS advertising:");
-        println!("  Cortex serve --mdns");
+        println!("  cortex serve --mdns");
         return Ok(());
     }
 
@@ -1142,4 +1113,54 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
     }
 
     Ok(())
+}
+
+/// Check for updates in the background (non-blocking).
+/// Prints a notice if an update is available (only once per version).
+async fn check_for_updates_background() {
+    use cortex_update::{CURRENT_VERSION, UpdateConfig, UpdateManager};
+
+    // Load config to check if already notified for this version
+    let mut config = UpdateConfig::load();
+
+    // Skip if updates are disabled
+    if !config.should_check_on_startup() {
+        return;
+    }
+
+    // Create update manager
+    let manager = match UpdateManager::with_config(config.clone()) {
+        Ok(m) => m,
+        Err(_) => return,
+    };
+
+    // Check for updates (uses cache if fresh, otherwise hits network)
+    match manager.check_update().await {
+        Ok(Some(info)) => {
+            // Check if we already notified for this version
+            if config.last_notified_version.as_deref() == Some(&info.latest_version) {
+                return; // Already notified, don't spam
+            }
+
+            // Show notification
+            eprintln!(
+                "\n\x1b[33m┃\x1b[0m Update available: v{} → v{} (run `cortex upgrade`)\n",
+                CURRENT_VERSION, info.latest_version
+            );
+
+            // Save that we notified for this version
+            config.last_notified_version = Some(info.latest_version);
+            let _ = config.save(); // Ignore save errors
+        }
+        Ok(None) => {
+            // Already on latest, clear notification state
+            if config.last_notified_version.is_some() {
+                config.last_notified_version = None;
+                let _ = config.save();
+            }
+        }
+        Err(_) => {
+            // Network error or other issue, silently ignore
+        }
+    }
 }

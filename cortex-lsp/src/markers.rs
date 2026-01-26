@@ -3,6 +3,12 @@
 //! This module defines project markers used to identify project roots
 //! for different language servers.
 
+#![allow(
+    clippy::manual_contains,
+    clippy::if_same_then_else,
+    clippy::collapsible_else_if
+)]
+
 use std::path::{Path, PathBuf};
 
 /// Project marker types for different languages/servers.
@@ -188,7 +194,7 @@ impl ProjectMarker {
 
     /// Check if a file/directory matches this marker.
     pub fn matches(&self, name: &str) -> bool {
-        self.filenames().contains(&name)
+        self.filenames().iter().any(|f| *f == name)
     }
 
     /// Get the priority of this marker (higher = more specific/preferred).

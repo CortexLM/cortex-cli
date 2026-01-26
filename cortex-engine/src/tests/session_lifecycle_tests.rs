@@ -4,6 +4,7 @@ use crate::client::{
 };
 use crate::error::Result;
 use async_trait::async_trait;
+use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -43,10 +44,6 @@ impl ModelClient for MockModelClient {
 
     async fn complete_sync(&self, _request: CompletionRequest) -> Result<CompletionResponse> {
         Ok(CompletionResponse::default())
-    }
-
-    async fn validate_auth(&self) -> Result<()> {
-        Ok(())
     }
 }
 

@@ -17,7 +17,10 @@
 //! ```
 
 use crate::app::{AutocompleteItem, AutocompleteState, AutocompleteTrigger};
-use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM, TEXT_MUTED};
+use cortex_core::style::{
+    BORDER, BORDER_FOCUS, CYAN_PRIMARY, SURFACE_0, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM,
+    TEXT_MUTED, VOID,
+};
 use ratatui::prelude::*;
 use ratatui::symbols::border::Set as BorderSet;
 use ratatui::widgets::{Block, Borders, Clear, Widget};
@@ -388,64 +391,6 @@ pub fn filter_mentions(query: &str) -> Vec<AutocompleteItem> {
         })
         .map(|m| m.to_item())
         .collect()
-}
-
-// ============================================================
-// FILE SEARCH INTEGRATION
-// ============================================================
-
-/// Converts file search results to autocomplete items.
-///
-/// This function takes results from the file search module and converts them
-/// into autocomplete items suitable for display in the popup.
-///
-/// # Arguments
-///
-/// * `matches` - File matches from the search module
-///
-/// # Returns
-///
-/// A vector of autocomplete items representing the matched files.
-pub fn file_matches_to_items(matches: &[crate::search::FileMatch]) -> Vec<AutocompleteItem> {
-    matches
-        .iter()
-        .map(|file_match| {
-            AutocompleteItem::new(
-                &file_match.filename,
-                &file_match.relative_path,
-                format!("Score: {}", file_match.score),
-            )
-            .with_icon('#') // File icon
-            .with_category("files".to_string())
-        })
-        .collect()
-}
-
-/// Checks if a query looks like a file search (after @).
-///
-/// Returns true if the query appears to be searching for a file rather than
-/// a mention type keyword like "file", "folder", etc.
-pub fn is_file_search_query(query: &str) -> bool {
-    // If query is empty, not a file search
-    if query.is_empty() {
-        return false;
-    }
-
-    // If query matches a mention type name prefix, it's not a file search
-    let query_lower = query.to_lowercase();
-    let is_mention_prefix = MentionType::all()
-        .iter()
-        .any(|m| m.name().starts_with(&query_lower));
-
-    // It's a file search if:
-    // - It contains a path separator
-    // - It contains a file extension pattern (has a '.')
-    // - It's longer than 4 chars and doesn't match a mention type
-    // - It's not a mention type prefix
-    query.contains('/')
-        || query.contains('\\')
-        || (query.contains('.') && query.len() > 2)
-        || (query.len() > 4 && !is_mention_prefix)
 }
 
 // ============================================================

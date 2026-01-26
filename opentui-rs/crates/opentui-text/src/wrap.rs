@@ -533,7 +533,10 @@ mod tests {
         let lines = wrap_text("Supercalifragilisticexpialidocious", 10, WrapMode::Word);
         assert_eq!(lines.len(), 4);
         for line in &lines {
-            let width: usize = line.graphemes(true).map(grapheme_display_width).sum();
+            let width: usize = line
+                .graphemes(true)
+                .map(|g| grapheme_display_width(g))
+                .sum();
             assert!(width <= 10);
         }
     }

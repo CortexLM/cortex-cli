@@ -119,6 +119,12 @@ impl SessionStorage {
     // ========================================================================
 
     /// Appends a message to the history file.
+    ///
+    /// This function ensures data durability by:
+    /// 1. Flushing the BufWriter to the OS buffer
+    /// 2. Calling sync_all() to force data to disk (fsync)
+    ///
+    /// This prevents data loss on crash or forceful termination.
     pub fn append_message(&self, session_id: &str, message: &StoredMessage) -> Result<()> {
         self.ensure_session_dir(session_id)?;
 
@@ -134,6 +140,12 @@ impl SessionStorage {
         writeln!(writer, "{}", line)
             .with_context(|| format!("Failed to write to history file: {:?}", path))?;
         writer.flush()?;
+
+        // Ensure data is durably written to disk (fsync) to prevent data loss on crash
+        writer
+            .get_ref()
+            .sync_all()
+            .with_context(|| format!("Failed to sync history file to disk: {:?}", path))?;
 
         Ok(())
     }
@@ -174,6 +186,8 @@ impl SessionStorage {
     }
 
     /// Rewrites the entire history file (used for fork/compact).
+    ///
+    /// Uses atomic write (temp file + rename) with fsync for durability.
     pub fn rewrite_history(&self, session_id: &str, messages: &[StoredMessage]) -> Result<()> {
         self.ensure_session_dir(session_id)?;
 
@@ -189,6 +203,11 @@ impl SessionStorage {
             writeln!(writer, "{}", line)?;
         }
         writer.flush()?;
+
+        // Ensure data is durably written before rename
+        writer.get_ref().sync_all().with_context(|| {
+            format!("Failed to sync temp history file to disk: {:?}", temp_path)
+        })?;
 
         fs::rename(&temp_path, &path)
             .with_context(|| format!("Failed to rename history file: {:?}", path))?;
@@ -209,11 +228,12 @@ impl SessionStorage {
         if let Ok(entries) = fs::read_dir(&self.base_dir) {
             for entry in entries.flatten() {
                 let path = entry.path();
-                if path.is_dir()
-                    && let Some(session_id) = path.file_name().and_then(|n| n.to_str())
-                    && let Ok(meta) = self.load_meta(session_id)
-                {
-                    summaries.push(SessionSummary::from(&meta));
+                if path.is_dir() {
+                    if let Some(session_id) = path.file_name().and_then(|n| n.to_str()) {
+                        if let Ok(meta) = self.load_meta(session_id) {
+                            summaries.push(SessionSummary::from(&meta));
+                        }
+                    }
                 }
             }
         }
@@ -340,7 +360,7 @@ mod tests {
     #[test]
     fn test_save_and_load_meta() {
         let (storage, _temp) = create_test_storage();
-        let meta = SessionMeta::new("openrouter", "test-model");
+        let meta = SessionMeta::new("cortex", "test-model");
         let session_id = meta.id.clone();
 
         storage.save_meta(&meta).unwrap();
@@ -348,13 +368,13 @@ mod tests {
 
         let loaded = storage.load_meta(&session_id).unwrap();
         assert_eq!(loaded.id, meta.id);
-        assert_eq!(loaded.provider, "openrouter");
+        assert_eq!(loaded.provider, "cortex");
     }
 
     #[test]
     fn test_append_and_load_messages() {
         let (storage, _temp) = create_test_storage();
-        let meta = SessionMeta::new("openrouter", "test-model");
+        let meta = SessionMeta::new("cortex", "test-model");
         let session_id = meta.id.clone();
 
         storage.save_meta(&meta).unwrap();
@@ -377,7 +397,7 @@ mod tests {
 
         // Create a few sessions
         for i in 0..3 {
-            let meta = SessionMeta::new("openrouter", &format!("model-{}", i));
+            let meta = SessionMeta::new("cortex", &format!("model-{}", i));
             storage.save_meta(&meta).unwrap();
         }
 
@@ -388,7 +408,7 @@ mod tests {
     #[test]
     fn test_delete_session() {
         let (storage, _temp) = create_test_storage();
-        let meta = SessionMeta::new("openrouter", "test-model");
+        let meta = SessionMeta::new("cortex", "test-model");
         let session_id = meta.id.clone();
 
         storage.save_meta(&meta).unwrap();
@@ -401,7 +421,7 @@ mod tests {
     #[test]
     fn test_archive_session() {
         let (storage, _temp) = create_test_storage();
-        let meta = SessionMeta::new("openrouter", "test-model");
+        let meta = SessionMeta::new("cortex", "test-model");
         let session_id = meta.id.clone();
 
         storage.save_meta(&meta).unwrap();

@@ -1,6 +1,6 @@
-//! Ghost commit integration for Cortex-core.
+//! Ghost commit integration for fabric-core.
 //!
-//! Connects Cortex-ghost to provide automatic undo capability.
+//! Connects fabric-ghost to provide automatic undo capability.
 
 use cortex_ghost::{GhostCommit, GhostCommitManager, GhostConfig};
 use std::path::{Path, PathBuf};

@@ -21,9 +21,9 @@ use crate::widgets::{ActionBar, SelectionItem, SelectionList, SelectionResult};
 /// Information about a provider for display in the modal.
 #[derive(Debug, Clone)]
 pub struct ProviderInfo {
-    /// Provider identifier (e.g., "openrouter", "anthropic").
+    /// Provider identifier (e.g., "cortex", "anthropic").
     pub id: String,
-    /// Display name (e.g., "OpenRouter - Access multiple models").
+    /// Display name (e.g., "Cortex - Access multiple models").
     pub name: String,
     /// Optional description.
     pub description: Option<String>,
@@ -70,13 +70,7 @@ impl ProviderInfo {
 
 /// Returns the list of known providers with their default information.
 pub fn known_providers() -> Vec<ProviderInfo> {
-    vec![
-        ProviderInfo::new("openrouter", "OpenRouter").with_description("Access multiple models"),
-        ProviderInfo::new("anthropic", "Anthropic").with_description("Claude models"),
-        ProviderInfo::new("openai", "OpenAI").with_description("GPT models"),
-        ProviderInfo::new("ollama", "Ollama").with_description("Local models"),
-        ProviderInfo::new("groq", "Groq").with_description("Fast inference"),
-    ]
+    vec![ProviderInfo::new("cortex", "Cortex").with_description("Cortex AI Gateway")]
 }
 
 // ============================================================================
@@ -177,10 +171,10 @@ impl ProvidersModal {
         let mut bar = ActionBar::new();
 
         // Only show Configure for unconfigured providers
-        if let Some(provider) = self.selected_provider()
-            && !provider.is_configured
-        {
-            bar = bar.action('c', "Configure");
+        if let Some(provider) = self.selected_provider() {
+            if !provider.is_configured {
+                bar = bar.action('c', "Configure");
+            }
         }
 
         bar.with_standard_hints()
@@ -335,11 +329,14 @@ impl Modal for ProvidersModal {
 
     fn handle_key(&mut self, key: KeyEvent) -> ModalResult {
         // Handle 'c' for Configure action on unconfigured providers
-        if let KeyCode::Char('c') | KeyCode::Char('C') = key.code
-            && let Some(provider) = self.selected_provider()
-            && !provider.is_configured
-        {
-            return ModalResult::Action(ModalAction::ConfigureProvider(provider.id.clone()));
+        if let KeyCode::Char('c') | KeyCode::Char('C') = key.code {
+            if let Some(provider) = self.selected_provider() {
+                if !provider.is_configured {
+                    return ModalResult::Action(ModalAction::ConfigureProvider(
+                        provider.id.clone(),
+                    ));
+                }
+            }
         }
 
         match self.list.handle_key(key) {
@@ -380,25 +377,17 @@ mod tests {
 
     fn create_test_providers() -> Vec<ProviderInfo> {
         vec![
-            ProviderInfo::new("openrouter", "OpenRouter")
-                .with_description("Access multiple models")
-                .with_configured(true)
-                .with_current(false),
-            ProviderInfo::new("anthropic", "Anthropic")
-                .with_description("Claude models")
+            ProviderInfo::new("cortex", "Cortex")
+                .with_description("Cortex AI Gateway")
                 .with_configured(true)
                 .with_current(true),
-            ProviderInfo::new("openai", "OpenAI")
-                .with_description("GPT models")
-                .with_configured(false)
-                .with_current(false),
         ]
     }
 
     #[test]
     fn test_new_modal() {
         let providers = create_test_providers();
-        let modal = ProvidersModal::new(providers, Some("anthropic".to_string()));
+        let modal = ProvidersModal::new(providers, Some("cortex".to_string()));
 
         assert_eq!(modal.title(), "Providers");
         assert!(!modal.is_searchable());
@@ -406,22 +395,18 @@ mod tests {
 
     #[test]
     fn test_with_known_providers() {
-        let modal = ProvidersModal::with_known_providers(Some("openrouter".to_string()));
+        let modal = ProvidersModal::with_known_providers(Some("cortex".to_string()));
 
         assert_eq!(modal.title(), "Providers");
-        assert_eq!(modal.providers.len(), 5);
+        assert_eq!(modal.providers.len(), 1);
     }
 
     #[test]
     fn test_known_providers() {
         let providers = known_providers();
 
-        assert_eq!(providers.len(), 5);
-        assert!(providers.iter().any(|p| p.id == "openrouter"));
-        assert!(providers.iter().any(|p| p.id == "anthropic"));
-        assert!(providers.iter().any(|p| p.id == "openai"));
-        assert!(providers.iter().any(|p| p.id == "ollama"));
-        assert!(providers.iter().any(|p| p.id == "groq"));
+        assert_eq!(providers.len(), 1);
+        assert!(providers.iter().any(|p| p.id == "cortex"));
     }
 
     #[test]
@@ -461,14 +446,14 @@ mod tests {
     #[test]
     fn test_enter_selects() {
         let providers = create_test_providers();
-        let mut modal = ProvidersModal::new(providers, Some("anthropic".to_string()));
+        let mut modal = ProvidersModal::new(providers, Some("cortex".to_string()));
 
         let key = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
         let result = modal.handle_key(key);
 
-        // Should select the current provider (anthropic) since cursor starts at current item
+        // Should select the current provider (cortex) since cursor starts at current item
         if let ModalResult::Action(ModalAction::SelectProvider(id)) = result {
-            assert_eq!(id, "anthropic");
+            assert_eq!(id, "cortex");
         } else {
             panic!("Expected SelectProvider action");
         }
@@ -479,16 +464,12 @@ mod tests {
         let providers = create_test_providers();
         let mut modal = ProvidersModal::new(providers, None);
 
-        // Move down
-        let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
-        modal.handle_key(down);
-
-        // Select (should be anthropic now, index 1)
+        // Select (should be cortex, only provider)
         let enter = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
         let result = modal.handle_key(enter);
 
         if let ModalResult::Action(ModalAction::SelectProvider(id)) = result {
-            assert_eq!(id, "anthropic");
+            assert_eq!(id, "cortex");
         } else {
             panic!("Expected SelectProvider action");
         }
@@ -516,7 +497,7 @@ mod tests {
         // Should have first provider selected by default
         let selected = modal.selected_provider();
         assert!(selected.is_some());
-        assert_eq!(selected.unwrap().id, "openrouter");
+        assert_eq!(selected.unwrap().id, "cortex");
     }
 
     #[test]
@@ -529,32 +510,11 @@ mod tests {
     }
 
     #[test]
-    fn test_configure_unconfigured_provider() {
-        let providers = create_test_providers();
-        let mut modal = ProvidersModal::new(providers, None);
-
-        // Navigate to unconfigured provider (openai at index 2)
-        let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
-        modal.handle_key(down); // index 1 (anthropic)
-        modal.handle_key(down); // index 2 (openai - unconfigured)
-
-        // Press 'c' to configure
-        let key = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::NONE);
-        let result = modal.handle_key(key);
-
-        if let ModalResult::Action(ModalAction::ConfigureProvider(id)) = result {
-            assert_eq!(id, "openai");
-        } else {
-            panic!("Expected ConfigureProvider action");
-        }
-    }
-
-    #[test]
     fn test_configure_configured_provider_does_nothing() {
         let providers = create_test_providers();
         let mut modal = ProvidersModal::new(providers, None);
 
-        // First provider (openrouter) is configured
+        // Cortex is configured
         let key = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::NONE);
         let result = modal.handle_key(key);
 
@@ -563,27 +523,11 @@ mod tests {
     }
 
     #[test]
-    fn test_build_action_bar_unconfigured() {
-        let providers = create_test_providers();
-        let mut modal = ProvidersModal::new(providers, None);
-
-        // Navigate to unconfigured provider
-        let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
-        modal.handle_key(down);
-        modal.handle_key(down);
-
-        // ActionBar should include Configure action
-        let action_bar = modal.build_action_bar();
-        // ActionBar is built successfully (smoke test)
-        assert!(std::mem::size_of_val(&action_bar) > 0);
-    }
-
-    #[test]
     fn test_build_action_bar_configured() {
         let providers = create_test_providers();
         let modal = ProvidersModal::new(providers, None);
 
-        // First provider is configured, ActionBar should not have Configure action
+        // Cortex is configured, ActionBar should not have Configure action
         let action_bar = modal.build_action_bar();
         // ActionBar is built successfully (smoke test)
         assert!(std::mem::size_of_val(&action_bar) > 0);

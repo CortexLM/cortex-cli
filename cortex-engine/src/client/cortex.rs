@@ -17,8 +17,8 @@ use super::{
     CompletionRequest, CompletionResponse, FinishReason, Message, MessageContent, MessageRole,
     ModelCapabilities, ModelClient, ResponseEvent, ResponseStream, TokenUsage, ToolCallEvent,
 };
+use crate::api_client::{STREAMING_TIMEOUT, create_streaming_client};
 use crate::error::{CortexError, Result};
-use cortex_common::http_client::{HEALTH_CHECK_TIMEOUT, USER_AGENT, create_streaming_client};
 
 const DEFAULT_CORTEX_URL: &str = "https://api.cortex.foundation";
 
@@ -74,7 +74,7 @@ impl CortexClient {
         let client = create_streaming_client().unwrap_or_else(|e| {
             tracing::warn!("Failed to create streaming client: {}, using fallback", e);
             Client::builder()
-                .user_agent(USER_AGENT)
+                .user_agent(crate::api_client::USER_AGENT)
                 .timeout(std::time::Duration::from_secs(300))
                 .build()
                 .unwrap_or_else(|_| Client::new())
@@ -127,6 +127,7 @@ impl CortexClient {
 
     /// Check if the backend is available.
     pub async fn health_check(&self) -> Result<bool> {
+        use crate::api_client::HEALTH_CHECK_TIMEOUT;
         let url = format!("{}/health", self.base_url);
         let resp = self
             .client
@@ -141,7 +142,7 @@ impl CortexClient {
     /// List available models with pricing.
     pub async fn list_models(&self) -> Result<Vec<CortexModel>> {
         let url = format!("{}/v1/models", self.base_url);
-        let user_agent = USER_AGENT;
+        let user_agent = crate::api_client::USER_AGENT;
 
         tracing::debug!(url = %url, user_agent = %user_agent, has_auth = self.auth_token.is_some(), "Fetching models");
 
@@ -473,22 +474,12 @@ impl ModelClient for CortexClient {
         &self.capabilities
     }
 
-    async fn validate_auth(&self) -> Result<()> {
-        match self.health_check().await {
-            Ok(true) => Ok(()),
-            Ok(false) => Err(CortexError::BackendUnavailable(
-                "Cortex backend health check failed".to_string(),
-            )),
-            Err(e) => Err(e),
-        }
-    }
-
     async fn complete(&self, request: CompletionRequest) -> Result<ResponseStream> {
         let url = format!("{}/v1/responses", self.base_url);
         let body = self.build_request(&request);
 
         // Explicitly set all required headers including User-Agent
-        let user_agent = USER_AGENT;
+        let user_agent = crate::api_client::USER_AGENT;
         let mut req = self
             .client
             .post(&url)

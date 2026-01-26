@@ -1,10 +1,20 @@
 //! File watcher for monitoring /workspace changes and notifying clients.
+//!
+//! Uses `notify-debouncer-mini` to handle rapid file changes properly,
+//! especially on macOS where FSEvents can coalesce rapid saves.
 
-use notify::{Config, RecommendedWatcher, RecursiveMode, Watcher};
+use notify::RecursiveMode;
+use notify_debouncer_mini::{DebouncedEventKind, new_debouncer};
 use std::path::Path;
+use std::sync::mpsc;
 use std::time::Duration;
 use tokio::sync::broadcast;
-use tracing::{debug, error, info};
+use tracing::{debug, error, info, warn};
+
+/// Debounce timeout for file change events.
+/// Shorter timeout (100ms) ensures rapid saves (e.g., from Vim/Neovim) are detected
+/// while still coalescing truly duplicate events.
+const DEBOUNCE_TIMEOUT_MS: u64 = 100;
 
 /// File change event sent to clients.
 #[derive(Debug, Clone, serde::Serialize)]
@@ -19,11 +29,15 @@ pub struct FileChangeEvent {
 }
 
 /// File watcher that monitors /workspace and broadcasts changes.
+///
+/// Uses `notify-debouncer-mini` for reliable detection of rapid file changes,
+/// which is particularly important on macOS where FSEvents can miss rapid saves.
 pub struct FileWatcher {
     /// Broadcast sender for file change events
     sender: broadcast::Sender<FileChangeEvent>,
-    /// Watch handle (kept alive)
-    _watcher: Option<RecommendedWatcher>,
+    /// Watch handle (kept alive via background task)
+    /// Note: The actual debouncer is owned by the spawned thread
+    _watch_active: bool,
 }
 
 impl FileWatcher {
@@ -34,82 +48,159 @@ impl FileWatcher {
         let tx = sender.clone();
         let path = watch_path.to_string();
 
-        // Create debounced watcher
-        let watcher = match Self::create_watcher(tx, &path) {
-            Ok(w) => Some(w),
-            Err(e) => {
-                error!("Failed to create file watcher: {}", e);
-                None
-            }
-        };
+        // Start the watcher in a background thread
+        let watch_active = Self::start_watcher(tx, &path);
 
         Self {
             sender,
-            _watcher: watcher,
+            _watch_active: watch_active,
         }
     }
 
-    fn create_watcher(
-        tx: broadcast::Sender<FileChangeEvent>,
-        watch_path: &str,
-    ) -> Result<RecommendedWatcher, notify::Error> {
+    fn start_watcher(tx: broadcast::Sender<FileChangeEvent>, watch_path: &str) -> bool {
         let path = watch_path.to_string();
 
-        let mut watcher = RecommendedWatcher::new(
-            move |res: Result<notify::Event, notify::Error>| {
-                match res {
-                    Ok(event) => {
-                        let change_type = match event.kind {
-                            notify::EventKind::Create(_) => "create",
-                            notify::EventKind::Modify(_) => "modify",
-                            notify::EventKind::Remove(_) => "delete",
-                            notify::EventKind::Any => return,
-                            notify::EventKind::Access(_) => return,
-                            notify::EventKind::Other => return,
-                        };
+        // Create a channel for the debouncer to send events
+        let (event_tx, event_rx) = mpsc::channel();
 
-                        for path in event.paths {
-                            let path_str = path.to_string_lossy().to_string();
+        // Create the debouncer with a short timeout for rapid change detection
+        let debounce_duration = Duration::from_millis(DEBOUNCE_TIMEOUT_MS);
+        let mut debouncer = match new_debouncer(debounce_duration, event_tx) {
+            Ok(d) => d,
+            Err(e) => {
+                error!(
+                    error = %e,
+                    watch_path = %path,
+                    "Failed to create file watcher debouncer"
+                );
+                return false;
+            }
+        };
 
-                            // Skip hidden files and common noise
-                            if path_str.contains("/.")
-                                || path_str.contains("/node_modules/")
-                                || path_str.contains("/__pycache__/")
-                                || path_str.ends_with(".swp")
-                                || path_str.ends_with("~")
-                            {
-                                continue;
-                            }
-
-                            debug!("File change detected: {} - {}", change_type, path_str);
-
-                            let event = FileChangeEvent {
-                                change_type: change_type.to_string(),
-                                path: path_str,
-                                timestamp: chrono::Utc::now().to_rfc3339(),
-                            };
-
-                            let _ = tx.send(event);
-                        }
-                    }
-                    Err(e) => {
-                        error!("File watch error: {}", e);
-                    }
-                }
-            },
-            Config::default().with_poll_interval(Duration::from_secs(1)),
-        )?;
-
-        // Start watching
-        let watch_path = Path::new(&path);
-        if watch_path.exists() {
-            watcher.watch(watch_path, RecursiveMode::Recursive)?;
-            info!("File watcher started for: {}", path);
+        // Start watching the path
+        let watch_path_obj = Path::new(&path);
+        if watch_path_obj.exists() {
+            if let Err(e) = debouncer
+                .watcher()
+                .watch(watch_path_obj, RecursiveMode::Recursive)
+            {
+                error!(
+                    error = %e,
+                    watch_path = %path,
+                    "Failed to start watching path"
+                );
+                return false;
+            }
+            info!(
+                watch_path = %path,
+                debounce_ms = DEBOUNCE_TIMEOUT_MS,
+                "File watcher started"
+            );
         } else {
-            info!("Watch path does not exist yet: {}", path);
+            warn!(
+                watch_path = %path,
+                "Watch path does not exist yet, watcher will not detect changes until path is created"
+            );
+            return false;
         }
 
-        Ok(watcher)
+        // Spawn a thread to process events from the debouncer
+        // The debouncer is moved into this thread to keep it alive
+        std::thread::Builder::new()
+            .name("file-watcher".to_string())
+            .spawn(move || {
+                // Keep debouncer alive for the lifetime of this thread
+                let _debouncer = debouncer;
+
+                loop {
+                    match event_rx.recv() {
+                        Ok(result) => {
+                            match result {
+                                Ok(events) => {
+                                    for event in events {
+                                        let path_str = event.path.to_string_lossy().to_string();
+
+                                        // Skip hidden files and common noise
+                                        if Self::should_skip_path(&path_str) {
+                                            continue;
+                                        }
+
+                                        let change_type = match event.kind {
+                                            DebouncedEventKind::Any => "modify",
+                                            DebouncedEventKind::AnyContinuous => continue, // Skip continuous events
+                                            _ => continue, // Handle future variants gracefully
+                                        };
+
+                                        debug!(
+                                            change_type = change_type,
+                                            path = %path_str,
+                                            "File change detected"
+                                        );
+
+                                        let file_event = FileChangeEvent {
+                                            change_type: change_type.to_string(),
+                                            path: path_str,
+                                            timestamp: chrono::Utc::now().to_rfc3339(),
+                                        };
+
+                                        if tx.send(file_event).is_err() {
+                                            debug!("No active subscribers for file change events");
+                                        }
+                                    }
+                                }
+                                Err(e) => {
+                                    error!(
+                                        error = %e,
+                                        "File watch error"
+                                    );
+                                }
+                            }
+                        }
+                        Err(_) => {
+                            // Channel closed, watcher is shutting down
+                            info!("File watcher channel closed, stopping watcher thread");
+                            break;
+                        }
+                    }
+                }
+            })
+            .map(|_| true)
+            .unwrap_or_else(|e| {
+                error!(
+                    error = %e,
+                    "Failed to spawn file watcher thread"
+                );
+                false
+            })
+    }
+
+    /// Check if a path should be skipped from change notifications.
+    fn should_skip_path(path_str: &str) -> bool {
+        // Skip hidden files and directories
+        if path_str.contains("/.") {
+            return true;
+        }
+
+        // Skip common noise directories
+        if path_str.contains("/node_modules/")
+            || path_str.contains("/__pycache__/")
+            || path_str.contains("/target/")
+            || path_str.contains("/.git/")
+        {
+            return true;
+        }
+
+        // Skip editor backup/swap files
+        if path_str.ends_with(".swp")
+            || path_str.ends_with(".swo")
+            || path_str.ends_with("~")
+            || path_str.ends_with(".tmp")
+            || path_str.contains(".#")
+        {
+            return true;
+        }
+
+        false
     }
 
     /// Subscribe to file change events.

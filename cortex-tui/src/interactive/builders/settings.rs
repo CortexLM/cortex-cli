@@ -170,7 +170,7 @@ const SETTINGS: &[SettingDef] = &[
 ];
 
 /// Current settings state for display
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct SettingsSnapshot {
     // Display
     pub compact_mode: bool,
@@ -202,7 +202,15 @@ pub struct SettingsSnapshot {
 }
 
 /// Build an interactive state for settings selection.
-pub fn build_settings_selector(snapshot: SettingsSnapshot) -> InteractiveState {
+///
+/// # Arguments
+/// * `snapshot` - Current settings values
+/// * `terminal_height` - Optional terminal height for dynamic max_visible calculation.
+///   If None, defaults to showing all items (clamped to reasonable bounds).
+pub fn build_settings_selector(
+    snapshot: SettingsSnapshot,
+    terminal_height: Option<u16>,
+) -> InteractiveState {
     let mut items = Vec::new();
     let mut current_category: Option<SettingCategory> = None;
 
@@ -210,12 +218,12 @@ pub fn build_settings_selector(snapshot: SettingsSnapshot) -> InteractiveState {
         // Add category separator if category changed
         if current_category != Some(setting.category) {
             current_category = Some(setting.category);
-            // Add separator item (disabled, acts as header)
+            // Add separator item (disabled, acts as category header)
             let sep = InteractiveItem::new(
                 format!("__cat_{}", setting.category.label()),
-                format!("-- {} --", setting.category.label()),
+                setting.category.label().to_string(),
             )
-            .with_disabled(true);
+            .as_separator();
             items.push(sep);
         }
 
@@ -250,18 +258,35 @@ pub fn build_settings_selector(snapshot: SettingsSnapshot) -> InteractiveState {
             _ => false,
         };
 
-        let status = if is_enabled { "ON" } else { "OFF" };
+        let status = if is_enabled { "Enabled" } else { "Disabled" };
         let icon = if is_enabled { '>' } else { ' ' };
 
         let item = InteractiveItem::new(setting.id, setting.label)
             .with_description(format!("{} ({})", setting.description, status))
-            .with_icon(icon)
-            .with_current(is_enabled);
+            .with_icon(icon);
 
         items.push(item);
     }
 
-    InteractiveState::new("Settings", items, InteractiveAction::ToggleSetting).with_max_visible(25)
+    // Calculate max_visible dynamically based on terminal height
+    // Reserve space for: title (1), hints (1), borders (2), and some padding (2)
+    const UI_CHROME_HEIGHT: u16 = 6;
+    let total_items = items.len();
+    let max_visible = match terminal_height {
+        Some(height) => {
+            // Calculate available space for items
+            let available = height.saturating_sub(UI_CHROME_HEIGHT) as usize;
+            // Ensure we show at least 8 items but no more than total items
+            available.clamp(8, total_items)
+        }
+        None => {
+            // Default: show all items (up to reasonable maximum)
+            total_items.min(40)
+        }
+    };
+
+    InteractiveState::new("Settings", items, InteractiveAction::ToggleSetting)
+        .with_max_visible(max_visible)
 }
 
 #[cfg(test)]
@@ -271,7 +296,7 @@ mod tests {
     #[test]
     fn test_build_settings_selector() {
         let snapshot = SettingsSnapshot::default();
-        let state = build_settings_selector(snapshot);
+        let state = build_settings_selector(snapshot, None);
         assert!(!state.items.is_empty());
         assert_eq!(state.title, "Settings");
     }
@@ -279,7 +304,7 @@ mod tests {
     #[test]
     fn test_settings_categories() {
         let snapshot = SettingsSnapshot::default();
-        let state = build_settings_selector(snapshot);
+        let state = build_settings_selector(snapshot, None);
 
         // Check that category separators exist
         let categories: Vec<_> = state
@@ -288,5 +313,22 @@ mod tests {
             .filter(|i| i.id.starts_with("__cat_"))
             .collect();
         assert!(!categories.is_empty());
+    }
+
+    #[test]
+    fn test_max_visible_dynamic_calculation() {
+        let snapshot = SettingsSnapshot::default();
+
+        // Small terminal - should clamp to minimum of 8
+        let state_small = build_settings_selector(snapshot.clone(), Some(12));
+        assert!(state_small.max_visible >= 8);
+
+        // Large terminal - should show all items
+        let state_large = build_settings_selector(snapshot.clone(), Some(100));
+        assert_eq!(state_large.max_visible, state_large.items.len());
+
+        // No terminal height - should default to showing all items
+        let state_default = build_settings_selector(snapshot, None);
+        assert_eq!(state_default.max_visible, state_default.items.len());
     }
 }

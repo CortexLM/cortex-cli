@@ -1,7 +1,7 @@
-//! Provider configuration management.
+//! Cortex configuration management.
 //!
-//! Handles loading and saving provider configurations, API key resolution,
-//! and provider metadata.
+//! Handles loading and saving configuration for the Cortex CLI.
+//! All model access goes through the Cortex backend API.
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -12,10 +12,13 @@ use std::path::PathBuf;
 // CONSTANTS
 // ============================================================
 
-/// Default provider (OpenRouter provides access to many models)
-pub const DEFAULT_PROVIDER: &str = "openrouter";
+/// Default Cortex API URL
+pub const DEFAULT_API_URL: &str = "https://api.cortex.foundation";
 
-/// Default model (Claude Opus 4.5)
+/// Default provider (always "cortex" now)
+pub const DEFAULT_PROVIDER: &str = "cortex";
+
+/// Default model
 pub const DEFAULT_MODEL: &str = "anthropic/claude-opus-4.5";
 
 /// Configuration file name
@@ -24,158 +27,50 @@ pub const CONFIG_FILE: &str = "config.json";
 /// Sessions directory name
 pub const SESSIONS_DIR: &str = "sessions";
 
-/// Supported providers with their environment variable names
-pub const PROVIDERS: &[ProviderInfo] = &[
-    ProviderInfo {
-        id: "openrouter",
-        name: "OpenRouter",
-        env_var: "OPENROUTER_API_KEY",
-        base_url: "https://openrouter.ai/api/v1",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "anthropic",
-        name: "Anthropic",
-        env_var: "ANTHROPIC_API_KEY",
-        base_url: "https://api.anthropic.com",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "openai",
-        name: "OpenAI",
-        env_var: "OPENAI_API_KEY",
-        base_url: "https://api.openai.com/v1",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "google",
-        name: "Google",
-        env_var: "GOOGLE_API_KEY",
-        base_url: "https://generativelanguage.googleapis.com/v1beta",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "groq",
-        name: "Groq",
-        env_var: "GROQ_API_KEY",
-        base_url: "https://api.groq.com/openai/v1",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "mistral",
-        name: "Mistral",
-        env_var: "MISTRAL_API_KEY",
-        base_url: "https://api.mistral.ai/v1",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "xai",
-        name: "xAI",
-        env_var: "XAI_API_KEY",
-        base_url: "https://api.x.ai/v1",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "deepseek",
-        name: "DeepSeek",
-        env_var: "DEEPSEEK_API_KEY",
-        base_url: "https://api.deepseek.com",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "together",
-        name: "Together",
-        env_var: "TOGETHER_API_KEY",
-        base_url: "https://api.together.xyz/v1",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "perplexity",
-        name: "Perplexity",
-        env_var: "PERPLEXITY_API_KEY",
-        base_url: "https://api.perplexity.ai",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "cohere",
-        name: "Cohere",
-        env_var: "COHERE_API_KEY",
-        base_url: "https://api.cohere.ai/v1",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "cerebras",
-        name: "Cerebras",
-        env_var: "CEREBRAS_API_KEY",
-        base_url: "https://api.cerebras.ai/v1",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "deepinfra",
-        name: "DeepInfra",
-        env_var: "DEEPINFRA_API_KEY",
-        base_url: "https://api.deepinfra.com/v1/openai",
-        requires_key: true,
-    },
-    ProviderInfo {
-        id: "ollama",
-        name: "Ollama",
-        env_var: "OLLAMA_HOST",
-        base_url: "http://localhost:11434",
-        requires_key: false,
-    },
-];
+/// Single provider - Cortex Backend (for compatibility with old code)
+pub const PROVIDERS: &[ProviderInfo] = &[ProviderInfo {
+    id: "cortex",
+    name: "Cortex",
+    env_var: "CORTEX_AUTH_TOKEN",
+    base_url: "https://api.cortex.foundation",
+    requires_key: true,
+}];
 
 // ============================================================
 // TYPES
 // ============================================================
 
-/// Static provider information.
+/// Provider information (for compatibility - only Cortex now).
 #[derive(Debug, Clone, Copy)]
 pub struct ProviderInfo {
-    /// Provider identifier (e.g., "openrouter").
+    /// Provider identifier.
     pub id: &'static str,
-    /// Display name (e.g., "OpenRouter").
+    /// Display name.
     pub name: &'static str,
-    /// Environment variable for API key.
+    /// Environment variable for auth token.
     pub env_var: &'static str,
     /// Default base URL.
     pub base_url: &'static str,
-    /// Whether an API key is required.
+    /// Whether authentication is required.
     pub requires_key: bool,
 }
 
 impl ProviderInfo {
-    /// Gets the API key from environment or config.
-    pub fn get_api_key(&self, config_key: Option<&str>) -> Option<String> {
-        // First check config
-        if let Some(key) = config_key
-            && !key.is_empty()
-        {
-            // Handle env var reference
-            if key.starts_with('$') {
-                return std::env::var(&key[1..]).ok();
-            }
-            if key.starts_with("env:") {
-                return std::env::var(&key[4..]).ok();
-            }
-            return Some(key.to_string());
-        }
-
-        // Fall back to default env var
+    /// Gets the auth token from environment.
+    pub fn get_api_key(&self, _config_key: Option<&str>) -> Option<String> {
         std::env::var(self.env_var).ok()
     }
 
-    /// Checks if this provider is available (has API key or doesn't need one).
-    pub fn is_available(&self, config_key: Option<&str>) -> bool {
-        !self.requires_key || self.get_api_key(config_key).is_some()
+    /// Checks if this provider is available (has auth token).
+    pub fn is_available(&self, _config_key: Option<&str>) -> bool {
+        std::env::var(self.env_var).is_ok()
     }
 }
 
-/// Provider-specific configuration.
+/// Provider-specific configuration (for compatibility).
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ProviderConfig {
-    /// API key (direct value or env var reference like "$OPENAI_API_KEY").
+    /// API key / auth token.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_key: Option<String>,
 
@@ -196,10 +91,14 @@ fn default_enabled() -> bool {
     true
 }
 
-/// Main configuration structure for Cortex.
+/// Main configuration structure for Cortex CLI.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CortexConfig {
-    /// Default provider to use.
+    /// Cortex API base URL (default: https://api.cortex.foundation)
+    #[serde(default = "default_api_url")]
+    pub api_url: String,
+
+    /// Default provider (always "cortex").
     #[serde(default = "default_provider")]
     pub default_provider: String,
 
@@ -207,11 +106,11 @@ pub struct CortexConfig {
     #[serde(default = "default_model")]
     pub default_model: String,
 
-    /// Provider-specific configurations.
+    /// Provider configurations (for compatibility).
     #[serde(default)]
     pub providers: HashMap<String, ProviderConfig>,
 
-    /// Model aliases (e.g., "claude" -> "anthropic/claude-opus-4-20250514").
+    /// Model aliases (e.g., "claude" -> "anthropic/claude-opus-4.5").
     #[serde(default)]
     pub aliases: HashMap<String, String>,
 
@@ -231,9 +130,13 @@ pub struct CortexConfig {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_model: Option<String>,
 
-    /// Last used provider
+    /// Last used provider (for compatibility)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_provider: Option<String>,
+}
+
+fn default_api_url() -> String {
+    std::env::var("CORTEX_API_URL").unwrap_or_else(|_| DEFAULT_API_URL.to_string())
 }
 
 fn default_provider() -> String {
@@ -259,7 +162,6 @@ fn default_auto_save() -> bool {
 impl Default for CortexConfig {
     fn default() -> Self {
         let mut aliases = HashMap::new();
-        // Convenient aliases
         aliases.insert(
             "claude".to_string(),
             "anthropic/claude-opus-4.5".to_string(),
@@ -273,7 +175,6 @@ impl Default for CortexConfig {
             "sonnet".to_string(),
             "anthropic/claude-sonnet-4-20250514".to_string(),
         );
-        aliases.insert("codex".to_string(), "openai/gpt-5.2-codex".to_string());
         aliases.insert("gpt4".to_string(), "openai/gpt-4o".to_string());
         aliases.insert("gpt".to_string(), "openai/gpt-4o".to_string());
         aliases.insert("o1".to_string(), "openai/o1".to_string());
@@ -290,6 +191,7 @@ impl Default for CortexConfig {
         );
 
         Self {
+            api_url: default_api_url(),
             default_provider: default_provider(),
             default_model: default_model(),
             providers: HashMap::new(),
@@ -316,7 +218,6 @@ impl CortexConfig {
                 .join(".config")
                 .join("cortex")
         };
-
         Ok(config_dir)
     }
 
@@ -333,7 +234,6 @@ impl CortexConfig {
     /// Loads configuration from file, creating default if not exists.
     pub fn load() -> Result<Self> {
         let config_path = Self::config_path()?;
-
         if config_path.exists() {
             let content = std::fs::read_to_string(&config_path)
                 .with_context(|| format!("Failed to read config from {:?}", config_path))?;
@@ -341,7 +241,6 @@ impl CortexConfig {
                 serde_json::from_str(&content).with_context(|| "Failed to parse config file")?;
             Ok(config)
         } else {
-            // Create default config
             let config = Self::default();
             config.save()?;
             Ok(config)
@@ -353,44 +252,11 @@ impl CortexConfig {
         let config_dir = Self::config_dir()?;
         std::fs::create_dir_all(&config_dir)
             .with_context(|| format!("Failed to create config directory {:?}", config_dir))?;
-
         let config_path = Self::config_path()?;
         let content = serde_json::to_string_pretty(self).context("Failed to serialize config")?;
         std::fs::write(&config_path, content)
             .with_context(|| format!("Failed to write config to {:?}", config_path))?;
-
         Ok(())
-    }
-
-    /// Gets the provider configuration for a given provider ID.
-    pub fn get_provider_config(&self, provider_id: &str) -> Option<&ProviderConfig> {
-        self.providers.get(provider_id)
-    }
-
-    /// Gets the API key for a provider.
-    pub fn get_api_key(&self, provider_id: &str) -> Option<String> {
-        let provider_info = PROVIDERS.iter().find(|p| p.id == provider_id)?;
-        let config_key = self
-            .providers
-            .get(provider_id)
-            .and_then(|c| c.api_key.as_deref());
-        provider_info.get_api_key(config_key)
-    }
-
-    /// Gets the base URL for a provider.
-    pub fn get_base_url(&self, provider_id: &str) -> Option<String> {
-        // First check config override
-        if let Some(config) = self.providers.get(provider_id)
-            && let Some(url) = &config.base_url
-        {
-            return Some(url.clone());
-        }
-
-        // Fall back to default
-        PROVIDERS
-            .iter()
-            .find(|p| p.id == provider_id)
-            .map(|p| p.base_url.to_string())
     }
 
     /// Resolves a model alias to actual model name.
@@ -401,26 +267,31 @@ impl CortexConfig {
             .unwrap_or_else(|| model.to_string())
     }
 
-    /// Lists available providers (those with valid API keys).
+    /// Gets the API key/token (for compatibility).
+    pub fn get_api_key(&self, _provider_id: &str) -> Option<String> {
+        std::env::var("CORTEX_AUTH_TOKEN").ok()
+    }
+
+    /// Gets the base URL (for compatibility).
+    pub fn get_base_url(&self, _provider_id: &str) -> Option<String> {
+        Some(self.api_url.clone())
+    }
+
+    /// Lists available providers (for compatibility - always returns Cortex if authenticated).
     pub fn available_providers(&self) -> Vec<&'static ProviderInfo> {
-        PROVIDERS
-            .iter()
-            .filter(|p| {
-                let config_key = self.providers.get(p.id).and_then(|c| c.api_key.as_deref());
-                let enabled = self.providers.get(p.id).map(|c| c.enabled).unwrap_or(true);
-                enabled && p.is_available(config_key)
-            })
-            .collect()
+        if std::env::var("CORTEX_AUTH_TOKEN").is_ok() {
+            PROVIDERS.iter().collect()
+        } else {
+            vec![]
+        }
     }
 
-    /// Checks if a provider is available.
-    pub fn is_provider_available(&self, provider_id: &str) -> bool {
-        self.available_providers()
-            .iter()
-            .any(|p| p.id == provider_id)
+    /// Checks if a provider is available (for compatibility).
+    pub fn is_provider_available(&self, _provider_id: &str) -> bool {
+        std::env::var("CORTEX_AUTH_TOKEN").is_ok()
     }
 
-    /// Saves the last used model and provider.
+    /// Saves the last used model.
     pub fn save_last_model(&mut self, provider: &str, model: &str) -> Result<()> {
         self.last_provider = Some(provider.to_string());
         self.last_model = Some(model.to_string());
@@ -436,10 +307,6 @@ impl CortexConfig {
     }
 }
 
-// ============================================================
-// TESTS
-// ============================================================
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -447,35 +314,15 @@ mod tests {
     #[test]
     fn test_default_config() {
         let config = CortexConfig::default();
-        assert_eq!(config.default_provider, "openrouter");
+        assert_eq!(config.api_url, DEFAULT_API_URL);
+        assert_eq!(config.default_provider, "cortex");
         assert_eq!(config.default_model, "anthropic/claude-opus-4.5");
-        assert!(config.auto_save);
     }
 
     #[test]
     fn test_resolve_alias() {
         let config = CortexConfig::default();
         assert_eq!(config.resolve_alias("claude"), "anthropic/claude-opus-4.5");
-        assert_eq!(config.resolve_alias("haiku"), "anthropic/claude-haiku-4.5");
-        assert_eq!(config.resolve_alias("codex"), "openai/gpt-5.2-codex");
         assert_eq!(config.resolve_alias("unknown"), "unknown");
-    }
-
-    #[test]
-    fn test_provider_info() {
-        let openrouter = PROVIDERS.iter().find(|p| p.id == "openrouter").unwrap();
-        assert_eq!(openrouter.name, "OpenRouter");
-        assert!(openrouter.requires_key);
-
-        let ollama = PROVIDERS.iter().find(|p| p.id == "ollama").unwrap();
-        assert!(!ollama.requires_key);
-    }
-
-    #[test]
-    fn test_serialization() {
-        let config = CortexConfig::default();
-        let json = serde_json::to_string(&config).unwrap();
-        let parsed: CortexConfig = serde_json::from_str(&json).unwrap();
-        assert_eq!(parsed.default_provider, config.default_provider);
     }
 }

@@ -135,37 +135,29 @@ impl AgentRegistry {
 
     /// List all agents.
     pub async fn list(&self) -> Vec<AgentInfo> {
-        let mut agents: Vec<AgentInfo> = self.agents.read().await.values().cloned().collect();
-        agents.sort_by(|a, b| a.name.cmp(&b.name));
-        agents
+        self.agents.read().await.values().cloned().collect()
     }
 
     /// List primary agents (user-facing).
     pub async fn list_primary(&self) -> Vec<AgentInfo> {
-        let mut agents: Vec<AgentInfo> = self
-            .agents
+        self.agents
             .read()
             .await
             .values()
             .filter(|a| !a.hidden && matches!(a.mode, AgentMode::Primary | AgentMode::All))
             .cloned()
-            .collect();
-        agents.sort_by(|a, b| a.name.cmp(&b.name));
-        agents
+            .collect()
     }
 
     /// List sub-agents.
     pub async fn list_subagents(&self) -> Vec<AgentInfo> {
-        let mut agents: Vec<AgentInfo> = self
-            .agents
+        self.agents
             .read()
             .await
             .values()
             .filter(|a| matches!(a.mode, AgentMode::Subagent | AgentMode::All))
             .cloned()
-            .collect();
-        agents.sort_by(|a, b| a.name.cmp(&b.name));
-        agents
+            .collect()
     }
 
     /// Unregister an agent.
@@ -180,9 +172,7 @@ impl AgentRegistry {
 
     /// Get agent names.
     pub async fn names(&self) -> Vec<String> {
-        let mut names: Vec<String> = self.agents.read().await.keys().cloned().collect();
-        names.sort();
-        names
+        self.agents.read().await.keys().cloned().collect()
     }
 
     /// Get agent by name if it's a valid subagent.

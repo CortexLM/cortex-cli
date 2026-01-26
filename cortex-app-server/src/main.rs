@@ -11,7 +11,7 @@ use cortex_app_server::{ServerConfig, run_with_shutdown};
 
 /// Cortex API Server
 #[derive(Parser)]
-#[command(name = "Cortex-server")]
+#[command(name = "cortex-server")]
 #[command(about = "HTTP API server for Cortex Agent")]
 #[command(version)]
 struct Args {
@@ -36,7 +36,7 @@ struct Args {
     #[arg(long)]
     mdns: bool,
 
-    /// Custom mDNS service name (defaults to "Cortex-{port}").
+    /// Custom mDNS service name (defaults to "cortex-{port}").
     #[arg(long)]
     mdns_name: Option<String>,
 }

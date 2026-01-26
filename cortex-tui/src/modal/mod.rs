@@ -17,20 +17,24 @@ use std::path::PathBuf;
 pub mod alert;
 pub mod commands;
 pub mod help;
+pub mod login;
 pub mod mcp_manager;
 pub mod models;
 pub mod pickers;
 pub mod providers;
 pub mod sessions;
+pub mod upgrade;
 
-pub use alert::{ApiKeyFormModal, ProviderAlertModal};
+pub use alert::{AuthAlertModal, ProviderAlertModal};
 pub use commands::CommandsModal;
 pub use help::HelpModal;
+pub use login::{LoginModal, LoginState};
 pub use mcp_manager::McpManagerModal;
 pub use models::{ModelInfo, ModelsModal};
 pub use pickers::{ApprovalPickerModal, LogLevelPickerModal};
 pub use providers::{ProviderInfo, ProvidersModal, known_providers};
 pub use sessions::{SessionInfo, SessionsModal};
+pub use upgrade::{UpgradeModal, UpgradeState};
 
 // ============================================================================
 // MODAL TRAIT

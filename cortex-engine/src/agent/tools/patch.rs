@@ -125,10 +125,12 @@ impl PatchTool {
             && let Some(ref old_path) = change.old_path
         {
             let full_path = cwd.join(old_path);
-            if !dry_run && full_path.exists() {
-                fs::remove_file(&full_path)
-                    .await
-                    .map_err(|e| format!("Failed to delete {}: {}", old_path.display(), e))?;
+            if !dry_run {
+                if full_path.exists() {
+                    fs::remove_file(&full_path)
+                        .await
+                        .map_err(|e| format!("Failed to delete {}: {}", old_path.display(), e))?;
+                }
             }
             return Ok(format!("  D {}", old_path.display()));
         }
@@ -237,7 +239,7 @@ fn parse_unified_diff(patch: &str) -> std::result::Result<Vec<FileChange>, Strin
     let mut current_hunk: Option<Hunk> = None;
 
     for line in patch.lines() {
-        if let Some(path_str) = line.strip_prefix("--- ") {
+        if line.starts_with("--- ") {
             if let Some(mut change) = current_change.take() {
                 if let Some(hunk) = current_hunk.take() {
                     change.hunks.push(hunk);
@@ -245,6 +247,7 @@ fn parse_unified_diff(patch: &str) -> std::result::Result<Vec<FileChange>, Strin
                 file_changes.push(change);
             }
 
+            let path_str = &line[4..];
             let old_path = parse_diff_path(path_str);
 
             current_change = Some(FileChange {
@@ -257,8 +260,9 @@ fn parse_unified_diff(patch: &str) -> std::result::Result<Vec<FileChange>, Strin
             continue;
         }
 
-        if let Some(path_str) = line.strip_prefix("+++ ") {
+        if line.starts_with("+++ ") {
             if let Some(ref mut change) = current_change {
+                let path_str = &line[4..];
                 let new_path = parse_diff_path(path_str);
 
                 change.new_path = new_path;
@@ -453,8 +457,10 @@ fn find_hunk_position(
             }
         }
         let pos = suggested_start + offset;
-        if pos < lines.len() && matches_at_position(lines, &match_lines, pos) {
-            return Ok(pos);
+        if pos < lines.len() {
+            if matches_at_position(lines, &match_lines, pos) {
+                return Ok(pos);
+            }
         }
     }
 

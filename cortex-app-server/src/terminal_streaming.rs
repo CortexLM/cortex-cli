@@ -1,5 +1,6 @@
 //! Terminal output streaming to WebSocket clients.
 
+use std::sync::Arc;
 use tokio::sync::broadcast;
 use tracing::{debug, error, info};
 

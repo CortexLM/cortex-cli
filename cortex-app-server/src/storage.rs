@@ -1,4 +1,4 @@
-//! Session persistence storage for Cortex-app-server.
+//! Session persistence storage for fabric-app-server.
 //!
 //! Saves sessions and message history to disk so they survive server restarts.
 
@@ -7,7 +7,7 @@ use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use tracing::{debug, info, warn};
+use tracing::{debug, error, info, warn};
 
 /// Stored session metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -69,12 +69,12 @@ impl SessionStorage {
         })
     }
 
-    /// Get the default storage location (~/.cortex/app-server/).
+    /// Get the default storage location (~/.fabric/app-server/).
     pub fn default_location() -> std::io::Result<Self> {
         let home = dirs::home_dir().ok_or_else(|| {
             std::io::Error::new(std::io::ErrorKind::NotFound, "Home directory not found")
         })?;
-        let base_dir = home.join(".cortex").join("app-server");
+        let base_dir = home.join(".fabric").join("app-server");
         Self::new(base_dir)
     }
 
@@ -83,7 +83,8 @@ impl SessionStorage {
         let path = self.session_path(&session.id);
         let file = fs::File::create(&path)?;
         let writer = BufWriter::new(file);
-        serde_json::to_writer_pretty(writer, session).map_err(std::io::Error::other)?;
+        serde_json::to_writer_pretty(writer, session)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
         debug!("Saved session {} to {:?}", session.id, path);
         Ok(())
     }
@@ -140,6 +141,9 @@ impl SessionStorage {
     }
 
     /// Append a message to session history (JSONL format).
+    ///
+    /// This function ensures data durability by calling sync_all() (fsync)
+    /// after writing to prevent data loss on crash or forceful termination.
     pub fn append_message(&self, session_id: &str, message: &StoredMessage) -> std::io::Result<()> {
         let path = self.history_path(session_id);
         let mut file = fs::OpenOptions::new()
@@ -147,8 +151,12 @@ impl SessionStorage {
             .append(true)
             .open(&path)?;
 
-        let json = serde_json::to_string(message).map_err(std::io::Error::other)?;
+        let json = serde_json::to_string(message)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
         writeln!(file, "{}", json)?;
+
+        // Ensure data is durably written to disk (fsync) to prevent data loss on crash
+        file.sync_all()?;
 
         debug!("Appended message to session {} history", session_id);
         Ok(())

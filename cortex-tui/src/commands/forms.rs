@@ -3,7 +3,7 @@
 //! Provides form schemas for commands that require user input.
 //! Each command maps to a `FormState` containing the appropriate fields.
 
-use crate::widgets::form::{FormField, FormState};
+use crate::widgets::form::{FieldKind, FormField, FormState};
 
 /// Registry that provides form schemas for slash commands.
 #[derive(Debug, Default)]
@@ -456,7 +456,6 @@ impl FormRegistry {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::widgets::FieldKind;
 
     #[test]
     fn test_session_commands_have_forms() {

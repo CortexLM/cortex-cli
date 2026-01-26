@@ -1,4 +1,11 @@
-//! Cortex Execpolicy - Production-grade policy engine for command execution.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::missing_errors_doc,
+    clippy::uninlined_format_args,
+    clippy::doc_markdown
+)]
+//! Fabric Execpolicy - Production-grade policy engine for command execution.
 //!
 //! This module determines if a command can be executed:
 //! - `Allow` - Execution authorized without confirmation
@@ -9,21 +16,9 @@
 //! - Comprehensive dangerous command detection
 //! - Proper shell argument parsing (not string matching)
 //! - Context-aware detection (container vs host)
-//! - Configurable policy rules (Starlark-based)
+//! - Configurable policy rules
 //! - Fork bomb detection
 //! - Privilege escalation detection
-//!
-//! # Starlark Rules
-//!
-//! Policy rules can be defined using Starlark syntax:
-//!
-//! ```starlark
-//! prefix_rule(
-//!     pattern=["git", ["push", "pull"]],
-//!     decision="prompt",
-//!     justification="Network operations require confirmation"
-//! )
-//! ```
 //!
 //! # Default Policy
 //!
@@ -57,23 +52,6 @@
 //!                  │   ASK   │                │  ALLOW  │
 //!                  └─────────┘                └─────────┘
 //! ```
-
-// Starlark-based rules system
-pub mod policy_manager;
-pub mod rules_loader;
-pub mod rules_parser;
-
-// Re-export key types from the rules system
-pub use policy_manager::{
-    Evaluation as PolicyEvaluation, HeuristicResult, PolicyManager, PolicyManagerBuilder,
-    PolicyManagerConfig, RuleMatchResult,
-};
-pub use rules_loader::{
-    LoadError, LoadedRules, RulesChangeEvent, RulesIndex, RulesLoader, RulesLoaderConfig,
-};
-pub use rules_parser::{
-    Decision as RulesDecision, ParseError, PatternToken, PrefixRule, PrefixRuleMatch, RulesParser,
-};
 
 #[cfg(test)]
 mod tests;

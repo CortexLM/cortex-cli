@@ -70,7 +70,7 @@ impl CortexAgent {
         let lsp_enabled = experimental.is_enabled("lsp_diagnostics").await;
 
         let working_dir = config.cwd.clone();
-        let sessions_dir = config.cortex_home.join("sessions");
+        let sessions_dir = config.fabric_home.join("sessions");
 
         // Initialize LSP if enabled
         let lsp = Arc::new(LspIntegration::new(lsp_enabled));

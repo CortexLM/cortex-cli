@@ -1,4 +1,4 @@
-//! Tests for Cortex Sandbox module.
+//! Tests for Fabric Sandbox module.
 //!
 //! These tests verify:
 //! 1. Sandbox availability detection across platforms
@@ -9,7 +9,6 @@
 //! Note: Some tests require specific kernel features (Landlock ABI V1+).
 
 use super::*;
-use std::path::Path;
 
 #[cfg(target_os = "linux")]
 mod linux_tests {
@@ -42,7 +41,6 @@ mod linux_tests {
         // Test with temporary directory
         let temp_dir = std::env::temp_dir();
         let writable_roots = [temp_dir.as_path()];
-        let _read_only_roots: Vec<&Path> = vec![];
 
         // Do not apply in main test as it's irreversible
         // Just verify the config is valid
@@ -117,6 +115,7 @@ mod common_tests {
     fn test_sandbox_backend_trait() {
         // Verify SandboxBackend trait is properly defined
         // with required methods
+        #[allow(dead_code)]
         trait TestBackend: SandboxBackend {}
     }
 

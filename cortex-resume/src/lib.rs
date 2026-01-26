@@ -1,3 +1,4 @@
+#![allow(clippy::manual_inspect)]
 //! Session resume functionality for Cortex CLI.
 //!
 //! Provides the ability to resume previous sessions with full context.

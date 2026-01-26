@@ -279,7 +279,7 @@ impl BackgroundTerminal {
     pub fn get_logs(&self, tail: usize) -> Vec<LogLine> {
         let logs = self.logs.lock().unwrap();
         let len = logs.len();
-        let start = len.saturating_sub(tail);
+        let start = if len > tail { len - tail } else { 0 };
         logs.iter().skip(start).cloned().collect()
     }
 

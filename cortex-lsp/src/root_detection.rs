@@ -532,19 +532,12 @@ mod tests {
         fs::write(root.join("deno.json"), "{}").unwrap();
         fs::write(root.join("package.json"), "{}").unwrap();
 
+        let detector = NearestRoot::new();
         let config = get_server_root_config("typescript");
 
-        // Check exclusion directly in the directory with markers
-        let markers = crate::markers::find_markers(&root, &config.exclude_markers);
-        // deno.json should be found as an exclusion marker
-        assert!(
-            !markers.is_empty(),
-            "deno.json should be found as exclusion marker"
-        );
-        assert!(
-            markers.iter().any(|m| m.marker == ProjectMarker::DenoJson),
-            "DenoJson marker should be present"
-        );
+        let detected = detector.find_root(&root.join("test.ts"), &config);
+        // Should not find root because deno.json excludes typescript
+        assert!(detected.is_none());
     }
 
     #[test]

@@ -41,7 +41,7 @@ use cortex_common::CliConfigOverrides;
 /// Seatbelt sandbox command (macOS).
 #[derive(Debug, Parser)]
 pub struct SeatbeltCommand {
-    /// Enable workspace-write sandbox mode instead of read-only mode.
+    /// Convenience alias for low-friction sandboxed automatic execution.
     #[arg(long = "full-auto", default_value_t = false)]
     pub full_auto: bool,
 
@@ -60,7 +60,7 @@ pub struct SeatbeltCommand {
 /// Landlock sandbox command (Linux).
 #[derive(Debug, Parser)]
 pub struct LandlockCommand {
-    /// Enable workspace-write sandbox mode instead of read-only mode.
+    /// Convenience alias for low-friction sandboxed automatic execution.
     #[arg(long = "full-auto", default_value_t = false)]
     pub full_auto: bool,
 
@@ -75,7 +75,7 @@ pub struct LandlockCommand {
 /// Windows sandbox command.
 #[derive(Debug, Parser)]
 pub struct WindowsCommand {
-    /// Enable workspace-write sandbox mode instead of read-only mode.
+    /// Convenience alias for low-friction sandboxed automatic execution.
     #[arg(long = "full-auto", default_value_t = false)]
     pub full_auto: bool,
 

@@ -1,7 +1,7 @@
 //! Stream controller state machine for managing streaming response state.
 //!
 //! This module provides a state machine that manages the lifecycle of streaming
-//! AI responses, similar to Cortex-tui's StreamController but integrated with
+//! AI responses, similar to fabric-tui's StreamController but integrated with
 //! cortex-tui's animation system.
 //!
 //! # Overview
@@ -574,7 +574,7 @@ impl StreamController {
     ///
     /// Always returns `true` if no typewriter is configured.
     pub fn animation_complete(&self) -> bool {
-        self.typewriter.as_ref().is_none_or(|tw| tw.is_complete())
+        self.typewriter.as_ref().map_or(true, |tw| tw.is_complete())
     }
 
     // --------------------------------------------------------

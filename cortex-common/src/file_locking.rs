@@ -9,6 +9,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
+#[cfg(unix)]
+use std::os::unix::fs::OpenOptionsExt;
+
 /// Error type for file locking operations.
 #[derive(Debug)]
 pub enum FileLockError {
@@ -619,7 +622,7 @@ pub fn global_lock_manager() -> &'static FileLockManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::AtomicUsize;
+    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::thread;
     use tempfile::tempdir;
 
@@ -697,7 +700,7 @@ mod tests {
             .map(|_| {
                 let path = path.clone();
                 let manager_lock = manager.get_lock(&path);
-                let _counter_ref = &counter;
+                let counter_ref = &counter;
 
                 thread::spawn(move || {
                     let _guard = manager_lock.lock().unwrap();

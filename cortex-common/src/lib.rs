@@ -1,3 +1,4 @@
+#![allow(unused_imports)]
 //! Common utilities shared across Cortex CLI crates.
 
 pub mod approval_presets;
@@ -8,7 +9,6 @@ pub mod fuzzy_match;
 pub mod http_client;
 pub mod model_presets;
 pub mod path_utils;
-pub mod sanitize;
 
 #[cfg(feature = "cli")]
 pub mod config_override;
@@ -18,12 +18,20 @@ pub use config_substitution::{
     ConfigSubstitution, SubstitutionError, SubstitutionParseError, substitute_toml_string,
     substitute_toml_value,
 };
+pub use dirs::{AppDirs, get_app_dirs, get_cortex_home};
 pub use file_locking::{
     FileLockError, FileLockGuard, FileLockManager, FileLockResult, LockConfig, LockMode,
     acquire_lock, atomic_write, global_lock_manager, locked_read_modify_write, try_acquire_lock,
 };
-pub use http_client::create_default_client;
+pub use http_client::{
+    DEFAULT_TIMEOUT, HEALTH_CHECK_TIMEOUT, STREAMING_TIMEOUT, USER_AGENT, create_blocking_client,
+    create_blocking_client_with_timeout, create_client_builder, create_client_with_timeout,
+    create_default_client, create_health_check_client, create_streaming_client,
+};
 pub use model_presets::*;
+pub use path_utils::{
+    PathError, PathResult, ensure_parent_dir, expand_home_path, normalize_path, validate_path_safe,
+};
 
 #[cfg(feature = "cli")]
 pub use config_override::{CliConfigOverrides, ConfigOverride};

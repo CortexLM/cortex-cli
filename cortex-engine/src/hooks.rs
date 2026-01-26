@@ -377,9 +377,9 @@ impl HookHandler for ScriptHookHandler {
                 .arg("-c")
                 .arg(cmd)
                 .current_dir(&context.cwd)
-                .env("cortex_SESSION_ID", &context.session_id)
-                .env("cortex_TURN_ID", &context.turn_id)
-                .env("cortex_HOOK_DATA", context.data.to_string())
+                .env("FABRIC_SESSION_ID", &context.session_id)
+                .env("FABRIC_TURN_ID", &context.turn_id)
+                .env("FABRIC_HOOK_DATA", context.data.to_string())
                 .envs(&context.env)
                 .output()
                 .await?;
@@ -418,9 +418,9 @@ impl HookHandler for ScriptHookHandler {
             }
             cmd.arg(&script_path);
             cmd.current_dir(&context.cwd);
-            cmd.env("cortex_SESSION_ID", &context.session_id);
-            cmd.env("cortex_TURN_ID", &context.turn_id);
-            cmd.env("cortex_HOOK_DATA", context.data.to_string());
+            cmd.env("FABRIC_SESSION_ID", &context.session_id);
+            cmd.env("FABRIC_TURN_ID", &context.turn_id);
+            cmd.env("FABRIC_HOOK_DATA", context.data.to_string());
             cmd.envs(&context.env);
 
             let output = cmd.output().await?;

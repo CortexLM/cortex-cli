@@ -14,10 +14,8 @@ pub enum ScriptType {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
-#[derive(Default)]
 pub enum RunMode {
     Concurrent,
-    #[default]
     NonConcurrent,
 }
 
@@ -39,7 +37,13 @@ fn default_timeout() -> u64 {
     30
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+impl Default for RunMode {
+    fn default() -> Self {
+        Self::NonConcurrent
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceScriptsConfig {
     #[serde(default)]
     pub scripts: Vec<WorkspaceScript>,
@@ -62,6 +66,12 @@ impl WorkspaceScriptsConfig {
 
     pub fn get_script(&self, script_type: ScriptType) -> Option<&WorkspaceScript> {
         self.scripts.iter().find(|s| s.script_type == script_type)
+    }
+}
+
+impl Default for WorkspaceScriptsConfig {
+    fn default() -> Self {
+        Self { scripts: vec![] }
     }
 }
 
@@ -108,7 +118,7 @@ mod tests {
                 WorkspaceScript {
                     script_type: ScriptType::Run,
                     command: "npm".to_string(),
-                    args: ["run", "dev"].iter().map(|s| s.to_string()).collect(),
+                    args: vec!["run", "dev"].iter().map(|s| s.to_string()).collect(),
                     env: HashMap::new(),
                     timeout_secs: 0,
                     run_mode: RunMode::Concurrent,

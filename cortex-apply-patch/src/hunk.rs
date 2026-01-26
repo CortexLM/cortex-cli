@@ -251,6 +251,7 @@ pub struct SearchReplace {
     /// The text to replace with.
     pub replace: String,
     /// Replace all occurrences (true) or just the first (false).
+    #[allow(dead_code)]
     pub replace_all: bool,
 }
 
@@ -270,6 +271,7 @@ impl SearchReplace {
     }
 
     /// Set whether to replace all occurrences.
+    #[allow(dead_code)]
     pub fn with_replace_all(mut self, replace_all: bool) -> Self {
         self.replace_all = replace_all;
         self

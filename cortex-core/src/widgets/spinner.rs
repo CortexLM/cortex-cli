@@ -228,20 +228,20 @@ impl Widget for StatusSpinner<'_> {
         }
 
         // Second line: detail (indented to align with status)
-        if let Some(detail) = self.detail
-            && area.height > 1
-        {
-            // Indent with 2 spaces (to align with status after spinner + space)
-            let indent = "  ";
-            let detail_x = area.x;
-            let available_width = area.width as usize;
+        if let Some(detail) = self.detail {
+            if area.height > 1 {
+                // Indent with 2 spaces (to align with status after spinner + space)
+                let indent = "  ";
+                let detail_x = area.x;
+                let available_width = area.width as usize;
 
-            let detail_display: String = format!("{}{}", indent, detail)
-                .chars()
-                .take(available_width)
-                .collect();
+                let detail_display: String = format!("{}{}", indent, detail)
+                    .chars()
+                    .take(available_width)
+                    .collect();
 
-            buf.set_string(detail_x, area.y + 1, &detail_display, detail_style);
+                buf.set_string(detail_x, area.y + 1, &detail_display, detail_style);
+            }
         }
     }
 }
@@ -333,7 +333,7 @@ impl Widget for ProgressSpinner<'_> {
         } else if remaining_width > 3 {
             // Truncate with ellipsis if not enough space
             let truncated: String = progress_str.chars().take(remaining_width - 3).collect();
-            buf.set_string(x, area.y, format!("{}...", truncated), progress_style);
+            buf.set_string(x, area.y, &format!("{}...", truncated), progress_style);
         }
     }
 }

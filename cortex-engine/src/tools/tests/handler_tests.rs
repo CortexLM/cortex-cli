@@ -62,15 +62,15 @@ fn test_todo_item_serialization() {
 
 // Handler creation tests
 #[test]
-fn test_edit_file_handler_name() {
-    let handler = EditFileHandler::new();
-    assert_eq!(handler.name(), "Edit");
+fn test_patch_handler_name() {
+    let handler = PatchHandler::new();
+    assert_eq!(handler.name(), "Patch");
 }
 
 #[test]
-fn test_edit_file_handler_default() {
-    let handler = EditFileHandler;
-    assert_eq!(handler.name(), "Edit");
+fn test_patch_handler_default() {
+    let handler = PatchHandler::default();
+    assert_eq!(handler.name(), "Patch");
 }
 
 #[test]
@@ -81,7 +81,7 @@ fn test_grep_handler_name() {
 
 #[test]
 fn test_grep_handler_default() {
-    let handler = GrepHandler;
+    let handler = GrepHandler::default();
     assert_eq!(handler.name(), "Grep");
 }
 
@@ -93,7 +93,7 @@ fn test_glob_handler_name() {
 
 #[test]
 fn test_glob_handler_default() {
-    let handler = GlobHandler;
+    let handler = GlobHandler::default();
     assert_eq!(handler.name(), "Glob");
 }
 
@@ -106,7 +106,7 @@ fn test_local_shell_handler_name() {
 #[test]
 fn test_fetch_url_handler_name() {
     let handler = FetchUrlHandler::new();
-    assert_eq!(handler.name(), "Fetch");
+    assert_eq!(handler.name(), "FetchUrl");
 }
 
 #[test]
@@ -143,8 +143,8 @@ fn test_tool_result_error_message() {
 // Async handler execution tests
 #[tokio::test]
 #[cfg_attr(windows, ignore = "Unix paths not applicable on Windows")]
-async fn test_edit_file_handler_file_not_found() {
-    let handler = EditFileHandler::new();
+async fn test_patch_handler_file_not_found() {
+    let handler = PatchHandler::new();
     let ctx = ToolContext::new(PathBuf::from("/tmp"));
 
     let args = serde_json::json!({
@@ -203,7 +203,7 @@ async fn test_glob_handler_basic_pattern() {
 
 // Integration-style tests with temp files
 #[tokio::test]
-async fn test_edit_file_handler_success() {
+async fn test_patch_handler_success() {
     use std::fs;
     use tempfile::tempdir;
 
@@ -211,7 +211,7 @@ async fn test_edit_file_handler_success() {
     let file_path = temp.path().join("test.txt");
     fs::write(&file_path, "Hello world").expect("write file");
 
-    let handler = EditFileHandler::new();
+    let handler = PatchHandler::new();
     let ctx = ToolContext::new(temp.path().to_path_buf());
 
     let args = serde_json::json!({
@@ -229,7 +229,7 @@ async fn test_edit_file_handler_success() {
 }
 
 #[tokio::test]
-async fn test_edit_file_handler_old_str_not_found() {
+async fn test_patch_handler_old_str_not_found() {
     use std::fs;
     use tempfile::tempdir;
 
@@ -237,7 +237,7 @@ async fn test_edit_file_handler_old_str_not_found() {
     let file_path = temp.path().join("test.txt");
     fs::write(&file_path, "Hello world").expect("write file");
 
-    let handler = EditFileHandler::new();
+    let handler = PatchHandler::new();
     let ctx = ToolContext::new(temp.path().to_path_buf());
 
     let args = serde_json::json!({
@@ -257,7 +257,7 @@ async fn test_edit_file_handler_old_str_not_found() {
     windows,
     ignore = "Windows path handling differs from Unix in this test"
 )]
-async fn test_edit_file_handler_multiple_occurrences() {
+async fn test_patch_handler_multiple_occurrences() {
     use std::fs;
     use tempfile::tempdir;
 
@@ -265,7 +265,7 @@ async fn test_edit_file_handler_multiple_occurrences() {
     let file_path = temp.path().join("test.txt");
     fs::write(&file_path, "foo bar foo").expect("write file");
 
-    let handler = EditFileHandler::new();
+    let handler = PatchHandler::new();
     let ctx = ToolContext::new(temp.path().to_path_buf());
 
     // Without change_all - behavior may vary:
@@ -300,7 +300,7 @@ async fn test_edit_file_handler_multiple_occurrences() {
 }
 
 #[tokio::test]
-async fn test_edit_file_handler_change_all() {
+async fn test_patch_handler_change_all() {
     use std::fs;
     use tempfile::tempdir;
 
@@ -308,7 +308,7 @@ async fn test_edit_file_handler_change_all() {
     let file_path = temp.path().join("test.txt");
     fs::write(&file_path, "foo bar foo").expect("write file");
 
-    let handler = EditFileHandler::new();
+    let handler = PatchHandler::new();
     let ctx = ToolContext::new(temp.path().to_path_buf());
 
     let args = serde_json::json!({

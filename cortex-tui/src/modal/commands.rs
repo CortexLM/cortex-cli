@@ -117,16 +117,36 @@ impl CommandsModal {
 
     /// Create a CommandsModal with custom commands.
     pub fn with_commands(commands: Vec<CommandEntry>) -> Self {
-        // Group commands by category
+        // Group commands by category using BTreeMap for consistent ordering
         let mut groups_map: BTreeMap<CommandCategory, Vec<usize>> = BTreeMap::new();
         for (idx, cmd) in commands.iter().enumerate() {
             groups_map.entry(cmd.category).or_default().push(idx);
         }
-        let category_groups: Vec<(CommandCategory, Vec<usize>)> = groups_map.into_iter().collect();
+
+        // Build the sorted command order to match visual category grouping
+        // This ensures arrow key navigation follows the same order as visual display
+        let sorted_indices: Vec<usize> = groups_map
+            .values()
+            .flat_map(|indices| indices.iter().copied())
+            .collect();
+
+        // Reorder commands to match visual category order
+        let sorted_commands: Vec<CommandEntry> = sorted_indices
+            .iter()
+            .filter_map(|&idx| commands.get(idx).cloned())
+            .collect();
+
+        // Rebuild category groups with new sequential indices
+        let mut new_groups_map: BTreeMap<CommandCategory, Vec<usize>> = BTreeMap::new();
+        for (idx, cmd) in sorted_commands.iter().enumerate() {
+            new_groups_map.entry(cmd.category).or_default().push(idx);
+        }
+        let category_groups: Vec<(CommandCategory, Vec<usize>)> =
+            new_groups_map.into_iter().collect();
         let show_category_headers = category_groups.len() > 1;
 
-        // Convert CommandEntry to SelectionItems
-        let items: Vec<SelectionItem> = commands
+        // Convert sorted CommandEntry to SelectionItems
+        let items: Vec<SelectionItem> = sorted_commands
             .iter()
             .map(|cmd| {
                 // Build description: "Description | Ctrl+M"
@@ -145,7 +165,7 @@ impl CommandsModal {
             .with_max_visible(12);
 
         Self {
-            commands,
+            commands: sorted_commands,
             list,
             category_groups,
             show_category_headers,
@@ -162,12 +182,6 @@ impl CommandsModal {
                 CommandCategory::Session,
             )
             .with_shortcut("Ctrl+M"),
-            CommandEntry::new(
-                "provider",
-                "Change Provider",
-                "Change the AI provider",
-                CommandCategory::Session,
-            ),
             CommandEntry::new(
                 "sessions",
                 "View Sessions",
@@ -301,13 +315,15 @@ impl CommandsModal {
             }
 
             // Render category header if multiple categories
-            if self.show_category_headers && y < area.bottom() {
-                render_section_header(
-                    Rect::new(area.x, y, area.width, 1),
-                    buf,
-                    category.display_name(),
-                );
-                y += 1;
+            if self.show_category_headers {
+                if y < area.bottom() {
+                    render_section_header(
+                        Rect::new(area.x, y, area.width, 1),
+                        buf,
+                        category.display_name(),
+                    );
+                    y += 1;
+                }
             }
 
             // Render commands in this group
@@ -517,10 +533,10 @@ impl Modal for CommandsModal {
             }
             KeyCode::Enter => {
                 // First let the list handle it to get the selection
-                if let SelectionResult::Selected(idx) = self.list.handle_key(key)
-                    && let Some(cmd) = self.commands.get(idx)
-                {
-                    return ModalResult::Action(ModalAction::ExecuteCommand(cmd.name.clone()));
+                if let SelectionResult::Selected(idx) = self.list.handle_key(key) {
+                    if let Some(cmd) = self.commands.get(idx) {
+                        return ModalResult::Action(ModalAction::ExecuteCommand(cmd.name.clone()));
+                    }
                 }
                 ModalResult::Continue
             }
@@ -582,7 +598,7 @@ mod tests {
     #[test]
     fn test_new_creates_default_commands() {
         let modal = CommandsModal::new();
-        assert_eq!(modal.commands.len(), 10);
+        assert_eq!(modal.commands.len(), 9);
         assert_eq!(modal.commands[0].name, "model");
         assert_eq!(modal.commands[0].display, "Change Model");
     }
@@ -667,12 +683,11 @@ mod tests {
     fn test_navigation_and_select() {
         let mut modal = CommandsModal::new();
 
-        // Move down twice
+        // Move down once
         let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
-        modal.handle_key(down.clone());
         modal.handle_key(down);
 
-        // Select (should be "sessions" now, index 2)
+        // Select (should be "sessions" now, index 1)
         let enter = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
         let result = modal.handle_key(enter);
 
@@ -710,13 +725,13 @@ mod tests {
     #[test]
     fn test_default_impl() {
         let modal = CommandsModal::default();
-        assert_eq!(modal.commands.len(), 10);
+        assert_eq!(modal.commands.len(), 9);
     }
 
     #[test]
     fn test_command_count() {
         let modal = CommandsModal::new();
-        assert_eq!(modal.command_count(), 10);
+        assert_eq!(modal.command_count(), 9);
     }
 
     #[test]
@@ -825,5 +840,76 @@ mod tests {
         let height = modal.desired_height(20, 80);
         assert!(height >= 6); // min 6 with new layout
         assert!(height <= 14);
+    }
+
+    #[test]
+    fn test_navigation_matches_visual_category_order() {
+        // Create commands across multiple categories in non-sorted order
+        let commands = vec![
+            CommandEntry::new(
+                "settings",
+                "Settings",
+                "Open settings",
+                CommandCategory::Settings,
+            ),
+            CommandEntry::new("model", "Model", "Change model", CommandCategory::Model),
+            CommandEntry::new("help", "Help", "Show help", CommandCategory::Help),
+            CommandEntry::new(
+                "new",
+                "New Session",
+                "Start new session",
+                CommandCategory::Session,
+            ),
+            CommandEntry::new(
+                "export",
+                "Export",
+                "Export session",
+                CommandCategory::Session,
+            ),
+        ];
+        let mut modal = CommandsModal::with_commands(commands);
+
+        // After sorting by category (BTreeMap order: Session, Model, View, Settings, Help),
+        // the order should be: new, export (Session), model (Model), settings (Settings), help (Help)
+
+        // First command should be "new" (first Session command)
+        let first = modal.selected_command().unwrap();
+        assert_eq!(
+            first.name, "new",
+            "First command should be 'new' (Session category)"
+        );
+
+        // Navigate down to second command
+        let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
+        modal.handle_key(down.clone());
+        let second = modal.selected_command().unwrap();
+        assert_eq!(
+            second.name, "export",
+            "Second command should be 'export' (Session category)"
+        );
+
+        // Navigate down to third command
+        modal.handle_key(down.clone());
+        let third = modal.selected_command().unwrap();
+        assert_eq!(
+            third.name, "model",
+            "Third command should be 'model' (Model category)"
+        );
+
+        // Navigate down to fourth command
+        modal.handle_key(down.clone());
+        let fourth = modal.selected_command().unwrap();
+        assert_eq!(
+            fourth.name, "settings",
+            "Fourth command should be 'settings' (Settings category)"
+        );
+
+        // Navigate down to fifth command
+        modal.handle_key(down);
+        let fifth = modal.selected_command().unwrap();
+        assert_eq!(
+            fifth.name, "help",
+            "Fifth command should be 'help' (Help category)"
+        );
     }
 }

@@ -4,7 +4,7 @@
 //! - `MdnsPublisher`: Publishes the Cortex server as a discoverable service on the local network
 //! - `MdnsDiscovery`: Discovers other Cortex servers on the local network
 //!
-//! The service is published under the `_Cortex._tcp.local.` service type.
+//! The service is published under the `_fabric._tcp.local.` service type.
 
 use std::collections::HashMap;
 use std::net::IpAddr;
@@ -18,7 +18,7 @@ use tracing::{debug, error, info, warn};
 use crate::error::{AppError, AppResult};
 
 /// The mDNS service type for Cortex servers.
-pub const SERVICE_TYPE: &str = "_Cortex._tcp.local.";
+pub const SERVICE_TYPE: &str = "_fabric._tcp.local.";
 
 /// mDNS publisher for advertising the Cortex server on the local network.
 pub struct MdnsPublisher {
@@ -32,14 +32,14 @@ impl MdnsPublisher {
     ///
     /// # Arguments
     /// * `port` - The port the Cortex server is listening on
-    /// * `service_name` - Optional custom service name (defaults to "Cortex-{port}")
+    /// * `service_name` - Optional custom service name (defaults to "cortex-{port}")
     pub fn new(port: u16, service_name: Option<String>) -> AppResult<Self> {
         let daemon = ServiceDaemon::new()
             .map_err(|e| AppError::Internal(format!("Failed to create mDNS daemon: {}", e)))?;
 
         let hostname = gethostname::gethostname().to_string_lossy().to_string();
 
-        let instance_name = service_name.unwrap_or_else(|| format!("Cortex-{}", port));
+        let instance_name = service_name.unwrap_or_else(|| format!("cortex-{}", port));
         let service_fullname = format!("{}.{}", instance_name, SERVICE_TYPE);
 
         info!(
@@ -80,10 +80,11 @@ impl MdnsPublisher {
         // Create service info with all local addresses
         let service = ServiceInfo::new(
             SERVICE_TYPE,
-            self.service_fullname
+            &self
+                .service_fullname
                 .trim_end_matches(&format!(".{}", SERVICE_TYPE)),
             &host_fullname,
-            addresses
+            &addresses
                 .iter()
                 .map(|a| a.to_string())
                 .collect::<Vec<_>>()
@@ -159,7 +160,7 @@ impl Drop for MdnsPublisher {
 pub struct DiscoveredServer {
     /// The instance name of the service.
     pub name: String,
-    /// The full service name (e.g., "Cortex-8080._Cortex._tcp.local.").
+    /// The full service name (e.g., "cortex-8080._fabric._tcp.local.").
     pub fullname: String,
     /// The hostname of the server.
     pub host: String,
@@ -526,7 +527,7 @@ mod tests {
     fn test_discovered_server_url() {
         let server = DiscoveredServer {
             name: "test-server".to_string(),
-            fullname: "test-server._Cortex._tcp.local.".to_string(),
+            fullname: "test-server._fabric._tcp.local.".to_string(),
             host: "myhost.local.".to_string(),
             port: 8080,
             addresses: vec!["192.168.1.100".parse().unwrap(), "::1".parse().unwrap()],
@@ -547,7 +548,7 @@ mod tests {
     fn test_discovered_server_url_ipv6_only() {
         let server = DiscoveredServer {
             name: "test-server".to_string(),
-            fullname: "test-server._Cortex._tcp.local.".to_string(),
+            fullname: "test-server._fabric._tcp.local.".to_string(),
             host: "myhost.local.".to_string(),
             port: 8080,
             addresses: vec!["2001:db8::1".parse().unwrap()],
@@ -562,7 +563,7 @@ mod tests {
     fn test_discovered_server_url_hostname_fallback() {
         let server = DiscoveredServer {
             name: "test-server".to_string(),
-            fullname: "test-server._Cortex._tcp.local.".to_string(),
+            fullname: "test-server._fabric._tcp.local.".to_string(),
             host: "myhost.local.".to_string(),
             port: 8080,
             addresses: vec![],

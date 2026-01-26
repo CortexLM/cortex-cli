@@ -2,10 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use cortex_protocol::num_format::format_bytes;
-
 use crate::api::{CortexSoftwareClient, ReleaseAsset};
-use crate::error::UpdateResult;
+use crate::error::{UpdateError, UpdateResult};
 
 /// Progress information during download.
 #[derive(Debug, Clone, Copy)]
@@ -33,6 +31,23 @@ impl DownloadProgress {
     /// Get human-readable total size.
     pub fn total_human(&self) -> String {
         format_bytes(self.total)
+    }
+}
+
+/// Format bytes as human-readable string.
+fn format_bytes(bytes: u64) -> String {
+    const KB: u64 = 1024;
+    const MB: u64 = KB * 1024;
+    const GB: u64 = MB * 1024;
+
+    if bytes >= GB {
+        format!("{:.1} GB", bytes as f64 / GB as f64)
+    } else if bytes >= MB {
+        format!("{:.1} MB", bytes as f64 / MB as f64)
+    } else if bytes >= KB {
+        format!("{:.1} KB", bytes as f64 / KB as f64)
+    } else {
+        format!("{} B", bytes)
     }
 }
 
@@ -109,7 +124,6 @@ impl Downloader {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cortex_protocol::num_format::format_bytes;
 
     #[test]
     fn test_format_bytes() {

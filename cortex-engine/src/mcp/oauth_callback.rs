@@ -258,7 +258,7 @@ impl OAuthCallbackServer {
         let body = r#"<!DOCTYPE html>
 <html>
 <head>
-    <title>Cortex - OAuth Success</title>
+    <title>Fabric - OAuth Success</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
@@ -296,7 +296,7 @@ impl OAuthCallbackServer {
     <div class="container">
         <div class="success-icon">✓</div>
         <h1>Authentication Successful!</h1>
-        <p>You can close this window and return to Cortex.</p>
+        <p>You can close this window and return to Fabric.</p>
     </div>
 </body>
 </html>"#;
@@ -324,7 +324,7 @@ impl OAuthCallbackServer {
             r#"<!DOCTYPE html>
 <html>
 <head>
-    <title>Cortex - OAuth Error</title>
+    <title>Fabric - OAuth Error</title>
     <style>
         body {{
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
@@ -491,36 +491,36 @@ pub async fn ensure_valid_tokens(
     let mut storage = OAuthStorage::load().await?;
 
     // Check if we have valid tokens
-    if let Some(entry) = storage.get_for_url(mcp_name, server_url)
-        && let Some(tokens) = &entry.tokens
-    {
-        // Check if expired
-        let now = chrono::Utc::now().timestamp();
-        let is_expired = tokens.expires_at.map(|exp| exp < now).unwrap_or(false);
+    if let Some(entry) = storage.get_for_url(mcp_name, server_url) {
+        if let Some(tokens) = &entry.tokens {
+            // Check if expired
+            let now = chrono::Utc::now().timestamp();
+            let is_expired = tokens.expires_at.map(|exp| exp < now).unwrap_or(false);
 
-        if !is_expired {
-            return Ok(tokens.clone());
-        }
+            if !is_expired {
+                return Ok(tokens.clone());
+            }
 
-        // Try to refresh if we have a refresh token
-        if tokens.refresh_token.is_some() {
-            let config = super::oauth::OAuthConfig {
-                client_id: client_id.map(String::from),
-                client_secret: client_secret.map(String::from),
-                scope: None,
-            };
+            // Try to refresh if we have a refresh token
+            if tokens.refresh_token.is_some() {
+                let config = super::oauth::OAuthConfig {
+                    client_id: client_id.map(String::from),
+                    client_secret: client_secret.map(String::from),
+                    scope: None,
+                };
 
-            let flow = OAuthFlow::new(mcp_name, server_url).with_config(config);
+                let flow = OAuthFlow::new(mcp_name, server_url).with_config(config);
 
-            match flow.discover_metadata().await {
-                Ok(metadata) => match flow.refresh_tokens(&metadata, &mut storage).await {
-                    Ok(tokens) => return Ok(tokens),
+                match flow.discover_metadata().await {
+                    Ok(metadata) => match flow.refresh_tokens(&metadata, &mut storage).await {
+                        Ok(tokens) => return Ok(tokens),
+                        Err(e) => {
+                            warn!(mcp_name = %mcp_name, error = %e, "Token refresh failed, will re-authenticate");
+                        }
+                    },
                     Err(e) => {
-                        warn!(mcp_name = %mcp_name, error = %e, "Token refresh failed, will re-authenticate");
+                        warn!(mcp_name = %mcp_name, error = %e, "Failed to discover metadata for refresh");
                     }
-                },
-                Err(e) => {
-                    warn!(mcp_name = %mcp_name, error = %e, "Failed to discover metadata for refresh");
                 }
             }
         }

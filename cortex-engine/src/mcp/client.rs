@@ -7,22 +7,26 @@
 //! - Resource reading
 //! - Prompt retrieval
 
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, Command, Stdio};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tokio::sync::{Mutex, RwLock};
-use tracing::{error, info, warn};
+use tracing::{debug, error, info, warn};
 
 use cortex_mcp_types::{
-    CallToolParams, CallToolResult, InitializeParams, InitializeResult, JSONRPC_VERSION,
-    JsonRpcRequest, JsonRpcResponse, ListResourcesResult, ListToolsResult, ReadResourceParams,
-    ReadResourceResult, Resource, Tool, methods,
+    CallToolParams, CallToolResult, ClientCapabilities, Content, Implementation, InitializeParams,
+    InitializeResult, JSONRPC_VERSION, JsonRpcRequest, JsonRpcResponse, ListResourcesResult,
+    ListToolsResult, ReadResourceParams, ReadResourceResult, Resource, Tool, methods,
 };
+
+use cortex_common::create_default_client;
 
 use super::{McpServerConfig, TransportType};
 
@@ -68,16 +72,14 @@ struct StdioTransport {
 impl McpClient {
     /// Create a new MCP client for the given server configuration.
     pub fn new(config: McpServerConfig) -> Self {
+        let http_client = create_default_client().expect("HTTP client");
         Self {
             config,
             state: RwLock::new(ConnectionState::Disconnected),
             server_info: RwLock::new(None),
             request_id: AtomicI64::new(1),
             stdio_process: Mutex::new(None),
-            http_client: reqwest::Client::builder()
-                .timeout(Duration::from_secs(30))
-                .build()
-                .unwrap_or_default(),
+            http_client,
             cached_tools: RwLock::new(Vec::new()),
             cached_resources: RwLock::new(Vec::new()),
         }
@@ -183,7 +185,7 @@ impl McpClient {
 
     /// Connect using HTTP/SSE transport.
     async fn connect_http(&self) -> Result<()> {
-        let _url = self
+        let url = self
             .config
             .sse_url
             .as_ref()
@@ -421,10 +423,10 @@ impl McpClient {
 impl Drop for McpClient {
     fn drop(&mut self) {
         // Kill child process if running
-        if let Ok(mut process) = self.stdio_process.try_lock()
-            && let Some(mut transport) = process.take()
-        {
-            let _ = transport.child.kill();
+        if let Ok(mut process) = self.stdio_process.try_lock() {
+            if let Some(mut transport) = process.take() {
+                let _ = transport.child.kill();
+            }
         }
     }
 }

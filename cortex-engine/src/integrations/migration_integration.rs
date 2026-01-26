@@ -1,6 +1,6 @@
-//! Model migration integration for Cortex-core.
+//! Model migration integration for fabric-core.
 //!
-//! Connects Cortex-migrations to check for deprecated models.
+//! Connects fabric-migrations to check for deprecated models.
 
 use cortex_migrations::warnings::can_use_model;
 use cortex_migrations::{

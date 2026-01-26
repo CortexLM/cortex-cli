@@ -37,7 +37,7 @@ use super::spec::{ToolDefinition, ToolHandler as ToolHandlerTrait, ToolResult};
 /// Configuration for creating a UnifiedToolExecutor.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExecutorConfig {
-    /// Provider ID (e.g., "openrouter", "anthropic", "openai").
+    /// Provider ID (e.g., "cortex", "anthropic", "openai").
     pub provider: String,
     /// Model ID (e.g., "anthropic/claude-sonnet-4-20250514").
     pub model_id: String,
@@ -67,7 +67,7 @@ fn default_timeout() -> Duration {
 impl Default for ExecutorConfig {
     fn default() -> Self {
         Self {
-            provider: "openrouter".to_string(),
+            provider: "cortex".to_string(),
             model_id: "anthropic/claude-sonnet-4-20250514".to_string(),
             api_key: String::new(),
             base_url: None,
@@ -120,30 +120,20 @@ impl ExecutorConfig {
     /// Create config from environment variables.
     ///
     /// Looks for:
-    /// - `OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY` etc.
-    /// - `cortex_PROVIDER` (defaults to "openrouter")
-    /// - `cortex_MODEL` (defaults to claude-sonnet)
+    /// - `CORTEX_AUTH_TOKEN`
+    /// - `FABRIC_PROVIDER` (defaults to "cortex")
+    /// - `FABRIC_MODEL` (defaults to claude-sonnet)
     pub fn from_env() -> Result<Self> {
-        let provider =
-            std::env::var("cortex_PROVIDER").unwrap_or_else(|_| "openrouter".to_string());
+        let provider = std::env::var("FABRIC_PROVIDER").unwrap_or_else(|_| "cortex".to_string());
 
-        let api_key = match provider.as_str() {
-            "openrouter" | "open-router" => std::env::var("OPENROUTER_API_KEY"),
-            "anthropic" => std::env::var("ANTHROPIC_API_KEY"),
-            "openai" => std::env::var("OPENAI_API_KEY"),
-            "google" | "gemini" => {
-                std::env::var("GOOGLE_API_KEY").or_else(|_| std::env::var("GEMINI_API_KEY"))
-            }
-            _ => std::env::var(format!("{}_API_KEY", provider.to_uppercase())),
-        }
-        .map_err(|_| {
+        let api_key = std::env::var("CORTEX_AUTH_TOKEN").map_err(|_| {
             CortexError::Config(format!(
-                "API key not found for provider '{}'. Set the appropriate environment variable.",
+                "API key not found for provider '{}'. Set CORTEX_AUTH_TOKEN environment variable.",
                 provider
             ))
         })?;
 
-        let model_id = std::env::var("cortex_MODEL")
+        let model_id = std::env::var("FABRIC_MODEL")
             .unwrap_or_else(|_| "anthropic/claude-sonnet-4-20250514".to_string());
 
         Ok(Self::new(provider, model_id, api_key))
@@ -549,7 +539,7 @@ mod tests {
     #[test]
     fn test_executor_config_default() {
         let config = ExecutorConfig::default();
-        assert_eq!(config.provider, "openrouter");
+        assert_eq!(config.provider, "cortex");
         assert_eq!(config.max_concurrent_tasks, 3);
         assert_eq!(config.default_timeout, Duration::from_secs(300));
     }

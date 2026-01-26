@@ -97,7 +97,7 @@ fn export_markdown(session: &CortexSession) -> Result<String> {
     // Messages
     for message in session.messages() {
         output.push_str(&format_message_markdown(message));
-        output.push('\n');
+        output.push_str("\n");
     }
 
     Ok(output)
@@ -157,7 +157,7 @@ fn format_message_markdown(message: &StoredMessage) -> String {
             }
             output.push_str("\n```\n");
         }
-        output.push('\n');
+        output.push_str("\n");
     }
 
     // Token usage
@@ -216,7 +216,7 @@ fn export_text(session: &CortexSession) -> Result<String> {
     // Messages
     for message in session.messages() {
         output.push_str(&format_message_text(message));
-        output.push('\n');
+        output.push_str("\n");
     }
 
     Ok(output)
@@ -236,7 +236,7 @@ fn format_message_text(message: &StoredMessage) -> String {
 
     output.push_str(&format!("{}\n", role));
     output.push_str(&"-".repeat(40));
-    output.push('\n');
+    output.push_str("\n");
 
     // Content
     output.push_str(&message.content);
@@ -306,7 +306,7 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let storage = SessionStorage::with_dir(temp_dir.path().to_path_buf());
         let mut session =
-            CortexSession::with_storage("openrouter", "anthropic/claude-opus-4", storage).unwrap();
+            CortexSession::with_storage("cortex", "anthropic/claude-opus-4", storage).unwrap();
 
         session.add_user_message("What is 2 + 2?");
         session.add_assistant_message(
@@ -327,7 +327,7 @@ mod tests {
         let md = export_session(&session, ExportFormat::Markdown).unwrap();
 
         assert!(md.contains("# "));
-        assert!(md.contains("openrouter"));
+        assert!(md.contains("cortex"));
         assert!(md.contains("What is 2 + 2?"));
         assert!(md.contains("2 + 2 = 4"));
     }

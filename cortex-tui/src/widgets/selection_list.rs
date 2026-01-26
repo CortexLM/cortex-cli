@@ -31,12 +31,17 @@
 //! frame.render_widget(&list, area);
 //! ```
 
-use cortex_core::style::{CYAN_PRIMARY, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID};
+use cortex_core::style::{
+    BORDER, CYAN_PRIMARY, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID,
+};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::widgets::Widget;
+use unicode_segmentation::UnicodeSegmentation;
+
+use crate::ui::text_utils::{MIN_TERMINAL_WIDTH, truncate_with_ellipsis};
 
 // ============================================================
 // SELECTION ITEM
@@ -231,8 +236,12 @@ impl SelectionList {
             }
 
             // Backspace for search
+            // Uses grapheme-aware deletion for proper Unicode/emoji support
             KeyCode::Backspace if self.is_searchable => {
-                self.search_query.pop();
+                let graphemes: Vec<&str> = self.search_query.graphemes(true).collect();
+                if !graphemes.is_empty() {
+                    self.search_query = graphemes[..graphemes.len() - 1].concat();
+                }
                 self.apply_filter();
                 SelectionResult::None
             }
@@ -240,10 +249,10 @@ impl SelectionList {
             // Search input (when searchable)
             KeyCode::Char(c) if self.is_searchable => {
                 // Check if it's a shortcut first (only if no search query)
-                if self.search_query.is_empty()
-                    && let Some(result) = self.try_shortcut(c)
-                {
-                    return result;
+                if self.search_query.is_empty() {
+                    if let Some(result) = self.try_shortcut(c) {
+                        return result;
+                    }
                 }
                 // Otherwise add to search
                 self.search_query.push(c);
@@ -303,11 +312,12 @@ impl SelectionList {
 
     /// Select the current item.
     pub fn select_current(&mut self) -> SelectionResult {
-        if let Some(actual_idx) = self.selected_index()
-            && let Some(item) = self.items.get(actual_idx)
-            && !item.disabled
-        {
-            return SelectionResult::Selected(actual_idx);
+        if let Some(actual_idx) = self.selected_index() {
+            if let Some(item) = self.items.get(actual_idx) {
+                if !item.disabled {
+                    return SelectionResult::Selected(actual_idx);
+                }
+            }
         }
         SelectionResult::None
     }
@@ -335,13 +345,13 @@ impl SelectionList {
     fn try_shortcut(&mut self, c: char) -> Option<SelectionResult> {
         let lower_c = c.to_ascii_lowercase();
         for (visible_idx, &actual_idx) in self.filtered_indices.iter().enumerate() {
-            if let Some(item) = self.items.get(actual_idx)
-                && let Some(shortcut) = item.shortcut
-                && shortcut.to_ascii_lowercase() == lower_c
-                && !item.disabled
-            {
-                self.selected_idx = visible_idx;
-                return Some(SelectionResult::Selected(actual_idx));
+            if let Some(item) = self.items.get(actual_idx) {
+                if let Some(shortcut) = item.shortcut {
+                    if shortcut.to_ascii_lowercase() == lower_c && !item.disabled {
+                        self.selected_idx = visible_idx;
+                        return Some(SelectionResult::Selected(actual_idx));
+                    }
+                }
             }
         }
         None
@@ -435,7 +445,9 @@ impl SelectionList {
 
 impl Widget for &SelectionList {
     fn render(self, area: Rect, buf: &mut Buffer) {
-        if area.height < 1 || area.width < 5 {
+        // Early return for terminals that are too narrow or short
+        let min_width = MIN_TERMINAL_WIDTH.min(20);
+        if area.height < 1 || area.width < min_width {
             return;
         }
 
@@ -551,14 +563,15 @@ impl SelectionList {
         } else {
             Style::default().fg(fg).bg(bg)
         };
-        let max_name_len = (width as usize).saturating_sub((col - x) as usize + 15);
-        let truncated_name = if item.name.len() > max_name_len && max_name_len > 3 {
-            format!("{}...", &item.name[..max_name_len.saturating_sub(3)])
-        } else {
-            item.name.clone()
-        };
+        // Calculate available width for name (leave space for markers and disabled reason)
+        let used_cols = (col - x) as usize;
+        let max_name_width = (width as usize).saturating_sub(used_cols + 15);
+        if max_name_width < 4 {
+            return; // Too narrow to render this item meaningfully
+        }
+        let truncated_name = truncate_with_ellipsis(&item.name, max_name_width);
         buf.set_string(col, y, &truncated_name, name_style);
-        col += truncated_name.len() as u16;
+        col += truncated_name.chars().count() as u16;
 
         // Markers: (current) or (default)
         let marker = if item.is_current {
@@ -580,21 +593,21 @@ impl SelectionList {
         }
 
         // Disabled reason on the right
-        if item.disabled
-            && let Some(reason) = &item.disabled_reason
-        {
-            let reason_str = format!(" {}", reason);
-            let reason_x = x + width - reason_str.len() as u16 - 1;
-            if reason_x > col + 2 {
-                buf.set_string(
-                    reason_x,
-                    y,
-                    &reason_str,
-                    Style::default()
-                        .fg(TEXT_MUTED)
-                        .bg(bg)
-                        .add_modifier(Modifier::ITALIC),
-                );
+        if item.disabled {
+            if let Some(reason) = &item.disabled_reason {
+                let reason_str = format!(" {}", reason);
+                let reason_x = x + width - reason_str.len() as u16 - 1;
+                if reason_x > col + 2 {
+                    buf.set_string(
+                        reason_x,
+                        y,
+                        &reason_str,
+                        Style::default()
+                            .fg(TEXT_MUTED)
+                            .bg(bg)
+                            .add_modifier(Modifier::ITALIC),
+                    );
+                }
             }
         }
     }
@@ -636,11 +649,18 @@ impl SelectionList {
             Style::default().fg(CYAN_PRIMARY).bg(SURFACE_1),
         );
 
-        // Search query or placeholder
+        // Search query or placeholder (truncate to fit available width)
+        let max_query_width = (area.width as usize).saturating_sub(15);
         let display_text = if self.search_query.is_empty() {
-            "type to filter...".to_string()
+            if max_query_width >= 17 {
+                "type to filter...".to_string()
+            } else if max_query_width >= 6 {
+                "filter".to_string()
+            } else {
+                String::new()
+            }
         } else {
-            self.search_query.clone()
+            truncate_with_ellipsis(&self.search_query, max_query_width)
         };
 
         let text_style = if self.search_query.is_empty() {

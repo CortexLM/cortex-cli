@@ -33,7 +33,7 @@ pub enum FocusTarget {
 }
 
 /// State for streaming responses
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct StreamingState {
     pub is_streaming: bool,
     pub current_tool: Option<String>,
@@ -45,6 +45,20 @@ pub struct StreamingState {
     pub executing_tool: Option<String>,
     /// When the tool started executing (for elapsed time display)
     pub tool_started_at: Option<Instant>,
+}
+
+impl Default for StreamingState {
+    fn default() -> Self {
+        Self {
+            is_streaming: false,
+            current_tool: None,
+            tool_status: None,
+            thinking: false,
+            task_started_at: None,
+            executing_tool: None,
+            tool_started_at: None,
+        }
+    }
 }
 
 impl StreamingState {
@@ -312,7 +326,7 @@ impl AutocompleteState {
             trigger_position: 0,
             items: Vec::new(),
             selected: 0,
-            max_visible: 8,
+            max_visible: 10,
             scroll_offset: 0,
         }
     }
@@ -431,7 +445,18 @@ impl SessionSummary {
 
     /// Get a human-readable relative time string
     pub fn relative_time(&self) -> String {
-        cortex_protocol::num_format::format_relative_time_compact(self.timestamp)
+        let elapsed = chrono::Utc::now().signed_duration_since(self.timestamp);
+        let secs = elapsed.num_seconds();
+
+        if secs < 60 {
+            "just now".to_string()
+        } else if secs < 3600 {
+            format!("{}m ago", secs / 60)
+        } else if secs < 86400 {
+            format!("{}h ago", secs / 3600)
+        } else {
+            format!("{}d ago", secs / 86400)
+        }
     }
 
     pub fn with_message_count(mut self, count: usize) -> Self {
@@ -455,7 +480,7 @@ impl SessionSummary {
 #[derive(Debug, Clone)]
 pub enum ActiveModal {
     Form(crate::widgets::FormState),
-    ProviderPicker,
+    // ProviderPicker - removed: provider is now always "cortex"
     ModelPicker,
     CommandPalette,
     Export,
@@ -485,13 +510,15 @@ pub struct AppState {
     pub brain_pulse: Pulse,
     pub spinner: Spinner,
     pub brain_frame: u64,
+    pub login_flow: Option<crate::interactive::builders::LoginFlowState>,
     pub pending_approval: Option<ApprovalState>,
     pub session_history: Vec<SessionSummary>,
     pub terminal_size: (u16, u16),
     pub running: bool,
     pub last_ctrl_c: Option<Instant>,
+    pub last_esc: Option<Instant>,
     pub active_modal: Option<ActiveModal>,
-    pub provider_picker: crate::widgets::ProviderPickerState,
+    // provider_picker removed: provider is now always "cortex"
     pub model_picker: crate::widgets::ModelPickerState,
     pub text_selection: TextSelection,
     pub toasts: ToastManager,
@@ -586,7 +613,7 @@ impl AppState {
             session_id: None,
             messages: Vec::new(),
             model: String::from("gpt-4"),
-            provider: String::from("openai"),
+            provider: String::from("cortex"),
             system_prompt: None,
             sidebar_visible: true,
             sidebar_width: 30,
@@ -601,13 +628,15 @@ impl AppState {
             brain_pulse: Pulse::new(2000),
             spinner: Spinner::dots(),
             brain_frame: 0,
+            login_flow: None,
             pending_approval: None,
             session_history: Vec::new(),
             terminal_size: (80, 24),
             running: true,
             last_ctrl_c: None,
+            last_esc: None,
             active_modal: None,
-            provider_picker: crate::widgets::ProviderPickerState::new(),
+            // provider_picker removed: provider is now always "cortex"
             model_picker: crate::widgets::ModelPickerState::new(),
             text_selection: TextSelection::new(),
             toasts: ToastManager::new(),
@@ -833,10 +862,10 @@ impl AppState {
 
     /// Tick the scrollbar visibility timer
     pub fn tick_scrollbar(&mut self) {
-        if let Some(until) = self.scrollbar_visible_until
-            && Instant::now() >= until
-        {
-            self.scrollbar_visible_until = None;
+        if let Some(until) = self.scrollbar_visible_until {
+            if Instant::now() >= until {
+                self.scrollbar_visible_until = None;
+            }
         }
     }
 
@@ -1006,11 +1035,11 @@ impl AppState {
     /// Handle Ctrl+C press (double-tap to quit)
     pub fn handle_ctrl_c(&mut self) -> bool {
         let now = Instant::now();
-        if let Some(last) = self.last_ctrl_c
-            && now.duration_since(last) < Duration::from_millis(500)
-        {
-            self.quit();
-            return true;
+        if let Some(last) = self.last_ctrl_c {
+            if now.duration_since(last) < Duration::from_millis(500) {
+                self.quit();
+                return true;
+            }
         }
         self.last_ctrl_c = Some(now);
         false
@@ -1021,11 +1050,29 @@ impl AppState {
         self.last_ctrl_c = None;
     }
 
-    /// Open the provider picker modal
+    /// Handle ESC press (double-tap to quit when idle)
+    pub fn handle_esc(&mut self) -> bool {
+        let now = Instant::now();
+        if let Some(last) = self.last_esc {
+            if now.duration_since(last) < Duration::from_millis(500) {
+                self.quit();
+                return true;
+            }
+        }
+        self.last_esc = Some(now);
+        false
+    }
+
+    /// Reset the ESC timer
+    pub fn reset_esc(&mut self) {
+        self.last_esc = None;
+    }
+
+    /// Open the provider picker modal - DEPRECATED
+    /// Provider is now always "cortex", so this is a no-op
     pub fn open_provider_picker(&mut self) {
-        self.provider_picker.load_providers(&self.provider);
-        self.active_modal = Some(ActiveModal::ProviderPicker);
-        self.focus = FocusTarget::Modal;
+        // No-op: provider switching has been removed
+        // Provider is now always "cortex"
     }
 
     /// Open the model picker modal

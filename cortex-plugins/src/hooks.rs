@@ -13,9 +13,18 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
 use std::collections::HashMap;
 use std::sync::Arc;
+use thiserror::Error;
 
-// Re-export HookError from cortex-hooks for unified error handling
-pub use cortex_hooks::HookError;
+/// Hook execution errors.
+#[derive(Error, Debug)]
+pub enum HookError {
+    #[error("Hook execution failed: {0}")]
+    ExecutionError(String),
+    #[error("Hook not found: {0}")]
+    NotFound(String),
+    #[error("Invalid hook input: {0}")]
+    InvalidInput(String),
+}
 
 pub type HookResult<T> = Result<T, HookError>;
 
@@ -58,9 +67,7 @@ pub enum Event {
         agent: Option<String>,
     },
     /// Session ended.
-    SessionEnded {
-        session_id: String,
-    },
+    SessionEnded { session_id: String },
     /// Error occurred.
     Error {
         session_id: Option<String>,
@@ -451,7 +458,10 @@ mod tests {
             args: serde_json::json!({"original": "value"}),
         };
 
-        let result = dispatcher.trigger_tool_execute_before(input, output).await.unwrap();
+        let result = dispatcher
+            .trigger_tool_execute_before(input, output)
+            .await
+            .unwrap();
 
         // Check that hook modified args
         assert_eq!(result.args["original"], "value");
@@ -476,7 +486,10 @@ mod tests {
             status: PermissionStatus::Ask,
         };
 
-        let result = dispatcher.trigger_permission_ask(input, output).await.unwrap();
+        let result = dispatcher
+            .trigger_permission_ask(input, output)
+            .await
+            .unwrap();
 
         // Check that hook auto-allowed read permission
         assert_eq!(result.status, PermissionStatus::Allow);

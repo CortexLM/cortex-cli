@@ -11,9 +11,11 @@
 //! - PKCE S256-only enforcement
 
 use anyhow::{Context, Result};
+use reqwest::Client;
 use std::net::TcpListener;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::sync::oneshot;
 
 use crate::pkce::PkceChallenge;
@@ -45,8 +47,8 @@ pub enum OAuthError {
 /// Options for the login server.
 #[derive(Clone)]
 pub struct ServerOptions {
-    /// Path to Cortex home directory.
-    pub cortex_home: PathBuf,
+    /// Path to fabric home directory.
+    pub fabric_home: PathBuf,
     /// OAuth client ID.
     pub client_id: String,
     /// OAuth issuer URL (must be HTTPS).
@@ -65,13 +67,13 @@ impl ServerOptions {
     /// # Errors
     /// Returns error if the issuer URL is not HTTPS.
     pub fn new(
-        cortex_home: PathBuf,
+        fabric_home: PathBuf,
         client_id: String,
         forced_workspace_id: Option<String>,
         credentials_store_mode: CredentialsStoreMode,
     ) -> Self {
         Self {
-            cortex_home,
+            fabric_home,
             client_id,
             issuer: DEFAULT_ISSUER.to_string(),
             scopes: vec!["openid".to_string(), "profile".to_string()],
@@ -85,7 +87,7 @@ impl ServerOptions {
     /// # Errors
     /// Returns error if the issuer URL is not HTTPS.
     pub fn with_issuer(
-        cortex_home: PathBuf,
+        fabric_home: PathBuf,
         client_id: String,
         issuer: String,
         forced_workspace_id: Option<String>,
@@ -95,7 +97,7 @@ impl ServerOptions {
         validate_issuer_url(&issuer)?;
 
         Ok(Self {
-            cortex_home,
+            fabric_home,
             client_id,
             issuer,
             scopes: vec!["openid".to_string(), "profile".to_string()],
@@ -236,10 +238,10 @@ impl LoginServer {
 /// - Server times out after 60 seconds
 pub fn run_login_server(opts: ServerOptions) -> std::io::Result<LoginServer> {
     // SECURITY: Validate issuer URL uses HTTPS (except for default which is already HTTPS)
-    if opts.issuer != DEFAULT_ISSUER
-        && let Err(e) = validate_issuer_url(&opts.issuer)
-    {
-        return Err(std::io::Error::other(e));
+    if opts.issuer != DEFAULT_ISSUER {
+        if let Err(e) = validate_issuer_url(&opts.issuer) {
+            return Err(std::io::Error::other(e));
+        }
     }
 
     // Find an available port
@@ -473,11 +475,16 @@ async fn handle_callback(
         .get("code")
         .ok_or_else(|| anyhow::anyhow!("{}", OAuthError::MissingParameter("code")))?;
 
+    // User-Agent string for HTTP requests
+    const USER_AGENT: &str = concat!("cortex-cli/", env!("CARGO_PKG_VERSION"));
+
     // Exchange code for token
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(30))
+    let client = Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(Duration::from_secs(30))
+        .tcp_nodelay(true)
         .build()
-        .context("failed to create HTTP client")?;
+        .context("Failed to create HTTP client")?;
 
     let token_url = format!("{}/oauth/token", opts.issuer);
 
@@ -523,7 +530,7 @@ async fn handle_callback(
     // Save auth data securely
     let auth_data = SecureAuthData::with_oauth(token.access_token, token.refresh_token, expires_at);
 
-    save_auth(&opts.cortex_home, &auth_data, opts.credentials_store_mode)?;
+    save_auth(&opts.fabric_home, &auth_data, opts.credentials_store_mode)?;
 
     tracing::info!("OAuth authentication successful");
 

@@ -1,6 +1,6 @@
 //! Event Adapter - Converts cortex_protocol events to cortex-tui AppEvents.
 //!
-//! This module provides the translation layer between Cortex-core's event system
+//! This module provides the translation layer between fabric-core's event system
 //! and cortex-tui's event system. It handles the conversion of low-level protocol
 //! events into high-level application events that the TUI can process.
 //!
@@ -52,7 +52,8 @@ use cortex_protocol::{
     ApplyPatchApprovalRequestEvent, ErrorEvent, Event, EventMsg, ExecApprovalRequestEvent,
     ExecCommandBeginEvent, ExecCommandEndEvent, ExecCommandOutputDeltaEvent, McpStartupStatus,
     McpToolCallBeginEvent, McpToolCallEndEvent, SessionConfiguredEvent, TaskCompleteEvent,
-    TokenCountEvent, TurnAbortedEvent, TurnDiffEvent, UserMessageEvent, WarningEvent,
+    TaskStartedEvent, TokenCountEvent, TurnAbortedEvent, TurnDiffEvent, UserMessageEvent,
+    WarningEvent,
 };
 
 // ============================================================================
@@ -854,7 +855,7 @@ pub fn create_patch_approval_state(request: &ApplyPatchApprovalRequestEvent) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cortex_protocol::{AskForApproval, ConversationId, SandboxPolicy, TaskStartedEvent};
+    use cortex_protocol::{AskForApproval, ConversationId, SandboxPolicy};
     use std::path::PathBuf;
 
     fn make_event(msg: EventMsg) -> Event {
@@ -909,7 +910,7 @@ mod tests {
     fn test_adapt_error() {
         let event = make_event(EventMsg::Error(ErrorEvent {
             message: "Something went wrong".to_string(),
-            cortex_error_info: None,
+            fabric_error_info: None,
         }));
         let result = adapt_event(event);
         assert!(matches!(result, Some(AppEvent::Error(s)) if s == "Something went wrong"));
@@ -1011,7 +1012,7 @@ mod tests {
     fn test_is_high_priority_event() {
         let high = make_event(EventMsg::Error(ErrorEvent {
             message: "error".to_string(),
-            cortex_error_info: None,
+            fabric_error_info: None,
         }));
         assert!(is_high_priority_event(&high));
 

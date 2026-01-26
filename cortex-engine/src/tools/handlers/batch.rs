@@ -279,16 +279,16 @@ impl BatchToolHandler {
                 ));
 
                 // Show preview of output
-                if let Some(ref res) = result.result
-                    && let Some(out) = res.get("output").and_then(|o| o.as_str())
-                {
-                    let preview: String = out.chars().take(300).collect();
-                    let truncated = out.len() > 300;
-                    output.push_str(&format!("    Output: {}", preview));
-                    if truncated {
-                        output.push_str("...[truncated]");
+                if let Some(ref res) = result.result {
+                    if let Some(out) = res.get("output").and_then(|o| o.as_str()) {
+                        let preview: String = out.chars().take(300).collect();
+                        let truncated = out.len() > 300;
+                        output.push_str(&format!("    Output: {}", preview));
+                        if truncated {
+                            output.push_str("...[truncated]");
+                        }
+                        output.push('\n');
                     }
-                    output.push('\n');
                 }
             } else {
                 output.push_str(&format!(
@@ -491,7 +491,7 @@ mod tests {
         assert!(DISALLOWED_TOOLS.contains(&"Agent"));
         // Task is now allowed in batch for parallel task execution
         assert!(!DISALLOWED_TOOLS.contains(&"Task"));
-        assert!(!DISALLOWED_TOOLS.contains(&"Read"));
+        assert!(!DISALLOWED_TOOLS.iter().any(|&t| t == "Read"));
     }
 
     #[tokio::test]

@@ -1,29 +1,18 @@
 [package]
 name = "cortex-utils-pty"
 version.workspace = true
-edition.workspace = true
+edition = "2021"
 license.workspace = true
-description = "PTY utilities for Cortex CLI - cross-platform pseudo-terminal support"
+description = "PTY utilities for Cortex CLI"
 
 [lib]
 name = "cortex_utils_pty"
 path = "src/lib.rs"
 
-# Override workspace lints to allow unsafe code for PTY system calls
-[lints.rust]
-unsafe_code = "allow"
-
-[lints.clippy]
-expect_used = "warn"
-unwrap_used = "warn"
-print_stdout = "warn"
-print_stderr = "warn"
+[lints]
+workspace = true
 
 [dependencies]
 anyhow = { workspace = true }
-
-[target.'cfg(unix)'.dependencies]
-libc = { workspace = true }
-
-[target.'cfg(windows)'.dependencies]
-# Windows dependencies are handled via linking to kernel32
+portable-pty = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync"] }

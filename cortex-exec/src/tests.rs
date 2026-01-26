@@ -8,6 +8,7 @@
 //! 5. Real execution scenarios (npm, cargo, etc.)
 
 use super::*;
+use std::path::PathBuf;
 use std::time::Duration;
 
 /// Default timeout value in seconds for reference
@@ -34,7 +35,7 @@ mod exec_options_tests {
     fn test_custom_options() {
         let opts = ExecOptions {
             prompt: "Create a Tailwind project".to_string(),
-            cwd: std::env::temp_dir().join("test"),
+            cwd: PathBuf::from(std::env::temp_dir()).join("test"),
             model: Some("gpt-4".to_string()),
             output_format: OutputFormat::Json,
             full_auto: true,
@@ -46,7 +47,6 @@ mod exec_options_tests {
             streaming: false,
             enabled_tools: Some(vec!["Read".to_string(), "Create".to_string()]),
             disabled_tools: vec!["Execute".to_string()],
-            max_retries: 0,
         };
 
         assert_eq!(opts.prompt, "Create a Tailwind project");
@@ -140,6 +140,7 @@ mod exec_result_tests {
 }
 
 mod sandbox_detection_tests {
+    use super::*;
 
     /// Tests permission error pattern detection
     #[test]
@@ -180,6 +181,7 @@ mod sandbox_detection_tests {
 }
 
 mod tailwind_scenario_tests {
+    use super::*;
 
     /// Simulates commands needed to create a Tailwind project
     #[test]

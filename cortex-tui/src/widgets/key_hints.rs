@@ -6,6 +6,9 @@
 
 use crate::permissions::PermissionMode;
 use crate::ui::colors::AdaptiveColors;
+use crate::ui::text_utils::{
+    AdaptiveHint, HintDisplayMode, MIN_TERMINAL_WIDTH, calculate_hint_display_mode,
+};
 use ratatui::prelude::*;
 use ratatui::widgets::Widget;
 
@@ -171,10 +174,10 @@ impl KeyHints {
         width
     }
 
-    /// Builds the spans for rendering.
-    fn build_spans(&self) -> Vec<Span<'static>> {
+    /// Builds the spans for rendering with adaptive display mode.
+    fn build_spans_with_mode(&self, mode: HintDisplayMode) -> Vec<Span<'static>> {
         let hints = self.get_hints();
-        if hints.is_empty() {
+        if hints.is_empty() || mode == HintDisplayMode::Minimal {
             return Vec::new();
         }
 
@@ -188,17 +191,68 @@ impl KeyHints {
                 spans.push(Span::styled(" · ", separator_style));
             }
             spans.push(Span::styled(*key, key_style));
-            spans.push(Span::styled(" ", Style::default()));
-            spans.push(Span::styled(*desc, desc_style));
+
+            // Add description based on mode
+            match mode {
+                HintDisplayMode::Full => {
+                    spans.push(Span::styled(" ", Style::default()));
+                    spans.push(Span::styled(*desc, desc_style));
+                }
+                HintDisplayMode::Abbreviated => {
+                    let abbrev = abbreviate_hint_desc(desc);
+                    spans.push(Span::styled(" ", Style::default()));
+                    spans.push(Span::styled(abbrev, desc_style));
+                }
+                HintDisplayMode::KeysOnly | HintDisplayMode::Minimal => {
+                    // No description for keys-only mode
+                }
+            }
         }
 
         spans
+    }
+
+    /// Builds the spans for rendering (full mode for backward compatibility).
+    fn build_spans(&self) -> Vec<Span<'static>> {
+        self.build_spans_with_mode(HintDisplayMode::Full)
+    }
+}
+
+/// Abbreviate hint descriptions for narrow displays.
+fn abbreviate_hint_desc(description: &str) -> &'static str {
+    match description {
+        "navigate" => "nav",
+        "select" => "sel",
+        "cancel" => "esc",
+        "close" => "cls",
+        "confirm" => "ok",
+        "interrupt" => "int",
+        "force quit" => "quit",
+        "approve" => "y",
+        "reject" => "n",
+        "filter" => "/",
+        "full diff" => "diff",
+        _ => "...",
     }
 }
 
 impl Widget for KeyHints {
     fn render(self, area: Rect, buf: &mut Buffer) {
         if area.height == 0 || area.width == 0 {
+            return;
+        }
+
+        // Handle narrow terminals gracefully
+        if area.width < MIN_TERMINAL_WIDTH {
+            // Just render "..." centered
+            let ellipsis = "...";
+            let x = area.x + (area.width.saturating_sub(3)) / 2;
+            buf.set_string(
+                x,
+                area.y,
+                ellipsis,
+                Style::default().fg(self.colors.text_muted),
+            );
             return;
         }
 
@@ -272,30 +326,65 @@ impl Widget for KeyHints {
             buf.set_line(right_x, area.y, &right_line, right_width as u16 + 1);
         }
 
-        let spans = self.build_spans();
+        // Calculate available width for hints
+        let available_width = area.width as usize;
+        let remaining_width = available_width
+            .saturating_sub(badge_width)
+            .saturating_sub(right_width + 2); // +2 for spacing
+
+        // Get hints and calculate adaptive display mode
+        let hints = self.get_hints();
+        if hints.is_empty() {
+            return;
+        }
+
+        let adaptive: Vec<AdaptiveHint> = hints
+            .iter()
+            .map(|(k, d)| AdaptiveHint::new(*k, *d))
+            .collect();
+
+        let mode = calculate_hint_display_mode(&adaptive, remaining_width, 3);
+
+        // Handle minimal mode (too narrow for any hints)
+        if mode == HintDisplayMode::Minimal {
+            if remaining_width >= 3 {
+                let x = area.x + badge_width as u16 + ((remaining_width - 3) / 2) as u16;
+                buf.set_string(
+                    x,
+                    area.y,
+                    "...",
+                    Style::default().fg(self.colors.text_muted),
+                );
+            }
+            return;
+        }
+
+        // Build spans with appropriate mode
+        let spans = self.build_spans_with_mode(mode);
         if spans.is_empty() {
             return;
         }
 
-        let total_width = self.calculate_width();
-        let available_width = area.width as usize;
-
-        // If content doesn't fit, we could truncate, but for now just render what fits
         let line = Line::from(spans);
 
-        // Center the hints in the remaining area (after badge, before model info)
-        let remaining_width = available_width
-            .saturating_sub(badge_width)
-            .saturating_sub(right_width + 2); // +2 for spacing
-        let x = if total_width < remaining_width {
-            // Center in the remaining area, offset by badge width
-            area.x + badge_width as u16 + ((remaining_width - total_width) / 2) as u16
+        // Calculate actual width of rendered content
+        let total_width = self.calculate_width();
+        let rendered_width = match mode {
+            HintDisplayMode::Full => total_width,
+            HintDisplayMode::Abbreviated | HintDisplayMode::KeysOnly => {
+                remaining_width.min(total_width)
+            }
+            HintDisplayMode::Minimal => 3,
+        };
+
+        // Center the hints in the remaining area
+        let x = if rendered_width < remaining_width {
+            area.x + badge_width as u16 + ((remaining_width - rendered_width) / 2) as u16
         } else {
-            // Left-align after the badge
             area.x + badge_width as u16
         };
 
-        let render_width = remaining_width.min(total_width);
+        let render_width = remaining_width.min(rendered_width);
         buf.set_line(x, area.y, &line, render_width as u16);
     }
 }

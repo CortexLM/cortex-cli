@@ -16,12 +16,14 @@
 
 use crate::providers::models::{ModelInfo, get_models_for_provider, get_popular_models};
 use cortex_core::style::{
-    BORDER_FOCUS, CYAN_PRIMARY, GREEN, ORANGE, SURFACE_0, TEXT, TEXT_DIM, TEXT_MUTED, VOID,
+    BORDER, BORDER_FOCUS, CYAN_PRIMARY, GREEN, ORANGE, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM,
+    TEXT_MUTED, VOID,
 };
 use ratatui::prelude::*;
 use ratatui::widgets::{
     Block, Borders, Clear, Scrollbar, ScrollbarOrientation, ScrollbarState, Widget,
 };
+use unicode_segmentation::UnicodeSegmentation;
 
 // ============================================================
 // MODEL ITEM
@@ -212,8 +214,13 @@ impl ModelPickerState {
     }
 
     /// Handle backspace for search.
+    /// Uses grapheme-aware deletion for proper Unicode/emoji support.
     pub fn handle_backspace(&mut self) {
-        self.search_query.pop();
+        // Pop the last grapheme cluster instead of last char
+        let graphemes: Vec<&str> = self.search_query.graphemes(true).collect();
+        if !graphemes.is_empty() {
+            self.search_query = graphemes[..graphemes.len() - 1].concat();
+        }
         self.apply_filter();
     }
 
@@ -491,18 +498,41 @@ mod tests {
 
     #[test]
     fn test_model_picker_state_load() {
+        // Models come from API only, no fallback
         let mut state = ModelPickerState::new();
-        state.load_models("openrouter", "anthropic/claude-opus-4-20250514");
-        assert!(!state.all_models.is_empty());
-        assert!(!state.filtered_models.is_empty());
+        state.load_models("cortex", "anthropic/claude-opus-4-20250514");
+        // Without API, models list will be empty
+        assert!(state.all_models.is_empty());
     }
 
     #[test]
     fn test_model_picker_search() {
+        // Models now come from API only
+        // Test search functionality with manually added models
         let mut state = ModelPickerState::new();
-        state.load_models("openrouter", "");
+        // Add test models manually
+        state.all_models = vec![
+            super::ModelItem {
+                id: "anthropic/claude-opus-4".to_string(),
+                name: "Claude Opus 4".to_string(),
+                provider: "cortex".to_string(),
+                context_window: Some(200000),
+                is_current: false,
+                is_popular: false,
+            },
+            super::ModelItem {
+                id: "openai/gpt-4o".to_string(),
+                name: "GPT-4o".to_string(),
+                provider: "cortex".to_string(),
+                context_window: Some(128000),
+                is_current: false,
+                is_popular: false,
+            },
+        ];
+        state.filtered_models = state.all_models.clone();
 
         let initial_count = state.filtered_models.len();
+        assert_eq!(initial_count, 2);
 
         state.handle_char('c');
         state.handle_char('l');
@@ -512,7 +542,7 @@ mod tests {
         state.handle_char('e');
 
         // Should filter to Claude models
-        assert!(state.filtered_models.len() <= initial_count);
+        assert!(state.filtered_models.len() < initial_count);
         assert!(
             state
                 .filtered_models
@@ -524,15 +554,32 @@ mod tests {
 
     #[test]
     fn test_model_picker_navigation() {
+        // Test navigation with manually added models
         let mut state = ModelPickerState::new();
-        state.load_models("openrouter", "");
+        state.all_models = vec![
+            super::ModelItem {
+                id: "model-1".to_string(),
+                name: "Model 1".to_string(),
+                provider: "cortex".to_string(),
+                context_window: Some(100000),
+                is_current: false,
+                is_popular: false,
+            },
+            super::ModelItem {
+                id: "model-2".to_string(),
+                name: "Model 2".to_string(),
+                provider: "cortex".to_string(),
+                context_window: Some(100000),
+                is_current: false,
+                is_popular: false,
+            },
+        ];
+        state.filtered_models = state.all_models.clone();
 
-        if state.filtered_models.len() > 1 {
-            assert_eq!(state.selected, 0);
-            state.select_next();
-            assert_eq!(state.selected, 1);
-            state.select_prev();
-            assert_eq!(state.selected, 0);
-        }
+        assert_eq!(state.selected, 0);
+        state.select_next();
+        assert_eq!(state.selected, 1);
+        state.select_prev();
+        assert_eq!(state.selected, 0);
     }
 }

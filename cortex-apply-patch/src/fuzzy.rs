@@ -302,6 +302,7 @@ impl MatchQuality {
 }
 
 /// Find the longest common subsequence between two slices.
+#[allow(dead_code)]
 pub fn longest_common_subsequence<T: PartialEq>(a: &[T], b: &[T]) -> Vec<(usize, usize)> {
     let m = a.len();
     let n = b.len();

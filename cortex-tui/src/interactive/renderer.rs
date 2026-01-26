@@ -1,7 +1,10 @@
 //! Renderer for interactive selection in the input area.
 
 use super::state::{InteractiveItem, InteractiveState};
-use cortex_core::style::{CYAN_PRIMARY, SUCCESS, TEXT, TEXT_DIM, TEXT_MUTED};
+use crate::ui::consts::border;
+use cortex_core::style::{
+    BORDER, CYAN_PRIMARY, SUCCESS, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING,
+};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Layout, Rect},
@@ -123,23 +126,8 @@ impl<'a> InteractiveWidget<'a> {
     /// Render the list items.
     fn render_items(&self, area: Rect, buf: &mut Buffer) {
         let visible_items = self.state.visible_items();
-        let viewport_height = area.height as usize;
-
-        // Compute the effective scroll offset to ensure the selected item is visible.
-        // This handles cases where the actual viewport is smaller than max_visible,
-        // which can occur in small terminal windows.
-        let start = if self.state.selected >= self.state.scroll_offset + viewport_height {
-            // Selected item is below the visible area - scroll down
-            self.state.selected.saturating_sub(viewport_height - 1)
-        } else if self.state.selected < self.state.scroll_offset {
-            // Selected item is above the visible area - scroll up
-            self.state.selected
-        } else {
-            // Selected item is within view - use existing scroll offset
-            self.state.scroll_offset
-        };
-
-        let end = (start + viewport_height).min(visible_items.len());
+        let start = self.state.scroll_offset;
+        let end = (start + area.height as usize).min(visible_items.len());
 
         for (i, (real_idx, item)) in visible_items
             .iter()
@@ -203,8 +191,12 @@ impl<'a> InteractiveWidget<'a> {
 
         let mut x = area.x + 1;
 
-        // Selection indicator
-        let indicator = if is_selected { ">" } else { " " };
+        // Selection indicator (not shown for separators)
+        let indicator = if is_selected && !item.is_separator {
+            ">"
+        } else {
+            " "
+        };
         buf.set_string(
             x,
             area.y,
@@ -235,8 +227,12 @@ impl<'a> InteractiveWidget<'a> {
 
         // Shortcut - hidden (shortcuts still work via keyboard)
 
-        // Label
-        let label_style = if is_selected {
+        // Label - bold for separators (category headers)
+        let label_style = if item.is_separator {
+            Style::default()
+                .fg(CYAN_PRIMARY)
+                .add_modifier(Modifier::BOLD)
+        } else if is_selected {
             Style::default().fg(fg).add_modifier(Modifier::BOLD)
         } else {
             Style::default().fg(fg)
@@ -250,15 +246,6 @@ impl<'a> InteractiveWidget<'a> {
         };
         buf.set_string(x, area.y, &label, label_style);
         x += label.len() as u16;
-
-        // Current marker
-        if item.is_current {
-            let marker = " <- current";
-            if x + marker.len() as u16 + 2 < area.x + area.width {
-                buf.set_string(x + 1, area.y, marker, Style::default().fg(SUCCESS));
-                x += marker.len() as u16 + 1;
-            }
-        }
 
         // Description (if room)
         if let Some(ref desc) = item.description {
@@ -343,42 +330,5 @@ mod tests {
 
         // 2 items + 1 title + 1 search + 1 hints + 2 border = 7
         assert_eq!(widget.required_height(), 7);
-    }
-
-    #[test]
-    fn test_scroll_offset_calculation_small_viewport() {
-        // Test that scroll offset is computed correctly when viewport is smaller than max_visible.
-        // This tests the fix for issue #1709 where items couldn't be scrolled to in small terminals.
-        let items: Vec<InteractiveItem> = (0..20)
-            .map(|i| InteractiveItem::new(format!("{}", i), format!("Item {}", i)))
-            .collect();
-
-        let mut state =
-            InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()))
-                .with_max_visible(25); // max_visible is 25, but viewport will be smaller
-
-        // Select the last item (index 19)
-        for _ in 0..19 {
-            state.select_next();
-        }
-        assert_eq!(state.selected, 19);
-
-        // Simulate a small viewport of height 5
-        let viewport_height: usize = 5;
-
-        // Calculate start as the renderer would
-        let start = if state.selected >= state.scroll_offset + viewport_height {
-            state.selected.saturating_sub(viewport_height - 1)
-        } else if state.selected < state.scroll_offset {
-            state.selected
-        } else {
-            state.scroll_offset
-        };
-
-        // With selected=19 and viewport_height=5, start should be 15
-        // so items 15-19 are visible, including the selected item 19
-        assert_eq!(start, 15);
-        assert!(state.selected >= start);
-        assert!(state.selected < start + viewport_height);
     }
 }

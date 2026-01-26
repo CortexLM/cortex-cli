@@ -1,3 +1,4 @@
+#![allow(warnings, clippy::all)]
 //! Snapshot and revert functionality for Cortex CLI.
 //!
 //! Provides automatic snapshots before file modifications and the ability

@@ -59,12 +59,56 @@ impl SessionInfo {
     /// Formats the creation time as a relative string (compact form).
     /// Returns "2h ago", "5d ago", etc.
     pub fn relative_time(&self) -> String {
-        cortex_protocol::num_format::format_relative_time_compact(self.created_at)
+        let now = Utc::now();
+        let diff = now.signed_duration_since(self.created_at);
+
+        if diff.num_seconds() < 60 {
+            "now".to_string()
+        } else if diff.num_minutes() < 60 {
+            format!("{}m ago", diff.num_minutes())
+        } else if diff.num_hours() < 24 {
+            format!("{}h ago", diff.num_hours())
+        } else if diff.num_days() < 7 {
+            format!("{}d ago", diff.num_days())
+        } else if diff.num_weeks() < 4 {
+            format!("{}w ago", diff.num_weeks())
+        } else {
+            self.created_at.format("%b %d").to_string()
+        }
     }
 
     /// Formats the creation time as a relative string (verbose form).
     pub fn format_time(&self) -> String {
-        cortex_protocol::num_format::format_relative_time(self.created_at)
+        let now = Utc::now();
+        let diff = now.signed_duration_since(self.created_at);
+
+        if diff.num_seconds() < 60 {
+            "just now".to_string()
+        } else if diff.num_minutes() < 60 {
+            let mins = diff.num_minutes();
+            if mins == 1 {
+                "1 minute ago".to_string()
+            } else {
+                format!("{} minutes ago", mins)
+            }
+        } else if diff.num_hours() < 24 {
+            let hours = diff.num_hours();
+            if hours == 1 {
+                "1 hour ago".to_string()
+            } else {
+                format!("{} hours ago", hours)
+            }
+        } else if diff.num_days() == 1 {
+            "yesterday".to_string()
+        } else if diff.num_days() < 7 {
+            format!("{} days ago", diff.num_days())
+        } else if diff.num_weeks() == 1 {
+            "1 week ago".to_string()
+        } else if diff.num_weeks() < 4 {
+            format!("{} weeks ago", diff.num_weeks())
+        } else {
+            self.created_at.format("%b %d, %Y").to_string()
+        }
     }
 
     /// Gets a short model name for display.
@@ -459,12 +503,12 @@ impl SessionsModal {
             } else {
                 // Render session
                 let session_idx = visible_idx - 1;
-                if let Some(&actual_idx) = self.filtered_indices.get(session_idx)
-                    && let Some(session) = self.sessions.get(actual_idx)
-                {
-                    let is_selected = self.selected_idx == visible_idx;
-                    self.render_session_row(session, is_selected, row_area, buf);
-                    y += 1;
+                if let Some(&actual_idx) = self.filtered_indices.get(session_idx) {
+                    if let Some(session) = self.sessions.get(actual_idx) {
+                        let is_selected = self.selected_idx == visible_idx;
+                        self.render_session_row(session, is_selected, row_area, buf);
+                        y += 1;
+                    }
                 }
             }
         }
@@ -593,12 +637,12 @@ impl Modal for SessionsModal {
             match key.code {
                 KeyCode::Char('y') | KeyCode::Char('Y') => {
                     // Execute the confirmed action
-                    if let SessionAction::Delete = *action
-                        && let Some(session) = self.selected_session()
-                    {
-                        return ModalResult::Action(ModalAction::DeleteSession(
-                            session.path.clone(),
-                        ));
+                    if let SessionAction::Delete = *action {
+                        if let Some(session) = self.selected_session() {
+                            return ModalResult::Action(ModalAction::DeleteSession(
+                                session.path.clone(),
+                            ));
+                        }
                     }
                     return ModalResult::Continue;
                 }
@@ -829,13 +873,7 @@ mod tests {
             now - Duration::days(1),
             0,
         );
-        // Accept either "yesterday" or "1 day ago" depending on implementation
-        let formatted = yesterday.format_time();
-        assert!(
-            formatted == "yesterday" || formatted == "1 day ago",
-            "Expected 'yesterday' or '1 day ago', got '{}'",
-            formatted
-        );
+        assert_eq!(yesterday.format_time(), "yesterday");
     }
 
     #[test]
@@ -849,13 +887,7 @@ mod tests {
             now - Duration::seconds(30),
             0,
         );
-        // Accept either "now" or "just now" depending on implementation
-        let relative = recent.relative_time();
-        assert!(
-            relative == "now" || relative == "just now",
-            "Expected 'now' or 'just now', got '{}'",
-            relative
-        );
+        assert_eq!(recent.relative_time(), "now");
 
         let minutes_ago = SessionInfo::new(
             PathBuf::from("/test"),

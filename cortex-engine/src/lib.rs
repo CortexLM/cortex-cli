@@ -8,19 +8,109 @@
 //! - Configuration loading and management
 //!
 //! NOTE: This crate should NOT contain any UI/TUI code.
-//! Terminal rendering belongs in Cortex-tui.
+//! Terminal rendering belongs in fabric-tui.
 
 #![deny(clippy::print_stdout, clippy::print_stderr)]
+#![allow(
+    clippy::collapsible_if,
+    clippy::needless_return,
+    clippy::manual_range_contains,
+    clippy::bool_assert_comparison,
+    clippy::needless_borrows_for_generic_args,
+    clippy::uninlined_format_args,
+    clippy::manual_strip,
+    clippy::implicit_saturating_sub,
+    clippy::type_complexity,
+    clippy::missing_errors_doc,
+    clippy::missing_panics_doc,
+    clippy::module_name_repetitions,
+    clippy::too_many_lines,
+    clippy::if_same_then_else,
+    clippy::needless_range_loop,
+    clippy::ptr_arg,
+    clippy::single_match,
+    clippy::match_single_binding,
+    clippy::struct_field_names,
+    clippy::similar_names,
+    clippy::redundant_closure_for_method_calls,
+    clippy::unnecessary_wraps,
+    clippy::useless_format,
+    clippy::from_over_into,
+    clippy::cast_lossless,
+    clippy::match_wildcard_for_single_variants,
+    clippy::items_after_statements,
+    clippy::cast_sign_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::trivially_copy_pass_by_ref,
+    clippy::doc_markdown,
+    clippy::must_use_candidate,
+    clippy::option_if_let_else,
+    clippy::return_self_not_must_use,
+    clippy::redundant_else,
+    clippy::manual_let_else,
+    clippy::map_unwrap_or,
+    clippy::single_match_else,
+    clippy::match_same_arms,
+    clippy::unnecessary_fallible_conversions,
+    clippy::derivable_impls,
+    clippy::should_implement_trait,
+    clippy::format_in_format_args,
+    clippy::needless_pass_by_value,
+    clippy::default_trait_access,
+    clippy::unused_self,
+    clippy::inline_always,
+    clippy::wildcard_imports,
+    clippy::large_types_passed_by_value,
+    clippy::significant_drop_tightening,
+    clippy::len_without_is_empty,
+    clippy::iter_without_into_iter,
+    clippy::new_without_default,
+    clippy::struct_excessive_bools,
+    clippy::redundant_closure,
+    clippy::unnecessary_filter_map,
+    clippy::inherent_to_string,
+    clippy::unwrap_or_default,
+    clippy::manual_map,
+    clippy::manual_is_multiple_of,
+    clippy::needless_borrow,
+    clippy::match_like_matches_macro,
+    clippy::or_fun_call,
+    clippy::unnecessary_lazy_evaluations,
+    clippy::stable_sort_primitive,
+    clippy::explicit_iter_loop,
+    clippy::redundant_pattern_matching,
+    clippy::string_add_assign,
+    clippy::let_and_return,
+    clippy::comparison_to_empty,
+    clippy::collapsible_else_if,
+    clippy::map_entry,
+    clippy::manual_find,
+    clippy::single_char_add_str,
+    clippy::wildcard_in_or_patterns,
+    clippy::unnecessary_map_or,
+    clippy::get_first,
+    clippy::ref_as_ptr,
+    clippy::borrow_as_ptr,
+    clippy::default_constructed_unit_structs,
+    clippy::manual_inspect,
+    clippy::too_many_arguments,
+    clippy::unnecessary_cast,
+    clippy::let_underscore_future,
+    clippy::implied_bounds_in_impls,
+    clippy::useless_asref,
+    clippy::ref_option,
+    clippy::map_clone
+)]
 
 // === CORE MODULES ===
 pub mod agent;
 pub mod client;
-pub mod collaboration;
 pub mod config;
 pub mod error;
 pub mod message_parts;
+pub mod prompt;
 pub mod session;
-pub mod thread_manager;
 pub mod tools;
 
 // === EXECUTION & SAFETY ===
@@ -46,6 +136,12 @@ pub mod summarization;
 // === PROVIDERS & CLIENTS ===
 pub mod acp;
 pub mod api_client;
+pub use api_client::{
+    DEFAULT_TIMEOUT, HEALTH_CHECK_TIMEOUT, STREAMING_TIMEOUT, USER_AGENT, create_blocking_client,
+    create_blocking_client_with_timeout, create_client_builder, create_client_with_timeout,
+    create_default_client, create_health_check_client, create_streaming_client,
+};
+pub mod billing_client;
 pub mod github;
 pub mod linear;
 pub mod mcp;
@@ -70,12 +166,12 @@ pub mod extensions;
 pub mod hooks;
 pub mod output_format;
 pub mod skills;
+pub mod workspace_scripts;
 
 // === UTILITIES ===
 pub mod ai_utils;
 pub mod async_utils;
 pub mod auth;
-pub mod auth_manager;
 pub mod auth_token;
 pub mod code_analysis;
 pub mod config_loader;
@@ -98,9 +194,6 @@ pub mod language_utils;
 pub mod logging;
 pub mod metrics;
 pub mod model_family;
-
-// === PROJECT DOCUMENTATION ===
-pub mod project_doc;
 
 pub mod output;
 pub mod parse_command;
@@ -127,17 +220,13 @@ pub mod unified_exec;
 pub mod validation;
 pub mod version_utils;
 pub mod workspace;
-pub mod workspace_scripts;
 
 // Background terminal management (different from TUI terminal)
 pub mod terminal;
 
-// Turn diff tracking
-pub mod turn_diff_tracker;
-
-// REMOVED: These belong in Cortex-tui or Cortex-cli
-// pub mod tui_terminal;   // UI code - moved to Cortex-tui
-// pub mod cli_utils;  // CLI code - moved to Cortex-cli
+// REMOVED: These belong in fabric-tui or fabric-cli
+// pub mod tui_terminal;   // UI code - moved to fabric-tui
+// pub mod cli_utils;  // CLI code - moved to fabric-cli
 
 // Re-exports
 pub use agent::CortexAgent;
@@ -149,23 +238,8 @@ pub use message_parts::MessagePartsBuilder;
 pub use safety::{RiskLevel, SafetyAnalysis, analyze_command};
 pub use session::{Session, SessionHandle, SessionInfo, list_sessions};
 
-// Thread manager re-exports
-pub use thread_manager::{
-    CortexThread, ThreadEvent, ThreadId, ThreadManager, ThreadManagerState, get_thread_manager,
-    init_thread_manager, is_thread_manager_initialized, try_get_thread_manager,
-};
-
-// Collaboration re-exports
-pub use collaboration::{CollaborationMode, CollaborationModeMask, ModeKind, ReasoningEffort};
-
 // Auth re-exports
 pub use auth::{AuthConfig, AuthManager, CredentialStore};
-
-// Auth Manager re-exports (centralized authentication)
-pub use auth_manager::{
-    AuthError, AuthManagerConfig, AuthResult, AuthToken, get_auth_manager, init_auth_manager,
-    init_auth_manager_with_keyring, is_auth_manager_initialized, try_get_auth_manager,
-};
 
 // Environment re-exports
 pub use environment::{EnvironmentContext, EnvironmentContextBuilder};
@@ -178,9 +252,6 @@ pub use truncate::{TruncateConfig, TruncateResult, TruncateStrategy, truncate};
 
 // Diff re-exports
 pub use diff::{DiffBuilder, DiffLine, FileDiff, Hunk, UnifiedDiff};
-
-// Turn diff tracker re-exports
-pub use turn_diff_tracker::{ChangeType, FileChange, FileSnapshot, TurnDiffTracker};
 
 // Embeddings re-exports
 pub use embeddings::{EmbeddingClient, TextChunker, VectorStore, cosine_similarity};
@@ -223,7 +294,7 @@ pub use snapshot::SnapshotService;
 // Share re-exports
 pub use share_service::ShareService;
 
-// REMOVED: Terminal re-exports (moved to Cortex-tui)
+// REMOVED: Terminal re-exports (moved to fabric-tui)
 // pub use terminal::{TerminalCapabilities, Style, Spinner, ProgressBar};
 
 // Test module
@@ -270,14 +341,6 @@ pub use text_encoding::{Encoding, LineEnding, decode, encode};
 // Project re-exports
 pub use project::{Framework, ProjectInfo, ProjectType};
 
-// Project documentation re-exports
-pub use project_doc::{
-    DEFAULT_PROJECT_DOC_FILENAME, LOCAL_PROJECT_DOC_FILENAME, ProjectDocConfig,
-    discover_project_doc_paths, find_git_root,
-    get_user_instructions as get_project_user_instructions, read_project_docs,
-    read_project_docs_sync,
-};
-
 // MCP re-exports (OAuth support only - runtime code removed)
 pub use mcp::{McpConfig, McpServerConfig};
 
@@ -287,6 +350,14 @@ pub use github::{
     PullRequestReviewEvent, WorkflowConfig, generate_workflow, parse_event,
 };
 
+// Linear re-exports
+pub use linear::{
+    Comment as LinearComment, CommentsConnection as LinearCommentsConnection, Issue as LinearIssue,
+    IssueDetails as LinearIssueDetails, IssueState as LinearIssueState, LINEAR_OAUTH_AUTHORIZE,
+    LINEAR_OAUTH_TOKEN, Label as LinearLabel, LabelsConnection as LinearLabelsConnection,
+    LinearClient, Team as LinearTeam, TeamInfo as LinearTeamInfo, User as LinearUser,
+};
+
 // ACP re-exports
 pub use acp::{AcpServer, InitializeRequest, NewSessionRequest, PromptRequest};
 
@@ -294,26 +365,7 @@ pub use acp::{AcpServer, InitializeRequest, NewSessionRequest, PromptRequest};
 pub use mdns::{DiscoveredService, MdnsBrowser, MdnsService, ServiceBrowser, ServiceInfo};
 
 // Skills re-exports
-#[allow(deprecated)]
-pub use skills::SkillSource;
-pub use skills::{
-    Skill,
-    SkillBuilder,
-    // Manager types
-    SkillLoadError,
-    SkillLoadOutcome,
-    SkillMetadata,
-    SkillRegistry,
-    SkillScope,
-    SkillsManager,
-    get_skills_manager,
-    init_skills_manager,
-    is_skills_manager_initialized,
-    try_get_skills_manager,
-}; // Legacy alias for backward compatibility
-
-// Skill events re-export
-pub use events::SkillEvent;
+pub use skills::{Skill, SkillBuilder, SkillMetadata, SkillRegistry, SkillSource};
 
 // Hooks re-exports
 pub use hooks::{

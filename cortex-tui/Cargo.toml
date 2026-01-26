@@ -16,7 +16,7 @@ cortex-engine = { workspace = true }
 cortex-protocol = { workspace = true }
 cortex-storage = { workspace = true }
 cortex-common = { workspace = true }
-cortex-utils-string = { path = "../cortex-utils/string" }
+cortex-login = { workspace = true }
 
 # TUI framework
 ratatui = { workspace = true }
@@ -38,15 +38,15 @@ thiserror = { workspace = true }
 
 # Utilities
 unicode-width = { workspace = true }
+unicode-segmentation = { workspace = true }
 chrono = { workspace = true }
 uuid = { workspace = true }
 tracing = { workspace = true }
 base64 = { workspace = true }
 dirs = { workspace = true }
-
-# File search
-walkdir = { workspace = true }
-tokio-util = { workspace = true }
+hostname = { workspace = true }
+reqwest = { workspace = true }
+url = { workspace = true }
 
 # Clipboard
 arboard = { workspace = true }

@@ -1,8 +1,8 @@
-//! Error types for `OpenTUI` operations.
+//! Error types for OpenTUI operations.
 
 use thiserror::Error;
 
-/// Core error type for `OpenTUI` operations.
+/// Core error type for OpenTUI operations.
 #[derive(Error, Debug)]
 pub enum Error {
     /// An I/O error occurred.

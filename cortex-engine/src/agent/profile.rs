@@ -55,7 +55,7 @@ impl AgentProfile {
 
         // Load from user home directory first (lower precedence than local)
         if let Some(home_dir) = dirs::home_dir() {
-            let user_config = home_dir.join(".cortex").join("agents.toml");
+            let user_config = home_dir.join(".fabric").join("agents.toml");
             if user_config.exists() {
                 match Self::load_from_file(&user_config) {
                     Ok(user_profiles) => {
@@ -68,8 +68,8 @@ impl AgentProfile {
             }
         }
 
-        // Load from .cortex/agents.toml in current directory (highest precedence)
-        let local_config = Path::new(".cortex/agents.toml");
+        // Load from .fabric/agents.toml in current directory (highest precedence)
+        let local_config = Path::new(".fabric/agents.toml");
         if local_config.exists() {
             let local_profiles = Self::load_from_file(local_config)?;
             for (name, profile) in local_profiles {

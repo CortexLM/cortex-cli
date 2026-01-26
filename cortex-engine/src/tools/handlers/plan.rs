@@ -79,241 +79,57 @@ impl ToolHandler for PlanHandler {
     }
 
     async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
-        let title = arguments
-            .get("title")
-            .and_then(|v| v.as_str())
-            .unwrap_or("Implementation Plan");
-
-        let description = arguments
-            .get("description")
+        // Extract todos parameter (required by spec)
+        let todos_str = arguments
+            .get("todos")
             .and_then(|v| v.as_str())
             .unwrap_or("");
 
-        let tasks = arguments.get("tasks").cloned().unwrap_or(json!([]));
-        let files_to_modify = arguments
-            .get("files_to_modify")
-            .cloned()
-            .unwrap_or(json!([]));
-        let estimated_changes = arguments
-            .get("estimated_changes")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
+        // Validate and parse todos
+        let todos_lines: Vec<&str> = todos_str.lines().collect();
 
-        // New comprehensive fields
-        let agent_analyses = arguments
-            .get("agent_analyses")
-            .cloned()
-            .unwrap_or(json!([]));
-        let use_cases = arguments.get("use_cases").cloned().unwrap_or(json!([]));
-        let tech_stack = arguments.get("tech_stack").cloned().unwrap_or(json!([]));
-        let architecture = arguments
-            .get("architecture")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
-        let timeline = arguments
-            .get("timeline")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
-        let risks = arguments.get("risks").cloned().unwrap_or(json!([]));
-        let success_criteria = arguments
-            .get("success_criteria")
-            .cloned()
-            .unwrap_or(json!([]));
+        // Validate: max 50 items
+        if todos_lines.len() > 50 {
+            return Err(crate::error::CortexError::ToolExecution {
+                tool: "Plan".to_string(),
+                message: format!("Too many items: {} (max 50)", todos_lines.len()),
+            });
+        }
 
-        // Create comprehensive plan data structure
+        // Validate: each item max 500 chars
+        for (idx, line) in todos_lines.iter().enumerate() {
+            if line.len() > 500 {
+                return Err(crate::error::CortexError::ToolExecution {
+                    tool: "Plan".to_string(),
+                    message: format!("Item {} exceeds 500 chars: {} chars", idx + 1, line.len()),
+                });
+            }
+        }
+
+        // Parse todos into structured format
+        let mut parsed_todos = Vec::new();
+        for line in todos_lines {
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            parsed_todos.push(trimmed.to_string());
+        }
+
+        // Create plan data structure aligned with spec
         let plan_data = json!({
             "type": "plan",
-            "title": title,
-            "description": description,
-            "tasks": tasks,
-            "files_to_modify": files_to_modify,
-            "estimated_changes": estimated_changes,
-            "agent_analyses": agent_analyses,
-            "use_cases": use_cases,
-            "tech_stack": tech_stack,
-            "architecture": architecture,
-            "timeline": timeline,
-            "risks": risks,
-            "success_criteria": success_criteria,
-            "status": "pending_approval"
+            "todos": todos_str,
+            "item_count": parsed_todos.len(),
+            "status": "active"
         });
 
         // Format output as readable markdown
-        let mut output = format!("# {}\n\n", title);
-        output.push_str(&format!("{}\n\n", description));
+        let mut output = String::from("# Task Plan\n\n");
+        output.push_str("## Tasks\n\n");
 
-        // Architecture
-        if !architecture.is_empty() {
-            output.push_str("## Architecture\n\n");
-            output.push_str(&format!("{}\n\n", architecture));
-        }
-
-        // Tech Stack
-        if let Some(stack) = tech_stack.as_array()
-            && !stack.is_empty()
-        {
-            output.push_str("## Tech Stack\n\n");
-            for tech in stack {
-                if let Some(t) = tech.as_str() {
-                    output.push_str(&format!("- {}\n", t));
-                }
-            }
-            output.push('\n');
-        }
-
-        // Tasks
-        if let Some(tasks_arr) = tasks.as_array() {
-            output.push_str("## Tasks\n\n");
-            for task in tasks_arr {
-                let task_title = task.get("title").and_then(|v| v.as_str()).unwrap_or("Task");
-                let task_desc = task.get("description").and_then(|v| v.as_str());
-                let complexity = task.get("complexity").and_then(|v| v.as_str());
-                let est_time = task.get("estimated_time").and_then(|v| v.as_str());
-
-                output.push_str(&format!("### {}\n", task_title));
-                if let Some(desc) = task_desc {
-                    output.push_str(&format!("{}\n", desc));
-                }
-                if complexity.is_some() || est_time.is_some() {
-                    output.push_str(&format!(
-                        "*Complexity: {} | Time: {}*\n",
-                        complexity.unwrap_or("N/A"),
-                        est_time.unwrap_or("N/A")
-                    ));
-                }
-
-                // Subtasks
-                if let Some(subtasks) = task.get("subtasks").and_then(|v| v.as_array()) {
-                    for st in subtasks {
-                        if let Some(s) = st.as_str() {
-                            output.push_str(&format!("  - [ ] {}\n", s));
-                        }
-                    }
-                }
-                output.push('\n');
-            }
-        }
-
-        // Use Cases
-        if let Some(cases) = use_cases.as_array()
-            && !cases.is_empty()
-        {
-            output.push_str("## Use Cases\n\n");
-            for case in cases {
-                if let Some(c) = case.as_str() {
-                    output.push_str(&format!("- {}\n", c));
-                } else if let Some(obj) = case.as_object() {
-                    let name = obj.get("name").and_then(|v| v.as_str()).unwrap_or("Case");
-                    let desc = obj
-                        .get("description")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("");
-                    output.push_str(&format!("- **{}**: {}\n", name, desc));
-                }
-            }
-            output.push('\n');
-        }
-
-        // Agent Analyses
-        if let Some(analyses) = agent_analyses.as_array()
-            && !analyses.is_empty()
-        {
-            output.push_str("## Expert Analyses\n\n");
-            for analysis in analyses {
-                let agent = analysis
-                    .get("agent")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("Agent");
-                let role = analysis.get("role").and_then(|v| v.as_str()).unwrap_or("");
-                let risk = analysis.get("risk_level").and_then(|v| v.as_str());
-
-                output.push_str(&format!("### {} ({})\n", agent, role));
-                if let Some(r) = risk {
-                    output.push_str(&format!("*Risk Level: {}*\n\n", r));
-                }
-
-                if let Some(findings) = analysis.get("findings").and_then(|v| v.as_array()) {
-                    output.push_str("**Findings:**\n");
-                    for f in findings {
-                        if let Some(s) = f.as_str() {
-                            output.push_str(&format!("- {}\n", s));
-                        }
-                    }
-                }
-
-                if let Some(recs) = analysis.get("recommendations").and_then(|v| v.as_array()) {
-                    output.push_str("\n**Recommendations:**\n");
-                    for r in recs {
-                        if let Some(s) = r.as_str() {
-                            output.push_str(&format!("- {}\n", s));
-                        }
-                    }
-                }
-                output.push('\n');
-            }
-        }
-
-        // Risks
-        if let Some(risk_list) = risks.as_array()
-            && !risk_list.is_empty()
-        {
-            output.push_str("## Risks & Mitigations\n\n");
-            for risk in risk_list {
-                if let Some(r) = risk.as_str() {
-                    output.push_str(&format!("- {}\n", r));
-                } else if let Some(obj) = risk.as_object() {
-                    let name = obj.get("risk").and_then(|v| v.as_str()).unwrap_or("Risk");
-                    let mitigation = obj.get("mitigation").and_then(|v| v.as_str()).unwrap_or("");
-                    let level = obj
-                        .get("level")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("medium");
-                    output.push_str(&format!(
-                        "- **[{}]** {}\n  *Mitigation:* {}\n",
-                        level.to_uppercase(),
-                        name,
-                        mitigation
-                    ));
-                }
-            }
-            output.push('\n');
-        }
-
-        // Files to Modify
-        if let Some(files) = files_to_modify.as_array()
-            && !files.is_empty()
-        {
-            output.push_str("## Files to Modify\n\n");
-            for file in files {
-                if let Some(f) = file.as_str() {
-                    output.push_str(&format!("- `{}`\n", f));
-                }
-            }
-            output.push('\n');
-        }
-
-        // Success Criteria
-        if let Some(criteria) = success_criteria.as_array()
-            && !criteria.is_empty()
-        {
-            output.push_str("## Success Criteria\n\n");
-            for c in criteria {
-                if let Some(s) = c.as_str() {
-                    output.push_str(&format!("- [ ] {}\n", s));
-                }
-            }
-            output.push('\n');
-        }
-
-        // Timeline and estimates
-        if !timeline.is_empty() || !estimated_changes.is_empty() {
-            output.push_str("## Estimates\n\n");
-            if !timeline.is_empty() {
-                output.push_str(&format!("**Timeline:** {}\n", timeline));
-            }
-            if !estimated_changes.is_empty() {
-                output.push_str(&format!("**Scope:** {}\n", estimated_changes));
-            }
+        for line in &parsed_todos {
+            output.push_str(&format!("{}\n", line));
         }
 
         Ok(ToolResult::success(output).with_metadata(ToolMetadata {

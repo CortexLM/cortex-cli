@@ -14,7 +14,7 @@ use tracing::{debug, info, warn};
 use uuid::Uuid;
 
 use crate::error::{Result, StorageError};
-use crate::paths::CortexPaths;
+use crate::paths::FabricPaths;
 
 /// Session metadata stored on disk.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -164,18 +164,18 @@ impl From<StoredSession> for SessionSummary {
 /// Centralized session storage manager.
 #[derive(Debug, Clone)]
 pub struct SessionStorage {
-    paths: CortexPaths,
+    paths: FabricPaths,
 }
 
 impl SessionStorage {
     /// Create a new session storage with automatic path detection.
     pub fn new() -> Result<Self> {
-        let paths = CortexPaths::new()?;
+        let paths = FabricPaths::new()?;
         Ok(Self { paths })
     }
 
     /// Create session storage with custom paths.
-    pub fn with_paths(paths: CortexPaths) -> Self {
+    pub fn with_paths(paths: FabricPaths) -> Self {
         Self { paths }
     }
 
@@ -194,7 +194,7 @@ impl SessionStorage {
     }
 
     /// Get the underlying paths.
-    pub fn paths(&self) -> &CortexPaths {
+    pub fn paths(&self) -> &FabricPaths {
         &self.paths
     }
 
@@ -340,6 +340,9 @@ impl SessionStorage {
     // ========================================================================
 
     /// Append a message to session history (JSONL format).
+    ///
+    /// This function ensures data durability by calling sync_all() (fsync)
+    /// after writing to prevent data loss on crash or forceful termination.
     pub async fn append_message(&self, session_id: &str, message: &StoredMessage) -> Result<()> {
         let path = self.paths.history_path(session_id);
         let json = serde_json::to_string(message)?;
@@ -354,12 +357,19 @@ impl SessionStorage {
         use tokio::io::AsyncWriteExt;
         file.write_all(json.as_bytes()).await?;
         file.write_all(b"\n").await?;
+        file.flush().await?;
+
+        // Ensure data is durably written to disk (fsync) to prevent data loss on crash
+        file.sync_all().await?;
 
         debug!(session_id = %session_id, message_id = %message.id, "Message appended");
         Ok(())
     }
 
     /// Append a message synchronously.
+    ///
+    /// This function ensures data durability by calling sync_all() (fsync)
+    /// after writing to prevent data loss on crash or forceful termination.
     pub fn append_message_sync(&self, session_id: &str, message: &StoredMessage) -> Result<()> {
         let path = self.paths.history_path(session_id);
         let mut file = std::fs::OpenOptions::new()
@@ -369,6 +379,9 @@ impl SessionStorage {
 
         let json = serde_json::to_string(message)?;
         writeln!(file, "{}", json)?;
+
+        // Ensure data is durably written to disk (fsync) to prevent data loss on crash
+        file.sync_all()?;
 
         debug!(session_id = %session_id, message_id = %message.id, "Message appended");
         Ok(())
@@ -456,7 +469,7 @@ mod tests {
     #[tokio::test]
     async fn test_session_crud() {
         let dir = tempdir().unwrap();
-        let paths = CortexPaths::from_root(dir.path().to_path_buf());
+        let paths = FabricPaths::from_root(dir.path().to_path_buf());
         let storage = SessionStorage::with_paths(paths);
         storage.init().await.unwrap();
 
@@ -483,7 +496,7 @@ mod tests {
     #[tokio::test]
     async fn test_message_history() {
         let dir = tempdir().unwrap();
-        let paths = CortexPaths::from_root(dir.path().to_path_buf());
+        let paths = FabricPaths::from_root(dir.path().to_path_buf());
         let storage = SessionStorage::with_paths(paths);
         storage.init().await.unwrap();
 

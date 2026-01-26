@@ -126,14 +126,14 @@ impl ToolHandler for MultiEditTool {
         // 3. Write all modified files back to disk
         for (path, content) in &working_contents {
             // Only write if content actually changed
-            if content != file_contents.get(path).unwrap()
-                && let Err(e) = fs::write(path, content).await
-            {
-                return Ok(ToolResult::error(format!(
-                    "Failed to write to {}: {}",
-                    path.display(),
-                    e
-                )));
+            if content != file_contents.get(path).unwrap() {
+                if let Err(e) = fs::write(path, content).await {
+                    return Ok(ToolResult::error(format!(
+                        "Failed to write to {}: {}",
+                        path.display(),
+                        e
+                    )));
+                }
             }
         }
 

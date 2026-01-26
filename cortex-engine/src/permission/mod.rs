@@ -7,7 +7,7 @@
 //!
 //! - [`types`]: Core permission types (Permission, PermissionResponse, PermissionScope, etc.)
 //! - [`patterns`]: Glob-style pattern matching for commands and paths
-//! - [`storage`]: Persistence to `~/.cortex/permissions.json` and session memory
+//! - [`storage`]: Persistence to `~/.fabric/permissions.json` and session memory
 //! - [`prompts`]: Permission prompt types and formatting
 //! - [`manager`]: Central PermissionManager that coordinates everything
 //! - [`skill_permissions`]: Dedicated permission checker for skills

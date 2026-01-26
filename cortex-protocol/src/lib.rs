@@ -1,4 +1,4 @@
-//! Cortex Protocol - Communication types between client and agent
+//! Fabric Protocol - Communication types between client and agent
 //!
 //! This crate defines the SQ/EQ (Submission Queue / Event Queue) protocol
 //! used for asynchronous communication between the user interface and
@@ -11,7 +11,6 @@ pub mod items;
 pub mod models;
 pub mod num_format;
 pub mod protocol;
-pub mod thread_rollback;
 pub mod user_input;
 
 #[cfg(test)]
@@ -23,7 +22,6 @@ pub use config_types::*;
 pub use conversation_id::ConversationId;
 pub use models::*;
 pub use protocol::*;
-pub use thread_rollback::*;
 pub use user_input::{
     MAX_FILE_CONTENT_SIZE, MAX_IMAGE_DATA_SIZE, MAX_PATH_LENGTH, MAX_TEXT_SIZE, MAX_URL_LENGTH,
     UserInput, UserInputValidationError,

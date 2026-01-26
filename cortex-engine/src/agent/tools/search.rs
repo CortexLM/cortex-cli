@@ -4,12 +4,12 @@ use async_trait::async_trait;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::time::Duration;
 
 use crate::error::Result;
 use crate::tools::handlers::ToolHandler;
 use crate::tools::spec::ToolMetadata;
 use crate::tools::{ToolContext, ToolResult};
+use cortex_common::create_default_client;
 
 const EXA_MCP_URL: &str = "https://mcp.exa.ai/mcp";
 const DEFAULT_NUM_RESULTS: usize = 8;
@@ -110,10 +110,7 @@ struct McpSearchContent {
 
 impl WebSearchTool {
     pub fn new() -> Self {
-        let client = Client::builder()
-            .timeout(Duration::from_secs(30))
-            .build()
-            .unwrap_or_else(|_| Client::new());
+        let client = create_default_client().expect("HTTP client");
 
         Self { client }
     }
@@ -187,21 +184,22 @@ impl ToolHandler for WebSearchTool {
         // Parse SSE response (Exa MCP returns SSE)
         let mut output = String::new();
         for line in response_text.lines() {
-            if let Some(data) = line.strip_prefix("data: ")
-                && let Ok(mcp_resp) = serde_json::from_str::<McpSearchResponse>(data)
-                && let Some(content) = mcp_resp.result.content.first()
-            {
-                output = content.text.clone();
-                break;
+            if let Some(data) = line.strip_prefix("data: ") {
+                if let Ok(mcp_resp) = serde_json::from_str::<McpSearchResponse>(data) {
+                    if let Some(content) = mcp_resp.result.content.first() {
+                        output = content.text.clone();
+                        break;
+                    }
+                }
             }
         }
 
         if output.is_empty() {
             // Try parsing as direct JSON if not SSE
-            if let Ok(mcp_resp) = serde_json::from_str::<McpSearchResponse>(&response_text)
-                && let Some(content) = mcp_resp.result.content.first()
-            {
-                output = content.text.clone();
+            if let Ok(mcp_resp) = serde_json::from_str::<McpSearchResponse>(&response_text) {
+                if let Some(content) = mcp_resp.result.content.first() {
+                    output = content.text.clone();
+                }
             }
         }
 

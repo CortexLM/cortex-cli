@@ -292,8 +292,8 @@ pub struct CommandContext {
     pub cwd: PathBuf,
     /// Session ID.
     pub session_id: String,
-    /// Cortex home directory.
-    pub cortex_home: PathBuf,
+    /// Fabric home directory.
+    pub fabric_home: PathBuf,
     /// Current model.
     pub model: String,
     /// Token usage.
@@ -530,7 +530,7 @@ Navigation & Control:
   /clear            - Clear conversation history
   /compact          - Compact context to save tokens
   /undo             - Undo last action
-  /exit, /quit      - Exit Cortex
+  /exit, /quit      - Exit Fabric
 
 Information:
   /skills           - List available skills
@@ -575,23 +575,23 @@ impl CommandHandler for SkillsCommand {
 
             if skills.is_empty() {
                 return Ok(CommandResult::success(
-                    "No skills installed.\n\nTo add skills:\n- Personal: ~/.cortex/skills/<skill-name>/SKILL.md\n- Project: .cortex/skills/<skill-name>/SKILL.md",
+                    "No skills installed.\n\nTo add skills:\n- Personal: ~/.fabric/skills/<skill-name>/SKILL.md\n- Project: .fabric/skills/<skill-name>/SKILL.md",
                 ));
             }
 
             let mut output = String::from("Available Skills:\n\n");
 
-            // Group by scope
-            let mut by_scope: HashMap<String, Vec<_>> = HashMap::new();
+            // Group by source
+            let mut by_source: HashMap<String, Vec<_>> = HashMap::new();
             for skill in &skills {
-                by_scope
-                    .entry(format!("{:?}", skill.scope))
+                by_source
+                    .entry(skill.source.to_string())
                     .or_default()
                     .push(skill);
             }
 
-            for (scope, skills) in by_scope {
-                output.push_str(&format!("{}:\n", scope.to_uppercase()));
+            for (source, skills) in by_source {
+                output.push_str(&format!("{}:\n", source.to_uppercase()));
                 for skill in skills {
                     output.push_str(&format!(
                         "  {} - {}\n",
@@ -630,7 +630,7 @@ impl CommandHandler for PluginsCommand {
 
             if plugins.is_empty() {
                 return Ok(CommandResult::success(
-                    "No plugins installed.\n\nTo install plugins, add them to ~/.cortex/plugins/ or .cortex/plugins/",
+                    "No plugins installed.\n\nTo install plugins, add them to ~/.fabric/plugins/ or .fabric/plugins/",
                 ));
             }
 
@@ -747,7 +747,7 @@ impl CommandHandler for ConfigCommand {
         invocation: &CommandInvocation,
         ctx: &CommandContext,
     ) -> Result<CommandResult> {
-        let config_path = ctx.cortex_home.join("config.toml");
+        let config_path = ctx.fabric_home.join("config.toml");
 
         match invocation.arg(0) {
             Some("edit") => Ok(CommandResult::with_data(serde_json::json!({
@@ -764,7 +764,7 @@ impl CommandHandler for ConfigCommand {
                     "Configuration:\n\
                      Model: {}\n\
                      CWD: {}\n\
-                     Cortex Home: {}\n\
+                     Fabric Home: {}\n\
                      Config File: {}\n\n\
                      Subcommands:\n\
                      /config edit        - Edit configuration file\n\
@@ -785,7 +785,7 @@ impl CommandHandler for ConfigCommand {
                      \"trusted-skill\" = \"allow\"",
                     ctx.model,
                     ctx.cwd.display(),
-                    ctx.cortex_home.display(),
+                    ctx.fabric_home.display(),
                     config_path.display()
                 );
                 Ok(CommandResult::success(output))
@@ -936,7 +936,7 @@ impl CommandHandler for ExitCommand {
     fn metadata(&self) -> &CommandMeta {
         static META: std::sync::OnceLock<CommandMeta> = std::sync::OnceLock::new();
         META.get_or_init(|| {
-            CommandMeta::new("exit", "Exit Cortex")
+            CommandMeta::new("exit", "Exit Fabric")
                 .alias("quit")
                 .alias("q")
                 .category("Navigation")
@@ -1246,7 +1246,7 @@ impl CommandHandler for InstallGithubAppCommand {
     fn metadata(&self) -> &CommandMeta {
         static META: std::sync::OnceLock<CommandMeta> = std::sync::OnceLock::new();
         META.get_or_init(|| {
-            CommandMeta::new("install-github-app", "Install the Cortex GitHub App")
+            CommandMeta::new("install-github-app", "Install the Fabric GitHub App")
                 .category("Configuration")
         })
     }
@@ -1566,7 +1566,7 @@ impl CommandHandler for CustomCommandsCommand {
         META.get_or_init(|| {
             CommandMeta::new("custom-commands", "Manage custom commands")
                 .alias("cc")
-                .help("Manage custom prompt commands.\n\nUsage:\n  /custom-commands           - List all custom commands\n  /custom-commands create    - Create a new command\n  /custom-commands reload    - Reload commands from disk\n\nCustom commands are loaded from:\n  - Personal: ~/.cortex/commands/*.md\n  - Project: .cortex/commands/*.md\n  - Config: [[commands]] in config.toml")
+                .help("Manage custom prompt commands.\n\nUsage:\n  /custom-commands           - List all custom commands\n  /custom-commands create    - Create a new command\n  /custom-commands reload    - Reload commands from disk\n\nCustom commands are loaded from:\n  - Personal: ~/.fabric/commands/*.md\n  - Project: .fabric/commands/*.md\n  - Config: [[commands]] in config.toml")
                 .optional_arg("action", "Action: list, create, reload")
                 .category("Configuration")
         })

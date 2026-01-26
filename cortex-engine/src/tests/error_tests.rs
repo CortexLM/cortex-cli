@@ -4,33 +4,33 @@ use crate::error::*;
 use std::path::PathBuf;
 
 #[test]
-fn test_cortex_error_config() {
+fn test_fabric_error_config() {
     let err = CortexError::config("test error");
     assert!(matches!(err, CortexError::Config(_)));
     assert_eq!(err.to_string(), "Configuration error: test error");
 }
 
 #[test]
-fn test_cortex_error_model() {
+fn test_fabric_error_model() {
     let err = CortexError::model("test model error");
     assert!(matches!(err, CortexError::Model(_)));
     assert_eq!(err.to_string(), "Model error: test model error");
 }
 
 #[test]
-fn test_cortex_error_sandbox() {
+fn test_fabric_error_sandbox() {
     let err = CortexError::sandbox("sandbox failure");
     assert!(matches!(err, CortexError::Sandbox(_)));
 }
 
 #[test]
-fn test_cortex_error_internal() {
+fn test_fabric_error_internal() {
     let err = CortexError::internal("internal issue");
     assert!(matches!(err, CortexError::Internal(_)));
 }
 
 #[test]
-fn test_cortex_error_tool_execution() {
+fn test_fabric_error_tool_execution() {
     let err = CortexError::tool_execution("grep", "file not found");
     assert!(matches!(err, CortexError::ToolExecution { .. }));
     assert!(err.to_string().contains("grep"));
@@ -38,20 +38,20 @@ fn test_cortex_error_tool_execution() {
 }
 
 #[test]
-fn test_cortex_error_mcp() {
+fn test_fabric_error_mcp() {
     let err = CortexError::mcp("test-server", "connection failed");
     assert!(matches!(err, CortexError::Mcp { .. }));
     assert!(err.to_string().contains("test-server"));
 }
 
 #[test]
-fn test_cortex_error_mcp_error() {
+fn test_fabric_error_mcp_error() {
     let err = CortexError::mcp_error("generic mcp error");
     assert!(matches!(err, CortexError::Mcp { .. }));
 }
 
 #[test]
-fn test_cortex_error_invalid_input() {
+fn test_fabric_error_invalid_input() {
     let err = CortexError::invalid_input("bad input");
     assert!(matches!(err, CortexError::InvalidInput(_)));
 }

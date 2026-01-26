@@ -1,6 +1,9 @@
-# Build artifacts
+# Rust build artifacts
 /target/
-**/*.rs.bk
+**/target/
+
+# Cargo lock (keep in repo for binary crates)
+# Cargo.lock
 
 # IDE
 .idea/
@@ -9,36 +12,26 @@
 *.swo
 *~
 
-# OS files
-.DS_Store
-Thumbs.db
-
 # Environment
 .env
 .env.local
-*.local
+.env.*.local
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+*.exe.stackdump
 
 # Logs
 *.log
-logs/
-
-# Debug build artifacts (not source directories)
-/debug/
-**/target/debug/
-
-# Test coverage
-*.profraw
-*.profdata
-coverage/
-tarpaulin-report.html
 
 # Temporary files
 *.tmp
 *.temp
-.cache/
 
-# GUI build artifacts
-cortex-gui/node_modules/
-cortex-gui/dist/
-cortex-gui/src-tauri/target/
-cortex-gui/src-tauri/gen/schemas/
+# Backup files
+*.bak
+*.backup
+Cargo.toml.backup

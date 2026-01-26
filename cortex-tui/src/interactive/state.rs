@@ -358,6 +358,10 @@ pub enum InteractiveAction {
     BrowseFiles { base_path: PathBuf },
     /// Toggle or set a setting.
     ToggleSetting,
+    /// Device login flow action.
+    DeviceLogin,
+    /// Already logged in confirmation action.
+    AlreadyLoggedIn,
     /// Custom action with identifier.
     Custom(String),
 }

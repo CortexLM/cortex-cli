@@ -1,4 +1,4 @@
-//! Error types for Cortex-storage.
+//! Error types for fabric-storage.
 
 use std::path::PathBuf;
 use thiserror::Error;

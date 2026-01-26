@@ -62,13 +62,7 @@ impl ModelsCli {
     /// Run the models command.
     pub async fn run(self) -> Result<()> {
         match self.subcommand {
-            Some(ModelsSubcommand::List(args)) => {
-                // Use args.provider if specified, otherwise fall back to self.provider
-                // This handles both `cortex models openai list` and `cortex models list openai`
-                let provider = args.provider.or(self.provider);
-                let json = args.json || self.json;
-                run_list(provider, json).await
-            }
+            Some(ModelsSubcommand::List(args)) => run_list(args.provider, args.json).await,
             None => {
                 // Default: list models with optional provider filter
                 run_list(self.provider, self.json).await
@@ -401,7 +395,7 @@ async fn run_list(provider_filter: Option<String>, json: bool) -> Result<()> {
     }
 
     println!();
-    println!("Use `Cortex --model <model-id>` to use a specific model.");
+    println!("Use `cortex --model <model-id>` to use a specific model.");
 
     Ok(())
 }

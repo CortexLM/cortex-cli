@@ -3,7 +3,6 @@
 //! Types for displaying tool calls in the UI, including status tracking
 //! and formatted summaries for collapsed/expanded views.
 
-use cortex_utils_string::truncate_with_ellipsis;
 use serde_json::Value;
 
 // ============================================================
@@ -135,19 +134,19 @@ pub struct ToolResultDisplay {
 pub fn format_tool_summary(name: &str, args: &Value) -> String {
     match name.to_lowercase().as_str() {
         "read" | "edit" => {
-            if let Some(path) = args.get("file_path").or_else(|| args.get("filePath"))
-                && let Some(path_str) = path.as_str()
-            {
-                return shorten_path(path_str);
+            if let Some(path) = args.get("file_path").or_else(|| args.get("filePath")) {
+                if let Some(path_str) = path.as_str() {
+                    return shorten_path(path_str);
+                }
             }
             format_first_arg(args)
         }
         "execute" | "bash" => {
-            if let Some(cmd) = args.get("command")
-                && let Some(cmd_str) = cmd.as_str()
-            {
-                let truncated = truncate_str(cmd_str, 50);
-                return format!("$ {truncated}");
+            if let Some(cmd) = args.get("command") {
+                if let Some(cmd_str) = cmd.as_str() {
+                    let truncated = truncate_str(cmd_str, 50);
+                    return format!("$ {truncated}");
+                }
             }
             format_first_arg(args)
         }
@@ -169,11 +168,11 @@ pub fn format_tool_summary(name: &str, args: &Value) -> String {
             format_first_arg(args)
         }
         "websearch" | "codesearch" => {
-            if let Some(query) = args.get("query")
-                && let Some(query_str) = query.as_str()
-            {
-                let truncated = truncate_str(query_str, 60);
-                return format!("\"{truncated}\"");
+            if let Some(query) = args.get("query") {
+                if let Some(query_str) = query.as_str() {
+                    let truncated = truncate_str(query_str, 60);
+                    return format!("\"{truncated}\"");
+                }
             }
             format_first_arg(args)
         }
@@ -252,22 +251,27 @@ fn shorten_path(path: &str) -> String {
 
 /// Truncate a string to a maximum length, adding ellipsis if needed
 fn truncate_str(s: &str, max_len: usize) -> String {
-    truncate_with_ellipsis(s.trim(), max_len)
+    let s = s.trim();
+    if s.len() <= max_len {
+        s.to_string()
+    } else {
+        format!("{}...", &s[..max_len.saturating_sub(3)])
+    }
 }
 
 /// Format the first argument value for display
 fn format_first_arg(args: &Value) -> String {
-    if let Some(obj) = args.as_object()
-        && let Some((_, first_value)) = obj.iter().next()
-    {
-        return match first_value {
-            Value::String(s) => truncate_str(s, 50),
-            Value::Number(n) => n.to_string(),
-            Value::Bool(b) => b.to_string(),
-            Value::Array(arr) => format!("[{} items]", arr.len()),
-            Value::Object(obj) => format!("{{{} fields}}", obj.len()),
-            Value::Null => "null".to_string(),
-        };
+    if let Some(obj) = args.as_object() {
+        if let Some((_, first_value)) = obj.iter().next() {
+            return match first_value {
+                Value::String(s) => truncate_str(s, 50),
+                Value::Number(n) => n.to_string(),
+                Value::Bool(b) => b.to_string(),
+                Value::Array(arr) => format!("[{} items]", arr.len()),
+                Value::Object(obj) => format!("{{{} fields}}", obj.len()),
+                Value::Null => "null".to_string(),
+            };
+        }
     }
     String::new()
 }

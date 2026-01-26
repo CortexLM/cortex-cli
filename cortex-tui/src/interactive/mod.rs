@@ -19,7 +19,7 @@
 //! use cortex_tui::interactive::{InputMode, builders};
 //!
 //! // When user types /provider without args
-//! let interactive = builders::build_provider_selector(Some("openrouter"));
+//! let interactive = builders::build_provider_selector(Some("cortex"));
 //! app_state.input_mode = InputMode::Interactive(interactive);
 //!
 //! // In the render loop, check input_mode and render appropriately

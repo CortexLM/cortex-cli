@@ -268,7 +268,7 @@ fn parse_markdown_lite(text: &str, base_style: Style) -> Vec<StyledSegment> {
                 // Collect code text until `
                 let mut code_text = String::new();
                 let mut found_end = false;
-                for c in chars.by_ref() {
+                while let Some(c) = chars.next() {
                     if c == '`' {
                         found_end = true;
                         break;
@@ -589,13 +589,11 @@ impl<'a> Widget for MessageCell<'a> {
                 true
             };
 
-            if show_cursor
-                && x < area.x + area.width
-                && y < area.y + area.height
-                && let Some(cell) = buf.cell_mut((x, y))
-            {
-                cell.set_char(STREAMING_CURSOR.chars().next().unwrap())
-                    .set_style(style);
+            if show_cursor && x < area.x + area.width && y < area.y + area.height {
+                if let Some(cell) = buf.cell_mut((x, y)) {
+                    cell.set_char(STREAMING_CURSOR.chars().next().unwrap())
+                        .set_style(style);
+                }
             }
         }
 
@@ -726,8 +724,10 @@ impl<'a> Widget for ChatWidget<'a> {
 
             let mut cell = MessageCell::new(message).max_width(area.width);
 
-            if use_typewriter && let Some(tw) = self.typewriter {
-                cell = cell.typewriter(tw);
+            if use_typewriter {
+                if let Some(tw) = self.typewriter {
+                    cell = cell.typewriter(tw);
+                }
             }
 
             // Calculate message height
@@ -963,7 +963,7 @@ mod tests {
         assert_eq!(segments.len(), 3);
         assert_eq!(segments[0].text, "Hello ");
         assert_eq!(segments[1].text, "bold");
-        assert!(segments[1].style.add_modifier == Modifier::BOLD);
+        assert!(segments[1].style.add_modifier == Modifier::BOLD.into());
         assert_eq!(segments[2].text, " world");
     }
 

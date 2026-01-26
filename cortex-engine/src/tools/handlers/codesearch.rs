@@ -3,8 +3,6 @@
 //! Provides specialized code and documentation search using Exa AI.
 //! Targets GitHub, docs.rs, StackOverflow, MDN, and other developer resources.
 
-use std::time::Duration;
-
 use async_trait::async_trait;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
@@ -13,6 +11,7 @@ use serde_json::{Value, json};
 use super::{ToolContext, ToolHandler, ToolResult};
 use crate::error::Result;
 use crate::tools::spec::ToolMetadata;
+use cortex_common::create_default_client;
 
 const EXA_API_URL: &str = "https://api.exa.ai/search";
 const DEFAULT_NUM_RESULTS: u32 = 5;
@@ -111,11 +110,7 @@ const CODE_DOMAINS: &[&str] = &[
 impl CodeSearchHandler {
     /// Create a new CodeSearchHandler.
     pub fn new() -> Self {
-        let client = Client::builder()
-            .timeout(Duration::from_secs(30))
-            .user_agent("Cortex CLI/1.0")
-            .build()
-            .unwrap_or_else(|_| Client::new());
+        let client = create_default_client().expect("HTTP client");
 
         Self { client }
     }

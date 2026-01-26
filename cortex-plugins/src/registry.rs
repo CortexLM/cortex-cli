@@ -9,6 +9,7 @@ use tracing::{info, warn};
 /// Registry for loaded plugins.
 pub struct PluginRegistry {
     /// Loaded plugins.
+    #[allow(clippy::type_complexity)]
     plugins: RwLock<HashMap<String, Arc<RwLock<Box<dyn Plugin>>>>>,
 }
 

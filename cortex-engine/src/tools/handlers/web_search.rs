@@ -1,8 +1,7 @@
-//! Web search tool handler.
+//! Web query tool handler.
 //!
 //! Provides web search capability using DuckDuckGo's instant answer API.
-
-use std::time::Duration;
+//! Supports advanced filtering by category, domains, and search type.
 
 use async_trait::async_trait;
 use reqwest::Client;
@@ -11,21 +10,36 @@ use serde_json::Value;
 
 use super::{ToolContext, ToolHandler, ToolResult};
 use crate::error::Result;
+use cortex_common::create_default_client;
 
-/// Handler for web_search tool.
-pub struct WebSearchHandler {
+/// Handler for WebQuery tool.
+pub struct WebQueryHandler {
     client: Client,
 }
 
 #[derive(Debug, Deserialize)]
-struct WebSearchArgs {
+struct WebQueryArgs {
     query: String,
+    #[serde(default = "default_search_type")]
+    search_type: String,
+    #[serde(default)]
+    category: Option<String>,
     #[serde(default = "default_num_results")]
     num_results: usize,
+    #[serde(default)]
+    include_domains: Option<Vec<String>>,
+    #[serde(default)]
+    exclude_domains: Option<Vec<String>>,
+    #[serde(default)]
+    include_text: bool,
+}
+
+fn default_search_type() -> String {
+    "auto".to_string()
 }
 
 fn default_num_results() -> usize {
-    5
+    10
 }
 
 #[derive(Debug, Deserialize)]
@@ -64,38 +78,46 @@ struct SearchResult {
     first_url: Option<String>,
 }
 
-impl WebSearchHandler {
+impl WebQueryHandler {
     pub fn new() -> Self {
-        let client = Client::builder()
-            .timeout(Duration::from_secs(30))
-            .user_agent("Cortex CLI/1.0")
-            .build()
-            .unwrap_or_else(|_| Client::new());
+        let client = create_default_client().expect("HTTP client");
 
         Self { client }
     }
 }
 
-impl Default for WebSearchHandler {
+impl Default for WebQueryHandler {
     fn default() -> Self {
         Self::new()
     }
 }
 
 #[async_trait]
-impl ToolHandler for WebSearchHandler {
+impl ToolHandler for WebQueryHandler {
     fn name(&self) -> &str {
-        "WebSearch"
+        "WebQuery"
     }
 
     async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
-        let args: WebSearchArgs = serde_json::from_value(arguments)?;
+        let args: WebQueryArgs = serde_json::from_value(arguments)?;
 
-        // Use DuckDuckGo Instant Answer API
-        let url = format!(
+        // Validate that include_domains and exclude_domains are not both specified
+        if args.include_domains.is_some() && args.exclude_domains.is_some() {
+            return Ok(ToolResult::error(
+                "Cannot specify both include_domains and exclude_domains".to_string(),
+            ));
+        }
+
+        // Build DuckDuckGo Instant Answer API URL with optional parameters
+        let mut url = format!(
             "https://api.duckduckgo.com/?q={}&format=json&no_redirect=1&no_html=1&skip_disambig=1",
             urlencoding::encode(&args.query)
         );
+
+        // Add include_text parameter if requested
+        if args.include_text {
+            url.push_str("&t=cortex");
+        }
 
         let response = match self.client.get(&url).send().await {
             Ok(resp) => resp,
@@ -201,8 +223,8 @@ mod tests {
     use std::path::PathBuf;
 
     #[tokio::test]
-    async fn test_web_search_handler() {
-        let handler = WebSearchHandler::new();
+    async fn test_web_query_handler() {
+        let handler = WebQueryHandler::new();
         let context = ToolContext::new(PathBuf::from("."));
 
         let result = handler
@@ -213,5 +235,26 @@ mod tests {
             .await;
 
         assert!(result.is_ok());
+    }
+
+    #[tokio::test]
+    async fn test_conflicting_domains() {
+        let handler = WebQueryHandler::new();
+        let context = ToolContext::new(PathBuf::from("."));
+
+        let result = handler
+            .execute(
+                serde_json::json!({
+                    "query": "test",
+                    "include_domains": ["example.com"],
+                    "exclude_domains": ["other.com"]
+                }),
+                &context,
+            )
+            .await;
+
+        assert!(result.is_ok());
+        let tool_result = result.unwrap();
+        assert!(!tool_result.success);
     }
 }

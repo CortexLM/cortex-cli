@@ -1,6 +1,0 @@
-<idea-plugin>
-    <!-- Kotlin-specific extensions -->
-    <extensions defaultExtensionNs="com.intellij">
-        <!-- Additional Kotlin-specific intentions can be added here -->
-    </extensions>
-</idea-plugin>

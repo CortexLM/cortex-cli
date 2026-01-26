@@ -216,8 +216,7 @@ pub enum AppEvent {
     /// The active model was changed.
     ModelChanged(String),
 
-    /// The active provider was changed.
-    ProviderChanged(String),
+    // ProviderChanged removed: provider is now always "cortex"
 
     // === UI events ===
     /// The active view was changed.
@@ -328,6 +327,7 @@ impl AppEvent {
             EngineEvent::Resize(w, h) => Some(AppEvent::Resize(w, h)),
             EngineEvent::Quit => Some(AppEvent::Quit),
             EngineEvent::Error(_) => None, // Errors are logged, not converted
+            EngineEvent::Paste(_) => None, // Paste events are handled directly in event_loop
         }
     }
 }

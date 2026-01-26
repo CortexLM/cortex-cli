@@ -167,17 +167,17 @@ pub fn color_for_level(intensity: f32) -> Style {
 /// Check if terminal supports TrueColor (24-bit RGB).
 fn supports_true_color() -> bool {
     // Check COLORTERM environment variable
-    if let Ok(colorterm) = std::env::var("COLORTERM")
-        && (colorterm == "truecolor" || colorterm == "24bit")
-    {
-        return true;
+    if let Ok(colorterm) = std::env::var("COLORTERM") {
+        if colorterm == "truecolor" || colorterm == "24bit" {
+            return true;
+        }
     }
 
     // Check TERM for known TrueColor terminals
-    if let Ok(term) = std::env::var("TERM")
-        && (term.contains("256color") || term.contains("truecolor") || term.contains("24bit"))
-    {
-        return true;
+    if let Ok(term) = std::env::var("TERM") {
+        if term.contains("256color") || term.contains("truecolor") || term.contains("24bit") {
+            return true;
+        }
     }
 
     // Check for specific terminal programs known to support TrueColor

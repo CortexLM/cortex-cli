@@ -1,9 +1,9 @@
 //! GitHub integration commands.
 //!
 //! Provides commands for GitHub Actions integration:
-//! - `Cortex github install` - Install GitHub Actions workflow
-//! - `Cortex github run` - Run GitHub agent in Actions context
-//! - `Cortex github status` - Check installation status
+//! - `fabric github install` - Install GitHub Actions workflow
+//! - `fabric github run` - Run GitHub agent in Actions context
+//! - `fabric github status` - Check installation status
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
@@ -19,17 +19,10 @@ pub struct GitHubCli {
 /// GitHub subcommands.
 #[derive(Debug, clap::Subcommand)]
 pub enum GitHubSubcommand {
-    /// Install GitHub Actions workflow for Cortex CI/CD automation.
+    /// Install GitHub Actions workflow for Fabric CI/CD automation.
     Install(InstallArgs),
 
     /// Run GitHub agent in Actions context.
-    ///
-    /// This command is designed to be called from within a GitHub Actions workflow.
-    /// It processes GitHub events (issues, pull requests, comments) and responds
-    /// automatically using the Cortex AI agent.
-    ///
-    /// Typically, you don't run this command manually. Instead, use `cortex github install`
-    /// to set up the workflow that will call this command automatically.
     Run(RunArgs),
 
     /// Check GitHub Actions installation status.
@@ -47,9 +40,7 @@ pub struct InstallArgs {
     #[arg(short, long)]
     pub force: bool,
 
-    /// Enable PR review automation: posts welcome messages on new PRs, enables
-    /// /cortex review command in PR comments, and triggers re-review on new commits.
-    /// Adds pull_request and pull_request_review event triggers to the workflow.
+    /// Include PR review automation.
     #[arg(long, default_value_t = true)]
     pub pr_review: bool,
 
@@ -64,61 +55,25 @@ pub struct InstallArgs {
 
 /// Arguments for run command.
 #[derive(Debug, Parser)]
-#[command(
-    about = "Run GitHub agent in Actions context",
-    long_about = "Run GitHub agent in Actions context.\n\n\
-This command is designed to be called from within a GitHub Actions workflow. \
-It processes GitHub events (issues, pull requests, comments) and responds \
-automatically using the Cortex AI agent.\n\n\
-USAGE:\n\
-  Typically, you don't run this command manually. Use `cortex github install` \
-to set up the workflow that will call this command automatically.\n\n\
-ENVIRONMENT VARIABLES:\n\
-  The following environment variables are automatically set by GitHub Actions:\n\
-    GITHUB_TOKEN        - Token for GitHub API access (required)\n\
-    GITHUB_EVENT_PATH   - Path to the event payload JSON file (required)\n\
-    GITHUB_REPOSITORY   - Repository in owner/repo format (required)\n\
-    GITHUB_RUN_ID       - The workflow run ID (optional)\n\n\
-EXAMPLES:\n\
-  # Typical invocation from a GitHub Actions workflow:\n\
-  cortex github run --event ${{ github.event_name }} \\\n\
-    --token ${{ secrets.GITHUB_TOKEN }} \\\n\
-    --event-path ${{ github.event_path }} \\\n\
-    --repository ${{ github.repository }}\n\n\
-  # Test locally with a dry run:\n\
-  cortex github run --event issue_comment \\\n\
-    --token ghp_xxxx \\\n\
-    --event-path ./event.json \\\n\
-    --repository owner/repo \\\n\
-    --dry-run\n\n\
-SUPPORTED EVENTS:\n\
-  issue_comment       - Triggered on issue or PR comments\n\
-  pull_request        - Triggered on PR open, sync, or reopen\n\
-  pull_request_review - Triggered on PR review submission\n\
-  issues              - Triggered when issues are opened\n\n\
-SEE ALSO:\n\
-  cortex github install  - Install the workflow file\n\
-  cortex github status   - Check installation status"
-)]
 pub struct RunArgs {
-    /// GitHub event type.
-    #[arg(long, short, value_parser = clap::builder::PossibleValuesParser::new(["issue_comment", "pull_request", "pull_request_review", "issues"]))]
+    /// GitHub event type (issue_comment, pull_request, issues, etc.).
+    #[arg(long, short)]
     pub event: String,
 
-    /// GitHub token for API access (or set GITHUB_TOKEN env var).
-    #[arg(long, short, env = "GITHUB_TOKEN")]
+    /// GitHub token for API access.
+    #[arg(long, short)]
     pub token: Option<String>,
 
-    /// Path to the event payload JSON file (or set GITHUB_EVENT_PATH env var).
-    #[arg(long, env = "GITHUB_EVENT_PATH")]
+    /// Path to the event payload JSON file.
+    #[arg(long)]
     pub event_path: Option<PathBuf>,
 
-    /// GitHub repository in owner/repo format (or set GITHUB_REPOSITORY env var).
-    #[arg(long, env = "GITHUB_REPOSITORY")]
+    /// GitHub repository (owner/repo format).
+    #[arg(long)]
     pub repository: Option<String>,
 
-    /// GitHub workflow run ID (or set GITHUB_RUN_ID env var).
-    #[arg(long, env = "GITHUB_RUN_ID")]
+    /// GitHub run ID.
+    #[arg(long)]
     pub run_id: Option<String>,
 
     /// Dry run mode - don't execute, just show what would happen.
@@ -153,7 +108,33 @@ impl GitHubCli {
 async fn run_install(args: InstallArgs) -> Result<()> {
     use cortex_engine::github::{WorkflowConfig, generate_workflow};
 
+    // Validate workflow name is not empty or whitespace-only
+    if args.workflow_name.trim().is_empty() {
+        bail!(
+            "Workflow name cannot be empty.\n\
+            Please provide a valid workflow name using --workflow-name or use the default value."
+        );
+    }
+
     let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
+
+    // Validate that the target path exists and is a directory
+    if !repo_path.exists() {
+        bail!(
+            "Target path does not exist: {}\n\
+            Please ensure the directory exists or run from a valid repository root.",
+            repo_path.display()
+        );
+    }
+
+    if !repo_path.is_dir() {
+        bail!(
+            "Target path is not a directory: {}\n\
+            Please provide a valid repository root directory.",
+            repo_path.display()
+        );
+    }
+
     let workflows_dir = repo_path.join(".github").join("workflows");
     let workflow_file = workflows_dir.join(format!("{}.yml", args.workflow_name));
 
@@ -186,12 +167,12 @@ async fn run_install(args: InstallArgs) -> Result<()> {
     println!("   Location: {}", workflow_file.display());
     println!();
     println!("Next steps:");
-    println!("  1. Add cortex_API_KEY to your repository secrets");
+    println!("  1. Add CORTEX_API_KEY to your repository secrets");
     println!("     Settings → Secrets and variables → Actions → New repository secret");
     println!();
     println!("  2. Commit and push the workflow file:");
     println!("     git add .github/workflows/{}.yml", args.workflow_name);
-    println!("     git commit -m \"Add Cortex CI/CD automation\"");
+    println!("     git commit -m \"Add Fabric CI/CD automation\"");
     println!("     git push");
     println!();
     println!("Features enabled:");
@@ -232,7 +213,7 @@ async fn run_github_agent(args: RunArgs) -> Result<()> {
     let event = parse_event(&args.event, &event_content)
         .with_context(|| format!("Failed to parse {} event", args.event))?;
 
-    println!("🤖 Cortex GitHub Agent");
+    println!("🤖 Fabric GitHub Agent");
     println!("{}", "=".repeat(40));
     println!("Repository: {}", repository);
     println!("Event type: {}", args.event);
@@ -334,23 +315,23 @@ async fn handle_issue_comment(
         return Ok(());
     }
 
-    // Check if comment mentions Cortex or starts with /Cortex
-    let is_cortex_mention = comment.body.contains("@Cortex")
-        || comment.body.starts_with("/Cortex")
-        || comment.body.to_lowercase().contains("Cortex help");
+    // Check if comment mentions fabric or starts with /fabric
+    let is_fabric_mention = comment.body.contains("@fabric")
+        || comment.body.starts_with("/fabric")
+        || comment.body.to_lowercase().contains("fabric help");
 
-    if !is_cortex_mention {
-        println!("   Skipping: no Cortex mention detected");
+    if !is_fabric_mention {
+        println!("   Skipping: no Fabric mention detected");
         return Ok(());
     }
 
-    println!("   🤖 Cortex command detected!");
+    println!("   🤖 Fabric command detected!");
 
     // Initialize GitHub client
     let client = GitHubClient::new(token, repository)?;
 
     // Parse the command from the comment
-    let command = parse_cortex_command(&comment.body);
+    let command = parse_fabric_command(&comment.body);
 
     // Add reaction to show we're processing
     client.add_reaction(comment.comment_id, "eyes").await?;
@@ -367,7 +348,7 @@ async fn handle_issue_comment(
         }
         "fix" => "Analyzing and suggesting fixes... (not yet implemented)".to_string(),
         _ => format!(
-            "Unknown command: `{}`\n\nUse `/Cortex help` to see available commands.",
+            "Unknown command: `{}`\n\nUse `/fabric help` to see available commands.",
             command
         ),
     };
@@ -412,9 +393,9 @@ async fn handle_pull_request(
 
         let welcome_message = format!(
             "👋 Thanks for opening this PR, @{}!\n\n\
-            I'm Cortex, your AI coding assistant. I can help with:\n\
-            - `/Cortex review` - Get a code review\n\
-            - `/Cortex help` - See all available commands\n\n\
+            I'm Fabric, your AI coding assistant. I can help with:\n\
+            - `/fabric review` - Get a code review\n\
+            - `/fabric help` - See all available commands\n\n\
             I'll analyze this PR automatically when ready.",
             pr.author
         );
@@ -468,19 +449,19 @@ async fn handle_issue(
 
     let client = GitHubClient::new(token, repository)?;
 
-    // Check if issue mentions Cortex
-    let is_cortex_related = issue.title.to_lowercase().contains("Cortex")
+    // Check if issue mentions fabric
+    let is_fabric_related = issue.title.to_lowercase().contains("Cortex")
         || issue.body.to_lowercase().contains("Cortex")
         || issue
             .labels
             .iter()
             .any(|l| l.to_lowercase().contains("Cortex"));
 
-    if is_cortex_related {
+    if is_fabric_related {
         let greeting = format!(
             "👋 Thanks for opening this issue, @{}!\n\n\
-            I'm Cortex, your AI coding assistant. I'll analyze this issue and provide suggestions.\n\n\
-            In the meantime, you can use `/Cortex help` to see what I can do.",
+            I'm Fabric, your AI coding assistant. I'll analyze this issue and provide suggestions.\n\n\
+            In the meantime, you can use `/fabric help` to see what I can do.",
             issue.author
         );
 
@@ -490,43 +471,51 @@ async fn handle_issue(
     Ok(())
 }
 
-/// Parse a Cortex command from comment text.
-fn parse_cortex_command(text: &str) -> String {
-    // Look for /Cortex <command> pattern
-    if let Some(pos) = text.find("/Cortex") {
-        let after_Cortex = &text[pos + 7..];
-        let command = after_Cortex.split_whitespace().next().unwrap_or("help");
+/// Parse a fabric command from comment text.
+fn parse_fabric_command(text: &str) -> String {
+    // Look for /fabric <command> pattern
+    if let Some(pos) = text.find("/fabric") {
+        let after_fabric = &text[pos + 7..];
+        let command = after_fabric
+            .trim()
+            .split_whitespace()
+            .next()
+            .unwrap_or("help");
         return command.to_string();
     }
 
-    // Look for @Cortex <command> pattern
-    if let Some(pos) = text.find("@Cortex") {
-        let after_Cortex = &text[pos + 7..];
-        let command = after_Cortex.split_whitespace().next().unwrap_or("help");
+    // Look for @fabric <command> pattern
+    if let Some(pos) = text.find("@fabric") {
+        let after_fabric = &text[pos + 7..];
+        let command = after_fabric
+            .trim()
+            .split_whitespace()
+            .next()
+            .unwrap_or("help");
         return command.to_string();
     }
 
     "help".to_string()
 }
 
-/// Get help message for Cortex commands.
+/// Get help message for Fabric commands.
 fn get_help_message() -> String {
-    r#"## 🤖 Cortex Commands
+    r#"## 🤖 Fabric Commands
 
 | Command | Description |
 |---------|-------------|
-| `/Cortex help` | Show this help message |
-| `/Cortex review` | Request a code review (PRs only) |
-| `/Cortex fix` | Suggest fixes for issues |
-| `/Cortex explain` | Explain the code changes |
-| `/Cortex test` | Suggest tests for changes |
+| `/fabric help` | Show this help message |
+| `/fabric review` | Request a code review (PRs only) |
+| `/fabric fix` | Suggest fixes for issues |
+| `/fabric explain` | Explain the code changes |
+| `/fabric test` | Suggest tests for changes |
 
 ### Tips
-- Mention `@Cortex` anywhere in your comment to get my attention
+- Mention `@fabric` anywhere in your comment to get my attention
 - I automatically review new pull requests when configured
-- Use labels like `Cortex:review` to trigger specific actions
+- Use labels like `fabric:review` to trigger specific actions
 
-[Learn more](https://docs.cortex.ai/github)"#
+[Learn more](https://docs.cortex.foundation/github)"#
         .to_string()
 }
 
@@ -588,7 +577,7 @@ async fn run_status(args: StatusArgs) -> Result<()> {
 
     if !status.github_dir_exists {
         println!("❌ .github directory not found");
-        println!("   Run `Cortex github install` to set up GitHub Actions.");
+        println!("   Run `cortex github install` to set up GitHub Actions.");
         return Ok(());
     }
 
@@ -604,7 +593,7 @@ async fn run_status(args: StatusArgs) -> Result<()> {
         }
     } else {
         println!("❌ Cortex workflow not found");
-        println!("   Run `Cortex github install` to set up GitHub Actions.");
+        println!("   Run `cortex github install` to set up GitHub Actions.");
     }
 
     Ok(())
@@ -625,18 +614,107 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_parse_cortex_command() {
-        assert_eq!(parse_cortex_command("/Cortex help"), "help");
-        assert_eq!(parse_cortex_command("/Cortex review"), "review");
-        assert_eq!(parse_cortex_command("@Cortex fix"), "fix");
-        assert_eq!(parse_cortex_command("Please @Cortex help me"), "help");
-        assert_eq!(parse_cortex_command("No command here"), "help");
+    fn test_parse_fabric_command() {
+        assert_eq!(parse_fabric_command("/fabric help"), "help");
+        assert_eq!(parse_fabric_command("/fabric review"), "review");
+        assert_eq!(parse_fabric_command("@fabric fix"), "fix");
+        assert_eq!(parse_fabric_command("Please @fabric help me"), "help");
+        assert_eq!(parse_fabric_command("No command here"), "help");
     }
 
     #[test]
     fn test_get_help_message() {
         let help = get_help_message();
-        assert!(help.contains("/Cortex help"));
-        assert!(help.contains("/Cortex review"));
+        assert!(help.contains("/fabric help"));
+        assert!(help.contains("/fabric review"));
+    }
+
+    #[tokio::test]
+    async fn test_install_validates_path_exists() {
+        let args = InstallArgs {
+            path: Some(PathBuf::from("/nonexistent/path/that/does/not/exist")),
+            force: false,
+            pr_review: true,
+            issue_automation: true,
+            workflow_name: "test".to_string(),
+        };
+
+        let result = run_install(args).await;
+        assert!(result.is_err());
+        let err = result.unwrap_err();
+        assert!(
+            err.to_string().contains("Target path does not exist"),
+            "Expected 'Target path does not exist' error, got: {}",
+            err
+        );
+    }
+
+    #[tokio::test]
+    async fn test_install_validates_path_is_directory() {
+        use std::io::Write;
+
+        // Create a temporary file to test with
+        let temp_dir = std::env::temp_dir();
+        let temp_file = temp_dir.join(format!("cortex_test_file_{}", std::process::id()));
+
+        // Create the file
+        let mut file = std::fs::File::create(&temp_file).expect("Failed to create temp file");
+        file.write_all(b"test content")
+            .expect("Failed to write to temp file");
+        drop(file);
+
+        let args = InstallArgs {
+            path: Some(temp_file.clone()),
+            force: false,
+            pr_review: true,
+            issue_automation: true,
+            workflow_name: "test".to_string(),
+        };
+
+        let result = run_install(args).await;
+
+        // Clean up
+        let _ = std::fs::remove_file(&temp_file);
+
+        assert!(result.is_err());
+        let err = result.unwrap_err();
+        assert!(
+            err.to_string().contains("Target path is not a directory"),
+            "Expected 'Target path is not a directory' error, got: {}",
+            err
+        );
+    }
+
+    #[tokio::test]
+    async fn test_install_accepts_valid_directory() {
+        use std::io::Write;
+
+        // Create a temporary directory
+        let temp_dir = std::env::temp_dir().join(format!("cortex_test_dir_{}", std::process::id()));
+        std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");
+
+        let args = InstallArgs {
+            path: Some(temp_dir.clone()),
+            force: false,
+            pr_review: true,
+            issue_automation: true,
+            workflow_name: "test-workflow".to_string(),
+        };
+
+        let result = run_install(args).await;
+
+        // Clean up
+        let workflow_path = temp_dir
+            .join(".github")
+            .join("workflows")
+            .join("test-workflow.yml");
+        let _ = std::fs::remove_file(&workflow_path);
+        let _ = std::fs::remove_dir_all(&temp_dir);
+
+        assert!(
+            result.is_ok(),
+            "Expected successful install to valid directory, got error: {:?}",
+            result
+        );
     }
 }

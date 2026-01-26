@@ -106,7 +106,7 @@ fn make_mounts_private() -> Result<()> {
 }
 
 /// Bind-mount a path and remount it read-only.
-fn bind_mount_read_only(path: &PathBuf) -> Result<()> {
+fn bind_mount_read_only(path: &std::path::Path) -> Result<()> {
     let c_path = CString::new(path.as_os_str().as_bytes())
         .map_err(|_| anyhow!("Path contains null byte: {}", path.display()))?;
 

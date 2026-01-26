@@ -189,6 +189,15 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
     ));
 
     registry.register(CommandDef::new(
+        "upgrade",
+        &["update"],
+        "Check for and install updates",
+        "/upgrade",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
         "settings",
         &["config", "prefs"],
         "Open settings panel",
@@ -230,6 +239,68 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         "Open command palette",
         "/palette",
         CommandCategory::General,
+        false,
+    ));
+
+    // ========================================
+    // AUTH COMMANDS
+    // ========================================
+
+    registry.register(CommandDef::new(
+        "login",
+        &["signin"],
+        "Authenticate with Cortex",
+        "/login",
+        CommandCategory::Auth,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "logout",
+        &["signout"],
+        "Clear stored credentials",
+        "/logout",
+        CommandCategory::Auth,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "account",
+        &["whoami", "me"],
+        "Show account information",
+        "/account",
+        CommandCategory::Auth,
+        false,
+    ));
+
+    // ========================================
+    // BILLING COMMANDS
+    // ========================================
+
+    registry.register(CommandDef::new(
+        "billing",
+        &["plan", "subscription"],
+        "Show billing status and credits",
+        "/billing",
+        CommandCategory::Billing,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "usage",
+        &["stats", "credits"],
+        "Show detailed usage breakdown",
+        "/usage [--from YYYY-MM-DD] [--to YYYY-MM-DD]",
+        CommandCategory::Billing,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "refresh",
+        &["retry"],
+        "Refresh billing status after adding payment method",
+        "/refresh",
+        CommandCategory::Billing,
         false,
     ));
 
@@ -546,19 +617,21 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         true,
     ));
 
-    registry.register(CommandDef::new(
+    // NOTE: /provider and /providers are deprecated. Cortex is now a unified platform.
+    // These commands are hidden from help but still work (with deprecation warning).
+    registry.register(CommandDef::hidden(
         "provider",
         &["prov"],
-        "Switch provider",
+        "[Deprecated] Switch provider - Cortex is now a unified platform",
         "/provider <name>",
         CommandCategory::Model,
         true,
     ));
 
-    registry.register(CommandDef::new(
+    registry.register(CommandDef::hidden(
         "providers",
         &["lp", "list-providers"],
-        "List available providers",
+        "[Deprecated] List available providers - Cortex is now a unified platform",
         "/providers",
         CommandCategory::Model,
         false,
@@ -894,10 +967,74 @@ mod tests {
         assert!(registry.exists("mcp-auth"));
         assert!(registry.exists("mcp-reload"));
 
+        // Auth
+        assert!(registry.exists("login"));
+        assert!(registry.exists("logout"));
+        assert!(registry.exists("account"));
+
         // Debug
         assert!(registry.exists("debug"));
         assert!(registry.exists("status"));
         assert!(registry.exists("config"));
         assert!(registry.exists("logs"));
+    }
+
+    #[test]
+    fn test_auth_commands_registered() {
+        let registry = CommandRegistry::default();
+
+        // Login command
+        let login = registry.get("login").unwrap();
+        assert_eq!(login.name, "login");
+        assert_eq!(login.category, CommandCategory::Auth);
+        assert!(login.aliases.contains(&"signin"));
+
+        // Logout command
+        let logout = registry.get("logout").unwrap();
+        assert_eq!(logout.name, "logout");
+        assert_eq!(logout.category, CommandCategory::Auth);
+        assert!(logout.aliases.contains(&"signout"));
+
+        // Account command
+        let account = registry.get("account").unwrap();
+        assert_eq!(account.name, "account");
+        assert_eq!(account.category, CommandCategory::Auth);
+        assert!(account.aliases.contains(&"whoami"));
+        assert!(account.aliases.contains(&"me"));
+    }
+
+    #[test]
+    fn test_auth_aliases() {
+        let registry = CommandRegistry::default();
+
+        // Signin alias
+        let signin = registry.get("signin").unwrap();
+        assert_eq!(signin.name, "login");
+
+        // Signout alias
+        let signout = registry.get("signout").unwrap();
+        assert_eq!(signout.name, "logout");
+
+        // Whoami alias
+        let whoami = registry.get("whoami").unwrap();
+        assert_eq!(whoami.name, "account");
+
+        // Me alias
+        let me = registry.get("me").unwrap();
+        assert_eq!(me.name, "account");
+    }
+
+    #[test]
+    fn test_auth_category() {
+        let registry = CommandRegistry::default();
+        let auth_commands = registry.get_by_category(CommandCategory::Auth);
+
+        assert!(!auth_commands.is_empty());
+        assert_eq!(auth_commands.len(), 3);
+
+        let names: Vec<_> = auth_commands.iter().map(|c| c.name).collect();
+        assert!(names.contains(&"login"));
+        assert!(names.contains(&"logout"));
+        assert!(names.contains(&"account"));
     }
 }

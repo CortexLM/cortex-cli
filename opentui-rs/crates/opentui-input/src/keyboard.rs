@@ -89,7 +89,7 @@ pub enum KeyCode {
     Pause,
     /// Menu key.
     Menu,
-    /// Keypad Begin (5 without `NumLock`).
+    /// Keypad Begin (5 without NumLock).
     KeypadBegin,
 }
 

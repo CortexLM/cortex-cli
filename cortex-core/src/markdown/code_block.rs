@@ -403,17 +403,17 @@ fn highlight_code(
     }
 
     // Try to highlight if we have a language
-    if let Some(lang) = language
-        && highlighter.has_language(lang)
-    {
-        // Highlight the entire code
-        match highlighter.highlight(code, lang) {
-            Ok(highlighted) => {
-                // Convert HighlightSpan to ratatui Span, split by line
-                return split_highlighted_spans_by_line(highlighted.spans(), code);
-            }
-            Err(_) => {
-                // Fall through to plain text rendering
+    if let Some(lang) = language {
+        if highlighter.has_language(lang) {
+            // Highlight the entire code
+            match highlighter.highlight(code, lang) {
+                Ok(highlighted) => {
+                    // Convert HighlightSpan to ratatui Span, split by line
+                    return split_highlighted_spans_by_line(highlighted.spans(), code);
+                }
+                Err(_) => {
+                    // Fall through to plain text rendering
+                }
             }
         }
     }

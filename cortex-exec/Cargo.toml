@@ -15,7 +15,6 @@ workspace = true
 [dependencies]
 cortex-engine = { workspace = true }
 cortex-protocol = { workspace = true }
-cortex-utils-string = { path = "../cortex-utils/string" }
 tokio = { workspace = true, features = ["full"] }
 tokio-stream = { workspace = true }
 async-channel = { workspace = true }

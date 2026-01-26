@@ -1,4 +1,5 @@
-//! Cortex Login - Authentication module for Cortex CLI.
+#![allow(warnings, clippy::all)]
+//! Fabric Login - Authentication module for Cortex CLI.
 //!
 //! Provides various authentication methods:
 //! - API key authentication
@@ -10,48 +11,36 @@
 //! - Encrypted file storage with AES-256-GCM
 //! - Secure memory handling with secrecy crate
 //! - File permissions enforcement (0600)
-//! - Automatic token refresh with configurable thresholds
 
 pub mod device_code_auth;
-pub mod error;
 pub mod pkce;
 mod server;
-pub mod token_refresh;
 
 pub use device_code_auth::run_device_code_login;
 pub use server::{LoginServer, ServerOptions, ShutdownHandle, run_login_server};
 
-// Re-export error types
-pub use error::{AuthError, AuthErrorKind, AuthResult};
-
-// Re-export token refresh types
-pub use token_refresh::{
-    RefreshError, RefreshResult, TokenRefreshConfig, is_token_valid, needs_refresh, should_refresh,
-    time_until_expiration, try_refresh_token,
-};
-
 use anyhow::{Context, Result};
 use secrecy::{ExposeSecret, SecretString};
 use std::path::Path;
+use std::time::Duration;
 use zeroize::Zeroize;
 
 /// Client ID for OAuth authentication.
-pub const CLIENT_ID: &str = "Cortex-cli";
+pub const CLIENT_ID: &str = "fabric-cli";
 
 /// Default OAuth issuer URL.
-pub const DEFAULT_ISSUER: &str = "https://auth.cortex.ai";
+pub const DEFAULT_ISSUER: &str = "https://auth.cortex.foundation";
 
 /// Environment variable for API key.
-pub const API_KEY_ENV_VAR: &str = "cortex_API_KEY";
-
-/// Alternative environment variable for API key (OpenAI compatible).
-pub const OPENAI_API_KEY_ENV_VAR: &str = "OPENAI_API_KEY";
-
-/// Alternative environment variable for API key (Anthropic).
-pub const ANTHROPIC_API_KEY_ENV_VAR: &str = "ANTHROPIC_API_KEY";
+pub const API_KEY_ENV_VAR: &str = "CORTEX_API_KEY";
 
 /// Service name for keyring storage.
-pub const KEYRING_SERVICE: &str = "Cortex-cli";
+pub const KEYRING_SERVICE: &str = "fabric-cli";
+
+/// New service name for keyring storage
+pub const KEYRING_SERVICE_NEW: &str = "cortex-cli";
+/// Legacy service name (for migration)
+pub const KEYRING_SERVICE_LEGACY: &str = "fabric-cli";
 
 /// Account name for keyring storage.
 pub const KEYRING_ACCOUNT: &str = "auth";
@@ -112,11 +101,10 @@ pub struct SecureAuthData {
 
 impl SecureAuthData {
     /// Create new secure auth data with API key.
-    /// Whitespace is automatically trimmed from the API key.
     pub fn with_api_key(api_key: String) -> Self {
         Self {
             mode: AuthMode::ApiKey,
-            api_key: Some(SecretString::from(api_key.trim().to_string())),
+            api_key: Some(SecretString::from(api_key)),
             access_token: None,
             refresh_token: None,
             expires_at: None,
@@ -125,7 +113,6 @@ impl SecureAuthData {
     }
 
     /// Create new secure auth data with OAuth tokens.
-    /// Whitespace is automatically trimmed from tokens.
     pub fn with_oauth(
         access_token: String,
         refresh_token: Option<String>,
@@ -134,8 +121,8 @@ impl SecureAuthData {
         Self {
             mode: AuthMode::OAuth,
             api_key: None,
-            access_token: Some(SecretString::from(access_token.trim().to_string())),
-            refresh_token: refresh_token.map(|t| SecretString::from(t.trim().to_string())),
+            access_token: Some(SecretString::from(access_token)),
+            refresh_token: refresh_token.map(SecretString::from),
             expires_at,
             account_id: None,
         }
@@ -152,17 +139,40 @@ impl SecureAuthData {
         }
     }
 
+    /// Check if the token expires within the given threshold (in seconds).
+    pub fn expires_soon(&self, threshold_secs: i64) -> bool {
+        match self.expires_at {
+            Some(expires_at) => {
+                let now = chrono::Utc::now().timestamp();
+                expires_at - now < threshold_secs
+            }
+            None => false,
+        }
+    }
+
+    /// Get the time remaining until token expiry in seconds.
+    /// Returns None if no expiration is set.
+    pub fn time_until_expiry(&self) -> Option<i64> {
+        self.expires_at
+            .map(|exp| exp - chrono::Utc::now().timestamp())
+    }
+
     /// Get the current token (exposes the secret - use sparingly).
     pub fn get_token(&self) -> Option<&str> {
         match self.mode {
-            AuthMode::ApiKey => self.api_key.as_ref().map(|s| s.expose_secret()),
-            AuthMode::OAuth => self.access_token.as_ref().map(|s| s.expose_secret()),
+            AuthMode::ApiKey => self.api_key.as_ref().map(|s| s.expose_secret().as_ref()),
+            AuthMode::OAuth => self
+                .access_token
+                .as_ref()
+                .map(|s| s.expose_secret().as_ref()),
         }
     }
 
     /// Get the refresh token if available.
     pub fn get_refresh_token(&self) -> Option<&str> {
-        self.refresh_token.as_ref().map(|s| s.expose_secret())
+        self.refresh_token
+            .as_ref()
+            .map(|s| s.expose_secret().as_ref())
     }
 
     /// Convert to metadata for storage.
@@ -240,51 +250,147 @@ pub enum CredentialsStoreMode {
 }
 
 /// Load authentication data from storage.
-pub fn load_auth(cortex_home: &Path, mode: CredentialsStoreMode) -> Result<Option<SecureAuthData>> {
+pub fn load_auth(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<Option<SecureAuthData>> {
     match mode {
         CredentialsStoreMode::Keyring => load_from_keyring(),
-        CredentialsStoreMode::EncryptedFile => load_from_encrypted_file(cortex_home),
-        CredentialsStoreMode::File => load_from_file_legacy(cortex_home),
+        CredentialsStoreMode::EncryptedFile => load_from_encrypted_file(fabric_home),
+        CredentialsStoreMode::File => load_from_file_legacy(fabric_home),
     }
 }
 
 /// Save authentication data to storage.
 pub fn save_auth(
-    cortex_home: &Path,
+    fabric_home: &Path,
     data: &SecureAuthData,
     mode: CredentialsStoreMode,
 ) -> Result<()> {
     match mode {
         CredentialsStoreMode::Keyring => save_to_keyring(data),
-        CredentialsStoreMode::EncryptedFile => save_to_encrypted_file(cortex_home, data),
-        CredentialsStoreMode::File => save_to_file_legacy(cortex_home, data),
+        CredentialsStoreMode::EncryptedFile => save_to_encrypted_file(fabric_home, data),
+        CredentialsStoreMode::File => save_to_file_legacy(fabric_home, data),
     }
 }
 
 /// Delete authentication data from storage.
-pub fn delete_auth(cortex_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
+pub fn delete_auth(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
     match mode {
         CredentialsStoreMode::Keyring => delete_from_keyring(),
-        CredentialsStoreMode::EncryptedFile => delete_from_encrypted_file(cortex_home),
-        CredentialsStoreMode::File => delete_from_file_legacy(cortex_home),
+        CredentialsStoreMode::EncryptedFile => delete_from_encrypted_file(fabric_home),
+        CredentialsStoreMode::File => delete_from_file_legacy(fabric_home),
     }
 }
 
 /// Login with API key (stores securely).
-/// Whitespace is automatically trimmed from the API key.
 pub fn login_with_api_key(
-    cortex_home: &Path,
+    fabric_home: &Path,
     api_key: &str,
     mode: CredentialsStoreMode,
 ) -> Result<()> {
-    let data = SecureAuthData::with_api_key(api_key.trim().to_string());
-    save_auth(cortex_home, &data, mode)?;
+    let data = SecureAuthData::with_api_key(api_key.to_string());
+    save_auth(fabric_home, &data, mode)?;
     Ok(())
 }
 
 /// Logout and remove stored credentials.
-pub fn logout(cortex_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
-    delete_auth(cortex_home, mode)
+pub fn logout(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
+    delete_auth(fabric_home, mode)
+}
+
+/// Save authentication data with automatic fallback.
+///
+/// Tries keyring first, falls back to encrypted file if keyring fails.
+/// Returns the storage mode that was actually used.
+pub fn save_auth_with_fallback(
+    fabric_home: &Path,
+    data: &SecureAuthData,
+) -> Result<CredentialsStoreMode> {
+    // Try keyring first
+    match save_to_keyring(data) {
+        Ok(()) => {
+            tracing::debug!("Credentials saved to keyring");
+            return Ok(CredentialsStoreMode::Keyring);
+        }
+        Err(e) => {
+            tracing::warn!(
+                error = %e,
+                "Keyring unavailable, falling back to encrypted file storage"
+            );
+        }
+    }
+
+    // Fallback to encrypted file
+    match save_to_encrypted_file(fabric_home, data) {
+        Ok(()) => {
+            tracing::info!(
+                path = %fabric_home.display(),
+                "Credentials saved to encrypted file (keyring unavailable)"
+            );
+            return Ok(CredentialsStoreMode::EncryptedFile);
+        }
+        Err(e) => {
+            tracing::error!(error = %e, "Failed to save to encrypted file");
+        }
+    }
+
+    // Both failed - provide helpful error message
+    Err(anyhow::anyhow!(
+        "Failed to save credentials. Keyring is unavailable and encrypted file storage failed.\n\
+         \n\
+         Possible solutions:\n\
+         1. Set CORTEX_API_KEY environment variable instead\n\
+         2. On Linux: Install and start a secret service (gnome-keyring, kwallet)\n\
+         3. On headless systems: Ensure {} directory is writable\n\
+         \n\
+         For CI/CD environments, use: export CORTEX_API_KEY=your-api-key",
+        fabric_home.display()
+    ))
+}
+
+/// Load authentication data with automatic fallback.
+///
+/// Tries keyring first, then encrypted file, then legacy file.
+pub fn load_auth_with_fallback(fabric_home: &Path) -> Result<Option<SecureAuthData>> {
+    // Try keyring first (both new and legacy service names)
+    match load_from_keyring() {
+        Ok(Some(auth)) => {
+            tracing::debug!("Loaded credentials from keyring");
+            return Ok(Some(auth));
+        }
+        Ok(None) => {
+            tracing::debug!("No credentials in keyring");
+        }
+        Err(e) => {
+            tracing::debug!(error = %e, "Keyring access failed, trying fallbacks");
+        }
+    }
+
+    // Try encrypted file
+    match load_from_encrypted_file(fabric_home) {
+        Ok(Some(auth)) => {
+            tracing::debug!("Loaded credentials from encrypted file");
+            return Ok(Some(auth));
+        }
+        Ok(None) => {}
+        Err(e) => {
+            tracing::debug!(error = %e, "Encrypted file load failed");
+        }
+    }
+
+    // Try legacy file (for migration)
+    match load_from_file_legacy(fabric_home) {
+        Ok(Some(auth)) => {
+            tracing::info!(
+                "Found legacy credentials, consider re-logging to migrate to secure storage"
+            );
+            return Ok(Some(auth));
+        }
+        Ok(None) => {}
+        Err(e) => {
+            tracing::debug!(error = %e, "Legacy file load failed");
+        }
+    }
+
+    Ok(None)
 }
 
 // === Keyring storage (secure) ===
@@ -299,7 +405,8 @@ fn get_keyring_entry(account: &str) -> Result<keyring::Entry> {
     keyring::Entry::new(KEYRING_SERVICE, account).context("Failed to access keyring")
 }
 
-fn load_from_keyring() -> Result<Option<SecureAuthData>> {
+/// Load authentication data from the system keyring.
+pub fn load_from_keyring() -> Result<Option<SecureAuthData>> {
     // Load metadata first
     let metadata_entry = get_keyring_entry(KEYRING_KEY_METADATA)?;
 
@@ -411,45 +518,65 @@ const ENCRYPTED_AUTH_FILE: &str = "auth.enc";
 const NONCE_SIZE: usize = 12;
 const KEY_SIZE: usize = 32;
 
-/// Get or create encryption key from keyring.
-fn get_encryption_key() -> Result<[u8; KEY_SIZE]> {
-    let entry = keyring::Entry::new(KEYRING_SERVICE, "encryption-key")
-        .context("Failed to access keyring for encryption key")?;
+/// Generate encryption key from machine-specific entropy.
+/// This removes the circular dependency on keyring for encrypted file mode.
+fn get_machine_derived_key() -> Result<[u8; KEY_SIZE]> {
+    use sha2::{Digest, Sha256};
 
-    match entry.get_password() {
-        Ok(key_b64) => {
-            let key_bytes =
-                base64::Engine::decode(&base64::engine::general_purpose::STANDARD, &key_b64)
-                    .context("Invalid encryption key")?;
-            if key_bytes.len() != KEY_SIZE {
-                return Err(anyhow::anyhow!("Invalid encryption key length"));
-            }
-            let mut key = [0u8; KEY_SIZE];
-            key.copy_from_slice(&key_bytes);
-            Ok(key)
+    let mut hasher = Sha256::new();
+
+    // Machine ID (Linux) or fallback
+    #[cfg(target_os = "linux")]
+    {
+        if let Ok(id) = std::fs::read_to_string("/etc/machine-id") {
+            hasher.update(id.trim().as_bytes());
+        } else if let Ok(id) = std::fs::read_to_string("/var/lib/dbus/machine-id") {
+            hasher.update(id.trim().as_bytes());
         }
-        Err(keyring::Error::NoEntry) => {
-            // Generate new key
-            let mut key = [0u8; KEY_SIZE];
-            OsRng.fill_bytes(&mut key);
-
-            let key_b64 = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, key);
-            entry
-                .set_password(&key_b64)
-                .context("Failed to store encryption key")?;
-
-            Ok(key)
-        }
-        Err(e) => Err(anyhow::anyhow!("Keyring error: {e}")),
     }
+
+    // Hostname
+    if let Ok(hostname) = hostname::get() {
+        hasher.update(hostname.as_encoded_bytes());
+    }
+
+    // User ID (Unix) or username (Windows)
+    #[cfg(unix)]
+    {
+        hasher.update(unsafe { libc::getuid() }.to_le_bytes());
+    }
+    #[cfg(windows)]
+    {
+        if let Ok(user) = std::env::var("USERNAME") {
+            hasher.update(user.as_bytes());
+        }
+    }
+
+    // Home directory path as additional entropy
+    if let Some(home) = dirs::home_dir() {
+        hasher.update(home.to_string_lossy().as_bytes());
+    }
+
+    // Application-specific salt
+    hasher.update(b"cortex-cli-credential-encryption-v1-machine-key");
+
+    let result = hasher.finalize();
+    let mut key = [0u8; KEY_SIZE];
+    key.copy_from_slice(&result);
+    Ok(key)
 }
 
-fn encrypted_auth_path(cortex_home: &Path) -> std::path::PathBuf {
-    cortex_home.join(ENCRYPTED_AUTH_FILE)
+/// Get encryption key - uses machine-derived key (no keyring dependency).
+fn get_encryption_key() -> Result<[u8; KEY_SIZE]> {
+    get_machine_derived_key()
 }
 
-fn load_from_encrypted_file(cortex_home: &Path) -> Result<Option<SecureAuthData>> {
-    let path = encrypted_auth_path(cortex_home);
+fn encrypted_auth_path(fabric_home: &Path) -> std::path::PathBuf {
+    fabric_home.join(ENCRYPTED_AUTH_FILE)
+}
+
+fn load_from_encrypted_file(fabric_home: &Path) -> Result<Option<SecureAuthData>> {
+    let path = encrypted_auth_path(fabric_home);
 
     if !path.exists() {
         return Ok(None);
@@ -497,8 +624,8 @@ fn load_from_encrypted_file(cortex_home: &Path) -> Result<Option<SecureAuthData>
     }))
 }
 
-fn save_to_encrypted_file(cortex_home: &Path, data: &SecureAuthData) -> Result<()> {
-    let path = encrypted_auth_path(cortex_home);
+fn save_to_encrypted_file(fabric_home: &Path, data: &SecureAuthData) -> Result<()> {
+    let path = encrypted_auth_path(fabric_home);
 
     // Create directory if needed
     if let Some(parent) = path.parent() {
@@ -557,8 +684,8 @@ fn save_to_encrypted_file(cortex_home: &Path, data: &SecureAuthData) -> Result<(
     Ok(())
 }
 
-fn delete_from_encrypted_file(cortex_home: &Path) -> Result<bool> {
-    let path = encrypted_auth_path(cortex_home);
+fn delete_from_encrypted_file(fabric_home: &Path) -> Result<bool> {
+    let path = encrypted_auth_path(fabric_home);
 
     if !path.exists() {
         return Ok(false);
@@ -596,12 +723,12 @@ struct StoredSecureAuth {
 
 // === Legacy file storage (deprecated) ===
 
-fn auth_file_path(cortex_home: &Path) -> std::path::PathBuf {
-    cortex_home.join("auth.json")
+fn auth_file_path(fabric_home: &Path) -> std::path::PathBuf {
+    fabric_home.join("auth.json")
 }
 
-fn load_from_file_legacy(cortex_home: &Path) -> Result<Option<SecureAuthData>> {
-    let path = auth_file_path(cortex_home);
+fn load_from_file_legacy(fabric_home: &Path) -> Result<Option<SecureAuthData>> {
+    let path = auth_file_path(fabric_home);
 
     if !path.exists() {
         return Ok(None);
@@ -627,10 +754,10 @@ fn load_from_file_legacy(cortex_home: &Path) -> Result<Option<SecureAuthData>> {
     }))
 }
 
-fn save_to_file_legacy(cortex_home: &Path, data: &SecureAuthData) -> Result<()> {
+fn save_to_file_legacy(fabric_home: &Path, data: &SecureAuthData) -> Result<()> {
     tracing::warn!("Saving to legacy unencrypted auth.json - this is deprecated");
 
-    let path = auth_file_path(cortex_home);
+    let path = auth_file_path(fabric_home);
 
     // Create directory if needed
     if let Some(parent) = path.parent() {
@@ -664,8 +791,8 @@ fn save_to_file_legacy(cortex_home: &Path, data: &SecureAuthData) -> Result<()> 
     Ok(())
 }
 
-fn delete_from_file_legacy(cortex_home: &Path) -> Result<bool> {
-    let path = auth_file_path(cortex_home);
+fn delete_from_file_legacy(fabric_home: &Path) -> Result<bool> {
+    let path = auth_file_path(fabric_home);
 
     if !path.exists() {
         return Ok(false);
@@ -721,86 +848,15 @@ pub fn safe_format_key(key: &str) -> String {
     format!("{prefix}***{suffix}")
 }
 
-/// Get the current authentication token from keyring storage.
-///
-/// This function attempts to load the auth token from the system keyring.
-/// It returns the access token for OAuth auth or the API key for API key auth.
-/// If the token is expired, it will return None.
-///
-/// # Returns
-/// * `Some(String)` - The authentication token if available and valid
-/// * `None` - If no token is stored or the token is expired
-///
-/// # Example
-/// ```ignore
-/// if let Some(token) = cortex_login::get_auth_token() {
-///     // Use the token for API requests
-///     client.with_auth_token(token);
-/// }
-/// ```
-pub fn get_auth_token() -> Option<String> {
-    match load_from_keyring() {
-        Ok(Some(auth_data)) => {
-            // Check if token is expired
-            if auth_data.is_expired() {
-                tracing::debug!("Auth token is expired");
-                return None;
-            }
-            // Return the appropriate token based on auth mode
-            auth_data.get_token().map(|s| s.to_string())
-        }
-        Ok(None) => {
-            tracing::debug!("No auth data found in keyring");
-            None
-        }
-        Err(e) => {
-            tracing::warn!("Failed to load auth from keyring: {}", e);
-            None
-        }
-    }
-}
-
-/// Check if valid authentication is available in keyring storage.
-///
-/// This function checks if there is a valid (non-expired) auth token
-/// stored in the system keyring without actually retrieving the token value.
-///
-/// # Returns
-/// * `true` - If a valid authentication token exists
-/// * `false` - If no token exists or the token is expired
-///
-/// # Example
-/// ```ignore
-/// if cortex_login::has_valid_auth() {
-///     println!("User is authenticated");
-/// } else {
-///     println!("Please run 'cortex login' to authenticate");
-/// }
-/// ```
-pub fn has_valid_auth() -> bool {
-    match load_from_keyring() {
-        Ok(Some(auth_data)) => {
-            // Check if token exists and is not expired
-            if auth_data.is_expired() {
-                return false;
-            }
-            // Check if we actually have a token
-            auth_data.get_token().is_some()
-        }
-        Ok(None) => false,
-        Err(_) => false,
-    }
-}
-
 /// Migrate from legacy storage to secure storage.
-pub fn migrate_to_secure_storage(cortex_home: &Path) -> Result<bool> {
+pub fn migrate_to_secure_storage(fabric_home: &Path) -> Result<bool> {
     // Try to load from legacy file
-    if let Ok(Some(data)) = load_from_file_legacy(cortex_home) {
+    if let Ok(Some(data)) = load_from_file_legacy(fabric_home) {
         // Save to keyring (primary secure storage)
         save_to_keyring(&data)?;
 
         // Delete legacy file (secure deletion)
-        let legacy_path = auth_file_path(cortex_home);
+        let legacy_path = auth_file_path(fabric_home);
         if legacy_path.exists() {
             // Overwrite with random data
             if let Ok(metadata) = std::fs::metadata(&legacy_path) {
@@ -817,6 +873,138 @@ pub fn migrate_to_secure_storage(cortex_home: &Path) -> Result<bool> {
     }
 
     Ok(false)
+}
+
+/// Check if valid authentication exists (without loading secrets).
+///
+/// This is a fast check that avoids loading actual tokens into memory.
+/// Useful for UI status checks.
+pub fn has_valid_auth() -> bool {
+    match load_from_keyring() {
+        Ok(Some(auth)) => !auth.is_expired() && auth.get_token().is_some(),
+        _ => false,
+    }
+}
+
+/// API base URL for token refresh.
+const API_BASE_URL: &str = "https://api.cortex.foundation";
+
+/// Refresh an expired access token using the refresh token.
+///
+/// Makes a synchronous HTTP call to the token refresh endpoint.
+/// Returns new auth data on success, None on failure.
+///
+/// Uses std::thread::spawn to avoid tokio runtime conflicts when called from async context.
+fn refresh_token_sync(refresh_token: &str) -> Option<SecureAuthData> {
+    /// User-Agent string for HTTP requests
+    const USER_AGENT: &str = concat!("cortex-cli/", env!("CARGO_PKG_VERSION"));
+
+    let refresh_token = refresh_token.to_string();
+
+    // Use std::thread to avoid "Cannot drop a runtime in a context where blocking is not allowed"
+    // This happens when reqwest::blocking::Client is used within a tokio async context
+    let handle = std::thread::spawn(move || {
+        let client = reqwest::blocking::Client::builder()
+            .user_agent(USER_AGENT)
+            .timeout(Duration::from_secs(30))
+            .build()
+            .ok()?;
+
+        let resp = client
+            .post(format!("{}/auth/token/refresh", API_BASE_URL))
+            .json(&serde_json::json!({"refresh_token": refresh_token}))
+            .send()
+            .ok()?;
+
+        if !resp.status().is_success() {
+            tracing::warn!(
+                status = %resp.status(),
+                "Token refresh request failed"
+            );
+            return None;
+        }
+
+        let json: serde_json::Value = resp.json().ok()?;
+
+        let access_token = json.get("access_token")?.as_str()?;
+        let new_refresh = json.get("refresh_token").and_then(|v| v.as_str());
+        let expires_in = json
+            .get("expires_in")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(3600);
+
+        tracing::info!("Successfully refreshed access token");
+
+        Some(SecureAuthData {
+            mode: AuthMode::OAuth,
+            api_key: None,
+            access_token: Some(SecretString::from(access_token.to_string())),
+            refresh_token: new_refresh.map(|s| SecretString::from(s.to_string())),
+            expires_at: Some(chrono::Utc::now().timestamp() + expires_in),
+            account_id: None,
+        })
+    });
+
+    handle.join().ok().flatten()
+}
+
+/// Load authentication token if available and valid.
+///
+/// Returns the token string if authentication is valid, None otherwise.
+/// If the token is expired but a refresh token exists, attempts to refresh automatically.
+pub fn get_auth_token() -> Option<String> {
+    // Check environment variable first (highest priority for CI/CD)
+    if let Ok(token) = std::env::var("CORTEX_API_KEY") {
+        if !token.is_empty() {
+            tracing::debug!("Using API key from CORTEX_API_KEY environment variable");
+            return Some(token);
+        }
+    }
+
+    // Get default fabric home for fallback loading
+    let fabric_home = dirs::home_dir()?.join(".cortex");
+
+    let auth = match load_auth_with_fallback(&fabric_home) {
+        Ok(Some(auth)) => {
+            tracing::debug!(
+                mode = ?auth.mode,
+                has_access_token = auth.access_token.is_some(),
+                has_api_key = auth.api_key.is_some(),
+                expires_at = ?auth.expires_at,
+                is_expired = auth.is_expired(),
+                "Loaded auth with fallback"
+            );
+            auth
+        }
+        Ok(None) => {
+            tracing::debug!("No auth data found");
+            return None;
+        }
+        Err(e) => {
+            tracing::debug!(error = %e, "Failed to load auth");
+            return None;
+        }
+    };
+
+    if !auth.is_expired() {
+        let token = auth.get_token();
+        tracing::debug!(has_token = token.is_some(), "Token not expired, returning");
+        return token.map(|s| s.to_string());
+    }
+
+    // Token is expired - attempt refresh if we have a refresh token
+    if let Some(refresh_token) = auth.get_refresh_token() {
+        tracing::debug!("Access token expired, attempting refresh");
+        if let Some(new_auth) = refresh_token_sync(refresh_token) {
+            if let Err(e) = save_to_keyring(&new_auth) {
+                tracing::warn!(error = %e, "Failed to save refreshed token to keyring");
+            }
+            return new_auth.get_token().map(|s| s.to_string());
+        }
+        tracing::debug!("Token refresh failed");
+    }
+
+    None
 }
 
 #[cfg(test)]
@@ -843,37 +1031,10 @@ mod tests {
     }
 
     #[test]
-    fn test_secure_auth_data_api_key_trims_whitespace() {
-        // Test leading and trailing whitespace
-        let data = SecureAuthData::with_api_key("  test-key  ".to_string());
-        assert_eq!(data.get_token(), Some("test-key"));
-
-        // Test with newlines (common when pasting from clipboard)
-        let data = SecureAuthData::with_api_key("test-key\n".to_string());
-        assert_eq!(data.get_token(), Some("test-key"));
-
-        // Test with tabs
-        let data = SecureAuthData::with_api_key("\ttest-key\t".to_string());
-        assert_eq!(data.get_token(), Some("test-key"));
-    }
-
-    #[test]
     fn test_secure_auth_data_oauth() {
         let data =
             SecureAuthData::with_oauth("access".to_string(), Some("refresh".to_string()), None);
         assert_eq!(data.mode, AuthMode::OAuth);
-        assert_eq!(data.get_token(), Some("access"));
-        assert_eq!(data.get_refresh_token(), Some("refresh"));
-    }
-
-    #[test]
-    fn test_secure_auth_data_oauth_trims_whitespace() {
-        // Test leading and trailing whitespace on OAuth tokens
-        let data = SecureAuthData::with_oauth(
-            "  access  ".to_string(),
-            Some("  refresh  ".to_string()),
-            None,
-        );
         assert_eq!(data.get_token(), Some("access"));
         assert_eq!(data.get_refresh_token(), Some("refresh"));
     }

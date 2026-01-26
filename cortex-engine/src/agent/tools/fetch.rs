@@ -1,16 +1,18 @@
 //! Web fetch tool for the agent.
 
+use std::time::Duration;
+
 use async_trait::async_trait;
 use regex::Regex;
 use reqwest::Client;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::time::Duration;
 
 use crate::error::Result;
 use crate::tools::handlers::ToolHandler;
 use crate::tools::spec::ToolMetadata;
 use crate::tools::{ToolContext, ToolResult};
+use cortex_common::create_client_builder;
 
 /// Tool for fetching web content and converting it to markdown.
 pub struct WebFetchTool {
@@ -26,19 +28,13 @@ struct WebFetchArgs {
     timeout: Option<u64>,
 }
 
-impl Default for WebFetchTool {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 impl WebFetchTool {
     pub fn new() -> Self {
-        let client = Client::builder()
-            .timeout(Duration::from_secs(30))
+        // Use a browser-like user agent for better compatibility
+        let client = create_client_builder()
             .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
             .build()
-            .unwrap_or_else(|_| Client::new());
+            .expect("HTTP client");
 
         Self { client }
     }

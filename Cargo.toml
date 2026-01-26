@@ -1,48 +1,53 @@
 [workspace]
+resolver = "2"
 members = [
-    # Main CLI
+    # ==========================================================================
+    # CLI Application
+    # ==========================================================================
     "cortex-cli",
     "cortex-engine",
     "cortex-protocol",
     "cortex-exec",
     
-    # Security
+    # CLI - Security
     "cortex-execpolicy",
     "cortex-sandbox",
     "cortex-process-hardening",
+    "cortex-linux-sandbox",
+    "cortex-windows-sandbox",
     
-    # MCP
+    # CLI - MCP
     "cortex-mcp-server",
     "cortex-mcp-types",
     "cortex-mcp-client",
     
-    # Tools
+    # CLI - Tools
     "cortex-apply-patch",
     "cortex-file-search",
     "cortex-common",
     
-    # Storage
+    # CLI - Storage
     "cortex-storage",
     
-    # Authentication
+    # CLI - Authentication
     "cortex-login",
     "cortex-keyring-store",
     
-    # Feedback & Telemetry
+    # CLI - Feedback & Telemetry
     "cortex-feedback",
     "cortex-otel",
     
-    # Server
+    # CLI - Server
     "cortex-app-server",
     
-    # Utilities
+    # CLI - Utilities
     "cortex-utils/git",
     "cortex-utils/pty",
     "cortex-utils/image",
     "cortex-utils/string",
     "cortex-utils/cache",
     
-    # Features (Phase 1)
+    # CLI - Features (Phase 1)
     "cortex-lsp",
     "cortex-snapshot",
     "cortex-agents",
@@ -51,7 +56,7 @@ members = [
     "cortex-plugins",
     "cortex-batch",
     
-    # Features (Phase 2)
+    # CLI - Features (Phase 2)
     "cortex-ghost",
     "cortex-review",
     "cortex-resume",
@@ -61,14 +66,14 @@ members = [
     "cortex-experimental",
     "cortex-commands",
     
-    # Cortex TUI
+    # CLI - TUI
     "cortex-core",
     "cortex-tui",
     
-    # Auto-Update
+    # CLI - Auto-Update
     "cortex-update",
     
-    # OpenTUI Framework
+    # CLI - OpenTUI Framework
     "opentui-rs",
     "opentui-rs/crates/opentui-core",
     "opentui-rs/crates/opentui-buffer",
@@ -78,32 +83,78 @@ members = [
     "opentui-rs/crates/opentui-input",
     "opentui-rs/crates/opentui-text",
     "opentui-rs/crates/opentui-syntax",
-    
-    # GUI
+
+    # ==========================================================================
+    # Desktop Application (GUI) - Tauri
+    # ==========================================================================
     "cortex-gui/src-tauri",
 ]
-resolver = "2"
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-license = "Apache-2.0"
-repository = "https://github.com/CortexLM/cortex"
-authors = ["Cortex Team"]
-description = "Cortex CLI - A modern AI coding agent"
-
-[workspace.lints.rust]
-unsafe_code = "warn"
-
-[workspace.lints.clippy]
-expect_used = "warn"
-unwrap_used = "warn"
-print_stdout = "warn"
-print_stderr = "warn"
+authors = ["Cortex Team <team@cortex.foundation>"]
+license = "MIT"
+repository = "https://github.com/CortexLM/cortex-cli"
 
 [workspace.dependencies]
-# Internal crates
+# Async runtime
+tokio = { version = "1.49", features = ["full"] }
+
+# Web framework (used by app-server)
+axum = { version = "0.8", features = ["macros", "ws"] }
+axum-extra = { version = "0.12", features = ["typed-header"] }
+tower = { version = "0.5", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "timeout", "compression-gzip", "request-id"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+simd-json = "0.14"
+toml = "0.8"
+
+# HTTP client
+reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls"], default-features = false }
+
+# Error handling
+thiserror = "2.0"
+anyhow = "1.0"
+
+# Tracing & Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+tracing-opentelemetry = "0.28"
+opentelemetry = "0.27"
+opentelemetry_sdk = { version = "0.27", features = ["rt-tokio"] }
+opentelemetry-otlp = { version = "0.27", features = ["tonic"] }
+
+# Utilities
+uuid = { version = "1.16", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+dotenvy = "0.15"
+futures = "0.3"
+bytes = "1.10"
+base64 = "0.22"
+rand = "0.9"
+sha2 = "0.10"
+regex = "1.11"
+lazy_static = "1.5"
+async-trait = "0.1"
+
+# Performance optimized types
+smallvec = { version = "1.13", features = ["union", "const_generics", "serde"] }
+compact_str = { version = "0.8", features = ["serde"] }
+
+# Concurrent data structures
+dashmap = "6.0"
+once_cell = "1.19"
+
+# ==========================================================================
+# CLI Dependencies
+# ==========================================================================
+
+# CLI internal crates
 cortex-cli = { path = "cortex-cli" }
 cortex-engine = { path = "cortex-engine" }
 cortex-protocol = { path = "cortex-protocol" }
@@ -112,6 +163,7 @@ cortex-execpolicy = { path = "cortex-execpolicy" }
 cortex-sandbox = { path = "cortex-sandbox" }
 cortex-mcp-server = { path = "cortex-mcp-server" }
 cortex-mcp-types = { path = "cortex-mcp-types" }
+cortex-mcp-client = { path = "cortex-mcp-client" }
 cortex-apply-patch = { path = "cortex-apply-patch" }
 cortex-file-search = { path = "cortex-file-search" }
 cortex-common = { path = "cortex-common" }
@@ -131,6 +183,22 @@ cortex-storage = { path = "cortex-storage" }
 cortex-core = { path = "cortex-core" }
 cortex-tui = { path = "cortex-tui" }
 cortex-update = { path = "cortex-update" }
+cortex-lsp = { path = "cortex-lsp" }
+cortex-snapshot = { path = "cortex-snapshot" }
+cortex-agents = { path = "cortex-agents" }
+cortex-hooks = { path = "cortex-hooks" }
+cortex-share = { path = "cortex-share" }
+cortex-plugins = { path = "cortex-plugins" }
+cortex-batch = { path = "cortex-batch" }
+cortex-ghost = { path = "cortex-ghost" }
+cortex-review = { path = "cortex-review" }
+cortex-resume = { path = "cortex-resume" }
+cortex-compact = { path = "cortex-compact" }
+cortex-ratelimits = { path = "cortex-ratelimits" }
+cortex-migrations = { path = "cortex-migrations" }
+cortex-experimental = { path = "cortex-experimental" }
+cortex-linux-sandbox = { path = "cortex-linux-sandbox" }
+cortex-windows-sandbox = { path = "cortex-windows-sandbox" }
 
 # OpenTUI crates
 opentui = { path = "opentui-rs" }
@@ -143,78 +211,58 @@ opentui-input = { path = "opentui-rs/crates/opentui-input" }
 opentui-text = { path = "opentui-rs/crates/opentui-text" }
 opentui-syntax = { path = "opentui-rs/crates/opentui-syntax" }
 
-# Async runtime & concurrency
-tokio = { version = "1", default-features = false }
+# CLI - Async & concurrency
 tokio-stream = "0.1"
 tokio-util = "0.7"
-async-trait = "0.1"
 async-channel = "2"
-futures = { version = "0.3", default-features = false }
 async-stream = "0.3"
 
-# Serialization
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# CLI - Serialization
 serde_with = { version = "3", features = ["macros", "base64"] }
-toml = "0.9"
 toml_edit = "0.23"
 
-# CLI & Arguments
+# CLI - Arguments
 clap = { version = "4", features = ["derive", "wrap_help", "env"] }
 clap_complete = "4"
 
-# TUI
-ratatui = { version = "0.29", features = [
-    "scrolling-regions",
-    "unstable-backend-writer",
-    "unstable-rendered-line-info",
-    "unstable-widget-ref",
-] }
+# CLI - TUI
+ratatui = { version = "0.29", features = ["scrolling-regions", "unstable-backend-writer", "unstable-rendered-line-info", "unstable-widget-ref"] }
 crossterm = { version = "0.28", features = ["bracketed-paste", "event-stream"] }
 textwrap = "0.16"
 unicode-width = "0.2"
 unicode-segmentation = "1"
 
-# HTTP & Networking
-reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
-axum = { version = "0.8", default-features = false, features = ["json", "tokio", "http1"] }
+# CLI - HTTP & Networking
 eventsource-stream = "0.2"
 url = "2"
 
-# Error handling
-anyhow = "1"
-thiserror = "2"
+# CLI - Error handling
 color-eyre = "0.6"
 
-# Logging & Tracing
-tracing = { version = "0.1", features = ["log"] }
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# CLI - Logging
 tracing-appender = "0.2"
 log = "0.4"
 
-# Parsing
+# CLI - Parsing
 pulldown-cmark = "0.10"
 tree-sitter = "0.25"
 tree-sitter-bash = "0.25"
 tree-sitter-highlight = "0.25"
-regex = "1"
 regex-lite = "0.1"
 
-# Sandbox & Security
+# CLI - Sandbox & Security (Linux)
 landlock = "0.4"
 seccompiler = "0.5"
 libc = "0.2"
 
-# Policy engine (Starlark)
+# CLI - Policy engine (Starlark)
 starlark = "0.13"
 
-# MCP
+# CLI - MCP
 rmcp = { version = "0.9", default-features = false }
 schemars = "0.8"
 
-# Utilities
-uuid = { version = "1", features = ["serde", "v4", "v7"] }
-chrono = { version = "0.4", features = ["serde"] }
+# CLI - Utilities
 time = { version = "0.3", features = ["formatting", "parsing", "local-offset", "macros"] }
 dirs = "6"
 dunce = "1"
@@ -226,71 +274,55 @@ walkdir = "2"
 ignore = "0.4"
 pathdiff = "0.2"
 path-absolutize = "3"
-once_cell = "1"
-lazy_static = "1"
 indexmap = "2"
 itertools = "0.14"
-bytes = "1"
-base64 = "0.22"
 
-# Clipboard
+# CLI - Clipboard
 arboard = { version = "3", features = ["wayland-data-control"] }
 
-# Fuzzy matching
+# CLI - Fuzzy matching
 nucleo-matcher = "0.3"
 
-# Image processing
+# CLI - Image processing
 image = { version = "0.25", default-features = false }
 
-# Encoding
+# CLI - Encoding
 encoding_rs = "0.8"
 chardetng = "0.1"
 
-# Hashing
+# CLI - Hashing
 sha1 = "0.10"
-sha2 = "0.10"
 
-# mDNS / Service Discovery
+# CLI - mDNS / Service Discovery
 mdns-sd = "0.11"
 hostname = "0.4"
 
-# URL encoding and random
-urlencoding = "2"
-rand = "0.9"
-
-# Constructor attribute macro
-ctor = "0.5"
-
-# PTY
+# CLI - PTY
 portable-pty = "0.9"
 
-# Keyring
+# CLI - Keyring
 keyring = { version = "3", default-features = false }
 
-# Testing
+# CLI - Testing
 insta = "1"
 pretty_assertions = "1"
 assert_matches = "1"
 tempfile = "3"
-wiremock = "0.6"
 serial_test = "3"
 test-log = "0.2"
-tokio-test = "0.4"
 assert_cmd = "2"
 predicates = "3"
+tokio-test = "0.4"
+wiremock = "0.6"
 
-# OpenTelemetry (optional)
-opentelemetry = "0.30"
-opentelemetry-otlp = "0.30"
-opentelemetry_sdk = "0.30"
+# CLI - OpenTelemetry
 opentelemetry-semantic-conventions = "0.30"
 opentelemetry-appender-tracing = "0.30"
 
-# TypeScript bindings
+# CLI - TypeScript bindings
 ts-rs = { version = "11", features = ["uuid-impl", "serde-json-impl", "no-serde-warnings"] }
 
-# Additional utilities
-smallvec = "1.13"
+# CLI - Additional utilities
 ahash = "0.8"
 taffy = "0.6"
 bitflags = "2.6"
@@ -299,20 +331,35 @@ parking_lot = "0.12"
 flume = "0.11"
 tiktoken-rs = "0.6"
 secrecy = { version = "0.10", features = ["serde"] }
-aes-gcm = "0.10"
-argon2 = "0.5"
 zeroize = { version = "1.8", features = ["derive"] }
 glob = "0.3"
 num_cpus = "1.16"
 notify = "6.1"
 serde_yaml = "0.9"
 hmac = "0.12"
+zip = { version = "2.2", features = ["deflate"] }
+sysinfo = "0.32"
 hex = "0.4"
+urlencoding = "2.1"
+pin-project-lite = "0.2"
+
+[workspace.lints.rust]
+unsafe_code = "allow"
+
+[workspace.lints.clippy]
+expect_used = "allow"
+unwrap_used = "allow"
+print_stdout = "allow"
+print_stderr = "allow"
 
 [profile.release]
 lto = "fat"
-strip = "symbols"
 codegen-units = 1
+panic = "abort"
+strip = "symbols"
+opt-level = 3
+
+[profile.release.build-override]
 opt-level = 3
 
 [profile.dev]

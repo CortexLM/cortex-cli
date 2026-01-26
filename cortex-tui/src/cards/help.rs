@@ -4,7 +4,7 @@
 //! keyboard shortcuts, slash commands, and navigation instructions.
 
 use super::{CancellationEvent, CardResult, CardView};
-use cortex_core::style::{CYAN_PRIMARY, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED};
+use cortex_core::style::{BORDER, CYAN_PRIMARY, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -121,7 +121,6 @@ impl HelpCard {
                 "Slash Commands",
                 vec![
                     HelpItem::new("/model", "Change AI model"),
-                    HelpItem::new("/provider", "Change provider"),
                     HelpItem::new("/mcp", "Manage MCP servers"),
                     HelpItem::new("/sessions", "View sessions"),
                     HelpItem::new("/settings", "Open settings"),
@@ -407,13 +406,13 @@ impl HelpCard {
             }
 
             // Add item
-            if let Some(section) = self.sections.get(section_idx)
-                && let Some(item) = section.items.get(item_idx)
-            {
-                lines.push(ContentLine::Item {
-                    key: item.key.clone(),
-                    description: item.description.clone(),
-                });
+            if let Some(section) = self.sections.get(section_idx) {
+                if let Some(item) = section.items.get(item_idx) {
+                    lines.push(ContentLine::Item {
+                        key: item.key.clone(),
+                        description: item.description.clone(),
+                    });
+                }
             }
         }
 

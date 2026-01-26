@@ -14,6 +14,7 @@ use axum::{
 };
 use futures::stream::Stream;
 use serde::{Deserialize, Serialize};
+use tokio::process::Command;
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
@@ -22,7 +23,7 @@ use crate::tools::ToolExecutor;
 
 /// Streaming completion handler.
 /// NOTE: This endpoint is temporarily disabled as the providers module was removed.
-/// Use the TUI (cargo run --bin Cortex) for LLM completions instead.
+/// Use the TUI (cargo run --bin fabric) for LLM completions instead.
 pub async fn stream_completion(
     State(_state): State<Arc<AppState>>,
     Json(_req): Json<StreamCompletionRequest>,
@@ -31,7 +32,7 @@ pub async fn stream_completion(
     // Return a stream with a single error message
     let stream = async_stream::stream! {
         let error_event = StreamEvent::Error {
-            message: "Streaming completions API endpoint is temporarily disabled. The providers module was removed during dead code cleanup. Please use the TUI (cargo run --bin Cortex) for LLM interactions.".to_string()
+            message: "Streaming completions API endpoint is temporarily disabled. The providers module was removed during dead code cleanup. Please use the TUI (cargo run --bin fabric) for LLM interactions.".to_string()
         };
         let data = serde_json::to_string(&error_event).unwrap_or_default();
         yield Ok(axum::response::sse::Event::default().data(data));
@@ -237,12 +238,12 @@ pub async fn write_file(
     let file_path = PathBuf::from(&path);
 
     // Create parent directories if requested and needed
-    if req.create_dirs
-        && let Some(parent) = file_path.parent()
-    {
-        fs::create_dir_all(parent)
-            .await
-            .map_err(|e| AppError::Internal(format!("Failed to create directories: {}", e)))?;
+    if req.create_dirs {
+        if let Some(parent) = file_path.parent() {
+            fs::create_dir_all(parent)
+                .await
+                .map_err(|e| AppError::Internal(format!("Failed to create directories: {}", e)))?;
+        }
     }
 
     // Write file content
@@ -305,10 +306,10 @@ pub async fn list_directory(
         }
 
         // Apply pattern filter if specified
-        if let Some(pattern) = &query.pattern
-            && !name.contains(pattern)
-        {
-            continue;
+        if let Some(pattern) = &query.pattern {
+            if !name.contains(pattern) {
+                continue;
+            }
         }
 
         let entry_metadata = entry.metadata().await.ok();
@@ -549,7 +550,7 @@ pub async fn list_processes(State(_state): State<Arc<AppState>>) -> AppResult<Js
     Ok(Json(ProcessList {
         processes: vec![ProcessInfo {
             pid: 1234,
-            name: "Cortex-server".to_string(),
+            name: "cortex-server".to_string(),
             cpu: 2.5,
             memory: 128 * 1024 * 1024,
             status: "running".to_string(),

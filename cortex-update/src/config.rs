@@ -56,9 +56,9 @@ pub struct UpdateConfig {
     #[serde(default)]
     pub mode: UpdateMode,
 
-    /// Hours between automatic checks (default: 24)
-    #[serde(default = "default_24")]
-    pub check_interval_hours: u32,
+    /// Minutes between automatic checks (default: 5)
+    #[serde(default = "default_5")]
+    pub check_interval_minutes: u32,
 
     /// Release channel to follow
     #[serde(default)]
@@ -67,6 +67,10 @@ pub struct UpdateConfig {
     /// Version to skip (don't prompt for this version)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skip_version: Option<String>,
+
+    /// Last version that was notified to user (to avoid repeated notifications)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_notified_version: Option<String>,
 
     /// Custom software distribution URL (for testing/enterprise)
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -77,8 +81,8 @@ fn default_true() -> bool {
     true
 }
 
-fn default_24() -> u32 {
-    24
+fn default_5() -> u32 {
+    5
 }
 
 impl Default for UpdateConfig {
@@ -86,9 +90,10 @@ impl Default for UpdateConfig {
         Self {
             check_on_startup: true,
             mode: UpdateMode::Auto,
-            check_interval_hours: 24,
+            check_interval_minutes: 5,
             channel: ReleaseChannel::Stable,
             skip_version: None,
+            last_notified_version: None,
             custom_url: None,
         }
     }
@@ -101,11 +106,12 @@ impl UpdateConfig {
             .map(|h| h.join(".cortex").join("update.json"))
             .filter(|p| p.exists());
 
-        if let Some(path) = config_path
-            && let Ok(content) = std::fs::read_to_string(&path)
-            && let Ok(config) = serde_json::from_str(&content)
-        {
-            return config;
+        if let Some(path) = config_path {
+            if let Ok(content) = std::fs::read_to_string(&path) {
+                if let Ok(config) = serde_json::from_str(&content) {
+                    return config;
+                }
+            }
         }
 
         Self::default()

@@ -30,7 +30,6 @@ use crate::error::{CortexError, Result};
 use crate::rollout::reader::{RolloutItem, get_events, get_session_meta};
 use crate::rollout::recorder::SessionMeta;
 use crate::rollout::{RolloutRecorder, SESSIONS_SUBDIR, get_rollout_path, read_rollout};
-use crate::skills::{render_skills_section, try_get_skills_manager};
 use crate::summarization::SummarizationStrategy;
 use crate::tools::context::ToolOutputChunk;
 use crate::tools::{ToolContext, ToolRouter};
@@ -170,11 +169,9 @@ impl Session {
         let conversation_id = ConversationId::new();
         let cancelled = Arc::new(AtomicBool::new(false));
 
-        // Get API key from environment or config
-        let api_key = std::env::var("OPENAI_API_KEY")
-            .or_else(|_| std::env::var("ANTHROPIC_API_KEY"))
-            .or_else(|_| std::env::var("OPENROUTER_API_KEY"))
-            .unwrap_or_default();
+        // Get API key using centralized auth module
+        let api_key = crate::auth_token::get_auth_token(None)
+            .map_err(|e| anyhow::anyhow!("Authentication required: {}", e))?;
 
         let client = create_client(
             &config.model_provider_id,
@@ -186,7 +183,7 @@ impl Session {
         let mut tool_router = ToolRouter::new();
 
         // Initialize rollout recorder
-        let mut recorder = RolloutRecorder::new(&config.cortex_home, conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&config.fabric_home, conversation_id)?;
         recorder.init()?;
 
         // Record session metadata
@@ -202,17 +199,13 @@ impl Session {
         };
         recorder.record_meta(&meta)?;
 
-        // Initialize with system prompt (including skills if available)
-        let skills_section = load_skills_section(&config.cwd);
+        // Initialize with system prompt
         let mut messages = Vec::new();
-        messages.push(Message::system(build_system_prompt_with_skills(
-            &config,
-            skills_section.as_deref(),
-        )));
+        messages.push(Message::system(build_system_prompt(&config)));
 
         // Initialize snapshot manager
         let snapshot_dir = config
-            .cortex_home
+            .fabric_home
             .join("snapshots")
             .join(conversation_id.to_string());
         let snapshot_manager =
@@ -240,7 +233,7 @@ impl Session {
             event_tx,
             turn_id: 0,
             total_usage: TokenUsage::default(),
-            token_counter: Arc::new(TokenCounter),
+            token_counter: Arc::new(TokenCounter::default()),
             running: true,
             recorder: Some(recorder),
             pending_approvals: std::collections::HashMap::new(),
@@ -307,7 +300,7 @@ impl Session {
             if let Err(e) = self.handle_submission(submission).await {
                 self.emit(EventMsg::Error(ErrorEvent {
                     message: e.to_string(),
-                    cortex_error_info: None,
+                    fabric_error_info: None,
                 }))
                 .await;
             }
@@ -410,10 +403,10 @@ impl Session {
                 info!("Switching agent to: {}", name);
                 self.config.current_agent = Some(name);
                 // Update system prompt in existing message history
-                if let Some(msg) = self.messages.first_mut()
-                    && matches!(msg.role, crate::client::MessageRole::System)
-                {
-                    *msg = Message::system(build_system_prompt(&self.config));
+                if let Some(msg) = self.messages.first_mut() {
+                    if matches!(msg.role, crate::client::MessageRole::System) {
+                        *msg = Message::system(build_system_prompt(&self.config));
+                    }
                 }
             }
             Op::Share => {
@@ -483,7 +476,7 @@ impl Session {
         tracing::debug!("User message: {}", user_text);
 
         // Track messages for redo
-        let _msg_start_idx = self.messages.len();
+        let msg_start_idx = self.messages.len();
 
         // Emit user message event
         self.emit(EventMsg::UserMessage(UserMessageEvent {
@@ -503,22 +496,6 @@ impl Session {
         }))
         .await;
 
-        // Validate authentication before creating any side effects (like git snapshots)
-        // This ensures we fail early if credentials are invalid
-        if let Err(e) = self.client.validate_auth().await {
-            tracing::error!("Authentication validation failed: {}", e);
-            self.emit(EventMsg::Error(ErrorEvent {
-                message: format!("Authentication failed: {}", e),
-                cortex_error_info: None,
-            }))
-            .await;
-            self.emit(EventMsg::TaskComplete(TaskCompleteEvent {
-                last_agent_message: None,
-            }))
-            .await;
-            return Err(e);
-        }
-
         // Fast git-based snapshot (uses git write-tree, instant)
         // Only track if the cwd is a git repository (has .git directory)
         let is_git_repo = self.config.cwd.join(".git").exists()
@@ -531,7 +508,7 @@ impl Session {
 
         let pre_snapshot_hash = if is_git_repo {
             match crate::git_snapshot::GitSnapshot::new(
-                &self.config.cortex_home,
+                &self.config.fabric_home,
                 &self.conversation_id.to_string(),
                 self.config.cwd.clone(),
             ) {
@@ -553,7 +530,7 @@ impl Session {
             // Emit error event so TUI can display it
             self.emit(EventMsg::Error(ErrorEvent {
                 message: e.to_string(),
-                cortex_error_info: None,
+                fabric_error_info: None,
             }))
             .await;
             // Emit TaskComplete to reset TUI state
@@ -566,22 +543,22 @@ impl Session {
         tracing::info!("Agent loop completed for turn {}", turn_id);
 
         // Fast git-based diff (if we have a pre-snapshot)
-        if let Some(hash) = pre_snapshot_hash
-            && let Ok(gs) = crate::git_snapshot::GitSnapshot::new(
-                &self.config.cortex_home,
+        if let Some(hash) = pre_snapshot_hash {
+            if let Ok(gs) = crate::git_snapshot::GitSnapshot::new(
+                &self.config.fabric_home,
                 &self.conversation_id.to_string(),
                 self.config.cwd.clone(),
-            )
-        {
-            // Get diff for display
-            if let Ok(diff_text) = gs.diff(&hash)
-                && !diff_text.is_empty()
-            {
-                use cortex_protocol::TurnDiffEvent;
-                self.emit(EventMsg::TurnDiff(TurnDiffEvent {
-                    unified_diff: diff_text,
-                }))
-                .await;
+            ) {
+                // Get diff for display
+                if let Ok(diff_text) = gs.diff(&hash) {
+                    if !diff_text.is_empty() {
+                        use cortex_protocol::TurnDiffEvent;
+                        self.emit(EventMsg::TurnDiff(TurnDiffEvent {
+                            unified_diff: diff_text,
+                        }))
+                        .await;
+                    }
+                }
             }
         }
 
@@ -713,7 +690,7 @@ impl Session {
             if iteration > max_iterations {
                 self.emit(EventMsg::Error(ErrorEvent {
                     message: "Maximum iterations reached".to_string(),
-                    cortex_error_info: None,
+                    fabric_error_info: None,
                 }))
                 .await;
                 break;
@@ -824,7 +801,7 @@ impl Session {
                     ResponseEvent::Error(e) => {
                         self.emit(EventMsg::Error(ErrorEvent {
                             message: e,
-                            cortex_error_info: None,
+                            fabric_error_info: None,
                         }))
                         .await;
                         return Ok(());
@@ -922,40 +899,42 @@ impl Session {
                 tracing::info!("Tool {} does NOT require approval, executing", tool_name);
 
                 // Handle PatchApply events
-                if tool_name == "ApplyPatch"
-                    && let Some(patch) = args.get("patch").and_then(|p| p.as_str())
-                    && let Ok(file_changes) =
-                        crate::tools::handlers::apply_patch::parse_unified_diff(patch)
-                {
-                    let mut protocol_changes = std::collections::HashMap::new();
-                    for change in file_changes {
-                        if let Some(path) = change.new_path.or(change.old_path) {
-                            let protocol_change = if change.is_new_file {
-                                cortex_protocol::FileChange::Add {
-                                    content: String::new(),
+                if tool_name == "ApplyPatch" {
+                    if let Some(patch) = args.get("patch").and_then(|p| p.as_str()) {
+                        if let Ok(file_changes) =
+                            crate::tools::handlers::apply_patch::parse_unified_diff(patch)
+                        {
+                            let mut protocol_changes = std::collections::HashMap::new();
+                            for change in file_changes {
+                                if let Some(path) = change.new_path.or(change.old_path) {
+                                    let protocol_change = if change.is_new_file {
+                                        cortex_protocol::FileChange::Add {
+                                            content: String::new(),
+                                        }
+                                    } else if change.is_deleted {
+                                        cortex_protocol::FileChange::Delete {
+                                            content: String::new(),
+                                        }
+                                    } else {
+                                        cortex_protocol::FileChange::Update {
+                                            unified_diff: String::new(),
+                                            move_path: None,
+                                        }
+                                    };
+                                    protocol_changes.insert(path, protocol_change);
                                 }
-                            } else if change.is_deleted {
-                                cortex_protocol::FileChange::Delete {
-                                    content: String::new(),
-                                }
-                            } else {
-                                cortex_protocol::FileChange::Update {
-                                    unified_diff: String::new(),
-                                    move_path: None,
-                                }
-                            };
-                            protocol_changes.insert(path, protocol_change);
+                            }
+                            self.emit(EventMsg::PatchApplyBegin(
+                                cortex_protocol::PatchApplyBeginEvent {
+                                    call_id: tool_call.id.clone(),
+                                    turn_id: self.turn_id.to_string(),
+                                    auto_approved: true,
+                                    changes: protocol_changes,
+                                },
+                            ))
+                            .await;
                         }
                     }
-                    self.emit(EventMsg::PatchApplyBegin(
-                        cortex_protocol::PatchApplyBeginEvent {
-                            call_id: tool_call.id.clone(),
-                            turn_id: self.turn_id.to_string(),
-                            auto_approved: true,
-                            changes: protocol_changes,
-                        },
-                    ))
-                    .await;
                 }
 
                 // Get command for event (for shell tools, parse the command array)
@@ -1038,11 +1017,14 @@ impl Session {
                     .tool_router
                     .execute(tool_name, args.clone(), &context)
                     .await;
-                tracing::info!(
-                    "Tool {} execution completed: {:?}",
-                    tool_name,
-                    result.is_ok()
-                );
+                match &result {
+                    Ok(r) => tracing::info!(
+                        "Tool {} succeeded: {:?}",
+                        tool_name,
+                        r.output.chars().take(100).collect::<String>()
+                    ),
+                    Err(e) => tracing::error!("Tool {} FAILED: {}", tool_name, e),
+                }
 
                 // Drop the context to close the output channel
                 drop(context);
@@ -1190,11 +1172,11 @@ impl Session {
         let mut success = false;
         if let Some(redo_task) = self.redo_history.pop() {
             // 1. Re-apply file changes if we have a forward diff
-            if let Some(diff) = &redo_task.forward_diff
-                && let Err(e) = diff.apply(&self.config.cwd).await
-            {
-                tracing::error!("Redo action error: {}", e);
-                // Continue anyway? For now, yes, but log it.
+            if let Some(diff) = &redo_task.forward_diff {
+                if let Err(e) = diff.apply(&self.config.cwd).await {
+                    tracing::error!("Redo action error: {}", e);
+                    // Continue anyway? For now, yes, but log it.
+                }
             }
 
             // 2. Re-apply messages
@@ -1261,10 +1243,10 @@ impl Session {
             }
         } else if let Some(id) = &fork_point_message_id {
             // Try to parse as index first
-            if let Ok(idx) = id.parse::<usize>()
-                && idx < self.messages.len()
-            {
-                fork_index = idx + 1;
+            if let Ok(idx) = id.parse::<usize>() {
+                if idx < self.messages.len() {
+                    fork_index = idx + 1;
+                }
             }
         }
 
@@ -1275,7 +1257,7 @@ impl Session {
         self.conversation_id = ConversationId::new();
 
         // New recorder
-        let mut recorder = RolloutRecorder::new(&self.config.cortex_home, self.conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&self.config.fabric_home, self.conversation_id)?;
         recorder.init()?;
 
         // Record meta
@@ -1386,14 +1368,12 @@ impl Session {
         let (submission_tx, submission_rx) = unbounded();
         let (event_tx, event_rx) = unbounded();
 
-        let rollout_path = get_rollout_path(&config.cortex_home, &conversation_id);
+        let rollout_path = get_rollout_path(&config.fabric_home, &conversation_id);
         let entries = read_rollout(&rollout_path)?;
 
-        // Get API key
-        let api_key = std::env::var("OPENAI_API_KEY")
-            .or_else(|_| std::env::var("ANTHROPIC_API_KEY"))
-            .or_else(|_| std::env::var("OPENROUTER_API_KEY"))
-            .unwrap_or_default();
+        // Get API key using centralized auth module
+        let api_key = crate::auth_token::get_auth_token(None)
+            .map_err(|e| anyhow::anyhow!("Authentication required: {}", e))?;
 
         let client = create_client(
             &config.model_provider_id,
@@ -1438,7 +1418,7 @@ impl Session {
         }
 
         // Initialize rollout recorder
-        let mut recorder = RolloutRecorder::new(&config.cortex_home, conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&config.fabric_home, conversation_id)?;
         recorder.init()?;
 
         // Initialize LSP integration
@@ -1465,7 +1445,7 @@ impl Session {
             event_tx,
             turn_id: 0,
             total_usage: TokenUsage::default(),
-            token_counter: Arc::new(TokenCounter),
+            token_counter: Arc::new(TokenCounter::default()),
             running: true,
             recorder: Some(recorder),
             pending_approvals: std::collections::HashMap::new(),
@@ -1499,11 +1479,9 @@ impl Session {
 
         let new_conversation_id = ConversationId::new();
 
-        // Get API key
-        let api_key = std::env::var("OPENAI_API_KEY")
-            .or_else(|_| std::env::var("ANTHROPIC_API_KEY"))
-            .or_else(|_| std::env::var("OPENROUTER_API_KEY"))
-            .unwrap_or_default();
+        // Get API key using centralized auth module
+        let api_key = crate::auth_token::get_auth_token(None)
+            .map_err(|e| anyhow::anyhow!("Authentication required: {}", e))?;
 
         let client = create_client(
             &config.model_provider_id,
@@ -1515,7 +1493,7 @@ impl Session {
         let mut tool_router = ToolRouter::new();
 
         // Rebuild messages from original rollout up to index
-        let rollout_path = get_rollout_path(&config.cortex_home, &original_conversation_id);
+        let rollout_path = get_rollout_path(&config.fabric_home, &original_conversation_id);
         let entries = read_rollout(&rollout_path)?;
 
         let mut messages = Vec::new();
@@ -1547,7 +1525,7 @@ impl Session {
         }
 
         // Initialize new rollout recorder
-        let mut recorder = RolloutRecorder::new(&config.cortex_home, new_conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&config.fabric_home, new_conversation_id)?;
         recorder.init()?;
 
         // Record session metadata
@@ -1599,7 +1577,7 @@ impl Session {
 
         // Initialize snapshot manager
         let snapshot_dir = config
-            .cortex_home
+            .fabric_home
             .join("snapshots")
             .join(new_conversation_id.to_string());
         let snapshot_manager =
@@ -1629,7 +1607,7 @@ impl Session {
             event_tx,
             turn_id: user_msg_count as u64,
             total_usage: TokenUsage::default(),
-            token_counter: Arc::new(TokenCounter),
+            token_counter: Arc::new(TokenCounter::default()),
             running: true,
             recorder: Some(recorder),
             pending_approvals: std::collections::HashMap::new(),
@@ -1654,8 +1632,8 @@ impl Session {
 }
 
 /// List available sessions.
-pub fn list_sessions(cortex_home: &PathBuf) -> Result<Vec<SessionInfo>> {
-    let sessions_dir = cortex_home.join(SESSIONS_SUBDIR);
+pub fn list_sessions(fabric_home: &PathBuf) -> Result<Vec<SessionInfo>> {
+    let sessions_dir = fabric_home.join(SESSIONS_SUBDIR);
 
     if !sessions_dir.exists() {
         return Ok(Vec::new());
@@ -1730,11 +1708,6 @@ const SYSTEM_PROMPT: &str = include_str!("../../cortex_prompt.txt");
 
 /// Build the system prompt for the agent.
 fn build_system_prompt(config: &Config) -> String {
-    build_system_prompt_with_skills(config, None)
-}
-
-/// Build the system prompt with optional skills section.
-fn build_system_prompt_with_skills(config: &Config, skills_section: Option<&str>) -> String {
     let cwd = config.cwd.display().to_string();
     let user_instructions = config.user_instructions.as_deref().unwrap_or("");
 
@@ -1755,11 +1728,11 @@ fn build_system_prompt_with_skills(config: &Config, skills_section: Option<&str>
         // Try project-level agent first
         let project_agent_path = config
             .cwd
-            .join(".cortex")
+            .join(".fabric")
             .join("agents")
             .join(format!("{}.md", agent_name));
         let user_agent_path = config
-            .cortex_home
+            .fabric_home
             .join("agents")
             .join(format!("{}.md", agent_name));
 
@@ -1771,16 +1744,16 @@ fn build_system_prompt_with_skills(config: &Config, skills_section: Option<&str>
             None
         };
 
-        if let Some(path) = path_to_try
-            && let Ok(content) = std::fs::read_to_string(path)
-        {
-            // If it starts with frontmatter, try to parse it
-            if content.starts_with("---") {
-                if let Ok((_meta, agent_prompt)) = crate::agents::parse_agent_md(&content) {
-                    p = agent_prompt;
+        if let Some(path) = path_to_try {
+            if let Ok(content) = std::fs::read_to_string(path) {
+                // If it starts with frontmatter, try to parse it
+                if content.starts_with("---") {
+                    if let Ok((_meta, agent_prompt)) = crate::agents::parse_agent_md(&content) {
+                        p = agent_prompt;
+                    }
+                } else {
+                    p = content;
                 }
-            } else {
-                p = content;
             }
         }
         p
@@ -1812,28 +1785,19 @@ fn build_system_prompt_with_skills(config: &Config, skills_section: Option<&str>
         additional.push('\n');
     }
 
-    // Add skills section if provided
-    if let Some(skills) = skills_section
-        && !skills.is_empty()
-    {
-        additional.push_str("\n## Available Skills\n");
-        additional.push_str(skills);
-        additional.push('\n');
-    }
-
     prompt = prompt.replace("{{ADDITIONAL_CONTEXT}}", &additional);
 
     prompt
 }
 
 /// Load and merge AGENTS.md files.
-/// Order: ~/.cortex/AGENTS.md -> repo root -> directories down to CWD
+/// Order: ~/.fabric/AGENTS.md -> repo root -> directories down to CWD
 /// AGENTS.override.md replaces instead of merging.
 fn load_agents_md(config: &Config) -> String {
     let mut instructions = Vec::new();
 
-    // 1. Global AGENTS.md from ~/.cortex/
-    let global_path = config.cortex_home.join("AGENTS.md");
+    // 1. Global AGENTS.md from ~/.fabric/
+    let global_path = config.fabric_home.join("AGENTS.md");
     if let Ok(content) = std::fs::read_to_string(&global_path) {
         instructions.push(content);
     }
@@ -1909,21 +1873,4 @@ fn get_system_info() -> String {
     } else {
         format!("{os} {arch} ({kernel})")
     }
-}
-
-/// Load skills section for system prompt.
-/// Returns None if SkillsManager is not initialized or no skills are available.
-fn load_skills_section(cwd: &PathBuf) -> Option<String> {
-    // Try to get the global skills manager
-    let manager = try_get_skills_manager()?;
-
-    // Load skills for current working directory (synchronously)
-    let outcome = manager.skills_for_cwd_sync(cwd, false);
-
-    if outcome.skills.is_empty() {
-        return None;
-    }
-
-    // Render skills section for system prompt
-    render_skills_section(&outcome.skills)
 }

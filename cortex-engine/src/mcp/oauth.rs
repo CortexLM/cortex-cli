@@ -14,6 +14,7 @@ use tokio::fs;
 use tracing::{debug, info, warn};
 
 use crate::error::{CortexError, Result};
+use cortex_common::create_default_client;
 
 /// OAuth callback port - matches OpenCode's port for consistency.
 pub const OAUTH_CALLBACK_PORT: u16 = 19876;
@@ -89,7 +90,7 @@ impl OAuthStorage {
     fn file_path() -> Result<PathBuf> {
         let home = dirs::home_dir()
             .ok_or_else(|| CortexError::config("Could not determine home directory"))?;
-        Ok(home.join(".cortex").join("mcp-auth.json"))
+        Ok(home.join(".fabric").join("mcp-auth.json"))
     }
 
     /// Load OAuth storage from disk.
@@ -100,7 +101,9 @@ impl OAuthStorage {
             return Ok(Self::default());
         }
 
-        let content = fs::read_to_string(&path).await.map_err(CortexError::Io)?;
+        let content = fs::read_to_string(&path)
+            .await
+            .map_err(|e| CortexError::Io(e))?;
 
         serde_json::from_str(&content).map_err(|e| {
             warn!("Failed to parse mcp-auth.json, creating fresh storage: {e}");
@@ -114,13 +117,17 @@ impl OAuthStorage {
 
         // Ensure parent directory exists
         if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).await.map_err(CortexError::Io)?;
+            fs::create_dir_all(parent)
+                .await
+                .map_err(|e| CortexError::Io(e))?;
         }
 
         let content = serde_json::to_string_pretty(&self)
             .map_err(|e| CortexError::config(format!("Failed to serialize OAuth storage: {e}")))?;
 
-        fs::write(&path, &content).await.map_err(CortexError::Io)?;
+        fs::write(&path, &content)
+            .await
+            .map_err(|e| CortexError::Io(e))?;
 
         // Set file permissions to 600 (user read/write only) on Unix
         #[cfg(unix)]
@@ -280,7 +287,7 @@ impl Pkce {
 }
 
 /// OAuth configuration for an MCP server.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct OAuthConfig {
     /// Pre-registered client ID.
     pub client_id: Option<String>,
@@ -288,6 +295,16 @@ pub struct OAuthConfig {
     pub client_secret: Option<String>,
     /// OAuth scope to request.
     pub scope: Option<String>,
+}
+
+impl Default for OAuthConfig {
+    fn default() -> Self {
+        Self {
+            client_id: None,
+            client_secret: None,
+            scope: None,
+        }
+    }
 }
 
 /// OAuth client metadata for dynamic registration.
@@ -407,7 +424,7 @@ impl OAuthFlow {
             mcp_name: mcp_name.into(),
             server_url: server_url.into(),
             config: OAuthConfig::default(),
-            client: reqwest::Client::new(),
+            client: create_default_client().expect("HTTP client"),
         }
     }
 
@@ -570,11 +587,12 @@ impl OAuthFlow {
         // Add client secret if available
         if let Some(secret) = &self.config.client_secret {
             params.push(("client_secret", secret.clone()));
-        } else if let Some(entry) = storage.get_for_url(&self.mcp_name, &self.server_url)
-            && let Some(info) = &entry.client_info
-            && let Some(secret) = &info.client_secret
-        {
-            params.push(("client_secret", secret.clone()));
+        } else if let Some(entry) = storage.get_for_url(&self.mcp_name, &self.server_url) {
+            if let Some(info) = &entry.client_info {
+                if let Some(secret) = &info.client_secret {
+                    params.push(("client_secret", secret.clone()));
+                }
+            }
         }
 
         // Make token request
@@ -648,11 +666,12 @@ impl OAuthFlow {
         // Add client secret if available
         if let Some(secret) = &self.config.client_secret {
             params.push(("client_secret", secret.clone()));
-        } else if let Some(entry) = storage.get_for_url(&self.mcp_name, &self.server_url)
-            && let Some(info) = &entry.client_info
-            && let Some(secret) = &info.client_secret
-        {
-            params.push(("client_secret", secret.clone()));
+        } else if let Some(entry) = storage.get_for_url(&self.mcp_name, &self.server_url) {
+            if let Some(info) = &entry.client_info {
+                if let Some(secret) = &info.client_secret {
+                    params.push(("client_secret", secret.clone()));
+                }
+            }
         }
 
         // Make refresh request

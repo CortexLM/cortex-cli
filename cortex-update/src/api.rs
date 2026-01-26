@@ -2,9 +2,9 @@
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::time::Duration;
 
 use chrono::{DateTime, Utc};
+use cortex_engine::create_client_builder;
 use futures::StreamExt;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
@@ -95,9 +95,7 @@ impl CortexSoftwareClient {
 
     /// Create a new client with a custom URL.
     pub fn with_url(base_url: String) -> Self {
-        let client = Client::builder()
-            .timeout(Duration::from_secs(30))
-            .user_agent(format!("cortex-cli/{}", crate::CURRENT_VERSION))
+        let client = create_client_builder()
             .build()
             .unwrap_or_else(|_| Client::new());
 
@@ -121,10 +119,23 @@ impl CortexSoftwareClient {
                     message: e.to_string(),
                 })?;
 
-        if !response.status().is_success() {
-            let status = response.status().as_u16();
+        let status = response.status();
+        if status.as_u16() == 404 {
+            return Err(UpdateError::ServerError {
+                status: 404,
+                message: "No releases available yet. The release server has not published any releases. \
+                         Please check https://github.com/CortexLM/cortex/releases for manual download or try again later."
+                    .to_string(),
+            });
+        }
+
+        if !status.is_success() {
+            let status_code = status.as_u16();
             let message = response.text().await.unwrap_or_default();
-            return Err(UpdateError::ServerError { status, message });
+            return Err(UpdateError::ServerError {
+                status: status_code,
+                message,
+            });
         }
 
         let info: ReleaseInfo = response.json().await?;

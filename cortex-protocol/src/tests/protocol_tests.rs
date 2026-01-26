@@ -270,7 +270,7 @@ fn test_exec_command_end_event() {
 fn test_error_event() {
     let error = EventMsg::Error(ErrorEvent {
         message: "Something went wrong".to_string(),
-        cortex_error_info: Some(CortexErrorInfo::ContextWindowExceeded),
+        fabric_error_info: Some(CortexErrorInfo::ContextWindowExceeded),
     });
 
     let json = serde_json::to_string(&error).expect("serialize");
@@ -279,7 +279,7 @@ fn test_error_event() {
 }
 
 #[test]
-fn test_all_cortex_error_info_variants() {
+fn test_all_fabric_error_info_variants() {
     let variants = vec![
         CortexErrorInfo::ContextWindowExceeded,
         CortexErrorInfo::UsageLimitExceeded,
@@ -376,7 +376,11 @@ fn test_sandbox_policy_get_writable_roots() {
 
     // Should include cwd and /extra at minimum
     assert!(roots.iter().any(|r| r.root == cwd));
-    assert!(roots.iter().any(|r| r.root == PathBuf::from("/extra")));
+    assert!(
+        roots
+            .iter()
+            .any(|r| r.root == std::path::Path::new("/extra"))
+    );
 }
 
 #[test]

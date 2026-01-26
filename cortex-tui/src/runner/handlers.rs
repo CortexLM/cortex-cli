@@ -142,7 +142,7 @@ impl<'a> ActionHandler<'a> {
 
             // Model
             KeyAction::SwitchModel => self.handle_switch_model(),
-            KeyAction::SwitchProvider => self.handle_switch_provider(),
+            // SwitchProvider removed: provider is now always "cortex"
 
             // Edit
             KeyAction::Copy => self.handle_copy(),
@@ -179,6 +179,9 @@ impl<'a> ActionHandler<'a> {
             KeyAction::OpenSessions => Ok(false),
             KeyAction::OpenMcp => Ok(false),
 
+            // Transcript (handled in event_loop.rs)
+            KeyAction::ViewTranscript => Ok(false),
+
             // No action
             KeyAction::None => Ok(false),
         }
@@ -198,10 +201,10 @@ impl<'a> ActionHandler<'a> {
         }
 
         // Shutdown session if active
-        if let Some(session) = self.session
-            && let Err(e) = session.shutdown().await
-        {
-            tracing::warn!("Error during session shutdown: {}", e);
+        if let Some(session) = self.session {
+            if let Err(e) = session.shutdown().await {
+                tracing::warn!("Error during session shutdown: {}", e);
+            }
         }
 
         self.state.running = false;
@@ -225,10 +228,10 @@ impl<'a> ActionHandler<'a> {
         if self.state.pending_approval.is_some() {
             self.handle_reject().await?;
         } else if self.state.streaming.is_streaming {
-            if let Some(session) = self.session
-                && let Err(e) = session.interrupt().await
-            {
-                tracing::warn!("Error interrupting session: {}", e);
+            if let Some(session) = self.session {
+                if let Err(e) = session.interrupt().await {
+                    tracing::warn!("Error interrupting session: {}", e);
+                }
             }
             self.stream.interrupt();
             self.state.stop_streaming();
@@ -599,12 +602,7 @@ impl<'a> ActionHandler<'a> {
         Ok(true)
     }
 
-    /// Handle switch provider action - show provider picker.
-    fn handle_switch_provider(&mut self) -> Result<bool> {
-        // TODO: Show provider picker dialog
-        tracing::info!("Switch provider requested");
-        Ok(true)
-    }
+    // handle_switch_provider removed: provider is now always "cortex"
 }
 
 // ============================================================================

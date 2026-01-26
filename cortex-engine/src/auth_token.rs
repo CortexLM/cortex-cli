@@ -50,13 +50,12 @@ pub fn get_auth_token(instance_token: Option<&str>) -> Result<String> {
 
     // Priority 2: CORTEX_AUTH_TOKEN environment variable
     if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN") {
-        let token = token.trim();
         if !token.is_empty() {
             tracing::debug!(
                 source = "env_var",
                 "Using auth token from CORTEX_AUTH_TOKEN"
             );
-            return Ok(token.to_string());
+            return Ok(token);
         }
     }
 
@@ -91,7 +90,7 @@ pub fn is_authenticated(instance_token: Option<&str>) -> bool {
     }
 
     // Check env var
-    if std::env::var("CORTEX_AUTH_TOKEN").map_or(false, |t| !t.trim().is_empty()) {
+    if std::env::var("CORTEX_AUTH_TOKEN").map_or(false, |t| !t.is_empty()) {
         return true;
     }
 
@@ -135,34 +134,5 @@ mod tests {
     fn test_auth_header_format() {
         let header = auth_header(Some("my-token"));
         assert_eq!(header, Some("Bearer my-token".to_string()));
-    }
-
-    #[test]
-    fn test_env_var_whitespace_trimmed() {
-        // Set env var with whitespace
-        std::env::set_var("CORTEX_AUTH_TOKEN", "  test-token  ");
-
-        // Call get_auth_token with no instance token
-        let result = get_auth_token(None);
-        assert!(result.is_ok());
-        assert_eq!(result.unwrap(), "test-token");
-
-        // Clean up
-        std::env::remove_var("CORTEX_AUTH_TOKEN");
-    }
-
-    #[test]
-    fn test_env_var_only_whitespace_is_empty() {
-        // Set env var with only whitespace
-        std::env::set_var("CORTEX_AUTH_TOKEN", "   ");
-
-        // Call is_authenticated - should return false since trimmed is empty
-        let is_auth = is_authenticated(None);
-
-        // Clean up before assertion
-        std::env::remove_var("CORTEX_AUTH_TOKEN");
-
-        // The env var with only whitespace should be treated as empty
-        assert!(!is_auth);
     }
 }

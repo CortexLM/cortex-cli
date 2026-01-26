@@ -1,4 +1,4 @@
-//! Cortex Process Hardening - Security hardening for the Cortex CLI process.
+//! Fabric Process Hardening - Security hardening for the Cortex CLI process.
 //!
 //! This module implements various process hardening measures:
 //! - Disabling core dumps

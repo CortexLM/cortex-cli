@@ -24,7 +24,7 @@
 //! use cortex_tui::session::CortexSession;
 //!
 //! // Create a new session
-//! let mut session = CortexSession::new("openrouter", "anthropic/claude-opus-4-20250514");
+//! let mut session = CortexSession::new("cortex", "anthropic/claude-opus-4-20250514");
 //!
 //! // Add messages
 //! session.add_user_message("Hello!");
@@ -42,7 +42,7 @@ pub mod manager;
 pub mod storage;
 pub mod types;
 
-pub use export::{ExportFormat, export_session};
+pub use export::{ExportFormat, default_export_filename, export_session, export_to_file};
 pub use manager::CortexSession;
 pub use storage::SessionStorage;
 pub use types::{SessionMeta, SessionSummary, StoredMessage, StoredToolCall};

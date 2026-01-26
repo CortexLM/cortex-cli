@@ -6,6 +6,7 @@
 use super::parser::CommandParser;
 use super::registry::CommandRegistry;
 use super::types::{CommandResult, ModalType, ParsedCommand};
+use chrono::Local;
 
 // ============================================================
 // COMMAND EXECUTOR
@@ -73,6 +74,7 @@ impl CommandExecutor {
             "help" | "h" | "?" => self.cmd_help(cmd),
             "quit" | "q" | "exit" => CommandResult::Quit,
             "version" | "v" => self.cmd_version(),
+            "upgrade" | "update" => CommandResult::OpenModal(ModalType::Upgrade),
             "settings" | "config" | "prefs" => CommandResult::OpenModal(ModalType::Settings),
             "theme" => self.cmd_theme(cmd),
             "compact" => CommandResult::Toggle("compact".to_string()),
@@ -84,6 +86,18 @@ impl CommandExecutor {
                  This bypasses mouse capture and uses native selection."
                     .to_string(),
             ),
+
+            // ============ AUTH ============
+            "login" | "signin" => CommandResult::OpenModal(ModalType::Login),
+            "logout" | "signout" => CommandResult::Async("auth:logout".to_string()),
+            "account" | "whoami" | "me" => CommandResult::Async("auth:account".to_string()),
+
+            // ============ BILLING ============
+            "billing" | "plan" | "subscription" => {
+                CommandResult::Async("billing:status".to_string())
+            }
+            "usage" | "stats" | "credits" => self.cmd_usage(cmd),
+            "refresh" | "retry" => CommandResult::Async("billing:refresh".to_string()),
 
             // ============ SESSION ============
             "session" | "info" => CommandResult::Async("session:info".to_string()),
@@ -109,9 +123,7 @@ impl CommandExecutor {
             // ============ NAVIGATION ============
             "diff" | "d" => self.cmd_diff(cmd),
             "transcript" | "tr" => CommandResult::Async("transcript".to_string()),
-            "history" | "hist" => {
-                CommandResult::OpenModal(ModalType::Help(Some("history".to_string())))
-            }
+            "history" | "hist" => CommandResult::Async("history".to_string()),
             "scroll" => self.cmd_scroll(cmd),
             "goto" | "g" => self.cmd_goto(cmd),
 
@@ -127,14 +139,14 @@ impl CommandExecutor {
 
             // ============ MODEL ============
             "model" | "m" => self.cmd_model(cmd),
-            "models" | "lm" | "list-models" => CommandResult::OpenModal(ModalType::ModelPicker),
+            "models" | "lm" | "list-models" => {
+                CommandResult::Async("models:fetch-and-pick".to_string())
+            }
             "approval" | "approve" => self.cmd_approval(cmd),
             "sandbox" | "sb" => self.cmd_sandbox(cmd),
             "auto" | "autopilot" => self.cmd_auto(cmd),
             "provider" | "prov" => self.cmd_provider(cmd),
-            "providers" | "lp" | "list-providers" => {
-                CommandResult::OpenModal(ModalType::ProviderPicker)
-            }
+            "providers" | "lp" | "list-providers" => self.cmd_providers(),
             "temperature" | "temp" => self.cmd_temperature(cmd),
             "tokens" | "max-tokens" => self.cmd_tokens(cmd),
 
@@ -177,9 +189,9 @@ impl CommandExecutor {
 
     fn cmd_version(&self) -> CommandResult {
         CommandResult::Message(format!(
-            "Cortex TUI v{}\nCortex-core v{}",
+            "Cortex TUI v{}\ncortex-core v{}",
             env!("CARGO_PKG_VERSION"),
-            "0.1.0" // TODO: get from Cortex-core
+            cortex_core::VERSION
         ))
     }
 
@@ -188,6 +200,90 @@ impl CommandExecutor {
             Some(theme) => CommandResult::SetValue("theme".to_string(), theme.to_string()),
             None => CommandResult::OpenModal(ModalType::ThemePicker),
         }
+    }
+
+    // ========== BILLING ==========
+
+    /// Handles the /usage command with optional date range filters.
+    ///
+    /// Supports:
+    /// - `/usage` - Show usage for current billing period
+    /// - `/usage --from YYYY-MM-DD --to YYYY-MM-DD` - Show usage for date range
+    fn cmd_usage(&self, cmd: &ParsedCommand) -> CommandResult {
+        // Parse --from and --to arguments
+        let mut from_date: Option<String> = None;
+        let mut to_date: Option<String> = None;
+
+        let mut args_iter = cmd.args.iter().peekable();
+        while let Some(arg) = args_iter.next() {
+            match arg.as_str() {
+                "--from" | "-f" => {
+                    if let Some(date) = args_iter.next() {
+                        // Basic date format validation (YYYY-MM-DD)
+                        if Self::is_valid_date_format(date) {
+                            from_date = Some(date.clone());
+                        } else {
+                            return CommandResult::Error(format!(
+                                "Invalid date format for --from: '{}'. Use YYYY-MM-DD.",
+                                date
+                            ));
+                        }
+                    } else {
+                        return CommandResult::Error(
+                            "--from requires a date argument (YYYY-MM-DD).".to_string(),
+                        );
+                    }
+                }
+                "--to" | "-t" => {
+                    if let Some(date) = args_iter.next() {
+                        if Self::is_valid_date_format(date) {
+                            to_date = Some(date.clone());
+                        } else {
+                            return CommandResult::Error(format!(
+                                "Invalid date format for --to: '{}'. Use YYYY-MM-DD.",
+                                date
+                            ));
+                        }
+                    } else {
+                        return CommandResult::Error(
+                            "--to requires a date argument (YYYY-MM-DD).".to_string(),
+                        );
+                    }
+                }
+                _ => {
+                    // Ignore unknown arguments
+                }
+            }
+        }
+
+        // Build the async command string with optional date params
+        let mut cmd_str = "billing:usage".to_string();
+        if let Some(from) = from_date {
+            cmd_str.push_str(&format!(":from={}", from));
+        }
+        if let Some(to) = to_date {
+            cmd_str.push_str(&format!(":to={}", to));
+        }
+
+        CommandResult::Async(cmd_str)
+    }
+
+    /// Validates a date string is in YYYY-MM-DD format.
+    fn is_valid_date_format(date: &str) -> bool {
+        if date.len() != 10 {
+            return false;
+        }
+        let parts: Vec<&str> = date.split('-').collect();
+        if parts.len() != 3 {
+            return false;
+        }
+        // Validate year (4 digits), month (2 digits), day (2 digits)
+        parts[0].len() == 4
+            && parts[0].chars().all(|c| c.is_ascii_digit())
+            && parts[1].len() == 2
+            && parts[1].chars().all(|c| c.is_ascii_digit())
+            && parts[2].len() == 2
+            && parts[2].chars().all(|c| c.is_ascii_digit())
     }
 
     // ========== SESSION ==========
@@ -285,7 +381,8 @@ impl CommandExecutor {
         if cmd.args.is_empty() {
             CommandResult::OpenModal(ModalType::FilePicker)
         } else {
-            CommandResult::Async(format!("add:{}", cmd.args.join(",")))
+            // Use args_string_quoted to preserve filenames with spaces
+            CommandResult::Async(format!("add:{}", cmd.args_string_quoted()))
         }
     }
 
@@ -293,7 +390,8 @@ impl CommandExecutor {
         if cmd.args.is_empty() {
             CommandResult::OpenModal(ModalType::Form("remove".to_string()))
         } else {
-            CommandResult::Async(format!("remove:{}", cmd.args.join(",")))
+            // Use args_string_quoted to preserve filenames with spaces
+            CommandResult::Async(format!("remove:{}", cmd.args_string_quoted()))
         }
     }
 
@@ -384,11 +482,24 @@ impl CommandExecutor {
         }
     }
 
-    fn cmd_provider(&self, cmd: &ParsedCommand) -> CommandResult {
-        match cmd.first_arg() {
-            Some(provider) => CommandResult::SetValue("provider".to_string(), provider.to_string()),
-            None => CommandResult::OpenModal(ModalType::ProviderPicker),
-        }
+    fn cmd_provider(&self, _cmd: &ParsedCommand) -> CommandResult {
+        // Provider command is deprecated - Cortex is now a unified platform
+        CommandResult::Message(
+            "⚠️  The /provider command is deprecated.\n\n\
+             Cortex is now a unified platform - all model access goes through the Cortex backend.\n\
+             Use /model to switch between available models instead."
+                .to_string(),
+        )
+    }
+
+    fn cmd_providers(&self) -> CommandResult {
+        // Providers command is deprecated - Cortex is now a unified platform
+        CommandResult::Message(
+            "⚠️  The /providers command is deprecated.\n\n\
+             Cortex is now a unified platform with a single backend.\n\
+             Use /models to see available models instead."
+                .to_string(),
+        )
     }
 
     fn cmd_temperature(&self, cmd: &ParsedCommand) -> CommandResult {
@@ -491,7 +602,14 @@ impl CommandExecutor {
     }
 
     fn cmd_dump(&self, cmd: &ParsedCommand) -> CommandResult {
-        let file = cmd.first_arg().unwrap_or("session_dump.json");
+        let file = match cmd.first_arg() {
+            Some(path) => path.to_string(),
+            None => {
+                // Generate unique filename with timestamp to prevent overwrites
+                let timestamp = Local::now().format("%Y%m%d_%H%M%S");
+                format!("session_dump_{}.json", timestamp)
+            }
+        };
         CommandResult::Async(format!("dump:{}", file))
     }
 
@@ -608,7 +726,7 @@ mod tests {
         let result = executor.execute_str("/model");
         assert!(matches!(
             result,
-            CommandResult::OpenModal(ModalType::ModelPicker)
+            CommandResult::Async(ref s) if s == "models:fetch-and-pick"
         ));
     }
 
@@ -782,11 +900,18 @@ mod tests {
             CommandResult::OpenModal(ModalType::FilePicker)
         ));
 
-        // With args triggers async add
+        // With args triggers async add (space-separated, not comma-separated)
         let result = executor.execute_str("/add file1.txt file2.txt");
         assert!(matches!(
             result,
-            CommandResult::Async(ref s) if s == "add:file1.txt,file2.txt"
+            CommandResult::Async(ref s) if s == "add:file1.txt file2.txt"
+        ));
+
+        // With quoted args containing spaces
+        let result = executor.execute_str("/add \"my file.txt\" other.txt");
+        assert!(matches!(
+            result,
+            CommandResult::Async(ref s) if s == "add:\"my file.txt\" other.txt"
         ));
     }
 

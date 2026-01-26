@@ -114,15 +114,15 @@ impl ServerConfig {
     pub fn from_env() -> anyhow::Result<Self> {
         let mut config = Self::default();
 
-        if let Ok(addr) = std::env::var("cortex_LISTEN_ADDR") {
+        if let Ok(addr) = std::env::var("FABRIC_LISTEN_ADDR") {
             config.listen_addr = addr;
         }
 
-        if let Ok(key) = std::env::var("cortex_API_KEY") {
+        if let Ok(key) = std::env::var("CORTEX_API_KEY") {
             config.auth.api_keys.push(key);
         }
 
-        if let Ok(secret) = std::env::var("cortex_JWT_SECRET") {
+        if let Ok(secret) = std::env::var("FABRIC_JWT_SECRET") {
             config.auth.jwt_secret = Some(secret);
         }
 
@@ -135,11 +135,11 @@ impl ServerConfig {
         }
 
         // mDNS configuration from environment
-        if let Ok(mdns_enabled) = std::env::var("cortex_MDNS_ENABLED") {
+        if let Ok(mdns_enabled) = std::env::var("FABRIC_MDNS_ENABLED") {
             config.mdns.enabled = mdns_enabled.parse().unwrap_or(false);
         }
 
-        if let Ok(mdns_name) = std::env::var("cortex_MDNS_SERVICE_NAME") {
+        if let Ok(mdns_name) = std::env::var("FABRIC_MDNS_SERVICE_NAME") {
             config.mdns.service_name = Some(mdns_name);
         }
 
@@ -446,7 +446,7 @@ pub struct MdnsConfig {
     pub enabled: bool,
 
     /// Custom service name for mDNS.
-    /// If not set, defaults to "Cortex-{port}".
+    /// If not set, defaults to "cortex-{port}".
     #[serde(default)]
     pub service_name: Option<String>,
 

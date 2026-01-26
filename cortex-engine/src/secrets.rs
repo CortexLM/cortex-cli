@@ -27,7 +27,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 use crate::error::Result;
 
 /// Service name for keyring storage.
-const KEYRING_SERVICE: &str = "Cortex-cli";
+const KEYRING_SERVICE: &str = "fabric-cli";
 
 /// Account name for master key storage.
 const KEYRING_MASTER_KEY_ACCOUNT: &str = "master-encryption-key";
@@ -511,7 +511,7 @@ impl EncryptedFileSecretStore {
                 OsRng.fill_bytes(&mut key);
 
                 let key_b64 =
-                    base64::Engine::encode(&base64::engine::general_purpose::STANDARD, key);
+                    base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &key);
                 entry.set_password(&key_b64).map_err(|e| {
                     crate::error::CortexError::Internal(format!("Failed to store master key: {e}"))
                 })?;
@@ -547,7 +547,7 @@ impl EncryptedFileSecretStore {
             std::fs::create_dir_all(parent)?;
         }
 
-        std::fs::write(&salt_path, salt)?;
+        std::fs::write(&salt_path, &salt)?;
         Self::set_file_permissions(&salt_path)?;
 
         Ok(salt)
@@ -663,7 +663,7 @@ impl SecretStore for EncryptedFileSecretStore {
                 &base64::engine::general_purpose::STANDARD,
                 &ciphertext,
             ),
-            nonce: base64::Engine::encode(&base64::engine::general_purpose::STANDARD, nonce),
+            nonce: base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &nonce),
             salt: String::new(), // Salt is stored separately
             metadata: value.metadata,
         };

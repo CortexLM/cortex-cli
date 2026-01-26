@@ -1,10 +1,10 @@
-//! Cortex MCP Server - Model Context Protocol server implementation.
+//! Fabric MCP Server - Model Context Protocol server implementation.
 //!
 //! This crate provides a complete MCP server implementation that can:
 //! - Register and serve tools, resources, and prompts
 //! - Handle tool invocations with proper error handling
 //! - Support stdio and HTTP transports
-//! - Integrate with Cortex-core for tool execution
+//! - Integrate with fabric-core for tool execution
 //!
 //! # Example
 //! ```rust,no_run

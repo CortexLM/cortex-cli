@@ -48,7 +48,7 @@
 
 use crate::cards::{
     CardAction, CardResult, CardStack, CommandsCard, HelpCard, McpCard, McpServerInfo, ModelInfo,
-    ModelsCard, ProvidersCard, SessionInfo, SessionsCard,
+    ModelsCard, SessionInfo, SessionsCard,
 };
 use crate::widgets::{ApprovalDecision, ApprovalOverlay, ApprovalRequest};
 use crossterm::event::KeyEvent;
@@ -139,20 +139,10 @@ impl CardHandler {
         self.card_stack.push(Box::new(card));
     }
 
-    /// Opens the providers card.
-    ///
-    /// # Arguments
-    ///
-    /// * `current` - Currently selected provider ID (if any)
-    ///
-    /// # Example
-    ///
-    /// ```rust,ignore
-    /// handler.open_providers(Some("anthropic".to_string()));
-    /// ```
-    pub fn open_providers(&mut self, current: Option<String>) {
-        let card = ProvidersCard::with_known_providers(current);
-        self.card_stack.push(Box::new(card));
+    /// Opens the providers card - REMOVED (single Cortex provider).
+    /// This method is now a no-op.
+    pub fn open_providers(&mut self, _current: Option<String>) {
+        // Provider picker removed - Cortex is the only provider
     }
 
     /// Opens the MCP servers card with the given server list.
@@ -635,11 +625,13 @@ mod tests {
 
     #[test]
     fn test_open_providers() {
+        // Provider picker removed - Cortex is the only provider
+        // This test now verifies the no-op behavior
         let mut handler = CardHandler::new();
-        handler.open_providers(Some("anthropic".to_string()));
+        handler.open_providers(Some("cortex".to_string()));
 
-        assert!(handler.is_active());
-        assert_eq!(handler.current_card_title(), Some("Providers"));
+        // Should NOT be active since providers card was removed
+        assert!(!handler.is_active());
     }
 
     #[test]

@@ -25,6 +25,7 @@ use cortex_core::style::{
 };
 use ratatui::prelude::*;
 use ratatui::widgets::Widget;
+use unicode_segmentation::UnicodeSegmentation;
 
 // ============================================================
 // HELP CONTENT TYPES
@@ -137,7 +138,7 @@ pub fn get_help_sections() -> Vec<HelpSection> {
                 description: "Command palette".to_string(),
             },
             HelpContent::KeyBinding {
-                key: "Ctrl+S".to_string(),
+                key: "Ctrl+B".to_string(),
                 description: "Toggle sidebar".to_string(),
             },
             HelpContent::KeyBinding {
@@ -147,12 +148,12 @@ pub fn get_help_sections() -> Vec<HelpSection> {
             HelpContent::Separator,
             HelpContent::Title("Session".to_string()),
             HelpContent::KeyBinding {
-                key: "Ctrl+N".to_string(),
-                description: "New session".to_string(),
+                key: "Ctrl+S".to_string(),
+                description: "Open sessions".to_string(),
             },
             HelpContent::KeyBinding {
-                key: "Ctrl+O".to_string(),
-                description: "Open session".to_string(),
+                key: "Ctrl+N".to_string(),
+                description: "New session".to_string(),
             },
             HelpContent::KeyBinding {
                 key: "Ctrl+Z".to_string(),
@@ -411,10 +412,10 @@ impl HelpBrowserState {
     /// # Arguments
     /// * `topic` - Optional topic id to navigate to
     pub fn with_topic(mut self, topic: Option<&str>) -> Self {
-        if let Some(topic) = topic
-            && let Some(idx) = self.sections.iter().position(|s| s.id == topic)
-        {
-            self.selected_section = idx;
+        if let Some(topic) = topic {
+            if let Some(idx) = self.sections.iter().position(|s| s.id == topic) {
+                self.selected_section = idx;
+            }
         }
         self
     }
@@ -497,9 +498,14 @@ impl HelpBrowserState {
     }
 
     /// Handles backspace for search.
+    /// Uses grapheme-aware deletion for proper Unicode/emoji support.
     pub fn search_backspace(&mut self) {
         if self.search_mode {
-            self.search_query.pop();
+            // Pop the last grapheme cluster instead of last char
+            let graphemes: Vec<&str> = self.search_query.graphemes(true).collect();
+            if !graphemes.is_empty() {
+                self.search_query = graphemes[..graphemes.len() - 1].concat();
+            }
         }
     }
 }

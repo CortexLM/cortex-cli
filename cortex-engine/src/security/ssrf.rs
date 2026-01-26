@@ -14,6 +14,8 @@ use std::time::Duration;
 use thiserror::Error;
 use url::Url;
 
+use crate::api_client::{USER_AGENT, create_client_builder};
+
 /// Maximum response size (10 MB)
 pub const DEFAULT_MAX_RESPONSE_SIZE: usize = 10 * 1024 * 1024;
 
@@ -542,10 +544,10 @@ impl SsrfProtection {
 
     /// Create a reqwest client configured with SSRF protection settings.
     pub fn create_http_client(&self) -> Result<reqwest::Client, reqwest::Error> {
-        let mut builder = reqwest::Client::builder()
+        let mut builder = create_client_builder()
             .timeout(Duration::from_secs(self.config.timeout_secs))
             .connect_timeout(Duration::from_secs(self.config.connect_timeout_secs))
-            .user_agent("CortexAgent/1.0");
+            .user_agent(USER_AGENT);
 
         if !self.config.allow_redirects {
             builder = builder.redirect(reqwest::redirect::Policy::none());
@@ -591,7 +593,9 @@ mod tests {
 
     #[test]
     fn test_valid_urls() {
-        let protection = SsrfProtection::new();
+        // Skip DNS resolution in tests (no network access)
+        let config = SsrfConfig::new().skip_dns_resolution();
+        let protection = SsrfProtection::with_config(config);
 
         // Valid external URLs
         assert!(protection.validate_url("https://example.com").is_ok());
@@ -708,7 +712,8 @@ mod tests {
     fn test_domain_allowlist() {
         let config = SsrfConfig::new()
             .allow_domain("example.com")
-            .allow_domain("api.github.com");
+            .allow_domain("api.github.com")
+            .skip_dns_resolution(); // Skip DNS resolution in tests
 
         let protection = SsrfProtection::with_config(config);
 

@@ -1,4 +1,4 @@
-//! Tests for Cortex ExecPolicy module.
+//! Tests for Fabric ExecPolicy module.
 //!
 //! Comprehensive test coverage for:
 //! 1. Authorization decisions

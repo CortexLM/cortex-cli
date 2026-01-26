@@ -130,7 +130,6 @@ impl HelpModal {
                 "Slash Commands",
                 vec![
                     HelpItem::new("/model", "Change AI model"),
-                    HelpItem::new("/provider", "Change provider"),
                     HelpItem::new("/mcp", "Manage MCP servers"),
                     HelpItem::new("/sessions", "View sessions"),
                     HelpItem::new("/settings", "Open settings"),
@@ -175,7 +174,6 @@ impl HelpModal {
                 "Slash Commands",
                 vec![
                     HelpItem::new("/model", "Change AI model"),
-                    HelpItem::new("/provider", "Change provider"),
                     HelpItem::new("/mcp", "Manage MCP servers"),
                     HelpItem::new("/sessions", "View sessions"),
                     HelpItem::new("/settings", "Open settings"),

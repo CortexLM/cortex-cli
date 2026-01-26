@@ -3,7 +3,6 @@
 //! Generates custom agent configuration files for project or personal use.
 
 use async_trait::async_trait;
-use cortex_common::sanitize::sanitize_filename;
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
@@ -20,14 +19,9 @@ impl CreateAgentHandler {
         Self
     }
 
-    /// Generate a valid agent name from description.
-    /// Uses cortex_common::sanitize::sanitize_filename for unsafe character handling.
-    fn generate_agent_name(description: &str) -> String {
-        // First sanitize using the common utility
-        let sanitized = sanitize_filename(description);
-        
-        // Then apply agent-specific transformations
-        let result: String = sanitized
+    /// Sanitize description to create a valid filename.
+    fn sanitize_filename(description: &str) -> String {
+        let sanitized: String = description
             .to_lowercase()
             .chars()
             .map(|c| {
@@ -41,7 +35,7 @@ impl CreateAgentHandler {
             })
             .collect();
 
-        result
+        sanitized
             .split('-')
             .filter(|s| !s.is_empty())
             .collect::<Vec<_>>()
@@ -54,12 +48,11 @@ impl CreateAgentHandler {
     /// Get the agents directory based on location.
     fn get_agents_dir(location: &str) -> Result<PathBuf> {
         match location {
-            "project" => {
-                Ok(PathBuf::from(".cortex/agents"))
-            }
+            "project" => Ok(PathBuf::from(".cortex/agents")),
             "personal" => {
-                let home = dirs::home_dir()
-                    .ok_or_else(|| CortexError::Internal("Could not determine home directory".to_string()))?;
+                let home = dirs::home_dir().ok_or_else(|| {
+                    CortexError::Internal("Could not determine home directory".to_string())
+                })?;
                 Ok(home.join(".cortex/agents"))
             }
             _ => Err(CortexError::InvalidInput(format!(
@@ -86,7 +79,9 @@ impl ToolHandler for CreateAgentHandler {
         let description = arguments
             .get("description")
             .and_then(|v| v.as_str())
-            .ok_or_else(|| CortexError::InvalidInput("Missing required parameter: description".to_string()))?;
+            .ok_or_else(|| {
+                CortexError::InvalidInput("Missing required parameter: description".to_string())
+            })?;
 
         if description.len() < 10 {
             return Err(CortexError::InvalidInput(
@@ -106,7 +101,7 @@ impl ToolHandler for CreateAgentHandler {
             )));
         }
 
-        let agent_name = Self::generate_agent_name(description);
+        let agent_name = Self::sanitize_filename(description);
         if agent_name.is_empty() {
             return Err(CortexError::InvalidInput(
                 "Could not generate valid agent name from description".to_string(),
@@ -186,19 +181,29 @@ mod tests {
         });
 
         let result = handler.execute(args, &context).await;
-        
+
         std::env::set_current_dir(&original_dir).unwrap();
-        
+
         assert!(result.is_ok(), "Handler execution failed: {:?}", result);
 
         let tool_result = result.unwrap();
         assert!(tool_result.success);
         assert!(tool_result.output.contains("Agent created successfully"));
-        assert!(tool_result.output.contains("process-and-transform-data-files"));
+        assert!(
+            tool_result
+                .output
+                .contains("process-and-transform-data-files")
+        );
 
-        let expected_name = CreateAgentHandler::generate_agent_name(description);
-        let agent_path = temp_dir.path().join(format!(".cortex/agents/{}.toml", expected_name));
-        assert!(agent_path.exists(), "Agent file should exist at {:?}", agent_path);
+        let expected_name = CreateAgentHandler::sanitize_filename(description);
+        let agent_path = temp_dir
+            .path()
+            .join(format!(".cortex/agents/{}.toml", expected_name));
+        assert!(
+            agent_path.exists(),
+            "Agent file should exist at {:?}",
+            agent_path
+        );
 
         let content = std::fs::read_to_string(&agent_path).unwrap();
         assert!(content.contains("name = \"process-and-transform-data-files\""));
@@ -220,7 +225,7 @@ mod tests {
         });
 
         let result = handler.execute(args, &context).await;
-        
+
         if result.is_err() {
             assert!(true);
         } else {
@@ -245,7 +250,10 @@ mod tests {
 
         let err = result.unwrap_err();
         assert!(matches!(err, CortexError::InvalidInput(_)));
-        assert!(err.to_string().contains("Missing required parameter: description"));
+        assert!(
+            err.to_string()
+                .contains("Missing required parameter: description")
+        );
     }
 
     #[tokio::test]
@@ -301,9 +309,9 @@ mod tests {
         });
 
         let result = handler.execute(args, &context).await;
-        
+
         std::env::set_current_dir(&original_dir).unwrap();
-        
+
         if let Err(ref e) = result {
             eprintln!("Error: {:?}", e);
         }
@@ -312,9 +320,15 @@ mod tests {
         let tool_result = result.unwrap();
         assert!(tool_result.success);
 
-        let expected_name = CreateAgentHandler::generate_agent_name(description);
-        let agent_path = temp_dir.path().join(format!(".cortex/agents/{}.toml", expected_name));
-        assert!(agent_path.exists(), "Agent file should exist at {:?}", agent_path);
+        let expected_name = CreateAgentHandler::sanitize_filename(description);
+        let agent_path = temp_dir
+            .path()
+            .join(format!(".cortex/agents/{}.toml", expected_name));
+        assert!(
+            agent_path.exists(),
+            "Agent file should exist at {:?}",
+            agent_path
+        );
     }
 
     #[tokio::test]
@@ -332,18 +346,24 @@ mod tests {
         });
 
         let result1 = handler.execute(args.clone(), &context).await;
-        
+
         std::env::set_current_dir(&original_dir).unwrap();
-        
+
         assert!(result1.is_ok(), "First agent creation should succeed");
 
-        let agent_path = temp_dir.path().join(".cortex/agents/duplicate-agent-test-case.toml");
-        assert!(agent_path.exists(), "First agent file should exist at {:?}", agent_path);
+        let agent_path = temp_dir
+            .path()
+            .join(".cortex/agents/duplicate-agent-test-case.toml");
+        assert!(
+            agent_path.exists(),
+            "First agent file should exist at {:?}",
+            agent_path
+        );
 
         std::env::set_current_dir(temp_dir.path()).unwrap();
         let result2 = handler.execute(args, &context).await;
         std::env::set_current_dir(&original_dir).unwrap();
-        
+
         assert!(result2.is_err(), "Second agent creation should fail");
 
         let err = result2.unwrap_err();
@@ -352,25 +372,25 @@ mod tests {
     }
 
     #[test]
-    fn test_generate_agent_name() {
+    fn test_sanitize_filename() {
         assert_eq!(
-            CreateAgentHandler::generate_agent_name("Simple Test"),
+            CreateAgentHandler::sanitize_filename("Simple Test"),
             "simple-test"
         );
         assert_eq!(
-            CreateAgentHandler::generate_agent_name("Test with Special!@# Characters"),
+            CreateAgentHandler::sanitize_filename("Test with Special!@# Characters"),
             "test-with-special-characters"
         );
         assert_eq!(
-            CreateAgentHandler::generate_agent_name("Multiple   Spaces"),
+            CreateAgentHandler::sanitize_filename("Multiple   Spaces"),
             "multiple-spaces"
         );
         assert_eq!(
-            CreateAgentHandler::generate_agent_name("CamelCaseTest"),
+            CreateAgentHandler::sanitize_filename("CamelCaseTest"),
             "camelcasetest"
         );
         assert_eq!(
-            CreateAgentHandler::generate_agent_name("test_with_underscores"),
+            CreateAgentHandler::sanitize_filename("test_with_underscores"),
             "test_with_underscores"
         );
     }

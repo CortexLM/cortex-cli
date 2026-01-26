@@ -45,6 +45,7 @@ pub mod app_runner;
 pub mod card_handler;
 pub mod event_loop;
 pub mod handlers;
+pub mod login_screen;
 pub mod terminal;
 
 // App runner exports

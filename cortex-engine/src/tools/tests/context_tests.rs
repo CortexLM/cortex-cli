@@ -109,7 +109,7 @@ fn test_tool_context_resolve_path_parent() {
 #[test]
 fn test_tool_context_inherits_environment() {
     // Set a test env var
-    let test_key = "cortex_TEST_CONTEXT_VAR";
+    let test_key = "FABRIC_TEST_CONTEXT_VAR";
     let test_value = "test_value_123";
 
     // SAFETY: Test environment

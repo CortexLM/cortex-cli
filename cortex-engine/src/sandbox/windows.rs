@@ -74,7 +74,7 @@ impl WindowsBackend {
         policy: &SandboxPolicyType,
         writable_roots: &[WritableRoot],
     ) -> SandboxConfig {
-        let _writable_paths: Vec<PathBuf> = writable_roots.iter().map(|r| r.root.clone()).collect();
+        let writable_paths: Vec<PathBuf> = writable_roots.iter().map(|r| r.root.clone()).collect();
 
         SandboxConfig::new()
             .with_network(policy.has_full_network_access())
@@ -248,7 +248,7 @@ pub async fn spawn_sandboxed_process(
         let mut cmd = Command::new(&command[0]);
         cmd.args(&command[1..]).current_dir(cwd).envs(env);
 
-        return cmd.spawn().map_err(crate::error::CortexError::Io);
+        return cmd.spawn().map_err(|e| crate::error::CortexError::Io(e));
     }
 
     let config = WindowsBackend::create_sandbox_config(policy, writable_roots);
@@ -258,7 +258,7 @@ pub async fn spawn_sandboxed_process(
         Ok(sandbox) => {
             // Apply sandbox mitigations to current process first
             // (Job Object will be inherited by child)
-            if let Some(_job) = sandbox.job_object() {
+            if let Some(job) = sandbox.job_object() {
                 debug!("Windows sandbox: Job Object created for child process");
             }
 
@@ -275,7 +275,7 @@ pub async fn spawn_sandboxed_process(
                 cmd.env(CORTEX_SANDBOX_NETWORK_DISABLED_ENV_VAR, "1");
             }
 
-            cmd.spawn().map_err(crate::error::CortexError::Io)
+            cmd.spawn().map_err(|e| crate::error::CortexError::Io(e))
         }
         Err(e) => {
             warn!(
@@ -287,7 +287,7 @@ pub async fn spawn_sandboxed_process(
             let mut cmd = Command::new(&command[0]);
             cmd.args(&command[1..]).current_dir(cwd).envs(env);
 
-            cmd.spawn().map_err(crate::error::CortexError::Io)
+            cmd.spawn().map_err(|e| crate::error::CortexError::Io(e))
         }
     }
 }

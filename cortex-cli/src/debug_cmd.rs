@@ -10,14 +10,17 @@
 //! - Path inspection
 //! - Wait for conditions
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use clap::Parser;
-use cortex_common::dirs::get_cortex_home;
-use cortex_protocol::num_format::format_bytes;
+use cortex_engine::create_default_client;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
+
+use cortex_engine::list_sessions;
+use cortex_engine::rollout::get_rollout_path;
+use cortex_protocol::ConversationId;
 
 /// Debug CLI for Cortex.
 #[derive(Debug, Parser)]
@@ -76,10 +79,6 @@ struct ConfigDebugOutput {
     resolved: ResolvedConfig,
     locations: ConfigLocations,
     #[serde(skip_serializing_if = "Option::is_none")]
-    global_config_content: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    local_config_content: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     environment: Option<HashMap<String, String>>,
 }
 
@@ -89,7 +88,7 @@ struct ResolvedConfig {
     model: String,
     provider: String,
     cwd: PathBuf,
-    cortex_home: PathBuf,
+    fabric_home: PathBuf,
 }
 
 /// Config file locations.
@@ -104,7 +103,7 @@ struct ConfigLocations {
 async fn run_config(args: ConfigArgs) -> Result<()> {
     let config = cortex_engine::Config::default();
 
-    let global_config = config.cortex_home.join("config.toml");
+    let global_config = config.fabric_home.join("config.toml");
     let local_config = std::env::current_dir()
         .ok()
         .map(|d| d.join(".cortex/config.toml"));
@@ -113,56 +112,32 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         model: config.model.clone(),
         provider: config.model_provider_id.clone(),
         cwd: config.cwd.clone(),
-        cortex_home: config.cortex_home.clone(),
-    };
-
-    let global_config_exists = global_config.exists();
-    let local_config_exists = local_config.as_ref().is_some_and(|p| p.exists());
-
-    // Read config file contents if they exist
-    let global_config_content = if global_config_exists {
-        std::fs::read_to_string(&global_config).ok()
-    } else {
-        None
-    };
-
-    let local_config_content = if local_config_exists {
-        local_config
-            .as_ref()
-            .and_then(|p| std::fs::read_to_string(p).ok())
-    } else {
-        None
+        fabric_home: config.fabric_home.clone(),
     };
 
     let locations = ConfigLocations {
-        global_config_exists,
+        global_config_exists: global_config.exists(),
         global_config,
-        local_config_exists,
+        local_config_exists: local_config.as_ref().is_some_and(|p| p.exists()),
         local_config,
     };
 
     let environment = if args.env {
         let mut env_vars = HashMap::new();
-        let cortex_vars = [
-            "cortex_HOME",
-            "cortex_MODEL",
-            "cortex_PROVIDER",
-            "cortex_API_KEY",
-            "cortex_DEBUG",
-            "cortex_LOG_LEVEL",
-            "ANTHROPIC_API_KEY",
-            "OPENAI_API_KEY",
-            "GOOGLE_API_KEY",
-            "MISTRAL_API_KEY",
-            "GROQ_API_KEY",
-            "XAI_API_KEY",
-            "DEEPSEEK_API_KEY",
-            "OLLAMA_HOST",
+        let fabric_vars = [
+            "FABRIC_HOME",
+            "FABRIC_MODEL",
+            "FABRIC_PROVIDER",
+            "CORTEX_API_KEY",
+            "FABRIC_DEBUG",
+            "FABRIC_LOG_LEVEL",
+            "CORTEX_AUTH_TOKEN",
+            "CORTEX_API_URL",
             "EDITOR",
             "VISUAL",
             "SHELL",
         ];
-        for var in cortex_vars {
+        for var in fabric_vars {
             if let Ok(val) = std::env::var(var) {
                 // Mask API keys
                 let display_val = if var.contains("API_KEY") || var.contains("SECRET") {
@@ -185,8 +160,6 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
     let output = ConfigDebugOutput {
         resolved,
         locations,
-        global_config_content,
-        local_config_content,
         environment,
     };
 
@@ -198,7 +171,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         println!("  Model:       {}", output.resolved.model);
         println!("  Provider:    {}", output.resolved.provider);
         println!("  CWD:         {}", output.resolved.cwd.display());
-        println!("  Cortex Home: {}", output.resolved.cortex_home.display());
+        println!("  Cortex Home: {}", output.resolved.fabric_home.display());
         println!();
 
         println!("Config File Locations");
@@ -222,26 +195,6 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
                     "(not found)"
                 }
             );
-        }
-
-        // Display global config content
-        if let Some(ref content) = output.global_config_content {
-            println!();
-            println!("Global Config Content");
-            println!("{}", "-".repeat(40));
-            for line in content.lines() {
-                println!("  {}", line);
-            }
-        }
-
-        // Display local config content
-        if let Some(ref content) = output.local_config_content {
-            println!();
-            println!("Local Config Content");
-            println!("{}", "-".repeat(40));
-            for line in content.lines() {
-                println!("  {}", line);
-            }
         }
 
         if let Some(ref env) = output.environment {
@@ -301,8 +254,6 @@ struct FileMetadata {
     is_dir: bool,
     is_symlink: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
-    symlink_target: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     modified: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     created: Option<String>,
@@ -319,8 +270,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
     let exists = path.exists();
 
     let (metadata, error) = if exists {
-        // Use symlink_metadata to get info about the symlink itself, not the target
-        match std::fs::symlink_metadata(&path) {
+        match std::fs::metadata(&path) {
             Ok(meta) => {
                 let modified = meta
                     .modified()
@@ -331,22 +281,12 @@ async fn run_file(args: FileArgs) -> Result<()> {
                     .ok()
                     .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339());
 
-                // Get symlink target if this is a symlink
-                let symlink_target = if meta.file_type().is_symlink() {
-                    std::fs::read_link(&path)
-                        .ok()
-                        .map(|p| p.display().to_string())
-                } else {
-                    None
-                };
-
                 (
                     Some(FileMetadata {
                         size: meta.len(),
                         is_file: meta.is_file(),
                         is_dir: meta.is_dir(),
                         is_symlink: meta.file_type().is_symlink(),
-                        symlink_target,
                         modified,
                         created,
                         readonly: meta.permissions().readonly(),
@@ -364,7 +304,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
     let mime_type = if exists && path.is_file() {
         path.extension()
             .and_then(|ext| ext.to_str())
-            .map(guess_mime_type)
+            .map(|ext| guess_mime_type(ext))
     } else {
         None
     };
@@ -398,7 +338,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
             println!();
             println!("Metadata");
             println!("{}", "-".repeat(40));
-            println!("  Size:     {}", format_bytes(meta.size));
+            println!("  Size:     {}", format_size(meta.size));
             println!(
                 "  Type:     {}",
                 if meta.is_file {
@@ -411,9 +351,6 @@ async fn run_file(args: FileArgs) -> Result<()> {
                     "unknown"
                 }
             );
-            if let Some(ref target) = meta.symlink_target {
-                println!("  Target:   {}", target);
-            }
             println!("  Readonly: {}", meta.readonly);
             if let Some(ref modified) = meta.modified {
                 println!("  Modified: {}", modified);
@@ -549,6 +486,23 @@ fn detect_encoding_and_binary(path: &PathBuf) -> (Option<String>, Option<bool>) 
     let is_binary = Some(has_null);
 
     (encoding, is_binary)
+}
+
+/// Format file size in human-readable format.
+fn format_size(bytes: u64) -> String {
+    const KB: u64 = 1024;
+    const MB: u64 = KB * 1024;
+    const GB: u64 = MB * 1024;
+
+    if bytes >= GB {
+        format!("{:.2} GB ({} bytes)", bytes as f64 / GB as f64, bytes)
+    } else if bytes >= MB {
+        format!("{:.2} MB ({} bytes)", bytes as f64 / MB as f64, bytes)
+    } else if bytes >= KB {
+        format!("{:.2} KB ({} bytes)", bytes as f64 / KB as f64, bytes)
+    } else {
+        format!("{} bytes", bytes)
+    }
 }
 
 // =============================================================================
@@ -948,8 +902,8 @@ struct SkillCommand {
 }
 
 async fn run_skill(args: SkillArgs) -> Result<()> {
-    let cortex_home = get_cortex_home_or_default();
-    let skills_dir = cortex_home.join("skills");
+    let fabric_home = get_fabric_home();
+    let skills_dir = fabric_home.join("skills");
 
     // Try to find the skill
     let skill_path = if PathBuf::from(&args.name).exists() {
@@ -971,54 +925,54 @@ async fn run_skill(args: SkillArgs) -> Result<()> {
     let mut definition = None;
     let mut valid = false;
 
-    if let Some(ref path) = skill_path
-        && path.exists()
-    {
-        match std::fs::read_to_string(path) {
-            Ok(content) => {
-                // Try YAML first, then TOML
-                let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-                let parse_result: Result<SkillDefinition, String> = match ext {
-                    "yaml" | "yml" => serde_yaml::from_str(&content).map_err(|e| e.to_string()),
-                    "toml" => toml::from_str(&content).map_err(|e| e.to_string()),
-                    _ => {
-                        // Try YAML first, then TOML
-                        serde_yaml::from_str(&content)
-                            .map_err(|e| e.to_string())
-                            .or_else(|yaml_err| {
-                                toml::from_str(&content).map_err(|_| yaml_err) // Preserve YAML error since YAML is tried first
-                            })
-                    }
-                };
+    if let Some(ref path) = skill_path {
+        if path.exists() {
+            match std::fs::read_to_string(path) {
+                Ok(content) => {
+                    // Try YAML first, then TOML
+                    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+                    let parse_result: Result<SkillDefinition, String> = match ext {
+                        "yaml" | "yml" => serde_yaml::from_str(&content).map_err(|e| e.to_string()),
+                        "toml" => toml::from_str(&content).map_err(|e| e.to_string()),
+                        _ => {
+                            // Try YAML first, then TOML
+                            serde_yaml::from_str(&content)
+                                .map_err(|e| e.to_string())
+                                .or_else(|_| toml::from_str(&content).map_err(|e| e.to_string()))
+                        }
+                    };
 
-                match parse_result {
-                    Ok(def) => {
-                        // Validate the definition
-                        if def.name.is_empty() {
-                            warnings.push("Skill name is empty".to_string());
-                        }
-                        if def.description.is_empty() {
-                            warnings.push("Skill description is empty".to_string());
-                        }
-                        if def.commands.is_empty() {
-                            warnings.push("Skill has no commands".to_string());
-                        }
-                        for cmd in &def.commands {
-                            if cmd.command.is_none() {
-                                warnings
-                                    .push(format!("Command '{}' has no command defined", cmd.name));
+                    match parse_result {
+                        Ok(def) => {
+                            // Validate the definition
+                            if def.name.is_empty() {
+                                warnings.push("Skill name is empty".to_string());
                             }
+                            if def.description.is_empty() {
+                                warnings.push("Skill description is empty".to_string());
+                            }
+                            if def.commands.is_empty() {
+                                warnings.push("Skill has no commands".to_string());
+                            }
+                            for cmd in &def.commands {
+                                if cmd.command.is_none() {
+                                    warnings.push(format!(
+                                        "Command '{}' has no command defined",
+                                        cmd.name
+                                    ));
+                                }
+                            }
+                            valid = errors.is_empty();
+                            definition = Some(def);
                         }
-                        valid = errors.is_empty();
-                        definition = Some(def);
-                    }
-                    Err(e) => {
-                        errors.push(format!("Parse error: {}", e));
+                        Err(e) => {
+                            errors.push(format!("Parse error: {}", e));
+                        }
                     }
                 }
-            }
-            Err(e) => {
-                errors.push(format!("Read error: {}", e));
+                Err(e) => {
+                    errors.push(format!("Read error: {}", e));
+                }
             }
         }
     }
@@ -1124,8 +1078,8 @@ struct SnapshotInfo {
 }
 
 async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
-    let cortex_home = get_cortex_home_or_default();
-    let snapshots_dir = cortex_home.join("snapshots");
+    let fabric_home = get_fabric_home();
+    let snapshots_dir = fabric_home.join("snapshots");
 
     let snapshots_dir_exists = snapshots_dir.exists();
     let mut snapshot_count = 0;
@@ -1147,24 +1101,65 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
 
         // Get session-specific snapshots
         if let Some(ref session_id) = args.session {
+            // Validate session ID and check if session exists
+            let conversation_id: ConversationId = match session_id.parse() {
+                Ok(id) => id,
+                Err(_) => {
+                    // If parsing failed, check if it's a short ID (8 chars)
+                    if session_id.len() == 8 {
+                        // Try to find a session with matching prefix
+                        let sessions = list_sessions(&fabric_home)?;
+                        let matching: Vec<_> = sessions
+                            .iter()
+                            .filter(|s| s.id.starts_with(session_id))
+                            .collect();
+
+                        match matching.len() {
+                            0 => bail!("No session found with ID prefix: {session_id}"),
+                            1 => matching[0].id.parse().map_err(|_| {
+                                anyhow::anyhow!("Internal error: invalid session ID format")
+                            })?,
+                            _ => bail!(
+                                "Ambiguous session ID prefix '{}' matches {} sessions. Please provide more characters.",
+                                session_id,
+                                matching.len()
+                            ),
+                        }
+                    } else {
+                        bail!(
+                            "Invalid session ID: {session_id}. Expected full UUID or 8-character prefix."
+                        );
+                    }
+                }
+            };
+
+            // Check if session rollout file exists
+            let rollout_path = get_rollout_path(&fabric_home, &conversation_id);
+            if !rollout_path.exists() {
+                bail!("Session not found: {session_id}");
+            }
+
+            // Session exists, now search for its snapshots
             let mut snapshots = Vec::new();
+            let conversation_id_str = conversation_id.to_string();
             if let Ok(entries) = std::fs::read_dir(&snapshots_dir) {
                 for entry in entries.flatten() {
                     let filename = entry.file_name().to_string_lossy().to_string();
-                    if filename.contains(session_id)
-                        && let Ok(meta) = entry.metadata()
-                    {
-                        let modified = meta
-                            .modified()
-                            .ok()
-                            .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339())
-                            .unwrap_or_else(|| "unknown".to_string());
+                    // Match against the validated full conversation ID
+                    if filename.contains(&conversation_id_str) {
+                        if let Ok(meta) = entry.metadata() {
+                            let modified = meta
+                                .modified()
+                                .ok()
+                                .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339())
+                                .unwrap_or_else(|| "unknown".to_string());
 
-                        snapshots.push(SnapshotInfo {
-                            id: filename,
-                            timestamp: modified,
-                            size_bytes: meta.len(),
-                        });
+                            snapshots.push(SnapshotInfo {
+                                id: filename,
+                                timestamp: modified,
+                                size_bytes: meta.len(),
+                            });
+                        }
                     }
                 }
             }
@@ -1196,7 +1191,7 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
             }
         );
         println!("  Count:     {}", output.snapshot_count);
-        println!("  Total Size: {}", format_bytes(output.total_size_bytes));
+        println!("  Total Size: {}", format_size(output.total_size_bytes));
 
         if let Some(ref snapshots) = output.session_snapshots {
             println!();
@@ -1209,7 +1204,7 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
                     println!(
                         "  {} ({}) - {}",
                         snap.id,
-                        format_bytes(snap.size_bytes),
+                        format_size(snap.size_bytes),
                         snap.timestamp
                     );
                 }
@@ -1242,7 +1237,7 @@ pub struct PathsArgs {
 /// Paths debug output.
 #[derive(Debug, Serialize)]
 struct PathsDebugOutput {
-    cortex_home: PathInfo,
+    fabric_home: PathInfo,
     config_dir: PathInfo,
     data_dir: PathInfo,
     cache_dir: PathInfo,
@@ -1301,20 +1296,20 @@ fn dir_size(path: &PathBuf) -> Result<u64> {
 }
 
 async fn run_paths(args: PathsArgs) -> Result<()> {
-    let cortex_home = get_cortex_home_or_default();
+    let fabric_home = get_fabric_home();
 
     let output = PathsDebugOutput {
-        cortex_home: PathInfo::new(cortex_home.clone()),
-        config_dir: PathInfo::new(cortex_home.clone()),
-        data_dir: PathInfo::new(cortex_home.clone()),
-        cache_dir: PathInfo::new(cortex_home.join("cache")),
-        sessions_dir: PathInfo::new(cortex_home.join("sessions")),
-        plugins_dir: PathInfo::new(cortex_home.join("plugins")),
-        skills_dir: PathInfo::new(cortex_home.join("skills")),
-        agents_dir: PathInfo::new(cortex_home.join("agents")),
-        mcp_dir: PathInfo::new(cortex_home.join("mcp")),
-        logs_dir: PathInfo::new(cortex_home.join("logs")),
-        snapshots_dir: PathInfo::new(cortex_home.join("snapshots")),
+        fabric_home: PathInfo::new(fabric_home.clone()),
+        config_dir: PathInfo::new(fabric_home.clone()),
+        data_dir: PathInfo::new(fabric_home.clone()),
+        cache_dir: PathInfo::new(fabric_home.join("cache")),
+        sessions_dir: PathInfo::new(fabric_home.join("sessions")),
+        plugins_dir: PathInfo::new(fabric_home.join("plugins")),
+        skills_dir: PathInfo::new(fabric_home.join("skills")),
+        agents_dir: PathInfo::new(fabric_home.join("agents")),
+        mcp_dir: PathInfo::new(fabric_home.join("mcp")),
+        logs_dir: PathInfo::new(fabric_home.join("logs")),
+        snapshots_dir: PathInfo::new(fabric_home.join("snapshots")),
         temp_dir: PathInfo::new(std::env::temp_dir().join("Cortex")),
     };
 
@@ -1327,7 +1322,7 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
         println!("{}", "-".repeat(70));
 
         let paths = [
-            ("Cortex Home", &output.cortex_home),
+            ("Cortex Home", &output.fabric_home),
             ("Config", &output.config_dir),
             ("Data", &output.data_dir),
             ("Cache", &output.cache_dir),
@@ -1350,10 +1345,10 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
                 path_display
             };
             println!("{:<20} {:<40} {:>8}", name, path_truncated, status);
-            if let Some(size) = info.size_bytes
-                && size > 0
-            {
-                println!("{:>62}", format!("({} )", format_bytes(size)));
+            if let Some(size) = info.size_bytes {
+                if size > 0 {
+                    println!("{:>62}", format!("({} )", format_size(size)));
+                }
             }
         }
     }
@@ -1368,13 +1363,9 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
 /// Arguments for wait subcommand.
 #[derive(Debug, Parser)]
 pub struct WaitArgs {
-    /// Wait for LSP to be ready (default: rust-analyzer).
+    /// Wait for LSP to be ready.
     #[arg(long)]
     pub lsp_ready: bool,
-
-    /// LSP server to wait for (e.g., rust-analyzer, typescript-language-server, pyright, gopls).
-    #[arg(long, default_value = "rust-analyzer")]
-    pub lsp_server: String,
 
     /// Wait for server to be ready.
     #[arg(long)]
@@ -1410,16 +1401,26 @@ struct WaitResult {
 async fn run_wait(args: WaitArgs) -> Result<()> {
     let start = std::time::Instant::now();
     let timeout = Duration::from_secs(args.timeout);
-    let interval = Duration::from_millis(args.interval);
+
+    // Validate interval: minimum 100ms to prevent high CPU usage
+    // Treat 0 as default (500ms)
+    let interval_ms = if args.interval == 0 {
+        500
+    } else if args.interval < 100 {
+        100
+    } else {
+        args.interval
+    };
+    let interval = Duration::from_millis(interval_ms);
 
     let (condition, success, error) = if args.lsp_ready {
-        // Wait for LSP - check if the specified LSP server is available
-        let condition = format!("lsp_ready ({})", args.lsp_server);
+        // Wait for LSP - check if rust-analyzer or similar is available
+        let condition = "lsp_ready".to_string();
         let mut success = false;
         let mut error = None;
 
         while start.elapsed() < timeout {
-            let (available, _, _) = check_command_installed(&args.lsp_server).await;
+            let (available, _, _) = check_command_installed("rust-analyzer").await;
             if available {
                 success = true;
                 break;
@@ -1428,7 +1429,7 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
         }
 
         if !success {
-            error = Some(format!("Timeout waiting for LSP: {}", args.lsp_server));
+            error = Some("Timeout waiting for LSP".to_string());
         }
 
         (condition, success, error)
@@ -1438,9 +1439,7 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
         let mut success = false;
         let mut error = None;
 
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_secs(5))
-            .build()?;
+        let client = create_default_client()?;
 
         while start.elapsed() < timeout {
             match client.get(&args.server_url).send().await {
@@ -1499,9 +1498,11 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
 // Main entry point
 // =============================================================================
 
-/// Get the Cortex home directory, with fallback.
-fn get_cortex_home_or_default() -> PathBuf {
-    get_cortex_home().unwrap_or_else(|| PathBuf::from(".cortex"))
+/// Get the fabric home directory.
+fn get_fabric_home() -> PathBuf {
+    dirs::home_dir()
+        .map(|h| h.join(".cortex"))
+        .unwrap_or_else(|| PathBuf::from(".cortex"))
 }
 
 impl DebugCli {
@@ -1533,9 +1534,9 @@ mod tests {
     }
 
     #[test]
-    fn test_format_bytes() {
-        assert_eq!(format_bytes(500), "500 B");
-        assert_eq!(format_bytes(1024), "1.0 KB");
-        assert_eq!(format_bytes(1048576), "1.0 MB");
+    fn test_format_size() {
+        assert_eq!(format_size(500), "500 bytes");
+        assert_eq!(format_size(1024), "1.00 KB (1024 bytes)");
+        assert_eq!(format_size(1048576), "1.00 MB (1048576 bytes)");
     }
 }

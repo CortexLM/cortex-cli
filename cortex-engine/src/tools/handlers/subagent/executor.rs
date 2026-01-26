@@ -256,7 +256,7 @@ impl SubagentExecutor {
 
         // Build user message containing the task
         // This follows OpenCode's pattern where the task is a conversation, not system config
-        let user_task_message = if let Some(ref _agent) = custom_agent {
+        let user_task_message = if let Some(ref agent) = custom_agent {
             // For custom agents, format task with context
             let mut message = format!(
                 "## Task\n{}\n\n## Instructions\n{}",
@@ -751,10 +751,6 @@ mod tests {
             _request: crate::client::types::CompletionRequest,
         ) -> crate::error::Result<crate::client::types::CompletionResponse> {
             Err(crate::error::CortexError::Internal("Mock".into()))
-        }
-
-        async fn validate_auth(&self) -> crate::error::Result<()> {
-            Ok(())
         }
     }
 }

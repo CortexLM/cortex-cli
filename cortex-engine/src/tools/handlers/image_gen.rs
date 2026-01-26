@@ -16,6 +16,7 @@ use serde_json::{Value, json};
 use super::{ToolContext, ToolHandler, ToolResult};
 use crate::error::{CortexError, Result};
 use crate::tools::spec::ToolDefinition;
+use cortex_common::create_client_with_timeout;
 
 // ============================================================================
 // Core Types
@@ -302,18 +303,15 @@ impl ImageGenTool {
     pub fn new() -> Self {
         Self {
             openai_key: std::env::var("OPENAI_API_KEY")
-                .or_else(|_| std::env::var("cortex_OPENAI_API_KEY"))
+                .or_else(|_| std::env::var("FABRIC_OPENAI_API_KEY"))
                 .ok(),
             stability_key: std::env::var("STABILITY_API_KEY")
-                .or_else(|_| std::env::var("cortex_STABILITY_API_KEY"))
+                .or_else(|_| std::env::var("FABRIC_STABILITY_API_KEY"))
                 .ok(),
             replicate_key: std::env::var("REPLICATE_API_TOKEN")
-                .or_else(|_| std::env::var("cortex_REPLICATE_API_TOKEN"))
+                .or_else(|_| std::env::var("FABRIC_REPLICATE_API_TOKEN"))
                 .ok(),
-            client: reqwest::Client::builder()
-                .timeout(Duration::from_secs(300)) // 5 minutes for generation
-                .build()
-                .unwrap_or_else(|_| reqwest::Client::new()),
+            client: create_client_with_timeout(Duration::from_secs(300)).expect("HTTP client"),
         }
     }
 
@@ -327,10 +325,7 @@ impl ImageGenTool {
             openai_key,
             stability_key,
             replicate_key,
-            client: reqwest::Client::builder()
-                .timeout(Duration::from_secs(300))
-                .build()
-                .unwrap_or_else(|_| reqwest::Client::new()),
+            client: create_client_with_timeout(Duration::from_secs(300)).expect("HTTP client"),
         }
     }
 
@@ -1007,12 +1002,9 @@ impl ImageEditTool {
     pub fn new() -> Self {
         Self {
             openai_key: std::env::var("OPENAI_API_KEY")
-                .or_else(|_| std::env::var("cortex_OPENAI_API_KEY"))
+                .or_else(|_| std::env::var("FABRIC_OPENAI_API_KEY"))
                 .ok(),
-            client: reqwest::Client::builder()
-                .timeout(Duration::from_secs(300))
-                .build()
-                .unwrap_or_else(|_| reqwest::Client::new()),
+            client: create_client_with_timeout(Duration::from_secs(300)).expect("HTTP client"),
         }
     }
 

@@ -2,14 +2,14 @@
 //!
 //! This crate provides:
 //! - REST API for managing sessions and conversations
-//! - WebSocket API for real-time streaming using real Cortex-core Sessions
+//! - WebSocket API for real-time streaming using real fabric-core Sessions
 //! - Authentication and authorization
 //! - Rate limiting and request validation
 //! - Health checks and metrics
 //! - Static file serving for web UI
 //! - mDNS/Bonjour service discovery for automatic server discovery
 //!
-//! The server uses Cortex-core's Session system to provide the same
+//! The server uses fabric-core's Session system to provide the same
 //! tool execution capabilities as the CLI (Execute, Read, Create, Edit, etc.)
 
 #![deny(clippy::print_stdout, clippy::print_stderr)]
@@ -54,6 +54,13 @@ pub async fn run_with_shutdown<F>(config: ServerConfig, shutdown: F) -> anyhow::
 where
     F: std::future::Future<Output = ()> + Send + 'static,
 {
+    // Warn if authentication is disabled
+    if !config.auth.enabled {
+        warn!("Server running without authentication!");
+        warn!("Anyone on the network can access this server.");
+        warn!("Use --auth to enable authentication.");
+    }
+
     let state = AppState::new(config.clone()).await?;
     let app = create_router(state);
 

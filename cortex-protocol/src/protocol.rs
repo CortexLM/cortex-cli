@@ -1,7 +1,9 @@
-//! Core protocol types for Cortex session communication.
+//! Core protocol types for Fabric session communication.
 //!
 //! Uses a SQ (Submission Queue) / EQ (Event Queue) pattern to asynchronously
 //! communicate between user and agent.
+
+#![allow(clippy::collapsible_if)]
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -24,7 +26,7 @@ pub const USER_INSTRUCTIONS_OPEN_TAG: &str = "<user_instructions>";
 pub const USER_INSTRUCTIONS_CLOSE_TAG: &str = "</user_instructions>";
 pub const ENVIRONMENT_CONTEXT_OPEN_TAG: &str = "<environment_context>";
 pub const ENVIRONMENT_CONTEXT_CLOSE_TAG: &str = "</environment_context>";
-pub const USER_MESSAGE_BEGIN: &str = "## My request for Cortex:";
+pub const USER_MESSAGE_BEGIN: &str = "## My request for Fabric:";
 
 // ============================================================
 // Submission Queue (User -> Agent)
@@ -364,8 +366,10 @@ impl WritableRoot {
         for component in path.components() {
             match component {
                 Component::ParentDir => {
-                    if !normalized.pop() && !path.is_absolute() {
-                        normalized.push("..");
+                    if !normalized.pop() {
+                        if !path.is_absolute() {
+                            normalized.push("..");
+                        }
                     }
                 }
                 Component::CurDir => {}
@@ -445,29 +449,31 @@ impl WritableRoot {
         }
 
         // Additional check: verify symlinks don't escape the root
-        if path.exists()
-            && let Ok(metadata) = std::fs::symlink_metadata(path)
-            && metadata.file_type().is_symlink()
-            && let Ok(target) = std::fs::read_link(path)
-        {
-            let absolute_target = if target.is_absolute() {
-                target
-            } else {
-                path.parent().map(|p| p.join(&target)).unwrap_or(target)
-            };
+        if path.exists() {
+            if let Ok(metadata) = std::fs::symlink_metadata(path) {
+                if metadata.file_type().is_symlink() {
+                    if let Ok(target) = std::fs::read_link(path) {
+                        let absolute_target = if target.is_absolute() {
+                            target
+                        } else {
+                            path.parent().map(|p| p.join(&target)).unwrap_or(target)
+                        };
 
-            let target_canonical = if absolute_target.exists() {
-                match absolute_target.canonicalize() {
-                    Ok(p) => p,
-                    Err(_) => Self::normalize_path(&absolute_target),
+                        let target_canonical = if absolute_target.exists() {
+                            match absolute_target.canonicalize() {
+                                Ok(p) => p,
+                                Err(_) => Self::normalize_path(&absolute_target),
+                            }
+                        } else {
+                            Self::normalize_path(&absolute_target)
+                        };
+
+                        // Symlink target must also be within root
+                        if !target_canonical.starts_with(&canonical_root) {
+                            return false;
+                        }
+                    }
                 }
-            } else {
-                Self::normalize_path(&absolute_target)
-            };
-
-            // Symlink target must also be within root
-            if !target_canonical.starts_with(&canonical_root) {
-                return false;
             }
         }
 
@@ -1152,10 +1158,11 @@ impl MessageWithParts {
                 state,
                 ..
             } = &mut part.part
-                && cid == call_id
             {
-                *state = new_state;
-                return true;
+                if cid == call_id {
+                    *state = new_state;
+                    return true;
+                }
             }
         }
         false
@@ -1176,18 +1183,19 @@ impl MessageWithParts {
                 output: out,
                 ..
             } = &mut part.part
-                && cid == call_id
             {
-                *state = ToolState::Completed {
-                    title,
-                    metadata,
-                    attachments: None,
-                };
-                *out = Some(output);
-                if let Some(timing) = &mut part.timing {
-                    timing.complete();
+                if cid == call_id {
+                    *state = ToolState::Completed {
+                        title,
+                        metadata,
+                        attachments: None,
+                    };
+                    *out = Some(output);
+                    if let Some(timing) = &mut part.timing {
+                        timing.complete();
+                    }
+                    return true;
                 }
-                return true;
             }
         }
         false
@@ -1202,17 +1210,18 @@ impl MessageWithParts {
                 error,
                 ..
             } = &mut part.part
-                && cid == call_id
             {
-                *state = ToolState::Error {
-                    message: error_msg.clone(),
-                    metadata: None,
-                };
-                *error = Some(error_msg);
-                if let Some(timing) = &mut part.timing {
-                    timing.complete();
+                if cid == call_id {
+                    *state = ToolState::Error {
+                        message: error_msg.clone(),
+                        metadata: None,
+                    };
+                    *error = Some(error_msg);
+                    if let Some(timing) = &mut part.timing {
+                        timing.complete();
+                    }
+                    return true;
                 }
-                return true;
             }
         }
         false
@@ -1306,7 +1315,7 @@ pub enum TurnAbortReason {
 pub struct ErrorEvent {
     pub message: String,
     #[serde(default)]
-    pub cortex_error_info: Option<CortexErrorInfo>,
+    pub fabric_error_info: Option<CortexErrorInfo>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, JsonSchema)]
@@ -1334,7 +1343,7 @@ pub struct WarningEvent {
 pub struct StreamErrorEvent {
     pub message: String,
     #[serde(default)]
-    pub cortex_error_info: Option<CortexErrorInfo>,
+    pub fabric_error_info: Option<CortexErrorInfo>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, JsonSchema)]
@@ -2141,7 +2150,7 @@ mod tests {
     #[test]
     fn test_message_with_parts() {
         let session_id = ConversationId::new();
-        let mut message = MessageWithParts::user("msg_1".to_string(), session_id.clone());
+        let mut message = MessageWithParts::user("msg_1".to_string(), session_id);
 
         // Add a text part
         message.add_text("part_1".to_string(), "Hello!".to_string());
@@ -2181,7 +2190,7 @@ mod tests {
     fn test_part_updated_event() {
         let session_id = ConversationId::new();
         let event = PartUpdatedEvent {
-            session_id: session_id.clone(),
+            session_id,
             message_id: "msg_1".to_string(),
             part_index: 0,
             part_id: "part_1".to_string(),

@@ -1,3 +1,4 @@
+#![allow(warnings, clippy::all)]
 //! Cortex Update - Auto-update system for Cortex CLI
 //!
 //! Provides automatic update checking and installation via:

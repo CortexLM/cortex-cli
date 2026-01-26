@@ -1,8 +1,8 @@
 //! Custom command file loader.
 //!
 //! Loads custom commands from markdown files with YAML frontmatter:
-//! - Personal: ~/.cortex/commands/*.md
-//! - Project: .cortex/commands/*.md
+//! - Personal: ~/.fabric/commands/*.md
+//! - Project: .fabric/commands/*.md
 //!
 //! File format:
 //! ```markdown
@@ -42,7 +42,9 @@ pub fn load_command_file(path: &Path, source: CommandSource) -> Result<CustomCom
         source_path: Some(path.to_path_buf()),
     };
 
-    command.validate().map_err(CortexError::InvalidInput)?;
+    command
+        .validate()
+        .map_err(|e| CortexError::InvalidInput(e))?;
 
     Ok(command)
 }
@@ -106,14 +108,14 @@ pub fn scan_directory(dir: &Path, source: CommandSource) -> Result<Vec<CustomCom
     Ok(commands)
 }
 
-/// Get the personal commands directory (~/.cortex/commands/).
-pub fn personal_commands_dir(cortex_home: &Path) -> PathBuf {
-    cortex_home.join("commands")
+/// Get the personal commands directory (~/.fabric/commands/).
+pub fn personal_commands_dir(fabric_home: &Path) -> PathBuf {
+    fabric_home.join("commands")
 }
 
-/// Get the project commands directory (.cortex/commands/).
+/// Get the project commands directory (.fabric/commands/).
 pub fn project_commands_dir(project_root: &Path) -> PathBuf {
-    project_root.join(".cortex").join("commands")
+    project_root.join(".fabric").join("commands")
 }
 
 /// Generate command file content from a CustomCommand.

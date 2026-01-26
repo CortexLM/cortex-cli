@@ -5,6 +5,22 @@
 
 use ratatui::prelude::*;
 use ratatui::widgets::{Block, Borders, Clear, Paragraph, Widget};
+use unicode_segmentation::UnicodeSegmentation;
+
+use crate::ui::text_utils::{MIN_TERMINAL_WIDTH, truncate_with_ellipsis};
+
+/// Converts a grapheme index to a byte offset in a string.
+fn grapheme_to_byte_offset(s: &str, grapheme_idx: usize) -> usize {
+    s.grapheme_indices(true)
+        .nth(grapheme_idx)
+        .map(|(byte_idx, _)| byte_idx)
+        .unwrap_or(s.len())
+}
+
+/// Returns the number of graphemes in a string.
+fn grapheme_count(s: &str) -> usize {
+    s.graphemes(true).count()
+}
 
 // ============================================================
 // FIELD KIND
@@ -141,9 +157,10 @@ impl FormField {
     }
 
     /// Sets the initial value.
+    /// Cursor is positioned at the end (in grapheme units).
     pub fn with_value(mut self, value: impl Into<String>) -> Self {
         let val = value.into();
-        self.cursor_pos = val.len();
+        self.cursor_pos = grapheme_count(&val);
         self.value = val;
         self
     }
@@ -237,17 +254,20 @@ impl FormState {
     }
 
     /// Handles a character input for the current field.
+    /// Uses grapheme-based cursor positioning for proper Unicode support.
     pub fn handle_char(&mut self, c: char) {
         if self.focus_index < self.fields.len() {
             let field = &mut self.fields[self.focus_index];
             match &field.kind {
                 FieldKind::Text | FieldKind::Secret => {
-                    field.value.insert(field.cursor_pos, c);
+                    let byte_offset = grapheme_to_byte_offset(&field.value, field.cursor_pos);
+                    field.value.insert(byte_offset, c);
                     field.cursor_pos += 1;
                 }
                 FieldKind::Number => {
                     if c.is_ascii_digit() || (c == '-' && field.cursor_pos == 0) || c == '.' {
-                        field.value.insert(field.cursor_pos, c);
+                        let byte_offset = grapheme_to_byte_offset(&field.value, field.cursor_pos);
+                        field.value.insert(byte_offset, c);
                         field.cursor_pos += 1;
                     }
                 }
@@ -259,14 +279,18 @@ impl FormState {
     }
 
     /// Handles backspace for the current field.
+    /// Uses grapheme-based deletion for proper Unicode/emoji support.
     pub fn handle_backspace(&mut self) {
         if self.focus_index < self.fields.len() {
             let field = &mut self.fields[self.focus_index];
             match &field.kind {
                 FieldKind::Text | FieldKind::Secret | FieldKind::Number => {
                     if field.cursor_pos > 0 {
-                        field.cursor_pos -= 1;
-                        field.value.remove(field.cursor_pos);
+                        let new_cursor_pos = field.cursor_pos - 1;
+                        let start_byte = grapheme_to_byte_offset(&field.value, new_cursor_pos);
+                        let end_byte = grapheme_to_byte_offset(&field.value, field.cursor_pos);
+                        field.value.replace_range(start_byte..end_byte, "");
+                        field.cursor_pos = new_cursor_pos;
                     }
                 }
                 FieldKind::Toggle | FieldKind::Select(_) => {
@@ -277,6 +301,7 @@ impl FormState {
     }
 
     /// Handles left arrow key.
+    /// Cursor position is in grapheme units for proper Unicode support.
     pub fn handle_left(&mut self) {
         if self.focus_index < self.fields.len() {
             let field = &mut self.fields[self.focus_index];
@@ -301,12 +326,14 @@ impl FormState {
     }
 
     /// Handles right arrow key.
+    /// Cursor position is in grapheme units for proper Unicode support.
     pub fn handle_right(&mut self) {
         if self.focus_index < self.fields.len() {
             let field = &mut self.fields[self.focus_index];
             match &field.kind {
                 FieldKind::Text | FieldKind::Secret | FieldKind::Number => {
-                    if field.cursor_pos < field.value.len() {
+                    let total_graphemes = grapheme_count(&field.value);
+                    if field.cursor_pos < total_graphemes {
                         field.cursor_pos += 1;
                     }
                 }
@@ -343,6 +370,59 @@ impl FormState {
     /// Returns true if submit button is focused.
     pub fn is_submit_focused(&self) -> bool {
         self.focus_index == self.fields.len()
+    }
+
+    /// Returns true if all required fields have values and the form can be submitted.
+    ///
+    /// For text, number, and secret fields, checks that the value is non-empty.
+    /// For toggle fields, always returns true (they have a default state).
+    /// For select fields, always returns true (they have a default selection).
+    pub fn can_submit(&self) -> bool {
+        self.fields.iter().all(|field| {
+            if !field.required {
+                return true;
+            }
+            match &field.kind {
+                FieldKind::Text | FieldKind::Secret | FieldKind::Number => {
+                    !field.value.trim().is_empty()
+                }
+                FieldKind::Toggle | FieldKind::Select(_) => true,
+            }
+        })
+    }
+
+    /// Handles pasted text for the current field.
+    /// Uses grapheme-based cursor positioning for proper Unicode support.
+    pub fn handle_paste(&mut self, text: &str) {
+        if self.focus_index < self.fields.len() {
+            let field = &mut self.fields[self.focus_index];
+            match &field.kind {
+                FieldKind::Text | FieldKind::Secret => {
+                    let byte_offset = grapheme_to_byte_offset(&field.value, field.cursor_pos);
+                    field.value.insert_str(byte_offset, text);
+                    field.cursor_pos += grapheme_count(text);
+                }
+                FieldKind::Number => {
+                    // Only insert valid numeric characters from pasted text
+                    let filtered: String = text
+                        .chars()
+                        .filter(|c| {
+                            c.is_ascii_digit()
+                                || (*c == '-' && field.cursor_pos == 0 && field.value.is_empty())
+                                || *c == '.'
+                        })
+                        .collect();
+                    if !filtered.is_empty() {
+                        let byte_offset = grapheme_to_byte_offset(&field.value, field.cursor_pos);
+                        field.value.insert_str(byte_offset, &filtered);
+                        field.cursor_pos += grapheme_count(&filtered);
+                    }
+                }
+                FieldKind::Toggle | FieldKind::Select(_) => {
+                    // These don't accept paste input
+                }
+            }
+        }
     }
 }
 
@@ -425,6 +505,12 @@ impl<'a> Widget for FormModal<'a> {
         // Calculate modal area (centered, 60% width, 70% height)
         let modal_area = Self::centered_rect(area, 60, 70);
 
+        // Early return if modal is too narrow or short
+        let min_modal_width = MIN_TERMINAL_WIDTH.min(30);
+        if modal_area.width < min_modal_width || modal_area.height < 5 {
+            return;
+        }
+
         // Clear the background for opaque rendering
         Clear.render(modal_area, buf);
 
@@ -472,10 +558,14 @@ impl<'a> Widget for FormModal<'a> {
                 1,
             );
 
+            // Truncate label to fit available width
+            let max_label_width = label_area.width as usize;
             let label_text = if field.required {
-                format!("{} *", field.label)
+                let base_label =
+                    truncate_with_ellipsis(&field.label, max_label_width.saturating_sub(2));
+                format!("{} *", base_label)
             } else {
-                field.label.clone()
+                truncate_with_ellipsis(&field.label, max_label_width)
             };
 
             Paragraph::new(label_text)
@@ -533,10 +623,17 @@ impl<'a> Widget for FormModal<'a> {
                     } else {
                         ""
                     };
-                    let val = format!("{} v", current); // dropdown indicator
+                    // Truncate option text if needed, leaving space for dropdown indicator
+                    let max_opt_width = input_area.width.saturating_sub(3) as usize;
+                    let truncated_current = truncate_with_ellipsis(current, max_opt_width);
+                    let val = format!("{} v", truncated_current);
                     (val, Style::default().fg(self.colors.text))
                 }
             };
+
+            // Truncate display value to fit input area
+            let max_value_width = input_area.width as usize;
+            let display_value = truncate_with_ellipsis(&display_value, max_value_width);
 
             // Draw input background
             let input_bg_style = if is_focused {
@@ -564,14 +661,15 @@ impl<'a> Widget for FormModal<'a> {
                 match &field.kind {
                     FieldKind::Text | FieldKind::Secret | FieldKind::Number => {
                         let cursor_x = input_area.x + field.cursor_pos as u16;
-                        if cursor_x < input_area.x + input_area.width
-                            && let Some(cell) = buf.cell_mut(Position::new(cursor_x, input_area.y))
-                        {
-                            cell.set_style(
-                                Style::default()
-                                    .bg(self.colors.accent)
-                                    .fg(self.colors.background),
-                            );
+                        if cursor_x < input_area.x + input_area.width {
+                            if let Some(cell) = buf.cell_mut(Position::new(cursor_x, input_area.y))
+                            {
+                                cell.set_style(
+                                    Style::default()
+                                        .bg(self.colors.accent)
+                                        .fg(self.colors.background),
+                                );
+                            }
                         }
                     }
                     _ => {}
@@ -750,5 +848,228 @@ mod tests {
         assert_eq!(centered.height, 25);
         assert_eq!(centered.x, 25);
         assert_eq!(centered.y, 12);
+    }
+
+    #[test]
+    fn test_handle_paste_text_field() {
+        let fields = vec![FormField::text("api_key", "API Key")];
+        let mut state = FormState::new("Test", "cmd", fields);
+
+        state.handle_paste("sk-abc123");
+        assert_eq!(state.fields[0].value, "sk-abc123");
+        assert_eq!(state.fields[0].cursor_pos, 9);
+
+        // Paste more at cursor position
+        state.handle_paste("-xyz");
+        assert_eq!(state.fields[0].value, "sk-abc123-xyz");
+        assert_eq!(state.fields[0].cursor_pos, 13);
+    }
+
+    #[test]
+    fn test_handle_paste_secret_field() {
+        let fields = vec![FormField::secret("password", "Password")];
+        let mut state = FormState::new("Test", "cmd", fields);
+
+        state.handle_paste("secret123");
+        assert_eq!(state.fields[0].value, "secret123");
+        assert_eq!(state.fields[0].cursor_pos, 9);
+    }
+
+    #[test]
+    fn test_handle_paste_number_field_filters_invalid() {
+        let fields = vec![FormField::number("port", "Port")];
+        let mut state = FormState::new("Test", "cmd", fields);
+
+        // Paste mixed content - only digits should be kept
+        state.handle_paste("abc123def");
+        assert_eq!(state.fields[0].value, "123");
+        assert_eq!(state.fields[0].cursor_pos, 3);
+    }
+
+    #[test]
+    fn test_handle_paste_does_nothing_for_toggle() {
+        let fields = vec![FormField::toggle("enabled", "Enabled")];
+        let mut state = FormState::new("Test", "cmd", fields);
+
+        state.handle_paste("some text");
+        assert_eq!(state.fields[0].value, "");
+        assert!(!state.fields[0].toggle_state);
+    }
+
+    #[test]
+    fn test_can_submit_with_no_required_fields() {
+        let fields = vec![
+            FormField::text("name", "Name"),
+            FormField::text("email", "Email"),
+        ];
+        let state = FormState::new("Test", "cmd", fields);
+
+        // Should be submittable even with empty optional fields
+        assert!(state.can_submit());
+    }
+
+    #[test]
+    fn test_can_submit_with_required_field_empty() {
+        let fields = vec![
+            FormField::text("name", "Name").required(),
+            FormField::text("email", "Email"),
+        ];
+        let state = FormState::new("Test", "cmd", fields);
+
+        // Required field is empty, should NOT be submittable
+        assert!(!state.can_submit());
+    }
+
+    #[test]
+    fn test_can_submit_with_required_field_filled() {
+        let fields = vec![
+            FormField::text("name", "Name")
+                .required()
+                .with_value("John"),
+            FormField::text("email", "Email"),
+        ];
+        let state = FormState::new("Test", "cmd", fields);
+
+        // Required field is filled, should be submittable
+        assert!(state.can_submit());
+    }
+
+    #[test]
+    fn test_can_submit_with_whitespace_only_required_field() {
+        let fields = vec![FormField::text("name", "Name").required().with_value("   ")];
+        let state = FormState::new("Test", "cmd", fields);
+
+        // Whitespace-only values should NOT count as filled
+        assert!(!state.can_submit());
+    }
+
+    #[test]
+    fn test_can_submit_with_required_toggle_field() {
+        let fields = vec![FormField::toggle("enabled", "Enabled").required()];
+        let state = FormState::new("Test", "cmd", fields);
+
+        // Toggle fields always have a valid state (ON or OFF)
+        assert!(state.can_submit());
+    }
+
+    #[test]
+    fn test_can_submit_with_required_select_field() {
+        let fields =
+            vec![FormField::select("color", "Color", vec!["red".into(), "blue".into()]).required()];
+        let state = FormState::new("Test", "cmd", fields);
+
+        // Select fields always have a valid selection (first option by default)
+        assert!(state.can_submit());
+    }
+
+    #[test]
+    fn test_can_submit_goto_form() {
+        // Simulates the /goto command form with an empty required number field
+        let fields = vec![
+            FormField::number("message_number", "Message Number")
+                .required()
+                .with_placeholder("Enter message number..."),
+        ];
+        let state = FormState::new("Go To Message", "goto", fields);
+
+        // Empty required field - should NOT be submittable
+        assert!(!state.can_submit());
+    }
+
+    #[test]
+    fn test_can_submit_goto_form_with_value() {
+        // Simulates the /goto command form with a filled required number field
+        let fields = vec![
+            FormField::number("message_number", "Message Number")
+                .required()
+                .with_value("5"),
+        ];
+        let state = FormState::new("Go To Message", "goto", fields);
+
+        // Required field is filled - should be submittable
+        assert!(state.can_submit());
+    }
+
+    #[test]
+    fn test_emoji_input_and_backspace() {
+        // Test that emoji characters (multi-byte graphemes) are handled correctly
+        let fields = vec![FormField::text("message", "Message")];
+        let mut state = FormState::new("Test", "cmd", fields);
+
+        // Type some text with emoji
+        state.handle_char('H');
+        state.handle_char('i');
+        state.handle_char(' ');
+        // Insert emoji character by character (as typed)
+        for c in "🎉".chars() {
+            state.handle_char(c);
+        }
+        state.handle_char('!');
+
+        assert_eq!(state.fields[0].value, "Hi 🎉!");
+        // Cursor should be at grapheme position 5 (H, i, space, 🎉, !)
+        assert_eq!(state.fields[0].cursor_pos, 5);
+
+        // Backspace should delete the '!' (single character)
+        state.handle_backspace();
+        assert_eq!(state.fields[0].value, "Hi 🎉");
+        assert_eq!(state.fields[0].cursor_pos, 4);
+
+        // Backspace should delete the entire emoji (one grapheme)
+        state.handle_backspace();
+        assert_eq!(state.fields[0].value, "Hi ");
+        assert_eq!(state.fields[0].cursor_pos, 3);
+    }
+
+    #[test]
+    fn test_compound_emoji_deletion() {
+        // Test compound emoji like flag or skin tone emoji
+        let fields = vec![FormField::text("message", "Message")];
+        let mut state = FormState::new("Test", "cmd", fields);
+
+        // Paste a compound emoji (family emoji - multiple code points)
+        state.handle_paste("Hello 👨‍👩‍👧!");
+
+        // The family emoji is one grapheme cluster
+        let expected_graphemes = grapheme_count("Hello 👨‍👩‍👧!");
+        assert_eq!(state.fields[0].cursor_pos, expected_graphemes);
+
+        // Backspace should delete '!'
+        state.handle_backspace();
+        assert_eq!(state.fields[0].value, "Hello 👨‍👩‍👧");
+
+        // Backspace should delete the entire family emoji (one grapheme)
+        state.handle_backspace();
+        assert_eq!(state.fields[0].value, "Hello ");
+    }
+
+    #[test]
+    fn test_cursor_movement_with_emoji() {
+        let fields = vec![FormField::text("message", "Message").with_value("A🎉B")];
+        let mut state = FormState::new("Test", "cmd", fields);
+
+        // Cursor starts at end (position 3: A, 🎉, B)
+        assert_eq!(state.fields[0].cursor_pos, 3);
+
+        // Move left once (to after 🎉)
+        state.handle_left();
+        assert_eq!(state.fields[0].cursor_pos, 2);
+
+        // Move left again (to after A)
+        state.handle_left();
+        assert_eq!(state.fields[0].cursor_pos, 1);
+
+        // Move left again (to beginning)
+        state.handle_left();
+        assert_eq!(state.fields[0].cursor_pos, 0);
+
+        // Move right (to after A)
+        state.handle_right();
+        assert_eq!(state.fields[0].cursor_pos, 1);
+
+        // Insert at this position
+        state.handle_char('X');
+        assert_eq!(state.fields[0].value, "AX🎉B");
+        assert_eq!(state.fields[0].cursor_pos, 2);
     }
 }

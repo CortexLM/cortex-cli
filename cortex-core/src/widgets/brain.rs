@@ -283,10 +283,10 @@ impl Widget for Brain {
                 let style = self.get_wave_style(base_density, wave);
 
                 // Render the character
-                if display_ch != ' '
-                    && let Some(cell) = buf.cell_mut((x, y))
-                {
-                    cell.set_char(display_ch).set_style(style);
+                if display_ch != ' ' {
+                    if let Some(cell) = buf.cell_mut((x, y)) {
+                        cell.set_char(display_ch).set_style(style);
+                    }
                 }
             }
         }
@@ -340,8 +340,8 @@ mod tests {
         let wave2 = brain.calculate_wave(18, 6); // Center
 
         // Wave should be in [0, 1] range
-        assert!((0.0..=1.0).contains(&wave1));
-        assert!((0.0..=1.0).contains(&wave2));
+        assert!(wave1 >= 0.0 && wave1 <= 1.0);
+        assert!(wave2 >= 0.0 && wave2 <= 1.0);
     }
 
     #[test]

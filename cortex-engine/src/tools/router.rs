@@ -36,7 +36,8 @@ impl RouterExecutor {
         new_handlers.insert("Execute".to_string(), Box::new(LocalShellHandler::new()));
         new_handlers.insert("Read".to_string(), Box::new(ReadFileHandler::new()));
         new_handlers.insert("Create".to_string(), Box::new(WriteFileHandler::new()));
-        new_handlers.insert("LS".to_string(), Box::new(ListDirHandler::new()));
+        new_handlers.insert("Tree".to_string(), Box::new(TreeHandler::new()));
+        new_handlers.insert("LS".to_string(), Box::new(TreeHandler::new()));
         new_handlers.insert(
             "SearchFiles".to_string(),
             Box::new(SearchFilesHandler::new()),
@@ -45,9 +46,9 @@ impl RouterExecutor {
             "ApplyPatch".to_string(),
             Box::new(crate::agent::tools::PatchTool::new()),
         );
-        new_handlers.insert("WebSearch".to_string(), Box::new(WebSearchHandler::new()));
+        new_handlers.insert("WebQuery".to_string(), Box::new(WebQueryHandler::new()));
         new_handlers.insert("ViewImage".to_string(), Box::new(ViewImageHandler::new()));
-        new_handlers.insert("Edit".to_string(), Box::new(EditFileHandler::new()));
+        new_handlers.insert("Patch".to_string(), Box::new(PatchHandler::new()));
         new_handlers.insert(
             "MultiEdit".to_string(),
             Box::new(crate::agent::tools::MultiEditTool::new()),
@@ -65,6 +66,7 @@ impl RouterExecutor {
         new_handlers.insert("TodoWrite".to_string(), Box::new(TodoWriteHandler::new()));
         new_handlers.insert("TodoRead".to_string(), Box::new(TodoReadHandler::new()));
         new_handlers.insert("Plan".to_string(), Box::new(PlanHandler::new()));
+        new_handlers.insert("Propose".to_string(), Box::new(ProposeHandler::new()));
         new_handlers.insert("Questions".to_string(), Box::new(QuestionsHandler::new()));
         new_handlers.insert(
             "LspHover".to_string(),
@@ -143,7 +145,8 @@ impl ToolRouter {
         handlers.insert("Execute".to_string(), Box::new(LocalShellHandler::new()));
         handlers.insert("Read".to_string(), Box::new(ReadFileHandler::new()));
         handlers.insert("Create".to_string(), Box::new(WriteFileHandler::new()));
-        handlers.insert("LS".to_string(), Box::new(ListDirHandler::new()));
+        handlers.insert("Tree".to_string(), Box::new(TreeHandler::new()));
+        handlers.insert("LS".to_string(), Box::new(TreeHandler::new()));
         handlers.insert(
             "SearchFiles".to_string(),
             Box::new(SearchFilesHandler::new()),
@@ -152,11 +155,11 @@ impl ToolRouter {
             "ApplyPatch".to_string(),
             Box::new(crate::agent::tools::PatchTool::new()),
         );
-        handlers.insert("WebSearch".to_string(), Box::new(WebSearchHandler::new()));
+        handlers.insert("WebQuery".to_string(), Box::new(WebQueryHandler::new()));
         handlers.insert("ViewImage".to_string(), Box::new(ViewImageHandler::new()));
 
         // Additional handlers
-        handlers.insert("Edit".to_string(), Box::new(EditFileHandler::new()));
+        handlers.insert("Patch".to_string(), Box::new(PatchHandler::new()));
         handlers.insert(
             "MultiEdit".to_string(),
             Box::new(crate::agent::tools::MultiEditTool::new()),
@@ -174,6 +177,7 @@ impl ToolRouter {
         handlers.insert("TodoWrite".to_string(), Box::new(TodoWriteHandler::new()));
         handlers.insert("TodoRead".to_string(), Box::new(TodoReadHandler::new()));
         handlers.insert("Plan".to_string(), Box::new(PlanHandler::new()));
+        handlers.insert("Propose".to_string(), Box::new(ProposeHandler::new()));
         handlers.insert("Questions".to_string(), Box::new(QuestionsHandler::new()));
         handlers.insert(
             "LspHover".to_string(),
@@ -285,7 +289,7 @@ mod tests {
             )
             .await;
 
-        // This test assumes we're in the Cortex-core directory
+        // This test assumes we're in the fabric-core directory
         assert!(result.is_ok());
     }
 

@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::error::{CortexError, Result};
+use cortex_common::create_default_client;
 
 /// Embedding vector.
 pub type Embedding = Vec<f32>;
@@ -77,7 +78,7 @@ impl OpenAIEmbeddings {
     pub fn new(api_key: impl Into<String>, config: EmbeddingConfig) -> Self {
         Self {
             config,
-            client: reqwest::Client::new(),
+            client: create_default_client().expect("HTTP client"),
             api_key: api_key.into(),
             cache: RwLock::new(EmbeddingCache::new(10000)),
         }

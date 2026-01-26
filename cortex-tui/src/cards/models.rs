@@ -164,11 +164,11 @@ impl CardView for ModelsCard {
             KeyCode::Esc => CardResult::Close,
             KeyCode::Enter => {
                 // First let the list handle it to get the selection
-                if let SelectionResult::Selected(idx) = self.list.handle_key(key)
-                    && let Some(model) = self.models.get(idx)
-                {
-                    self.completed = true;
-                    return CardResult::Action(CardAction::SelectModel(model.id.clone()));
+                if let SelectionResult::Selected(idx) = self.list.handle_key(key) {
+                    if let Some(model) = self.models.get(idx) {
+                        self.completed = true;
+                        return CardResult::Action(CardAction::SelectModel(model.id.clone()));
+                    }
                 }
                 CardResult::Continue
             }
@@ -365,7 +365,7 @@ mod tests {
     fn test_from_provider_model_info() {
         let provider_model =
             crate::providers::ModelInfo::new("claude-opus-4", "Claude Opus 4", "anthropic")
-                .context(200_000);
+                .with_context(200_000);
 
         let card_model: ModelInfo = provider_model.into();
 

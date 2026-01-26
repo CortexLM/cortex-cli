@@ -111,13 +111,13 @@ impl FetchUrlHandler {
         }
 
         // Check Content-Length header if available
-        if let Some(content_length) = response.content_length()
-            && content_length as usize > MAX_CONTENT_SIZE
-        {
-            return Err(format!(
-                "Response too large: {} bytes exceeds limit of {} bytes",
-                content_length, MAX_CONTENT_SIZE
-            ));
+        if let Some(content_length) = response.content_length() {
+            if content_length as usize > MAX_CONTENT_SIZE {
+                return Err(format!(
+                    "Response too large: {} bytes exceeds limit of {} bytes",
+                    content_length, MAX_CONTENT_SIZE
+                ));
+            }
         }
 
         // Read response with size limit

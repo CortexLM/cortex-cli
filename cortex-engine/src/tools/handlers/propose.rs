@@ -35,17 +35,16 @@ impl ToolHandler for ProposeHandler {
         let plan = arguments
             .get("plan")
             .and_then(|v| v.as_str())
-            .ok_or_else(|| CortexError::InvalidInput("Missing required parameter: plan".to_string()))?;
+            .ok_or_else(|| {
+                CortexError::InvalidInput("Missing required parameter: plan".to_string())
+            })?;
 
         let title = arguments
             .get("title")
             .and_then(|v| v.as_str())
             .unwrap_or("Implementation Plan");
 
-        let options = arguments
-            .get("options")
-            .and_then(|v| v.as_array())
-            .cloned();
+        let options = arguments.get("options").and_then(|v| v.as_array()).cloned();
 
         let propose_data = json!({
             "type": "propose",
@@ -90,7 +89,7 @@ mod tests {
     async fn test_propose_with_plan_only() {
         let handler = ProposeHandler::new();
         let context = ToolContext::new(PathBuf::from("."));
-        
+
         let args = json!({
             "plan": "This is a test plan with implementation details."
         });
@@ -114,7 +113,7 @@ mod tests {
     async fn test_propose_with_title() {
         let handler = ProposeHandler::new();
         let context = ToolContext::new(PathBuf::from("."));
-        
+
         let args = json!({
             "plan": "Test plan content",
             "title": "Custom Title"
@@ -131,7 +130,7 @@ mod tests {
     async fn test_propose_with_options() {
         let handler = ProposeHandler::new();
         let context = ToolContext::new(PathBuf::from("."));
-        
+
         let args = json!({
             "plan": "Test plan with multiple approaches",
             "options": [
@@ -158,7 +157,7 @@ mod tests {
     async fn test_propose_missing_plan_error() {
         let handler = ProposeHandler::new();
         let context = ToolContext::new(PathBuf::from("."));
-        
+
         let args = json!({
             "title": "Missing Plan"
         });
@@ -175,7 +174,7 @@ mod tests {
     async fn test_propose_empty_options_array() {
         let handler = ProposeHandler::new();
         let context = ToolContext::new(PathBuf::from("."));
-        
+
         let args = json!({
             "plan": "Test plan",
             "options": []
@@ -192,7 +191,7 @@ mod tests {
     async fn test_propose_markdown_in_plan() {
         let handler = ProposeHandler::new();
         let context = ToolContext::new(PathBuf::from("."));
-        
+
         let args = json!({
             "plan": "## Step 1\n\nImplement feature X\n\n## Step 2\n\nTest feature X"
         });

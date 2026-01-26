@@ -89,29 +89,55 @@ pub struct ExportToolCall {
 impl ExportCommand {
     /// Run the export command.
     pub async fn run(self) -> Result<()> {
-        let cortex_home = dirs::home_dir()
+        let fabric_home = dirs::home_dir()
             .map(|h| h.join(".cortex"))
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
         // Get session ID - either from arg or interactive picker
         let session_id = match self.session_id {
             Some(id) => id,
-            None => match select_session(&cortex_home).await? {
-                Some(id) => id,
-                None => return Ok(()),
-            },
+            None => select_session(&fabric_home).await?,
         };
 
-        // Parse conversation ID
-        let conversation_id: ConversationId = session_id.parse().map_err(|_| {
-            anyhow::anyhow!(
-                "Invalid session ID: {session_id}. Session IDs should be a valid UUID \
-                 (e.g., f876129e-1234-5678-9abc-def012345678)."
-            )
-        })?;
+        // Validate session ID is not empty
+        if session_id.trim().is_empty() {
+            bail!("Session ID cannot be empty");
+        }
+
+        // Parse conversation ID - accept both full UUID and short 8-char prefix
+        let conversation_id: ConversationId = match session_id.parse() {
+            Ok(id) => id,
+            Err(_) => {
+                // If parsing failed, check if it's a short ID (8 chars)
+                if session_id.len() == 8 {
+                    // Try to find a session with matching prefix
+                    let sessions = list_sessions(&fabric_home)?;
+                    let matching: Vec<_> = sessions
+                        .iter()
+                        .filter(|s| s.id.starts_with(&session_id))
+                        .collect();
+
+                    match matching.len() {
+                        0 => bail!("No session found with ID prefix: {session_id}"),
+                        1 => matching[0].id.parse().map_err(|_| {
+                            anyhow::anyhow!("Internal error: invalid session ID format")
+                        })?,
+                        _ => bail!(
+                            "Ambiguous session ID prefix '{}' matches {} sessions. Please provide more characters.",
+                            session_id,
+                            matching.len()
+                        ),
+                    }
+                } else {
+                    bail!(
+                        "Invalid session ID: {session_id}. Expected full UUID or 8-character prefix."
+                    );
+                }
+            }
+        };
 
         // Read rollout file
-        let rollout_path = get_rollout_path(&cortex_home, &conversation_id);
+        let rollout_path = get_rollout_path(&fabric_home, &conversation_id);
         if !rollout_path.exists() {
             bail!("Session not found: {session_id}");
         }
@@ -165,12 +191,11 @@ impl ExportCommand {
 }
 
 /// Select a session interactively.
-async fn select_session(cortex_home: &PathBuf) -> Result<Option<String>> {
-    let sessions = list_sessions(cortex_home)?;
+async fn select_session(fabric_home: &PathBuf) -> Result<String> {
+    let sessions = list_sessions(fabric_home)?;
 
     if sessions.is_empty() {
-        println!("No sessions found. Create a session first.");
-        return Ok(None);
+        bail!("No sessions found. Create a session first.");
     }
 
     // For non-interactive mode, just pick the most recent
@@ -200,7 +225,7 @@ async fn select_session(cortex_home: &PathBuf) -> Result<Option<String>> {
     }
 
     println!("\nUsing most recent session: {}", sessions[0].id);
-    Ok(Some(sessions[0].id.clone()))
+    Ok(sessions[0].id.clone())
 }
 
 /// Derive a title from the session content.
@@ -247,7 +272,7 @@ fn extract_messages(
             }
             RolloutItem::EventMsg(EventMsg::ExecCommandEnd(exec)) => {
                 // Include tool outputs as separate messages
-                let _tool_name = exec
+                let tool_name = exec
                     .command
                     .first()
                     .cloned()

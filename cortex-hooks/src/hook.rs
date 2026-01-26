@@ -4,10 +4,38 @@
 //! All user-provided values (file paths, session IDs, etc.) are sanitized before
 //! being substituted into command templates to prevent command injection attacks.
 
-use cortex_common::sanitize::sanitize_for_shell;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
+
+/// Sanitize a string value for safe use in command arguments.
+/// This ensures that substituted values cannot break out of their intended context.
+///
+/// SECURITY: This function removes or replaces potentially dangerous characters
+/// that could be used for command injection.
+fn sanitize_for_command(input: &str) -> String {
+    // Use a strict allowlist approach for safety
+    // Allow common path and identifier characters only
+    input
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric()
+                || c == '/'
+                || c == '\\'
+                || c == '.'
+                || c == '-'
+                || c == '_'
+                || c == ':'
+                || c == ' '
+            {
+                c
+            } else {
+                // Replace potentially dangerous characters with underscore
+                '_'
+            }
+        })
+        .collect()
+}
 
 /// Type of hook trigger.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -123,20 +151,20 @@ impl Hook {
 
                 // SECURITY: Sanitize file paths before substitution
                 if let Some(ref file) = context.file_path {
-                    let sanitized_path = sanitize_for_shell(&file.to_string_lossy());
+                    let sanitized_path = sanitize_for_command(&file.to_string_lossy());
                     result = result.replace("{file}", &sanitized_path);
                     result = result.replace("{path}", &sanitized_path);
                 }
 
                 // SECURITY: Sanitize session_id before substitution
                 if let Some(ref session_id) = context.session_id {
-                    let sanitized_id = sanitize_for_shell(session_id);
+                    let sanitized_id = sanitize_for_command(session_id);
                     result = result.replace("{session_id}", &sanitized_id);
                 }
 
                 // SECURITY: Sanitize message_id before substitution
                 if let Some(ref message_id) = context.message_id {
-                    let sanitized_id = sanitize_for_shell(message_id);
+                    let sanitized_id = sanitize_for_command(message_id);
                     result = result.replace("{message_id}", &sanitized_id);
                 }
 
@@ -278,28 +306,25 @@ mod tests {
             vec!["echo".to_string(), "{file}".to_string()],
         );
 
-        // Attempt command injection via file path with $() syntax
+        // Attempt command injection via file path
         let context = HookContext::new().with_file("/project/$(rm -rf /)/main.ts");
 
         let cmd = hook.build_command(&context);
-        // The $ character should be escaped
-        assert!(cmd[1].contains("\\$"));
-
-        // Test with backtick injection
-        let context2 = HookContext::new().with_file("/project/`rm -rf /`/main.ts");
-        let cmd2 = hook.build_command(&context2);
-        // The backtick should be escaped
-        assert!(cmd2[1].contains("\\`"));
+        // The dangerous characters should be sanitized
+        assert!(!cmd[1].contains("$("));
+        assert!(!cmd[1].contains(")"));
+        // Should have underscores instead
+        assert!(cmd[1].contains("_rm"));
     }
 
     #[test]
-    fn test_sanitize_for_shell() {
-        // Test that dangerous characters are escaped
-        assert_eq!(sanitize_for_shell("normal-file.txt"), "normal-file.txt");
-        assert_eq!(sanitize_for_shell("path/to/file"), "path/to/file");
-        assert_eq!(sanitize_for_shell("file$var"), "file\\$var");
-        assert_eq!(sanitize_for_shell("file`cmd`"), "file\\`cmd\\`");
-        assert_eq!(sanitize_for_shell("file\"quote"), "file\\\"quote");
-        assert_eq!(sanitize_for_shell("file\\slash"), "file\\\\slash");
+    fn test_sanitize_for_command() {
+        // Test that dangerous characters are sanitized
+        assert_eq!(sanitize_for_command("normal-file.txt"), "normal-file.txt");
+        assert_eq!(sanitize_for_command("path/to/file"), "path/to/file");
+        assert_eq!(sanitize_for_command("file$(cmd)"), "file__cmd_");
+        assert_eq!(sanitize_for_command("file`cmd`"), "file_cmd_");
+        assert_eq!(sanitize_for_command("file;rm -rf /"), "file_rm -rf /");
+        assert_eq!(sanitize_for_command("file|cat"), "file_cat");
     }
 }

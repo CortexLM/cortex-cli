@@ -18,8 +18,8 @@ pub struct GitSnapshot {
 
 impl GitSnapshot {
     /// Create a new git snapshot manager.
-    pub fn new(cortex_home: &Path, project_id: &str, work_tree: PathBuf) -> Result<Self> {
-        let git_dir = cortex_home.join("snapshots").join("git").join(project_id);
+    pub fn new(fabric_home: &Path, project_id: &str, work_tree: PathBuf) -> Result<Self> {
+        let git_dir = fabric_home.join("snapshots").join("git").join(project_id);
 
         Ok(Self { git_dir, work_tree })
     }
@@ -218,12 +218,12 @@ mod tests {
     fn test_git_snapshot_basic() {
         let temp = TempDir::new().unwrap();
         let work_tree = temp.path().to_path_buf();
-        let cortex_home = temp.path().join(".cortex");
+        let fabric_home = temp.path().join(".fabric");
 
         // Create a test file
         std::fs::write(work_tree.join("test.txt"), "hello").unwrap();
 
-        let snapshot = GitSnapshot::new(&cortex_home, "test-project", work_tree.clone()).unwrap();
+        let snapshot = GitSnapshot::new(&fabric_home, "test-project", work_tree.clone()).unwrap();
 
         // Track initial state
         let hash1 = snapshot.track().unwrap();

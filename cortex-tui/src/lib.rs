@@ -51,14 +51,13 @@
 //! - 120 FPS rendering with Ocean/Cyan theme
 //! - Full keyboard navigation
 //! - Streaming response display with typewriter effect
-//! - Multi-provider support (OpenRouter, Anthropic, OpenAI, etc.)
+//! - Multi-provider support (Cortex, Anthropic, OpenAI, etc.)
 //! - Local session management (save, resume, fork, export)
 
 // Core modules
 pub mod actions;
 pub mod agent;
 pub mod app;
-pub mod backtrack;
 pub mod events;
 
 // Command system (slash commands)
@@ -71,9 +70,6 @@ pub mod input;
 pub mod cards;
 pub mod modal;
 pub mod ui;
-
-// Rendering utilities (streaming markdown, line utils)
-pub mod render;
 
 // Legacy UI modules (being migrated)
 pub mod views;
@@ -88,9 +84,6 @@ pub mod session;
 // Text selection for copy/paste
 pub mod selection;
 
-// File search for @filename autocomplete
-pub mod search;
-
 // Permission system for tool execution
 pub mod permissions;
 
@@ -100,7 +93,7 @@ pub mod question;
 // Interactive input system
 pub mod interactive;
 
-// Bridge to Cortex-core (legacy, being phased out)
+// Bridge to fabric-core (legacy, being phased out)
 pub mod bridge;
 
 // Application runner
@@ -124,13 +117,11 @@ pub use input::{
 };
 pub use modal::{Modal, ModalAction, ModalResult, ModalStack};
 pub use providers::{CortexConfig, ModelInfo, ProviderConfig, ProviderManager};
-pub use render::{MarkdownStreamCollector, is_blank_line_spaces_only};
 pub use runner::{
     app_runner::{AppExitInfo, AppRunner, ExitReason, resume, run, run_demo},
     event_loop::EventLoop,
     terminal::{CortexTerminal, TerminalGuard, TerminalOptions},
 };
-pub use search::{FileMatch, FileSearchConfig, FileSearchManager, FileSearchResult};
 pub use selection::TextSelection;
 pub use session::{CortexSession, ExportFormat, SessionMeta, SessionStorage, StoredMessage};
 

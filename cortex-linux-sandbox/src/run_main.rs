@@ -133,7 +133,7 @@ pub fn run_main() -> ! {
 /// Apply the sandbox policy to the current process.
 fn apply_sandbox_policy(
     policy: &SandboxPolicy,
-    cwd: &PathBuf,
+    _cwd: &PathBuf,
     writable_roots: &[WritableRoot],
 ) -> anyhow::Result<()> {
     // Skip if full access

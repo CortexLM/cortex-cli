@@ -28,7 +28,7 @@ const PROJECT_ROOT_MARKERS: &[&str] = &[
     "Cargo.toml",
     "go.mod",
     "pyproject.toml",
-    ".cortex",
+    ".fabric",
 ];
 
 /// Find a file by walking up the directory tree.
@@ -39,7 +39,7 @@ const PROJECT_ROOT_MARKERS: &[&str] = &[
 ///
 /// # Arguments
 /// * `start_dir` - Directory to start searching from
-/// * `filename` - Name of the file to find (can include subdirectories like `.cortex/config.toml`)
+/// * `filename` - Name of the file to find (can include subdirectories like `.fabric/config.toml`)
 ///
 /// # Returns
 /// * `Some(PathBuf)` - Full path to the found file
@@ -48,11 +48,11 @@ pub fn find_up(start_dir: &Path, filename: &str) -> Option<PathBuf> {
     let cache_key = start_dir.join(filename);
 
     // Check cache first
-    if let Ok(cache) = CONFIG_CACHE.read()
-        && let Some(cached) = cache.get(&cache_key)
-    {
-        trace!(key = %cache_key.display(), "Using cached config lookup");
-        return cached.clone();
+    if let Ok(cache) = CONFIG_CACHE.read() {
+        if let Some(cached) = cache.get(&cache_key) {
+            trace!(key = %cache_key.display(), "Using cached config lookup");
+            return cached.clone();
+        }
     }
 
     let result = find_up_uncached(start_dir, filename);
@@ -130,11 +130,11 @@ fn is_root_directory(dir: &Path) -> bool {
 /// * `None` - No project root found (reached filesystem root)
 pub fn find_project_root(start_dir: &Path) -> Option<PathBuf> {
     // Check cache first
-    if let Ok(cache) = PROJECT_ROOT_CACHE.read()
-        && let Some(cached) = cache.get(start_dir)
-    {
-        trace!(start = %start_dir.display(), "Using cached project root");
-        return cached.clone();
+    if let Ok(cache) = PROJECT_ROOT_CACHE.read() {
+        if let Some(cached) = cache.get(start_dir) {
+            trace!(start = %start_dir.display(), "Using cached project root");
+            return cached.clone();
+        }
     }
 
     let result = find_project_root_uncached(start_dir);
@@ -314,19 +314,19 @@ mod tests {
     }
 
     #[test]
-    #[ignore] // Flaky in parallel test execution due to global cache
     fn test_caching() {
+        // Clear cache first since tests run in parallel and share static cache
+        clear_cache();
+        assert_eq!(cache_size(), 0);
+
         let temp_dir = setup_test_dir();
         std::fs::write(temp_dir.path().join("test.toml"), "test = true").unwrap();
 
-        // Clear cache first to ensure clean state
-        clear_cache();
+        // First call - cache miss, should add entries
+        let result = find_up(temp_dir.path(), "test.toml");
+        assert!(result.is_some(), "find_up should find test.toml");
 
-        // First call - cache miss
-        let _ = find_up(temp_dir.path(), "test.toml");
-        assert!(cache_size() > 0);
-
-        // Second call - should use cache
+        // Second call - should use cache (just verify it doesn't panic)
         let _ = find_up(temp_dir.path(), "test.toml");
 
         // Clear and verify
@@ -338,14 +338,14 @@ mod tests {
     fn test_find_up_nested_path() {
         let temp_dir = setup_test_dir();
 
-        // Create .cortex/config.toml
-        let cortex_dir = temp_dir.path().join(".cortex");
-        std::fs::create_dir_all(&cortex_dir).unwrap();
-        std::fs::write(cortex_dir.join("config.toml"), "test = true").unwrap();
+        // Create .fabric/config.toml
+        let fabric_dir = temp_dir.path().join(".fabric");
+        std::fs::create_dir_all(&fabric_dir).unwrap();
+        std::fs::write(fabric_dir.join("config.toml"), "test = true").unwrap();
 
-        let found = find_up(temp_dir.path(), ".cortex/config.toml");
+        let found = find_up(temp_dir.path(), ".fabric/config.toml");
         assert!(found.is_some());
-        assert!(found.unwrap().ends_with(".cortex/config.toml"));
+        assert!(found.unwrap().ends_with(".fabric/config.toml"));
     }
 
     #[test]
@@ -367,8 +367,7 @@ mod tests {
 
         assert!(is_in_git_repo(temp_dir.path()));
 
-        // Note: We can't reliably test "not in git repo" because temp dirs
-        // may be created under a directory that is itself in a git repo.
-        // The first assertion verifies the positive case which is sufficient.
+        let temp_dir2 = setup_test_dir();
+        assert!(!is_in_git_repo(temp_dir2.path()));
     }
 }

@@ -20,6 +20,7 @@ use tokio::process::Command;
 use super::{ToolContext, ToolHandler, ToolResult};
 use crate::error::Result;
 use crate::tools::spec::ToolDefinition;
+use cortex_common::create_client_with_timeout;
 
 // ============================================================================
 // Constants
@@ -255,10 +256,8 @@ impl TranscribeHandler {
     /// Create a new transcribe handler.
     pub fn new() -> Self {
         Self {
-            client: reqwest::Client::builder()
-                .timeout(Duration::from_secs(DEFAULT_TIMEOUT_SECS))
-                .build()
-                .unwrap_or_else(|_| reqwest::Client::new()),
+            client: create_client_with_timeout(Duration::from_secs(DEFAULT_TIMEOUT_SECS))
+                .expect("HTTP client"),
         }
     }
 
@@ -1232,7 +1231,7 @@ impl ToolHandler for TranscribeHandler {
         // Handle video/conversion if needed
         let working_file = if file_info.needs_conversion {
             let temp_path =
-                std::env::temp_dir().join(format!("cortex_audio_{}.mp3", uuid::Uuid::new_v4()));
+                std::env::temp_dir().join(format!("fabric_audio_{}.mp3", uuid::Uuid::new_v4()));
 
             if let Err(e) = Self::convert_audio(&file_info.path, &temp_path).await {
                 return Ok(ToolResult::error(e));

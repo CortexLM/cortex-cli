@@ -225,7 +225,7 @@ pub async fn execute_lsp(
         .display()
         .to_string();
 
-    let _title = format!(
+    let title = format!(
         "{} {}:{}:{}",
         params.operation, rel_path, params.line, params.character
     );
