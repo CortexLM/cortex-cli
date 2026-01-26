@@ -781,7 +781,10 @@ async fn run_show(args: ShowArgs) -> Result<()> {
     println!("Source: {}", agent.source);
     println!("Native: {}", agent.native);
     println!("Hidden: {}", agent.hidden);
-    println!("Can Delegate: {}", agent.can_delegate);
+    println!(
+        "Can Delegate: {} (allows spawning sub-agents)",
+        if agent.can_delegate { "yes" } else { "no" }
+    );
 
     if let Some(ref model) = agent.model {
         println!("Model: {model}");
