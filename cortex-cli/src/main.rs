@@ -107,7 +107,8 @@ struct InteractiveArgs {
     #[arg(long = "ask-for-approval", short = 'a')]
     approval_policy: Option<String>,
 
-    /// Convenience alias for low-friction sandboxed automatic execution
+    /// Enable automatic execution without approval prompts.
+    /// Equivalent to --ask-for-approval=never with workspace-write sandbox mode
     #[arg(long = "full-auto", default_value_t = false)]
     full_auto: bool,
 
@@ -1073,13 +1074,13 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     let result = cortex_app_server::run(config).await;
 
     // Stop mDNS advertising on shutdown
-    if let Some(ref mut mdns) = mdns_service {
-        if let Err(e) = mdns.stop_advertising().await {
-            eprintln!("Warning: Failed to stop mDNS advertising: {e}");
-        }
+    if let Some(ref mut mdns) = mdns_service
+        && let Err(e) = mdns.stop_advertising().await
+    {
+        eprintln!("Warning: Failed to stop mDNS advertising: {e}");
     }
 
-    result.map_err(Into::into)
+    result
 }
 
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
