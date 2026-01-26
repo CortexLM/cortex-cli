@@ -918,7 +918,15 @@ async fn run_show(args: ShowArgs) -> Result<()> {
 
     println!("Mode: {}", agent.mode);
     println!("Source: {}", agent.source);
-    println!("Native: {}", agent.native);
+    println!(
+        "Native: {} ({})",
+        if agent.native { "yes" } else { "no" },
+        if agent.native {
+            "built-in agent bundled with Cortex"
+        } else {
+            "user-defined agent"
+        }
+    );
     println!("Hidden: {}", agent.hidden);
     println!(
         "Can Delegate: {} (allows spawning sub-agents)",
