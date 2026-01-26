@@ -965,21 +965,54 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
 }
 
 async fn list_features() -> Result<()> {
-    println!("{:<30} {:<12} {:<8}", "Feature", "Stage", "Enabled");
-    println!("{}", "-".repeat(52));
+    println!(
+        "{:<22} {:<14} {:<8} {}",
+        "Feature", "Stage", "Enabled", "Description"
+    );
+    println!("{}", "-".repeat(90));
 
-    // List known features - these would come from cortex_engine::features
+    // List known features with descriptions
     let features = [
-        ("unified_exec", "stable", true),
-        ("web_search", "beta", false),
-        ("mcp_servers", "stable", true),
-        ("rmcp_client", "experimental", false),
-        ("plan_tool", "beta", true),
-        ("ghost_snapshots", "experimental", false),
+        (
+            "unified_exec",
+            "stable",
+            true,
+            "Unified execution mode for all tools",
+        ),
+        (
+            "web_search",
+            "beta",
+            false,
+            "Enable web search for the agent",
+        ),
+        (
+            "mcp_servers",
+            "stable",
+            true,
+            "Enable Model Context Protocol servers",
+        ),
+        (
+            "rmcp_client",
+            "experimental",
+            false,
+            "Remote MCP client support",
+        ),
+        (
+            "plan_tool",
+            "beta",
+            true,
+            "Enable planning tool for complex tasks",
+        ),
+        (
+            "ghost_snapshots",
+            "experimental",
+            false,
+            "Create snapshots for undo functionality",
+        ),
     ];
 
-    for (name, stage, enabled) in features {
-        println!("{name:<30} {stage:<12} {enabled:<8}");
+    for (name, stage, enabled, description) in features {
+        println!("{name:<22} {stage:<14} {enabled:<8} {description}");
     }
 
     Ok(())
