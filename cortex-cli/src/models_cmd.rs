@@ -367,7 +367,7 @@ async fn run_list(provider_filter: Option<String>, json: bool) -> Result<()> {
     println!("{}", "=".repeat(80));
 
     for (provider, models) in by_provider {
-        println!("\n{} ({} models)", provider.to_uppercase(), models.len());
+        println!("\n{} ({} models)", provider, models.len());
         println!("{}", "-".repeat(40));
         println!(
             "{:<35} {:^6} {:^6} {:^8} {:^6}",
