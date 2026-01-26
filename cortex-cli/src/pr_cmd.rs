@@ -63,7 +63,7 @@ pub struct PrCli {
     #[arg(short, long)]
     pub path: Option<PathBuf>,
 
-    /// Force checkout even if there are uncommitted changes.
+    /// Force checkout even if there are uncommitted changes (WARNING: uncommitted changes will be lost).
     #[arg(short, long)]
     pub force: bool,
 
