@@ -24,6 +24,12 @@ pub const CONFIG_FILE: &str = "config.json";
 /// Sessions directory name
 pub const SESSIONS_DIR: &str = "sessions";
 
+/// Environment variable for default model
+pub const CORTEX_MODEL_ENV: &str = "CORTEX_MODEL";
+
+/// Environment variable for default provider
+pub const CORTEX_PROVIDER_ENV: &str = "CORTEX_PROVIDER";
+
 /// Supported providers with their environment variable names
 pub const PROVIDERS: &[ProviderInfo] = &[
     ProviderInfo {
@@ -331,21 +337,36 @@ impl CortexConfig {
     }
 
     /// Loads configuration from file, creating default if not exists.
+    ///
+    /// Environment variables `CORTEX_MODEL` and `CORTEX_PROVIDER` can be used
+    /// to override the default model and provider settings from the config file.
     pub fn load() -> Result<Self> {
         let config_path = Self::config_path()?;
 
-        if config_path.exists() {
+        let mut config = if config_path.exists() {
             let content = std::fs::read_to_string(&config_path)
                 .with_context(|| format!("Failed to read config from {:?}", config_path))?;
-            let config: Self =
-                serde_json::from_str(&content).with_context(|| "Failed to parse config file")?;
-            Ok(config)
+            serde_json::from_str(&content).with_context(|| "Failed to parse config file")?
         } else {
             // Create default config
             let config = Self::default();
             config.save()?;
-            Ok(config)
+            config
+        };
+
+        // Apply environment variable overrides
+        if let Ok(model) = std::env::var(CORTEX_MODEL_ENV) {
+            if !model.is_empty() {
+                config.default_model = model;
+            }
         }
+        if let Ok(provider) = std::env::var(CORTEX_PROVIDER_ENV) {
+            if !provider.is_empty() {
+                config.default_provider = provider;
+            }
+        }
+
+        Ok(config)
     }
 
     /// Saves configuration to file.

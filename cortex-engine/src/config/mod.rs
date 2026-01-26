@@ -16,9 +16,10 @@ pub use config_discovery::{
     git_root, is_in_git_repo,
 };
 pub use loader::{
-    CONFIG_FILE_JSON, CONFIG_FILE_JSONC, CORTEX_CONFIG_DIR_ENV, CORTEX_CONFIG_ENV, ConfigFormat,
-    find_cortex_home, get_config_path, load_config, load_merged_config, load_merged_config_sync,
-    parse_config_content, strip_json_comments,
+    CONFIG_FILE_JSON, CONFIG_FILE_JSONC, CORTEX_CONFIG_DIR_ENV, CORTEX_CONFIG_ENV,
+    CORTEX_MODEL_ENV, CORTEX_PROVIDER_ENV, ConfigFormat, find_cortex_home, get_config_path,
+    load_config, load_merged_config, load_merged_config_sync, parse_config_content,
+    strip_json_comments,
 };
 pub use project_config::{
     PROJECT_CONFIG_NAMES, find_project_config, get_project_config_dir, get_project_config_path,
@@ -160,19 +161,37 @@ impl Config {
     }
 
     /// Create config from TOML and overrides.
+    ///
+    /// Configuration priority (highest to lowest):
+    /// 1. CLI overrides (`overrides` parameter)
+    /// 2. Environment variables (`CORTEX_MODEL`, `CORTEX_PROVIDER`)
+    /// 3. Config file values (`toml` parameter)
+    /// 4. Default values
     pub fn from_toml(toml: ConfigToml, overrides: ConfigOverrides, cortex_home: PathBuf) -> Self {
         let cwd = overrides
             .cwd
             .or_else(|| std::env::current_dir().ok())
             .unwrap_or_default();
 
+        // Model priority: CLI override > CORTEX_MODEL env var > config file > default
         let model = overrides
             .model
+            .or_else(|| {
+                std::env::var(CORTEX_MODEL_ENV)
+                    .ok()
+                    .filter(|s| !s.is_empty())
+            })
             .or(toml.model)
             .unwrap_or_else(|| "anthropic/claude-opus-4.5".to_string());
 
+        // Provider priority: CLI override > CORTEX_PROVIDER env var > config file > default
         let model_provider_id = overrides
             .model_provider
+            .or_else(|| {
+                std::env::var(CORTEX_PROVIDER_ENV)
+                    .ok()
+                    .filter(|s| !s.is_empty())
+            })
             .or(toml.model_provider)
             .unwrap_or_else(|| "openrouter".to_string());
 

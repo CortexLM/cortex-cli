@@ -28,6 +28,12 @@ pub const CORTEX_CONFIG_ENV: &str = "CORTEX_CONFIG";
 /// Environment variable for custom config directory.
 pub const CORTEX_CONFIG_DIR_ENV: &str = "CORTEX_CONFIG_DIR";
 
+/// Environment variable for default model.
+pub const CORTEX_MODEL_ENV: &str = "CORTEX_MODEL";
+
+/// Environment variable for default provider.
+pub const CORTEX_PROVIDER_ENV: &str = "CORTEX_PROVIDER";
+
 /// Find the Cortex home directory.
 ///
 /// Checks in order:
