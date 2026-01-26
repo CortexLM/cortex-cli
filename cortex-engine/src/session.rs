@@ -34,6 +34,7 @@ use crate::skills::{render_skills_section, try_get_skills_manager};
 use crate::summarization::SummarizationStrategy;
 use crate::tools::context::ToolOutputChunk;
 use crate::tools::{ToolContext, ToolRouter};
+use cortex_migrations::check_model_warnings;
 
 /// Simple token counter for session context tracking.
 /// Uses approximation-based counting (4 chars per token).
@@ -182,6 +183,12 @@ impl Session {
             &api_key,
             Some(config.model_provider.base_url.as_str()),
         )?;
+
+        // Check for model deprecation warnings and emit them
+        let model_warnings = check_model_warnings(&config.model);
+        for warning in &model_warnings {
+            warn!("{}", warning.format());
+        }
 
         let mut tool_router = ToolRouter::new();
 
@@ -1402,6 +1409,12 @@ impl Session {
             Some(config.model_provider.base_url.as_str()),
         )?;
 
+        // Check for model deprecation warnings and emit them
+        let model_warnings = check_model_warnings(&config.model);
+        for warning in &model_warnings {
+            warn!("{}", warning.format());
+        }
+
         let mut tool_router = ToolRouter::new();
 
         // Rebuild messages from events
@@ -1511,6 +1524,12 @@ impl Session {
             &api_key,
             Some(config.model_provider.base_url.as_str()),
         )?;
+
+        // Check for model deprecation warnings and emit them
+        let model_warnings = check_model_warnings(&config.model);
+        for warning in &model_warnings {
+            warn!("{}", warning.format());
+        }
 
         let mut tool_router = ToolRouter::new();
 
