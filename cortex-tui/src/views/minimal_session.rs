@@ -740,21 +740,25 @@ impl<'a> MinimalSessionView<'a> {
 
     /// Returns whether a task is currently running.
     fn is_task_running(&self) -> bool {
-        self.app_state.streaming.is_streaming || self.app_state.streaming.is_tool_executing()
+        self.app_state.streaming.is_streaming
+            || self.app_state.streaming.is_tool_executing()
+            || self.app_state.streaming.is_delegating
+            || self.app_state.has_active_subagents()
     }
 
     /// Returns the status header text based on current state.
     fn status_header(&self) -> String {
-        // Check for tool execution first (highest priority)
-        if self.app_state.streaming.is_tool_executing() {
+        // Check for delegation/subagent first (highest priority)
+        if self.app_state.streaming.is_delegating || self.app_state.has_active_subagents() {
+            "Delegation".to_string()
+        } else if self.app_state.streaming.is_tool_executing() {
             let tool_name = self
                 .app_state
                 .streaming
                 .executing_tool
                 .as_deref()
                 .unwrap_or("tool");
-            let elapsed = self.app_state.streaming.tool_elapsed_seconds();
-            format!("Executing {}... ({}s)", tool_name, elapsed)
+            format!("Executing {}", tool_name)
         } else if self.app_state.streaming.is_streaming {
             "Working".to_string()
         } else {
@@ -1218,7 +1222,9 @@ impl<'a> Widget for MinimalSessionView<'a> {
             chunk_idx += 1;
 
             let header = self.status_header();
-            let elapsed = self.app_state.streaming.elapsed_seconds();
+            // Use prompt_elapsed_seconds for total time from user's last prompt
+            // This gives a consistent view of how long the entire operation has been running
+            let elapsed = self.app_state.streaming.prompt_elapsed_seconds();
             let status = StatusIndicator::new(header)
                 .with_elapsed_secs(elapsed)
                 .with_interrupt_hint(true);
