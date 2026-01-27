@@ -167,6 +167,12 @@ pub struct RunCli {
     /// Shows estimated token counts including system prompt and tool definitions.
     #[arg(long = "dry-run")]
     pub dry_run: bool,
+
+    /// Maximum tokens for response (used for token validation).
+    /// If specified, cortex will validate that prompt + max_tokens
+    /// does not exceed the model's context limit before making the API call.
+    #[arg(long = "max-tokens")]
+    pub max_tokens: Option<u32>,
 }
 
 /// Tool display information for formatted output.
@@ -604,6 +610,53 @@ impl RunCli {
             });
         }
 
+        // Pre-validate token count if max_tokens is specified
+        // This prevents API errors by checking limits before making the request
+        if let Some(max_tokens) = self.max_tokens {
+            // Estimate prompt tokens (rough approximation: 4 chars per token)
+            let total_text: String = input_parts
+                .iter()
+                .filter_map(|p| match p {
+                    UserInput::Text { text } => Some(text.as_str()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+
+            let estimated_prompt_tokens = (total_text.len() / 4) as u32;
+
+            // Default context limit for most models (can be made configurable)
+            let context_limit: u32 = 128000; // Conservative default
+
+            let total_tokens = estimated_prompt_tokens + max_tokens;
+            if total_tokens > context_limit {
+                let available_for_response = context_limit.saturating_sub(estimated_prompt_tokens);
+                eprintln!(
+                    "{}Warning:{} Token usage may exceed model context limit",
+                    TermColor::Yellow.ansi_code(),
+                    TermColor::Default.ansi_code()
+                );
+                eprintln!("  Estimated prompt tokens: ~{}", estimated_prompt_tokens);
+                eprintln!("  Requested max_tokens: {}", max_tokens);
+                eprintln!(
+                    "  Total: ~{} (context limit: {})",
+                    total_tokens, context_limit
+                );
+                eprintln!(
+                    "  Suggestion: Reduce prompt or set --max-tokens {}",
+                    available_for_response
+                );
+
+                // Don't bail, just warn - the actual API will give a definitive error
+                // This is a pre-validation hint to help users
+            } else if self.verbose {
+                eprintln!(
+                    "Token validation: ~{} prompt + {} max = ~{} (limit: {})",
+                    estimated_prompt_tokens, max_tokens, total_tokens, context_limit
+                );
+            }
+        }
+
         // If using a command, try to expand it from custom commands registry
         let final_input = if let Some(ref cmd) = self.command {
             // Try to get the custom command registry
@@ -809,16 +862,26 @@ impl RunCli {
         }
 
         // Final output handling
+        // Note: Empty responses are valid - some models may legitimately return
+        // empty content for certain queries. We don't treat this as an error.
         if streaming_enabled && streaming_started {
             println!();
             if is_terminal {
                 println!();
             }
-        } else if !streaming_enabled && !is_json && !final_message.is_empty() {
+        } else if !streaming_enabled && !is_json {
             if is_terminal {
                 println!();
             }
-            println!("{}", final_message);
+            if final_message.is_empty() {
+                // Empty response is valid - model may have nothing to say
+                // or the task was completed with tool calls only
+                if self.verbose {
+                    eprintln!("[no text response]");
+                }
+            } else {
+                println!("{}", final_message);
+            }
             if is_terminal {
                 println!();
             }

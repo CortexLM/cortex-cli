@@ -254,17 +254,27 @@ pub async fn body_limit_middleware(
 }
 
 /// CORS configuration.
+/// Includes Access-Control-Max-Age header to allow browsers to cache
+/// preflight responses, reducing the number of OPTIONS requests.
 pub fn cors_layer(origins: &[String]) -> tower_http::cors::CorsLayer {
-    use tower_http::cors::CorsLayer;
+    use tower_http::cors::{Any, CorsLayer};
+
+    // Default max age for preflight cache: 24 hours (86400 seconds)
+    // This reduces the number of OPTIONS preflight requests from browsers
+    let max_age = std::time::Duration::from_secs(86400);
 
     if origins.is_empty() {
-        CorsLayer::permissive()
+        CorsLayer::permissive().max_age(max_age)
     } else {
         let origins: Vec<HeaderValue> = origins
             .iter()
             .filter_map(|o| HeaderValue::from_str(o).ok())
             .collect();
-        CorsLayer::new().allow_origin(origins)
+        CorsLayer::new()
+            .allow_origin(origins)
+            .allow_methods(Any)
+            .allow_headers(Any)
+            .max_age(max_age)
     }
 }
 

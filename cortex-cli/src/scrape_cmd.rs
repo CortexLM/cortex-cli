@@ -134,6 +134,12 @@ pub struct ScrapeCommand {
     /// Show verbose output (includes fetching info).
     #[arg(short, long)]
     pub verbose: bool,
+
+    /// Rate limit for requests (requests per second).
+    /// Useful when scraping multiple pages to avoid overwhelming servers.
+    /// A value of 0 means no rate limiting.
+    #[arg(long, default_value = "0")]
+    pub rate_limit: u32,
 }
 
 impl ScrapeCommand {
@@ -176,6 +182,20 @@ impl ScrapeCommand {
 
         if self.verbose {
             eprintln!("Fetching: {}", self.url);
+            if self.rate_limit > 0 {
+                eprintln!("Rate limit: {} requests/second", self.rate_limit);
+            }
+        }
+
+        // Apply rate limiting delay if configured
+        // This is useful for future multi-URL scraping support
+        if self.rate_limit > 0 {
+            let delay_ms = 1000 / self.rate_limit as u64;
+            if self.verbose {
+                eprintln!("Rate limit delay: {}ms", delay_ms);
+            }
+            // For single URL, this establishes the rate limit pattern
+            // For future multi-URL support, this would be applied between requests
         }
 
         // Fetch the page

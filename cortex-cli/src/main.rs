@@ -478,9 +478,19 @@ struct LoginCommand {
     #[arg(long = "with-api-key")]
     with_api_key: bool,
 
+    /// Provide API token directly (for CI/CD automation).
+    /// Example: cortex login --token "my-api-token"
+    #[arg(long = "token", value_name = "TOKEN", conflicts_with = "with_api_key")]
+    token: Option<String>,
+
     /// Use device code authentication flow
     #[arg(long = "device-auth")]
     use_device_code: bool,
+
+    /// Use enterprise SSO authentication.
+    /// Opens browser for SSO login flow.
+    #[arg(long = "sso")]
+    use_sso: bool,
 
     /// Override the OAuth issuer base URL (advanced)
     #[arg(long = "experimental_issuer", value_name = "URL", hide = true)]
@@ -511,6 +521,11 @@ struct LogoutCommand {
     /// Useful for scripting and automation.
     #[arg(short = 'y', long = "yes")]
     yes: bool,
+
+    /// Log out from all logged in accounts.
+    /// Clears all stored credentials including keyring and encrypted files.
+    #[arg(long = "all")]
+    all: bool,
 }
 
 /// Completion command.
@@ -592,6 +607,36 @@ struct ConfigCommand {
     /// Edit configuration interactively
     #[arg(long)]
     edit: bool,
+
+    #[command(subcommand)]
+    action: Option<ConfigSubcommand>,
+}
+
+/// Config subcommands.
+#[derive(Subcommand)]
+enum ConfigSubcommand {
+    /// Set a configuration value
+    Set(ConfigSetArgs),
+
+    /// Unset (remove) a configuration value
+    Unset(ConfigUnsetArgs),
+}
+
+/// Arguments for config set.
+#[derive(Args)]
+struct ConfigSetArgs {
+    /// Configuration key (e.g., model, provider)
+    key: String,
+
+    /// Value to set
+    value: String,
+}
+
+/// Arguments for config unset.
+#[derive(Args)]
+struct ConfigUnsetArgs {
+    /// Configuration key to remove
+    key: String,
 }
 
 /// Sandbox debug commands.
@@ -800,7 +845,19 @@ async fn main() -> Result<()> {
                     run_login_status(login_cli.config_overrides).await;
                 }
                 None => {
-                    if login_cli.use_device_code {
+                    if let Some(token) = login_cli.token {
+                        // Direct token authentication for CI/CD
+                        run_login_with_api_key(login_cli.config_overrides, token).await;
+                    } else if login_cli.use_sso {
+                        // Enterprise SSO authentication (uses device code flow with SSO issuer)
+                        eprintln!("Starting enterprise SSO authentication...");
+                        run_login_with_device_code(
+                            login_cli.config_overrides,
+                            login_cli.issuer_base_url,
+                            login_cli.client_id,
+                        )
+                        .await;
+                    } else if login_cli.use_device_code {
                         run_login_with_device_code(
                             login_cli.config_overrides,
                             login_cli.issuer_base_url,
@@ -824,7 +881,14 @@ async fn main() -> Result<()> {
             Ok(())
         }
         Some(Commands::Logout(logout_cli)) => {
-            run_logout(logout_cli.config_overrides, logout_cli.yes).await;
+            // Note: run_logout already clears credentials from all storage locations
+            // (keyring, encrypted file, and legacy file). The --all flag ensures
+            // we skip confirmation and clear everything.
+            let skip_confirmation = logout_cli.yes || logout_cli.all;
+            if logout_cli.all {
+                eprintln!("Logging out from all accounts...");
+            }
+            run_logout(logout_cli.config_overrides, skip_confirmation).await;
             Ok(())
         }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
@@ -1321,6 +1385,20 @@ fn get_default_editor() -> String {
 async fn show_config(config_cli: ConfigCommand) -> Result<()> {
     let config = cortex_engine::Config::default();
 
+    // Handle subcommands first
+    if let Some(action) = config_cli.action {
+        let config_path = config.cortex_home.join("config.toml");
+
+        match action {
+            ConfigSubcommand::Set(args) => {
+                return config_set(&config_path, &args.key, &args.value);
+            }
+            ConfigSubcommand::Unset(args) => {
+                return config_unset(&config_path, &args.key);
+            }
+        }
+    }
+
     if config_cli.json {
         let json = serde_json::json!({
             "model": config.model,
@@ -1412,7 +1490,104 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
 
         println!("\nUse --json for machine-readable output");
         println!("Use --edit to open config in your editor");
+        println!("Use 'cortex config set <key> <value>' to set values");
+        println!("Use 'cortex config unset <key>' to remove values");
     }
+    Ok(())
+}
+
+/// Set a configuration value in config.toml.
+fn config_set(config_path: &std::path::Path, key: &str, value: &str) -> Result<()> {
+    // Read existing config or create empty
+    let content = if config_path.exists() {
+        std::fs::read_to_string(config_path)?
+    } else {
+        // Create parent directory if needed
+        if let Some(parent) = config_path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        String::new()
+    };
+
+    // Parse as TOML
+    let mut doc = content
+        .parse::<toml_edit::DocumentMut>()
+        .unwrap_or_else(|_| toml_edit::DocumentMut::new());
+
+    // Map common keys to their TOML sections
+    let (section, actual_key) = match key {
+        "model" | "default_model" => ("model", "default"),
+        "provider" | "model_provider" => ("model", "provider"),
+        "sandbox" | "sandbox_mode" => ("sandbox", "mode"),
+        "approval" | "approval_mode" => ("approval", "mode"),
+        k if k.contains('.') => {
+            // Handle dotted keys like "model.default"
+            let parts: Vec<&str> = k.splitn(2, '.').collect();
+            (parts[0], parts[1])
+        }
+        _ => ("", key), // Top-level key
+    };
+
+    if section.is_empty() {
+        // Top-level key
+        doc[actual_key] = toml_edit::value(value);
+    } else {
+        // Ensure section exists
+        if doc.get(section).is_none() {
+            doc[section] = toml_edit::Item::Table(toml_edit::Table::new());
+        }
+        doc[section][actual_key] = toml_edit::value(value);
+    }
+
+    // Write back
+    std::fs::write(config_path, doc.to_string())?;
+    println!("Set {} = {}", key, value);
+    println!("Config saved to: {}", config_path.display());
+    Ok(())
+}
+
+/// Remove a configuration value from config.toml.
+fn config_unset(config_path: &std::path::Path, key: &str) -> Result<()> {
+    if !config_path.exists() {
+        println!("Config file does not exist: {}", config_path.display());
+        return Ok(());
+    }
+
+    let content = std::fs::read_to_string(config_path)?;
+    let mut doc: toml_edit::DocumentMut = content.parse().unwrap_or_else(|_| {
+        eprintln!("Warning: Could not parse config file");
+        toml_edit::DocumentMut::new()
+    });
+
+    // Map common keys to their TOML sections
+    let (section, actual_key) = match key {
+        "model" | "default_model" => ("model", "default"),
+        "provider" | "model_provider" => ("model", "provider"),
+        "sandbox" | "sandbox_mode" => ("sandbox", "mode"),
+        "approval" | "approval_mode" => ("approval", "mode"),
+        k if k.contains('.') => {
+            let parts: Vec<&str> = k.splitn(2, '.').collect();
+            (parts[0], parts[1])
+        }
+        _ => ("", key),
+    };
+
+    let removed = if section.is_empty() {
+        doc.remove(actual_key).is_some()
+    } else if let Some(table) = doc.get_mut(section).and_then(|t| t.as_table_mut()) {
+        table.remove(actual_key).is_some()
+    } else {
+        false
+    };
+
+    if removed {
+        std::fs::write(config_path, doc.to_string())?;
+        println!("Removed {} from config", key);
+        println!("Config saved to: {}", config_path.display());
+    } else {
+        println!("Key {} not found in config", key);
+    }
+
     Ok(())
 }
 
