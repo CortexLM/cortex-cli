@@ -8778,6 +8778,15 @@ impl EventLoop {
                     }
                 }
 
+                // Right-click with selection: always copy, regardless of click zone
+                // This enables right-click to copy anywhere on screen when text is selected
+                if button == MouseButton::Right && self.app_state.text_selection.has_selection() {
+                    self.copy_selection_to_clipboard(terminal)?;
+                    self.app_state.text_selection.clear();
+                    self.render(terminal)?;
+                    return Ok(());
+                }
+
                 // Handle clicks in Questions view
                 if self.app_state.view == AppView::Questions
                     && button == MouseButton::Left
