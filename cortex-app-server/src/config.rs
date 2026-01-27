@@ -48,9 +48,15 @@ pub struct ServerConfig {
     #[serde(default = "default_max_body_size")]
     pub max_body_size: usize,
 
-    /// Request timeout in seconds.
+    /// Request timeout in seconds (applies to full request lifecycle).
     #[serde(default = "default_request_timeout")]
     pub request_timeout: u64,
+
+    /// Read timeout for individual chunks in seconds.
+    /// Applies to chunked transfer encoding to prevent indefinite hangs
+    /// when clients disconnect without sending the terminal chunk.
+    #[serde(default = "default_read_timeout")]
+    pub read_timeout: u64,
 
     /// Enable metrics endpoint.
     #[serde(default = "default_true")]
@@ -63,16 +69,6 @@ pub struct ServerConfig {
     /// CORS origins (empty = allow all).
     #[serde(default)]
     pub cors_origins: Vec<String>,
-
-    /// Graceful shutdown timeout in seconds.
-    /// When the server receives SIGTERM, it will wait this long for in-flight
-    /// requests to complete before forcefully terminating.
-    #[serde(default = "default_shutdown_timeout")]
-    pub shutdown_timeout: u64,
-}
-
-fn default_shutdown_timeout() -> u64 {
-    30 // 30 seconds
 }
 
 fn default_listen_addr() -> String {
@@ -85,6 +81,10 @@ fn default_max_body_size() -> usize {
 
 fn default_request_timeout() -> u64 {
     300 // 5 minutes
+}
+
+fn default_read_timeout() -> u64 {
+    30 // 30 seconds for individual chunk reads
 }
 
 fn default_true() -> bool {
@@ -105,10 +105,10 @@ impl Default for ServerConfig {
             mdns: MdnsConfig::default(),
             max_body_size: default_max_body_size(),
             request_timeout: default_request_timeout(),
+            read_timeout: default_read_timeout(),
             metrics_enabled: true,
             health_enabled: true,
             cors_origins: vec![],
-            shutdown_timeout: default_shutdown_timeout(),
         }
     }
 }
@@ -162,9 +162,9 @@ impl ServerConfig {
         Duration::from_secs(self.request_timeout)
     }
 
-    /// Get shutdown timeout as Duration.
-    pub fn shutdown_timeout_duration(&self) -> Duration {
-        Duration::from_secs(self.shutdown_timeout)
+    /// Get read timeout as Duration (for chunked transfers).
+    pub fn read_timeout_duration(&self) -> Duration {
+        Duration::from_secs(self.read_timeout)
     }
 }
 
@@ -266,12 +266,6 @@ pub struct RateLimitConfig {
     /// Exempt paths from rate limiting.
     #[serde(default)]
     pub exempt_paths: Vec<String>,
-    /// Trust proxy headers (X-Forwarded-For, X-Real-IP) for client IP detection.
-    /// Enable this when running behind a reverse proxy (nginx, etc.).
-    /// When enabled, the server will use X-Forwarded-For or X-Real-IP headers
-    /// to determine the real client IP for logging and rate limiting.
-    #[serde(default)]
-    pub trust_proxy: bool,
 }
 
 fn default_rpm() -> u32 {
@@ -292,7 +286,6 @@ impl Default for RateLimitConfig {
             by_api_key: false,
             by_user: false,
             exempt_paths: vec!["/health".to_string()],
-            trust_proxy: false,
         }
     }
 }

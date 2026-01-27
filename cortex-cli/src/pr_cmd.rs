@@ -63,10 +63,15 @@ pub struct PrCli {
     #[arg(short, long)]
     pub path: Option<PathBuf>,
 
+    /// Custom local branch name for the PR checkout.
+    /// If not specified, defaults to "pr-{number}".
+    #[arg(short, long)]
+    pub branch: Option<String>,
+
     /// Force checkout even if there are uncommitted changes.
     /// WARNING: This may result in data loss! Uncommitted changes in your working
     /// directory may be overwritten. Consider using 'git stash' first to save your work.
-    #[arg(short, long)]
+    #[arg(short = 'F', long)]
     pub force: bool,
 
     /// Show PR details without checking out.
@@ -305,12 +310,18 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     }
 
     // Fetch the PR
-    // SECURITY: Branch name and refspec are constructed from validated numeric PR number
-    let branch_name = format!("pr-{}", pr_number);
+    // Use custom branch name if provided, otherwise default to "pr-{number}"
+    let branch_name = args
+        .branch
+        .clone()
+        .unwrap_or_else(|| format!("pr-{}", pr_number));
+
+    // SECURITY: Validate the branch name to prevent injection
+    validate_branch_name(&branch_name)?;
+
     let refspec = format!("pull/{}/head:{}", pr_number, branch_name);
 
-    // Validate constructed names to ensure no injection is possible
-    validate_branch_name(&branch_name)?;
+    // Validate refspec to ensure no injection is possible
     validate_refspec(&refspec)?;
 
     println!("Fetching PR #{}...", pr_number);

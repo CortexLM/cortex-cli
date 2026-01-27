@@ -32,6 +32,7 @@ const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 
 use crate::styled_output::{print_success, print_warning};
 use cortex_common::resolve_model_alias;
+use cortex_common::{resolve_model_with_info, warn_if_ambiguous_model};
 use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::{Session, list_sessions};
 use cortex_protocol::{ConversationId, EventMsg, Op, Submission, UserInput};
@@ -630,8 +631,11 @@ impl RunCli {
         }
 
         // Resolve model alias if provided (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+        // Also warn if the model name was ambiguous and multiple models matched
         if let Some(ref model) = self.model {
-            config.model = resolve_model_alias(model).to_string();
+            let resolution = resolve_model_with_info(model);
+            warn_if_ambiguous_model(&resolution, model);
+            config.model = resolution.model;
         }
 
         // Apply temperature override if provided
