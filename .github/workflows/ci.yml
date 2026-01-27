@@ -15,9 +15,6 @@ env:
   CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
   # Incremental compilation off for CI (more reproducible, better caching)
   CARGO_INCREMENTAL: 0
-  # Use sccache for shared compilation cache
-  SCCACHE_GHA_ENABLED: "true"
-  RUSTC_WRAPPER: "sccache"
 
 # Ensure only one CI run per branch at a time
 concurrency:
@@ -75,28 +72,11 @@ jobs:
         with:
           components: clippy
       
-      - name: Setup sccache
-        uses: mozilla-actions/sccache-action@v0.0.6
-      
-      - name: Cache cargo registry & git
-        uses: actions/cache@v4
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
         with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-          key: cargo-registry-${{ needs.setup-cache.outputs.cache-key }}
-          restore-keys: |
-            cargo-registry-
-      
-      - name: Cache cargo build
-        uses: actions/cache@v4
-        with:
-          path: target/
-          key: cargo-build-clippy-${{ runner.os }}-${{ needs.setup-cache.outputs.cache-key }}
-          restore-keys: |
-            cargo-build-clippy-${{ runner.os }}-
-            cargo-build-${{ runner.os }}-
+          prefix-key: "rust-clippy"
+          shared-key: ${{ needs.setup-cache.outputs.cache-key }}
       
       - name: Run clippy
         run: cargo +nightly clippy --workspace --all-targets --all-features --exclude cortex-gui -- -D warnings
@@ -130,28 +110,11 @@ jobs:
       - name: Install Rust nightly
         uses: dtolnay/rust-toolchain@nightly
       
-      - name: Setup sccache
-        uses: mozilla-actions/sccache-action@v0.0.6
-      
-      - name: Cache cargo registry & git
-        uses: actions/cache@v4
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
         with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-          key: cargo-registry-${{ needs.setup-cache.outputs.cache-key }}
-          restore-keys: |
-            cargo-registry-
-      
-      - name: Cache cargo build
-        uses: actions/cache@v4
-        with:
-          path: target/
-          key: cargo-build-test-${{ matrix.name }}-${{ needs.setup-cache.outputs.cache-key }}
-          restore-keys: |
-            cargo-build-test-${{ matrix.name }}-
-            cargo-build-${{ matrix.name }}-
+          prefix-key: "rust-test-${{ matrix.name }}"
+          shared-key: ${{ needs.setup-cache.outputs.cache-key }}
       
       - name: Run tests
         run: cargo +nightly test --workspace --all-features --exclude cortex-gui
@@ -187,28 +150,11 @@ jobs:
       - name: Install Rust nightly
         uses: dtolnay/rust-toolchain@nightly
       
-      - name: Setup sccache
-        uses: mozilla-actions/sccache-action@v0.0.6
-      
-      - name: Cache cargo registry & git
-        uses: actions/cache@v4
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
         with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-          key: cargo-registry-${{ needs.setup-cache.outputs.cache-key }}
-          restore-keys: |
-            cargo-registry-
-      
-      - name: Cache cargo build
-        uses: actions/cache@v4
-        with:
-          path: target/
-          key: cargo-build-check-${{ matrix.name }}-${{ needs.setup-cache.outputs.cache-key }}
-          restore-keys: |
-            cargo-build-check-${{ matrix.name }}-
-            cargo-build-${{ matrix.name }}-
+          prefix-key: "rust-build-${{ matrix.name }}"
+          shared-key: ${{ needs.setup-cache.outputs.cache-key }}
       
       - name: Check build
         run: cargo +nightly check --workspace --all-features --exclude cortex-gui
@@ -268,28 +214,11 @@ jobs:
       - name: Install Rust nightly
         uses: dtolnay/rust-toolchain@nightly
       
-      - name: Setup sccache
-        uses: mozilla-actions/sccache-action@v0.0.6
-      
-      - name: Cache cargo registry & git
-        uses: actions/cache@v4
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
         with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-          key: cargo-registry-${{ needs.setup-cache.outputs.cache-key }}
-          restore-keys: |
-            cargo-registry-
-      
-      - name: Cache cargo build (GUI)
-        uses: actions/cache@v4
-        with:
-          path: target/
-          key: cargo-build-gui-${{ matrix.name }}-${{ needs.setup-cache.outputs.cache-key }}
-          restore-keys: |
-            cargo-build-gui-${{ matrix.name }}-
-            cargo-build-${{ matrix.name }}-
+          prefix-key: "rust-gui-${{ matrix.name }}"
+          shared-key: ${{ needs.setup-cache.outputs.cache-key }}
       
       - name: Check GUI build
         run: cargo +nightly check -p cortex-gui
