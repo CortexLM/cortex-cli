@@ -47,4 +47,7 @@ pub mod sessions;
 // Re-export main types at crate root
 pub use error::{Result, StorageError};
 pub use paths::{cortex_config_dir, cortex_data_dir, CortexPaths};
-pub use sessions::{SessionStorage, SessionSummary, StoredMessage, StoredSession, StoredToolCall};
+pub use sessions::{
+    SessionQuery, SessionSort, SessionStorage, SessionSummary, ShareInfo, StoredMessage,
+    StoredSession, StoredToolCall,
+};
