@@ -1,6 +1,5 @@
-import { Show, For, createSignal, createEffect, createMemo } from "solid-js";
-import { Portal } from "solid-js/web";
-import { useProfiles, type Profile, type KeyBinding } from "@/context/ProfilesContext";
+import { Show, For, createSignal, createEffect } from "solid-js";
+import { useProfiles, type Profile } from "@/context/ProfilesContext";
 import { Button, Input, Modal, IconButton, Text, Divider, Badge } from "@/components/ui";
 import { getProfileIcon } from "./ProfileSwitcher";
 import { Icon } from "../ui/Icon";
@@ -11,7 +10,6 @@ type ManagerView = "list" | "edit" | "create";
 export function ProfileManager() {
   const {
     profiles,
-    activeProfile,
     activeProfileId,
     showManager,
     closeManager,
