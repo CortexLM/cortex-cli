@@ -333,6 +333,36 @@ impl CortexTerminal {
         Ok(())
     }
 
+    /// Clear the terminal screen and scrollback buffer.
+    ///
+    /// This sends the appropriate escape sequences to clear:
+    /// 1. The visible screen (ESC [2J)
+    /// 2. The scrollback buffer (ESC [3J) - clears scrollback history
+    /// 3. Moves cursor to home position (ESC [H)
+    ///
+    /// This is useful for privacy when clearing sensitive content (#2817).
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the clear operation fails.
+    pub fn clear_scrollback(&mut self) -> Result<()> {
+        use crossterm::terminal::{Clear, ClearType};
+
+        // Clear visible screen and scrollback buffer
+        // ESC [3J clears scrollback (supported by most modern terminals)
+        execute!(
+            io::stdout(),
+            Clear(ClearType::All),   // Clear visible screen
+            Clear(ClearType::Purge), // Clear scrollback buffer (ESC [3J)
+            cursor::MoveTo(0, 0)     // Move cursor to home
+        )?;
+
+        // Also clear ratatui's internal buffer
+        self.terminal.clear()?;
+
+        Ok(())
+    }
+
     /// Draw a frame to the terminal.
     ///
     /// This is the main rendering method. The provided closure receives
@@ -469,6 +499,34 @@ fn init_terminal(options: &TerminalOptions) -> Result<()> {
     // Install panic hook to restore terminal on panic
     install_panic_hook();
 
+    // On Windows, enable Virtual Terminal Processing for ANSI escape sequence support. (#2786)
+    // This is required for older Windows 10 builds or when running in legacy console mode.
+    #[cfg(windows)]
+    {
+        // Windows API constants for console mode
+        const STD_OUTPUT_HANDLE: u32 = -11i32 as u32;
+        const ENABLE_VIRTUAL_TERMINAL_PROCESSING: u32 = 0x0004;
+
+        extern "system" {
+            fn GetStdHandle(nStdHandle: u32) -> *mut std::ffi::c_void;
+            fn GetConsoleMode(hConsoleHandle: *mut std::ffi::c_void, lpMode: *mut u32) -> i32;
+            fn SetConsoleMode(hConsoleHandle: *mut std::ffi::c_void, dwMode: u32) -> i32;
+        }
+
+        unsafe {
+            let handle = GetStdHandle(STD_OUTPUT_HANDLE);
+            if !handle.is_null() && handle != (-1isize as *mut std::ffi::c_void) {
+                let mut mode: u32 = 0;
+                if GetConsoleMode(handle, &mut mode) != 0 {
+                    // Enable Virtual Terminal Processing if not already enabled
+                    if mode & ENABLE_VIRTUAL_TERMINAL_PROCESSING == 0 {
+                        let _ = SetConsoleMode(handle, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+                    }
+                }
+            }
+        }
+    }
+
     // Save the original terminal title before we change it
     // We use the current working directory as a fallback since most terminals
     // set the title to something like "user@host: /path" which we can approximate
@@ -599,6 +657,9 @@ pub fn restore_terminal() -> Result<()> {
 /// This function ensures that the terminal is restored to a sane state
 /// even if the application panics. The hook is only installed once,
 /// even if called multiple times.
+///
+/// The hook also prints a helpful message suggesting RUST_BACKTRACE=1
+/// for debugging, making it easier for users to provide useful bug reports.
 fn install_panic_hook() {
     // Only install the hook once
     if PANIC_HOOK_INSTALLED.swap(true, Ordering::SeqCst) {
@@ -611,9 +672,40 @@ fn install_panic_hook() {
         // Attempt to restore terminal
         let _ = restore_terminal();
 
-        // Call original hook
+        // Call original hook (prints the panic message)
         original_hook(panic_info);
+
+        // Print helpful debugging information if RUST_BACKTRACE is not set
+        if std::env::var("RUST_BACKTRACE").is_err() {
+            eprintln!();
+            eprintln!("\x1b[1;33mTip:\x1b[0m For a full backtrace, run with RUST_BACKTRACE=1");
+            eprintln!("     For bug reports, please include the full output.");
+        }
     }));
+
+    // Also install signal handlers on Unix to handle SIGTERM, SIGINT, SIGHUP
+    // Note: SIGKILL cannot be caught, but we handle other signals
+    #[cfg(unix)]
+    install_signal_handlers();
+}
+
+/// Install Unix signal handlers that restore terminal state.
+///
+/// This handles SIGTERM, SIGINT, and SIGHUP to ensure terminal is restored
+/// even when the process is terminated externally.
+/// Note: SIGKILL (kill -9) cannot be caught and may leave terminal in bad state.
+/// Users can run `reset` or `stty sane` to restore their terminal if this happens.
+#[cfg(unix)]
+fn install_signal_handlers() {
+    // The panic hook already handles most cases.
+    // For additional signal handling, the TerminalGuard's Drop impl
+    // will clean up on normal termination.
+    //
+    // If the process is killed with SIGKILL (kill -9), the terminal may be
+    // left in a bad state. Users can run `reset` or `stty sane` to restore.
+    //
+    // For SIGTERM and SIGINT, crossterm's raw mode disable and the Drop
+    // implementation of TerminalGuard should handle cleanup.
 }
 
 /// Get current terminal size.

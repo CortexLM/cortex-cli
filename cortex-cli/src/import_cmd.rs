@@ -107,6 +107,9 @@ impl ImportCommand {
             );
         }
 
+        // Validate all messages, including base64 content
+        validate_export_messages(&export.messages)?;
+
         // Validate agent references in the imported session
         let missing_agents = validate_agent_references(&export)?;
         if !missing_agents.is_empty() {
@@ -357,6 +360,82 @@ fn validate_no_circular_references(messages: &[ExportMessage]) -> Result<()> {
                         tc.id,
                         idx
                     );
+                }
+            }
+        }
+    }
+
+    Ok(())
+}
+
+/// Validate all messages in an export, including base64-encoded content.
+/// Returns a clear error message if invalid data is found.
+fn validate_export_messages(messages: &[ExportMessage]) -> Result<()> {
+    use base64::Engine;
+    
+    for (idx, message) in messages.iter().enumerate() {
+        // Check for base64-encoded image data in content
+        // Common pattern: "data:image/png;base64,..." or "data:image/jpeg;base64,..."
+        if let Some(data_uri_start) = message.content.find("data:image/") {
+            if let Some(base64_marker) = message.content[data_uri_start..].find(";base64,") {
+                let base64_start = data_uri_start + base64_marker + 8; // 8 = len(";base64,")
+                let remaining = &message.content[base64_start..];
+
+                // Find end of base64 data (could end with quote, whitespace, or end of string)
+                let base64_end = remaining
+                    .find(|c: char| c == '"' || c == '\'' || c == ' ' || c == '\n' || c == ')')
+                    .unwrap_or(remaining.len());
+                let base64_data = &remaining[..base64_end];
+
+                // Validate the base64 data
+                if !base64_data.is_empty() {
+                    let engine = base64::engine::general_purpose::STANDARD;
+                    if let Err(e) = engine.decode(base64_data) {
+                        bail!(
+                            "Invalid base64 encoding in message {} (role: '{}'): {}\n\
+                            The image data starting at position {} has invalid base64 encoding.\n\
+                            Please ensure all embedded images use valid base64 encoding.",
+                            idx + 1,
+                            message.role,
+                            e,
+                            data_uri_start
+                        );
+                    }
+                }
+            }
+        }
+
+        // Validate tool call arguments if present
+        if let Some(ref tool_calls) = message.tool_calls {
+            for (tc_idx, tool_call) in tool_calls.iter().enumerate() {
+                // Check for base64 in tool call arguments
+                let args_str = tool_call.arguments.to_string();
+                if args_str.contains(";base64,") {
+                    // Try to find and validate any base64 in the arguments
+                    for (pos, _) in args_str.match_indices(";base64,") {
+                        let base64_start = pos + 8;
+                        let remaining = &args_str[base64_start..];
+                        let base64_end = remaining
+                            .find(|c: char| {
+                                c == '"' || c == '\'' || c == ' ' || c == '\n' || c == ')'
+                            })
+                            .unwrap_or(remaining.len());
+                        let base64_data = &remaining[..base64_end];
+
+                        if !base64_data.is_empty() {
+                            let engine = base64::engine::general_purpose::STANDARD;
+                            if let Err(e) = engine.decode(base64_data) {
+                                bail!(
+                                    "Invalid base64 encoding in message {} tool call {} ('{}' arguments): {}\n\
+                                    Please ensure all embedded data uses valid base64 encoding.",
+                                    idx + 1,
+                                    tc_idx + 1,
+                                    tool_call.name,
+                                    e
+                                );
+                            }
+                        }
+                    }
                 }
             }
         }

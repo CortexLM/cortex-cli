@@ -62,10 +62,13 @@ impl std::fmt::Display for OutputFormat {
 
 /// Run CLI command for non-interactive execution.
 #[derive(Debug, Parser)]
+#[command(allow_hyphen_values = true)]
 pub struct RunCli {
     /// Message to send to the AI agent.
     /// Multiple arguments are joined with spaces.
-    #[arg(trailing_var_arg = true)]
+    /// Note: Prompts starting with a dash (e.g., "--help explain this flag")
+    /// are supported and won't be interpreted as flags.
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     pub message: Vec<String>,
 
     /// Execute a predefined command instead of a prompt.
@@ -167,6 +170,11 @@ pub struct RunCli {
     #[arg(long = "cwd", value_name = "DIR")]
     pub cwd: Option<PathBuf>,
 
+    /// Additional directories that should be writable.
+    /// Can be specified multiple times to add multiple directories.
+    #[arg(long = "add-dir", value_name = "DIR", action = clap::ArgAction::Append)]
+    pub add_dir: Vec<PathBuf>,
+
     /// Enable verbose/debug output.
     #[arg(long = "verbose", short = 'v')]
     pub verbose: bool,
@@ -212,6 +220,41 @@ pub struct RunCli {
     /// Number of times to retry failed requests (default: 0).
     #[arg(long = "retry", default_value_t = 0)]
     pub retry: u32,
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // LLM Generation Parameters (Issues #2703, #2704, #2711, #2712, #2714)
+    // ═══════════════════════════════════════════════════════════════════════════
+    /// Frequency penalty (-2.0 to 2.0).
+    /// Positive values penalize tokens based on their frequency in the text so far,
+    /// decreasing the likelihood of repeating the same content verbatim.
+    #[arg(long = "frequency-penalty")]
+    pub frequency_penalty: Option<f32>,
+
+    /// Presence penalty (-2.0 to 2.0).
+    /// Positive values penalize new tokens based on whether they appear in the text so far,
+    /// increasing the likelihood of talking about new topics.
+    #[arg(long = "presence-penalty")]
+    pub presence_penalty: Option<f32>,
+
+    /// Stop sequences (can be specified multiple times).
+    /// Generation will stop when any of these sequences is encountered.
+    #[arg(long = "stop", action = clap::ArgAction::Append)]
+    pub stop_sequences: Vec<String>,
+
+    /// Request log probabilities for output tokens.
+    /// Returns the log probabilities of the most likely tokens (up to 5).
+    #[arg(long = "logprobs")]
+    pub logprobs: Option<u8>,
+
+    /// Number of completions to generate.
+    /// Returns multiple independent completions for the same prompt.
+    #[arg(long = "n")]
+    pub num_completions: Option<u32>,
+
+    /// Generate best_of completions and return the best one.
+    /// Must be greater than n if n is specified.
+    #[arg(long = "best-of")]
+    pub best_of: Option<u32>,
 }
 
 /// Tool display information for formatted output.
@@ -246,6 +289,57 @@ impl TermColor {
             TermColor::Default => "\x1b[0m",
         }
     }
+
+    /// Get ANSI code only if colors should be shown (stdout is a TTY and NO_COLOR is not set).
+    fn code_if_tty(&self) -> &'static str {
+        if should_use_colors() {
+            self.ansi_code()
+        } else {
+            ""
+        }
+    }
+}
+
+/// Check if colors should be used in output.
+/// Respects NO_COLOR environment variable and checks if stdout is a TTY.
+fn should_use_colors() -> bool {
+    // Respect NO_COLOR environment variable (https://no-color.org/)
+    if std::env::var("NO_COLOR").is_ok() {
+        return false;
+    }
+
+    // Check if stdout is a terminal
+    io::stdout().is_terminal()
+}
+
+/// Strip ANSI escape codes from a string.
+/// Use this when outputting to non-TTY destinations.
+fn strip_ansi_codes(s: &str) -> String {
+    // Simple regex-free approach: remove ESC [ ... m sequences
+    let mut result = String::with_capacity(s.len());
+    let mut chars = s.chars().peekable();
+
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            // Check for CSI sequence
+            if chars.peek() == Some(&'[') {
+                chars.next(); // consume '['
+                // Skip until we find the terminating character (letter)
+                while let Some(&next) = chars.peek() {
+                    chars.next();
+                    if next.is_ascii_alphabetic() {
+                        break;
+                    }
+                }
+            } else {
+                result.push(c);
+            }
+        } else {
+            result.push(c);
+        }
+    }
+
+    result
 }
 
 /// Get tool display information.
@@ -852,6 +946,8 @@ impl RunCli {
 
                 // Output as a single JSON line (JSONL format)
                 println!("{}", serde_json::to_string(&event_json)?);
+                // Flush immediately for piped output to ensure streaming works
+                io::stdout().flush()?;
             }
 
             match &event.msg {

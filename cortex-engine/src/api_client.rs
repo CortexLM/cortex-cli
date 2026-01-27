@@ -79,12 +79,12 @@ pub fn create_health_check_client() -> Result<Client> {
 /// All clients include:
 /// - User-Agent: `cortex-cli/{version}`
 /// - tcp_nodelay: true (for lower latency)
-/// - Specified timeout
+/// - Specified timeout (applies to both connect and overall request)
 pub fn create_client_with_timeout(timeout: Duration) -> Result<Client> {
     Client::builder()
         .user_agent(USER_AGENT)
         .timeout(timeout)
-        .connect_timeout(DEFAULT_CONNECT_TIMEOUT)
+        .connect_timeout(timeout) // Apply timeout to TCP connection phase as well (#2710)
         .tcp_nodelay(true)
         .build()
         .map_err(|e| CortexError::Internal(format!("Failed to build HTTP client: {e}")))
@@ -114,6 +114,7 @@ pub fn create_client_with_timeouts(
 /// Creates an HTTP client builder with standard configuration.
 ///
 /// Use this when you need to customize the client further before building.
+/// Note: The timeout is applied to both the TCP connection phase and the overall request.
 ///
 /// # Example
 /// ```ignore
@@ -125,6 +126,7 @@ pub fn create_client_builder() -> reqwest::ClientBuilder {
     Client::builder()
         .user_agent(USER_AGENT)
         .timeout(DEFAULT_TIMEOUT)
+        .connect_timeout(DEFAULT_TIMEOUT) // Apply timeout to TCP connection phase as well
         .tcp_nodelay(true)
 }
 
@@ -137,6 +139,7 @@ pub fn create_blocking_client() -> Result<reqwest::blocking::Client> {
     reqwest::blocking::Client::builder()
         .user_agent(USER_AGENT)
         .timeout(DEFAULT_TIMEOUT)
+        .connect_timeout(DEFAULT_TIMEOUT) // Apply timeout to TCP connection phase as well
         .build()
         .map_err(|e| CortexError::Internal(format!("Failed to build blocking HTTP client: {e}")))
 }
@@ -146,6 +149,7 @@ pub fn create_blocking_client_with_timeout(timeout: Duration) -> Result<reqwest:
     reqwest::blocking::Client::builder()
         .user_agent(USER_AGENT)
         .timeout(timeout)
+        .connect_timeout(timeout) // Apply timeout to TCP connection phase as well
         .build()
         .map_err(|e| CortexError::Internal(format!("Failed to build blocking HTTP client: {e}")))
 }
@@ -307,10 +311,18 @@ impl ApiClient {
                         message: format!("HTTP {status}: {error_body}"),
                     });
                 }
-                Err(e) if attempt < self.config.max_retries => {
-                    last_error = Some(e);
+                Err(e) if attempt < self.config.max_retries && Self::is_retryable_error(&e) => {
+                    tracing::debug!(
+                        attempt = attempt,
+                        error = %e,
+                        "Retrying request after transient error (possibly HTTP/2 GOAWAY)"
+                    );
+                    last_error = Some(CortexError::ConnectionFailed {
+                        endpoint: url.clone(),
+                        message: e.to_string(),
+                    });
                 }
-                Err(e) => return Err(e),
+                Err(e) => return Err(CortexError::from_reqwest_with_proxy_check(e, &url)),
             }
         }
 
@@ -321,19 +333,20 @@ impl ApiClient {
     }
 
     /// Execute a single request.
+    /// Returns the raw reqwest error for better error handling at the call site.
     async fn execute_request<B: Serialize>(
         &self,
         method: &Method,
         url: &str,
         body: &Option<B>,
-    ) -> Result<Response> {
+    ) -> std::result::Result<Response, reqwest::Error> {
         let mut request = self.client.request(method.clone(), url);
 
         if let Some(body) = body {
             request = request.json(body);
         }
 
-        request.send().await.map_err(std::convert::Into::into)
+        request.send().await
     }
 
     /// Check if status is retryable.
@@ -345,6 +358,19 @@ impl ApiClient {
                 | StatusCode::GATEWAY_TIMEOUT
                 | StatusCode::BAD_GATEWAY
         )
+    }
+
+    /// Check if an error is retryable (including HTTP/2 GOAWAY).
+    fn is_retryable_error(err: &reqwest::Error) -> bool {
+        // Check for HTTP/2 GOAWAY or connection reset errors
+        let err_str = err.to_string().to_lowercase();
+        err_str.contains("goaway")
+            || err_str.contains("stream was reset")
+            || err_str.contains("connection reset")
+            || err_str.contains("connection was reset")
+            || err_str.contains("h2 protocol error")
+            || err.is_connect()
+            || err.is_timeout()
     }
 
     /// Get raw response.

@@ -68,10 +68,16 @@ pub fn create_health_check_client() -> Result<Client, String> {
 /// - tcp_nodelay: true (for lower latency)
 /// - pool_idle_timeout: 60s (for DNS TTL respect, #2177)
 /// - Specified timeout
+/// - Read timeout to prevent hangs on Content-Length mismatches
 pub fn create_client_with_timeout(timeout: Duration) -> Result<Client, String> {
+    // Set read timeout to prevent hangs when Content-Length doesn't match actual body size
+    // This handles cases where connection closes early or proxy truncates responses
+    let read_timeout = timeout.min(Duration::from_secs(60));
+
     Client::builder()
         .user_agent(USER_AGENT)
         .timeout(timeout)
+        .read_timeout(read_timeout)
         .tcp_nodelay(true)
         // Ensure connections are closed periodically to allow DNS re-resolution
         // This prevents stale IP addresses from being used after DNS changes (#2177)
@@ -84,6 +90,7 @@ pub fn create_client_with_timeout(timeout: Duration) -> Result<Client, String> {
 /// Creates an HTTP client builder with standard configuration.
 ///
 /// Use this when you need to customize the client further before building.
+/// Includes read timeout to prevent hangs on truncated responses.
 ///
 /// # Example
 /// ```ignore
@@ -96,6 +103,7 @@ pub fn create_client_builder() -> reqwest::ClientBuilder {
     Client::builder()
         .user_agent(USER_AGENT)
         .timeout(DEFAULT_TIMEOUT)
+        .read_timeout(DEFAULT_TIMEOUT)
         .tcp_nodelay(true)
         // Ensure connections are closed periodically to allow DNS re-resolution (#2177)
         .pool_idle_timeout(POOL_IDLE_TIMEOUT)

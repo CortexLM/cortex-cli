@@ -820,6 +820,53 @@ impl<'a> RenderState<'a> {
 
     /// Finish rendering and return the accumulated lines.
     fn finish(mut self) -> Vec<Line<'static>> {
+        // Handle unclosed code blocks gracefully (auto-close them)
+        if self.in_code_block {
+            // Auto-close the code block to prevent rendering issues
+            self.in_code_block = false;
+
+            // Render the code block even if unclosed
+            let code_lines = if let Some(ref code_renderer) = self.renderer.code_renderer {
+                code_renderer.render(
+                    &self.code_buffer,
+                    self.code_language.as_deref(),
+                    self.renderer.width,
+                )
+            } else {
+                self.render_simple_code_block()
+            };
+
+            // Add blockquote prefix to each line if needed
+            if self.blockquote_depth > 0 {
+                for line in code_lines {
+                    let mut prefixed_spans = self.get_blockquote_prefix();
+                    prefixed_spans.extend(line.spans);
+                    self.lines.push(Line::from(prefixed_spans));
+                }
+            } else {
+                self.lines.extend(code_lines);
+            }
+
+            self.code_buffer.clear();
+            self.code_language = None;
+        }
+
+        // Close any unclosed tables
+        if let Some(builder) = self.table_builder.take() {
+            let mut table = builder.build();
+            table.calculate_column_widths(self.renderer.width);
+
+            let table_lines = render_table(
+                &table,
+                self.renderer.theme.table_border,
+                self.renderer.theme.table_header_text,
+                self.renderer.theme.table_cell_text,
+                self.renderer.width,
+            );
+
+            self.lines.extend(table_lines);
+        }
+
         // Flush any remaining content
         self.flush_line();
         self.lines

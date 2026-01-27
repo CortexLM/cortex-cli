@@ -112,7 +112,9 @@ impl RetryCondition {
             ),
             Self::RateLimit => matches!(
                 error,
-                CortexError::RateLimitExceeded | CortexError::RateLimit(_)
+                CortexError::RateLimitExceeded
+                    | CortexError::RateLimit(_)
+                    | CortexError::RateLimitWithRetryAfter { .. }
             ),
             Self::ServerError => matches!(error, CortexError::Provider(_)),
             Self::Timeout => matches!(error, CortexError::Timeout),
@@ -138,6 +140,7 @@ impl Retry {
     }
 
     /// Execute with retry.
+    /// Respects Retry-After headers from rate limit errors (HTTP 429).
     pub async fn execute<F, Fut, T>(&self, mut f: F) -> Result<T>
     where
         F: FnMut() -> Fut,
@@ -159,8 +162,8 @@ impl Retry {
                         return Err(error);
                     }
 
-                    // Calculate delay
-                    let delay = self.calculate_delay(attempt);
+                    // Calculate delay, respecting Retry-After header if present
+                    let delay = self.calculate_delay_with_retry_after(&error, attempt);
 
                     warn!(
                         attempt,
@@ -174,6 +177,32 @@ impl Retry {
                     sleep(delay).await;
                 }
             }
+        }
+    }
+
+    /// Calculate delay, taking into account Retry-After header from rate limit errors.
+    fn calculate_delay_with_retry_after(&self, error: &CortexError, attempt: u32) -> Duration {
+        // Check if the error has a Retry-After value
+        if let Some(retry_after_secs) = error.retry_after_secs() {
+            let retry_after = Duration::from_secs(retry_after_secs);
+
+            // Use the larger of Retry-After and our calculated backoff
+            let backoff_delay = self.calculate_delay(attempt);
+
+            // Apply Retry-After as minimum, then add some jitter on top
+            let base_delay = retry_after.max(backoff_delay);
+
+            // Log that we're respecting Retry-After
+            debug!(
+                retry_after_secs,
+                backoff_ms = backoff_delay.as_millis(),
+                final_delay_ms = base_delay.as_millis(),
+                "Respecting Retry-After header from rate limit response"
+            );
+
+            base_delay
+        } else {
+            self.calculate_delay(attempt)
         }
     }
 

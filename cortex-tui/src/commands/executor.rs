@@ -76,6 +76,7 @@ impl CommandExecutor {
             "version" | "v" => self.cmd_version(),
             "upgrade" | "update" => CommandResult::OpenModal(ModalType::Upgrade),
             "settings" | "config" | "prefs" => CommandResult::OpenModal(ModalType::Settings),
+            "reload-config" | "reload" => CommandResult::Async("config:reload".to_string()),
             "theme" => self.cmd_theme(cmd),
             "compact" => CommandResult::Toggle("compact".to_string()),
             "palette" | "cmd" => CommandResult::OpenModal(ModalType::CommandPalette),

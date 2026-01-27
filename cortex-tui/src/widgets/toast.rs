@@ -336,6 +336,12 @@ impl ToastManager {
         self.toasts.is_empty()
     }
 
+    /// Returns true if there are any visible toasts.
+    /// Used for render optimization - we only need to redraw when toasts are visible.
+    pub fn has_visible(&self) -> bool {
+        !self.toasts.is_empty()
+    }
+
     /// Returns the total number of active toasts.
     pub fn len(&self) -> usize {
         self.toasts.len()

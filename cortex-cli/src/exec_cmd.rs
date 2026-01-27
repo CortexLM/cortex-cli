@@ -198,10 +198,12 @@ pub enum ExecInputFormat {
 /// Unlike the interactive CLI, `cortex exec` runs as a one-shot command
 /// that completes a task and exits.
 #[derive(Debug, Parser)]
+#[command(allow_hyphen_values = true)]
 pub struct ExecCli {
     /// The prompt to execute.
     /// Can also be provided via stdin or --file.
-    #[arg(trailing_var_arg = true)]
+    /// Prompts starting with a dash (e.g., "--help explain this") are supported.
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     pub prompt: Vec<String>,
 
     /// Read prompt from file.
@@ -334,6 +336,41 @@ pub struct ExecCli {
     /// Supports glob patterns like "*.test.js" or "node_modules/**".
     #[arg(long = "exclude", action = clap::ArgAction::Append, value_name = "PATTERN")]
     pub exclude_patterns: Vec<String>,
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // LLM Generation Parameters (Issues #2703, #2704, #2711, #2712, #2714)
+    // ═══════════════════════════════════════════════════════════════════════════
+    /// Frequency penalty (-2.0 to 2.0).
+    /// Positive values penalize tokens based on their frequency in the text so far,
+    /// decreasing the likelihood of repeating the same content verbatim.
+    #[arg(long = "frequency-penalty")]
+    pub frequency_penalty: Option<f32>,
+
+    /// Presence penalty (-2.0 to 2.0).
+    /// Positive values penalize new tokens based on whether they appear in the text so far,
+    /// increasing the likelihood of talking about new topics.
+    #[arg(long = "presence-penalty")]
+    pub presence_penalty: Option<f32>,
+
+    /// Stop sequences (can be specified multiple times).
+    /// Generation will stop when any of these sequences is encountered.
+    #[arg(long = "stop", action = clap::ArgAction::Append)]
+    pub stop_sequences: Vec<String>,
+
+    /// Request log probabilities for output tokens.
+    /// Returns the log probabilities of the most likely tokens (up to 5).
+    #[arg(long = "logprobs")]
+    pub logprobs: Option<u8>,
+
+    /// Number of completions to generate.
+    /// Returns multiple independent completions for the same prompt.
+    #[arg(short = 'n', long = "n")]
+    pub num_completions: Option<u32>,
+
+    /// Generate best_of completions and return the best one.
+    /// Must be greater than n if n is specified.
+    #[arg(long = "best-of")]
+    pub best_of: Option<u32>,
 }
 
 impl ExecCli {

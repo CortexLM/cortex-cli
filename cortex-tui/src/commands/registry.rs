@@ -206,6 +206,16 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         false,
     ));
 
+    // Config reload command (#2806)
+    registry.register(CommandDef::new(
+        "reload-config",
+        &["reload"],
+        "Reload configuration from disk",
+        "/reload-config",
+        CommandCategory::General,
+        false,
+    ));
+
     registry.register(CommandDef::new(
         "copy",
         &["cp"],

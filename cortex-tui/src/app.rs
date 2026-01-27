@@ -601,6 +601,8 @@ pub struct AppState {
     pub session_history: Vec<SessionSummary>,
     pub terminal_size: (u16, u16),
     pub running: bool,
+    /// Flag to request clearing terminal scrollback buffer (#2817)
+    pub pending_scrollback_clear: bool,
     pub last_ctrl_c: Option<Instant>,
     pub last_esc: Option<Instant>,
     pub active_modal: Option<ActiveModal>,
@@ -734,6 +736,7 @@ impl AppState {
             session_history: Vec::new(),
             terminal_size: (80, 24),
             running: true,
+            pending_scrollback_clear: false,
             last_ctrl_c: None,
             last_esc: None,
             active_modal: None,
@@ -864,10 +867,19 @@ impl AppState {
         self.messages.last_mut()
     }
 
-    /// Clear all messages
+    /// Clear all messages and request terminal scrollback clear (#2817)
     pub fn clear_messages(&mut self) {
         self.messages.clear();
         self.chat_scroll = 0;
+        // Request clearing terminal scrollback buffer for privacy
+        self.pending_scrollback_clear = true;
+    }
+
+    /// Check if scrollback clear is pending and reset the flag
+    pub fn take_pending_scrollback_clear(&mut self) -> bool {
+        let pending = self.pending_scrollback_clear;
+        self.pending_scrollback_clear = false;
+        pending
     }
 
     /// Set the focus target
@@ -1400,6 +1412,14 @@ impl AppState {
                 call.tick_spinner();
             }
         }
+    }
+
+    /// Check if any tool calls are currently running.
+    /// Used for render optimization - we need to keep rendering for spinner animations.
+    pub fn has_active_tool_calls(&self) -> bool {
+        self.tool_calls
+            .iter()
+            .any(|c| c.status == ToolStatus::Running)
     }
 
     /// Append output to a tool call's live output buffer

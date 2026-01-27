@@ -219,7 +219,16 @@ impl ModalStack {
         self.stack.last_mut()
     }
 
-    /// Handle a key event, delegating to the top modal
+    /// Handle a key event, delegating to the top modal.
+    ///
+    /// Key events are always sent to the topmost (most recently pushed) modal only.
+    /// This ensures that nested modals (e.g., Config -> Privacy Settings) receive
+    /// events in the correct order:
+    /// - Pressing Escape closes the inner modal first
+    /// - Only after the inner modal is closed does Escape reach the outer modal
+    ///
+    /// This follows the standard z-order convention where the topmost UI element
+    /// has input focus.
     pub fn handle_key(&mut self, key: KeyEvent) -> ModalResult {
         if let Some(modal) = self.current_mut() {
             let result = modal.handle_key(key);
