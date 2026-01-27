@@ -72,6 +72,9 @@ members = [
     "cortex-network-proxy",
     "cortex-shell-snapshot",
     
+    # CLI - Integrations
+    "cortex-slack",
+    
     # CLI - LM Studio Integration
     "cortex-lmstudio",
     
@@ -223,6 +226,9 @@ cortex-ollama = { path = "cortex-ollama" }
 cortex-collab = { path = "cortex-collab" }
 cortex-network-proxy = { path = "cortex-network-proxy" }
 cortex-shell-snapshot = { path = "cortex-shell-snapshot" }
+
+# Integrations
+cortex-slack = { path = "cortex-slack" }
 
 # OpenTUI crates
 opentui = { path = "opentui-rs" }
