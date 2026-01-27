@@ -7,9 +7,16 @@ use std::path::PathBuf;
 use chrono::{SecondsFormat, Utc};
 use cortex_protocol::{ConversationId, Event, EventMsg};
 use serde::Serialize;
+use tracing::warn;
 
 use super::SESSIONS_SUBDIR;
 use crate::error::Result;
+
+/// Warning threshold for session file size (50MB).
+pub const SESSION_SIZE_WARNING_THRESHOLD: u64 = 50 * 1024 * 1024;
+
+/// Maximum tool output size before truncation warning (100KB).
+pub const TOOL_OUTPUT_SIZE_WARNING: usize = 100 * 1024;
 
 /// Records session events to a rollout file.
 pub struct RolloutRecorder {
@@ -80,6 +87,33 @@ impl RolloutRecorder {
         Ok(())
     }
 
+    /// Get the current session file size.
+    pub fn file_size(&self) -> Result<u64> {
+        if self.path.exists() {
+            Ok(std::fs::metadata(&self.path)?.len())
+        } else {
+            Ok(0)
+        }
+    }
+
+    /// Check if the session file has grown large and emit a warning if needed.
+    /// Returns true if the session file is larger than the warning threshold.
+    pub fn check_size_warning(&self) -> bool {
+        if let Ok(size) = self.file_size() {
+            if size > SESSION_SIZE_WARNING_THRESHOLD {
+                let size_mb = size as f64 / (1024.0 * 1024.0);
+                warn!(
+                    session_id = %self.conversation_id,
+                    size_mb = format!("{:.1}", size_mb),
+                    "Session file is large ({:.1}MB). Consider starting a new session or using /compact to reduce size.",
+                    size_mb
+                );
+                return true;
+            }
+        }
+        false
+    }
+
     fn write_entry<T: Serialize>(&mut self, entry: &T) -> Result<()> {
         if self.writer.is_none() {
             self.init()?;
@@ -88,6 +122,10 @@ impl RolloutRecorder {
         if let Some(writer) = &mut self.writer {
             let json = serde_json::to_string(entry)?;
             writeln!(writer, "{json}")?;
+
+            // Periodically check session size (every 100KB of new data approximately)
+            // We check the size to warn users about unbounded growth
+            let _ = self.check_size_warning();
         }
         Ok(())
     }

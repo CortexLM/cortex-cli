@@ -424,7 +424,7 @@ pub fn parse_config_content(content: &str, format: ConfigFormat) -> std::io::Res
         ConfigFormat::Toml => toml::from_str(content).map_err(|e| {
             std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                format!("Failed to parse TOML config: {e}"),
+                format_toml_error(&e, content),
             )
         }),
         ConfigFormat::JsonC => {
@@ -432,11 +432,85 @@ pub fn parse_config_content(content: &str, format: ConfigFormat) -> std::io::Res
             serde_json::from_str(&stripped).map_err(|e| {
                 std::io::Error::new(
                     std::io::ErrorKind::InvalidData,
-                    format!("Failed to parse JSON config: {e}"),
+                    format_json_error(&e, &stripped),
                 )
             })
         }
     }
+}
+
+/// Format a TOML parse error with user-friendly context.
+fn format_toml_error(e: &toml::de::Error, content: &str) -> String {
+    let lines: Vec<&str> = content.lines().collect();
+    let mut msg = String::from("Configuration error in TOML file:\n");
+
+    // Try to extract line/column information
+    let err_str = e.to_string();
+    if let Some(span) = e.span() {
+        // Calculate line number from byte offset
+        let mut line_num = 1;
+        let mut col = 1;
+        for (i, c) in content.chars().enumerate() {
+            if i >= span.start {
+                break;
+            }
+            if c == '\n' {
+                line_num += 1;
+                col = 1;
+            } else {
+                col += 1;
+            }
+        }
+
+        msg.push_str(&format!("  Error at line {}, column {}:\n", line_num, col));
+
+        // Show the problematic line if available
+        if line_num > 0 && line_num <= lines.len() {
+            let line_content = lines[line_num - 1];
+            msg.push_str(&format!("    {}: {}\n", line_num, line_content));
+            // Show pointer to the column
+            if col > 0 {
+                msg.push_str(&format!(
+                    "    {}  {}\n",
+                    " ".repeat(line_num.to_string().len()),
+                    " ".repeat(col - 1) + "^"
+                ));
+            }
+        }
+    }
+
+    msg.push_str(&format!("  Problem: {}\n", err_str));
+    msg.push_str("  Hint: Check for missing quotes, unclosed brackets, or invalid syntax.");
+    msg
+}
+
+/// Format a JSON parse error with user-friendly context.
+fn format_json_error(e: &serde_json::Error, content: &str) -> String {
+    let lines: Vec<&str> = content.lines().collect();
+    let mut msg = String::from("Configuration error in JSON file:\n");
+
+    let line_num = e.line();
+    let col = e.column();
+
+    msg.push_str(&format!("  Error at line {}, column {}:\n", line_num, col));
+
+    // Show the problematic line if available
+    if line_num > 0 && line_num <= lines.len() {
+        let line_content = lines[line_num - 1];
+        msg.push_str(&format!("    {}: {}\n", line_num, line_content));
+        // Show pointer to the column
+        if col > 0 {
+            msg.push_str(&format!(
+                "    {}  {}\n",
+                " ".repeat(line_num.to_string().len()),
+                " ".repeat(col.saturating_sub(1)) + "^"
+            ));
+        }
+    }
+
+    msg.push_str(&format!("  Problem: {}\n", e));
+    msg.push_str("  Hint: Check for missing commas, unclosed braces, or trailing commas.");
+    msg
 }
 
 #[cfg(test)]

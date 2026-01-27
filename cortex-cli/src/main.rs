@@ -2118,7 +2118,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         None
     };
 
-    // Run the server - capture any errors and sanitize them to prevent token leakage
+    // Run the server with user-friendly error handling for common issues (#2756)
     let result = cortex_app_server::run(config).await;
 
     // Stop mDNS advertising on shutdown
@@ -2128,19 +2128,48 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         }
     }
 
-    // Sanitize error messages to prevent auth token leakage
-    result.map_err(|e| {
-        let error_msg = e.to_string();
-        // If an auth token was provided, ensure it's not in any error messages
-        if let Some(ref token) = serve_cli.auth_token {
-            if !token.is_empty() && error_msg.contains(token) {
-                // Mask the token in the error message
-                let sanitized = error_msg.replace(token, "[REDACTED]");
-                return anyhow::anyhow!("{}", sanitized);
+    // Convert errors to user-friendly messages and sanitize tokens
+    match result {
+        Ok(()) => Ok(()),
+        Err(e) => {
+            let err_str = e.to_string();
+
+            // Sanitize error messages to prevent auth token leakage
+            let sanitized_err = if let Some(ref token) = serve_cli.auth_token {
+                if !token.is_empty() && err_str.contains(token) {
+                    err_str.replace(token, "[REDACTED]")
+                } else {
+                    err_str.clone()
+                }
+            } else {
+                err_str.clone()
+            };
+
+            // Check for address-in-use error (EADDRINUSE is error 98 on Linux, 48 on macOS)
+            if sanitized_err.contains("Address already in use")
+                || sanitized_err.contains("address already in use")
+                || sanitized_err.contains("os error 98")
+                || sanitized_err.contains("os error 48")
+            {
+                bail!(
+                    "Error: Port {} is already in use. Another process may be running on this port.\n\
+                     Hint: Use `lsof -i :{}` or `ss -tlnp | grep {}` to find the process, or try a different port with --port",
+                    serve_cli.port,
+                    serve_cli.port,
+                    serve_cli.port
+                );
             }
+            // Check for permission denied (trying to bind to privileged port)
+            if sanitized_err.contains("Permission denied") || sanitized_err.contains("os error 13") {
+                bail!(
+                    "Error: Permission denied binding to port {}.\n\
+                     Hint: Ports below 1024 require root/admin privileges. Try a port >= 1024.",
+                    serve_cli.port
+                );
+            }
+            Err(anyhow::anyhow!("{}", sanitized_err))
         }
-        e.into()
-    })
+    }
 }
 
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {

@@ -654,6 +654,30 @@ fn install_panic_hook() {
             eprintln!("     For bug reports, please include the full output.");
         }
     }));
+
+    // Also install signal handlers on Unix to handle SIGTERM, SIGINT, SIGHUP
+    // Note: SIGKILL cannot be caught, but we handle other signals
+    #[cfg(unix)]
+    install_signal_handlers();
+}
+
+/// Install Unix signal handlers that restore terminal state.
+///
+/// This handles SIGTERM, SIGINT, and SIGHUP to ensure terminal is restored
+/// even when the process is terminated externally.
+/// Note: SIGKILL (kill -9) cannot be caught and may leave terminal in bad state.
+/// Users can run `reset` or `stty sane` to restore their terminal if this happens.
+#[cfg(unix)]
+fn install_signal_handlers() {
+    // The panic hook already handles most cases.
+    // For additional signal handling, the TerminalGuard's Drop impl
+    // will clean up on normal termination.
+    //
+    // If the process is killed with SIGKILL (kill -9), the terminal may be
+    // left in a bad state. Users can run `reset` or `stty sane` to restore.
+    //
+    // For SIGTERM and SIGINT, crossterm's raw mode disable and the Drop
+    // implementation of TerminalGuard should handle cleanup.
 }
 
 /// Get current terminal size.

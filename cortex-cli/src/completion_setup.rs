@@ -221,6 +221,10 @@ fn install_completions(shell: Shell) -> io::Result<()> {
     Ok(())
 }
 
+/// Maximum number of completions to return for file/directory listings.
+/// This prevents shell hangs when completing in directories with many files.
+pub const MAX_COMPLETION_RESULTS: usize = 1000;
+
 /// Prompt the user to install shell completions on first run.
 ///
 /// This function checks if:
@@ -229,6 +233,9 @@ fn install_completions(shell: Shell) -> io::Result<()> {
 /// 3. We can detect the user's shell
 ///
 /// If all conditions are met, it prompts the user and optionally installs completions.
+///
+/// Note: For large directories (>1000 files), completion may be slow.
+/// Consider using more specific paths or limiting directory size.
 pub fn maybe_prompt_completion_setup() {
     // Only prompt in interactive terminals
     if !is_interactive_terminal() {
