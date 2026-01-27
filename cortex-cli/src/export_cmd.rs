@@ -12,6 +12,18 @@ use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::rollout::reader::{RolloutItem, get_session_meta, read_rollout};
 use cortex_protocol::{ConversationId, EventMsg};
 
+/// Export format for sessions.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
+pub enum ExportFormat {
+    /// JSON format (default)
+    #[default]
+    Json,
+    /// YAML format
+    Yaml,
+    /// CSV format (simplified, messages only)
+    Csv,
+}
+
 /// Export a session to JSON format.
 #[derive(Debug, Parser)]
 pub struct ExportCommand {
@@ -23,7 +35,11 @@ pub struct ExportCommand {
     #[arg(short, long, value_name = "FILE")]
     pub output: Option<PathBuf>,
 
-    /// Pretty-print the JSON output
+    /// Output format (json, yaml, csv)
+    #[arg(short, long, value_enum, default_value_t = ExportFormat::Json)]
+    pub format: ExportFormat,
+
+    /// Pretty-print the output (for json/yaml)
     #[arg(long, default_value_t = true)]
     pub pretty: bool,
 }
@@ -180,29 +196,58 @@ impl ExportCommand {
         let export = SessionExport {
             version: 1,
             session: session_meta,
-            messages,
+            messages: messages.clone(),
         };
 
-        // Serialize to JSON
-        let json = if self.pretty {
-            serde_json::to_string_pretty(&export)?
-        } else {
-            serde_json::to_string(&export)?
+        // Serialize to the requested format
+        let output_content = match self.format {
+            ExportFormat::Json => {
+                if self.pretty {
+                    serde_json::to_string_pretty(&export)?
+                } else {
+                    serde_json::to_string(&export)?
+                }
+            }
+            ExportFormat::Yaml => {
+                serde_yaml::to_string(&export).with_context(|| "Failed to serialize to YAML")?
+            }
+            ExportFormat::Csv => {
+                // CSV format: simplified, messages only
+                let mut csv_output = String::new();
+                csv_output.push_str("timestamp,role,content\n");
+                for msg in &messages {
+                    let timestamp = msg.timestamp.as_deref().unwrap_or("");
+                    // Escape CSV content: double quotes, wrap in quotes if contains comma/newline
+                    let content = escape_csv_field(&msg.content);
+                    csv_output.push_str(&format!("{},{},{}\n", timestamp, msg.role, content));
+                }
+                csv_output
+            }
         };
 
         // Write to output
         match self.output {
             Some(path) => {
-                std::fs::write(&path, &json)
+                std::fs::write(&path, &output_content)
                     .with_context(|| format!("Failed to write to: {}", path.display()))?;
                 eprintln!("Exported session to: {}", path.display());
             }
             None => {
-                println!("{json}");
+                println!("{output_content}");
             }
         }
 
         Ok(())
+    }
+}
+
+/// Escape a field for CSV output.
+fn escape_csv_field(field: &str) -> String {
+    if field.contains(',') || field.contains('"') || field.contains('\n') {
+        // Escape double quotes by doubling them, wrap in quotes
+        format!("\"{}\"", field.replace('"', "\"\""))
+    } else {
+        field.to_string()
     }
 }
 

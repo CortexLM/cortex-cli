@@ -388,6 +388,11 @@ enum Commands {
     #[command(next_help_heading = CAT_SESSION)]
     Import(ImportCommand),
 
+    /// Delete a session
+    #[command(display_order = 14)]
+    #[command(next_help_heading = CAT_SESSION)]
+    Delete(DeleteCommand),
+
     // ═══════════════════════════════════════════════════════════════════════════
     // Authentication
     // ═══════════════════════════════════════════════════════════════════════════
@@ -634,6 +639,10 @@ struct ResumeCommand {
     #[arg(long = "last", default_value_t = false, conflicts_with = "session_id")]
     last: bool,
 
+    /// Show interactive picker to select from recent sessions
+    #[arg(long = "pick", default_value_t = false, conflicts_with_all = ["session_id", "last"])]
+    pick: bool,
+
     /// Show all sessions (disables cwd filtering)
     #[arg(long = "all", default_value_t = false)]
     all: bool,
@@ -682,6 +691,22 @@ struct SessionsCommand {
     /// Output in JSON format
     #[arg(long)]
     json: bool,
+}
+
+/// Delete command - delete a session.
+#[derive(Args)]
+struct DeleteCommand {
+    /// Session ID to delete (full UUID or 8-character prefix)
+    #[arg(required = true)]
+    session_id: String,
+
+    /// Skip confirmation prompt
+    #[arg(long, short = 'y')]
+    yes: bool,
+
+    /// Force deletion even if session is locked
+    #[arg(long, short = 'f')]
+    force: bool,
 }
 
 /// Config command.
@@ -988,6 +1013,41 @@ async fn main() -> Result<()> {
         ColorMode::Auto => {} // Let individual commands decide based on terminal detection
     }
 
+    // Early check for CORTEX_HOME writability (#2003)
+    // Skip for debug commands (they should work even in broken environments)
+    let is_debug_cmd = matches!(&cli.command, Some(Commands::Debug(_)));
+    if !is_debug_cmd {
+        if let Ok(cortex_home_env) = std::env::var("CORTEX_HOME") {
+            let cortex_home_path = std::path::Path::new(&cortex_home_env);
+            // Check if the directory exists and is writable
+            if cortex_home_path.exists() {
+                // Try to check write permission by attempting to create a temp file
+                let test_file = cortex_home_path.join(".write_test");
+                match std::fs::File::create(&test_file) {
+                    Ok(_) => {
+                        let _ = std::fs::remove_file(&test_file);
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+                        bail!(
+                            "Cannot write to CORTEX_HOME: Permission denied\n\n\
+                            CORTEX_HOME is set to: {}\n\
+                            This directory exists but is not writable.\n\n\
+                            To fix this, either:\n\
+                            - Change permissions: chmod u+w {}\n\
+                            - Use a different directory: export CORTEX_HOME=/path/to/writable/dir\n\
+                            - Unset the variable to use default: unset CORTEX_HOME",
+                            cortex_home_env,
+                            cortex_home_env
+                        );
+                    }
+                    Err(_) => {
+                        // Other errors (e.g., disk full) - continue and let it fail later
+                    }
+                }
+            }
+        }
+    }
+
     // Initialize debug file logging if --debug flag is passed
     // This writes ALL trace-level logs to ./debug.txt for troubleshooting
     let _debug_guard = if cli.interactive.debug {
@@ -1012,8 +1072,27 @@ async fn main() -> Result<()> {
         } else {
             cli.interactive.log_level
         };
+
+        // Check if RUST_LOG is explicitly set by the user
+        // If so, we filter to only show cortex-related logs to avoid flooding
+        // output with tokio/hyper/etc internal logs (#2005)
+        let filter_str = if std::env::var("RUST_LOG").is_ok() {
+            // User set RUST_LOG - filter to only cortex modules at that level
+            // but also show errors from all modules
+            format!(
+                "error,cortex={},cortex_cli={},cortex_engine={},cortex_common={}",
+                log_level.as_filter_str(),
+                log_level.as_filter_str(),
+                log_level.as_filter_str(),
+                log_level.as_filter_str()
+            )
+        } else {
+            // Normal mode - use the log level directly
+            log_level.as_filter_str().to_string()
+        };
+
         tracing_subscriber::fmt()
-            .with_env_filter(log_level.as_filter_str())
+            .with_env_filter(&filter_str)
             .init();
     }
 
@@ -1138,6 +1217,7 @@ async fn main() -> Result<()> {
         }
         Some(Commands::Export(export_cli)) => export_cli.run().await,
         Some(Commands::Import(import_cli)) => import_cli.run().await,
+        Some(Commands::Delete(delete_cli)) => run_delete(delete_cli).await,
         Some(Commands::Config(config_cli)) => show_config(config_cli).await,
         Some(Commands::Features(features_cli)) => match features_cli.sub {
             FeaturesSubcommand::List => list_features().await,
@@ -1519,9 +1599,91 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
 
     let config = cortex_engine::Config::default();
 
-    let id_str = match (resume_cli.session_id, resume_cli.last) {
-        (Some(id), _) => id,
-        (None, true) | (None, false) => {
+    let id_str = match (resume_cli.session_id, resume_cli.last, resume_cli.pick) {
+        (Some(id), _, _) => id,
+        (None, true, _) => {
+            let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+            if sessions.is_empty() {
+                print_info("No sessions found to resume.");
+                return Ok(());
+            }
+            print_info("Resuming most recent session...");
+            sessions[0].id.clone()
+        }
+        (None, false, true) => {
+            // Interactive picker mode
+            let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+            if sessions.is_empty() {
+                print_info("No sessions found to resume.");
+                return Ok(());
+            }
+
+            // Filter by cwd unless --all is specified
+            let current_dir = std::env::current_dir().ok();
+            let filtered_sessions: Vec<_> = if resume_cli.all {
+                sessions.clone()
+            } else {
+                sessions
+                    .iter()
+                    .filter(|s| current_dir.as_ref().is_none_or(|cwd| s.cwd == *cwd))
+                    .cloned()
+                    .collect()
+            };
+
+            let display_sessions = if filtered_sessions.is_empty() {
+                &sessions
+            } else {
+                &filtered_sessions
+            };
+
+            if display_sessions.is_empty() {
+                print_info("No sessions found to resume.");
+                return Ok(());
+            }
+
+            println!("Select a session to resume:");
+            println!("{:-<80}", "");
+            for (i, session) in display_sessions.iter().take(10).enumerate() {
+                let date =
+                    if let Ok(parsed) = chrono::DateTime::parse_from_rfc3339(&session.timestamp) {
+                        parsed.format("%Y-%m-%d %H:%M").to_string()
+                    } else {
+                        session.timestamp.clone()
+                    };
+                let model = session.model.as_deref().unwrap_or("unknown");
+                println!(
+                    "  [{:>2}] {} | {} | {} msgs | {}",
+                    i + 1,
+                    &session.id[..8.min(session.id.len())],
+                    date,
+                    session.message_count,
+                    model,
+                );
+            }
+            if display_sessions.len() > 10 {
+                println!("  ... and {} more sessions", display_sessions.len() - 10);
+            }
+            println!();
+            print!("Enter number (1-{}): ", display_sessions.len().min(10));
+            std::io::Write::flush(&mut std::io::stdout())?;
+
+            let mut input = String::new();
+            std::io::stdin().read_line(&mut input)?;
+            let choice: usize = input
+                .trim()
+                .parse()
+                .map_err(|_| anyhow::anyhow!("Invalid selection. Please enter a number."))?;
+
+            if choice < 1 || choice > display_sessions.len().min(10) {
+                anyhow::bail!(
+                    "Invalid selection. Please enter a number between 1 and {}.",
+                    display_sessions.len().min(10)
+                );
+            }
+
+            display_sessions[choice - 1].id.clone()
+        }
+        (None, false, false) => {
             let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
             if sessions.is_empty() {
                 print_info("No sessions found to resume.");
@@ -1576,6 +1738,115 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
         compile_error!("The 'cortex-tui' feature must be enabled");
     }
 
+    Ok(())
+}
+
+/// Run the delete command.
+async fn run_delete(delete_cli: DeleteCommand) -> Result<()> {
+    use anyhow::Context;
+    use cortex_engine::rollout::get_rollout_path;
+    use cortex_protocol::ConversationId;
+
+    let config = cortex_engine::Config::default();
+    let session_id = &delete_cli.session_id;
+
+    // Validate session ID format - must be UUID or 8-char prefix (#1998)
+    // Check if it looks like a valid session ID format
+    let is_valid_format = if session_id.len() == 8 {
+        // 8-char prefix - must be hex characters
+        session_id.chars().all(|c| c.is_ascii_hexdigit())
+    } else if session_id.len() == 36 {
+        // Full UUID format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+        session_id.parse::<ConversationId>().is_ok()
+    } else {
+        false
+    };
+
+    if !is_valid_format {
+        bail!(
+            "Invalid session ID format: '{}'\n\n\
+            Expected formats:\n\
+            - Full UUID:     xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx (e.g., a1b2c3d4-e5f6-7890-abcd-ef1234567890)\n\
+            - Short prefix:  xxxxxxxx (8 hex characters, e.g., a1b2c3d4)\n\n\
+            Use 'cortex sessions' to list available sessions with their IDs.",
+            session_id
+        );
+    }
+
+    // Parse conversation ID - accept both full UUID and short 8-char prefix
+    let conversation_id: ConversationId = match session_id.parse() {
+        Ok(id) => id,
+        Err(_) => {
+            // If parsing failed, check if it's a short ID (8 chars)
+            if session_id.len() == 8 {
+                // Try to find a session with matching prefix
+                let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+                let matching: Vec<_> = sessions
+                    .iter()
+                    .filter(|s| s.id.starts_with(session_id))
+                    .collect();
+
+                match matching.len() {
+                    0 => bail!("No session found with ID prefix: {session_id}"),
+                    1 => matching[0].id.parse().map_err(|_| {
+                        anyhow::anyhow!("Internal error: invalid session ID format")
+                    })?,
+                    _ => bail!(
+                        "Ambiguous session ID prefix '{}' matches {} sessions. Please provide more characters.",
+                        session_id,
+                        matching.len()
+                    ),
+                }
+            } else {
+                bail!(
+                    "Invalid session ID: {session_id}. Expected full UUID or 8-character prefix."
+                );
+            }
+        }
+    };
+
+    // Check if session exists
+    let rollout_path = get_rollout_path(&config.cortex_home, &conversation_id);
+    if !rollout_path.exists() {
+        bail!("Session not found: {session_id}");
+    }
+
+    // Check if session is locked (unless --force is used)
+    if !delete_cli.force {
+        if cortex_cli::lock_cmd::is_session_locked(&conversation_id.to_string()) {
+            bail!(
+                "Session '{}' is locked and cannot be deleted.\n\
+                Use 'cortex lock remove {}' to unlock it first, or use --force to override.",
+                session_id,
+                session_id
+            );
+        }
+    }
+
+    // Confirm deletion (unless --yes is used)
+    if !delete_cli.yes {
+        print!(
+            "Are you sure you want to delete session {}? (y/N): ",
+            &conversation_id.to_string()[..8]
+        );
+        std::io::Write::flush(&mut std::io::stdout())?;
+
+        let mut input = String::new();
+        std::io::stdin().read_line(&mut input)?;
+        if !input.trim().eq_ignore_ascii_case("y") {
+            print_info("Deletion cancelled.");
+            return Ok(());
+        }
+    }
+
+    // Delete the session file
+    std::fs::remove_file(&rollout_path)
+        .with_context(|| format!("Failed to delete session file: {}", rollout_path.display()))?;
+
+    print_success(&format!(
+        "Deleted session: {}",
+        &conversation_id.to_string()[..8]
+    ));
     Ok(())
 }
 

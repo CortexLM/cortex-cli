@@ -270,9 +270,6 @@ pub struct RateLimitConfig {
     /// Exempt paths from rate limiting.
     #[serde(default)]
     pub exempt_paths: Vec<String>,
-    /// Trust proxy headers (X-Forwarded-For) for client IP detection.
-    #[serde(default)]
-    pub trust_proxy: bool,
 }
 
 fn default_rpm() -> u32 {
