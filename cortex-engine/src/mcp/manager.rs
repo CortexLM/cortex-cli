@@ -6,12 +6,12 @@
 //! - Execute tools on the appropriate server
 //! - Handle server lifecycle (auto-start, restart)
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use anyhow::{Result, anyhow};
 use serde_json::Value;
-use tokio::sync::RwLock;
+use tokio::sync::{Mutex, RwLock};
 use tracing::{debug, error, info, warn};
 
 use cortex_mcp_types::{CallToolResult, Resource, Tool};
@@ -31,6 +31,8 @@ pub struct McpConnectionManager {
     clients: RwLock<HashMap<String, Arc<McpClient>>>,
     /// Server configurations.
     configs: RwLock<HashMap<String, McpServerConfig>>,
+    /// Set of servers currently being started (prevents race conditions).
+    starting_servers: Mutex<HashSet<String>>,
 }
 
 impl Default for McpConnectionManager {
@@ -45,6 +47,7 @@ impl McpConnectionManager {
         Self {
             clients: RwLock::new(HashMap::new()),
             configs: RwLock::new(HashMap::new()),
+            starting_servers: Mutex::new(HashSet::new()),
         }
     }
 
@@ -82,16 +85,72 @@ impl McpConnectionManager {
     }
 
     /// Connect to a specific server.
+    /// Uses a lock to prevent concurrent startup of the same server (race condition fix).
     pub async fn connect(&self, name: &str) -> Result<()> {
-        let client = self
-            .clients
-            .read()
-            .await
-            .get(name)
-            .cloned()
-            .ok_or_else(|| anyhow!("Server not found: {}", name))?;
+        // Check if this server is already being started by another request
+        {
+            let mut starting = self.starting_servers.lock().await;
+            if starting.contains(name) {
+                // Server is already being started, wait and check again
+                drop(starting);
+                // Wait a bit for the other request to complete
+                tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
 
-        client.connect().await
+                // Check if connection succeeded
+                let client = self
+                    .clients
+                    .read()
+                    .await
+                    .get(name)
+                    .cloned()
+                    .ok_or_else(|| anyhow!("Server not found: {}", name))?;
+
+                if client.is_connected().await {
+                    return Ok(());
+                }
+
+                // Still not connected, wait for the other startup to complete
+                for _ in 0..50 {
+                    tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
+                    if client.is_connected().await {
+                        return Ok(());
+                    }
+                    // Check if startup failed (no longer in starting set)
+                    let starting = self.starting_servers.lock().await;
+                    if !starting.contains(name) {
+                        break;
+                    }
+                }
+
+                // Other startup may have failed - fall through to try our own connection
+                // instead of recursing (which would require boxing the future)
+            } else {
+                // Mark this server as starting
+                starting.insert(name.to_string());
+            }
+        }
+
+        // Ensure we remove from starting set when done
+        let result = async {
+            let client = self
+                .clients
+                .read()
+                .await
+                .get(name)
+                .cloned()
+                .ok_or_else(|| anyhow!("Server not found: {}", name))?;
+
+            client.connect().await
+        }
+        .await;
+
+        // Remove from starting set
+        {
+            let mut starting = self.starting_servers.lock().await;
+            starting.remove(name);
+        }
+
+        result
     }
 
     /// Disconnect from a specific server.

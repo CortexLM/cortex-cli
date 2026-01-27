@@ -103,6 +103,20 @@ fn export_markdown(session: &CortexSession) -> Result<String> {
     Ok(output)
 }
 
+/// Escape nested code blocks in content by using different fence styles.
+/// If content contains ```, use ~~~~ as the outer fence.
+fn escape_nested_code_blocks(content: &str) -> (String, &'static str) {
+    // Count the maximum number of consecutive backticks in the content
+    let max_backticks = content.split("```").count().saturating_sub(1);
+
+    if max_backticks > 0 || content.contains("```") {
+        // Use tildes as outer fence when content has backticks
+        ("~~~~".to_string(), "~~~~")
+    } else {
+        ("```".to_string(), "```")
+    }
+}
+
 /// Formats a single message as Markdown.
 fn format_message_markdown(message: &StoredMessage) -> String {
     let mut output = String::new();
@@ -147,7 +161,12 @@ fn format_message_markdown(message: &StoredMessage) -> String {
                 "Error"
             };
             output.push_str(&format!("**Result ({}):**\n", status));
-            output.push_str("```\n");
+
+            // Use appropriate fence style based on content
+            let (fence_open, fence_close) = escape_nested_code_blocks(result);
+            output.push_str(&fence_open);
+            output.push('\n');
+
             // Truncate long outputs
             if result.len() > 1000 {
                 output.push_str(&result[..1000]);
@@ -155,7 +174,9 @@ fn format_message_markdown(message: &StoredMessage) -> String {
             } else {
                 output.push_str(result);
             }
-            output.push_str("\n```\n");
+            output.push('\n');
+            output.push_str(fence_close);
+            output.push('\n');
         }
         output.push_str("\n");
     }
