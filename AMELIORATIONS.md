@@ -1351,4 +1351,524 @@ codex --cd apps/frontend --add-dir ../backend --add-dir ../shared
 
 ---
 
-*Mise à jour effectuée le 2026-01-27*
+## 12. Nouvelles Découvertes - Mise à jour 2026-01-27 (Session 2)
+
+Cette section contient les fonctionnalités supplémentaires découvertes lors de l'analyse approfondie des concurrents (deuxième session d'analyse).
+
+### 12.1 Claude Code - Fonctionnalités Additionnelles (Session 2)
+
+#### 12.1.1 Prompt-Based Hooks 🟠 IMPORTANT
+
+**Description:** Hooks basés sur des prompts LLM pour des décisions contextuelles intelligentes.
+
+**Configuration:**
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Evaluate if Claude should stop: $ARGUMENTS. Check if all tasks are complete."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**Capacités:**
+- Évaluation intelligente par LLM (Haiku) au lieu de scripts bash
+- Réponse JSON structurée avec décision et raison
+- Idéal pour décisions contextuelles complexes
+- Support pour Stop, SubagentStop, UserPromptSubmit, PreToolUse
+
+**Statut Cortex-CLI:** ❌ Non implémenté (hooks Cortex ne supportent que les commandes shell)
+
+---
+
+#### 12.1.2 Plugin Hooks Integration 🟠 IMPORTANT
+
+**Description:** Les plugins peuvent fournir leurs propres hooks qui se fusionnent avec les hooks utilisateur.
+
+**Structure:**
+- Fichier `hooks/hooks.json` dans le plugin
+- Variable `${CLAUDE_PLUGIN_ROOT}` pour les chemins
+- Exécution parallèle avec hooks utilisateur
+
+**Statut Cortex-CLI:** ❌ Non implémenté (cortex-plugins existe mais pas d'intégration hooks)
+
+---
+
+#### 12.1.3 PostToolUseFailure Event 🟡 UTILE
+
+**Description:** Hook qui s'exécute après l'échec d'un outil (distinct de PostToolUse).
+
+**Usage:** Permet de gérer les erreurs d'outils de manière spécifique (retry, fallback, notification).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.1.4 SubagentStart Event 🟡 UTILE
+
+**Description:** Hook qui s'exécute quand un subagent démarre.
+
+**Usage:** Initialisation, logging, injection de contexte initial.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.1.5 Checkpointing System 🟠 IMPORTANT
+
+**Description:** Système de points de sauvegarde pour revenir à des états précédents.
+
+**Fonctionnement:**
+- Sauvegarde automatique de l'état de la conversation
+- Possibilité de rollback vers des checkpoints
+- Préservation du contexte et des fichiers modifiés
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.1.6 Skills Frontmatter Hooks 🟡 UTILE
+
+**Description:** Définir des hooks directement dans les skills via frontmatter YAML.
+
+```yaml
+---
+name: secure-operations
+description: Perform operations with security checks
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "./scripts/security-check.sh"
+---
+```
+
+**Option `once`:** Exécuter le hook une seule fois par session.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.1.7 CLAUDE_ENV_FILE for Session Variables 🟡 UTILE
+
+**Description:** Persister des variables d'environnement pour toute la session.
+
+```bash
+#!/bin/bash
+if [ -n "$CLAUDE_ENV_FILE" ]; then
+  echo 'export NODE_ENV=production' >> "$CLAUDE_ENV_FILE"
+  echo 'export API_KEY=your-api-key' >> "$CLAUDE_ENV_FILE"
+fi
+```
+
+**Usage:** Les variables sont disponibles dans tous les appels bash suivants de la session.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.1.8 allowManagedHooksOnly Enterprise Setting 🟡 UTILE
+
+**Description:** Paramètre entreprise pour bloquer les hooks utilisateur/projet/plugin.
+
+**Usage:** Sécurité renforcée en environnement entreprise.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 12.2 Droid (Factory.ai) - Fonctionnalités Additionnelles (Session 2)
+
+#### 12.2.1 Import Claude Code Subagents 🟠 IMPORTANT
+
+**Description:** Importer des agents existants depuis `.claude/agents/` comme custom droids.
+
+**Processus:**
+1. `/droids` → Press **I**
+2. Scan des répertoires Claude Code (projet et personnel)
+3. Mapping automatique des métadonnées et outils
+4. Création de fichiers `.md` dans `~/.factory/droids/`
+
+**Avantages:**
+- Migration facile depuis Claude Code
+- Réutilisation d'agents existants
+- Pas besoin de réécrire les prompts
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.2.2 Droid Shield (Secret Detection) 🔴 CRITIQUE
+
+**Description:** Détection automatique de secrets dans le code.
+
+**Capacités:**
+- Détection d'API keys, mots de passe, tokens
+- Algorithme de détection configurable
+- Activation automatique selon les patterns
+- Actions recommandées en cas de détection
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-secrets` mais pas de "shield" proactif
+
+---
+
+#### 12.2.3 reasoningEffort Configuration per Droid 🟡 UTILE
+
+**Description:** Configurer l'effort de raisonnement par droid.
+
+```yaml
+---
+name: deep-analyzer
+model: claude-sonnet-4-5-20250929
+reasoningEffort: high
+---
+```
+
+**Niveaux:** low, medium, high (doit être compatible avec le modèle).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.2.4 Tool Categories for Droids 🟡 UTILE
+
+**Description:** Catégories prédéfinies d'outils pour les droids.
+
+| Category | Tools | Purpose |
+|----------|-------|---------|
+| `read-only` | Read, LS, Grep, Glob | Safe analysis |
+| `edit` | Create, Edit, ApplyPatch | Code modifications |
+| `execute` | Execute | Shell execution |
+| `web` | WebSearch, FetchUrl | Internet research |
+| `mcp` | Dynamic | MCP tools |
+
+**Usage:** `tools: read-only` au lieu de lister chaque outil.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.2.5 Live Progress Updates for Tasks 🟠 IMPORTANT
+
+**Description:** Le Task tool affiche le progrès en temps réel.
+
+**Affichage:**
+- Tool calls en cours
+- Résultats intermédiaires
+- TodoWrite updates live
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.2.6 Factory Bridge (Local Machine Connection) 🟠 IMPORTANT
+
+**Description:** Connecter Factory web à une machine locale.
+
+**Fonctionnalités:**
+- Exécution de commandes CLI locales
+- Gestion des processus locaux
+- Intégration avec workflow de développement
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex serve`
+
+---
+
+#### 12.2.7 Remote Workspaces 🟠 IMPORTANT
+
+**Description:** Lancer des workspaces distants pour les sessions.
+
+**Fonctionnalités:**
+- Setup scripts personnalisés
+- Connexion sécurisée
+- Environments configurables
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 12.3 OpenCode - Fonctionnalités Additionnelles (Session 2)
+
+#### 12.3.1 Subtask Boolean for Commands 🟡 UTILE
+
+**Description:** Forcer une commande à s'exécuter comme subagent.
+
+```json
+{
+  "command": {
+    "analyze": {
+      "subtask": true
+    }
+  }
+}
+```
+
+**Avantage:** Préserve le contexte principal en isolant l'exécution.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.3.2 Shell Output in Command Templates 🟡 UTILE
+
+**Description:** Injecter la sortie de commandes shell dans les templates.
+
+```markdown
+---
+description: Analyze test coverage
+---
+
+Here are the current test results:
+!`npm test`
+
+Based on these results, suggest improvements.
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.3.3 File References in Commands (@) 🟡 UTILE
+
+**Description:** Inclure des fichiers dans les commandes via `@`.
+
+```markdown
+---
+description: Review component
+---
+
+Review the component in @src/components/Button.tsx.
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.3.4 Positional Arguments ($1, $2, $3) 🟡 UTILE
+
+**Description:** Arguments positionnels dans les commandes personnalisées.
+
+```markdown
+Create a file named $1 in the directory $2 with content: $3
+```
+
+**Usage:** `/create-file config.json src "{ \"key\": \"value\" }"`
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.3.5 Agent Attachment Mode 🟡 UTILE
+
+**Description:** Se connecter à un backend agent en cours d'exécution.
+
+```bash
+opencode attach
+```
+
+**Usage:** Rejoindre une session agent depuis un autre terminal.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 12.4 OpenAI Codex - Fonctionnalités Additionnelles (Session 2)
+
+#### 12.4.1 /review Built-in Command 🔴 CRITIQUE
+
+**Description:** Commande de review intégrée avec plusieurs modes.
+
+**Modes:**
+1. **Review against base branch** - Comparaison PR-style avec upstream
+2. **Review uncommitted changes** - Staged, unstaged, untracked
+3. **Review a commit** - Commit spécifique par SHA
+4. **Custom review instructions** - Critères personnalisés
+
+**Configuration:** `review_model` dans `config.toml` pour override le modèle.
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-review` mais pas de commande TUI intégrée
+
+---
+
+#### 12.4.2 Codex SDK for Automation 🟠 IMPORTANT
+
+**Description:** SDK pour intégrer Codex dans des workflows automatisés.
+
+**Fonctionnalités:**
+- API programmatique
+- Intégration CI/CD
+- Scripts personnalisés
+
+**Statut Cortex-CLI:** ❌ Non implémenté (API existe mais pas de SDK)
+
+---
+
+#### 12.4.3 /fork Command 🟡 UTILE
+
+**Description:** Créer un fork de la session actuelle.
+
+**Usage:** Expérimenter différentes approches sans perdre l'état actuel.
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `/fork` mais fonctionnalité limitée
+
+---
+
+#### 12.4.4 Inject vs Queue Prompts (Enter/Tab) 🟡 UTILE
+
+**Description:** Distinguer injection immédiate vs mise en queue.
+
+- **Enter** pendant l'exécution: Injecter instructions dans le tour actuel
+- **Tab** pendant l'exécution: Queue pour le prochain tour
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.4.5 Native Rust Implementation 🟡 UTILE
+
+**Description:** Codex CLI réécrit en Rust pour performance et sécurité.
+
+**Avantages:**
+- Performance améliorée
+- Sécurité renforcée
+- Cross-platform stability
+- Terminal UI amélioré
+
+**Statut Cortex-CLI:** ✅ Déjà en Rust
+
+---
+
+#### 12.4.6 Best-of-N Cloud Runs 🟠 IMPORTANT
+
+**Description:** Lancer plusieurs tentatives en parallèle dans le cloud.
+
+```bash
+codex cloud exec --env ENV_ID --attempts 3 "task"
+```
+
+**Capacités:**
+- 1-4 tentatives parallèles
+- Sélection du meilleur résultat
+- Idéal pour tâches non-déterministes
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 12.4.7 Environment Variables from SessionStart 🟡 UTILE
+
+**Description:** Variables d'environnement persistantes via hooks SessionStart.
+
+**Similaire à:** CLAUDE_ENV_FILE de Claude Code.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+---
+
+## 13. Tableau Comparatif Mis à Jour (Session 2)
+
+### 13.1 Nouvelles Fonctionnalités Découvertes (Session 2)
+
+| Fonctionnalité | Claude Code | Droid | OpenCode | Codex | Cortex-CLI |
+|----------------|:-----------:|:-----:|:--------:|:-----:|:----------:|
+| **Prompt-Based Hooks** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Plugin Hooks Integration** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **PostToolUseFailure Event** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Checkpointing System** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Skills Frontmatter Hooks** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Session Env Persistence** | ✅ | ❌ | ❌ | ✅ | ❌ |
+| **Import Claude Agents** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Secret Detection Shield** | ❌ | ✅ | ❌ | ❌ | ⚠️ |
+| **Reasoning Effort per Droid** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Tool Categories** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Live Task Progress** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Factory Bridge** | ❌ | ✅ | ❌ | ❌ | ⚠️ |
+| **Remote Workspaces** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Subtask Boolean** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **Shell Output in Templates** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **File References (@)** | ✅ | ✅ | ✅ | ✅ | ❌ |
+| **Positional Args ($1,$2)** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **/review Built-in** | ❌ | ❌ | ❌ | ✅ | ⚠️ |
+| **Codex SDK** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Best-of-N Cloud Runs** | ❌ | ❌ | ❌ | ✅ | ❌ |
+
+---
+
+## 14. Nouvelles Priorisations (Session 2)
+
+### 🔴 Priorité 1 Additionnelle (Session 2)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| /review Built-in Command | Codex | Moyen | Élevé |
+| Secret Detection Shield | Droid | Moyen | Élevé |
+| Checkpointing System | Claude Code | Élevé | Élevé |
+| Live Task Progress | Droid | Moyen | Élevé |
+
+### 🟠 Priorité 2 Additionnelle (Session 2)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Prompt-Based Hooks | Claude Code | Moyen | Moyen |
+| Import Claude Agents | Droid | Moyen | Moyen |
+| Remote Workspaces | Droid | Élevé | Moyen |
+| Best-of-N Cloud Runs | Codex | Élevé | Moyen |
+| Codex SDK | Codex | Moyen | Moyen |
+| File References (@) | Multiple | Bas | Moyen |
+
+### 🟡 Priorité 3 Additionnelle (Session 2)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| PostToolUseFailure Event | Claude Code | Bas | Bas |
+| SubagentStart Event | Claude Code | Bas | Bas |
+| Session Env Persistence | Claude Code, Codex | Bas | Bas |
+| Reasoning Effort per Droid | Droid | Bas | Bas |
+| Tool Categories | Droid | Bas | Bas |
+| Subtask Boolean | OpenCode | Bas | Bas |
+| Shell Output in Templates | OpenCode | Bas | Bas |
+| Positional Arguments | OpenCode | Bas | Bas |
+
+---
+
+## 15. Résumé des Gaps Critiques (Session 2)
+
+### Fonctionnalités Manquantes les Plus Importantes
+
+1. **Système de Checkpointing** - Permet de revenir à des états précédents de la conversation
+2. **Live Task Progress** - Affichage en temps réel de l'avancement des tâches
+3. **Secret Detection Shield** - Protection proactive contre les fuites de secrets
+4. **/review Built-in** - Commande de review intégrée avec plusieurs modes
+5. **Prompt-Based Hooks** - Décisions contextuelles intelligentes via LLM
+6. **File References (@)** - Inclusion facile de fichiers dans les messages
+
+### Observations Clés
+
+1. **Claude Code** a le système de hooks le plus avancé avec support de prompts LLM
+2. **Droid** excelle dans la gestion des subagents et l'import depuis autres outils
+3. **OpenCode** a des fonctionnalités de templating avancées pour les commandes
+4. **Codex** a une architecture cloud unique avec best-of-N runs
+
+### Recommandations Immédiates
+
+1. Implémenter `/review` comme commande TUI intégrée
+2. Ajouter le support des références de fichiers `@` dans l'input
+3. Étendre le système de hooks avec plus d'événements
+4. Ajouter un système de checkpointing pour undo avancé
+5. Améliorer l'affichage du progrès des tâches en temps réel
+
+---
+
+*Mise à jour effectuée le 2026-01-27 (Session 2)*
+*Sources consultées: code.claude.com/docs, docs.factory.ai, opencode.ai/docs, developers.openai.com/codex*
