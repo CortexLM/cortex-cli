@@ -148,7 +148,7 @@ export function NodePort(props: NodePortProps) {
       background: local.connected ? portColor() : "var(--ui-panel-bg)",
       border: `2px solid ${portColor()}`,
       cursor: local.disabled ? "not-allowed" : "crosshair",
-      transition: "all var(--fabric-transition-fast)",
+      transition: "all var(--cortex-transition-fast)",
       transform: isActive ? "scale(1.3)" : "scale(1)",
       "box-shadow": isActive
         ? `0 0 0 3px ${portColor()}40`
@@ -428,7 +428,7 @@ export function PortGroup(props: PortGroupProps) {
         <span
           style={{
             transform: collapsed() ? "rotate(-90deg)" : "rotate(0deg)",
-            transition: "transform var(--fabric-transition-fast)",
+            transition: "transform var(--cortex-transition-fast)",
           }}
         >
           {"\u25bc"}

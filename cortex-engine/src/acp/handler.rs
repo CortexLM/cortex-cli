@@ -309,7 +309,7 @@ impl AcpHandler {
         &self,
         _params: ListSessionsRequest,
     ) -> Result<ListSessionsResponse> {
-        let sessions = crate::list_sessions(&self.config.fabric_home)?;
+        let sessions = crate::list_sessions(&self.config.cortex_home)?;
 
         let session_infos: Vec<SessionListInfo> = sessions
             .into_iter()

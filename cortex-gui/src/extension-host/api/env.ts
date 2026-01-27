@@ -1,8 +1,8 @@
 /**
- * Environment API for Fabric Extensions
+ * Environment API for Cortex Extensions
  *
  * Provides environment information and utilities to extensions,
- * following the VS Code extension API patterns for fabric.env namespace.
+ * following the VS Code extension API patterns for cortex.env namespace.
  */
 
 import {
@@ -42,12 +42,12 @@ export interface Clipboard {
 
 /**
  * Namespace for environment-related functionality exposed to extensions.
- * Accessible via `fabric.env`.
+ * Accessible via `cortex.env`.
  */
 export interface EnvApi {
   /**
    * The application name.
-   * Always returns "Fabric".
+   * Always returns "Cortex".
    */
   readonly appName: string;
 
@@ -66,7 +66,7 @@ export interface EnvApi {
 
   /**
    * The custom URI scheme used by the application.
-   * Always returns "fabric".
+   * Always returns "cortex".
    */
   readonly uriScheme: string;
 
@@ -127,10 +127,10 @@ export interface EnvApi {
    * @example
    * ```typescript
    * // Open documentation in browser
-   * await fabric.env.openExternal(fabric.Uri.parse('https://fabric.dev/docs'));
+   * await cortex.env.openExternal(cortex.Uri.parse('https://cortex.dev/docs'));
    *
    * // Open email client
-   * await fabric.env.openExternal(fabric.Uri.parse('mailto:support@fabric.dev'));
+   * await cortex.env.openExternal(cortex.Uri.parse('mailto:support@cortex.dev'));
    * ```
    */
   openExternal(target: Uri): Promise<boolean>;
@@ -150,9 +150,9 @@ export interface EnvApi {
    * @example
    * ```typescript
    * // Convert a localhost URL to be accessible externally
-   * const localServer = fabric.Uri.parse('http://localhost:3000');
-   * const externalUri = await fabric.env.asExternalUri(localServer);
-   * // In remote scenarios, might return 'https://user-abc123.fabric.dev:3000'
+   * const localServer = cortex.Uri.parse('http://localhost:3000');
+   * const externalUri = await cortex.env.asExternalUri(localServer);
+   * // In remote scenarios, might return 'https://user-abc123.cortex.dev:3000'
    * ```
    */
   asExternalUri(target: Uri): Promise<Uri>;
@@ -273,7 +273,7 @@ export function createEnvApi(
   return {
     // Static application information
     get appName(): string {
-      return "Fabric";
+      return "Cortex";
     },
 
     get appRoot(): string {
@@ -285,7 +285,7 @@ export function createEnvApi(
     },
 
     get uriScheme(): string {
-      return "fabric";
+      return "cortex";
     },
 
     get language(): string {

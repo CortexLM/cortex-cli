@@ -532,7 +532,7 @@ export function PeekReferences(props: PeekReferencesProps) {
       previewEditor = props.monaco.editor.create(previewEditorRef, {
         value: previewContent(),
         language: "plaintext",
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         readOnly: true,
         minimap: { enabled: false },
         lineNumbers: "on",

@@ -3150,7 +3150,7 @@ export function CodeEditor(props: CodeEditorProps) {
       
       // Base editor options
       const baseOptions: Monaco.editor.IStandaloneEditorConstructionOptions = {
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         automaticLayout: true,
         // Line numbers and gutter
         lineNumbers: langEditorSettings.lineNumbers ?? "on",

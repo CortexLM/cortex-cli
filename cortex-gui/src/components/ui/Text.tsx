@@ -65,9 +65,9 @@ export function Text(props: TextProps) {
     default: {},
     muted: { color: "var(--jb-text-muted-color)" },
     primary: { color: "var(--jb-border-focus)" },
-    success: { color: "var(--fabric-success)" },
-    warning: { color: "var(--fabric-warning)" },
-    error: { color: "var(--fabric-error)" },
+    success: { color: "var(--cortex-success)" },
+    warning: { color: "var(--cortex-warning)" },
+    error: { color: "var(--cortex-error)" },
   };
 
   const baseStyle: JSX.CSSProperties = {

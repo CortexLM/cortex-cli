@@ -20,8 +20,8 @@ pub struct RolloutRecorder {
 
 impl RolloutRecorder {
     /// Create a new rollout recorder.
-    pub fn new(fabric_home: &PathBuf, conversation_id: ConversationId) -> Result<Self> {
-        let sessions_dir = fabric_home.join(SESSIONS_SUBDIR);
+    pub fn new(cortex_home: &PathBuf, conversation_id: ConversationId) -> Result<Self> {
+        let sessions_dir = cortex_home.join(SESSIONS_SUBDIR);
         std::fs::create_dir_all(&sessions_dir)?;
 
         let path = sessions_dir.join(format!("{conversation_id}.jsonl"));

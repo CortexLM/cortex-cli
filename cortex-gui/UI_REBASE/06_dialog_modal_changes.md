@@ -2,7 +2,7 @@
 
 ## Overview
 
-Rebased Fabric Desktop dialog/modal components to match VS Code specifications from the analysis document `06_dialog_modal_components.md`.
+Rebased Cortex Desktop dialog/modal components to match VS Code specifications from the analysis document `06_dialog_modal_components.md`.
 
 ## Files Modified
 

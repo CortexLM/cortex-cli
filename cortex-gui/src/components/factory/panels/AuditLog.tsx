@@ -187,7 +187,7 @@ function TableHeaderCell(props: TableHeaderCellProps) {
             style={{
               opacity: isActive() ? "1" : "0.3",
               transform: isActive() && props.sortOrder === "asc" ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform var(--fabric-transition-fast)",
+              transition: "transform var(--cortex-transition-fast)",
             }}
           >
             <path d="M5 7L1 3h8L5 7z" />
@@ -224,7 +224,7 @@ function AuditRow(props: AuditRowProps) {
   const rowStyle = (): JSX.CSSProperties => ({
     background: isHovered() ? "var(--jb-surface-hover)" : "transparent",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   });
 
   return (
@@ -600,7 +600,7 @@ export function AuditLog(props: AuditLogProps) {
     "border-radius": "var(--jb-radius-sm)",
     cursor: "pointer",
     "font-size": "12px",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   });
 
   return (

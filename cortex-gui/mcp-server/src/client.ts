@@ -1,5 +1,5 @@
 /**
- * Socket client for connecting to Fabric Desktop's MCP socket server
+ * Socket client for connecting to Cortex Desktop's MCP socket server
  */
 
 import * as net from "net";
@@ -30,7 +30,7 @@ const COMMAND_TIMEOUTS: Record<string, number> = {
   default: 30000,         // Default timeout
 };
 
-export class FabricSocketClient {
+export class CortexSocketClient {
   private socket: net.Socket | null = null;
   private host: string;
   private port: number;
@@ -96,7 +96,7 @@ export class FabricSocketClient {
         this.connected = true;
         this.connecting = false;
         this.reconnectAttempts = 0;
-        console.error(`[MCP Client] Connected to Fabric Desktop at ${this.host}:${this.port}`);
+        console.error(`[MCP Client] Connected to Cortex Desktop at ${this.host}:${this.port}`);
         resolve();
       });
 
@@ -258,7 +258,7 @@ export class FabricSocketClient {
 }
 
 // Singleton instance
-export const socketClient = new FabricSocketClient(
-  process.env.FABRIC_MCP_HOST || "127.0.0.1",
-  parseInt(process.env.FABRIC_MCP_PORT || "4000", 10)
+export const socketClient = new CortexSocketClient(
+  process.env.CORTEX_MCP_HOST || "127.0.0.1",
+  parseInt(process.env.CORTEX_MCP_PORT || "4000", 10)
 );

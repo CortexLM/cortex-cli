@@ -19,7 +19,7 @@ import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialo
 export interface RecentWorkspace {
   /** Unique identifier */
   id: string;
-  /** Path to the workspace file (.fabric-workspace) or folder path for single-folder workspaces */
+  /** Path to the workspace file (.cortex-workspace) or folder path for single-folder workspaces */
   path: string;
   /** Display name for the workspace */
   name: string;
@@ -72,12 +72,12 @@ export interface CodeWorkspaceFile {
 }
 
 /** Workspace format type */
-export type WorkspaceFormat = "fabric" | "vscode";
+export type WorkspaceFormat = "cortex" | "vscode";
 
 export interface WorkspaceContextValue {
   /** All workspace folders */
   folders: () => WorkspaceFolder[];
-  /** Path to the current workspace file (.fabric-workspace) */
+  /** Path to the current workspace file (.cortex-workspace) */
   workspaceFilePath: () => string | null;
   /** Currently active/focused folder path */
   activeFolder: () => string | null;
@@ -92,9 +92,9 @@ export interface WorkspaceContextValue {
   addFolder: (path: string, name?: string) => Promise<void>;
   /** Remove a folder from the workspace */
   removeFolder: (path: string) => void;
-  /** Save workspace to a .fabric-workspace file */
+  /** Save workspace to a .cortex-workspace file */
   saveWorkspace: (filePath?: string) => Promise<string | null>;
-  /** Load a workspace from a .fabric-workspace file */
+  /** Load a workspace from a .cortex-workspace file */
   loadWorkspace: (filePath: string) => Promise<void>;
   /** Set the display name for a folder */
   setFolderName: (path: string, name: string) => void;
@@ -260,7 +260,7 @@ function detectWorkspaceFormat(filePath: string): WorkspaceFormat {
   if (normalized.endsWith(".code-workspace")) {
     return "vscode";
   }
-  return "fabric";
+  return "cortex";
 }
 
 // ============================================================================
@@ -505,7 +505,7 @@ export function WorkspaceProvider(props: ParentProps) {
     }));
   };
 
-  // Save workspace to a .fabric-workspace file
+  // Save workspace to a .cortex-workspace file
   const saveWorkspace = async (filePath?: string): Promise<string | null> => {
     let targetPath = filePath || workspaceFilePath();
     
@@ -513,9 +513,9 @@ export function WorkspaceProvider(props: ParentProps) {
       // Show save dialog
       const selected = await saveDialog({
         title: "Save Workspace",
-        defaultPath: "workspace.fabric-workspace",
+        defaultPath: "workspace.cortex-workspace",
         filters: [
-          { name: "Cortex Workspace", extensions: ["fabric-workspace"] },
+          { name: "Cortex Workspace", extensions: ["cortex-workspace"] },
           { name: "All Files", extensions: ["*"] },
         ],
       });
@@ -549,7 +549,7 @@ export function WorkspaceProvider(props: ParentProps) {
     }
   };
 
-  // Load a workspace from a .fabric-workspace file
+  // Load a workspace from a .cortex-workspace file
   const loadWorkspace = async (filePath: string): Promise<void> => {
     try {
       const content = await invoke<string>("fs_read_file", { path: filePath });
@@ -809,9 +809,9 @@ export function WorkspaceProvider(props: ParentProps) {
     // Show save dialog with both format options
     const selected = await saveDialog({
       title: "Save Workspace As",
-      defaultPath: "workspace.fabric-workspace",
+      defaultPath: "workspace.cortex-workspace",
       filters: [
-        { name: "Cortex Workspace", extensions: ["fabric-workspace"] },
+        { name: "Cortex Workspace", extensions: ["cortex-workspace"] },
         { name: "VS Code Workspace", extensions: ["code-workspace"] },
         { name: "All Files", extensions: ["*"] },
       ],
@@ -839,8 +839,8 @@ export function WorkspaceProvider(props: ParentProps) {
         multiple: false,
         title: "Open Workspace",
         filters: [
-          { name: "Workspace Files", extensions: ["fabric-workspace", "code-workspace"] },
-          { name: "Cortex Workspace", extensions: ["fabric-workspace"] },
+          { name: "Workspace Files", extensions: ["cortex-workspace", "code-workspace"] },
+          { name: "Cortex Workspace", extensions: ["cortex-workspace"] },
           { name: "VS Code Workspace", extensions: ["code-workspace"] },
           { name: "All Files", extensions: ["*"] },
         ],

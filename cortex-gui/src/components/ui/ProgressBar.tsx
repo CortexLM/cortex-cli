@@ -29,8 +29,8 @@ export function ProgressBar(props: ProgressBarProps) {
   const colorMap: Record<string, string> = {
     default: "var(--jb-text-muted-color)",
     primary: "var(--jb-border-focus)",
-    success: "var(--fabric-success)",
-    error: "var(--fabric-error)",
+    success: "var(--cortex-success)",
+    error: "var(--cortex-error)",
   };
 
   const containerStyle = (): JSX.CSSProperties => ({
@@ -66,7 +66,7 @@ export function ProgressBar(props: ProgressBarProps) {
       width: `${percentage()}%`,
       background: colorMap[variant()],
       "border-radius": "var(--jb-radius-sm)",
-      transition: "width var(--fabric-transition-normal)",
+      transition: "width var(--cortex-transition-normal)",
     };
   };
 

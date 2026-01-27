@@ -61,11 +61,11 @@
   --dialog-modal-z-index: 2575;
   --dialog-dropdown-z-index: 2600;
 
-  /* Overlay - Using Trae/Fabric Dark overlay */
+  /* Overlay - Using Trae/Cortex Dark overlay */
   --dialog-backdrop-color: var(--jb-overlay-backdrop);
   --dialog-backdrop-blur: 2px;
 
-  /* Box shadow - Using Trae/Fabric Dark shadow */
+  /* Box shadow - Using Trae/Cortex Dark shadow */
   --dialog-box-shadow: var(--jb-shadow-modal);
 }
 

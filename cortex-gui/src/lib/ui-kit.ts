@@ -312,7 +312,7 @@ export const ui = {
   // Interactive states
   hoverable: {
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   } as JSX.CSSProperties,
 
   // Padding presets

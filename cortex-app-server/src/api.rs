@@ -365,7 +365,7 @@ pub struct DiscoverResponse {
 ///   "servers": [
 ///     {
 ///       "name": "cortex-8080",
-///       "fullname": "cortex-8080._fabric._tcp.local.",
+///       "fullname": "cortex-8080._cortex._tcp.local.",
 ///       "host": "mycomputer.local.",
 ///       "port": 8080,
 ///       "addresses": ["192.168.1.100"],
@@ -810,7 +810,7 @@ pub struct ChatUsage {
 
 /// Handle chat completions by calling the actual LLM provider.
 /// NOTE: This endpoint is temporarily disabled as the providers module was removed.
-/// Use the TUI (cargo run --bin fabric) for LLM completions instead.
+/// Use the TUI (cargo run --bin cortex) for LLM completions instead.
 async fn chat_completions(
     State(_state): State<Arc<AppState>>,
     Json(req): Json<ChatCompletionRequest>,
@@ -829,7 +829,7 @@ async fn chat_completions(
             index: 0,
             message: ChatMessage {
                 role: "assistant".to_string(),
-                content: "Chat completions API endpoint is temporarily disabled. The providers module was removed during dead code cleanup. Please use the TUI (cargo run --bin fabric) for LLM interactions.".to_string(),
+                content: "Chat completions API endpoint is temporarily disabled. The providers module was removed during dead code cleanup. Please use the TUI (cargo run --bin cortex) for LLM interactions.".to_string(),
                 tool_call_id: None,
                 tool_calls: None,
             },
@@ -1680,7 +1680,7 @@ pub struct GeneratePromptResponse {
     pub permission_mode: String,
 }
 
-/// Generate an agent prompt using AI via fabric-core.
+/// Generate an agent prompt using AI via cortex-core.
 /// NOTE: This endpoint is temporarily disabled as the providers module was removed.
 async fn generate_agent_prompt(
     State(_state): State<Arc<AppState>>,

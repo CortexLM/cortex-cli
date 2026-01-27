@@ -44,8 +44,8 @@ export const LOG_LEVELS: LogLevel[] = ["trace", "debug", "info", "warning", "err
 /**
  * Storage key for persisting log level settings
  */
-const LOG_LEVEL_STORAGE_KEY = "fabric-output-log-level";
-const CHANNEL_LOG_LEVELS_STORAGE_KEY = "fabric-output-channel-log-levels";
+const LOG_LEVEL_STORAGE_KEY = "cortex-output-log-level";
+const CHANNEL_LOG_LEVELS_STORAGE_KEY = "cortex-output-channel-log-levels";
 
 /**
  * Represents a single line of output with optional styling

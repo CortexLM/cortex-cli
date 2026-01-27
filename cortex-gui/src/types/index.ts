@@ -178,8 +178,8 @@ export type {
   ZenModeSettings,
   ScreencastModeSettings,
   ExtensionSettingsMap,
-  FabricSettings,
-  PartialFabricSettings,
+  CortexSettings,
+  PartialCortexSettings,
   SettingSource,
   SettingsScope,
 } from "./settings";

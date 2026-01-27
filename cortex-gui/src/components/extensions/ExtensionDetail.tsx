@@ -73,12 +73,12 @@ export interface ExtensionDetailData {
 // ============================================================================
 
 export const MOCK_EXTENSION_DETAIL: ExtensionDetailData = {
-  id: "fabric.python-language-server",
+  id: "cortex.python-language-server",
   name: "python-language-server",
   displayName: "Python Language Server",
   version: "2.4.1",
-  publisher: "fabric",
-  publisherDisplayName: "Fabric",
+  publisher: "cortex",
+  publisherDisplayName: "Cortex",
   publisherVerified: true,
   description: "Rich Python language support with IntelliSense, linting, debugging, and more.",
   longDescription: `# Python Language Server
@@ -140,13 +140,13 @@ The extension can be configured via settings:
 
 ## Release Notes
 
-See the [changelog](https://github.com/fabric/python-language-server/blob/main/CHANGELOG.md) for detailed release notes.
+See the [changelog](https://github.com/cortex/python-language-server/blob/main/CHANGELOG.md) for detailed release notes.
 `,
   icon: undefined,
   banner: undefined,
-  repository: "https://github.com/fabric/python-language-server",
+  repository: "https://github.com/cortex/python-language-server",
   license: "MIT",
-  homepage: "https://fabric.dev/extensions/python",
+  homepage: "https://cortex.dev/extensions/python",
   categories: ["Programming Languages", "Linters", "Debuggers", "Formatters"],
   tags: ["python", "intellisense", "linting", "debugging", "formatting"],
   rating: 4.7,
@@ -260,25 +260,25 @@ See the [changelog](https://github.com/fabric/python-language-server/blob/main/C
   ],
   dependencies: [
     {
-      name: "fabric.language-server-core",
+      name: "cortex.language-server-core",
       version: "^1.5.0",
       type: "required",
       description: "Core language server functionality",
     },
     {
-      name: "fabric.debug-adapter",
+      name: "cortex.debug-adapter",
       version: "^2.0.0",
       type: "required",
       description: "Debug adapter protocol implementation",
     },
     {
-      name: "fabric.jupyter-support",
+      name: "cortex.jupyter-support",
       version: "^1.2.0",
       type: "optional",
       description: "Jupyter notebook integration",
     },
     {
-      name: "fabric.test-explorer",
+      name: "cortex.test-explorer",
       version: "^1.0.0",
       type: "optional",
       description: "Test discovery and execution",

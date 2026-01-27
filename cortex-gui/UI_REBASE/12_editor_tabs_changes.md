@@ -1,7 +1,7 @@
 # Editor Tabs & Groups - UI Rebase Changes
 
 ## Summary
-Rebased Fabric Desktop editor tabs and breadcrumbs components to match VS Code specifications from `C:\Users\mathi\Documents\orion\vscode\UI_ANALYSIS\12_editor_tabs_groups.md`.
+Rebased Cortex Desktop editor tabs and breadcrumbs components to match VS Code specifications from `C:\Users\mathi\Documents\orion\vscode\UI_ANALYSIS\12_editor_tabs_groups.md`.
 
 ## Files Modified
 

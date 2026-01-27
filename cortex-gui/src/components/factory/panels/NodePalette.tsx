@@ -737,7 +737,7 @@ function NodeItem(props: NodeItemProps) {
     cursor: "grab",
     background: isHovered() ? "var(--jb-surface-hover)" : "transparent",
     opacity: isDragging() ? "0.5" : "1",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
     "user-select": "none",
   });
 
@@ -789,7 +789,7 @@ function NodeItem(props: NodeItemProps) {
     border: "none",
     cursor: "pointer",
     "flex-shrink": "0",
-    transition: "filter var(--fabric-transition-fast)",
+    transition: "filter var(--cortex-transition-fast)",
   });
 
   return (
@@ -1004,7 +1004,7 @@ export function NodePalette(props: NodePaletteProps) {
                         fill="currentColor"
                         style={{
                           transform: collapsedCategories().has(category) ? "rotate(-90deg)" : "rotate(0deg)",
-                          transition: "transform var(--fabric-transition-fast)",
+                          transition: "transform var(--cortex-transition-fast)",
                           color: "var(--jb-icon-color-default)",
                         }}
                       >

@@ -34,7 +34,7 @@ export function EditorPanel() {
       style={{ 
         position: "relative",
         // VS Code editor background token
-        background: "var(--vscode-editor-background, var(--fabric-bg-base))",
+        background: "var(--vscode-editor-background, var(--cortex-bg-base))",
       }}
     >
       {/* Loading skeleton */}

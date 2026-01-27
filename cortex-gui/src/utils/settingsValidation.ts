@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * SETTINGS VALIDATION - JSON Schema Validation for Fabric IDE Settings
+ * SETTINGS VALIDATION - JSON Schema Validation for Cortex IDE Settings
  * =============================================================================
  * 
  * Provides comprehensive JSON Schema validation and type coercion for settings.

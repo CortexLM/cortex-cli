@@ -18,7 +18,7 @@ use crate::error::{CortexError, Result};
 /// ```toml
 /// [[plugins]]
 /// name = "my-plugin"
-/// path = "~/.fabric/plugins/my-plugin.wasm"
+/// path = "~/.cortex/plugins/my-plugin.wasm"
 /// enabled = true
 /// priority = 0
 /// granted_permissions = ["read_files", "network"]
@@ -217,13 +217,13 @@ impl PluginsConfig {
     }
 
     /// Get all plugin directories.
-    pub fn all_plugin_dirs(&self, fabric_home: &Path, project_root: Option<&Path>) -> Vec<PathBuf> {
+    pub fn all_plugin_dirs(&self, cortex_home: &Path, project_root: Option<&Path>) -> Vec<PathBuf> {
         let mut dirs = Vec::new();
 
         // Standard directories
-        dirs.push(fabric_home.join("plugins"));
+        dirs.push(cortex_home.join("plugins"));
         if let Some(project_root) = project_root {
-            dirs.push(project_root.join(".fabric").join("plugins"));
+            dirs.push(project_root.join(".cortex").join("plugins"));
         }
 
         // Custom directories from config
@@ -381,7 +381,7 @@ impl Default for PluginConfigBuilder {
 pub const EXAMPLE_CONFIG: &str = r#"# Plugin Configuration
 
 # Plugin directories to scan (in addition to defaults)
-# plugin_dirs = ["~/.fabric/custom-plugins"]
+# plugin_dirs = ["~/.cortex/custom-plugins"]
 
 # Auto-load discovered plugins
 auto_load = true
@@ -396,7 +396,7 @@ verify_signatures = false
 # Example plugin configurations
 [[plugins]]
 name = "my-custom-tool"
-path = "~/.fabric/plugins/my-custom-tool.wasm"
+path = "~/.cortex/plugins/my-custom-tool.wasm"
 enabled = true
 priority = 0
 granted_permissions = ["read_files", "network"]
@@ -412,7 +412,7 @@ priority = -10  # Run early
 
 [plugins.config]
 log_level = "debug"
-output_file = "~/.fabric/logs/plugin.log"
+output_file = "~/.cortex/logs/plugin.log"
 "#;
 
 #[cfg(test)]
@@ -493,7 +493,7 @@ key = "value"
         let config = PluginConfigBuilder::new()
             .plugin(PluginConfigEntry::new("plugin-a"))
             .plugin(PluginConfigEntry::new("plugin-b"))
-            .plugin_dir("~/.fabric/custom-plugins")
+            .plugin_dir("~/.cortex/custom-plugins")
             .auto_load(true)
             .build();
 

@@ -898,7 +898,7 @@ export function CollabProvider(props: ParentProps) {
       timestamp: Date.now(),
     });
     
-    return `fabric://collab/invite/${linkId}`;
+    return `cortex://collab/invite/${linkId}`;
   };
 
   const revokeInviteLink = (linkId: string) => {
@@ -1120,17 +1120,17 @@ export function CollabProvider(props: ParentProps) {
     if (permission) {
       // Generate an invite link with specific permission
       const linkId = generateId();
-      return `fabric://collab/invite/${state.currentRoom.id}/${linkId}?permission=${permission}`;
+      return `cortex://collab/invite/${state.currentRoom.id}/${linkId}?permission=${permission}`;
     }
     // Basic room link
-    return `fabric://collab/${state.currentRoom.id}`;
+    return `cortex://collab/${state.currentRoom.id}`;
   };
 
   const parseShareLink = (link: string): { roomId?: string; inviteLinkId?: string } | null => {
     try {
-      // Handle fabric:// protocol
-      if (link.startsWith("fabric://collab/")) {
-        const path = link.replace("fabric://collab/", "");
+      // Handle cortex:// protocol
+      if (link.startsWith("cortex://collab/")) {
+        const path = link.replace("cortex://collab/", "");
         
         if (path.startsWith("invite/")) {
           const parts = path.replace("invite/", "").split("/");
@@ -1140,7 +1140,7 @@ export function CollabProvider(props: ParentProps) {
         return { roomId: path.split("?")[0] };
       }
       
-      // Handle web URLs (https://fabric.app/collab/...)
+      // Handle web URLs (https://cortex.app/collab/...)
       const url = new URL(link);
       const pathParts = url.pathname.split("/").filter(Boolean);
       

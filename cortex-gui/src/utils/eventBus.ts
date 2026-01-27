@@ -4,7 +4,7 @@
 // Provides type-safe custom event dispatching and listening for the application
 // to replace unsafe window.dispatchEvent with proper typing.
 
-import type { FabricSettings, PartialFabricSettings, LanguageEditorOverride } from "@/context/SettingsContext";
+import type { CortexSettings, PartialCortexSettings, LanguageEditorOverride } from "@/context/SettingsContext";
 
 // ============================================================================
 // Event Payload Types
@@ -12,8 +12,8 @@ import type { FabricSettings, PartialFabricSettings, LanguageEditorOverride } fr
 
 /** Payload for settings-related events */
 export interface SettingsChangedPayload {
-  section: keyof FabricSettings;
-  settings?: FabricSettings[keyof FabricSettings];
+  section: keyof CortexSettings;
+  settings?: CortexSettings[keyof CortexSettings];
 }
 
 export interface SettingsWorkspaceLoadedPayload {
@@ -21,24 +21,24 @@ export interface SettingsWorkspaceLoadedPayload {
 }
 
 export interface SettingsWorkspaceChangedPayload {
-  section: keyof FabricSettings;
+  section: keyof CortexSettings;
   key: string;
   value: unknown;
 }
 
 export interface SettingsWorkspaceResetPayload {
-  section: keyof FabricSettings;
+  section: keyof CortexSettings;
   key: string;
 }
 
 export interface SettingsFolderPayload {
   folderPath: string;
-  settings?: PartialFabricSettings;
+  settings?: PartialCortexSettings;
 }
 
 export interface SettingsFolderChangedPayload {
   folderPath: string;
-  section: keyof FabricSettings;
+  section: keyof CortexSettings;
   key: string;
   value: unknown;
 }
@@ -54,7 +54,7 @@ export interface SettingsLanguageOverridePayload {
 }
 
 export interface SettingsResetToDefaultPayload {
-  section: keyof FabricSettings;
+  section: keyof CortexSettings;
   key: string;
   defaultValue: unknown;
 }

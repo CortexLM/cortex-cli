@@ -1,4 +1,4 @@
-export interface FabricAPI {
+export interface CortexAPI {
     commands: {
         registerCommand(command: String, callback: (...args: any[]) => any): Disposable;
         executeCommand<T = any>(command: string, ...args: any[]): Promise<T>;

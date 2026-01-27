@@ -1,10 +1,10 @@
-//! Configuration management for Fabric.
+//! Configuration management for Cortex.
 //!
 //! This module provides configuration loading with support for:
-//! - Global configuration from `~/.fabric/config.toml`
-//! - Per-project configuration from `.fabric/config.toml` or `fabric.toml`
+//! - Global configuration from `~/.cortex/config.toml`
+//! - Per-project configuration from `.cortex/config.toml` or `cortex.toml`
 //! - Configuration merging (global → project → CLI args)
-//! - Environment variable overrides (`FABRIC_CONFIG`, `FABRIC_CONFIG_DIR`)
+//! - Environment variable overrides (`CORTEX_CONFIG`, `CORTEX_CONFIG_DIR`)
 
 mod config_discovery;
 mod loader;
@@ -16,8 +16,8 @@ pub use config_discovery::{
     git_root, is_in_git_repo,
 };
 pub use loader::{
-    CONFIG_FILE_JSON, CONFIG_FILE_JSONC, ConfigFormat, FABRIC_CONFIG_DIR_ENV, FABRIC_CONFIG_ENV,
-    find_fabric_home, get_config_path, load_config, load_config_sync, load_merged_config,
+    CONFIG_FILE_JSON, CONFIG_FILE_JSONC, ConfigFormat, CORTEX_CONFIG_DIR_ENV, CORTEX_CONFIG_ENV,
+    find_cortex_home, get_config_path, load_config, load_config_sync, load_merged_config,
     load_merged_config_sync, parse_config_content, strip_json_comments,
 };
 pub use project_config::{
@@ -50,8 +50,8 @@ pub struct Config {
     pub sandbox_policy: SandboxPolicy,
     /// Working directory.
     pub cwd: PathBuf,
-    /// Fabric home directory.
-    pub fabric_home: PathBuf,
+    /// Cortex home directory.
+    pub cortex_home: PathBuf,
     /// MCP server configurations.
     pub mcp_servers: HashMap<String, McpServerConfig>,
     /// User instructions from AGENTS.md.
@@ -88,7 +88,7 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        let fabric_home = find_fabric_home().unwrap_or_else(|_| PathBuf::from(".fabric"));
+        let cortex_home = find_cortex_home().unwrap_or_else(|_| PathBuf::from(".cortex"));
         Self {
             model: "claude-opus-4-5-20251101".to_string(),
             model_provider_id: "cortex".to_string(),
@@ -98,7 +98,7 @@ impl Default for Config {
             approval_policy: AskForApproval::default(),
             sandbox_policy: SandboxPolicy::default(),
             cwd: std::env::current_dir().unwrap_or_default(),
-            fabric_home,
+            cortex_home,
             mcp_servers: HashMap::new(),
             user_instructions: None,
             history: HistoryConfig::default(),
@@ -122,16 +122,16 @@ impl Config {
     /// Load configuration with optional overrides.
     ///
     /// This method:
-    /// 1. Loads global config from `~/.fabric/config.toml` (or `FABRIC_CONFIG_DIR`)
-    /// 2. Discovers project config (`.fabric/config.toml` or `fabric.toml`)
+    /// 1. Loads global config from `~/.cortex/config.toml` (or `CORTEX_CONFIG_DIR`)
+    /// 2. Discovers project config (`.cortex/config.toml` or `cortex.toml`)
     /// 3. Merges them (global → project → CLI overrides)
     ///
     /// Environment variables:
-    /// - `FABRIC_CONFIG`: Path to a specific config file
-    /// - `FABRIC_CONFIG_DIR`: Directory containing config.toml
-    /// - `FABRIC_HOME`: Alias for `FABRIC_CONFIG_DIR`
+    /// - `CORTEX_CONFIG`: Path to a specific config file
+    /// - `CORTEX_CONFIG_DIR`: Directory containing config.toml
+    /// - `CORTEX_HOME`: Alias for `CORTEX_CONFIG_DIR`
     pub async fn load(overrides: ConfigOverrides) -> std::io::Result<Self> {
-        let fabric_home = find_fabric_home()?;
+        let cortex_home = find_cortex_home()?;
 
         // Get the working directory from overrides or current dir
         let cwd = overrides
@@ -141,14 +141,14 @@ impl Config {
             .unwrap_or_default();
 
         // Load merged config (global + project)
-        let (toml, _project_config_path) = load_merged_config(&fabric_home, &cwd).await?;
+        let (toml, _project_config_path) = load_merged_config(&cortex_home, &cwd).await?;
 
-        Ok(Self::from_toml(toml, overrides, fabric_home))
+        Ok(Self::from_toml(toml, overrides, cortex_home))
     }
 
     /// Load configuration synchronously with optional overrides.
     pub fn load_sync(overrides: ConfigOverrides) -> std::io::Result<Self> {
-        let fabric_home = find_fabric_home()?;
+        let cortex_home = find_cortex_home()?;
 
         // Get the working directory from overrides or current dir
         let cwd = overrides
@@ -158,13 +158,13 @@ impl Config {
             .unwrap_or_default();
 
         // Load merged config (global + project)
-        let (toml, _project_config_path) = load_merged_config_sync(&fabric_home, &cwd)?;
+        let (toml, _project_config_path) = load_merged_config_sync(&cortex_home, &cwd)?;
 
-        Ok(Self::from_toml(toml, overrides, fabric_home))
+        Ok(Self::from_toml(toml, overrides, cortex_home))
     }
 
     /// Create config from TOML and overrides.
-    pub fn from_toml(toml: ConfigToml, overrides: ConfigOverrides, fabric_home: PathBuf) -> Self {
+    pub fn from_toml(toml: ConfigToml, overrides: ConfigOverrides, cortex_home: PathBuf) -> Self {
         let cwd = overrides
             .cwd
             .or_else(|| std::env::current_dir().ok())
@@ -214,7 +214,7 @@ impl Config {
             approval_policy,
             sandbox_policy,
             cwd,
-            fabric_home,
+            cortex_home,
             mcp_servers: toml.mcp_servers,
             user_instructions: toml.instructions,
             history: toml.history.unwrap_or_default(),

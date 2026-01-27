@@ -12,7 +12,7 @@
 use anyhow::{Context, Result, bail};
 use clap::{Args, CommandFactory, Parser, Subcommand};
 use clap_complete::{Shell, generate};
-use std::io::{self, Write};
+use std::io;
 use std::path::PathBuf;
 
 use cortex_cli::acp_cmd::AcpCli;
@@ -211,16 +211,11 @@ enum Commands {
     /// Manage agents (list, create, show)
     Agent(AgentCli),
 
-    /// Run the MCP server.
-    /// Exposes Cortex tools via the Model Context Protocol for integration
-    /// with other AI applications and IDEs.
-    McpServer(McpServerCommand),
+    /// Run the MCP server (stdio transport)
+    McpServer,
 
     /// Generate shell completion scripts
     Completion(CompletionCommand),
-
-    /// Generate man page
-    Man(ManCommand),
 
     /// Run commands within a Cortex-provided sandbox
     #[command(visible_alias = "sb")]
@@ -352,11 +347,6 @@ enum LoginSubcommand {
 struct LogoutCommand {
     #[clap(skip)]
     config_overrides: CliConfigOverrides,
-
-    /// Skip confirmation prompt and log out immediately.
-    /// Useful for scripting and automation.
-    #[arg(short = 'y', long = "yes")]
-    yes: bool,
 }
 
 /// Completion command.
@@ -365,36 +355,6 @@ struct CompletionCommand {
     /// Shell to generate completions for
     #[arg(value_enum, default_value_t = Shell::Bash)]
     shell: Shell,
-}
-
-/// Man page generation command.
-#[derive(Args)]
-struct ManCommand {
-    /// Output directory for man page (defaults to stdout if not specified)
-    #[arg(short, long, value_name = "DIR")]
-    output: Option<PathBuf>,
-}
-
-/// MCP Server command.
-#[derive(Args)]
-struct McpServerCommand {
-    /// Transport to use for MCP communication.
-    /// - stdio: Standard input/output (default, used by Claude Desktop, VS Code, etc.)
-    /// - http: HTTP JSON-RPC server (for web clients)
-    #[arg(long, default_value = "stdio")]
-    transport: String,
-
-    /// Port for HTTP transport (ignored for stdio).
-    #[arg(long, default_value_t = 3001)]
-    port: u16,
-
-    /// Host to bind for HTTP transport (ignored for stdio).
-    #[arg(long, default_value = "127.0.0.1")]
-    host: String,
-
-    /// Server name advertised to MCP clients.
-    #[arg(long, default_value = "cortex-mcp-server")]
-    name: String,
 }
 
 /// Resume command.
@@ -442,10 +402,6 @@ struct ConfigCommand {
     /// Show configuration in JSON format
     #[arg(long)]
     json: bool,
-
-    /// Output minified/compact JSON (only valid with --json)
-    #[arg(long, requires = "json")]
-    compact: bool,
 
     /// Edit configuration interactively
     #[arg(long)]
@@ -554,14 +510,11 @@ async fn main() -> Result<()> {
     // TUI mode has its own file-based logging to avoid stdout pollution
     if cli.command.is_some() {
         // Determine log level with precedence: --debug flag > --log-level > CORTEX_LOG_LEVEL env > default (info)
-        // Note: FABRIC_LOG_LEVEL is still supported for backward compatibility
         let log_level = if cli.interactive.debug {
             // Deprecated --debug flag takes precedence for backward compatibility
             LogLevel::Debug
-        } else if let Ok(env_level) =
-            std::env::var("CORTEX_LOG_LEVEL").or_else(|_| std::env::var("FABRIC_LOG_LEVEL"))
-        {
-            // Check environment variable (CORTEX_LOG_LEVEL preferred, FABRIC_LOG_LEVEL for compat)
+        } else if let Ok(env_level) = std::env::var("CORTEX_LOG_LEVEL") {
+            // Check environment variable
             LogLevel::from_str_loose(&env_level).unwrap_or(cli.interactive.log_level)
         } else {
             cli.interactive.log_level
@@ -583,9 +536,6 @@ async fn main() -> Result<()> {
 
     match cli.command {
         None => {
-            // Check if this is the first run and prompt for completion setup
-            cortex_cli::completion_setup::maybe_prompt_completion_setup();
-
             let initial_prompt = if !cli.interactive.prompt.is_empty() {
                 Some(cli.interactive.prompt.join(" "))
             } else {
@@ -625,18 +575,18 @@ async fn main() -> Result<()> {
             Ok(())
         }
         Some(Commands::Logout(logout_cli)) => {
-            run_logout(logout_cli.config_overrides, logout_cli.yes).await;
+            run_logout(logout_cli.config_overrides).await;
             Ok(())
         }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
         Some(Commands::Agent(agent_cli)) => agent_cli.run().await,
-        Some(Commands::McpServer(mcp_server_cli)) => run_mcp_server(mcp_server_cli).await,
+        Some(Commands::McpServer) => {
+            bail!(
+                "MCP server mode is not yet implemented. Use 'cortex mcp' for MCP server management."
+            );
+        }
         Some(Commands::Completion(completion_cli)) => {
             generate_completions(completion_cli.shell);
-            Ok(())
-        }
-        Some(Commands::Man(man_cli)) => {
-            generate_man_page(man_cli.output)?;
             Ok(())
         }
         Some(Commands::Sandbox(sandbox_args)) => match sandbox_args.cmd {
@@ -682,16 +632,6 @@ async fn main() -> Result<()> {
 
 async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Result<()> {
     use cortex_common::resolve_model_alias;
-    use std::io::IsTerminal;
-
-    // Check if we're running in a terminal - TUI requires a TTY
-    if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
-        eprintln!("Error: Interactive mode requires a terminal.");
-        eprintln!();
-        eprintln!("Use 'cortex run <prompt>' for non-interactive execution,");
-        eprintln!("or 'cortex --help' for usage information.");
-        std::process::exit(1);
-    }
 
     let mut config = cortex_engine::Config::default();
 
@@ -715,7 +655,7 @@ async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Resu
     // Initialize custom command registry
     let project_root = std::env::current_dir().ok();
     let _custom_registry =
-        cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
+        cortex_engine::init_custom_command_registry(&config.cortex_home, project_root.as_deref());
 
     // Scan and load custom commands
     if let Err(e) = _custom_registry.scan().await {
@@ -761,7 +701,7 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
     // Initialize custom command registry
     let project_root = std::env::current_dir().ok();
     let _custom_registry =
-        cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
+        cortex_engine::init_custom_command_registry(&config.cortex_home, project_root.as_deref());
     if let Err(e) = _custom_registry.scan().await {
         tracing::warn!("Failed to scan custom commands: {}", e);
     }
@@ -903,6 +843,8 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
 }
 
 fn generate_completions(shell: Shell) {
+    use std::io::Write;
+
     /// Custom writer that silently ignores BrokenPipe errors to prevent SIGPIPE crashes
     /// when completion output is piped to commands like `head` that close early.
     struct BrokenPipeIgnorer<W: Write> {
@@ -982,26 +924,6 @@ Register-ArgumentCompleter -CommandName cortex -ParameterName agent -ScriptBlock
     }
 }
 
-fn generate_man_page(output_dir: Option<PathBuf>) -> Result<()> {
-    let cmd = Cli::command();
-    let man = clap_mangen::Man::new(cmd);
-
-    match output_dir {
-        Some(dir) => {
-            std::fs::create_dir_all(&dir)?;
-            let path = dir.join("cortex.1");
-            let mut file = std::fs::File::create(&path)?;
-            man.render(&mut file)?;
-            eprintln!("Man page written to: {}", path.display());
-        }
-        None => {
-            man.render(&mut io::stdout())?;
-        }
-    }
-
-    Ok(())
-}
-
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     use cortex_protocol::ConversationId;
 
@@ -1010,7 +932,7 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     let id_str = match (resume_cli.session_id, resume_cli.last) {
         (Some(id), _) => id,
         (None, true) | (None, false) => {
-            let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+            let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
             if sessions.is_empty() {
                 println!("No sessions found to resume.");
                 return Ok(());
@@ -1027,7 +949,7 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
             // If parsing failed, check if it's a short ID (8 chars)
             if id_str.len() == 8 {
                 // Try to find a session with matching prefix
-                let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+                let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
                 let matching: Vec<_> = sessions
                     .iter()
                     .filter(|s| s.id.starts_with(&id_str))
@@ -1128,13 +1050,13 @@ async fn list_sessions(
     until: Option<&str>,
 ) -> Result<()> {
     let config = cortex_engine::Config::default();
-    let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+    let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
 
     if sessions.is_empty() {
         println!("No sessions found.");
         println!(
             "Sessions are stored in: {}",
-            config.fabric_home.join("sessions").display()
+            config.cortex_home.join("sessions").display()
         );
         return Ok(());
     }
@@ -1258,15 +1180,11 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
             "model": config.model,
             "provider": config.model_provider_id,
             "cwd": config.cwd,
-            "fabric_home": config.fabric_home,
+            "cortex_home": config.cortex_home,
         });
-        if config_cli.compact {
-            println!("{}", serde_json::to_string(&json)?);
-        } else {
-            println!("{}", serde_json::to_string_pretty(&json)?);
-        }
+        println!("{}", serde_json::to_string_pretty(&json)?);
     } else if config_cli.edit {
-        let config_path = config.fabric_home.join("config.toml");
+        let config_path = config.cortex_home.join("config.toml");
         let editor = get_default_editor();
 
         if !config_path.exists() {
@@ -1302,7 +1220,7 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
         println!("  Model: {}", config.model);
         println!("  Provider: {}", config.model_provider_id);
         println!("  CWD: {}", config.cwd.display());
-        println!("  Cortex Home: {}", config.fabric_home.display());
+        println!("  Cortex Home: {}", config.cortex_home.display());
 
         // Also show TUI-specific settings (last selected model/provider)
         println!("\n  TUI Settings:");
@@ -1345,21 +1263,21 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
 }
 
 async fn list_features() -> Result<()> {
-    use cortex_engine::cortex_experimental::registry::get_builtin_features;
+    println!("{:<30} {:<12} {:<8}", "Feature", "Stage", "Enabled");
+    println!("{}", "-".repeat(52));
 
-    println!(
-        "{:<20} {:<14} {:<8} {}",
-        "Feature", "Stage", "Enabled", "Description"
-    );
-    println!("{}", "-".repeat(80));
+    // List known features - these would come from cortex_engine::features
+    let features = [
+        ("unified_exec", "stable", true),
+        ("web_search", "beta", false),
+        ("mcp_servers", "stable", true),
+        ("rmcp_client", "experimental", false),
+        ("plan_tool", "beta", true),
+        ("ghost_snapshots", "experimental", false),
+    ];
 
-    let features = get_builtin_features();
-
-    for feature in features {
-        println!(
-            "{:<20} {:<14} {:<8} {}",
-            feature.id, feature.stage, feature.default_enabled, feature.description
-        );
+    for (name, stage, enabled) in features {
+        println!("{name:<30} {stage:<12} {enabled:<8}");
     }
 
     Ok(())
@@ -1446,90 +1364,23 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     result.map_err(Into::into)
 }
 
-/// Run the MCP server with the specified configuration.
-async fn run_mcp_server(mcp_server_cli: McpServerCommand) -> Result<()> {
-    use cortex_mcp_server::McpServerBuilder;
-
-    eprintln!("Starting Cortex MCP server...");
-    eprintln!("  Transport: {}", mcp_server_cli.transport);
-    eprintln!("  Name: {}", mcp_server_cli.name);
-
-    // Build the MCP server
-    let version = env!("CARGO_PKG_VERSION");
-    let server = McpServerBuilder::new(&mcp_server_cli.name, version).build()?;
-
-    match mcp_server_cli.transport.to_lowercase().as_str() {
-        "stdio" => {
-            eprintln!("  Mode: stdio (reading from stdin, writing to stdout)");
-            eprintln!();
-            // Run stdio transport
-            server.run_stdio().await?;
-        }
-        "http" => {
-            // HTTP transport requires the "http" feature in cortex-mcp-server
-            #[cfg(feature = "mcp-http")]
-            {
-                let addr: std::net::SocketAddr =
-                    format!("{}:{}", mcp_server_cli.host, mcp_server_cli.port)
-                        .parse()
-                        .context("Invalid host:port address")?;
-                eprintln!("  Listening: http://{}", addr);
-                eprintln!();
-                // Run HTTP transport
-                server.run_http(addr).await?;
-            }
-            #[cfg(not(feature = "mcp-http"))]
-            {
-                bail!(
-                    "HTTP transport is not available. The MCP server was built without HTTP support.\n\
-                     Use --transport stdio (default) for stdio transport, which is compatible with\n\
-                     Claude Desktop, VS Code MCP extensions, and other MCP clients."
-                );
-            }
-        }
-        other => {
-            bail!(
-                "Unknown transport '{}'. Supported transports: stdio, http",
-                other
-            );
-        }
-    }
-
-    Ok(())
-}
-
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
     use cortex_engine::MdnsBrowser;
     use std::time::Duration;
 
-    if !servers_cli.json {
-        println!("Discovering Cortex servers on local network...");
+    println!("Discovering Cortex servers on local network...");
+    println!();
+
+    let browser = MdnsBrowser::with_timeout(Duration::from_secs(servers_cli.timeout)).await?;
+    let services = browser.browse().await?;
+
+    if services.is_empty() {
+        println!("No Cortex servers found on the local network.");
         println!();
+        println!("Tip: Start a server with mDNS advertising:");
+        println!("  cortex serve --mdns");
+        return Ok(());
     }
-
-    let browser = match MdnsBrowser::with_timeout(Duration::from_secs(servers_cli.timeout)).await {
-        Ok(b) => b,
-        Err(e) => {
-            if servers_cli.json {
-                println!("{}", serde_json::json!({"error": e.to_string()}));
-                return Ok(());
-            } else {
-                return Err(e.into());
-            }
-        }
-    };
-
-    let services = match browser.browse().await {
-        Ok(s) => s,
-        Err(e) => {
-            if servers_cli.json {
-                println!("{}", serde_json::json!({"error": e.to_string()}));
-                return Ok(());
-            } else {
-                return Err(e.into());
-            }
-        }
-    };
 
     if servers_cli.json {
         let json_services: Vec<_> = services
@@ -1550,14 +1401,6 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
             .collect();
         println!("{}", serde_json::to_string_pretty(&json_services)?);
     } else {
-        if services.is_empty() {
-            println!("No Cortex servers found on the local network.");
-            println!();
-            println!("Tip: Start a server with mDNS advertising:");
-            println!("  cortex serve --mdns");
-            return Ok(());
-        }
-
         println!("Found {} Cortex server(s):", services.len());
         println!("{:-<70}", "");
 

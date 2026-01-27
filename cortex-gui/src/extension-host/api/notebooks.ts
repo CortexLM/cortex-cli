@@ -1,7 +1,7 @@
 /**
- * Notebooks API for Fabric IDE Extensions
+ * Notebooks API for Cortex IDE Extensions
  *
- * Provides the fabric.notebooks namespace for extensions to work with
+ * Provides the cortex.notebooks namespace for extensions to work with
  * notebook documents, cells, and editors, similar to VS Code's notebooks API.
  */
 

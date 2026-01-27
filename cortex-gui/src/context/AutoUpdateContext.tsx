@@ -337,7 +337,7 @@ export function AutoUpdateProvider(props: ParentProps) {
     try {
       // Try to fetch from GitHub releases API
       const response = await fetch(
-        `https://api.github.com/repos/fabric-dev/fabric/releases/tags/v${version}`
+        `https://api.github.com/repos/cortex-dev/cortex/releases/tags/v${version}`
       );
       
       if (response.ok) {

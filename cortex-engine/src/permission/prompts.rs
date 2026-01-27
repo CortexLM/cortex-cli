@@ -1,7 +1,7 @@
 //! Permission prompts for Cortex CLI.
 //!
 //! NOTE: This module provides permission prompt types and formatting.
-//! Actual TUI rendering should be done in fabric-tui crate.
+//! Actual TUI rendering should be done in cortex-tui crate.
 //! This module only provides the data structures and formatting logic.
 
 use std::fmt;

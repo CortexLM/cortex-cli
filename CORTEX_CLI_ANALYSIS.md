@@ -80,7 +80,7 @@ cortex-cli/src/
 
 ```rust
 // run_cmd.rs:455
-// TODO: Implement full server attachment when fabric SDK client is available
+// TODO: Implement full server attachment when cortex SDK client is available
 
 // run_cmd.rs:793
 // TODO: Implement session sharing when API is available
@@ -664,7 +664,7 @@ let mut stats = UsageStats::default();
 Loads all sessions into memory even when filtering:
 
 ```rust
-let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
 // Then filters...
 ```
 
@@ -825,7 +825,7 @@ No explicit offline mode or cached operation support.
 ### 1. Naming Conventions
 
 ```rust
-fabric_home  // Uses "fabric" internally
+cortex_home  // Uses "cortex" internally
 cortex_home  // Also used
 .cortex      // Directory name
 ```
@@ -916,7 +916,7 @@ Inconsistent use of short flags:
 3. Use tokio::fs for async file operations
 4. Implement retry logic for network operations
 5. Add caching for agent loading
-6. Standardize naming (fabric vs cortex)
+6. Standardize naming (cortex naming)
 
 ### 🟢 Low Priority (Nice to Have)
 

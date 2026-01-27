@@ -858,10 +858,10 @@ export async function terminalRun(command: string, cwd?: string): Promise<Termin
 }
 
 // ============================================================================
-// AI API (via fabric-core SDK)
+// AI API (via cortex-core SDK)
 // ============================================================================
 
-// AI operations should go through SDKContext which uses fabric-core
+// AI operations should go through SDKContext which uses cortex-core
 // These are just type definitions for reference
 
 export interface AIPredictionRequest {
@@ -1883,7 +1883,7 @@ export interface SettingInfo {
 }
 
 /**
- * Get workspace settings from .vscode/settings.json or .fabric/settings.json
+ * Get workspace settings from .vscode/settings.json or .cortex/settings.json
  */
 export async function getWorkspaceSettings(workspacePath: string): Promise<Record<string, unknown>> {
   return invoke<Record<string, unknown>>("settings_get_workspace", { workspacePath });

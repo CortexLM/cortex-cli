@@ -9,7 +9,7 @@
  * - Overall progress bar
  * - Persistent completion state
  * - Built-in walkthroughs:
- *   - "Getting Started with Fabric"
+ *   - "Getting Started with Cortex"
  *   - "Learn the Keyboard Shortcuts"
  *   - "Set Up Your Theme"
  *   - "Connect to AI"
@@ -81,7 +81,7 @@ interface WalkthroughCompletionState {
 export const BUILTIN_WALKTHROUGHS: WalkthroughData[] = [
   {
     id: "getting-started",
-    title: "Getting Started with Fabric",
+    title: "Getting Started with Cortex",
     description: "Learn the basics of Cortex Desktop and get productive quickly",
     icon: "book-open",
     estimatedMinutes: 5,
@@ -89,10 +89,10 @@ export const BUILTIN_WALKTHROUGHS: WalkthroughData[] = [
     steps: [
       {
         id: "gs-welcome",
-        title: "Welcome to Fabric",
-        description: `Fabric is an AI-native code editor designed to make you more productive.
+        title: "Welcome to Cortex",
+        description: `Cortex is an AI-native code editor designed to make you more productive.
 
-Here's what makes Fabric special:
+Here's what makes Cortex special:
 - **AI-Powered Assistance** - Get help writing, understanding, and refactoring code
 - **Modern Interface** - Clean, fast, and customizable
 - **Built for Developers** - Everything you need for professional development
@@ -110,7 +110,7 @@ You can:
 - Drag and drop a folder onto the window
 - Clone a Git repository
 
-Opening a folder gives Fabric context about your project, enabling smarter AI suggestions.`,
+Opening a folder gives Cortex context about your project, enabling smarter AI suggestions.`,
         action: {
           type: "command",
           label: "Open Folder",
@@ -138,7 +138,7 @@ The file explorer keeps you oriented in your codebase.`,
       {
         id: "gs-command-palette",
         title: "Master the Command Palette",
-        description: `The Command Palette is your gateway to every feature in Fabric.
+        description: `The Command Palette is your gateway to every feature in Cortex.
 
 Press \`Ctrl+Shift+P\` (or \`Cmd+Shift+P\` on Mac) to open it.
 
@@ -149,7 +149,7 @@ Press \`Ctrl+Shift+P\` (or \`Cmd+Shift+P\` on Mac) to open it.
 - Execute Git operations
 - And much more!
 
-It's the fastest way to do anything in Fabric.`,
+It's the fastest way to do anything in Cortex.`,
         action: {
           type: "command",
           label: "Open Command Palette",
@@ -159,7 +159,7 @@ It's the fastest way to do anything in Fabric.`,
       {
         id: "gs-ai-chat",
         title: "Chat with AI",
-        description: `Fabric includes a powerful AI assistant to help you code.
+        description: `Cortex includes a powerful AI assistant to help you code.
 
 Press \`Ctrl+L\` (or \`Cmd+L\` on Mac) to open the AI chat panel.
 
@@ -181,7 +181,7 @@ The AI understands your current file and project context.`,
       {
         id: "gs-complete",
         title: "You're Ready!",
-        description: `🎉 **Congratulations!** You've learned the basics of Fabric.
+        description: `🎉 **Congratulations!** You've learned the basics of Cortex.
 
 **Next steps:**
 - Explore the other walkthroughs to learn more features
@@ -189,7 +189,7 @@ The AI understands your current file and project context.`,
 - Customize your theme and settings
 - Set up AI providers for smarter assistance
 
-Happy coding with Fabric!`,
+Happy coding with Cortex!`,
       },
     ],
   },
@@ -206,7 +206,7 @@ Happy coding with Fabric!`,
         title: "Why Keyboard Shortcuts?",
         description: `Keyboard shortcuts let you work faster by keeping your hands on the keyboard.
 
-Fabric is designed with a keyboard-first workflow. Learning these shortcuts will significantly boost your productivity.
+Cortex is designed with a keyboard-first workflow. Learning these shortcuts will significantly boost your productivity.
 
 **Pro tip:** Many shortcuts can be customized in Settings → Keyboard Shortcuts.`,
       },
@@ -281,7 +281,7 @@ You can even create your own keybinding sequences!`,
   {
     id: "theme-setup",
     title: "Set Up Your Theme",
-    description: "Customize Fabric's appearance to match your style",
+    description: "Customize Cortex's appearance to match your style",
     icon: "droplet",
     estimatedMinutes: 2,
     category: "customization",
@@ -291,14 +291,14 @@ You can even create your own keybinding sequences!`,
         title: "Personalize Your Editor",
         description: `A comfortable visual environment helps you focus and code longer.
 
-Fabric comes with multiple built-in themes and supports community themes too.
+Cortex comes with multiple built-in themes and supports community themes too.
 
 Let's set up your perfect coding environment!`,
       },
       {
         id: "ts-theme",
         title: "Choose a Theme",
-        description: `Fabric includes several beautiful themes:
+        description: `Cortex includes several beautiful themes:
 
 **Dark themes:**
 - One Dark Pro (default)
@@ -340,7 +340,7 @@ You can change the font family and size in Settings → Editor.`,
         title: "Icon Themes",
         description: `File icons help you quickly identify file types.
 
-Fabric supports various icon themes that can be installed as extensions.
+Cortex supports various icon themes that can be installed as extensions.
 
 **Tip:** Icons appear in:
 - File explorer
@@ -362,7 +362,7 @@ Choose an icon theme that matches your overall theme for a cohesive look.`,
       {
         id: "ai-intro",
         title: "AI-Powered Coding",
-        description: `Fabric's AI features help you:
+        description: `Cortex's AI features help you:
 
 - **Generate code** from natural language
 - **Explain** complex code
@@ -375,7 +375,7 @@ To unlock these features, you need to connect an AI provider.`,
       {
         id: "ai-providers",
         title: "Choose a Provider",
-        description: `Fabric supports multiple AI providers:
+        description: `Cortex supports multiple AI providers:
 
 | Provider | Best For |
 |----------|----------|
@@ -416,7 +416,7 @@ Each provider has different strengths. You can configure multiple providers!`,
 **Setup steps:**
 1. Install Ollama from [ollama.ai](https://ollama.ai)
 2. Run \`ollama pull llama3.2\` in terminal
-3. In Fabric Settings, select "Ollama" as provider
+3. In Cortex Settings, select "Ollama" as provider
 4. No API key needed!
 
 Local models run entirely on your machine - your code never leaves your computer.`,
@@ -1047,7 +1047,7 @@ export function WalkthroughList(props: WalkthroughListProps) {
               class="text-xs mt-0.5"
               style={{ color: "var(--text-weaker)" }}
             >
-              Learn Fabric with guided tutorials
+              Learn Cortex with guided tutorials
             </p>
           </div>
           <Show when={props.onClose}>

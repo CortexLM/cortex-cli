@@ -4,10 +4,10 @@
 //! They can have their own system prompts, tool restrictions, and configuration.
 //!
 //! Agents can be defined in:
-//! - OS-specific agents directory (Windows: %APPDATA%\Fabric\agents, macOS: ~/Library/Application Support/Fabric/agents, Linux: ~/.local/share/fabric/agents)
+//! - OS-specific agents directory (Windows: %APPDATA%\Cortex\agents, macOS: ~/Library/Application Support/Cortex/agents, Linux: ~/.local/share/cortex/agents)
 //! - Plugin agents directories
-//! - Project .fabric/agents/ directory
-//! - Personal ~/.fabric/agents/ directory
+//! - Project .cortex/agents/ directory
+//! - Personal ~/.cortex/agents/ directory
 //!
 //! Agent definition format (AGENT.md or agent.json):
 //! - name: Agent identifier
@@ -33,9 +33,9 @@ use crate::error::{CortexError, Result};
 /// Get the OS-specific agents directory for custom agents created via IDE/desktop.
 ///
 /// Returns:
-/// - Windows: `%APPDATA%\Fabric\agents` (e.g., `C:\Users\<user>\AppData\Roaming\Fabric\agents`)
-/// - macOS: `~/Library/Application Support/Fabric/agents`
-/// - Linux: `~/.local/share/fabric/agents`
+/// - Windows: `%APPDATA%\Cortex\agents` (e.g., `C:\Users\<user>\AppData\Roaming\Cortex\agents`)
+/// - macOS: `~/Library/Application Support/Cortex/agents`
+/// - Linux: `~/.local/share/cortex/agents`
 pub fn get_os_agents_dir() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     {
@@ -51,13 +51,13 @@ pub fn get_os_agents_dir() -> Option<PathBuf> {
     }
 }
 
-/// Get the OS-specific Fabric data directory (parent of agents dir).
+/// Get the OS-specific Cortex data directory (parent of agents dir).
 ///
 /// Returns:
-/// - Windows: `%APPDATA%\Fabric`
-/// - macOS: `~/Library/Application Support/Fabric`
-/// - Linux: `~/.local/share/fabric`
-pub fn get_os_fabric_dir() -> Option<PathBuf> {
+/// - Windows: `%APPDATA%\Cortex`
+/// - macOS: `~/Library/Application Support/Cortex`
+/// - Linux: `~/.local/share/cortex`
+pub fn get_os_cortex_dir() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     {
         dirs::data_dir().map(|p| p.join("Cortex"))
@@ -169,9 +169,9 @@ impl AgentMetadata {
 pub enum AgentSource {
     /// Built-in agent.
     Builtin,
-    /// Personal agent from ~/.fabric/agents/.
+    /// Personal agent from ~/.cortex/agents/.
     Personal,
-    /// Project agent from .fabric/agents/.
+    /// Project agent from .cortex/agents/.
     Project,
     /// Plugin-provided agent.
     Plugin,
@@ -249,9 +249,9 @@ pub struct AgentRegistry {
 
 impl AgentRegistry {
     /// Create a new agent registry.
-    pub fn new(fabric_home: &Path, project_root: Option<&Path>) -> Self {
-        let personal_dir = fabric_home.join("agents");
-        let project_dir = project_root.map(|p| p.join(".fabric").join("agents"));
+    pub fn new(cortex_home: &Path, project_root: Option<&Path>) -> Self {
+        let personal_dir = cortex_home.join("agents");
+        let project_dir = project_root.map(|p| p.join(".cortex").join("agents"));
 
         Self {
             agents: RwLock::new(HashMap::new()),
@@ -300,7 +300,7 @@ impl AgentRegistry {
             }
         }
 
-        // Scan personal agents (~/.fabric/agents)
+        // Scan personal agents (~/.cortex/agents)
         if self.personal_dir.exists() {
             let agents = self.scan_directory(&self.personal_dir, AgentSource::Personal)?;
             // Filter out disabled agents

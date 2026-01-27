@@ -1,5 +1,5 @@
 /**
- * Find & Replace Utilities for Fabric IDE
+ * Find & Replace Utilities for Cortex IDE
  * Regex, case-sensitive, whole word, preserve case replacement
  */
 

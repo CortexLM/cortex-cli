@@ -73,7 +73,7 @@ const styles = {
     background: "transparent",
     border: "none",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   } as JSX.CSSProperties,
 
   bookmarkItem: {
@@ -84,7 +84,7 @@ const styles = {
     "padding-right": "12px",
     padding: "6px 12px 6px 32px",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   } as JSX.CSSProperties,
 
   editInput: {
@@ -368,7 +368,7 @@ icon={
                             style={{
                               color: "var(--jb-icon-color-default)",
                               transform: isExpanded() ? "rotate(90deg)" : "rotate(0deg)",
-                              transition: "transform var(--fabric-transition-fast)",
+                              transition: "transform var(--cortex-transition-fast)",
                             }}
                           />
                         }
@@ -453,7 +453,7 @@ iconRight={
                                           saveLabel();
                                         }}
                                       >
-                                        <Icon name="check" size={14} style={{ color: "var(--fabric-success)" }} />
+                                        <Icon name="check" size={14} style={{ color: "var(--cortex-success)" }} />
                                       </IconButton>
                                     </div>
                                   }

@@ -171,7 +171,7 @@ This document analyzes which improvements from previously merged PRs are already
 | PR | Description | Status |
 |----|-------------|--------|
 | PR 30 | Show alternative workflow when removing built-in agent | `agent_cmd.rs` - bails on builtin, no alternative shown |
-| PR 16 | Use uppercase CORTEX_HOME env var | `debug_cmd.rs` shows FABRIC_HOME, may need CORTEX_HOME |
+| PR 16 | Use uppercase CORTEX_HOME env var | `debug_cmd.rs` shows CORTEX_HOME |
 
 ---
 

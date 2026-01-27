@@ -1,4 +1,4 @@
-//! Comprehensive tests for fabric-protocol
+//! Comprehensive tests for cortex-protocol
 
 #[cfg(test)]
 pub mod approvals_tests;

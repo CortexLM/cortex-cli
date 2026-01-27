@@ -1,4 +1,4 @@
-//! Fabric Protocol - Communication types between client and agent
+//! Cortex Protocol - Communication types between client and agent
 //!
 //! This crate defines the SQ/EQ (Submission Queue / Event Queue) protocol
 //! used for asynchronous communication between the user interface and

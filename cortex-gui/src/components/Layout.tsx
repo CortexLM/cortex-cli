@@ -2491,10 +2491,10 @@ export function Layout(props: ParentProps) {
 
   // Global dragover handler to prevent "no-drop" cursor when dragging files internally
   const handleGlobalDragOver = (e: DragEvent) => {
-    // Check if this is an internal drag (has Fabric paths data)
+    // Check if this is an internal drag (has Cortex paths data)
     // We need to allow the drag to continue so it doesn't show "no-drop" cursor
     const types = e.dataTransfer?.types || [];
-    const isInternalDrag = types.includes("application/x-fabric-paths") || 
+    const isInternalDrag = types.includes("application/x-cortex-paths") || 
                            types.includes("text/plain");
     
     if (isInternalDrag) {

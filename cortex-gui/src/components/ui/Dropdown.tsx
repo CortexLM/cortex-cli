@@ -119,7 +119,7 @@ export function Dropdown(props: DropdownProps) {
     "box-shadow": "0px 8px 24px rgba(0, 0, 0, 0.4)",
     border: "1px solid var(--border-default)",
     padding: "4px",
-    "z-index": "var(--fabric-z-highest)",
+    "z-index": "var(--cortex-z-highest)",
     ...local.style,
   });
 

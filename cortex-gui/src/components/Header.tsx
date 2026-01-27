@@ -104,7 +104,7 @@ export function Header() {
     background: "transparent",
     border: "none",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   const sessionInfoStyle: JSX.CSSProperties = {

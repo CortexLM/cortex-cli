@@ -603,7 +603,7 @@ export function QuickChat() {
                               tooltip="Copy"
                             >
                               {copiedMessageId() === message.id ? (
-                                <Icon name="check" style={{ width: "14px", height: "14px", color: "var(--fabric-success)" }} />
+                                <Icon name="check" style={{ width: "14px", height: "14px", color: "var(--cortex-success)" }} />
                               ) : (
                                 <Icon name="copy" style={{ width: "14px", height: "14px", color: "var(--jb-text-muted-color)" }} />
                               )}
@@ -761,7 +761,7 @@ export function QuickChat() {
                   tooltip="Cancel"
                   style={{
                     "flex-shrink": "0",
-                    background: "var(--fabric-error)",
+                    background: "var(--cortex-error)",
                     color: "#FFFFFF",
                   }}
                 >

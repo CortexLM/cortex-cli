@@ -141,7 +141,7 @@ const DEFAULT_TEMPLATES: JournalTemplate[] = [
 ];
 
 const DEFAULT_SETTINGS: JournalSettings = {
-  basePath: "~/.fabric/journal",
+  basePath: "~/.cortex/journal",
   hourFormat: "12h",
   defaultTemplate: "daily",
   autoSave: true,
@@ -577,7 +577,7 @@ export function JournalProvider(props: ParentProps) {
 
   const loadSettingsFromStorage = (): void => {
     try {
-      const stored = localStorage.getItem("fabric-journal-settings");
+      const stored = localStorage.getItem("cortex-journal-settings");
       if (stored) {
         const parsed = JSON.parse(stored);
         setState("settings", (current) => ({ ...current, ...parsed.settings }));
@@ -595,7 +595,7 @@ export function JournalProvider(props: ParentProps) {
   const saveSettingsToStorage = (): void => {
     try {
       const customTemplates = state.templates.filter((t) => !t.isDefault);
-      localStorage.setItem("fabric-journal-settings", JSON.stringify({
+      localStorage.setItem("cortex-journal-settings", JSON.stringify({
         settings: state.settings,
         templates: customTemplates,
       }));

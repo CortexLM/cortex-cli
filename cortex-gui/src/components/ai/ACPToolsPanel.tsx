@@ -343,7 +343,7 @@ function ToolItem(props: ToolItemProps) {
             size="sm"
             tooltip="Execute"
           >
-            <Icon name="play" style={{ width: "12px", height: "12px", color: "var(--fabric-success)" }} />
+            <Icon name="play" style={{ width: "12px", height: "12px", color: "var(--cortex-success)" }} />
           </IconButton>
           <IconButton
             onClick={props.onToggleEnabled}
@@ -364,7 +364,7 @@ function ToolItem(props: ToolItemProps) {
               size="sm"
               tooltip="Delete"
             >
-              <Icon name="trash" style={{ width: "12px", height: "12px", color: "var(--fabric-error)" }} />
+              <Icon name="trash" style={{ width: "12px", height: "12px", color: "var(--cortex-error)" }} />
             </IconButton>
           </Show>
         </div>
@@ -845,7 +845,7 @@ function AddToolDialog(props: AddToolDialogProps) {
                       onClick={() => removeParameter(index())}
                       variant="ghost"
                       size="sm"
-                      style={{ color: "var(--fabric-error)" }}
+                      style={{ color: "var(--cortex-error)" }}
                     >
                       <Icon name="trash" style={{ width: "16px", height: "16px" }} />
                     </IconButton>

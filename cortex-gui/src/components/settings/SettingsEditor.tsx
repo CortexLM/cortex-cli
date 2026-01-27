@@ -24,7 +24,7 @@ import { Icon } from "../ui/Icon";
 import {
   useSettings,
   type SettingsScope,
-  type FabricSettings,
+  type CortexSettings,
   DEFAULT_SETTINGS,
   DEFAULT_WORKBENCH_EDITOR,
 } from "@/context/SettingsContext";
@@ -50,7 +50,7 @@ type SettingTag = "experimental" | "preview" | "deprecated" | "advanced" | "core
 interface SettingDefinition {
   id: string;
   key: string;
-  section: keyof FabricSettings;
+  section: keyof CortexSettings;
   subSection?: string;
   label: string;
   description: string;
@@ -76,7 +76,7 @@ interface TocItem {
   label: string;
   icon?: string;
   children?: TocItem[];
-  section?: keyof FabricSettings;
+  section?: keyof CortexSettings;
 }
 
 /** Search filter type */
@@ -347,20 +347,20 @@ const SETTINGS_REGISTRY: SettingDefinition[] = [
   { id: "debug.focusEditorOnBreak", key: "focusEditorOnBreak", section: "debug", label: "Focus Editor On Break", description: "Focus the editor when a breakpoint is hit.", type: "boolean", defaultValue: DEFAULT_SETTINGS.debug.focusEditorOnBreak },
 
   // Workbench Editor Settings (Tab Sizing)
-  { id: "workbench.editor.tabSizing", key: "tabSizing", section: "workbench" as keyof FabricSettings, subSection: "editor", label: "Tab Sizing", description: "Controls how tabs should be sized. 'fit' = minimum space needed, 'shrink' = shrink to fit with min width, 'fixed' = all tabs same width.", type: "enum", defaultValue: DEFAULT_WORKBENCH_EDITOR.tabSizing, enumValues: [
+  { id: "workbench.editor.tabSizing", key: "tabSizing", section: "workbench" as keyof CortexSettings, subSection: "editor", label: "Tab Sizing", description: "Controls how tabs should be sized. 'fit' = minimum space needed, 'shrink' = shrink to fit with min width, 'fixed' = all tabs same width.", type: "enum", defaultValue: DEFAULT_WORKBENCH_EDITOR.tabSizing, enumValues: [
     { value: "fit", label: "Fit" },
     { value: "shrink", label: "Shrink" },
     { value: "fixed", label: "Fixed" },
   ]},
-  { id: "workbench.editor.tabSizingFixedMinWidth", key: "tabSizingFixedMinWidth", section: "workbench" as keyof FabricSettings, subSection: "editor", label: "Tab Minimum Width (Shrink Mode)", description: "The minimum width of a tab when using shrink sizing mode (in pixels).", type: "number", defaultValue: DEFAULT_WORKBENCH_EDITOR.tabSizingFixedMinWidth, min: 50, max: 200 },
-  { id: "workbench.editor.tabSizingFixedWidth", key: "tabSizingFixedWidth", section: "workbench" as keyof FabricSettings, subSection: "editor", label: "Tab Fixed Width", description: "The width of tabs when using fixed sizing mode (in pixels).", type: "number", defaultValue: DEFAULT_WORKBENCH_EDITOR.tabSizingFixedWidth, min: 80, max: 300 },
-  { id: "workbench.editor.wrapTabs", key: "wrapTabs", section: "workbench" as keyof FabricSettings, subSection: "editor", label: "Wrap Tabs", description: "Wrap tabs to multiple lines instead of scrolling.", type: "boolean", defaultValue: DEFAULT_WORKBENCH_EDITOR.wrapTabs },
-  { id: "workbench.editor.showTabCloseButton", key: "showTabCloseButton", section: "workbench" as keyof FabricSettings, subSection: "editor", label: "Show Tab Close Button", description: "Controls when the tab close button is shown.", type: "enum", defaultValue: DEFAULT_WORKBENCH_EDITOR.showTabCloseButton, enumValues: [
+  { id: "workbench.editor.tabSizingFixedMinWidth", key: "tabSizingFixedMinWidth", section: "workbench" as keyof CortexSettings, subSection: "editor", label: "Tab Minimum Width (Shrink Mode)", description: "The minimum width of a tab when using shrink sizing mode (in pixels).", type: "number", defaultValue: DEFAULT_WORKBENCH_EDITOR.tabSizingFixedMinWidth, min: 50, max: 200 },
+  { id: "workbench.editor.tabSizingFixedWidth", key: "tabSizingFixedWidth", section: "workbench" as keyof CortexSettings, subSection: "editor", label: "Tab Fixed Width", description: "The width of tabs when using fixed sizing mode (in pixels).", type: "number", defaultValue: DEFAULT_WORKBENCH_EDITOR.tabSizingFixedWidth, min: 80, max: 300 },
+  { id: "workbench.editor.wrapTabs", key: "wrapTabs", section: "workbench" as keyof CortexSettings, subSection: "editor", label: "Wrap Tabs", description: "Wrap tabs to multiple lines instead of scrolling.", type: "boolean", defaultValue: DEFAULT_WORKBENCH_EDITOR.wrapTabs },
+  { id: "workbench.editor.showTabCloseButton", key: "showTabCloseButton", section: "workbench" as keyof CortexSettings, subSection: "editor", label: "Show Tab Close Button", description: "Controls when the tab close button is shown.", type: "enum", defaultValue: DEFAULT_WORKBENCH_EDITOR.showTabCloseButton, enumValues: [
     { value: "always", label: "Always" },
     { value: "onHover", label: "On Hover" },
     { value: "never", label: "Never" },
   ]},
-  { id: "workbench.editor.tabCloseButtonPosition", key: "tabCloseButtonPosition", section: "workbench" as keyof FabricSettings, subSection: "editor", label: "Tab Close Button Position", description: "Controls the position of the close button on tabs.", type: "enum", defaultValue: DEFAULT_WORKBENCH_EDITOR.tabCloseButtonPosition, enumValues: [
+  { id: "workbench.editor.tabCloseButtonPosition", key: "tabCloseButtonPosition", section: "workbench" as keyof CortexSettings, subSection: "editor", label: "Tab Close Button Position", description: "Controls the position of the close button on tabs.", type: "enum", defaultValue: DEFAULT_WORKBENCH_EDITOR.tabCloseButtonPosition, enumValues: [
     { value: "left", label: "Left" },
     { value: "right", label: "Right" },
   ]},
@@ -389,7 +389,7 @@ const TOC_TREE: TocItem[] = [
     children: [
       { id: "workbench.appearance", label: "Appearance", section: "theme" },
       { id: "workbench.layout", label: "Layout", section: "theme" },
-      { id: "workbench.editor", label: "Editor Tabs", section: "workbench" as keyof FabricSettings },
+      { id: "workbench.editor", label: "Editor Tabs", section: "workbench" as keyof CortexSettings },
     ],
   },
   {
@@ -545,7 +545,7 @@ function parseSearchQuery(query: string): { text: string; filters: SettingFilter
 function filterSettingsByFilters(
   settings: SettingDefinition[],
   filters: SettingFilter[],
-  isSettingModified: (section: keyof FabricSettings, key: string) => boolean
+  isSettingModified: (section: keyof CortexSettings, key: string) => boolean
 ): SettingDefinition[] {
   if (filters.length === 0) return settings;
 
@@ -2046,7 +2046,7 @@ export function SettingsEditor(props: SettingsEditorProps) {
 
   // Get modified count for a section
   const getModifiedCount = (sectionId: string): number => {
-    const section = sectionId as keyof FabricSettings;
+    const section = sectionId as keyof CortexSettings;
     if (section in DEFAULT_SETTINGS) {
       return settings.getModifiedCountForSection(section);
     }
@@ -2059,7 +2059,7 @@ export function SettingsEditor(props: SettingsEditorProps) {
   });
 
   // Helper to check if setting is modified
-  const isSettingModifiedFn = (section: keyof FabricSettings, key: string) => {
+  const isSettingModifiedFn = (section: keyof CortexSettings, key: string) => {
     return settings.isSettingModified(section, key as any);
   };
 

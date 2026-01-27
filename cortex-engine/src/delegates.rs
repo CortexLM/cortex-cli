@@ -4,8 +4,8 @@
 //! They provide specialized capabilities with custom prompts, models, and tool access.
 //!
 //! Delegate locations:
-//! - Project delegates: .fabric/delegates/ (shared with team)
-//! - Personal delegates: ~/.fabric/delegates/ (personal)
+//! - Project delegates: .cortex/delegates/ (shared with team)
+//! - Personal delegates: ~/.cortex/delegates/ (personal)
 //!
 //! File format: YAML frontmatter + Markdown system prompt
 
@@ -146,9 +146,9 @@ pub struct Delegate {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DelegateSource {
-    /// Project delegate from .fabric/delegates/.
+    /// Project delegate from .cortex/delegates/.
     Project,
-    /// Personal delegate from ~/.fabric/delegates/.
+    /// Personal delegate from ~/.cortex/delegates/.
     Personal,
     /// Built-in delegate.
     Builtin,
@@ -202,9 +202,9 @@ pub struct DelegateRegistry {
 
 impl DelegateRegistry {
     /// Create a new delegate registry.
-    pub fn new(fabric_home: &Path, project_root: Option<&Path>) -> Self {
-        let personal_dir = fabric_home.join("delegates");
-        let project_dir = project_root.map(|p| p.join(".fabric").join("delegates"));
+    pub fn new(cortex_home: &Path, project_root: Option<&Path>) -> Self {
+        let personal_dir = cortex_home.join("delegates");
+        let project_dir = project_root.map(|p| p.join(".cortex").join("delegates"));
 
         Self {
             delegates: RwLock::new(HashMap::new()),

@@ -1,5 +1,5 @@
 /**
- * Settings Search with TF-IDF ranking for Fabric IDE
+ * Settings Search with TF-IDF ranking for Cortex IDE
  */
 
 // Search result

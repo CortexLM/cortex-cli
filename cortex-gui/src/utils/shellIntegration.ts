@@ -1,5 +1,5 @@
 /**
- * Shell Integration for Fabric IDE
+ * Shell Integration for Cortex IDE
  * Detects commands, prompts, and output in terminal
  */
 
@@ -260,7 +260,7 @@ export function processTerminalData(
 
 // Bash integration script
 const BASH_INTEGRATION = `
-# Fabric IDE Shell Integration for Bash
+# Cortex IDE Shell Integration for Bash
 __cortex_prompt_start() { printf '\\e]633;A\\a'; }
 __cortex_prompt_end() { printf '\\e]633;B\\a'; }
 __cortex_command_start() { printf '\\e]633;C\\a'; }
@@ -293,7 +293,7 @@ fi
 
 // Zsh integration script
 const ZSH_INTEGRATION = `
-# Fabric IDE Shell Integration for Zsh
+# Cortex IDE Shell Integration for Zsh
 __cortex_prompt_start() { printf '\\e]633;A\\a'; }
 __cortex_prompt_end() { printf '\\e]633;B\\a'; }
 __cortex_command_start() { printf '\\e]633;C\\a'; }
@@ -326,7 +326,7 @@ fi
 
 // Fish integration script
 const FISH_INTEGRATION = `
-# Fabric IDE Shell Integration for Fish
+# Cortex IDE Shell Integration for Fish
 function __cortex_prompt_start
     printf '\\e]633;A\\a'
 end
@@ -374,8 +374,8 @@ __cortex_prompt_end
 
 // PowerShell integration script
 const PWSH_INTEGRATION = `
-# Fabric IDE Shell Integration for PowerShell
-$Global:__FabricLastExitCode = 0
+# Cortex IDE Shell Integration for PowerShell
+$Global:__CortexLastExitCode = 0
 
 function __cortex_prompt_start { Write-Host -NoNewline "\`e]633;A\`a" }
 function __cortex_prompt_end { Write-Host -NoNewline "\`e]633;B\`a" }
@@ -386,12 +386,12 @@ function __cortex_cwd { Write-Host -NoNewline "\`e]633;P;Cwd=$PWD\`a" }
 function __cortex_commandline { param($cmd) Write-Host -NoNewline "\`e]633;E;$cmd\`a" }
 function __cortex_iswindows { Write-Host -NoNewline "\`e]633;P;IsWindows=1\`a" }
 
-if (-not $Global:__FabricInitialized) {
-    $Global:__FabricInitialized = $true
+if (-not $Global:__CortexInitialized) {
+    $Global:__CortexInitialized = $true
     __cortex_iswindows
     
     # Store original prompt
-    $Global:__FabricOriginalPrompt = $function:prompt
+    $Global:__CortexOriginalPrompt = $function:prompt
     
     function global:prompt {
         $exitCode = if ($?) { 0 } else { if ($LASTEXITCODE) { $LASTEXITCODE } else { 1 } }
@@ -401,8 +401,8 @@ if (-not $Global:__FabricInitialized) {
         __cortex_prompt_end
         
         # Call original prompt or default
-        if ($Global:__FabricOriginalPrompt) {
-            & $Global:__FabricOriginalPrompt
+        if ($Global:__CortexOriginalPrompt) {
+            & $Global:__CortexOriginalPrompt
         } else {
             "PS $PWD> "
         }
@@ -659,7 +659,7 @@ export function detectShellType(shellPath: string): 'bash' | 'zsh' | 'fish' | 'p
 export function getShellIntegrationEnv(): Record<string, string> {
   return {
     cortex_SHELL_INTEGRATION: '1',
-    TERM_PROGRAM: 'fabric-ide',
+    TERM_PROGRAM: 'cortex-ide',
     TERM_PROGRAM_VERSION: '1.0.0',
   };
 }

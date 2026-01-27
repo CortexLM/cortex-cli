@@ -1,7 +1,7 @@
 /**
- * Debug API for Extensions (fabric.debug)
+ * Debug API for Extensions (cortex.debug)
  *
- * Provides the `fabric.debug` namespace for extensions to interact with
+ * Provides the `cortex.debug` namespace for extensions to interact with
  * the debugger. Bridges extension requests to the DebugContext in the main thread.
  *
  * Implements VS Code compatible debug API surface for extension compatibility.
@@ -742,7 +742,7 @@ export interface DebugScope {
 // ============================================================================
 
 /**
- * Debug namespace API (fabric.debug).
+ * Debug namespace API (cortex.debug).
  *
  * Provides the complete debug API surface for extensions, bridging
  * to the DebugContext in the main thread.
@@ -874,11 +874,11 @@ export interface DebugApi {
    *
    * @example
    * // Start with a named configuration
-   * await fabric.debug.startDebugging(folder, "Launch Program");
+   * await cortex.debug.startDebugging(folder, "Launch Program");
    *
    * @example
    * // Start with an inline configuration
-   * await fabric.debug.startDebugging(folder, {
+   * await cortex.debug.startDebugging(folder, {
    *   type: "node",
    *   name: "Debug Current File",
    *   request: "launch",
@@ -898,11 +898,11 @@ export interface DebugApi {
    *
    * @example
    * // Stop the active session
-   * await fabric.debug.stopDebugging();
+   * await cortex.debug.stopDebugging();
    *
    * @example
    * // Stop a specific session
-   * await fabric.debug.stopDebugging(mySession);
+   * await cortex.debug.stopDebugging(mySession);
    */
   stopDebugging(session?: DebugSession): Promise<void>;
 
@@ -919,12 +919,12 @@ export interface DebugApi {
    * @param breakpoints Array of breakpoints to add
    *
    * @example
-   * fabric.debug.addBreakpoints([{
+   * cortex.debug.addBreakpoints([{
    *   id: "bp1",
    *   enabled: true,
    *   location: {
-   *     uri: fabric.Uri.file("/path/to/file.ts"),
-   *     range: new fabric.Range(10, 0, 10, 0)
+   *     uri: cortex.Uri.file("/path/to/file.ts"),
+   *     range: new cortex.Range(10, 0, 10, 0)
    *   }
    * }]);
    */
@@ -1227,7 +1227,7 @@ interface DebugApiState {
 }
 
 /**
- * Create the debug API (fabric.debug).
+ * Create the debug API (cortex.debug).
  *
  * This function creates the debug namespace that is exposed to extensions.
  * It bridges extension API calls to the DebugContext running in the main thread

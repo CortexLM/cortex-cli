@@ -1,5 +1,5 @@
 /**
- * Debug Hover Utilities for Fabric IDE
+ * Debug Hover Utilities for Cortex IDE
  * Expression evaluation and hover widget logic
  */
 

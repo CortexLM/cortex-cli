@@ -212,7 +212,7 @@ impl AppExitInfo {
 /// 3. **Event Loop**: The main loop processes events until exit
 /// 4. **Cleanup**: Terminal is restored and resources are released
 pub struct AppRunner {
-    /// The fabric-core configuration.
+    /// The cortex-core configuration.
     config: Config,
     /// Initial prompt to send on startup (optional).
     initial_prompt: Option<String>,
@@ -238,7 +238,7 @@ impl AppRunner {
     ///
     /// # Arguments
     ///
-    /// * `config` - The fabric-core configuration for the session
+    /// * `config` - The cortex-core configuration for the session
     ///
     /// # Example
     ///
@@ -339,9 +339,9 @@ impl AppRunner {
         self
     }
 
-    /// Use legacy backend mode (requires running fabric server).
+    /// Use legacy backend mode (requires running cortex server).
     ///
-    /// This mode uses the SessionBridge to communicate with a fabric-core backend.
+    /// This mode uses the SessionBridge to communicate with a cortex-core backend.
     ///
     /// # Example
     ///
@@ -756,8 +756,8 @@ impl AppRunner {
             .with_provider(self.config.model_provider_id.clone())
             .with_terminal_size(width, height);
 
-        // Load session history from fabric-core
-        if let Ok(sessions) = cortex_engine::list_sessions(&self.config.fabric_home) {
+        // Load session history from cortex-core
+        if let Ok(sessions) = cortex_engine::list_sessions(&self.config.cortex_home) {
             use crate::app::SessionSummary;
             for session in sessions.into_iter().take(50) {
                 let timestamp = chrono::DateTime::parse_from_rfc3339(&session.timestamp)
@@ -903,7 +903,7 @@ impl AppRunner {
 ///
 /// # Arguments
 ///
-/// * `config` - The fabric-core configuration
+/// * `config` - The cortex-core configuration
 /// * `initial_prompt` - Optional initial prompt to send on startup
 ///
 /// # Returns
@@ -936,7 +936,7 @@ pub async fn run(config: Config, initial_prompt: Option<String>) -> Result<AppEx
 ///
 /// # Arguments
 ///
-/// * `config` - The fabric-core configuration
+/// * `config` - The cortex-core configuration
 /// * `conversation_id` - The ID of the conversation to resume
 ///
 /// # Returns
@@ -970,7 +970,7 @@ pub async fn resume(config: Config, conversation_id: ConversationId) -> Result<A
 ///
 /// # Arguments
 ///
-/// * `config` - The fabric-core configuration (used for UI settings)
+/// * `config` - The cortex-core configuration (used for UI settings)
 ///
 /// # Returns
 ///
@@ -998,7 +998,7 @@ pub async fn run_demo(config: Config) -> Result<AppExitInfo> {
 ///
 /// # Arguments
 ///
-/// * `config` - The fabric-core configuration
+/// * `config` - The cortex-core configuration
 /// * `initial_prompt` - Optional initial prompt to send on startup
 ///
 /// # Returns
@@ -1024,7 +1024,7 @@ pub async fn run_direct(config: Config, initial_prompt: Option<String>) -> Resul
 ///
 /// # Arguments
 ///
-/// * `config` - The fabric-core configuration
+/// * `config` - The cortex-core configuration
 /// * `session_id` - The Cortex session ID to resume
 ///
 /// # Returns

@@ -4,7 +4,7 @@ import { Icon } from "./ui/Icon";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { invoke } from "@tauri-apps/api/core";
 
-interface FabricProject {
+interface CortexProject {
   name: string;
   path: string;
   modifiedAt: number;
@@ -16,13 +16,13 @@ export interface ProjectSelectModalProps {
   onProjectSelected: (path: string) => void;
 }
 
-type ModalMode = "choice" | "create" | "fabric-projects";
+type ModalMode = "choice" | "create" | "cortex-projects";
 
 export function ProjectSelectModal(props: ProjectSelectModalProps) {
   const [mode, setMode] = createSignal<ModalMode>("choice");
   const [projectName, setProjectName] = createSignal("");
   const [defaultPath, setDefaultPath] = createSignal("");
-  const [fabricProjects, setFabricProjects] = createSignal<FabricProject[]>([]);
+  const [cortexProjects, setCortexProjects] = createSignal<CortexProject[]>([]);
   const [error, setError] = createSignal("");
   const [isCreating, setIsCreating] = createSignal(false);
 
@@ -33,10 +33,10 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
     try {
       const [path, projects] = await Promise.all([
         invoke<string>("fs_get_default_projects_dir"),
-        invoke<FabricProject[]>("fs_list_cortex_projects"),
+        invoke<CortexProject[]>("fs_list_cortex_projects"),
       ]);
       setDefaultPath(path);
-      setFabricProjects(projects);
+      setCortexProjects(projects);
     } catch (e) {
       console.error("Failed to load project data:", e);
     }
@@ -96,7 +96,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
     }
   };
 
-  const handleSelectFabricProject = (path: string) => {
+  const handleSelectCortexProject = (path: string) => {
     props.onProjectSelected(path);
     props.onClose();
   };
@@ -294,13 +294,13 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                 Create New Project
               </div>
               <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, #71717a)", "margin-top": "2px" }}>
-                Start fresh in Fabric/Projects
+                Start fresh in Cortex/Projects
               </div>
             </div>
           </button>
 
-          {/* Fabric Projects - Show if there are existing projects */}
-          <Show when={fabricProjects().length > 0}>
+          {/* Cortex Projects - Show if there are existing projects */}
+          <Show when={cortexProjects().length > 0}>
             <button
               style={optionButtonStyle}
               onMouseEnter={(e) => Object.assign(e.currentTarget.style, optionButtonHoverStyle)}
@@ -311,7 +311,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                   transform: "translateY(0)",
                 })
               }
-              onClick={() => setMode("fabric-projects")}
+              onClick={() => setMode("cortex-projects")}
             >
               <div
                 style={{
@@ -334,10 +334,10 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                     color: "var(--vibe-text-primary, #fafafa)",
                   }}
                 >
-                  Open Fabric Project
+                  Open Cortex Project
                 </div>
                 <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, #71717a)", "margin-top": "2px" }}>
-                  {fabricProjects().length} project{fabricProjects().length !== 1 ? "s" : ""} available
+                  {cortexProjects().length} project{cortexProjects().length !== 1 ? "s" : ""} available
                 </div>
               </div>
               <Icon
@@ -437,8 +437,8 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
         </div>
       </Show>
 
-      {/* Fabric Projects List View */}
-      <Show when={mode() === "fabric-projects"}>
+      {/* Cortex Projects List View */}
+      <Show when={mode() === "cortex-projects"}>
         <div style={{ display: "flex", "flex-direction": "column", gap: "8px" }}>
           <button
             style={backButtonStyle}
@@ -459,13 +459,13 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
               "overflow-y": "auto",
             }}
           >
-            <For each={fabricProjects()}>
+            <For each={cortexProjects()}>
               {(project) => (
                 <button
                   style={projectItemStyle}
                   onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.05)")}
                   onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                  onClick={() => handleSelectFabricProject(project.path)}
+                  onClick={() => handleSelectCortexProject(project.path)}
                 >
                   <Icon
                     name="folder"
@@ -492,7 +492,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
             </For>
           </div>
 
-          <Show when={fabricProjects().length === 0}>
+          <Show when={cortexProjects().length === 0}>
             <p
               style={{
                 "text-align": "center",

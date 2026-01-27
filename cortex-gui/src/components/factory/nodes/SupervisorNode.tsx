@@ -89,11 +89,11 @@ function getInterceptModeColor(mode: InterceptMode): string {
     case "all":
       return SUPERVISOR_COLOR;
     case "tool_calls":
-      return "var(--fabric-warning)";
+      return "var(--cortex-warning)";
     case "responses":
       return "var(--jb-border-focus)";
     case "errors":
-      return "var(--fabric-error)";
+      return "var(--cortex-error)";
     case "none":
       return "var(--jb-text-muted-color)";
   }
@@ -113,11 +113,11 @@ function WatchedAgentBadge(props: WatchedAgentBadgeProps) {
       case "running":
         return "var(--jb-border-focus)";
       case "success":
-        return "var(--fabric-success)";
+        return "var(--cortex-success)";
       case "error":
-        return "var(--fabric-error)";
+        return "var(--cortex-error)";
       case "warning":
-        return "var(--fabric-warning)";
+        return "var(--cortex-warning)";
       default:
         return "var(--jb-text-muted-color)";
     }

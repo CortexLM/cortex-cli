@@ -143,8 +143,8 @@ export interface LayoutContextValue {
 // Storage Keys
 // ============================================================================
 
-const STORAGE_KEY_LAYOUT = "fabric:layout:state";
-const STORAGE_KEY_AUXILIARY_BAR = "fabric:layout:auxiliaryBar";
+const STORAGE_KEY_LAYOUT = "cortex:layout:state";
+const STORAGE_KEY_AUXILIARY_BAR = "cortex:layout:auxiliaryBar";
 
 // ============================================================================
 // Default State

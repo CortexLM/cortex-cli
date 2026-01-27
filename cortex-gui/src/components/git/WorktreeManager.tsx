@@ -440,7 +440,7 @@ export function WorktreeManager(props: WorktreeManagerProps) {
                         "align-items": "flex-start",
                         padding: `${tokens.spacing.md} ${tokens.spacing.lg}`,
                         cursor: "pointer",
-                        transition: "background var(--fabric-transition-fast)",
+                        transition: "background var(--cortex-transition-fast)",
                       }}
                       onMouseEnter={(e) => (e.currentTarget.style.background = tokens.colors.interactive.hover)}
                       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}

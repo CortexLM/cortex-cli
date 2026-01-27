@@ -753,7 +753,7 @@ export interface ExtensionsSettings {
 /**
  * Main application settings interface.
  */
-export interface FabricSettings {
+export interface CortexSettings {
   /** Settings version */
   version: number;
   /** Editor settings */
@@ -795,10 +795,10 @@ export interface FabricSettings {
 /**
  * Partial settings for workspace/folder overrides.
  */
-export type PartialFabricSettings = {
-  [K in keyof FabricSettings]?: K extends "extensions" | "languageOverrides"
-    ? FabricSettings[K]
-    : Partial<FabricSettings[K]>;
+export type PartialCortexSettings = {
+  [K in keyof CortexSettings]?: K extends "extensions" | "languageOverrides"
+    ? CortexSettings[K]
+    : Partial<CortexSettings[K]>;
 };
 
 /**
@@ -918,7 +918,7 @@ export type ConfigurationTarget =
   | "user"              // User settings (synced)
   | "userLocal"         // User settings (local only, not synced)
   | "userRemote"        // User settings on remote machine
-  | "workspace"         // Workspace settings (.fabric/settings.json)
+  | "workspace"         // Workspace settings (.cortex/settings.json)
   | "workspaceFolder"   // Folder-specific settings in multi-root workspace
   | "memory";           // Temporary in-memory settings
 

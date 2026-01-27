@@ -267,7 +267,7 @@ function ApprovalCard(props: ApprovalCardProps) {
     "border-left": `3px solid ${riskConfig().color}`,
     "border-radius": "var(--jb-radius-md)",
     overflow: "hidden",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
     "margin-bottom": "8px",
   });
 
@@ -386,7 +386,7 @@ function ApprovalCard(props: ApprovalCardProps) {
               "border-radius": "var(--jb-radius-sm)",
               color: "var(--jb-icon-color-default)",
               cursor: "pointer",
-              transition: "background var(--fabric-transition-fast)",
+              transition: "background var(--cortex-transition-fast)",
             }}
             onClick={() => setIsExpanded(!isExpanded())}
             title={isExpanded() ? "Collapse" : "Expand"}
@@ -404,7 +404,7 @@ function ApprovalCard(props: ApprovalCardProps) {
               fill="currentColor"
               style={{
                 transform: isExpanded() ? "rotate(180deg)" : "rotate(0deg)",
-                transition: "transform var(--fabric-transition-fast)",
+                transition: "transform var(--cortex-transition-fast)",
               }}
             >
               <path d="M2 3l3 3.5L8 3v1L5 7.5 2 4V3z" />

@@ -64,9 +64,9 @@ export interface ConnectionLineProps {
 // Edge type color map
 const EDGE_COLORS: Record<EdgeType, string> = {
   default: "var(--jb-text-muted-color, #6F737A)",
-  success: "var(--fabric-success, #22C55E)",
-  error: "var(--fabric-error, #EF4444)",
-  conditional: "var(--fabric-warning, #F59E0B)",
+  success: "var(--cortex-success, #22C55E)",
+  error: "var(--cortex-error, #EF4444)",
+  conditional: "var(--cortex-warning, #F59E0B)",
   data: "var(--accent-primary, #3b82f6)",
   control: "var(--state-info, #3b82f6)",
 };
@@ -348,7 +348,7 @@ export function TempConnectionLine(props: TempConnectionLineProps) {
       class="factory-temp-connection"
       d={path()}
       fill="none"
-      stroke={props.valid === false ? "var(--fabric-error, #EF4444)" : "var(--accent-primary, #3b82f6)"}
+      stroke={props.valid === false ? "var(--cortex-error, #EF4444)" : "var(--accent-primary, #3b82f6)"}
       stroke-width={2}
       stroke-linecap="round"
       stroke-dasharray="6,4"

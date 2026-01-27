@@ -1,7 +1,7 @@
 # UI Rebase Summary: Base UI Components
 
 ## Overview
-Rebased Fabric Desktop button and action bar components to match VS Code's Monaco-style base UI components.
+Rebased Cortex Desktop button and action bar components to match VS Code's Monaco-style base UI components.
 
 ## Files Modified/Created
 

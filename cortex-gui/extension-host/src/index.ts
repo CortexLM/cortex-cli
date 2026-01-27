@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as readline from 'readline';
-import { FabricAPI } from './api.js';
+import { CortexAPI } from './api.js';
 
 const rl = readline.createInterface({
     input: process.stdin,
@@ -74,7 +74,7 @@ async function handleRequest(message: any) {
 
 const commands = new Map<string, (...args: any[]) => any>();
 
-const fabric: FabricAPI = {
+const cortex: CortexAPI = {
     commands: {
         registerCommand(command, callback) {
             commands.set(command as string, callback);
@@ -117,7 +117,7 @@ async function loadExtensions(extensionPaths: string[]) {
                 const entryPointUrl = `file://${entryPoint.replace(/\\/g, '/')}`;
                 const extension = await import(entryPointUrl);
                 if (extension.activate) {
-                    await extension.activate(fabric);
+                    await extension.activate(cortex);
                 }
                 loaded.push(manifest.name);
             }

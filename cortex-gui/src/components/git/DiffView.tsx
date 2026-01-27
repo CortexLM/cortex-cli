@@ -435,7 +435,7 @@ export function DiffView(props: DiffViewProps) {
       
       // Create the diff editor
       diffEditorInstance = monaco.editor.createDiffEditor(diffEditorContainerRef, {
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         automaticLayout: true,
         renderSideBySide: viewMode() === "split",
         enableSplitViewResizing: true,

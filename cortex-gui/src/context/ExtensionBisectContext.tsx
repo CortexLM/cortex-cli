@@ -79,7 +79,7 @@ export interface ExtensionBisectContextValue {
 // Constants
 // ============================================================================
 
-const BISECT_STORAGE_KEY = "fabric-extension-bisect-state";
+const BISECT_STORAGE_KEY = "cortex-extension-bisect-state";
 
 const initialState: BisectState = {
   active: false,

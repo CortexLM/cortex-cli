@@ -46,7 +46,7 @@ export function NotificationsBadge(props: NotificationsBadgeProps) {
             "font-weight": "700",
             "border-radius": "9999px",
             padding: "0 4px",
-            background: "var(--fabric-error)",
+            background: "var(--cortex-error)",
             color: "white",
             "font-size": "var(--jb-font-size-xs)",
           }}

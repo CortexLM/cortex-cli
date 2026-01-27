@@ -286,7 +286,7 @@ function VariableDropdown(props: VariableDropdownProps) {
     "border-radius": "var(--jb-radius-sm)",
     cursor: "pointer",
     background: hovered ? "var(--jb-surface-hover)" : "transparent",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   });
 
   return (
@@ -438,7 +438,7 @@ function TemplatePickerDialog(props: TemplatePickerDialogProps) {
                   "margin-bottom": "8px",
                   cursor: "pointer",
                   background: hovered() ? "var(--jb-surface-hover)" : "var(--jb-surface-panel)",
-                  transition: "background var(--fabric-transition-fast)",
+                  transition: "background var(--cortex-transition-fast)",
                 }}
                 onClick={() => {
                   props.onSelect(template);
@@ -961,7 +961,7 @@ export function PromptEditor(props: PromptEditorProps) {
                           "border-radius": "var(--jb-radius-sm)",
                           "font-size": "11px",
                           cursor: "pointer",
-                          transition: "background var(--fabric-transition-fast)",
+                          transition: "background var(--cortex-transition-fast)",
                         }}
                         onClick={() => handleInsertVariable(`{{${variable.name}}}`)}
                         onMouseEnter={() => setHovered(true)}

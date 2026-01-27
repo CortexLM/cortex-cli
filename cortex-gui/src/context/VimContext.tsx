@@ -123,7 +123,7 @@ const defaultState: VimState = {
 const VimContext = createContext<VimContextValue>();
 
 /** Storage key for persisting vim enabled state */
-const VIM_ENABLED_KEY = "fabric-vim-enabled";
+const VIM_ENABLED_KEY = "cortex-vim-enabled";
 
 export function VimProvider(props: ParentProps) {
   // Load initial enabled state from localStorage

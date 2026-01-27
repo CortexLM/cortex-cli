@@ -1,4 +1,4 @@
-//! Extensions module - integrates new feature crates into fabric-core.
+//! Extensions module - integrates new feature crates into cortex-core.
 //!
 //! This module provides access to:
 //! - LSP support for diagnostics and code intelligence

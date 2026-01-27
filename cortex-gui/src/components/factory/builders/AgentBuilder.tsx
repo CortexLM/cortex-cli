@@ -270,7 +270,7 @@ function ColorPicker(props: ColorPickerProps) {
     cursor: "pointer",
     border: isSelected ? "2px solid white" : "2px solid transparent",
     "box-shadow": isSelected ? `0 0 0 2px ${color}` : "none",
-    transition: "transform var(--fabric-transition-fast)",
+    transition: "transform var(--cortex-transition-fast)",
   });
 
   const customInputStyle: JSX.CSSProperties = {
@@ -356,7 +356,7 @@ function IconSelector(props: IconSelectorProps) {
     border: "none",
     "border-radius": "var(--jb-radius-sm)",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
     "font-size": "10px",
   });
 
@@ -1155,7 +1155,7 @@ export function AgentBuilder(props: AgentBuilderProps) {
           padding: "12px",
           background: testResult()!.success ? "rgba(89, 168, 105, 0.1)" : "rgba(247, 84, 100, 0.1)",
           "border-radius": "var(--jb-radius-md)",
-          border: `1px solid ${testResult()!.success ? "var(--fabric-success)" : "var(--fabric-error)"}`,
+          border: `1px solid ${testResult()!.success ? "var(--cortex-success)" : "var(--cortex-error)"}`,
         }}>
           <div style={{ 
             display: "flex", 
@@ -1186,7 +1186,7 @@ export function AgentBuilder(props: AgentBuilderProps) {
               "white-space": "pre-wrap",
               "word-break": "break-word",
               margin: "0",
-              color: "var(--fabric-error)",
+              color: "var(--cortex-error)",
             }}>
               {testResult()!.error}
             </pre>
@@ -1201,12 +1201,12 @@ export function AgentBuilder(props: AgentBuilderProps) {
           padding: "12px",
           background: "rgba(247, 84, 100, 0.1)",
           "border-radius": "var(--jb-radius-md)",
-          border: "1px solid var(--fabric-error)",
+          border: "1px solid var(--cortex-error)",
         }}>
           <div style={{ 
             "font-size": "12px", 
             "font-weight": "500", 
-            color: "var(--fabric-error)",
+            color: "var(--cortex-error)",
             "margin-bottom": "8px",
           }}>
             Please fix the following errors:

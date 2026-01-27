@@ -40,7 +40,7 @@ export interface IconThemeContextValue {
 // Storage Key
 // ============================================================================
 
-const STORAGE_KEY = "fabric-icon-theme";
+const STORAGE_KEY = "cortex-icon-theme";
 const DEFAULT_THEME_ID = "seti";
 
 // ============================================================================

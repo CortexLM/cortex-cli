@@ -168,7 +168,7 @@ export function TerminalGroupSplitView(props: TerminalGroupSplitViewProps) {
     "min-height": !isHorizontal() ? `${MIN_PANE_SIZE}px` : undefined,
     background: "var(--jb-surface-base)",
     "border-top": isActive ? `2px solid ${tokens.colors.semantic.primary}` : "2px solid transparent",
-    transition: isResizing() ? "none" : "border-color var(--fabric-transition-fast)",
+    transition: isResizing() ? "none" : "border-color var(--cortex-transition-fast)",
   });
 
   const terminalContainerStyle: JSX.CSSProperties = {
@@ -185,13 +185,13 @@ export function TerminalGroupSplitView(props: TerminalGroupSplitViewProps) {
     background: isDragging ? tokens.colors.border.focus : "transparent",
     cursor: isHorizontal() ? "col-resize" : "row-resize",
     "z-index": "10",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   });
 
   const resizeHandleLineStyle: JSX.CSSProperties = {
     position: "absolute",
     background: tokens.colors.border.divider,
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
     ...(isHorizontal()
       ? {
           width: "1px",
@@ -223,7 +223,7 @@ export function TerminalGroupSplitView(props: TerminalGroupSplitViewProps) {
     cursor: "pointer",
     "border-radius": tokens.radius.sm,
     opacity: "0",
-    transition: "opacity var(--fabric-transition-fast)",
+    transition: "opacity var(--cortex-transition-fast)",
     "z-index": "20",
   };
 

@@ -1,7 +1,7 @@
 //! Per-project configuration support.
 //!
 //! This module provides functionality to:
-//! - Discover project-level config files (`.fabric/config.toml`, `fabric.toml`, or JSON variants)
+//! - Discover project-level config files (`.cortex/config.toml`, `cortex.toml`, or JSON variants)
 //! - Load and parse project configurations (TOML and JSONC formats)
 //! - Merge global, project, and CLI configurations with proper precedence
 
@@ -15,17 +15,17 @@ use tracing::{debug, trace};
 
 /// Project config file names to search for (in priority order).
 pub const PROJECT_CONFIG_NAMES: &[&str] = &[
-    ".fabric/config.toml",  // Standard TOML location
-    ".fabric/config.json",  // JSON location
-    ".fabric/config.jsonc", // JSONC location
-    "fabric.toml",          // Alternative TOML at project root
-    "fabric.json",          // Alternative JSON at project root
-    "fabric.jsonc",         // Alternative JSONC at project root
+    ".cortex/config.toml",  // Standard TOML location
+    ".cortex/config.json",  // JSON location
+    ".cortex/config.jsonc", // JSONC location
+    "cortex.toml",          // Alternative TOML at project root
+    "cortex.json",          // Alternative JSON at project root
+    "cortex.jsonc",         // Alternative JSONC at project root
 ];
 
 /// Find the project configuration file by walking up the directory tree.
 ///
-/// Searches for `.fabric/config.toml` or `fabric.toml` starting from the
+/// Searches for `.cortex/config.toml` or `cortex.toml` starting from the
 /// given directory, walking up to the project root (git root or filesystem root).
 ///
 /// # Arguments
@@ -45,14 +45,14 @@ pub fn find_project_config(start_dir: &Path) -> Option<PathBuf> {
         }
     }
 
-    // Also check for .fabric directory at project root (all formats)
+    // Also check for .cortex directory at project root (all formats)
     if let Some(project_root) = find_project_root(start_dir) {
-        let fabric_dir = project_root.join(".fabric");
+        let cortex_dir = project_root.join(".cortex");
         for config_name in &["config.toml", "config.json", "config.jsonc"] {
-            let fabric_dir_config = fabric_dir.join(config_name);
-            if fabric_dir_config.exists() {
-                debug!(path = %fabric_dir_config.display(), "Found project config in .fabric directory");
-                return Some(fabric_dir_config);
+            let cortex_dir_config = cortex_dir.join(config_name);
+            if cortex_dir_config.exists() {
+                debug!(path = %cortex_dir_config.display(), "Found project config in .cortex directory");
+                return Some(cortex_dir_config);
             }
         }
     }
@@ -114,8 +114,8 @@ pub async fn load_project_config_async(config_path: &Path) -> std::io::Result<Co
 /// HashMap fields (like `mcp_servers`) are merged additively.
 ///
 /// # Arguments
-/// * `global` - Global configuration from `~/.fabric/config.toml`
-/// * `project` - Project configuration from `.fabric/config.toml` or `fabric.toml`
+/// * `global` - Global configuration from `~/.cortex/config.toml`
+/// * `project` - Project configuration from `.cortex/config.toml` or `cortex.toml`
 ///
 /// # Returns
 /// * Merged `ConfigToml` with project values overriding global values
@@ -238,10 +238,10 @@ pub fn get_project_config_path(cwd: &Path) -> Option<PathBuf> {
 
 /// Get the directory containing the project config.
 pub fn get_project_config_dir(config_path: &Path) -> PathBuf {
-    // If config is .fabric/config.toml, return parent of .fabric
-    // If config is fabric.toml, return its parent
+    // If config is .cortex/config.toml, return parent of .cortex
+    // If config is cortex.toml, return its parent
     let parent = config_path.parent().unwrap_or(config_path);
-    if parent.ends_with(".fabric") {
+    if parent.ends_with(".cortex") {
         parent.parent().unwrap_or(parent).to_path_buf()
     } else {
         parent.to_path_buf()
@@ -254,25 +254,25 @@ mod tests {
     use tempfile::TempDir;
 
     #[test]
-    fn test_find_project_config_fabric_dir() {
+    fn test_find_project_config_cortex_dir() {
         let temp_dir = TempDir::new().unwrap();
-        let fabric_dir = temp_dir.path().join(".fabric");
-        std::fs::create_dir_all(&fabric_dir).unwrap();
-        std::fs::write(fabric_dir.join("config.toml"), "model = \"test\"").unwrap();
+        let cortex_dir = temp_dir.path().join(".cortex");
+        std::fs::create_dir_all(&cortex_dir).unwrap();
+        std::fs::write(cortex_dir.join("config.toml"), "model = \"test\"").unwrap();
 
         let found = find_project_config(temp_dir.path());
         assert!(found.is_some());
-        assert!(found.unwrap().ends_with(".fabric/config.toml"));
+        assert!(found.unwrap().ends_with(".cortex/config.toml"));
     }
 
     #[test]
     fn test_find_project_config_root() {
         let temp_dir = TempDir::new().unwrap();
-        std::fs::write(temp_dir.path().join("fabric.toml"), "model = \"test\"").unwrap();
+        std::fs::write(temp_dir.path().join("cortex.toml"), "model = \"test\"").unwrap();
 
         let found = find_project_config(temp_dir.path());
         assert!(found.is_some());
-        assert!(found.unwrap().ends_with("fabric.toml"));
+        assert!(found.unwrap().ends_with("cortex.toml"));
     }
 
     #[test]
@@ -359,11 +359,11 @@ mod tests {
 
     #[test]
     fn test_get_project_config_dir() {
-        let path = PathBuf::from("/project/.fabric/config.toml");
+        let path = PathBuf::from("/project/.cortex/config.toml");
         let dir = get_project_config_dir(&path);
         assert_eq!(dir, PathBuf::from("/project"));
 
-        let path = PathBuf::from("/project/fabric.toml");
+        let path = PathBuf::from("/project/cortex.toml");
         let dir = get_project_config_dir(&path);
         assert_eq!(dir, PathBuf::from("/project"));
     }

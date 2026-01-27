@@ -252,17 +252,17 @@ class MonacoManager {
   private registerTheme(): void {
     if (this.themeRegistered || !this.monaco) return;
     
-    this.monaco.editor.defineTheme("fabric-dark", {
+    this.monaco.editor.defineTheme("cortex-dark", {
       base: "vs-dark",
       inherit: true,
       rules: [
-        // Comments - Trae/Fabric muted gray (#52525B)
+        // Comments - Trae/Cortex muted gray (#52525B)
         { token: "comment", foreground: "52525B", fontStyle: "italic" },
         { token: "comment.block", foreground: "52525B", fontStyle: "italic" },
         { token: "comment.line", foreground: "52525B", fontStyle: "italic" },
         { token: "comment.doc", foreground: "52525B", fontStyle: "italic" },
         
-        // Keywords - Trae/Fabric orange (#F97316)
+        // Keywords - Trae/Cortex orange (#F97316)
         { token: "keyword", foreground: "F97316", fontStyle: "bold" },
         { token: "keyword.control", foreground: "F97316", fontStyle: "bold" },
         { token: "keyword.operator", foreground: "F97316", fontStyle: "bold" },
@@ -271,81 +271,81 @@ class MonacoManager {
         { token: "storage.type", foreground: "F97316", fontStyle: "bold" },
         { token: "storage.modifier", foreground: "F97316", fontStyle: "bold" },
         
-        // Types - Trae/Fabric indigo (#6366F1)
+        // Types - Trae/Cortex indigo (#6366F1)
         { token: "type", foreground: "6366F1", fontStyle: "italic" },
         { token: "type.identifier", foreground: "6366F1", fontStyle: "italic" },
         { token: "class", foreground: "6366F1", fontStyle: "italic" },
         { token: "interface", foreground: "6366F1", fontStyle: "italic" },
         { token: "support.type", foreground: "6366F1", fontStyle: "italic" },
         
-        // Functions/methods - Trae/Fabric light gray (#D4D4D8)
+        // Functions/methods - Trae/Cortex light gray (#D4D4D8)
         { token: "function", foreground: "D4D4D8" },
         { token: "function.call", foreground: "D4D4D8" },
         { token: "entity.name.function", foreground: "D4D4D8" },
         { token: "support.function", foreground: "D4D4D8" },
         { token: "meta.function-call", foreground: "D4D4D8" },
         
-        // Variables - Trae/Fabric foreground (#FAFAFA)
+        // Variables - Trae/Cortex foreground (#FAFAFA)
         { token: "variable", foreground: "FAFAFA" },
         { token: "variable.predefined", foreground: "FAFAFA" },
         { token: "variable.other", foreground: "FAFAFA" },
         
-        // Parameters - Trae/Fabric foreground with italic (#FAFAFA)
+        // Parameters - Trae/Cortex foreground with italic (#FAFAFA)
         { token: "parameter", foreground: "FAFAFA", fontStyle: "italic" },
         { token: "variable.parameter", foreground: "FAFAFA", fontStyle: "italic" },
         
-        // Properties - Trae/Fabric foreground (#FAFAFA)
+        // Properties - Trae/Cortex foreground (#FAFAFA)
         { token: "property", foreground: "FAFAFA" },
         { token: "variable.property", foreground: "FAFAFA" },
         { token: "support.property", foreground: "FAFAFA" },
         
-        // Strings - Trae/Fabric muted light gray (#A1A1AA)
+        // Strings - Trae/Cortex muted light gray (#A1A1AA)
         { token: "string", foreground: "A1A1AA" },
         { token: "string.escape", foreground: "A1A1AA" },
         { token: "string.template", foreground: "A1A1AA" },
         { token: "string.quoted", foreground: "A1A1AA" },
         
-        // Numbers - Trae/Fabric indigo (#6366F1)
+        // Numbers - Trae/Cortex indigo (#6366F1)
         { token: "number", foreground: "6366F1" },
         { token: "number.hex", foreground: "6366F1" },
         { token: "number.float", foreground: "6366F1" },
         { token: "constant.numeric", foreground: "6366F1" },
         
-        // Operators - Trae/Fabric foreground (#FAFAFA)
+        // Operators - Trae/Cortex foreground (#FAFAFA)
         { token: "operator", foreground: "FAFAFA" },
         { token: "keyword.operator.assignment", foreground: "FAFAFA" },
         { token: "keyword.operator.arithmetic", foreground: "FAFAFA" },
         { token: "keyword.operator.logical", foreground: "FAFAFA" },
         { token: "keyword.operator.comparison", foreground: "FAFAFA" },
         
-        // Punctuation/delimiters - Trae/Fabric light gray (#D4D4D8)
+        // Punctuation/delimiters - Trae/Cortex light gray (#D4D4D8)
         { token: "delimiter", foreground: "D4D4D8" },
         { token: "delimiter.bracket", foreground: "D4D4D8" },
         { token: "delimiter.parenthesis", foreground: "D4D4D8" },
         { token: "punctuation", foreground: "D4D4D8" },
         
-        // Annotations/Decorators - Trae/Fabric orange (#F97316)
+        // Annotations/Decorators - Trae/Cortex orange (#F97316)
         { token: "annotation", foreground: "F97316" },
         { token: "metatag", foreground: "F97316" },
         { token: "meta.decorator", foreground: "F97316" },
         { token: "meta.annotation", foreground: "F97316" },
         { token: "storage.type.annotation", foreground: "F97316" },
         
-        // HTML/JSX Tags - Trae/Fabric orange (#F97316)
+        // HTML/JSX Tags - Trae/Cortex orange (#F97316)
         { token: "tag", foreground: "F97316" },
         { token: "tag.id", foreground: "F97316" },
         { token: "tag.class", foreground: "F97316" },
         
-        // Attributes - Trae/Fabric light gray (#D4D4D8)
+        // Attributes - Trae/Cortex light gray (#D4D4D8)
         { token: "attribute.name", foreground: "D4D4D8" },
         { token: "attribute.value", foreground: "A1A1AA" },
         
-        // Constants - Trae/Fabric indigo (#6366F1)
+        // Constants - Trae/Cortex indigo (#6366F1)
         { token: "constant", foreground: "6366F1" },
         { token: "constant.language", foreground: "6366F1" },
         { token: "constant.character", foreground: "A1A1AA" },
         
-        // Regex - Trae/Fabric orange (#F97316)
+        // Regex - Trae/Cortex orange (#F97316)
         { token: "regexp", foreground: "F97316" },
       ],
       colors: {
@@ -357,7 +357,7 @@ class MonacoManager {
         // Gutter/margin background - same as editor
         "editorGutter.background": "#18181a",
         
-        // Line numbers - Trae/Fabric muted gray (#52525B)
+        // Line numbers - Trae/Cortex muted gray (#52525B)
         "editorLineNumber.foreground": "#52525B",
         "editorLineNumber.activeForeground": "#A1A1AA",
         
@@ -365,12 +365,12 @@ class MonacoManager {
         "editor.lineHighlightBackground": "#ffffff08",
         "editor.lineHighlightBorder": "#00000000",
         
-        // Selection - Trae/Fabric indigo based
+        // Selection - Trae/Cortex indigo based
         "editor.selectionBackground": "#6366F14d",
         "editor.inactiveSelectionBackground": "#6366F126",
         "editor.selectionHighlightBackground": "#6366F133",
         
-        // Word highlight - Trae/Fabric indigo based (text occurrences)
+        // Word highlight - Trae/Cortex indigo based (text occurrences)
         "editor.wordHighlightBackground": "#6366F133",
         "editor.wordHighlightStrongBackground": "#6366F14d",
         "editor.wordHighlightBorder": "#6366F180",
@@ -392,11 +392,11 @@ class MonacoManager {
         "editorIndentGuide.background1": "#3F3F46",
         "editorIndentGuide.activeBackground1": "#52525B",
         
-        // Bracket matching - Trae/Fabric indigo
+        // Bracket matching - Trae/Cortex indigo
         "editorBracketMatch.background": "#6366F14d",
         "editorBracketMatch.border": "#6366F1",
         
-        // Bracket colorization - Trae/Fabric palette
+        // Bracket colorization - Trae/Cortex palette
         "editorBracketHighlight.foreground1": "#6366F1",
         "editorBracketHighlight.foreground2": "#F97316",
         "editorBracketHighlight.foreground3": "#A1A1AA",
@@ -405,7 +405,7 @@ class MonacoManager {
         "editorBracketHighlight.foreground6": "#52525B",
         "editorBracketHighlight.unexpectedBracket.foreground": "#EF4444",
         
-        // Bracket pair guides - Trae/Fabric palette
+        // Bracket pair guides - Trae/Cortex palette
         "editorBracketPairGuide.foreground1": "#6366F180",
         "editorBracketPairGuide.foreground2": "#F9731680",
         "editorBracketPairGuide.foreground3": "#A1A1AA80",
@@ -426,7 +426,7 @@ class MonacoManager {
         "minimapSlider.hoverBackground": "#3F3F4680",
         "minimapSlider.activeBackground": "#3F3F46a0",
         
-        // Scrollbar - Trae/Fabric subtle
+        // Scrollbar - Trae/Cortex subtle
         "scrollbarSlider.background": "#3F3F4650",
         "scrollbarSlider.hoverBackground": "#52525B80",
         "scrollbarSlider.activeBackground": "#52525Ba0",
@@ -448,7 +448,7 @@ class MonacoManager {
         // Linked editing
         "editor.linkedEditingBackground": "#6366F120",
         
-        // Find/search match - Trae/Fabric indigo
+        // Find/search match - Trae/Cortex indigo
         "editor.findMatchBackground": "#6366F14d",
         "editor.findMatchHighlightBackground": "#6366F133",
         "editor.findMatchBorder": "#6366F1",
@@ -708,7 +708,7 @@ class MonacoManager {
 
       const editor = this.monaco.editor.create(editorContainer, {
         ...options,
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         automaticLayout: true,
       });
 
@@ -748,7 +748,7 @@ class MonacoManager {
 
     return this.monaco.editor.create(editorContainer, {
       ...options,
-      theme: "fabric-dark",
+      theme: "cortex-dark",
       automaticLayout: true,
     });
   }

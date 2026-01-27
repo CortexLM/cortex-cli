@@ -1,14 +1,14 @@
 [package]
-name = "fabric-desktop-cli"
+name = "cortex-desktop-cli"
 version = "0.1.0"
-description = "Command-line interface for Fabric Desktop"
-authors = ["Fabric Team"]
+description = "Command-line interface for Cortex Desktop"
+authors = ["Cortex Team"]
 license = "Apache-2.0"
-repository = "https://github.com/CortexLM/fabric"
+repository = "https://github.com/CortexLM/cortex"
 edition = "2021"
 
 [[bin]]
-name = "fabric"
+name = "cortex"
 path = "src/main.rs"
 
 [dependencies]

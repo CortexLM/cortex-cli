@@ -163,7 +163,7 @@ export interface SettingsSyncContextValue {
 // Constants
 // ============================================================================
 
-const STORAGE_KEY = "fabric-settings-sync";
+const STORAGE_KEY = "cortex-settings-sync";
 const SYNC_DATA_VERSION = 1;
 const DEFAULT_SYNC_INTERVAL = 30; // minutes
 
@@ -205,10 +205,10 @@ function generateId(): string {
 }
 
 function getMachineId(): string {
-  let machineId = localStorage.getItem("fabric-machine-id");
+  let machineId = localStorage.getItem("cortex-machine-id");
   if (!machineId) {
     machineId = generateId();
-    localStorage.setItem("fabric-machine-id", machineId);
+    localStorage.setItem("cortex-machine-id", machineId);
   }
   return machineId;
 }
@@ -257,7 +257,7 @@ async function createGist(token: string, data: SyncData): Promise<string> {
       description: "Cortex IDE Settings Sync",
       public: false,
       files: {
-        "fabric-settings-sync.json": {
+        "cortex-settings-sync.json": {
           content: JSON.stringify(data, null, 2),
         },
       },
@@ -283,7 +283,7 @@ async function updateGist(token: string, gistId: string, data: SyncData): Promis
     },
     body: JSON.stringify({
       files: {
-        "fabric-settings-sync.json": {
+        "cortex-settings-sync.json": {
           content: JSON.stringify(data, null, 2),
         },
       },
@@ -314,7 +314,7 @@ async function fetchGist(token: string, gistId: string): Promise<SyncData | null
   }
 
   const gist: GistResponse = await response.json();
-  const file = gist.files["fabric-settings-sync.json"];
+  const file = gist.files["cortex-settings-sync.json"];
   
   if (!file) {
     return null;
@@ -389,7 +389,7 @@ async function downloadFromCustomBackend(
 // ============================================================================
 
 function collectLocalSettings(): unknown {
-  const stored = localStorage.getItem("fabric-settings");
+  const stored = localStorage.getItem("cortex-settings");
   return stored ? JSON.parse(stored) : null;
 }
 
@@ -399,17 +399,17 @@ function collectLocalKeybindings(): unknown {
 }
 
 function collectLocalSnippets(): unknown {
-  const stored = localStorage.getItem("fabric-user-snippets");
+  const stored = localStorage.getItem("cortex-user-snippets");
   return stored ? JSON.parse(stored) : null;
 }
 
 function collectLocalUIState(): unknown {
   const uiState: Record<string, unknown> = {};
   const uiKeys = [
-    "fabric-sidebar-width",
-    "fabric-panel-height",
-    "fabric-sidebar-collapsed",
-    "fabric-active-panels",
+    "cortex-sidebar-width",
+    "cortex-panel-height",
+    "cortex-sidebar-collapsed",
+    "cortex-active-panels",
   ];
   
   for (const key of uiKeys) {
@@ -427,13 +427,13 @@ function collectLocalUIState(): unknown {
 }
 
 function collectLocalExtensions(): string[] {
-  const stored = localStorage.getItem("fabric-enabled-extensions");
+  const stored = localStorage.getItem("cortex-enabled-extensions");
   return stored ? JSON.parse(stored) : [];
 }
 
 function applySettings(data: unknown): void {
   if (data) {
-    localStorage.setItem("fabric-settings", JSON.stringify(data));
+    localStorage.setItem("cortex-settings", JSON.stringify(data));
     window.dispatchEvent(new CustomEvent("settings:imported"));
   }
 }
@@ -447,7 +447,7 @@ function applyKeybindings(data: unknown): void {
 
 function applySnippets(data: unknown): void {
   if (data) {
-    localStorage.setItem("fabric-user-snippets", JSON.stringify(data));
+    localStorage.setItem("cortex-user-snippets", JSON.stringify(data));
     window.dispatchEvent(new CustomEvent("snippets:imported"));
   }
 }
@@ -463,7 +463,7 @@ function applyUIState(data: unknown): void {
 
 function applyExtensions(extensions: string[]): void {
   if (extensions && Array.isArray(extensions)) {
-    localStorage.setItem("fabric-enabled-extensions", JSON.stringify(extensions));
+    localStorage.setItem("cortex-enabled-extensions", JSON.stringify(extensions));
     window.dispatchEvent(new CustomEvent("extensions:imported"));
   }
 }

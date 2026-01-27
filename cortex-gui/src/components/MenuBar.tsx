@@ -617,8 +617,8 @@ export function MenuBar(props: MenuBarProps = {}) {
     feedbackOpenGeneral: createMenuAction("feedback:open", { type: "general" }),
     feedbackOpenBug: createMenuAction("feedback:open", { type: "bug" }),
     feedbackOpenFeature: createMenuAction("feedback:open", { type: "feature" }),
-    openDocs: () => { closeMenu(); window.open('https://docs.fabric.ai', '_blank'); },
-    openReleaseNotes: () => { closeMenu(); window.open('https://github.com/nicepkg/fabric/releases', '_blank'); },
+    openDocs: () => { closeMenu(); window.open('https://docs.cortex.ai', '_blank'); },
+    openReleaseNotes: () => { closeMenu(); window.open('https://github.com/nicepkg/cortex/releases', '_blank'); },
     checkForUpdates: () => { 
       closeMenu(); 
       if (autoUpdate?.status.type === "UpdateAvailable" || autoUpdate?.status.type === "RestartRequired") {
@@ -902,7 +902,7 @@ export function MenuBar(props: MenuBarProps = {}) {
         { label: "Report Bug...", action: menuActions.feedbackOpenBug },
         { label: "Request Feature...", action: menuActions.feedbackOpenFeature },
         { separator: true },
-        { label: "About Fabric", action: menuActions.showAboutDialog },
+        { label: "About Cortex", action: menuActions.showAboutDialog },
       ],
     },
   ]);

@@ -1,7 +1,7 @@
 //! GitHub integration module.
 //!
 //! This module provides GitHub API client, event parsing, and workflow generation
-//! for CI/CD automation with Fabric.
+//! for CI/CD automation with Cortex.
 
 pub mod client;
 pub mod events;

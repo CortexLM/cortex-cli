@@ -410,7 +410,7 @@ export function TerminalFind(props: TerminalFindProps) {
     "font-weight": "500",
     border: "none",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast), color var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast), color var(--cortex-transition-fast)",
     background: active ? tokens.colors.semantic.primary : "transparent",
     color: active ? "var(--jb-btn-primary-color)" : tokens.colors.text.muted,
   });

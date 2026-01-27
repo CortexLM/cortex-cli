@@ -175,7 +175,7 @@ export function MultiFileDiffEditor(props: MultiFileDiffEditorProps) {
       
       // Create the diff editor
       diffEditorInstance = monaco.editor.createDiffEditor(diffContainerRef, {
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         automaticLayout: true,
         renderSideBySide: diffMode() === "sideBySide",
         enableSplitViewResizing: true,

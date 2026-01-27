@@ -207,7 +207,7 @@ function ExtensionNotificationListener(): null {
   return null;
 }
 
-/** Handles fabric:// deep link events */
+/** Handles cortex:// deep link events */
 function DeepLinkHandler(): null {
   const toast = useToast();
   const editor = useEditor();

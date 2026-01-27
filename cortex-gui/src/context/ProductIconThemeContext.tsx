@@ -521,8 +521,8 @@ export const BUILT_IN_PRODUCT_ICON_THEMES: ProductIconTheme[] = [
 // Storage Key
 // ============================================================================
 
-const STORAGE_KEY_PRODUCT_ICON_THEME = "fabric-product-icon-theme";
-const STORAGE_KEY_CUSTOM_THEMES = "fabric-custom-product-icon-themes";
+const STORAGE_KEY_PRODUCT_ICON_THEME = "cortex-product-icon-theme";
+const STORAGE_KEY_CUSTOM_THEMES = "cortex-custom-product-icon-themes";
 
 // ============================================================================
 // Context Value Interface

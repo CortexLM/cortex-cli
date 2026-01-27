@@ -17,7 +17,7 @@ Agent Factory is a visual node-based interface integrated into Orion Desktop tha
 7. [Tauri Backend Commands](#7-tauri-backend-commands)
 8. [File Structure](#8-file-structure)
 9. [Persistence](#9-persistence)
-10. [Integration with Fabric Core](#10-integration-with-fabric-core)
+10. [Integration with Cortex Core](#10-integration-with-cortex-core)
 
 ---
 
@@ -59,7 +59,7 @@ Agent Factory is a visual node-based interface integrated into Orion Desktop tha
 │  │   Executor   │ │ Orchestrator │ │    Engine    │ │   Logger     │  │
 │  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘  │
 ├─────────────────────────────────────────────────────────────────────────┤
-│                    FABRIC CORE INTEGRATION                              │
+│                    CORTEX CORE INTEGRATION                              │
 │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐  │
 │  │    Agents    │ │    Hooks     │ │    Tools     │ │   Sessions   │  │
 │  │   Registry   │ │   System     │ │   Registry   │ │   Manager    │  │
@@ -834,10 +834,10 @@ src-tauri/src/
 │   └── types.rs                          # Shared types
 ```
 
-### 8.3 Fabric Core Integration
+### 8.3 Cortex Core Integration
 
 ```
-cli/fabric-core/src/
+cli/cortex-core/src/
 ├── factory/
 │   ├── mod.rs                            # Module exports
 │   ├── workflow_runtime.rs               # Core workflow runtime
@@ -854,7 +854,7 @@ cli/fabric-core/src/
 ### 9.1 File Structure
 
 ```
-.fabric/
+.cortex/
 └── factory/
     ├── config.yaml                       # Global configuration
     ├── workflows/
@@ -929,14 +929,14 @@ edges:
 
 ---
 
-## 10. Integration with Fabric Core
+## 10. Integration with Cortex Core
 
 ### 10.1 Agent Registry Integration
 
-The Factory will leverage the existing `fabric-agents` crate:
+The Factory will leverage the existing `cortex-agents` crate:
 
 ```rust
-use fabric_agents::{AgentRegistry, AgentInfo, AgentMode};
+use cortex_agents::{AgentRegistry, AgentInfo, AgentMode};
 
 impl FactoryOrchestrator {
     pub async fn get_available_agents(&self) -> Vec<AgentInfo> {
@@ -956,7 +956,7 @@ impl FactoryOrchestrator {
 The Factory extends the existing hook system:
 
 ```rust
-use fabric_core::hooks::{HookRegistry, HookEvent, HookHandler};
+use cortex_core::hooks::{HookRegistry, HookEvent, HookHandler};
 
 // Factory-specific hooks
 pub enum FactoryHookEvent {
@@ -980,7 +980,7 @@ pub fn register_factory_hooks(hook_registry: &HookRegistry) {
 The Factory uses the existing tool system:
 
 ```rust
-use fabric_core::tools::{ToolRegistry, ToolHandler};
+use cortex_core::tools::{ToolRegistry, ToolHandler};
 
 impl FactoryExecutor {
     pub async fn execute_tool(
@@ -1032,9 +1032,9 @@ Agent Factory provides:
 | **Automatic Rules** | Fast rules without AI |
 | **Live Monitor** | See each agent step-by-step |
 | **Complete Audit** | Log all decisions |
-| **Local Persistence** | Store in `.fabric/factory/` |
+| **Local Persistence** | Store in `.cortex/factory/` |
 | **Workflow Sharing** | Export/import YAML |
 | **Templates** | Pre-built workflows |
 | **Orion UI Integration** | Uses existing components |
 | **Tauri Backend** | Rust-powered execution |
-| **Fabric Core Integration** | Leverages existing agent/hook/tool systems |
+| **Cortex Core Integration** | Leverages existing agent/hook/tool systems |

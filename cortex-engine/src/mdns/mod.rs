@@ -1,11 +1,11 @@
-//! mDNS (Bonjour/Zeroconf) service discovery for Fabric.
+//! mDNS (Bonjour/Zeroconf) service discovery for Cortex.
 //!
-//! This module provides local network discovery of Fabric servers using mDNS/DNS-SD.
+//! This module provides local network discovery of Cortex servers using mDNS/DNS-SD.
 //! It allows:
-//! - Advertising Fabric servers on the local network
-//! - Discovering other Fabric servers on the local network
+//! - Advertising Cortex servers on the local network
+//! - Discovering other Cortex servers on the local network
 //!
-//! Service type: `_fabric._tcp.local`
+//! Service type: `_cortex._tcp.local`
 
 mod advertiser;
 mod browser;
@@ -17,16 +17,16 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
-/// The mDNS service type for Fabric servers.
-pub const SERVICE_TYPE: &str = "_fabric._tcp.local.";
+/// The mDNS service type for Cortex servers.
+pub const SERVICE_TYPE: &str = "_cortex._tcp.local.";
 
 /// The mDNS service type without trailing dot.
-pub const SERVICE_TYPE_SHORT: &str = "_fabric._tcp";
+pub const SERVICE_TYPE_SHORT: &str = "_cortex._tcp";
 
 /// Default mDNS domain.
 pub const DEFAULT_DOMAIN: &str = "local";
 
-/// Fabric mDNS service for advertising and discovering services.
+/// Cortex mDNS service for advertising and discovering services.
 #[derive(Clone)]
 pub struct MdnsService {
     /// Advertiser for broadcasting our service.
@@ -47,7 +47,7 @@ impl MdnsService {
         }
     }
 
-    /// Advertise a Fabric server on the local network.
+    /// Advertise a Cortex server on the local network.
     ///
     /// # Arguments
     /// * `port` - The port the server is listening on
@@ -65,7 +65,7 @@ impl MdnsService {
         self.local_service = Some(service_info.clone());
 
         tracing::info!(
-            "Advertising Fabric server '{}' on port {} via mDNS",
+            "Advertising Cortex server '{}' on port {} via mDNS",
             name,
             port
         );
@@ -84,7 +84,7 @@ impl MdnsService {
         Ok(())
     }
 
-    /// Discover Fabric servers on the local network.
+    /// Discover Cortex servers on the local network.
     ///
     /// # Returns
     /// A list of discovered services.
@@ -119,9 +119,9 @@ impl Default for MdnsService {
     }
 }
 
-/// TXT record keys for Fabric mDNS services.
+/// TXT record keys for Cortex mDNS services.
 pub mod txt_keys {
-    /// The Fabric version.
+    /// The Cortex version.
     pub const VERSION: &str = "version";
     /// The machine hostname.
     pub const HOSTNAME: &str = "hostname";
@@ -133,7 +133,7 @@ pub mod txt_keys {
     pub const AUTH_REQUIRED: &str = "auth_required";
 }
 
-/// Build TXT records for a Fabric service.
+/// Build TXT records for a Cortex service.
 pub fn build_txt_records() -> HashMap<String, String> {
     let mut records = HashMap::new();
 

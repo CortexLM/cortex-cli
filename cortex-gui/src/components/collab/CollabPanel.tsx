@@ -230,7 +230,7 @@ export function CollabPanel(props: CollabPanelProps) {
                   <Card 
                     variant="outlined" 
                     padding="sm"
-                    style={{ background: "rgba(247, 84, 100, 0.1)", "border-color": "var(--fabric-error)" }}
+                    style={{ background: "rgba(247, 84, 100, 0.1)", "border-color": "var(--cortex-error)" }}
                   >
                     <Text color="error" size="sm">{error()}</Text>
                   </Card>
@@ -271,7 +271,7 @@ export function CollabPanel(props: CollabPanelProps) {
             <Show when={showJoinDialog()}>
               <Card variant="elevated" padding="md">
 <div class="flex items-center gap-2 mb-4">
-                  <Icon name="user-plus" class="w-5 h-5" style={{ color: "var(--fabric-success)" }} />
+                  <Icon name="user-plus" class="w-5 h-5" style={{ color: "var(--cortex-success)" }} />
                   <Text weight="medium">Join Session</Text>
                 </div>
 
@@ -295,7 +295,7 @@ export function CollabPanel(props: CollabPanelProps) {
                     <Card 
                       variant="outlined" 
                       padding="sm"
-                      style={{ background: "rgba(247, 84, 100, 0.1)", "border-color": "var(--fabric-error)" }}
+                      style={{ background: "rgba(247, 84, 100, 0.1)", "border-color": "var(--cortex-error)" }}
                     >
                       <Text color="error" size="sm">{error()}</Text>
                     </Card>
@@ -318,7 +318,7 @@ export function CollabPanel(props: CollabPanelProps) {
                       disabled={isJoining()}
                       loading={isJoining()}
                       icon={<Icon name="user-plus" class="w-4 h-4" />}
-                      style={{ flex: "1", background: "var(--fabric-success)" }}
+                      style={{ flex: "1", background: "var(--cortex-success)" }}
                     >
                       {isJoining() ? "Joining..." : "Join"}
                     </Button>
@@ -344,7 +344,7 @@ export function CollabPanel(props: CollabPanelProps) {
                 class="w-8 h-8 rounded-lg flex items-center justify-center"
                 style={{ background: "rgba(89, 168, 105, 0.2)" }}
               >
-                <Icon name="users" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />
+                <Icon name="users" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
               </div>
               <div class="flex-1 min-w-0">
                 <Text weight="medium" truncate style={{ display: "block" }}>
@@ -375,7 +375,7 @@ export function CollabPanel(props: CollabPanelProps) {
                   onClick={handleCopyLink}
                   tooltip="Copy invite link"
                   style={{
-                    background: copied() ? "var(--fabric-success)" : "var(--jb-surface-active)",
+                    background: copied() ? "var(--cortex-success)" : "var(--jb-surface-active)",
                     color: copied() ? "white" : "var(--jb-text-body-color)",
                   }}
                 >
@@ -630,7 +630,7 @@ export function CollabPanel(props: CollabPanelProps) {
               size="sm"
               onClick={state.isAudioCallActive ? stopAudioCall : startAudioCall}
               icon={state.isAudioCallActive ? <Icon name="phone-slash" class="w-3.5 h-3.5" /> : <Icon name="phone" class="w-3.5 h-3.5" />}
-              style={state.isAudioCallActive ? { background: "var(--fabric-success)" } : {}}
+              style={state.isAudioCallActive ? { background: "var(--cortex-success)" } : {}}
             >
               {state.isAudioCallActive ? "End" : "Audio"}
             </Button>
@@ -639,7 +639,7 @@ export function CollabPanel(props: CollabPanelProps) {
               <IconButton
                 onClick={toggleAudio}
                 style={{
-                  background: state.currentUser?.isAudioEnabled ? "var(--jb-surface-active)" : "var(--fabric-error)",
+                  background: state.currentUser?.isAudioEnabled ? "var(--jb-surface-active)" : "var(--cortex-error)",
                   color: state.currentUser?.isAudioEnabled ? "var(--jb-text-body-color)" : "white",
                 }}
                 tooltip={state.currentUser?.isAudioEnabled ? "Mute" : "Unmute"}
@@ -655,7 +655,7 @@ export function CollabPanel(props: CollabPanelProps) {
               size="sm"
               onClick={state.isVideoCallActive ? stopVideoCall : startVideoCall}
               icon={state.isVideoCallActive ? <Icon name="video-slash" class="w-3.5 h-3.5" /> : <Icon name="video" class="w-3.5 h-3.5" />}
-              style={state.isVideoCallActive ? { background: "var(--fabric-success)" } : {}}
+              style={state.isVideoCallActive ? { background: "var(--cortex-success)" } : {}}
             >
               {state.isVideoCallActive ? "End" : "Video"}
             </Button>
@@ -664,7 +664,7 @@ export function CollabPanel(props: CollabPanelProps) {
               <IconButton
                 onClick={toggleVideo}
                 style={{
-                  background: state.currentUser?.isVideoEnabled ? "var(--jb-surface-active)" : "var(--fabric-error)",
+                  background: state.currentUser?.isVideoEnabled ? "var(--jb-surface-active)" : "var(--cortex-error)",
                   color: state.currentUser?.isVideoEnabled ? "var(--jb-text-body-color)" : "white",
                 }}
                 tooltip={state.currentUser?.isVideoEnabled ? "Turn off camera" : "Turn on camera"}
@@ -702,7 +702,7 @@ export function CollabPanel(props: CollabPanelProps) {
                     onMouseEnter={(e) => e.currentTarget.style.background = "var(--jb-surface-hover)"}
                     onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
                   >
-                    <Icon name="pen" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />
+                    <Icon name="pen" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
                     <Text size="sm">Can Edit</Text>
                   </button>
                   <button
@@ -769,10 +769,10 @@ export function CollabStatus(props: CollabStatusProps) {
         <div class="flex items-center gap-1.5">
           <div 
             class="w-2 h-2 rounded-full animate-pulse" 
-            style={{ background: "var(--fabric-success)" }}
+            style={{ background: "var(--cortex-success)" }}
           />
-          <Icon name="users" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />
-          <Text size="xs" weight="medium" style={{ color: "var(--fabric-success)" }}>
+          <Icon name="users" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
+          <Text size="xs" weight="medium" style={{ color: "var(--cortex-success)" }}>
             {participantCount()}
           </Text>
         </div>

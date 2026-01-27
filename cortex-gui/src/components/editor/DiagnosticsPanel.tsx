@@ -1009,7 +1009,7 @@ function FilterInputBar(props: FilterInputBarProps) {
           "border-radius": tokens.radius.sm,
           background: isFocused() ? "var(--jb-input-bg-focus)" : "var(--jb-input-bg)",
           border: isFocused() ? `1px solid ${tokens.colors.semantic.info}` : `1px solid ${tokens.colors.border.default}`,
-          transition: "background var(--fabric-transition-fast), border var(--fabric-transition-fast)",
+          transition: "background var(--cortex-transition-fast), border var(--cortex-transition-fast)",
         }}
         onClick={() => inputRef?.focus()}
       >
@@ -2098,7 +2098,7 @@ export function DiagnosticsSummary(props: DiagnosticsSummaryProps) {
       style={{
         padding: "0 5px",
         "line-height": "22px",
-        transition: "background-color var(--fabric-transition-fast)",
+        transition: "background-color var(--cortex-transition-fast)",
         background: "transparent",
         border: "none",
       }}

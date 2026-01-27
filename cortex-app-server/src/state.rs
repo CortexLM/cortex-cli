@@ -21,7 +21,7 @@ pub struct AppState {
     pub config: ServerConfig,
     /// Active sessions (legacy API state).
     sessions: RwLock<HashMap<String, SessionState>>,
-    /// CLI session manager - manages real fabric-core Sessions (WebSocket).
+    /// CLI session manager - manages real cortex-core Sessions (WebSocket).
     pub cli_sessions: SessionManager,
     /// CLI session manager for HTTP streaming.
     pub cli_session_manager: CliSessionManager,

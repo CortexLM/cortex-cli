@@ -176,7 +176,7 @@ impl ExecRunner {
                 .unwrap_or(&self.config.model)
                 .clone();
 
-            // Create client using fabric-core's factory
+            // Create client using cortex-core's factory
             let client = create_client(
                 &self.config.model_provider_id,
                 &model,

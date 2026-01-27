@@ -23,14 +23,6 @@ pub struct ExportCommand {
     #[arg(short, long, value_name = "FILE")]
     pub output: Option<PathBuf>,
 
-    /// Export all sessions (batch export)
-    #[arg(long, short = 'a')]
-    pub all: bool,
-
-    /// Output directory for batch exports (required with --all)
-    #[arg(long, value_name = "DIR")]
-    pub output_dir: Option<PathBuf>,
-
     /// Pretty-print the JSON output
     #[arg(long, default_value_t = true)]
     pub pretty: bool,
@@ -101,60 +93,51 @@ impl ExportCommand {
             .map(|h| h.join(".cortex"))
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
-        // Handle batch export mode
-        if self.all {
-            return self.run_batch_export(&cortex_home).await;
-        }
-
         // Get session ID - either from arg or interactive picker
-        let session_id = match &self.session_id {
-            Some(id) => id.clone(),
-            None => match select_session(&cortex_home).await? {
-                Some(id) => id,
-                None => return Ok(()),
-            },
+        let session_id = match self.session_id {
+            Some(id) => id,
+            None => select_session(&cortex_home).await?,
         };
 
-        // Export single session
-        let export = self.export_single_session(&cortex_home, &session_id)?;
-
-        // Serialize to JSON
-        let json = if self.pretty {
-            serde_json::to_string_pretty(&export)?
-        } else {
-            serde_json::to_string(&export)?
-        };
-
-        // Write to output
-        match self.output {
-            Some(path) => {
-                std::fs::write(&path, &json)
-                    .with_context(|| format!("Failed to write to: {}", path.display()))?;
-                eprintln!("Exported session to: {}", path.display());
-            }
-            None => {
-                println!("{json}");
-            }
+        // Validate session ID is not empty
+        if session_id.trim().is_empty() {
+            bail!("Session ID cannot be empty");
         }
 
-        Ok(())
-    }
+        // Parse conversation ID - accept both full UUID and short 8-char prefix
+        let conversation_id: ConversationId = match session_id.parse() {
+            Ok(id) => id,
+            Err(_) => {
+                // If parsing failed, check if it's a short ID (8 chars)
+                if session_id.len() == 8 {
+                    // Try to find a session with matching prefix
+                    let sessions = list_sessions(&cortex_home)?;
+                    let matching: Vec<_> = sessions
+                        .iter()
+                        .filter(|s| s.id.starts_with(&session_id))
+                        .collect();
 
-    /// Export a single session and return the SessionExport.
-    fn export_single_session(
-        &self,
-        cortex_home: &PathBuf,
-        session_id: &str,
-    ) -> Result<SessionExport> {
-        // Parse conversation ID
-        let conversation_id: ConversationId = session_id.parse().map_err(|_| {
-            anyhow::anyhow!(
-                "Invalid session ID format: {session_id}. Expected full UUID or 8-character prefix."
-            )
-        })?;
+                    match matching.len() {
+                        0 => bail!("No session found with ID prefix: {session_id}"),
+                        1 => matching[0].id.parse().map_err(|_| {
+                            anyhow::anyhow!("Internal error: invalid session ID format")
+                        })?,
+                        _ => bail!(
+                            "Ambiguous session ID prefix '{}' matches {} sessions. Please provide more characters.",
+                            session_id,
+                            matching.len()
+                        ),
+                    }
+                } else {
+                    bail!(
+                        "Invalid session ID format: {session_id}. Expected full UUID or 8-character prefix."
+                    );
+                }
+            }
+        };
 
         // Read rollout file
-        let rollout_path = get_rollout_path(cortex_home, &conversation_id);
+        let rollout_path = get_rollout_path(&cortex_home, &conversation_id);
         if !rollout_path.exists() {
             bail!("Session not found: {session_id}");
         }
@@ -178,94 +161,41 @@ impl ExportCommand {
         let messages = extract_messages(&entries);
 
         // Build export
-        Ok(SessionExport {
+        let export = SessionExport {
             version: 1,
             session: session_meta,
             messages,
-        })
-    }
+        };
 
-    /// Run batch export of all sessions.
-    async fn run_batch_export(&self, cortex_home: &PathBuf) -> Result<()> {
-        // Require output directory for batch export
-        let output_dir = self.output_dir.as_ref().ok_or_else(|| {
-            anyhow::anyhow!("--output-dir is required when using --all for batch export")
-        })?;
+        // Serialize to JSON
+        let json = if self.pretty {
+            serde_json::to_string_pretty(&export)?
+        } else {
+            serde_json::to_string(&export)?
+        };
 
-        // Create output directory if it doesn't exist
-        std::fs::create_dir_all(output_dir).with_context(|| {
-            format!(
-                "Failed to create output directory: {}",
-                output_dir.display()
-            )
-        })?;
-
-        // Get all sessions
-        let sessions = list_sessions(cortex_home)?;
-
-        if sessions.is_empty() {
-            println!("No sessions found to export.");
-            return Ok(());
-        }
-
-        println!(
-            "Exporting {} sessions to {}...",
-            sessions.len(),
-            output_dir.display()
-        );
-
-        let mut exported_count = 0;
-        let mut failed_count = 0;
-
-        for session in &sessions {
-            match self.export_single_session(cortex_home, &session.id) {
-                Ok(export) => {
-                    // Generate filename from session ID and timestamp
-                    let filename =
-                        format!("session_{}.json", &session.id[..8.min(session.id.len())]);
-                    let output_path = output_dir.join(&filename);
-
-                    // Serialize to JSON
-                    let json = if self.pretty {
-                        serde_json::to_string_pretty(&export)?
-                    } else {
-                        serde_json::to_string(&export)?
-                    };
-
-                    // Write to file
-                    match std::fs::write(&output_path, &json) {
-                        Ok(()) => {
-                            exported_count += 1;
-                        }
-                        Err(e) => {
-                            eprintln!("Failed to write {}: {}", output_path.display(), e);
-                            failed_count += 1;
-                        }
-                    }
-                }
-                Err(e) => {
-                    eprintln!("Failed to export session {}: {}", session.id, e);
-                    failed_count += 1;
-                }
+        // Write to output
+        match self.output {
+            Some(path) => {
+                std::fs::write(&path, &json)
+                    .with_context(|| format!("Failed to write to: {}", path.display()))?;
+                eprintln!("Exported session to: {}", path.display());
+            }
+            None => {
+                println!("{json}");
             }
         }
-
-        println!(
-            "Batch export complete: {} exported, {} failed",
-            exported_count, failed_count
-        );
 
         Ok(())
     }
 }
 
 /// Select a session interactively.
-async fn select_session(fabric_home: &PathBuf) -> Result<Option<String>> {
-    let sessions = list_sessions(fabric_home)?;
+async fn select_session(cortex_home: &PathBuf) -> Result<String> {
+    let sessions = list_sessions(cortex_home)?;
 
     if sessions.is_empty() {
-        println!("No sessions found. Create a session first.");
-        return Ok(None);
+        bail!("No sessions found. Create a session first.");
     }
 
     // For non-interactive mode, just pick the most recent
@@ -295,7 +225,7 @@ async fn select_session(fabric_home: &PathBuf) -> Result<Option<String>> {
     }
 
     println!("\nUsing most recent session: {}", sessions[0].id);
-    Ok(Some(sessions[0].id.clone()))
+    Ok(sessions[0].id.clone())
 }
 
 /// Derive a title from the session content.

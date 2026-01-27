@@ -873,7 +873,7 @@ const [signCommits, setSignCommits] = createSignal(false);
         padding: "0 12px",
         cursor: "pointer",
         "user-select": "none",
-        transition: "background var(--fabric-transition-fast)",
+        transition: "background var(--cortex-transition-fast)",
       }}
       onMouseEnter={(e) => e.currentTarget.style.background = tokens.colors.interactive.hover}
       onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}

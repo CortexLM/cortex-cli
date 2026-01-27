@@ -244,7 +244,7 @@ if (handleViewModeChange) {
       window.removeEventListener("viewmode:change", handleViewModeChange as EventListener);
     }
     if (handleNeedProject) {
-      window.removeEventListener("fabric:need-project", handleNeedProject as EventListener);
+      window.removeEventListener("cortex:need-project", handleNeedProject as EventListener);
     }
   });
 
@@ -297,11 +297,11 @@ if (handleViewModeChange) {
 
     // Listen for "need project" event from SDKContext when user tries to send message without project
     handleNeedProject = (e: CustomEvent<{ content: string; attachments?: Attachment[] }>) => {
-      console.log("[Session] fabric:need-project received, showing modal");
+      console.log("[Session] cortex:need-project received, showing modal");
       setPendingMessage(e.detail);
       setShowProjectModal(true);
     };
-    window.addEventListener("fabric:need-project", handleNeedProject as EventListener);
+    window.addEventListener("cortex:need-project", handleNeedProject as EventListener);
   });
   
   // Effect to manage browser webview lifecycle
@@ -1058,7 +1058,7 @@ const handleNewSession = async () => {
               <button
                 onClick={() => {
                   // Clear error - need to access SDK context
-                  window.dispatchEvent(new CustomEvent("fabric:clear-error"));
+                  window.dispatchEvent(new CustomEvent("cortex:clear-error"));
                 }}
                 class="text-red-400/60 hover:text-red-400 text-[10px] uppercase tracking-wider"
               >

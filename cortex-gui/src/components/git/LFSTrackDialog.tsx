@@ -391,7 +391,7 @@ export function LFSTrackDialog(props: LFSTrackDialogProps) {
                           "border-radius": tokens.radius.sm,
                           cursor: "pointer",
                           "text-align": "left",
-                          transition: "background var(--fabric-transition-fast)",
+                          transition: "background var(--cortex-transition-fast)",
                         }}
                         onClick={() => handlePatternSelect(p.pattern)}
                         onMouseEnter={(e) => e.currentTarget.style.background = tokens.colors.interactive.hover}

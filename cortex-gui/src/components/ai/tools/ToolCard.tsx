@@ -70,11 +70,11 @@ function getStatusBorderColor(status: ToolStatus): string {
     case "pending":
       return "var(--jb-text-muted-color)";
     case "running":
-      return "var(--fabric-warning)";
+      return "var(--cortex-warning)";
     case "completed":
-      return "var(--fabric-success)";
+      return "var(--cortex-success)";
     case "error":
-      return "var(--fabric-error)";
+      return "var(--cortex-error)";
     default:
       return "var(--jb-text-muted-color)";
   }
@@ -194,18 +194,18 @@ export function ToolCard(props: ToolCardProps) {
             <Icon
               name="spinner"
               class="w-4 h-4 animate-spin"
-              style={{ color: "var(--fabric-warning)" }}
+              style={{ color: "var(--cortex-warning)" }}
             />
           </Show>
           <Show when={props.status === "completed"}>
             <Icon
               name="check"
               class="w-4 h-4"
-              style={{ color: "var(--fabric-success)" }}
+              style={{ color: "var(--cortex-success)" }}
             />
           </Show>
           <Show when={props.status === "error"}>
-            <Icon name="xmark" class="w-4 h-4" style={{ color: "var(--fabric-error)" }} />
+            <Icon name="xmark" class="w-4 h-4" style={{ color: "var(--cortex-error)" }} />
           </Show>
         </span>
         
@@ -245,11 +245,11 @@ export function ToolCard(props: ToolCardProps) {
               style={{
                 margin: "10px 14px",
                 background: "rgba(247, 84, 100, 0.1)",
-                "border-color": "var(--fabric-error)",
+                "border-color": "var(--cortex-error)",
               }}
             >
               <div class="flex items-start gap-2">
-                <Icon name="xmark" class="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "var(--fabric-error)" }} />
+                <Icon name="xmark" class="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "var(--cortex-error)" }} />
                 <Text color="error" size="sm" style={{ "white-space": "pre-wrap", "word-break": "break-word" }}>
                   {props.errorMessage}
                 </Text>

@@ -70,7 +70,7 @@ class Logger {
 export const logger = new Logger();
 
 // Pre-configured loggers for different modules
-export const fabricLogger = new Logger({ prefix: 'Fabric' });
+export const cortexLogger = new Logger({ prefix: 'Cortex' });
 export const editorLogger = new Logger({ prefix: 'Editor' });
 export const terminalLogger = new Logger({ prefix: 'Terminal' });
 export const gitLogger = new Logger({ prefix: 'Git' });

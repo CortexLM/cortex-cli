@@ -1,5 +1,5 @@
 /**
- * Terminal Link Detection for Fabric IDE
+ * Terminal Link Detection for Cortex IDE
  * Detects file paths, URLs, and custom word links in terminal output
  */
 

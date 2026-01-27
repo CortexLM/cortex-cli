@@ -29,10 +29,10 @@ export function Avatar(props: AvatarProps) {
   };
 
   const statusColorMap: Record<string, string> = {
-    online: "var(--fabric-success)",
+    online: "var(--cortex-success)",
     offline: "var(--jb-text-muted-color)",
-    away: "var(--fabric-warning)",
-    busy: "var(--fabric-error)",
+    away: "var(--cortex-warning)",
+    busy: "var(--cortex-error)",
   };
 
   const initials = createMemo(() => {

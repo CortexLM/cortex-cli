@@ -54,7 +54,7 @@ impl Default for OtelSettings {
 }
 
 fn default_service_name() -> String {
-    "fabric-cli".to_string()
+    "cortex-cli".to_string()
 }
 
 fn default_true() -> bool {
@@ -107,7 +107,7 @@ mod tests {
         let settings = OtelSettings::default();
         assert!(!settings.enabled);
         assert!(settings.endpoint.is_none());
-        assert_eq!(settings.service_name, "fabric-cli");
+        assert_eq!(settings.service_name, "cortex-cli");
         assert!(settings.propagate_context);
         assert_eq!(settings.sampling_ratio, 1.0);
     }

@@ -82,7 +82,7 @@ const getPermissionBadge = (permission: CollabPermission) => {
 <Show when={isHostUser(participant.id)}>
                 <div 
                   class="absolute -top-1 -right-1 w-3 h-3 rounded-full flex items-center justify-center"
-                  style={{ background: "var(--fabric-warning)" }}
+                  style={{ background: "var(--cortex-warning)" }}
                 >
                   <Icon name="star" class="w-2 h-2 text-white" />
                 </div>
@@ -144,7 +144,7 @@ const getPermissionBadge = (permission: CollabPermission) => {
                     <Badge size="sm">You</Badge>
                   </Show>
 <Show when={isHostUser(participant.id)}>
-                    <Icon name="star" class="w-3 h-3" style={{ color: "var(--fabric-warning)" }} />
+                    <Icon name="star" class="w-3 h-3" style={{ color: "var(--cortex-warning)" }} />
                   </Show>
 {/* Permission badge */}
                   <Badge 
@@ -165,14 +165,14 @@ const getPermissionBadge = (permission: CollabPermission) => {
                   
 {/* Audio/Video indicators */}
                   <Show when={participant.isAudioEnabled !== undefined}>
-                    <span style={{ color: participant.isAudioEnabled ? "var(--fabric-success)" : "var(--jb-text-muted-color)" }}>
+                    <span style={{ color: participant.isAudioEnabled ? "var(--cortex-success)" : "var(--jb-text-muted-color)" }}>
                       <Show when={participant.isAudioEnabled} fallback={<Icon name="microphone-slash" class="w-3 h-3" />}>
                         <Icon name="microphone" class={`w-3 h-3 ${participant.isSpeaking ? "animate-pulse" : ""}`} />
                       </Show>
                     </span>
                   </Show>
                   <Show when={participant.isVideoEnabled !== undefined}>
-                    <span style={{ color: participant.isVideoEnabled ? "var(--fabric-success)" : "var(--jb-text-muted-color)" }}>
+                    <span style={{ color: participant.isVideoEnabled ? "var(--cortex-success)" : "var(--jb-text-muted-color)" }}>
                       <Show when={participant.isVideoEnabled} fallback={<Icon name="video-slash" class="w-3 h-3" />}>
                         <Icon name="video" class="w-3 h-3" />
                       </Show>
