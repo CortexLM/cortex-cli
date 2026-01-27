@@ -380,3 +380,22 @@ pub async fn show_window(window: tauri::WebviewWindow) -> Result<(), String> {
     }
     Ok(())
 }
+
+/// Toggle developer tools for debugging
+#[tauri::command]
+pub async fn toggle_devtools(window: tauri::WebviewWindow) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    {
+        if window.is_devtools_open() {
+            window.close_devtools();
+        } else {
+            window.open_devtools();
+        }
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        // In release mode, devtools are typically disabled
+        let _ = window;
+    }
+    Ok(())
+}
