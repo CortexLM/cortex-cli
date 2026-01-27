@@ -328,10 +328,10 @@ export async function handleLinkClick(
  * Create an xterm.js compatible link provider
  */
 export function createXtermLinkProvider(
-  options?: LinkProviderOptions
+  _options?: LinkProviderOptions
 ) {
   return {
-    provideLinks: (lineIndex: number, callback: (links: any[]) => void) => {
+    provideLinks: (_lineIndex: number, callback: (links: any[]) => void) => {
       // This will be called by xterm.js for each visible line
       // Return empty for now - actual implementation requires terminal buffer access
       callback([]);

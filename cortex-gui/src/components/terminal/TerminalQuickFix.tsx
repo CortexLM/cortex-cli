@@ -190,7 +190,7 @@ const ERROR_PATTERNS: ErrorPattern[] = [
     extractContext: (match) => ({
       command: match[1] || match[2] || match[3] || match[4] || match[5],
     }),
-    generateActions: (match, context) => {
+    generateActions: (_match, context) => {
       const cmd = context?.command || "";
       const actions: QuickFixAction[] = [];
 

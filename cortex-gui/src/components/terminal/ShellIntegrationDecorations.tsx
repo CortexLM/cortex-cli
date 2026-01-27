@@ -419,7 +419,7 @@ export const ShellIntegrationDecorations: Component<ShellIntegrationDecorationsP
         });
       }
 
-      return { marker, decoration };
+      return { marker, decoration: decoration ?? null };
     } catch (e) {
       terminalLogger.error("[ShellDecorations] Failed to create xterm decoration:", e);
       return { marker: null, decoration: null };

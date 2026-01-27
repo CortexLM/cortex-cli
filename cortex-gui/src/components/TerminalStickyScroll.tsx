@@ -480,7 +480,7 @@ export function TerminalStickyScroll(props: TerminalStickyScrollProps): JSX.Elem
   };
 
   // Expose tracker methods for parent component (used by TerminalPanel)
-  const _getTracker = () => tracker();
+  const _getTracker = (): CommandTrackerResult => tracker();
 
   return (
     <Show when={isVisible() && (stickyCommands().length > 0 || runningCommand())}>

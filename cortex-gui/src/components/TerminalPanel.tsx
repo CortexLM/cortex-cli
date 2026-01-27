@@ -570,16 +570,16 @@ export function TerminalPanel() {
   let ariaLiveRegion: HTMLDivElement | undefined;
   
   const [panelHeight, setPanelHeight] = createSignal(DEFAULT_PANEL_HEIGHT);
-  const [isResizing, setIsResizing] = createSignal(false);
+  const [_isResizing, setIsResizing] = createSignal(false);
   const [isMaximized, setIsMaximized] = createSignal(false);
-  const [hoveredTabId, setHoveredTabId] = createSignal<string | null>(null);
+  const [_hoveredTabId, _setHoveredTabId] = createSignal<string | null>(null);
   const [isFocused, setIsFocused] = createSignal(false);
   const [editingTabId, setEditingTabId] = createSignal<string | null>(null);
   const [editingName, setEditingName] = createSignal("");
   const [showNewTerminalDropdown, setShowNewTerminalDropdown] = createSignal(false);
-  const [shellProfiles, setShellProfiles] = createSignal<ShellProfile[]>([]);
+  const [_shellProfiles, setShellProfiles] = createSignal<ShellProfile[]>([]);
   const [draggedTabId, setDraggedTabId] = createSignal<string | null>(null);
-  const [dragOverTabId, setDragOverTabId] = createSignal<string | null>(null);
+  const [_dragOverTabId, setDragOverTabId] = createSignal<string | null>(null);
   const [tabOrder, setTabOrder] = createSignal<string[]>([]);
   
   // Context menu state
@@ -594,14 +594,14 @@ export function TerminalPanel() {
   const [groups, setGroups] = createStore<TerminalGroup[]>([]);
   
   // Custom terminal names
-  const [terminalNames, setTerminalNames] = createStore<Record<string, string>>({});
+  const [_terminalNames, setTerminalNames] = createStore<Record<string, string>>({});
   
   // Terminal suggestions integration
   const suggestions = useTerminalSuggestions({ enabled: true, debounceMs: 50 });
   const [inputBuffer, setInputBuffer] = createStore<Record<string, string>>({});
   
   // Terminal quick fix integration for error detection
-  const [terminalOutputs, setTerminalOutputs] = createStore<Record<string, string>>({});
+  const [_terminalOutputs, setTerminalOutputs] = createStore<Record<string, string>>({});
   const [quickFixEnabled] = createSignal(true);
   
   // Scroll lock state - when locked, don't auto-scroll on new output
@@ -620,8 +620,8 @@ export function TerminalPanel() {
     enabled: true,
     maxCommands: 5,
   });
-  const [terminalScrollLines, setTerminalScrollLines] = createStore<Record<string, number>>({});
-  const [terminalTotalLines, setTerminalTotalLines] = createStore<Record<string, number>>({});
+  const [_terminalScrollLines, setTerminalScrollLines] = createStore<Record<string, number>>({});
+  const [_terminalTotalLines, setTerminalTotalLines] = createStore<Record<string, number>>({});
   const stickyScrollTrackers = new Map<string, CommandTrackerResult>();
   
   // Output stream processors per terminal
@@ -639,7 +639,7 @@ export function TerminalPanel() {
   // Embedded mode - renders into bottom panel instead of floating
   const [isEmbedded, setIsEmbedded] = createSignal(false);
   
-  let panelRef: HTMLDivElement | undefined;
+  let _panelRef: HTMLDivElement | undefined;
   let terminalContainerRef: HTMLDivElement | undefined;
   let dropdownRef: HTMLDivElement | undefined;
   let editInputRef: HTMLInputElement | undefined;
@@ -687,7 +687,7 @@ export function TerminalPanel() {
   /**
    * Navigate through command history with keyboard (Up/Down arrows)
    */
-  const navigateHistory = (terminalId: string, direction: "up" | "down") => {
+  const _navigateHistory = (terminalId: string, direction: "up" | "down") => {
     const history = commandHistory[terminalId];
     if (!history || history.commands.length === 0) return;
 
@@ -746,7 +746,7 @@ export function TerminalPanel() {
   /**
    * Add a command to history for a terminal
    */
-  const addToHistory = (terminalId: string, command: string) => {
+  const _addToHistory = (terminalId: string, command: string) => {
     if (!command.trim()) return;
     
     setCommandHistory(terminalId, (prev) => {
@@ -838,7 +838,7 @@ export function TerminalPanel() {
   };
 
   // Handle quick fix application - write the fix command to terminal
-  const handleQuickFixApply = (command: string) => {
+  const _handleQuickFixApply = (command: string) => {
     const active = activeTerminal();
     if (!active) return;
     
@@ -883,7 +883,7 @@ export function TerminalPanel() {
   };
 
   // Scroll terminal to a specific line
-  const scrollTerminalToLine = (terminalId: string, line: number) => {
+  const _scrollTerminalToLine = (terminalId: string, line: number) => {
     const instance = terminalInstances.get(terminalId);
     if (instance) {
       instance.terminal.scrollToLine(line);
@@ -907,7 +907,7 @@ export function TerminalPanel() {
   };
 
   // Order terminals based on tab order, with new terminals added at end
-  const orderedTerminals = createMemo(() => {
+  const _orderedTerminals = createMemo(() => {
     const order = tabOrder();
     const terminals = [...state.terminals];
     
@@ -1913,7 +1913,7 @@ export function TerminalPanel() {
   };
 
   // Resize handling
-  const startResize = (e: MouseEvent) => {
+  const _startResize = (e: MouseEvent) => {
     e.preventDefault();
     setIsResizing(true);
     const startY = e.clientY;
@@ -1945,7 +1945,7 @@ export function TerminalPanel() {
   };
 
   // Focus management
-  const focusTerminal = () => {
+  const _focusTerminal = () => {
     setIsFocused(true);
     const active = activeTerminal();
     if (active) {
@@ -2015,7 +2015,7 @@ export function TerminalPanel() {
   };
 
   // Toggle maximize
-  const toggleMaximize = () => {
+  const _toggleMaximize = () => {
     if (isMaximized()) {
       setPanelHeight(previousHeight);
       setIsMaximized(false);
@@ -2027,7 +2027,7 @@ export function TerminalPanel() {
   };
 
   // Terminal actions
-  const killProcess = () => {
+  const _killProcess = () => {
     const active = activeTerminal();
     if (active) {
       sendInterrupt(active.id).catch(console.error);
@@ -2054,7 +2054,7 @@ export function TerminalPanel() {
     instance.terminal.selectAll();
   };
 
-  const copyOutput = async () => {
+  const _copyOutput = async () => {
     const active = activeTerminal();
     if (active) {
       const instance = terminalInstances.get(active.id);
@@ -2081,7 +2081,7 @@ export function TerminalPanel() {
     }
   };
 
-  const createTerminalWithProfile = async (profile: ShellProfile) => {
+  const _createTerminalWithProfile = async (profile: ShellProfile) => {
     await createNewTerminal({ 
       name: profile.name,
       shell: profile.shell,
@@ -2131,7 +2131,7 @@ export function TerminalPanel() {
     setEditingName("");
   };
 
-  const handleRenameKeyDown = (e: KeyboardEvent) => {
+  const _handleRenameKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
       finishRenaming();
@@ -2141,14 +2141,14 @@ export function TerminalPanel() {
     }
   };
 
-  const handleTabDoubleClick = (e: MouseEvent, terminalId: string) => {
+  const _handleTabDoubleClick = (e: MouseEvent, terminalId: string) => {
     e.preventDefault();
     e.stopPropagation();
     startRenaming(terminalId);
   };
 
   // Context menu handling
-  const handleTabContextMenu = (e: MouseEvent, terminalId: string) => {
+  const _handleTabContextMenu = (e: MouseEvent, terminalId: string) => {
     e.preventDefault();
     e.stopPropagation();
     setContextMenu({
@@ -2159,7 +2159,7 @@ export function TerminalPanel() {
     });
   };
 
-  const handleContextMenuAction = async (action: string) => {
+  const _handleContextMenuAction = async (action: string) => {
     const terminalId = contextMenu.terminalId;
     if (!terminalId) return;
     
@@ -2238,7 +2238,7 @@ export function TerminalPanel() {
   };
 
   // Remove terminal from group
-  const removeFromGroup = (terminalId: string) => {
+  const _removeFromGroup = (terminalId: string) => {
     setGroups(produce(g => {
       for (let i = g.length - 1; i >= 0; i--) {
         const idx = g[i].terminalIds.indexOf(terminalId);
@@ -2256,7 +2256,7 @@ export function TerminalPanel() {
   };
 
   // Drag and drop handlers
-  const handleDragStart = (e: DragEvent, terminalId: string) => {
+  const _handleDragStart = (e: DragEvent, terminalId: string) => {
     if (editingTabId()) return;
     
     e.dataTransfer?.setData("text/plain", terminalId);
@@ -2268,25 +2268,25 @@ export function TerminalPanel() {
     });
   };
 
-  const handleDragEnd = (e: DragEvent) => {
+  const _handleDragEnd = (e: DragEvent) => {
     const target = e.target as HTMLElement;
     target.style.opacity = "1";
     setDraggedTabId(null);
     setDragOverTabId(null);
   };
 
-  const handleDragOver = (e: DragEvent, terminalId: string) => {
+  const _handleDragOver = (e: DragEvent, terminalId: string) => {
     e.preventDefault();
     if (draggedTabId() && draggedTabId() !== terminalId) {
       setDragOverTabId(terminalId);
     }
   };
 
-  const handleDragLeave = () => {
+  const _handleDragLeave = () => {
     setDragOverTabId(null);
   };
 
-  const handleDrop = (e: DragEvent, targetTerminalId: string) => {
+  const _handleDrop = (e: DragEvent, targetTerminalId: string) => {
     e.preventDefault();
     const sourceId = draggedTabId();
     
@@ -2476,14 +2476,14 @@ export function TerminalPanel() {
   });
 
   // Get active group for current terminal
-  const activeGroup = createMemo(() => {
+  const _activeGroup = createMemo(() => {
     const activeId = state.activeTerminalId;
     if (!activeId) return null;
     return groups.find(g => g.terminalIds.includes(activeId)) || null;
   });
 
   // Check if terminal is in a group
-  const isInGroup = (terminalId: string): boolean => {
+  const _isInGroup = (terminalId: string): boolean => {
     return groups.some(g => g.terminalIds.includes(terminalId));
   };
 
@@ -2769,7 +2769,7 @@ interface SplitTerminalViewProps {
   onResizeGroup: (ratio: number) => void;
 }
 
-function SplitTerminalView(props: SplitTerminalViewProps) {
+function _SplitTerminalView(props: SplitTerminalViewProps) {
   const [isResizing, setIsResizing] = createSignal(false);
   let containerRef: HTMLDivElement | undefined;
 
