@@ -6079,16 +6079,31 @@ impl EventLoop {
                 // Handle MCP server selection
                 match item_id.as_str() {
                     "__add__" => {
-                        // Open the MCP Manager modal for adding a server interactively
-                        use crate::modal::McpManagerModal;
-                        let servers = self.app_state.mcp_servers.clone();
-                        let mut modal = McpManagerModal::new(servers);
-                        // Trigger add mode by sending 'a' key
-                        modal.handle_key(crossterm::event::KeyEvent::new(
-                            crossterm::event::KeyCode::Char('a'),
-                            crossterm::event::KeyModifiers::empty(),
-                        ));
-                        self.modal_stack.push(Box::new(modal));
+                        // Open the MCP Card in Add Server mode (inline card, not modal popup)
+                        use crate::cards::mcp::{McpServerInfo as CardMcpServerInfo, McpStatus};
+                        let servers: Vec<CardMcpServerInfo> = self
+                            .app_state
+                            .mcp_servers
+                            .iter()
+                            .map(|s| {
+                                let status = match s.status {
+                                    crate::modal::mcp_manager::McpStatus::Running => {
+                                        McpStatus::Running
+                                    }
+                                    crate::modal::mcp_manager::McpStatus::Starting => {
+                                        McpStatus::Starting
+                                    }
+                                    crate::modal::mcp_manager::McpStatus::Stopped => {
+                                        McpStatus::Stopped
+                                    }
+                                    crate::modal::mcp_manager::McpStatus::Error => McpStatus::Error,
+                                };
+                                CardMcpServerInfo::new(&s.name)
+                                    .with_status(status)
+                                    .with_tool_count(s.tool_count)
+                            })
+                            .collect();
+                        self.card_handler.open_mcp_add_mode(servers);
                         return false;
                     }
                     "__tools__" => {
