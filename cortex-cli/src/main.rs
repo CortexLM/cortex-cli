@@ -67,6 +67,7 @@ use cortex_cli::plugin_cmd::PluginCli;
 use cortex_cli::pr_cmd::PrCli;
 use cortex_cli::run_cmd::RunCli;
 use cortex_cli::scrape_cmd::ScrapeCommand;
+use cortex_cli::skills_cmd::SkillsCli;
 use cortex_cli::stats_cmd::StatsCli;
 use cortex_cli::styled_output::{print_error, print_info, print_success, print_warning};
 use cortex_cli::uninstall_cmd::UninstallCli;
@@ -268,6 +269,18 @@ struct InteractiveArgs {
     #[arg(long = "full-auto", default_value_t = false, help_heading = "Security")]
     full_auto: bool,
 
+    /// Auto-approve only specific operation types (Issue #2986).
+    /// Comma-separated list of operations to auto-approve.
+    /// Valid types: read, write, search, execute, network
+    /// Example: --auto-approve read,search (only auto-approve read and search operations)
+    /// Use --full-auto for all operations.
+    #[arg(
+        long = "auto-approve",
+        value_delimiter = ',',
+        help_heading = "Security"
+    )]
+    auto_approve: Vec<String>,
+
     /// Skip all confirmation prompts and execute commands without sandboxing. DANGEROUS!
     #[arg(
         long = "dangerously-bypass-approvals-and-sandbox",
@@ -434,6 +447,11 @@ enum Commands {
     #[command(next_help_heading = CAT_EXTENSION)]
     Acp(AcpCli),
 
+    /// Manage skills (list, show, create) (Issue #2978)
+    #[command(display_order = 34)]
+    #[command(next_help_heading = CAT_EXTENSION)]
+    Skills(SkillsCli),
+
     // ═══════════════════════════════════════════════════════════════════════════
     // Configuration
     // ═══════════════════════════════════════════════════════════════════════════
@@ -580,6 +598,22 @@ struct LoginCommand {
 enum LoginSubcommand {
     /// Show login status
     Status,
+
+    /// Update/rotate the stored API key (Issue #2987).
+    /// Verifies the new key works before replacing the old one.
+    Update(LoginUpdateArgs),
+}
+
+/// Arguments for login update command.
+#[derive(Args)]
+struct LoginUpdateArgs {
+    /// Read the new API key from stdin
+    #[arg(long = "from-stdin")]
+    from_stdin: bool,
+
+    /// The new API key (alternative to stdin)
+    #[arg(long = "key", value_name = "KEY", conflicts_with = "from_stdin")]
+    key: Option<String>,
 }
 
 /// Logout command.
@@ -1123,6 +1157,20 @@ async fn main() -> Result<()> {
                 Some(LoginSubcommand::Status) => {
                     run_login_status(login_cli.config_overrides).await;
                 }
+                Some(LoginSubcommand::Update(update_args)) => {
+                    // Issue #2987: API key rotation support
+                    let new_key = if let Some(key) = update_args.key {
+                        key
+                    } else if update_args.from_stdin {
+                        read_api_key_from_stdin()
+                    } else {
+                        print_error("Please provide a new API key via --key or --from-stdin");
+                        std::process::exit(1);
+                    };
+                    print_info("Updating API key...");
+                    // Use the same login function to store the new key
+                    run_login_with_api_key(login_cli.config_overrides, new_key).await;
+                }
                 None => {
                     if let Some(token) = login_cli.token {
                         // Direct token authentication for CI/CD
@@ -1231,6 +1279,7 @@ async fn main() -> Result<()> {
         Some(Commands::Pr(pr_cli)) => pr_cli.run().await,
         Some(Commands::Scrape(scrape_cli)) => scrape_cli.run().await,
         Some(Commands::Acp(acp_cli)) => acp_cli.run().await,
+        Some(Commands::Skills(skills_cli)) => skills_cli.run().await,
         Some(Commands::Debug(debug_cli)) => debug_cli.run().await,
         Some(Commands::Servers(servers_cli)) => run_servers(servers_cli).await,
         Some(Commands::History(history_cli)) => run_history(history_cli).await,
