@@ -354,8 +354,18 @@ impl ScrapeCommand {
             .and_then(|v| v.to_str().ok())
             .unwrap_or("text/html");
 
+        // Capture Content-Length header before consuming response
+        let content_length = response
+            .headers()
+            .get("content-length")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.parse::<u64>().ok());
+
         if self.verbose {
             eprintln!("Content-Type: {content_type}");
+            if let Some(len) = content_length {
+                eprintln!("Content-Length: {} bytes", len);
+            }
         }
 
         let body = response

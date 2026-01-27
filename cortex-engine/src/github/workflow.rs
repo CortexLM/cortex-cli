@@ -97,7 +97,7 @@ jobs:
       
       - name: Setup Cortex CLI
         run: |
-          curl -fsSL https://cortex.foundation/install.sh | sh
+          curl -fsSL https://software.cortex.foundation/install.sh | sh
           echo "$HOME/.cortex/bin" >> $GITHUB_PATH
       
       - name: Run Cortex Agent
@@ -142,7 +142,7 @@ jobs:
       
       - name: Setup Cortex
         run: |
-          curl -fsSL https://cortex.foundation/install.sh | sh
+          curl -fsSL https://software.cortex.foundation/install.sh | sh
           echo "$HOME/.cortex/bin" >> $GITHUB_PATH
       
       - name: Review PR
@@ -192,7 +192,7 @@ jobs:
       
       - name: Setup Cortex
         run: |
-          curl -fsSL https://cortex.foundation/install.sh | sh
+          curl -fsSL https://software.cortex.foundation/install.sh | sh
           echo "$HOME/.cortex/bin" >> $GITHUB_PATH
       
       - name: Process Issue

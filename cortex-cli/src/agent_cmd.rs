@@ -124,6 +124,7 @@ pub struct CreateArgs {
 
     /// Generate agent using AI from a natural language description.
     /// Example: --generate "A Rust expert that helps with memory safety and performance"
+    /// Note: This feature requires authentication. Run 'cortex login' first or set CORTEX_AUTH_TOKEN.
     #[arg(short, long, value_name = "DESCRIPTION")]
     pub generate: Option<String>,
 

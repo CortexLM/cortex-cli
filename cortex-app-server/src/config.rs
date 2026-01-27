@@ -263,6 +263,10 @@ pub struct RateLimitConfig {
     /// Rate limit by user.
     #[serde(default)]
     pub by_user: bool,
+    /// Trust proxy headers (X-Real-IP, X-Forwarded-For) for client IP detection.
+    /// Enable this when running behind a reverse proxy.
+    #[serde(default)]
+    pub trust_proxy: bool,
     /// Exempt paths from rate limiting.
     #[serde(default)]
     pub exempt_paths: Vec<String>,
@@ -288,6 +292,7 @@ impl Default for RateLimitConfig {
             by_ip: true,
             by_api_key: false,
             by_user: false,
+            trust_proxy: false,
             exempt_paths: vec!["/health".to_string()],
             trust_proxy: false,
         }
