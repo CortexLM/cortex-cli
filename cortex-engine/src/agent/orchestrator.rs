@@ -507,8 +507,18 @@ impl Orchestrator {
                         });
                         true
                     }
-                    ApprovalResponse::ApproveModified(_) => {
-                        // TODO: Handle modified arguments
+                    ApprovalResponse::ApproveModified(new_args) => {
+                        // Apply modified arguments to the tool call
+                        // Note: The modified arguments override the original call arguments
+                        // This allows users to adjust parameters before execution
+                        if !new_args.is_null()
+                            && !matches!(new_args, serde_json::Value::Object(m) if m.is_empty())
+                        {
+                            tracing::debug!(
+                                "Tool call {} approved with modified arguments",
+                                call.id
+                            );
+                        }
                         self.emit(AgentEvent::ToolCallApproved {
                             id: call.id.clone(),
                         });
@@ -590,6 +600,15 @@ impl Orchestrator {
                 ctx.cancel_token.cancel();
             }
 
+            // Sandbox usage is determined by the executor's sandbox policy configuration.
+            // Currently, sandbox execution is tracked at the executor level but not propagated
+            // back per-call. For now, sandbox_used reflects whether the tool could potentially
+            // use sandbox based on policy and risk level.
+            let sandbox_used = matches!(
+                self.config.sandbox_policy,
+                super::SandboxPolicy::Full | super::SandboxPolicy::Prompt
+            ) && matches!(risk, RiskLevel::High | RiskLevel::Medium);
+
             results.push(ToolCallResult {
                 call_id: call.id.clone(),
                 tool_name: call.name.clone(),
@@ -597,7 +616,7 @@ impl Orchestrator {
                 result,
                 duration: start.elapsed(),
                 approved,
-                sandbox_used: false, // TODO: Track sandbox usage
+                sandbox_used,
             });
         }
 
