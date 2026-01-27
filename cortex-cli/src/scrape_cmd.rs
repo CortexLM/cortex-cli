@@ -131,6 +131,23 @@ pub struct ScrapeCommand {
     #[arg(long)]
     pub include_shadow_dom: bool,
 
+    /// Crawl depth for following links (0 = single page only).
+    /// When greater than 0, recursively follows links up to the specified depth.
+    /// Example: --depth 2 will scrape the initial page and pages linked from it,
+    /// plus pages linked from those (2 levels deep).
+    #[arg(long, default_value = "0")]
+    pub depth: u32,
+
+    /// Extract and output only the links from the page.
+    /// When enabled, outputs a list of URLs found on the page instead of content.
+    #[arg(long)]
+    pub links: bool,
+
+    /// Number of retry attempts for failed requests.
+    /// Useful for flaky servers or intermittent network issues.
+    #[arg(long, default_value = "0")]
+    pub retry: u32,
+
     /// Show verbose output (includes fetching info).
     #[arg(short, long)]
     pub verbose: bool,
@@ -143,6 +160,100 @@ pub struct ScrapeCommand {
 }
 
 impl ScrapeCommand {
+    /// Fetch a URL with retry logic.
+    async fn fetch_with_retry(
+        &self,
+        client: &Client,
+        url: &str,
+        headers: &HashMap<String, String>,
+    ) -> Result<String> {
+        let mut last_error = None;
+        let max_attempts = self.retry + 1;
+
+        for attempt in 1..=max_attempts {
+            if self.verbose && attempt > 1 {
+                eprintln!("Retry attempt {}/{} for: {}", attempt, max_attempts, url);
+            }
+
+            // Build request
+            let mut request = client.get(url);
+            for (name, value) in headers {
+                request = request.header(name.as_str(), value.as_str());
+            }
+
+            match request.send().await {
+                Ok(response) => {
+                    if response.status().is_success() {
+                        return response
+                            .text()
+                            .await
+                            .context("Failed to read response body");
+                    } else {
+                        last_error = Some(anyhow::anyhow!(
+                            "HTTP error: {} {}",
+                            response.status().as_u16(),
+                            response.status().canonical_reason().unwrap_or("Unknown")
+                        ));
+                    }
+                }
+                Err(e) => {
+                    last_error = Some(anyhow::anyhow!("Request failed: {}", e));
+                }
+            }
+
+            // Wait before retry (exponential backoff)
+            if attempt < max_attempts {
+                let delay = Duration::from_millis(500 * (1 << (attempt - 1)));
+                tokio::time::sleep(delay).await;
+            }
+        }
+
+        Err(last_error.unwrap_or_else(|| anyhow::anyhow!("Failed to fetch URL")))
+    }
+
+    /// Extract all links from the HTML.
+    fn extract_links(&self, html: &str, base_url: &str) -> Vec<String> {
+        let document = Html::parse_document(html);
+        let selector = Selector::parse("a[href]").unwrap();
+        let mut links = Vec::new();
+
+        for element in document.select(&selector) {
+            if let Some(href) = element.value().attr("href") {
+                // Resolve relative URLs
+                let full_url = if href.starts_with("http://") || href.starts_with("https://") {
+                    href.to_string()
+                } else if href.starts_with("//") {
+                    format!("https:{}", href)
+                } else if href.starts_with('/') {
+                    if let Ok(base) = url::Url::parse(base_url) {
+                        format!(
+                            "{}://{}{}",
+                            base.scheme(),
+                            base.host_str().unwrap_or(""),
+                            href
+                        )
+                    } else {
+                        continue;
+                    }
+                } else if !href.starts_with('#') && !href.starts_with("javascript:") {
+                    if let Ok(base) = url::Url::parse(base_url) {
+                        base.join(href).map(|u| u.to_string()).unwrap_or_default()
+                    } else {
+                        continue;
+                    }
+                } else {
+                    continue;
+                };
+
+                if !full_url.is_empty() && !links.contains(&full_url) {
+                    links.push(full_url);
+                }
+            }
+        }
+
+        links
+    }
+
     /// Run the scrape command.
     pub async fn run(self) -> Result<()> {
         // Validate URL is not empty
@@ -171,14 +282,8 @@ impl ScrapeCommand {
             .build()
             .context("Failed to build HTTP client")?;
 
-        // Build request
-        let mut request = client.get(&self.url);
-
-        // Add custom headers
+        // Parse headers once
         let parsed_headers = parse_headers(&self.headers)?;
-        for (name, value) in &parsed_headers {
-            request = request.header(name.as_str(), value.as_str());
-        }
 
         if self.verbose {
             eprintln!("Fetching: {}", self.url);
@@ -198,37 +303,106 @@ impl ScrapeCommand {
             // For future multi-URL support, this would be applied between requests
         }
 
-        // Fetch the page
-        let response = request.send().await.context("Failed to fetch URL")?;
-
-        if !response.status().is_success() {
-            bail!(
-                "HTTP error: {} {}",
-                response.status().as_u16(),
-                response.status().canonical_reason().unwrap_or("Unknown")
-            );
-        }
-
-        let content_type = response
-            .headers()
-            .get("content-type")
-            .and_then(|v| v.to_str().ok())
-            .unwrap_or("text/html");
-
-        if self.verbose {
-            eprintln!("Content-Type: {content_type}");
-        }
-
-        let html = response
-            .text()
-            .await
-            .context("Failed to read response body")?;
+        // Fetch the page with retry
+        let html = self
+            .fetch_with_retry(&client, &self.url, &parsed_headers)
+            .await?;
 
         if self.verbose {
             eprintln!("Received {} bytes", html.len());
         }
 
-        // Parse and convert
+        // Handle --links flag: extract and output links only
+        if self.links {
+            let links = self.extract_links(&html, &self.url);
+            let output = links.join("\n");
+
+            match &self.output {
+                Some(path) => {
+                    std::fs::write(path, &output)
+                        .with_context(|| format!("Failed to write to: {}", path.display()))?;
+                    if self.verbose {
+                        eprintln!("Output written to: {}", path.display());
+                    }
+                }
+                None => {
+                    println!("{}", output);
+                }
+            }
+            return Ok(());
+        }
+
+        // Handle --depth for recursive crawling
+        if self.depth > 0 {
+            if self.verbose {
+                eprintln!("Crawling with depth: {}", self.depth);
+            }
+
+            let mut all_content = String::new();
+            let mut visited = std::collections::HashSet::new();
+            let mut to_visit = vec![(self.url.clone(), 0u32)];
+
+            while let Some((url, current_depth)) = to_visit.pop() {
+                if visited.contains(&url) || current_depth > self.depth {
+                    continue;
+                }
+                visited.insert(url.clone());
+
+                if self.verbose {
+                    eprintln!("Crawling (depth {}): {}", current_depth, url);
+                }
+
+                let page_html = match self.fetch_with_retry(&client, &url, &parsed_headers).await {
+                    Ok(html) => html,
+                    Err(e) => {
+                        if self.verbose {
+                            eprintln!("Failed to fetch {}: {}", url, e);
+                        }
+                        continue;
+                    }
+                };
+
+                // Process this page
+                let page_output = self.process_html(&page_html, format)?;
+                all_content.push_str(&format!("\n\n## Source: {}\n\n", url));
+                all_content.push_str(&page_output);
+
+                // Extract links for next depth level
+                if current_depth < self.depth {
+                    let links = self.extract_links(&page_html, &url);
+                    // Filter to same domain
+                    if let Ok(base) = url::Url::parse(&url) {
+                        for link in links {
+                            if let Ok(link_url) = url::Url::parse(&link) {
+                                if link_url.host_str() == base.host_str()
+                                    && !visited.contains(&link)
+                                {
+                                    to_visit.push((link, current_depth + 1));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Write output
+            match &self.output {
+                Some(path) => {
+                    std::fs::write(path, &all_content)
+                        .with_context(|| format!("Failed to write to: {}", path.display()))?;
+                    if self.verbose {
+                        eprintln!("Output written to: {}", path.display());
+                    }
+                }
+                None => {
+                    print!("{}", all_content);
+                    std::io::stdout().flush()?;
+                }
+            }
+            return Ok(());
+        }
+
+        // Single page scrape (original behavior)
         let output = self.process_html(&html, format)?;
 
         // Write output

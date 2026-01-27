@@ -531,9 +531,11 @@ struct LogoutCommand {
 /// Completion command.
 #[derive(Args)]
 struct CompletionCommand {
-    /// Shell to generate completions for
-    #[arg(value_enum, default_value_t = Shell::Bash)]
-    shell: Shell,
+    /// Shell to generate completions for.
+    /// If not specified, attempts to detect from $SHELL environment variable.
+    /// Falls back to bash if detection fails.
+    #[arg(value_enum)]
+    shell: Option<Shell>,
 }
 
 /// Resume command.
@@ -698,6 +700,17 @@ struct ServeCommand {
     /// The token is masked in all error messages and logs.
     #[arg(long = "auth-token")]
     auth_token: Option<String>,
+
+    /// Enable CORS (Cross-Origin Resource Sharing) for all origins.
+    /// This allows web browsers to make requests from any domain.
+    #[arg(long)]
+    cors: bool,
+
+    /// Allowed CORS origin(s). Can be specified multiple times.
+    /// Example: --cors-origin "https://myapp.com" --cors-origin "https://localhost:3000"
+    /// If not specified but --cors is used, allows all origins (*).
+    #[arg(long = "cors-origin", value_name = "ORIGIN")]
+    cors_origins: Vec<String>,
 
     /// Enable mDNS service discovery (advertise on local network)
     #[arg(long = "mdns", default_value_t = false)]
@@ -899,7 +912,8 @@ async fn main() -> Result<()> {
             );
         }
         Some(Commands::Completion(completion_cli)) => {
-            generate_completions(completion_cli.shell);
+            let shell = completion_cli.shell.unwrap_or_else(detect_shell_from_env);
+            generate_completions(shell);
             Ok(())
         }
         Some(Commands::Sandbox(sandbox_args)) => match sandbox_args.cmd {
@@ -1005,6 +1019,44 @@ async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Resu
 // - Tool controls (--enabled-tools, --disabled-tools)
 // - Session continuation (--session-id)
 // - Timeout and max-turns controls
+
+/// Detect the shell from the SHELL environment variable.
+/// Falls back to Bash if detection fails.
+fn detect_shell_from_env() -> Shell {
+    if let Ok(shell_path) = std::env::var("SHELL") {
+        let shell_name = std::path::Path::new(&shell_path)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_lowercase();
+
+        match shell_name.as_str() {
+            "bash" => Shell::Bash,
+            "zsh" => Shell::Zsh,
+            "fish" => Shell::Fish,
+            "powershell" | "pwsh" => Shell::PowerShell,
+            "elvish" => Shell::Elvish,
+            _ => {
+                eprintln!(
+                    "Warning: Unknown shell '{}' from $SHELL. Defaulting to bash.",
+                    shell_name
+                );
+                Shell::Bash
+            }
+        }
+    } else {
+        // No SHELL env var, try to detect from other sources
+        #[cfg(windows)]
+        {
+            // On Windows, default to PowerShell
+            Shell::PowerShell
+        }
+        #[cfg(not(windows))]
+        {
+            Shell::Bash
+        }
+    }
+}
 
 fn generate_completions(shell: Shell) {
     use std::io::Write;
@@ -1704,9 +1756,21 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         cortex_app_server::config::AuthConfig::default()
     };
 
+    // Configure CORS origins
+    let cors_origins = if !serve_cli.cors_origins.is_empty() {
+        serve_cli.cors_origins.clone()
+    } else if serve_cli.cors {
+        // --cors without specific origins means allow all (empty vec = permissive)
+        vec![]
+    } else {
+        // Default: no CORS (will use permissive by default in the server)
+        vec![]
+    };
+
     let config = cortex_app_server::ServerConfig {
         listen_addr: format!("{}:{}", serve_cli.host, serve_cli.port),
         auth: auth_config,
+        cors_origins,
         ..Default::default()
     };
 
@@ -1720,6 +1784,14 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         "Starting Cortex server on {}:{}{}...",
         serve_cli.host, serve_cli.port, auth_status
     ));
+
+    if serve_cli.cors || !serve_cli.cors_origins.is_empty() {
+        if serve_cli.cors_origins.is_empty() {
+            println!("CORS: Allowing all origins (*)");
+        } else {
+            println!("CORS: Allowing origins: {:?}", serve_cli.cors_origins);
+        }
+    }
 
     // Setup mDNS advertising if enabled
     let mut mdns_service = if serve_cli.mdns && !serve_cli.no_mdns {

@@ -66,8 +66,9 @@ zip = { workspace = true }
 flate2 = "1.0"
 tar = "0.4"
 
-# For scrape command (HTML parsing)
+# For scrape command (HTML parsing and URL handling)
 scraper = "0.22"
+url = "2.5"
 
 # For agent reference extraction from messages
 regex = { workspace = true }

@@ -723,6 +723,10 @@ pub struct LspArgs {
     #[arg(long)]
     pub server: Option<String>,
 
+    /// Filter by programming language (e.g., python, rust, go).
+    #[arg(long, short = 'l')]
+    pub language: Option<String>,
+
     /// Test LSP connection for a specific file.
     #[arg(long)]
     pub file: Option<PathBuf>,
@@ -805,6 +809,11 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
     // Filter if specific server requested
     if let Some(ref server_name) = args.server {
         servers.retain(|s| s.name.to_lowercase().contains(&server_name.to_lowercase()));
+    }
+
+    // Filter by language if specified
+    if let Some(ref lang) = args.language {
+        servers.retain(|s| s.language.to_lowercase().contains(&lang.to_lowercase()));
     }
 
     // Connection test placeholder (actual implementation would require LSP client)
@@ -918,6 +927,10 @@ pub struct RipgrepArgs {
     #[arg(long)]
     pub dir: Option<PathBuf>,
 
+    /// Offer to install ripgrep if not found.
+    #[arg(long)]
+    pub install: bool,
+
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
@@ -953,6 +966,123 @@ fn get_path_directories() -> Vec<PathBuf> {
     std::env::var_os("PATH")
         .map(|path| std::env::split_paths(&path).collect())
         .unwrap_or_default()
+}
+
+/// Attempt to install ripgrep using the system package manager.
+async fn install_ripgrep() -> Result<()> {
+    #[cfg(target_os = "macos")]
+    {
+        // Try Homebrew first
+        let output = tokio::process::Command::new("brew")
+            .args(["install", "ripgrep"])
+            .status()
+            .await;
+
+        match output {
+            Ok(status) if status.success() => {
+                println!("ripgrep installed successfully via Homebrew!");
+                return Ok(());
+            }
+            _ => {
+                bail!("Failed to install via Homebrew. Is Homebrew installed?");
+            }
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        // Try apt first (Debian/Ubuntu)
+        if tokio::process::Command::new("which")
+            .arg("apt")
+            .output()
+            .await
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+        {
+            let output = tokio::process::Command::new("sudo")
+                .args(["apt", "install", "-y", "ripgrep"])
+                .status()
+                .await;
+
+            match output {
+                Ok(status) if status.success() => {
+                    println!("ripgrep installed successfully via apt!");
+                    return Ok(());
+                }
+                _ => {}
+            }
+        }
+
+        // Try dnf (Fedora/RHEL)
+        if tokio::process::Command::new("which")
+            .arg("dnf")
+            .output()
+            .await
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+        {
+            let output = tokio::process::Command::new("sudo")
+                .args(["dnf", "install", "-y", "ripgrep"])
+                .status()
+                .await;
+
+            match output {
+                Ok(status) if status.success() => {
+                    println!("ripgrep installed successfully via dnf!");
+                    return Ok(());
+                }
+                _ => {}
+            }
+        }
+
+        // Try pacman (Arch)
+        if tokio::process::Command::new("which")
+            .arg("pacman")
+            .output()
+            .await
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+        {
+            let output = tokio::process::Command::new("sudo")
+                .args(["pacman", "-S", "--noconfirm", "ripgrep"])
+                .status()
+                .await;
+
+            match output {
+                Ok(status) if status.success() => {
+                    println!("ripgrep installed successfully via pacman!");
+                    return Ok(());
+                }
+                _ => {}
+            }
+        }
+
+        bail!("Could not detect a supported package manager (apt, dnf, pacman)");
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        // Try winget
+        let output = tokio::process::Command::new("winget")
+            .args(["install", "-e", "--id", "BurntSushi.ripgrep.MSVC"])
+            .status()
+            .await;
+
+        match output {
+            Ok(status) if status.success() => {
+                println!("ripgrep installed successfully via winget!");
+                return Ok(());
+            }
+            _ => {
+                bail!("Failed to install via winget. Is winget available?");
+            }
+        }
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+    {
+        bail!("Automatic installation not supported on this platform");
+    }
 }
 
 async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
@@ -1076,6 +1206,16 @@ async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
             println!("  macOS:   brew install ripgrep");
             println!("  Linux:   apt install ripgrep / dnf install ripgrep");
             println!("  Windows: winget install BurntSushi.ripgrep.MSVC");
+
+            // Offer to install if --install flag was provided
+            if args.install {
+                println!();
+                println!("Attempting to install ripgrep...");
+                if let Err(e) = install_ripgrep().await {
+                    eprintln!("Failed to install ripgrep: {e}");
+                    eprintln!("Please install manually using the commands above.");
+                }
+            }
         }
     }
 
