@@ -29,9 +29,7 @@
 import {
   createSignal,
   createEffect,
-  ParentProps,
   JSX,
-  children as resolveChildren,
   Show,
   createMemo,
 } from "solid-js";

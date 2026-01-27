@@ -27,8 +27,7 @@
 import { 
   createSignal, 
   createEffect, 
-  onMount, 
-  onCleanup, 
+  onMount,
   ParentProps, 
   Show, 
   JSX,
@@ -39,7 +38,7 @@ import { Box } from "../../design-system/primitives/Box";
 import { Flex, HStack } from "../../design-system/primitives/Flex";
 import { useResize, getResizeHandleStyle } from "../hooks/useResize";
 import { useContainerQuery } from "../hooks/useContainerQuery";
-import { layoutActions, layoutState, layoutSelectors } from "../engine/LayoutStore";
+import { layoutActions, layoutSelectors } from "../engine/LayoutStore";
 
 // =============================================================================
 // TYPES
@@ -114,8 +113,8 @@ function PanelHeader(props: PanelHeaderProps) {
           <Box 
             color={tokens.colors.icon.default}
             style={{ 
-              width: tokens.sizes.icon.sm, 
-              height: tokens.sizes.icon.sm,
+              width: "16px", // Standard icon size
+              height: "16px",
               display: "flex",
               "align-items": "center",
               "justify-content": "center",
@@ -130,7 +129,7 @@ function PanelHeader(props: PanelHeaderProps) {
               "font-size": tokens.typography.fontSize.sm,
               "font-weight": tokens.typography.fontWeight.semibold,
               "text-transform": "uppercase",
-              "letter-spacing": tokens.typography.letterSpacing.wide,
+              "letter-spacing": "0.05em",
               color: tokens.colors.text.muted,
             }}
           >
@@ -156,7 +155,7 @@ function PanelHeader(props: PanelHeaderProps) {
               color: tokens.colors.icon.default,
               "border-radius": tokens.radius.sm,
               cursor: "pointer",
-              transition: tokens.motion.transition.fast,
+              transition: tokens.transitions.fast,
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = tokens.colors.interactive.hover;
@@ -175,7 +174,7 @@ function PanelHeader(props: PanelHeaderProps) {
               stroke-width="2"
               style={{
                 transform: props.isCollapsed ? "rotate(-90deg)" : "rotate(0deg)",
-                transition: tokens.motion.transition.fast,
+                transition: tokens.transitions.fast,
               }}
             >
               <polyline points="6 9 12 15 18 9" />

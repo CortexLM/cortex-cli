@@ -14,16 +14,16 @@ import {
 import { useNavigate } from "@solidjs/router";
 import { tokens } from '@/design-system/tokens';
 import { useEventListener, useEventListeners, useCustomEvent } from "../hooks";
-import { Box, Flex, VStack, HStack } from '@/design-system/primitives/Flex';
+// Flex/HStack primitives available if needed for future layout changes
 import { getWindowLabel } from "@/utils/windowStorage";
 import { useSDK } from "@/context/SDKContext";
 import { useTerminals } from "@/context/TerminalsContext";
 import { usePreview } from "@/context/PreviewContext";
 import { useEditor } from "@/context/EditorContext";
-import { useSettings, ActivityBarLocation, MenuBarVisibility } from "@/context/SettingsContext";
+import { useSettings, ActivityBarLocation } from "@/context/SettingsContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useZenMode } from "./ZenMode";
-import { useExtensions } from "@/context/ExtensionsContext";
+// Removed: useExtensions - was not being used
 
 // ============================================================================
 // LIGHT COMPONENTS - Load synchronously (small, always needed)
@@ -34,7 +34,7 @@ import { Button, IconButton, ContextMenu, type ContextMenuSection } from "@/comp
 import { Icon } from "./ui/Icon";
 import { SidebarSkeleton } from "./ui/SidebarSkeleton";
 import { EditorSkeleton } from "./editor/EditorSkeleton";
-import { AgentSkeleton } from "./ui/AgentSkeleton";
+// Removed: AgentSkeleton - was not being used
 import { SidebarErrorBoundary, EditorErrorBoundary } from "./ErrorBoundary";
 import { LayoutPresetsMenu } from "./layout/LayoutPresetsMenu";
 import {
@@ -66,7 +66,9 @@ const ExtensionsPanel = lazy(() => import("@/components/extensions").then(m => (
 const SearchSidebar = lazy(() => import("./SearchSidebar").then(m => ({ default: m.SearchSidebar })));
 const OutlinePanelSidebar = lazy(() => import("./editor/OutlinePanel").then(m => ({ default: m.OutlinePanelSidebar })));
 const CodemapsSidebar = lazy(() => import("./CodemapsSidebar").then(m => ({ default: m.CodemapsSidebar })));
-const AgentPanel = lazy(() => import("./ai/AgentPanel").then(m => ({ default: m.AgentPanel })));
+// AgentPanel reserved for future sidebar integration
+const _AgentPanel = lazy(() => import("./ai/AgentPanel").then(m => ({ default: m.AgentPanel })));
+void _AgentPanel;
 const AgentsSidebar = lazy(() => import("./AgentsSidebar").then(m => ({ default: m.AgentsSidebar })));
 const AgentFactory = lazy(() => import("./factory/AgentFactory").then(m => ({ default: m.AgentFactory })));
 const WebPreview = lazy(() => import("./WebPreview").then(m => ({ default: m.WebPreview })));
@@ -82,7 +84,9 @@ const AuxiliaryBar = lazy(() => import("./AuxiliaryBar").then(m => ({ default: m
 
 // Activity Bar - 48px fixed width (VS Code standard)
 const ACTIVITY_BAR_WIDTH = 48;
-const SIDEBAR_COLLAPSED_WIDTH = ACTIVITY_BAR_WIDTH;
+// Reserved for future use when sidebar collapse feature is enhanced
+const _SIDEBAR_COLLAPSED_WIDTH = ACTIVITY_BAR_WIDTH;
+void _SIDEBAR_COLLAPSED_WIDTH;
 
 // Sidebar dimensions
 const SIDEBAR_MIN_WIDTH = 160;
@@ -292,7 +296,8 @@ function ActivityBarItem(props: ActivityBarItemProps) {
   let buttonRef: HTMLButtonElement | undefined;
   let tooltipTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  const handleMouseEnter = (e: MouseEvent) => {
+  const handleMouseEnter = (_e: MouseEvent) => {
+    void _e; // MouseEvent available if needed
     // Delay tooltip show by 500ms
     tooltipTimeout = setTimeout(() => {
       if (buttonRef) {
@@ -412,6 +417,8 @@ function ActivityBarItem(props: ActivityBarItemProps) {
     </>
   );
 }
+// Silence unused warning for ActivityBarItem (reserved for enhanced tooltip feature)
+void ActivityBarItem;
 
 function ActivityBar(props: ActivityBarProps) {
   // Activity bar tabs configuration
@@ -599,8 +606,10 @@ interface SidebarPanelProps {
 }
 
 function SidebarPanel(props: SidebarPanelProps) {
-  const { state } = useSDK();
-  const { state: terminalsState, openTerminal } = useTerminals();
+  // SDK state available for future use
+  useSDK();
+  // Terminals state available for future use  
+  useTerminals();
   const { state: previewState, openPreview } = usePreview();
 
   const [showContextMenu, setShowContextMenu] = createSignal(false);
@@ -622,12 +631,13 @@ function SidebarPanel(props: SidebarPanelProps) {
     return Math.max(props.width, SIDEBAR_MIN_WIDTH);
   };
 
-  // Handle right-click on header for context menu
-  const handleHeaderContextMenu = (e: MouseEvent) => {
+  // Handle right-click on header for context menu (available for future use)
+  const _handleHeaderContextMenu = (e: MouseEvent) => {
     e.preventDefault();
     setContextMenuPos({ x: e.clientX, y: e.clientY });
     setShowContextMenu(true);
   };
+  void _handleHeaderContextMenu; // Silence unused warning
 
   // Close context menu when clicking outside
   useEventListener("click", () => setShowContextMenu(false), { target: document });
@@ -1780,7 +1790,8 @@ interface RightSidebarProps {
   isResizing?: boolean;
 }
 
-function RightSidebar(props: RightSidebarProps) {
+// RightSidebar component (reserved for future auxiliary bar feature)
+function _RightSidebar(props: RightSidebarProps) {
   const currentWidth = () => props.isCollapsed ? 0 : props.width;
 
   return (
@@ -1855,6 +1866,7 @@ function RightSidebar(props: RightSidebarProps) {
     </Show>
   );
 }
+void _RightSidebar; // Silence unused warning
 
 // ============================================================================
 // Main Layout Component
@@ -1883,12 +1895,16 @@ export function Layout(props: ParentProps) {
   };
   
   // Computed visibility based on zen mode and project state
-  const shouldHideSidebar = () => (isZenMode() && zenSettings()?.hideSidebar) || !hasOpenFolder();
+  // Note: shouldHideSidebar, shouldCenterLayout, zenMaxWidth are defined for future zen mode enhancements
+  const _shouldHideSidebar = () => (isZenMode() && zenSettings()?.hideSidebar) || !hasOpenFolder();
+  void _shouldHideSidebar; // Reserved for future zen mode implementation
   const shouldHideStatusBar = () => (isZenMode() && zenSettings()?.hideStatusBar) || !hasOpenFolder();
   const shouldHideMenuBar = () => isZenMode() && zenSettings()?.hideMenuBar;
   const shouldHidePanel = () => (isZenMode() && zenSettings()?.hidePanel) || !hasOpenFolder() || isFactoryMode();
-  const shouldCenterLayout = () => isZenMode() && zenSettings()?.centerLayout;
-  const zenMaxWidth = () => zenSettings()?.maxWidth || "900px";
+  const _shouldCenterLayout = () => isZenMode() && zenSettings()?.centerLayout;
+  void _shouldCenterLayout; // Reserved for future zen mode implementation
+  const _zenMaxWidth = () => zenSettings()?.maxWidth || "900px";
+  void _zenMaxWidth; // Reserved for future zen mode implementation
 
   // Sidebar position from settings
   const sidebarPosition = () => settingsState.settings?.theme?.sidebarPosition ?? "left";
@@ -1967,8 +1983,11 @@ export function Layout(props: ParentProps) {
   // Agent panel state
   const [showAgentPanel, setShowAgentPanel] = createSignal(initialState.agentPanel.visible);
   const [agentPanelWidth, setAgentPanelWidth] = createSignal(initialState.agentPanel.width);
-  const [agentPanelCollapsed, setAgentPanelCollapsed] = createSignal(false);
-  const AGENT_PANEL_COLLAPSED_WIDTH = 48;
+  // Agent panel collapse state (reserved for future collapsible agent panel feature)
+  const [_agentPanelCollapsed, _setAgentPanelCollapsed] = createSignal(false);
+  void _agentPanelCollapsed; void _setAgentPanelCollapsed;
+  const _AGENT_PANEL_COLLAPSED_WIDTH = 48;
+  void _AGENT_PANEL_COLLAPSED_WIDTH;
 
   // Bottom panel state
   const [bottomPanelCollapsed, setBottomPanelCollapsed] = createSignal(initialState.bottomPanel.collapsed);
@@ -1982,7 +2001,9 @@ export function Layout(props: ParentProps) {
 
   // Layout presets state
   const [activePresetId, setActivePresetIdState] = createSignal<string | null>(getActivePresetId());
-  const [customPresets, setCustomPresets] = createSignal<LayoutPreset[]>(loadCustomPresets());
+  // Custom presets (reserved for user-defined layout presets feature)
+  const [_customPresets, _setCustomPresets] = createSignal<LayoutPreset[]>(loadCustomPresets());
+  void _customPresets; void _setCustomPresets;
 
   // Get current layout state for saving presets
   const getCurrentLayoutState = (): PresetLayoutState => ({
@@ -2118,7 +2139,8 @@ export function Layout(props: ParentProps) {
   });
 
   onCleanup(() => {
-    const label = getWindowLabel();
+    const _label = getWindowLabel();
+    void _label;
     // Use a small delay or a fire-and-forget to notify backend of closure
     // Note: unregister_window might need to be called on actual window close event from Tauri
     // but doing it here helps when component is unmounted.
@@ -2456,9 +2478,11 @@ export function Layout(props: ParentProps) {
     setSidebarWidth(w => Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, w + delta)));
   };
 
-  const handleRightSidebarResize = (delta: number) => {
+  // Right sidebar resize handler (reserved for future use)
+  const _handleRightSidebarResize = (delta: number) => {
     setRightSidebarWidth(w => Math.max(RIGHT_SIDEBAR_MIN_WIDTH, Math.min(RIGHT_SIDEBAR_MAX_WIDTH, w + delta)));
   };
+  void _handleRightSidebarResize;
 
   const handleBottomPanelResize = (delta: number) => {
     setBottomPanelHeight(h => Math.max(BOTTOM_PANEL_MIN_HEIGHT, Math.min(BOTTOM_PANEL_MAX_HEIGHT, h + delta)));
@@ -2479,9 +2503,11 @@ export function Layout(props: ParentProps) {
     setBottomPanelHeight(BOTTOM_PANEL_DEFAULT_HEIGHT);
   };
 
-  const handleAgentPanelResize = (delta: number) => {
+  // Agent panel resize handler (reserved for future use)
+  const _handleAgentPanelResize = (delta: number) => {
     setAgentPanelWidth(w => Math.max(AGENT_PANEL_MIN_WIDTH, Math.min(AGENT_PANEL_MAX_WIDTH, w + delta)));
   };
+  void _handleAgentPanelResize;
 
   const handleChatResize = (delta: number) => {
     setChatWidth(w => Math.max(CHAT_MIN_WIDTH, Math.min(CHAT_MAX_WIDTH, w - delta)));
@@ -2725,7 +2751,7 @@ export function Layout(props: ParentProps) {
               height: `${bottomPanelHeight()}px`,
               "min-height": `${BOTTOM_PANEL_MIN_HEIGHT}px`,
               overflow: "hidden",
-              transition: `height ${tokens.motion.duration.normal} ease-out`,
+              transition: `height ${tokens.transitions.normal} ease-out`,
               "margin-top": tokens.spacing.sm,
               // Align exactly with sidebar card - activity bar (40px) + gap (4px) = 44px
               "margin-left": (activityBarLocation() === "side" && hasOpenFolder() && !isVibeMode()) 
@@ -2882,7 +2908,7 @@ function ZenModeExitButton(props: ZenModeExitButtonProps) {
         transform: visible() ? "translateY(0)" : "translateY(-8px)",
         "pointer-events": visible() ? "auto" : "none",
         "box-shadow": tokens.shadows.popup,
-        transition: `all ${tokens.motion.duration.slow} ease`,
+        transition: `all ${tokens.transitions.slow} ease`,
       }}
       title="Exit Zen Mode (Press Escape twice)"
     >

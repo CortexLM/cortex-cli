@@ -13,7 +13,7 @@
  * =============================================================================
  */
 
-import { createStore, produce, SetStoreFunction } from "solid-js/store";
+import { createStore, produce } from "solid-js/store";
 import { createEffect, batch } from "solid-js";
 
 // =============================================================================

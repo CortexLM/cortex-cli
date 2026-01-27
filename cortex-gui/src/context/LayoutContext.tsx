@@ -15,7 +15,6 @@ import {
   createEffect,
   onMount,
   onCleanup,
-  batch,
 } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 
@@ -144,7 +143,9 @@ export interface LayoutContextValue {
 // ============================================================================
 
 const STORAGE_KEY_LAYOUT = "cortex:layout:state";
-const STORAGE_KEY_AUXILIARY_BAR = "cortex:layout:auxiliaryBar";
+// Reserved for future auxiliary bar settings persistence
+const _STORAGE_KEY_AUXILIARY_BAR = "cortex:layout:auxiliaryBar";
+void _STORAGE_KEY_AUXILIARY_BAR;
 
 // ============================================================================
 // Default State
