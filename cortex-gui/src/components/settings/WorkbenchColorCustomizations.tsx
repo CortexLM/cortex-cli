@@ -5,14 +5,14 @@
  * Allows users to override theme colors for the entire workbench UI.
  */
 
-import { createSignal, createMemo, Show, For, batch } from "solid-js";
+import { createSignal, createMemo, Show, For } from "solid-js";
 import {
   useColorCustomizations,
   type ColorKeyInfo,
   type ColorCustomization,
 } from "@/context/ColorCustomizationsContext";
 import { useTheme } from "@/context/ThemeContext";
-import { SectionHeader, Button } from "./FormComponents";
+import { Button } from "./FormComponents";
 
 // ============================================================================
 // Types
@@ -247,7 +247,7 @@ function CategoryGroup(props: {
 
 export function WorkbenchColorCustomizations() {
   const colorCustomizations = useColorCustomizations();
-  const { theme, effectiveTheme } = useTheme();
+  const { effectiveTheme } = useTheme();
   
   const [activeTab, setActiveTab] = createSignal<Tab>("global");
   const [categoryFilter, setCategoryFilter] = createSignal<CategoryFilter>("all");

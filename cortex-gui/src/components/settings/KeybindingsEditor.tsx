@@ -1,18 +1,13 @@
 import { createSignal, createMemo, For, Show, onMount, onCleanup, JSX } from "solid-js";
-import { useKeymap, keyboardEventToKeystroke, Keystroke, Keybinding, CommandBinding } from "../../context/KeymapContext";
+import { useKeymap, Keystroke, Keybinding, CommandBinding } from "../../context/KeymapContext";
 import {
-  KeybindingItem,
   KeybindingSource,
   KeybindingSortField,
   KeybindingSortOrder,
   RecordedKey,
-  KeybindingConflict,
 } from "../../types/keybindings";
 import {
-  parseKeybinding,
-  normalizeKeybinding,
   detectConflicts,
-  KeybindingConflict as ResolverConflict,
 } from "../../utils/keybindingResolver";
 
 // ============================================================================
@@ -427,37 +422,6 @@ const styles = {
 // ============================================================================
 // Helper Functions
 // ============================================================================
-
-function formatKeystrokeDisplay(keystroke: Keystroke): string {
-  const parts: string[] = [];
-  if (keystroke.modifiers.ctrl) parts.push("Ctrl");
-  if (keystroke.modifiers.alt) parts.push("Alt");
-  if (keystroke.modifiers.shift) parts.push("Shift");
-  if (keystroke.modifiers.meta) parts.push("Meta");
-
-  let keyDisplay = keystroke.key;
-  const keyMap: Record<string, string> = {
-    ArrowUp: "\u2191",
-    ArrowDown: "\u2193",
-    ArrowLeft: "\u2190",
-    ArrowRight: "\u2192",
-    Escape: "Esc",
-    Backspace: "\u232B",
-    Delete: "Del",
-    Enter: "\u21B5",
-    Tab: "\u21E5",
-    " ": "Space",
-  };
-
-  if (keyMap[keystroke.key]) {
-    keyDisplay = keyMap[keystroke.key];
-  } else if (keystroke.key.length === 1) {
-    keyDisplay = keystroke.key.toUpperCase();
-  }
-
-  parts.push(keyDisplay);
-  return parts.join("+");
-}
 
 function formatRecordedKey(key: RecordedKey): string {
   const parts: string[] = [];

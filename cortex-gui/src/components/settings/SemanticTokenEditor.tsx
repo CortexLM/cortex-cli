@@ -1,4 +1,4 @@
-import { Show, For, createSignal, createMemo, createEffect, JSX } from "solid-js";
+import { Show, For, createSignal, createMemo, createEffect } from "solid-js";
 import { Icon } from '../ui/Icon';
 import {
   useSemanticTokenCustomizations,
@@ -59,7 +59,7 @@ export function SemanticTokenEditor(props: SemanticTokenEditorProps) {
         continue;
       }
 
-      const { type, modifiers } = parseTokenSelector(rule.selector);
+      const { type } = parseTokenSelector(rule.selector);
       
       if (type === null) {
         // Wildcard rules (*.deprecated, etc.)
@@ -311,7 +311,7 @@ function SemanticTokenRuleRow(props: SemanticTokenRuleRowProps) {
   });
 
   // Parse selector for display
-  const { type, modifiers } = parseTokenSelector(props.selector);
+  const { type } = parseTokenSelector(props.selector);
 
   // Get type info
   const typeInfo = type ? SEMANTIC_TOKEN_TYPE_INFO.find(t => t.type === type) : null;

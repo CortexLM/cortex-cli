@@ -20,11 +20,9 @@ import {
   createSignal,
   createMemo,
   createEffect,
-  type JSX,
   type Component,
 } from "solid-js";
 import { Icon } from '../ui/Icon';
-import type { ObjectSettingValue } from "@/types/settings";
 import { tokens } from "@/design-system/tokens";
 import { Button, Input, Text, Badge, Toggle } from "@/components/ui";
 
@@ -1164,7 +1162,7 @@ export const ObjectSettingWidget: Component<ObjectSettingWidgetProps> = (props) 
                     display: "flex",
                     "align-items": "center",
                     gap: "4px",
-                    "border-radius": tokens.radius.xs,
+                    "border-radius": tokens.radius.sm,
                     "font-size": "11px",
                   }}
                 >
@@ -1182,7 +1180,7 @@ export const ObjectSettingWidget: Component<ObjectSettingWidgetProps> = (props) 
                     display: "flex",
                     "align-items": "center",
                     gap: "4px",
-                    "border-radius": tokens.radius.xs,
+                    "border-radius": tokens.radius.sm,
                     "font-size": "11px",
                   }}
                 >
