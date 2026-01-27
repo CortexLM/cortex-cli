@@ -29,8 +29,8 @@ pub struct BufferSnapshot {
 /// A cell in the snapshot.
 #[derive(Debug, Clone, Default)]
 pub struct SnapshotCell {
-    /// The character
-    pub character: char,
+    /// The symbol (can be multi-character for grapheme clusters)
+    pub symbol: String,
 
     /// Foreground color
     pub fg: Option<Color>,
@@ -46,7 +46,17 @@ impl SnapshotCell {
     /// Create a new snapshot cell.
     pub fn new(character: char) -> Self {
         Self {
-            character,
+            symbol: character.to_string(),
+            fg: None,
+            bg: None,
+            attributes: TextAttributes::empty(),
+        }
+    }
+
+    /// Create a new snapshot cell from a string symbol.
+    pub fn from_symbol(symbol: impl Into<String>) -> Self {
+        Self {
+            symbol: symbol.into(),
             fg: None,
             bg: None,
             attributes: TextAttributes::empty(),
@@ -56,11 +66,26 @@ impl SnapshotCell {
     /// Create from a style.
     pub fn with_style(character: char, style: Style) -> Self {
         Self {
-            character,
+            symbol: character.to_string(),
             fg: style.fg,
             bg: style.bg,
             attributes: style.attributes,
         }
+    }
+
+    /// Create from a symbol and style.
+    pub fn symbol_with_style(symbol: impl Into<String>, style: Style) -> Self {
+        Self {
+            symbol: symbol.into(),
+            fg: style.fg,
+            bg: style.bg,
+            attributes: style.attributes,
+        }
+    }
+
+    /// Get the first character of the symbol (for backward compatibility).
+    pub fn character(&self) -> char {
+        self.symbol.chars().next().unwrap_or(' ')
     }
 }
 
@@ -86,7 +111,7 @@ impl BufferSnapshot {
             if let Some(row) = buffer.row(y) {
                 for cell in row {
                     cells.push(SnapshotCell {
-                        character: cell.character,
+                        symbol: cell.character.to_string(),
                         fg: Some(cell.fg),
                         bg: Some(cell.bg),
                         attributes: cell.attributes,
@@ -113,8 +138,8 @@ impl BufferSnapshot {
         for y in area.y..area.y + height {
             for x in area.x..area.x + width {
                 let cell = buffer.cell((x, y)).cloned().unwrap_or_default();
-                let symbol = cell.symbol();
-                let ch = symbol.chars().next().unwrap_or(' ');
+                // Use the full symbol to preserve multi-character graphemes and Unicode
+                let symbol = cell.symbol().to_string();
 
                 // Convert ratatui colors to our format
                 let fg = ratatui_color_to_color(cell.fg);
@@ -136,7 +161,7 @@ impl BufferSnapshot {
                 }
 
                 cells.push(SnapshotCell {
-                    character: ch,
+                    symbol,
                     fg,
                     bg,
                     attributes,
@@ -192,7 +217,8 @@ impl BufferSnapshot {
                     if config.show_cursor && self.cursor == Some((x, y)) {
                         line.push(config.cursor_char);
                     } else {
-                        line.push(cell.character);
+                        // Use the full symbol to preserve Unicode and graphemes
+                        line.push_str(&cell.symbol);
                     }
                 } else {
                     line.push(' ');
@@ -272,7 +298,8 @@ impl BufferSnapshot {
                     if config.show_cursor && self.cursor == Some((x, y)) {
                         line.push(config.cursor_char);
                     } else {
-                        line.push(cell.character);
+                        // Use the full symbol to preserve Unicode and graphemes
+                        line.push_str(&cell.symbol);
                     }
                 } else {
                     line.push(' ');
@@ -615,7 +642,8 @@ mod tests {
         snapshot.set(5, 5, cell.clone());
 
         let retrieved = snapshot.get(5, 5).unwrap();
-        assert_eq!(retrieved.character, 'X');
+        assert_eq!(retrieved.symbol, "X");
+        assert_eq!(retrieved.character(), 'X');
     }
 
     #[test]
