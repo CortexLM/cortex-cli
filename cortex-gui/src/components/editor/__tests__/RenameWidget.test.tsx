@@ -11,9 +11,7 @@ import {
   fireEvent, 
   createMockMonaco, 
   createMockMonacoEditor,
-  waitFor,
   nextTick,
-  type,
 } from "@/test/utils";
 import { 
   RenameWidget, 
