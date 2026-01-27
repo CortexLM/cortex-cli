@@ -390,3 +390,19 @@ jobs:
             artifacts/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ==========================================================================
+  # Publish CLI to R2
+  # ==========================================================================
+  publish-r2:
+    name: Publish to R2
+    needs: [prepare, build-cli, release]
+    if: needs.prepare.outputs.build_cli == 'true' && needs.build-cli.result == 'success'
+    uses: ./.github/workflows/publish-r2.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+      channel: ${{ contains(needs.prepare.outputs.version, '-') && 'beta' || 'stable' }}
+    secrets:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
