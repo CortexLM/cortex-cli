@@ -1,4 +1,4 @@
-import { createMemo, Show } from "solid-js";
+import { createMemo } from "solid-js";
 import { getFileIcon, getFolderIconExpanded } from "@/utils/fileIcons";
 
 interface FileIconProps {

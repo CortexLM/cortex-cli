@@ -1,6 +1,6 @@
 import { Component, Show, For, createSignal, createMemo, onMount } from "solid-js";
 import { useExtensions, Extension, MarketplaceExtension } from "../../context/ExtensionsContext";
-import { ExtensionCard, ViewMode, ViewportMode } from "./ExtensionCard";
+import { ExtensionCard, ViewMode } from "./ExtensionCard";
 import { ExtensionDetail, ExtensionDetailData, MOCK_EXTENSION_DETAIL } from "./ExtensionDetail";
 import { tokens } from "@/design-system/tokens";
 import "../../styles/extensions.css";
