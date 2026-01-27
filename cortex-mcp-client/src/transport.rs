@@ -269,12 +269,21 @@ impl StdioTransport {
         drop(process_guard);
 
         // Wait for response with timeout
-        let response = tokio::time::timeout(Duration::from_secs(30), rx)
-            .await
-            .context("Request timeout")?
-            .context("Response channel closed")?;
+        // Use tokio::select! to properly cancel the pending request on timeout
+        let timeout_future = tokio::time::sleep(Duration::from_secs(30));
+        tokio::pin!(timeout_future);
 
-        Ok(response)
+        tokio::select! {
+            response = rx => {
+                response.context("Response channel closed")
+            }
+            _ = &mut timeout_future => {
+                // On timeout, remove the pending request to prevent orphaned operations
+                // This ensures the request handler won't try to send a response later
+                self.pending_responses.write().await.remove(&request_id);
+                Err(anyhow!("MCP tool request timed out after 30s. The in-flight request has been cancelled."))
+            }
+        }
     }
 
     /// Send a notification (no response expected).

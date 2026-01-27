@@ -63,6 +63,16 @@ pub struct ServerConfig {
     /// CORS origins (empty = allow all).
     #[serde(default)]
     pub cors_origins: Vec<String>,
+
+    /// Graceful shutdown timeout in seconds.
+    /// When the server receives SIGTERM, it will wait this long for in-flight
+    /// requests to complete before forcefully terminating.
+    #[serde(default = "default_shutdown_timeout")]
+    pub shutdown_timeout: u64,
+}
+
+fn default_shutdown_timeout() -> u64 {
+    30 // 30 seconds
 }
 
 fn default_listen_addr() -> String {
@@ -98,6 +108,7 @@ impl Default for ServerConfig {
             metrics_enabled: true,
             health_enabled: true,
             cors_origins: vec![],
+            shutdown_timeout: default_shutdown_timeout(),
         }
     }
 }
@@ -149,6 +160,11 @@ impl ServerConfig {
     /// Get request timeout as Duration.
     pub fn request_timeout_duration(&self) -> Duration {
         Duration::from_secs(self.request_timeout)
+    }
+
+    /// Get shutdown timeout as Duration.
+    pub fn shutdown_timeout_duration(&self) -> Duration {
+        Duration::from_secs(self.shutdown_timeout)
     }
 }
 

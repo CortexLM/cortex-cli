@@ -74,6 +74,10 @@ fn find_up_uncached(start_dir: &Path, filename: &str) -> Option<PathBuf> {
         current = canonical;
     }
 
+    // Get the device ID of the starting directory to detect mount point boundaries
+    #[cfg(unix)]
+    let start_device = get_device_id(&current);
+
     loop {
         let candidate = current.join(filename);
         trace!(path = %candidate.display(), "Checking for config file");
@@ -91,6 +95,24 @@ fn find_up_uncached(start_dir: &Path, filename: &str) -> Option<PathBuf> {
         // Move to parent directory
         match current.parent() {
             Some(parent) if parent != current => {
+                // Check for mount point boundary (Unix only)
+                #[cfg(unix)]
+                {
+                    if let Some(start_dev) = start_device {
+                        if let Some(parent_dev) = get_device_id(parent) {
+                            if start_dev != parent_dev {
+                                // Crossed a mount point boundary
+                                debug!(
+                                    path = %current.display(),
+                                    parent = %parent.display(),
+                                    "Config inheritance stopped at mount point boundary. \
+                                     Parent directory is on a different filesystem."
+                                );
+                                break;
+                            }
+                        }
+                    }
+                }
                 current = parent.to_path_buf();
             }
             _ => break,
@@ -98,6 +120,14 @@ fn find_up_uncached(start_dir: &Path, filename: &str) -> Option<PathBuf> {
     }
 
     None
+}
+
+/// Get the device ID of a path (Unix only).
+/// Returns None if the metadata cannot be read.
+#[cfg(unix)]
+fn get_device_id(path: &Path) -> Option<u64> {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata(path).ok().map(|m| m.dev())
 }
 
 /// Check if a directory is a project root.

@@ -1141,6 +1141,35 @@ pub fn resolve_model_alias(model: &str) -> &str {
         .unwrap_or(model)
 }
 
+/// Resolves a model alias with user-defined aliases taking priority.
+///
+/// This function checks user-defined aliases first, then falls back to built-in aliases.
+/// User-defined aliases always take precedence over built-in ones, ensuring that
+/// custom alias configurations work correctly regardless of default model changes.
+///
+/// # Arguments
+///
+/// * `model` - The model name or alias to resolve
+/// * `user_aliases` - User-defined aliases from config (alias -> full model name)
+///
+/// # Returns
+///
+/// The resolved model name, or the input if no alias matches.
+pub fn resolve_model_alias_with_user_aliases<'a>(
+    model: &'a str,
+    user_aliases: &'a std::collections::HashMap<String, String>,
+) -> &'a str {
+    // Check user-defined aliases first (case-insensitive)
+    for (alias, resolved) in user_aliases {
+        if alias.eq_ignore_ascii_case(model) {
+            return resolved.as_str();
+        }
+    }
+
+    // Fall back to built-in aliases
+    resolve_model_alias(model)
+}
+
 /// Returns a list of all available model aliases.
 pub fn list_model_aliases() -> &'static [ModelAlias] {
     MODEL_ALIASES

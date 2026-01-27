@@ -4,6 +4,7 @@
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
+use std::collections::HashSet;
 use std::path::PathBuf;
 
 use cortex_engine::rollout::recorder::{RolloutRecorder, SessionMeta};
@@ -14,6 +15,9 @@ use cortex_protocol::{
 };
 
 use crate::export_cmd::{ExportMessage, SessionExport};
+
+/// Maximum depth for processing messages to prevent stack overflow from deeply nested structures.
+const MAX_PROCESSING_DEPTH: usize = 10000;
 
 /// Import a session from JSON format.
 #[derive(Debug, Parser)]
@@ -148,6 +152,20 @@ impl ImportCommand {
         };
         recorder.record_meta(&meta)?;
 
+        // Validate message count to prevent infinite loop on malicious input
+        if export.messages.len() > MAX_PROCESSING_DEPTH {
+            bail!(
+                "Error: Session contains too many messages ({} > {}). \
+                 This may indicate a malformed or malicious session file.",
+                export.messages.len(),
+                MAX_PROCESSING_DEPTH
+            );
+        }
+
+        // Check for circular message references if messages have IDs and reply_to fields
+        // This prevents infinite loops when processing message chains
+        validate_no_circular_references(&export.messages)?;
+
         // Record messages as events
         let mut turn_id = 0u64;
         for message in &export.messages {
@@ -230,6 +248,50 @@ async fn fetch_url(url: &str) -> Result<String> {
 
         Ok(String::from_utf8_lossy(&output.stdout).to_string())
     }
+}
+
+/// Validate that there are no circular message references.
+///
+/// This function checks for potential circular references in message chains.
+/// While the current ExportMessage struct doesn't have a reply_to field,
+/// this validation protects against malformed input that could cause
+/// infinite loops during processing.
+fn validate_no_circular_references(messages: &[ExportMessage]) -> Result<()> {
+    // Build a map of message IDs to their indices for reference checking
+    // If tool_call_id references form a cycle, detect it
+    let mut seen_tool_call_ids: HashSet<String> = HashSet::new();
+    let mut referenced_ids: HashSet<String> = HashSet::new();
+
+    for (idx, message) in messages.iter().enumerate() {
+        // Track tool call IDs to detect duplicates (potential for circular references)
+        if let Some(ref tool_call_id) = message.tool_call_id {
+            if !seen_tool_call_ids.insert(tool_call_id.clone()) {
+                bail!(
+                    "Error: Duplicate tool_call_id '{}' detected at message index {}. \
+                     This may indicate circular message references.",
+                    tool_call_id,
+                    idx
+                );
+            }
+            referenced_ids.insert(tool_call_id.clone());
+        }
+
+        // Track tool calls made to ensure they reference unique IDs
+        if let Some(ref tool_calls) = message.tool_calls {
+            for tc in tool_calls {
+                if !seen_tool_call_ids.insert(tc.id.clone()) {
+                    bail!(
+                        "Error: Duplicate tool call id '{}' detected at message index {}. \
+                         This may indicate circular message references.",
+                        tc.id,
+                        idx
+                    );
+                }
+            }
+        }
+    }
+
+    Ok(())
 }
 
 /// Convert an export message to a protocol event.

@@ -194,6 +194,9 @@ pub fn merge_configs(global: ConfigToml, project: Option<ConfigToml>) -> ConfigT
 
         // Small model for lightweight tasks: project overrides global
         small_model: project.small_model.or(global.small_model),
+
+        // Model aliases: additive merge (project overrides global for same alias)
+        model_aliases: merge_hash_maps(global.model_aliases, project.model_aliases),
     }
 }
 

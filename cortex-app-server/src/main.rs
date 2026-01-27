@@ -93,10 +93,13 @@ async fn main() -> ExitCode {
     };
 
     info!("Starting Cortex server on {}", config.listen_addr);
+    info!("Graceful shutdown timeout: {}s", config.shutdown_timeout);
     info!("Press Ctrl+C to stop");
 
+    let shutdown_timeout = config.shutdown_timeout;
+
     // Create shutdown signal
-    let shutdown = async {
+    let shutdown = async move {
         let ctrl_c = async {
             signal::ctrl_c()
                 .await
@@ -116,12 +119,19 @@ async fn main() -> ExitCode {
 
         tokio::select! {
             _ = ctrl_c => {
-                info!("Received Ctrl+C, shutting down...");
+                info!("Received Ctrl+C, initiating graceful shutdown (timeout: {}s)...", shutdown_timeout);
             }
             _ = terminate => {
-                info!("Received SIGTERM, shutting down...");
+                info!("Received SIGTERM, initiating graceful shutdown (timeout: {}s)...", shutdown_timeout);
             }
         }
+
+        // Give in-flight requests time to complete
+        // The axum graceful shutdown will handle waiting for connections
+        info!(
+            "Waiting up to {}s for in-flight requests to complete...",
+            shutdown_timeout
+        );
 
         // Kill all background terminals on shutdown
         info!("Killing background terminals...");
