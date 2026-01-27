@@ -38,6 +38,11 @@ pub struct ListModelsArgs {
     /// Output as JSON
     #[arg(long)]
     pub json: bool,
+
+    /// Filter by capability (vision, tools, streaming, json_mode).
+    /// Use 'no-' prefix to filter for models without a capability (e.g., no-vision).
+    #[arg(long = "capabilities", value_name = "CAPABILITY")]
+    pub capabilities: Option<String>,
 }
 
 /// Model information for display.
@@ -68,10 +73,12 @@ impl ModelsCli {
     /// Run the models command.
     pub async fn run(self) -> Result<()> {
         match self.subcommand {
-            Some(ModelsSubcommand::List(args)) => run_list(args.provider, args.json).await,
+            Some(ModelsSubcommand::List(args)) => {
+                run_list(args.provider, args.json, args.capabilities).await
+            }
             None => {
                 // Default: list models with optional provider filter
-                run_list(self.provider, self.json).await
+                run_list(self.provider, self.json, None).await
             }
         }
     }
@@ -364,11 +371,55 @@ fn get_available_models() -> Vec<ModelInfo> {
     ]
 }
 
-async fn run_list(provider_filter: Option<String>, json: bool) -> Result<()> {
+/// Parse a capability filter string and return (capability_name, should_have_capability).
+///
+/// Examples:
+/// - "vision" -> ("vision", true) - models WITH vision
+/// - "no-vision" -> ("vision", false) - models WITHOUT vision
+fn parse_capability_filter(filter: &str) -> Option<(String, bool)> {
+    let filter = filter.trim().to_lowercase();
+
+    // Handle "no-" prefix for negation
+    if let Some(cap) = filter.strip_prefix("no-") {
+        match cap {
+            "vision" | "tools" | "streaming" | "json_mode" | "json-mode" => {
+                Some((cap.to_string(), false))
+            }
+            _ => None,
+        }
+    } else {
+        match filter.as_str() {
+            "vision" | "tools" | "streaming" | "json_mode" | "json-mode" => {
+                Some((filter.clone(), true))
+            }
+            _ => None,
+        }
+    }
+}
+
+/// Check if a model matches a capability filter.
+fn model_matches_capability(model: &ModelInfo, capability: &str, should_have: bool) -> bool {
+    let has_capability = match capability {
+        "vision" => model.capabilities.vision,
+        "tools" => model.capabilities.tools,
+        "streaming" => model.capabilities.streaming,
+        "json_mode" | "json-mode" => model.capabilities.json_mode,
+        _ => return true, // Unknown capability, don't filter
+    };
+
+    // Match if the model's capability status matches what we want
+    has_capability == should_have
+}
+
+async fn run_list(
+    provider_filter: Option<String>,
+    json: bool,
+    capabilities_filter: Option<String>,
+) -> Result<()> {
     let models = get_available_models();
 
     // Filter by provider if specified
-    let filtered: Vec<_> = if let Some(ref provider) = provider_filter {
+    let mut filtered: Vec<_> = if let Some(ref provider) = provider_filter {
         let provider_lower = provider.to_lowercase();
         models
             .into_iter()
@@ -377,6 +428,21 @@ async fn run_list(provider_filter: Option<String>, json: bool) -> Result<()> {
     } else {
         models
     };
+
+    // Filter by capabilities if specified
+    if let Some(ref cap_filter) = capabilities_filter {
+        if let Some((capability, should_have)) = parse_capability_filter(cap_filter) {
+            filtered.retain(|m| model_matches_capability(m, &capability, should_have));
+        } else {
+            eprintln!(
+                "Warning: Unknown capability '{}'. Valid options: vision, tools, streaming, json_mode",
+                cap_filter
+            );
+            eprintln!(
+                "Use 'no-' prefix to filter for models WITHOUT a capability (e.g., no-vision)"
+            );
+        }
+    }
 
     if json {
         let json_output = serde_json::to_string_pretty(&filtered)?;

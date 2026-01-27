@@ -31,6 +31,9 @@ pub enum AgentSubcommand {
     /// Create a new agent interactively.
     Create(CreateArgs),
 
+    /// Edit an existing agent in your default editor.
+    Edit(EditArgs),
+
     /// Remove a user-defined agent.
     Remove(RemoveArgs),
 }
@@ -111,6 +114,17 @@ pub struct CreateArgs {
     /// Model to use for AI generation (default: gpt-4o).
     #[arg(long, default_value = "gpt-4o")]
     pub model: String,
+}
+
+/// Arguments for edit command.
+#[derive(Debug, Parser)]
+pub struct EditArgs {
+    /// Name of the agent to edit.
+    pub name: String,
+
+    /// Editor to use (defaults to $EDITOR or $VISUAL).
+    #[arg(short, long)]
+    pub editor: Option<String>,
 }
 
 /// Arguments for remove command.
@@ -288,6 +302,7 @@ impl AgentCli {
             AgentSubcommand::List(args) => run_list(args).await,
             AgentSubcommand::Show(args) => run_show(args).await,
             AgentSubcommand::Create(args) => run_create(args).await,
+            AgentSubcommand::Edit(args) => run_edit(args).await,
             AgentSubcommand::Remove(args) => run_remove(args).await,
         }
     }
@@ -1229,6 +1244,121 @@ mode: {mode}
     println!("\n   Use 'Cortex Agent show {name}' to view details.");
 
     Ok(())
+}
+
+/// Edit agent command.
+///
+/// Opens the agent file in the user's default editor, then validates the file
+/// after editing. If validation fails, offers to re-open the editor to fix issues.
+async fn run_edit(args: EditArgs) -> Result<()> {
+    let agents = load_all_agents()?;
+
+    let agent = agents
+        .iter()
+        .find(|a| a.name == args.name)
+        .ok_or_else(|| anyhow::anyhow!("Agent '{}' not found", args.name))?;
+
+    if agent.native {
+        bail!(
+            "Cannot edit built-in agent '{}'.\n\n\
+            Built-in agents are part of the Cortex core and cannot be modified.\n\
+            To customize this agent, create a copy:\n\
+            cortex agent create my-{}",
+            args.name,
+            args.name
+        );
+    }
+
+    let path = agent
+        .path
+        .as_ref()
+        .ok_or_else(|| anyhow::anyhow!("Agent '{}' has no file path", args.name))?;
+
+    // Determine the editor to use
+    let editor = args
+        .editor
+        .or_else(|| std::env::var("VISUAL").ok())
+        .or_else(|| std::env::var("EDITOR").ok())
+        .unwrap_or_else(|| {
+            if cfg!(windows) {
+                "notepad".to_string()
+            } else {
+                "vi".to_string()
+            }
+        });
+
+    // Make a backup of the original file
+    let backup_content = std::fs::read_to_string(path)
+        .with_context(|| format!("Failed to read agent file: {}", path.display()))?;
+
+    loop {
+        // Open the editor
+        println!("Opening {} in {}...", path.display(), editor);
+        let status = std::process::Command::new(&editor)
+            .arg(path)
+            .status()
+            .with_context(|| format!("Failed to launch editor: {}", editor))?;
+
+        if !status.success() {
+            bail!("Editor exited with error");
+        }
+
+        // Read and validate the edited file
+        let content = std::fs::read_to_string(path)
+            .with_context(|| format!("Failed to read edited file: {}", path.display()))?;
+
+        // Try to parse the frontmatter to validate
+        match parse_frontmatter(&content) {
+            Ok((frontmatter, _body)) => {
+                // Validate required fields
+                if frontmatter.name.trim().is_empty() {
+                    eprintln!("\nError: Agent name cannot be empty.");
+                } else if !frontmatter
+                    .name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+                {
+                    eprintln!(
+                        "\nError: Agent name must contain only alphanumeric characters, hyphens, and underscores."
+                    );
+                } else {
+                    // Validation passed
+                    println!("\nAgent '{}' updated successfully!", frontmatter.name);
+                    return Ok(());
+                }
+            }
+            Err(e) => {
+                eprintln!("\nError: Invalid agent configuration: {}", e);
+            }
+        }
+
+        // Validation failed - offer to re-edit or rollback
+        print!(
+            "Would you like to (e)dit again, (r)ollback to original, or (k)eep invalid file? [e/r/k]: "
+        );
+        io::stdout().flush()?;
+
+        let mut input = String::new();
+        io::stdin().lock().read_line(&mut input)?;
+
+        match input.trim().to_lowercase().as_str() {
+            "r" | "rollback" => {
+                // Restore the backup
+                std::fs::write(path, &backup_content)
+                    .with_context(|| format!("Failed to restore backup: {}", path.display()))?;
+                println!("Rolled back to original version.");
+                return Ok(());
+            }
+            "k" | "keep" => {
+                eprintln!("Warning: Keeping invalid configuration. The agent may fail to load.");
+                return Ok(());
+            }
+            _ => {
+                // Default: re-edit
+                continue;
+            }
+        }
+    }
 }
 
 /// Remove agent command.

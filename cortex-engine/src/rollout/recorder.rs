@@ -4,7 +4,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{BufWriter, Write};
 use std::path::PathBuf;
 
-use chrono::Utc;
+use chrono::{SecondsFormat, Utc};
 use cortex_protocol::{ConversationId, Event, EventMsg};
 use serde::Serialize;
 
@@ -57,7 +57,8 @@ impl RolloutRecorder {
     /// Record a session metadata entry.
     pub fn record_meta(&mut self, meta: &SessionMeta) -> Result<()> {
         self.write_entry(&RolloutLine {
-            timestamp: Utc::now().to_rfc3339(),
+            // Use microsecond precision for unambiguous message ordering
+            timestamp: Utc::now().to_rfc3339_opts(SecondsFormat::Micros, true),
             item: RolloutItem::SessionMeta(meta.clone()),
         })
     }
@@ -65,7 +66,8 @@ impl RolloutRecorder {
     /// Record an event.
     pub fn record_event(&mut self, event: &Event) -> Result<()> {
         self.write_entry(&RolloutLine {
-            timestamp: Utc::now().to_rfc3339(),
+            // Use microsecond precision for unambiguous message ordering
+            timestamp: Utc::now().to_rfc3339_opts(SecondsFormat::Micros, true),
             item: RolloutItem::EventMsg(event.msg.clone()),
         })
     }

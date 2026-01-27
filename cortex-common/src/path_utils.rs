@@ -387,6 +387,24 @@ mod tests {
     }
 
     #[test]
+    fn test_expand_home_path_tilde_in_middle() {
+        // Tilde in the middle of a path should NOT be expanded
+        // This tests the case where a username contains a tilde (e.g., /home/test~user)
+        let path = Path::new("/home/test~user/.cortex");
+        let expanded = expand_home_path(path).unwrap();
+        // Path should be unchanged since tilde is not at the start
+        assert_eq!(expanded, PathBuf::from("/home/test~user/.cortex"));
+    }
+
+    #[test]
+    fn test_expand_home_path_tilde_in_filename() {
+        // Tilde in a filename should NOT be expanded
+        let path = Path::new("/home/user/backup~file.txt");
+        let expanded = expand_home_path(path).unwrap();
+        assert_eq!(expanded, PathBuf::from("/home/user/backup~file.txt"));
+    }
+
+    #[test]
     fn test_validate_path_safe_within_root() {
         let temp_dir = TempDir::new().unwrap();
         let root = temp_dir.path();
