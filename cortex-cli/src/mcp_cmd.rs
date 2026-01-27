@@ -324,6 +324,11 @@ pub enum McpSubcommand {
     /// Add a global MCP server entry.
     Add(AddArgs),
 
+    /// Add a pre-configured MCP server from templates.
+    /// Templates provide ready-to-use configurations for popular services.
+    #[command(visible_alias = "template")]
+    AddTemplate(AddTemplateArgs),
+
     /// Remove a global MCP server entry.
     #[command(visible_alias = "rm")]
     Remove(RemoveArgs),
@@ -345,6 +350,13 @@ pub enum McpSubcommand {
 
     /// Debug and test an MCP server connection.
     Debug(DebugArgs),
+
+    /// Manage MCP server groups for batch operations.
+    Group(GroupCommand),
+
+    /// Call/invoke a specific tool on an MCP server for testing.
+    /// Useful for debugging tool implementations.
+    Call(CallArgs),
 }
 
 /// Arguments for list command.
@@ -579,6 +591,119 @@ pub struct DebugArgs {
     /// Displays the age of cached health status if available.
     #[arg(long)]
     pub show_cache_info: bool,
+
+    /// Show full tool schemas including input parameters and return types.
+    /// By default, only tool names and descriptions are shown.
+    #[arg(long)]
+    pub show_schemas: bool,
+}
+
+/// Arguments for add-template command.
+#[derive(Debug, Parser)]
+pub struct AddTemplateArgs {
+    /// Name of the template to use.
+    /// Available templates: github, gitlab, slack, filesystem, sqlite, postgres
+    pub template: String,
+
+    /// Custom name for the server (defaults to template name).
+    #[arg(long)]
+    pub name: Option<String>,
+
+    /// Force overwrite existing server configuration.
+    #[arg(short, long)]
+    pub force: bool,
+}
+
+/// Group command with subcommands.
+#[derive(Debug, Parser)]
+pub struct GroupCommand {
+    #[command(subcommand)]
+    pub action: GroupSubcommand,
+}
+
+/// Group subcommands.
+#[derive(Debug, clap::Subcommand)]
+pub enum GroupSubcommand {
+    /// Create a new server group.
+    Create(GroupCreateArgs),
+
+    /// List all server groups.
+    List(GroupListArgs),
+
+    /// Enable all servers in a group.
+    Enable(GroupEnableArgs),
+
+    /// Disable all servers in a group.
+    Disable(GroupDisableArgs),
+
+    /// Delete a server group.
+    Delete(GroupDeleteArgs),
+}
+
+/// Arguments for group create command.
+#[derive(Debug, Parser)]
+pub struct GroupCreateArgs {
+    /// Name for the new group.
+    pub name: String,
+
+    /// Comma-separated list of server names to include.
+    #[arg(long, value_delimiter = ',')]
+    pub servers: Vec<String>,
+}
+
+/// Arguments for group list command.
+#[derive(Debug, Parser)]
+pub struct GroupListArgs {
+    /// Output as JSON.
+    #[arg(long)]
+    pub json: bool,
+}
+
+/// Arguments for group enable command.
+#[derive(Debug, Parser)]
+pub struct GroupEnableArgs {
+    /// Name of the group to enable.
+    pub name: String,
+}
+
+/// Arguments for group disable command.
+#[derive(Debug, Parser)]
+pub struct GroupDisableArgs {
+    /// Name of the group to disable.
+    pub name: String,
+}
+
+/// Arguments for group delete command.
+#[derive(Debug, Parser)]
+pub struct GroupDeleteArgs {
+    /// Name of the group to delete.
+    pub name: String,
+
+    /// Skip confirmation prompt.
+    #[arg(short = 'y', long)]
+    pub yes: bool,
+}
+
+/// Arguments for call command.
+#[derive(Debug, Parser)]
+pub struct CallArgs {
+    /// Name of the MCP server.
+    pub server: String,
+
+    /// Name of the tool to invoke.
+    pub tool: String,
+
+    /// JSON parameters to pass to the tool.
+    #[arg(long, default_value = "{}")]
+    pub params: String,
+
+    /// Timeout in seconds for the call.
+    #[arg(long, default_value = "30")]
+    pub timeout: u64,
+
+    /// Output raw JSON response.
+    #[arg(long)]
+    pub json: bool,
 }
 
 impl McpCli {
@@ -593,6 +718,7 @@ impl McpCli {
             McpSubcommand::List(args) | McpSubcommand::Ls(args) => run_list(args).await,
             McpSubcommand::Get(args) => run_get(args).await,
             McpSubcommand::Add(args) => run_add(args).await,
+            McpSubcommand::AddTemplate(args) => run_add_template(args).await,
             McpSubcommand::Remove(args) => run_remove(args).await,
             McpSubcommand::Enable(args) => run_enable(args).await,
             McpSubcommand::Disable(args) => run_disable(args).await,
@@ -600,6 +726,8 @@ impl McpCli {
             McpSubcommand::Auth(cmd) => run_auth_command(cmd).await,
             McpSubcommand::Logout(args) => run_logout(args).await,
             McpSubcommand::Debug(args) => run_debug(args).await,
+            McpSubcommand::Group(cmd) => run_group_command(cmd).await,
+            McpSubcommand::Call(args) => run_call(args).await,
         }
     }
 }
@@ -1689,6 +1817,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         timeout,
         no_cache,
         show_cache_info,
+        show_schemas,
     } = args;
 
     // Issue #2319: Display cache status information
@@ -1847,6 +1976,17 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                                         desc.to_string()
                                     };
                                     safe_println!("  • {name}: {desc_short}");
+
+                                    // Show full schema if --show-schemas is set (#3020)
+                                    if show_schemas {
+                                        if let Some(input_schema) = tool.get("inputSchema") {
+                                            safe_println!(
+                                                "    Input Schema: {}",
+                                                serde_json::to_string_pretty(input_schema)
+                                                    .unwrap_or_default()
+                                            );
+                                        }
+                                    }
                                 }
                             }
                             if tools.len() > 10 {
@@ -1945,6 +2085,17 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                                         desc.to_string()
                                     };
                                     safe_println!("  • {name}: {desc_short}");
+
+                                    // Show full schema if --show-schemas is set (#3020)
+                                    if show_schemas {
+                                        if let Some(input_schema) = tool.get("inputSchema") {
+                                            safe_println!(
+                                                "    Input Schema: {}",
+                                                serde_json::to_string_pretty(input_schema)
+                                                    .unwrap_or_default()
+                                            );
+                                        }
+                                    }
                                 }
                             }
                             if tools.len() > 10 {
@@ -2394,4 +2545,635 @@ async fn remove_auth_silent(name: &str) -> Result<bool> {
     } else {
         Ok(false)
     }
+}
+
+/// MCP server templates for common services (#3017)
+fn get_mcp_templates() -> std::collections::HashMap<&'static str, serde_json::Value> {
+    let mut templates = std::collections::HashMap::new();
+
+    templates.insert(
+        "github",
+        serde_json::json!({
+            "description": "GitHub MCP server for repository operations",
+            "transport": {
+                "type": "stdio",
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-github"]
+            },
+            "env_vars": ["GITHUB_TOKEN"]
+        }),
+    );
+
+    templates.insert(
+        "gitlab",
+        serde_json::json!({
+            "description": "GitLab MCP server for repository operations",
+            "transport": {
+                "type": "stdio",
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-gitlab"]
+            },
+            "env_vars": ["GITLAB_TOKEN"]
+        }),
+    );
+
+    templates.insert(
+        "slack",
+        serde_json::json!({
+            "description": "Slack MCP server for messaging operations",
+            "transport": {
+                "type": "stdio",
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-slack"]
+            },
+            "env_vars": ["SLACK_TOKEN"]
+        }),
+    );
+
+    templates.insert(
+        "filesystem",
+        serde_json::json!({
+            "description": "Filesystem MCP server for file operations",
+            "transport": {
+                "type": "stdio",
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]
+            },
+            "env_vars": []
+        }),
+    );
+
+    templates.insert(
+        "sqlite",
+        serde_json::json!({
+            "description": "SQLite MCP server for database operations",
+            "transport": {
+                "type": "stdio",
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-sqlite"]
+            },
+            "env_vars": []
+        }),
+    );
+
+    templates.insert(
+        "postgres",
+        serde_json::json!({
+            "description": "PostgreSQL MCP server for database operations",
+            "transport": {
+                "type": "stdio",
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-postgres"]
+            },
+            "env_vars": ["DATABASE_URL"]
+        }),
+    );
+
+    templates
+}
+
+/// Run add-template command (#3017)
+async fn run_add_template(args: AddTemplateArgs) -> Result<()> {
+    let templates = get_mcp_templates();
+    let template_name = args.template.to_lowercase();
+
+    let template = templates.get(template_name.as_str()).ok_or_else(|| {
+        let available: Vec<_> = templates.keys().copied().collect();
+        anyhow::anyhow!(
+            "Unknown template: '{}'\nAvailable templates: {}",
+            args.template,
+            available.join(", ")
+        )
+    })?;
+
+    let server_name = args.name.unwrap_or_else(|| template_name.clone());
+    validate_server_name(&server_name)?;
+
+    // Check if server already exists
+    let existing = get_mcp_server(&server_name)?;
+    if existing.is_some() && !args.force {
+        bail!(
+            "MCP server '{}' already exists. Use --force to overwrite.",
+            server_name
+        );
+    }
+
+    let description = template
+        .get("description")
+        .and_then(|v| v.as_str())
+        .unwrap_or("Template-based MCP server");
+
+    safe_println!("Adding MCP server from template: {}", template_name);
+    safe_println!("  Name: {}", server_name);
+    safe_println!("  Description: {}", description);
+
+    // Check for required environment variables
+    if let Some(env_vars) = template.get("env_vars").and_then(|v| v.as_array()) {
+        let missing: Vec<_> = env_vars
+            .iter()
+            .filter_map(|v| v.as_str())
+            .filter(|var| std::env::var(var).is_err())
+            .collect();
+
+        if !missing.is_empty() {
+            safe_println!();
+            safe_println!("Note: The following environment variables are required:");
+            for var in &missing {
+                safe_println!("  - {} (not set)", var);
+            }
+            safe_println!();
+            safe_println!("Set these variables before using the server.");
+        }
+    }
+
+    // Build the config entry
+    let transport = template.get("transport").cloned().unwrap_or_default();
+
+    let config_path = find_cortex_home()
+        .map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?
+        .join("config.toml");
+
+    // Load existing config
+    let mut config = if config_path.exists() {
+        let content = std::fs::read_to_string(&config_path)?;
+        toml::from_str::<toml::Value>(&content)?
+    } else {
+        toml::Value::Table(toml::map::Map::new())
+    };
+
+    // Ensure mcp_servers table exists
+    let config_table = config.as_table_mut().unwrap();
+    if !config_table.contains_key("mcp_servers") {
+        config_table.insert(
+            "mcp_servers".to_string(),
+            toml::Value::Table(toml::map::Map::new()),
+        );
+    }
+
+    // Add the server
+    let servers_table = config_table
+        .get_mut("mcp_servers")
+        .and_then(|v| v.as_table_mut())
+        .unwrap();
+
+    // Convert JSON transport to TOML
+    let transport_toml: toml::Value = serde_json::from_value(transport)?;
+    let mut server_entry = toml::map::Map::new();
+    server_entry.insert("transport".to_string(), transport_toml);
+    server_entry.insert("enabled".to_string(), toml::Value::Boolean(true));
+
+    servers_table.insert(server_name.clone(), toml::Value::Table(server_entry));
+
+    // Write config
+    let new_content = toml::to_string_pretty(&config)?;
+    std::fs::write(&config_path, new_content)?;
+
+    safe_println!();
+    safe_println!("MCP server '{}' added successfully!", server_name);
+    safe_println!(
+        "Use 'cortex mcp debug {}' to test the connection.",
+        server_name
+    );
+
+    Ok(())
+}
+
+/// Run group command (#3019)
+async fn run_group_command(cmd: GroupCommand) -> Result<()> {
+    match cmd.action {
+        GroupSubcommand::Create(args) => run_group_create(args).await,
+        GroupSubcommand::List(args) => run_group_list(args).await,
+        GroupSubcommand::Enable(args) => run_group_enable(args).await,
+        GroupSubcommand::Disable(args) => run_group_disable(args).await,
+        GroupSubcommand::Delete(args) => run_group_delete(args).await,
+    }
+}
+
+async fn run_group_create(args: GroupCreateArgs) -> Result<()> {
+    validate_server_name(&args.name)?;
+
+    if args.servers.is_empty() {
+        bail!("At least one server must be specified with --servers");
+    }
+
+    // Validate all servers exist
+    let existing_servers = get_mcp_servers()?;
+    for server in &args.servers {
+        if !existing_servers.contains_key(server) {
+            bail!("MCP server '{}' not found", server);
+        }
+    }
+
+    let config_path = find_cortex_home()
+        .map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?
+        .join("config.toml");
+
+    let mut config = if config_path.exists() {
+        let content = std::fs::read_to_string(&config_path)?;
+        toml::from_str::<toml::Value>(&content)?
+    } else {
+        toml::Value::Table(toml::map::Map::new())
+    };
+
+    let config_table = config.as_table_mut().unwrap();
+    if !config_table.contains_key("mcp_groups") {
+        config_table.insert(
+            "mcp_groups".to_string(),
+            toml::Value::Table(toml::map::Map::new()),
+        );
+    }
+
+    let groups_table = config_table
+        .get_mut("mcp_groups")
+        .and_then(|v| v.as_table_mut())
+        .unwrap();
+
+    if groups_table.contains_key(&args.name) {
+        bail!("Group '{}' already exists", args.name);
+    }
+
+    let servers_array: Vec<toml::Value> = args
+        .servers
+        .iter()
+        .map(|s| toml::Value::String(s.clone()))
+        .collect();
+    groups_table.insert(args.name.clone(), toml::Value::Array(servers_array));
+
+    let new_content = toml::to_string_pretty(&config)?;
+    std::fs::write(&config_path, new_content)?;
+
+    safe_println!(
+        "Created group '{}' with servers: {}",
+        args.name,
+        args.servers.join(", ")
+    );
+
+    Ok(())
+}
+
+async fn run_group_list(args: GroupListArgs) -> Result<()> {
+    let config = load_config()?;
+
+    let groups = config
+        .and_then(|c| c.get("mcp_groups").and_then(|v| v.as_table()).cloned())
+        .unwrap_or_default();
+
+    if groups.is_empty() {
+        safe_println!("No MCP server groups defined.");
+        safe_println!("Create one with: cortex mcp group create <name> --servers server1,server2");
+        return Ok(());
+    }
+
+    if args.json {
+        let json = serde_json::to_string_pretty(&groups)?;
+        safe_println!("{}", json);
+        return Ok(());
+    }
+
+    safe_println!("{:<20} {}", "GROUP", "SERVERS");
+    safe_println!("{}", "-".repeat(60));
+
+    for (name, servers) in &groups {
+        let server_list = servers
+            .as_array()
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(|v| v.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            })
+            .unwrap_or_default();
+        safe_println!("{:<20} {}", name, server_list);
+    }
+
+    Ok(())
+}
+
+async fn run_group_enable(args: GroupEnableArgs) -> Result<()> {
+    let config = load_config()?;
+
+    let groups = config
+        .and_then(|c| c.get("mcp_groups").and_then(|v| v.as_table()).cloned())
+        .unwrap_or_default();
+
+    let servers = groups
+        .get(&args.name)
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| anyhow::anyhow!("Group '{}' not found", args.name))?;
+
+    safe_println!("Enabling servers in group '{}'...", args.name);
+
+    for server in servers {
+        if let Some(name) = server.as_str() {
+            match run_enable(EnableArgs {
+                name: name.to_string(),
+            })
+            .await
+            {
+                Ok(_) => safe_println!("  Enabled: {}", name),
+                Err(e) => safe_println!("  Failed to enable {}: {}", name, e),
+            }
+        }
+    }
+
+    Ok(())
+}
+
+async fn run_group_disable(args: GroupDisableArgs) -> Result<()> {
+    let config = load_config()?;
+
+    let groups = config
+        .and_then(|c| c.get("mcp_groups").and_then(|v| v.as_table()).cloned())
+        .unwrap_or_default();
+
+    let servers = groups
+        .get(&args.name)
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| anyhow::anyhow!("Group '{}' not found", args.name))?;
+
+    safe_println!("Disabling servers in group '{}'...", args.name);
+
+    for server in servers {
+        if let Some(name) = server.as_str() {
+            match run_disable(DisableArgs {
+                name: name.to_string(),
+            })
+            .await
+            {
+                Ok(_) => safe_println!("  Disabled: {}", name),
+                Err(e) => safe_println!("  Failed to disable {}: {}", name, e),
+            }
+        }
+    }
+
+    Ok(())
+}
+
+async fn run_group_delete(args: GroupDeleteArgs) -> Result<()> {
+    let config_path = find_cortex_home()
+        .map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?
+        .join("config.toml");
+
+    let mut config = if config_path.exists() {
+        let content = std::fs::read_to_string(&config_path)?;
+        toml::from_str::<toml::Value>(&content)?
+    } else {
+        bail!("No configuration file found");
+    };
+
+    let config_table = config.as_table_mut().unwrap();
+    let groups_table = config_table
+        .get_mut("mcp_groups")
+        .and_then(|v| v.as_table_mut())
+        .ok_or_else(|| anyhow::anyhow!("No groups defined"))?;
+
+    if !groups_table.contains_key(&args.name) {
+        bail!("Group '{}' not found", args.name);
+    }
+
+    if !args.yes {
+        safe_print!("Delete group '{}'? [y/N] ", args.name);
+        let _ = io::stdout().flush();
+
+        let mut input = String::new();
+        io::stdin().lock().read_line(&mut input)?;
+
+        if !input.trim().eq_ignore_ascii_case("y") {
+            safe_println!("Cancelled.");
+            return Ok(());
+        }
+    }
+
+    groups_table.remove(&args.name);
+
+    let new_content = toml::to_string_pretty(&config)?;
+    std::fs::write(&config_path, new_content)?;
+
+    safe_println!("Deleted group '{}'.", args.name);
+
+    Ok(())
+}
+
+/// Run call command (#3021)
+async fn run_call(args: CallArgs) -> Result<()> {
+    validate_server_name(&args.server)?;
+
+    let server = get_mcp_server(&args.server)?
+        .ok_or_else(|| anyhow::anyhow!("No MCP server named '{}' found", args.server))?;
+
+    let transport = server
+        .get("transport")
+        .ok_or_else(|| anyhow::anyhow!("Server has no transport configured"))?;
+
+    let transport_type = transport
+        .get("type")
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown");
+
+    // Parse the parameters
+    let params: serde_json::Value = serde_json::from_str(&args.params)
+        .map_err(|e| anyhow::anyhow!("Invalid JSON parameters: {}", e))?;
+
+    safe_println!(
+        "Calling tool '{}' on server '{}'...",
+        args.tool,
+        args.server
+    );
+
+    match transport_type {
+        "stdio" => {
+            let cmd = transport
+                .get("command")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| anyhow::anyhow!("No command configured"))?;
+
+            let cmd_args = transport
+                .get("args")
+                .and_then(|v| v.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|v| v.as_str())
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                })
+                .unwrap_or_default();
+
+            call_stdio_tool(cmd, &cmd_args, &args.tool, params, args.timeout, args.json).await
+        }
+        "http" => {
+            let url = transport
+                .get("url")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| anyhow::anyhow!("No URL configured"))?;
+
+            call_http_tool(url, &args.tool, params, args.timeout, args.json).await
+        }
+        _ => bail!("Unsupported transport type: {}", transport_type),
+    }
+}
+
+async fn call_stdio_tool(
+    command: &str,
+    args: &str,
+    tool_name: &str,
+    params: serde_json::Value,
+    timeout_secs: u64,
+    json_output: bool,
+) -> Result<()> {
+    use std::process::Stdio;
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    use tokio::process::Command;
+    use tokio::time::{Duration, timeout};
+
+    let args_vec: Vec<&str> = if args.is_empty() {
+        vec![]
+    } else {
+        args.split_whitespace().collect()
+    };
+
+    let mut child = Command::new(command)
+        .args(&args_vec)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .with_context(|| format!("Failed to spawn command: {}", command))?;
+
+    let mut stdin = child.stdin.take().unwrap();
+    let stdout = child.stdout.take().unwrap();
+    let mut reader = BufReader::new(stdout);
+
+    // Initialize the server
+    let init_request = serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {},
+            "clientInfo": { "name": "Cortex", "version": "1.0.0" }
+        }
+    });
+
+    stdin
+        .write_all((serde_json::to_string(&init_request)? + "\n").as_bytes())
+        .await?;
+    stdin.flush().await?;
+
+    let mut line = String::new();
+    timeout(
+        Duration::from_secs(timeout_secs),
+        reader.read_line(&mut line),
+    )
+    .await??;
+
+    // Send initialized notification
+    let initialized = serde_json::json!({
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+    });
+    stdin
+        .write_all((serde_json::to_string(&initialized)? + "\n").as_bytes())
+        .await?;
+    stdin.flush().await?;
+
+    // Call the tool
+    let call_request = serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+            "name": tool_name,
+            "arguments": params
+        }
+    });
+
+    stdin
+        .write_all((serde_json::to_string(&call_request)? + "\n").as_bytes())
+        .await?;
+    stdin.flush().await?;
+
+    let mut response_line = String::new();
+    timeout(
+        Duration::from_secs(timeout_secs),
+        reader.read_line(&mut response_line),
+    )
+    .await??;
+
+    let response: serde_json::Value = serde_json::from_str(&response_line)?;
+
+    if json_output {
+        safe_println!("{}", serde_json::to_string_pretty(&response)?);
+    } else if let Some(result) = response.get("result") {
+        safe_println!("Result:");
+        safe_println!("{}", serde_json::to_string_pretty(result)?);
+    } else if let Some(error) = response.get("error") {
+        bail!("Tool call failed: {}", serde_json::to_string_pretty(error)?);
+    }
+
+    Ok(())
+}
+
+async fn call_http_tool(
+    url: &str,
+    tool_name: &str,
+    params: serde_json::Value,
+    timeout_secs: u64,
+    json_output: bool,
+) -> Result<()> {
+    use std::time::Duration;
+
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(timeout_secs))
+        .build()?;
+
+    // Initialize
+    let init_request = serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {},
+            "clientInfo": { "name": "Cortex", "version": "1.0.0" }
+        }
+    });
+
+    client
+        .post(url)
+        .header("Content-Type", "application/json")
+        .json(&init_request)
+        .send()
+        .await?;
+
+    // Call the tool
+    let call_request = serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+            "name": tool_name,
+            "arguments": params
+        }
+    });
+
+    let response = client
+        .post(url)
+        .header("Content-Type", "application/json")
+        .json(&call_request)
+        .send()
+        .await?
+        .json::<serde_json::Value>()
+        .await?;
+
+    if json_output {
+        safe_println!("{}", serde_json::to_string_pretty(&response)?);
+    } else if let Some(result) = response.get("result") {
+        safe_println!("Result:");
+        safe_println!("{}", serde_json::to_string_pretty(result)?);
+    } else if let Some(error) = response.get("error") {
+        bail!("Tool call failed: {}", serde_json::to_string_pretty(error)?);
+    }
+
+    Ok(())
 }

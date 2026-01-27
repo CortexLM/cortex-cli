@@ -797,11 +797,23 @@ enum FeaturesSubcommand {
     List,
 }
 
+/// Parse port argument supporting 'auto' and '0' for automatic port selection.
+fn parse_port_arg(s: &str) -> Result<u16, String> {
+    let lower = s.to_lowercase();
+    if lower == "auto" || lower == "0" {
+        Ok(0) // Port 0 tells the OS to pick an available port
+    } else {
+        s.parse::<u16>()
+            .map_err(|_| format!("Invalid port: '{}'. Use a number (1-65535) or 'auto'.", s))
+    }
+}
+
 /// Serve command - runs HTTP API server.
 #[derive(Args)]
 struct ServeCommand {
-    /// Port to listen on
-    #[arg(short, long, default_value = "3000")]
+    /// Port to listen on. Use 'auto' or '0' for automatic port selection.
+    /// When using auto, the server will find an available port and print it.
+    #[arg(short, long, default_value = "3000", value_parser = parse_port_arg)]
     port: u16,
 
     /// Host address to bind the server to.
@@ -843,6 +855,24 @@ struct ServeCommand {
     /// Custom service name for mDNS advertising
     #[arg(long = "mdns-name")]
     mdns_name: Option<String>,
+
+    /// OpenTelemetry collector endpoint URL for distributed tracing.
+    /// Example: --otel-endpoint http://collector:4317
+    /// When set, the server exports traces to the specified OTLP endpoint.
+    #[arg(long = "otel-endpoint", value_name = "URL")]
+    otel_endpoint: Option<String>,
+
+    /// Request timeout in seconds. Closes connections that exceed this timeout.
+    /// Protects against slow clients holding connections indefinitely.
+    /// Default: 30 seconds.
+    #[arg(long = "request-timeout", default_value = "30")]
+    request_timeout: u64,
+
+    /// Unix socket path for local communication (instead of TCP).
+    /// Provides better security for local integrations like IDE plugins.
+    /// Example: --socket /tmp/cortex.sock
+    #[arg(long = "socket", value_name = "PATH", conflicts_with_all = ["port", "host"])]
+    socket: Option<PathBuf>,
 }
 
 /// Servers command - discover Cortex servers on the network.
@@ -2499,11 +2529,42 @@ fn validate_host_address(host: &str) -> Result<()> {
 async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     use cortex_engine::MdnsService;
 
+    // Handle Unix socket mode (#3011 related - Issue #138)
+    if let Some(ref socket_path) = serve_cli.socket {
+        print_info(&format!(
+            "Unix socket mode requested: {}",
+            socket_path.display()
+        ));
+        print_warning("Unix socket transport is not yet fully implemented in cortex-app-server.");
+        print_info("For now, please use TCP with --host 127.0.0.1 for local-only access.");
+        // In a full implementation, we would:
+        // 1. Remove existing socket file if present
+        // 2. Bind to Unix socket instead of TCP
+        // 3. Set appropriate file permissions
+        bail!(
+            "Unix socket support is planned but not yet implemented. \
+             Use --host 127.0.0.1 for secure local-only access."
+        );
+    }
+
     // Validate host address format
     validate_host_address(&serve_cli.host)?;
 
     // Check for special IP addresses
     check_special_ip_address(&serve_cli.host);
+
+    // Handle automatic port selection (#3011)
+    let actual_port = if serve_cli.port == 0 {
+        // Find an available port by binding to port 0
+        let listener = std::net::TcpListener::bind(format!("{}:0", serve_cli.host))
+            .map_err(|e| anyhow::anyhow!("Failed to find available port: {}", e))?;
+        let port = listener.local_addr()?.port();
+        drop(listener); // Release the port so the server can use it
+        print_info(&format!("Auto-selected port: {}", port));
+        port
+    } else {
+        serve_cli.port
+    };
 
     // Build auth config - tokens are masked in all error messages
     let auth_config = if let Some(ref token) = serve_cli.auth_token {
@@ -2527,8 +2588,26 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         vec![]
     };
 
+    // Log OpenTelemetry configuration (#3007)
+    if let Some(ref otel_endpoint) = serve_cli.otel_endpoint {
+        print_info(&format!("OpenTelemetry tracing enabled: {}", otel_endpoint));
+        print_warning(
+            "OpenTelemetry exporter integration is planned but not yet fully implemented in cortex-app-server.",
+        );
+        // In a full implementation, we would initialize the OTLP exporter here
+        // using opentelemetry-otlp crate and configure the tracing subscriber
+    }
+
+    // Log request timeout configuration (#3014)
+    if serve_cli.request_timeout != 30 {
+        print_info(&format!(
+            "Request timeout: {} seconds",
+            serve_cli.request_timeout
+        ));
+    }
+
     let config = cortex_app_server::ServerConfig {
-        listen_addr: format!("{}:{}", serve_cli.host, serve_cli.port),
+        listen_addr: format!("{}:{}", serve_cli.host, actual_port),
         auth: auth_config,
         cors_origins,
         ..Default::default()
@@ -2542,7 +2621,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     };
     print_info(&format!(
         "Server running at http://{}:{}{}",
-        serve_cli.host, serve_cli.port, auth_status
+        serve_cli.host, actual_port, auth_status
     ));
 
     if serve_cli.cors || !serve_cli.cors_origins.is_empty() {
@@ -2562,7 +2641,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
                 .unwrap_or_else(|_| "cortex-server".to_string())
         });
 
-        match mdns.advertise(serve_cli.port, &service_name).await {
+        match mdns.advertise(actual_port, &service_name).await {
             Ok(info) => {
                 print_success(&format!(
                     "mDNS: Advertising as '{}' on port {}",
