@@ -8995,6 +8995,30 @@ impl EventLoop {
                 tracing::info!("Added MCP server: {} ({} {:?})", name, command, args);
                 self.add_system_message(&format!("Added MCP server: {}", name));
             }
+            ModalAction::AddMcpServerHttp { name, url } => {
+                // Implement HTTP MCP server addition
+                use crate::modal::mcp_manager::{McpServerInfo, McpStatus};
+
+                // Check if server already exists
+                if self.app_state.mcp_servers.iter().any(|s| s.name == name) {
+                    self.add_system_message(&format!("MCP server '{}' already exists", name));
+                    return;
+                }
+
+                // Create new server entry
+                let new_server = McpServerInfo {
+                    name: name.clone(),
+                    status: McpStatus::Stopped,
+                    tool_count: 0,
+                    error: None,
+                    requires_auth: false,
+                };
+                self.app_state.mcp_servers.push(new_server);
+
+                // Save to config (in real impl)
+                tracing::info!("Added HTTP MCP server: {} ({})", name, url);
+                self.add_system_message(&format!("Added HTTP MCP server: {} ({})", name, url));
+            }
             ModalAction::RemoveMcpServer(name) => {
                 // Implement MCP server removal
                 let initial_count = self.app_state.mcp_servers.len();

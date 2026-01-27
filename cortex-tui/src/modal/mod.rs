@@ -118,6 +118,10 @@ pub enum ModalAction {
         command: String,
         args: Vec<String>,
     },
+    AddMcpServerHttp {
+        name: String,
+        url: String,
+    },
     RemoveMcpServer(String),
     AuthMcpServer {
         name: String,
