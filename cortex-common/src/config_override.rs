@@ -18,8 +18,20 @@ pub struct CliConfigOverrides {
 
 impl CliConfigOverrides {
     /// Parse the raw overrides into key-value pairs.
+    /// Returns a tuple of (parsed_overrides, warnings).
     pub fn parse_overrides(&self) -> Result<Vec<(String, toml::Value)>, String> {
+        self.parse_overrides_with_warnings()
+            .map(|(overrides, _)| overrides)
+    }
+
+    /// Parse the raw overrides into key-value pairs, with optional warnings.
+    /// Returns a tuple of (parsed_overrides, warnings).
+    pub fn parse_overrides_with_warnings(
+        &self,
+    ) -> Result<(Vec<(String, toml::Value)>, Vec<String>), String> {
         let mut result = Vec::new();
+        let mut warnings = Vec::new();
+
         for raw in &self.raw_overrides {
             let parts: Vec<&str> = raw.splitn(2, '=').collect();
             if parts.len() != 2 {
@@ -43,10 +55,61 @@ impl CliConfigOverrides {
                 toml::Value::String(value_str.to_string())
             };
 
+            // Validate model name if this is a model override
+            if key == "model" {
+                if let Some(warning) = validate_model_name(value_str) {
+                    warnings.push(warning);
+                }
+            }
+
             result.push((key, value));
         }
-        Ok(result)
+        Ok((result, warnings))
     }
+}
+
+/// Validate a model name and return a warning if it doesn't match known models.
+fn validate_model_name(model: &str) -> Option<String> {
+    use crate::model_presets::{MODEL_ALIASES, MODEL_PRESETS};
+
+    // Check if it's a known alias
+    if MODEL_ALIASES
+        .iter()
+        .any(|a| a.alias.eq_ignore_ascii_case(model))
+    {
+        return None;
+    }
+
+    // Check if it's a known model ID
+    if MODEL_PRESETS.iter().any(|p| p.id == model) {
+        return None;
+    }
+
+    // Check if it looks like a provider/model format (e.g., "openai/gpt-4")
+    if model.contains('/') {
+        // Allow custom provider/model combinations without warning
+        return None;
+    }
+
+    // Unknown model - generate warning with suggestions
+    let model_lower = model.to_lowercase();
+    let suggestions: Vec<&str> = MODEL_PRESETS
+        .iter()
+        .filter(|p| p.id.to_lowercase().contains(&model_lower))
+        .take(3)
+        .map(|p| p.id)
+        .collect();
+
+    let suggestion_text = if !suggestions.is_empty() {
+        format!(" Did you mean: {}?", suggestions.join(", "))
+    } else {
+        String::new()
+    };
+
+    Some(format!(
+        "Warning: Model '{}' is not a recognized model name.{}",
+        model, suggestion_text
+    ))
 }
 
 /// CLI configuration overrides.

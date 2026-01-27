@@ -405,11 +405,20 @@ fn generate_unified_diff(old_content: &str, new_content: &str) -> String {
 #[derive(Debug, Parser)]
 pub struct FileArgs {
     /// Path to the file to inspect.
+    #[arg(value_parser = validate_non_empty_path)]
     pub path: PathBuf,
 
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
+}
+
+/// Validate that a path is not empty.
+fn validate_non_empty_path(s: &str) -> Result<PathBuf, String> {
+    if s.trim().is_empty() {
+        return Err("Please provide a file path".to_string());
+    }
+    Ok(PathBuf::from(s))
 }
 
 /// File debug output.
@@ -929,8 +938,8 @@ struct LspConnectionTest {
 }
 
 async fn run_lsp(args: LspArgs) -> Result<()> {
-    // Known LSP servers
-    let known_servers = vec![
+    // Known LSP servers - using static array to avoid ownership issues
+    const KNOWN_SERVERS: &[(&str, &str, &str)] = &[
         ("rust-analyzer", "Rust", "rust-analyzer"),
         (
             "typescript-language-server",
@@ -956,7 +965,7 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
 
     let mut servers = Vec::new();
 
-    for (name, language, command) in known_servers {
+    for (name, language, command) in KNOWN_SERVERS {
         let (installed, path, version) = check_command_installed(command).await;
         servers.push(LspServerInfo {
             name: name.to_string(),
@@ -970,12 +979,37 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
 
     // Filter if specific server requested
     if let Some(ref server_name) = args.server {
+        let original_count = servers.len();
         servers.retain(|s| s.name.to_lowercase().contains(&server_name.to_lowercase()));
+        // Error if no servers match the filter
+        if servers.is_empty() && original_count > 0 {
+            let known_names: Vec<_> = KNOWN_SERVERS.iter().map(|(name, _, _)| *name).collect();
+            bail!(
+                "Unknown LSP server: '{}'\n\nKnown servers: {}",
+                server_name,
+                known_names.join(", ")
+            );
+        }
     }
 
     // Filter by language if specified
     if let Some(ref lang) = args.language {
+        let original_count = servers.len();
         servers.retain(|s| s.language.to_lowercase().contains(&lang.to_lowercase()));
+        // Error if no servers match the language filter
+        if servers.is_empty() && original_count > 0 {
+            let known_languages: Vec<_> = KNOWN_SERVERS
+                .iter()
+                .map(|(_, language, _)| *language)
+                .collect::<std::collections::HashSet<_>>()
+                .into_iter()
+                .collect();
+            bail!(
+                "No LSP servers found for language: '{}'\n\nKnown languages: {}",
+                lang,
+                known_languages.join(", ")
+            );
+        }
     }
 
     // Connection test placeholder (actual implementation would require LSP client)

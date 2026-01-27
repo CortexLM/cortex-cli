@@ -50,18 +50,25 @@ impl ImportCommand {
             .map(|h| h.join(".cortex"))
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
-        // Read the export data
-        let (json_content, is_from_url) =
-            if self.source.starts_with("http://") || self.source.starts_with("https://") {
-                // Fetch from URL
-                (fetch_url(&self.source).await?, true)
-            } else {
-                // Read from local file
-                let path = PathBuf::from(&self.source);
-                let content = std::fs::read_to_string(&path)
-                    .with_context(|| format!("Failed to read file: {}", path.display()))?;
-                (content, false)
-            };
+        // Validate and read the export data
+        let (json_content, is_from_url) = if self.source == "http" || self.source == "https" {
+            // Detect incomplete URL schemes
+            bail!(
+                "Error: '{}' looks like an incomplete URL.\n\n\
+                Please provide a complete URL starting with 'http://' or 'https://'.\n\
+                Example: cortex import https://example.com/session.json",
+                self.source
+            );
+        } else if self.source.starts_with("http://") || self.source.starts_with("https://") {
+            // Fetch from URL
+            (fetch_url(&self.source).await?, true)
+        } else {
+            // Read from local file
+            let path = PathBuf::from(&self.source);
+            let content = std::fs::read_to_string(&path)
+                .with_context(|| format!("Failed to read file: {}", path.display()))?;
+            (content, false)
+        };
 
         // Parse the export with helpful error messages
         let export: SessionExport = serde_json::from_str(&json_content).map_err(|e| {
