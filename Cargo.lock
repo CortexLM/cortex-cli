@@ -1603,6 +1603,8 @@ dependencies = [
  "opentui-text",
  "pulldown-cmark",
  "ratatui",
+ "serde",
+ "serde_json",
  "tokio",
  "tokio-test",
  "tracing",

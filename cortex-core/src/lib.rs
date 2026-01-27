@@ -96,6 +96,7 @@ pub mod animation;
 pub mod events;
 pub mod frame_engine;
 pub mod markdown;
+pub mod progress;
 pub mod style;
 pub mod widgets;
 
@@ -108,6 +109,10 @@ pub use events::{Action, DefaultKeyMapper, EventBus, InputAction, KeyMapper};
 pub use frame_engine::{
     DEFAULT_CHANNEL_BUFFER, DEFAULT_TICK_RATE_MS, EngineEvent, FrameEngine, FrameEngineBuilder,
     create_event_channel, create_event_channel_with_capacity,
+};
+pub use progress::{
+    ProgressEmitter, ProgressEvent, ProgressSubscriber, TaskResult, TodoItem, TodoStatus,
+    ToolResult,
 };
 pub use style::{
     BLUE, BORDER, BORDER_HIGHLIGHT, CortexStyle, GREEN, ORANGE, PINK, PURPLE, RED, SURFACE_0,
