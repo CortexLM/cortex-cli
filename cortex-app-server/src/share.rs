@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::{
-    Json, Router,
+    Extension, Json, Router,
     extract::{Path, State},
     routing::{delete, get, post},
 };
@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 use uuid::Uuid;
 
+use crate::auth::AuthResult;
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 use crate::storage::StoredMessage;
@@ -271,10 +272,16 @@ pub struct ShareStatsResponse {
 /// Create a share link for a session.
 async fn create_share(
     State(state): State<Arc<AppState>>,
+    auth: Option<Extension<AuthResult>>,
     Json(req): Json<CreateShareRequest>,
 ) -> AppResult<Json<CreateShareResponse>> {
     // Validate expiration time (max 30 days)
     let expires_in = req.expires_in.min(30 * 24 * 60 * 60);
+
+    // Extract user_id from authentication context if available
+    let user_id = auth
+        .as_ref()
+        .and_then(|Extension(auth_result)| auth_result.user_id().map(String::from));
 
     // Load the session messages
     let messages = state
@@ -291,12 +298,12 @@ async fn create_share(
         .ok();
     let title = session.as_ref().and_then(|s| s.title.clone());
 
-    // Create the share
+    // Create the share with user_id from auth context
     let share = state
         .share_manager
         .create(
             req.session_id.clone(),
-            None, // TODO: Get user_id from auth
+            user_id,
             title,
             messages,
             expires_in,
@@ -389,14 +396,50 @@ async fn get_shared_session(
 }
 
 /// Revoke a share.
+///
+/// If authentication is enabled, only the owner can revoke a share.
+/// If no owner is set (anonymous share), anyone can revoke it.
 async fn revoke_share(
     State(state): State<Arc<AppState>>,
+    auth: Option<Extension<AuthResult>>,
     Path(token): Path<String>,
 ) -> AppResult<Json<serde_json::Value>> {
-    // TODO: Verify ownership via auth
-    if !state.share_manager.delete(&token).await {
-        return Err(AppError::NotFound("Share not found".to_string()));
+    // Get the share to verify ownership
+    let share = state
+        .share_manager
+        .get(&token)
+        .await
+        .ok_or_else(|| AppError::NotFound("Share not found".to_string()))?;
+
+    // Extract user_id from authentication context
+    let user_id = auth
+        .as_ref()
+        .and_then(|Extension(auth_result)| auth_result.user_id().map(String::from));
+
+    // Verify ownership: if the share has an owner, the requester must be that owner
+    if let Some(ref share_owner) = share.user_id {
+        match user_id {
+            Some(ref req_user) if req_user == share_owner => {
+                // Owner is revoking their own share - allowed
+            }
+            Some(_) => {
+                // Different user trying to revoke - forbidden
+                return Err(AppError::Authorization(
+                    "You can only revoke your own shares".to_string(),
+                ));
+            }
+            None => {
+                // No auth but share has owner - forbidden
+                return Err(AppError::Authorization(
+                    "Authentication required to revoke this share".to_string(),
+                ));
+            }
+        }
     }
+    // If share has no owner (anonymous), anyone can revoke it
+
+    // Delete the share
+    state.share_manager.delete(&token).await;
 
     Ok(Json(serde_json::json!({ "deleted": true })))
 }
