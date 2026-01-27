@@ -150,6 +150,8 @@ pub enum ModalType {
     LogLevelPicker,
     /// MCP Server manager modal
     McpManager,
+    /// MCP Registry browser modal for discovering and installing servers
+    McpRegistry,
     /// Login modal for device code authentication
     Login,
     /// Upgrade modal for self-update
@@ -178,6 +180,7 @@ impl ModalType {
             ModalType::ApprovalPicker => "Approval Mode",
             ModalType::LogLevelPicker => "Log Level",
             ModalType::McpManager => "MCP Servers",
+            ModalType::McpRegistry => "MCP Registry",
             ModalType::Login => "Login",
             ModalType::Upgrade => "Upgrade",
             ModalType::Agents => "Agents",

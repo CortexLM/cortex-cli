@@ -1,0 +1,494 @@
+{
+  "version": "1.0.0",
+  "servers": [
+    {
+      "id": "filesystem",
+      "name": "Filesystem",
+      "description": "File system operations: read, write, search, and manage files",
+      "category": "Files",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-filesystem" },
+      "required_env": [],
+      "homepage": "https://github.com/modelcontextprotocol/servers",
+      "tags": ["files", "filesystem", "read", "write"]
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "description": "GitHub API integration for repositories, issues, PRs, and actions",
+      "category": "Development",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-github" },
+      "required_env": ["GITHUB_TOKEN"],
+      "homepage": "https://github.com/modelcontextprotocol/servers",
+      "tags": ["git", "code", "repository", "version-control"]
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "description": "GitLab API integration for projects, merge requests, and CI/CD",
+      "category": "Development",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-gitlab" },
+      "required_env": ["GITLAB_TOKEN"],
+      "homepage": "https://gitlab.com",
+      "tags": ["git", "code", "repository", "ci-cd"]
+    },
+    {
+      "id": "postgres",
+      "name": "PostgreSQL",
+      "description": "PostgreSQL database queries, schema inspection, and management",
+      "category": "Database",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-postgres" },
+      "required_env": ["DATABASE_URL"],
+      "homepage": "https://github.com/modelcontextprotocol/servers",
+      "tags": ["sql", "database", "postgresql", "queries"]
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite",
+      "description": "SQLite database operations for local databases",
+      "category": "Database",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-sqlite" },
+      "required_env": [],
+      "homepage": "https://github.com/modelcontextprotocol/servers",
+      "tags": ["sql", "database", "sqlite", "local"]
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "description": "MySQL database queries and management",
+      "category": "Database",
+      "install": { "type": "npx", "package": "mcp-server-mysql" },
+      "required_env": ["MYSQL_URL"],
+      "tags": ["sql", "database", "mysql", "mariadb"]
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "description": "MongoDB NoSQL database operations and queries",
+      "category": "Database",
+      "install": { "type": "npx", "package": "mcp-server-mongodb" },
+      "required_env": ["MONGODB_URI"],
+      "homepage": "https://mongodb.com",
+      "tags": ["nosql", "database", "mongodb", "documents"]
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "description": "Redis in-memory data store operations",
+      "category": "Database",
+      "install": { "type": "npx", "package": "mcp-server-redis" },
+      "required_env": ["REDIS_URL"],
+      "homepage": "https://redis.io",
+      "tags": ["cache", "database", "redis", "key-value"]
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "description": "Supabase database, auth, and storage operations",
+      "category": "Database",
+      "install": { "type": "npx", "package": "supabase-mcp" },
+      "required_env": ["SUPABASE_URL", "SUPABASE_KEY"],
+      "homepage": "https://supabase.com",
+      "tags": ["database", "auth", "storage", "postgres"]
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "description": "Neon serverless PostgreSQL database",
+      "category": "Database",
+      "install": { "type": "npx", "package": "neon-mcp" },
+      "required_env": ["NEON_API_KEY"],
+      "homepage": "https://neon.tech",
+      "tags": ["database", "serverless", "postgresql"]
+    },
+    {
+      "id": "prisma",
+      "name": "Prisma",
+      "description": "Prisma ORM for database operations and migrations",
+      "category": "Database",
+      "install": { "type": "npx", "package": "prisma-mcp" },
+      "required_env": ["DATABASE_URL"],
+      "homepage": "https://prisma.io",
+      "tags": ["orm", "database", "migrations", "schema"]
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "description": "Slack workspace messaging, channels, and user management",
+      "category": "Communication",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-slack" },
+      "required_env": ["SLACK_BOT_TOKEN"],
+      "homepage": "https://slack.com",
+      "tags": ["messaging", "chat", "workspace", "team"]
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "description": "Discord bot integration for servers and channels",
+      "category": "Communication",
+      "install": { "type": "npx", "package": "mcp-server-discord" },
+      "required_env": ["DISCORD_BOT_TOKEN"],
+      "homepage": "https://discord.com",
+      "tags": ["messaging", "chat", "community", "gaming"]
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Email sending and reading via IMAP/SMTP",
+      "category": "Communication",
+      "install": { "type": "npx", "package": "mcp-server-email" },
+      "required_env": ["EMAIL_HOST", "EMAIL_USER", "EMAIL_PASSWORD"],
+      "tags": ["email", "smtp", "imap", "messaging"]
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "description": "Linear issue tracking and project management",
+      "category": "Productivity",
+      "install": { "type": "npx", "package": "linear-mcp" },
+      "required_env": ["LINEAR_API_KEY"],
+      "homepage": "https://linear.app",
+      "tags": ["issues", "project-management", "tracking"]
+    },
+    {
+      "id": "jira",
+      "name": "Jira",
+      "description": "Jira issue tracking and agile project management",
+      "category": "Productivity",
+      "install": { "type": "npx", "package": "mcp-server-jira" },
+      "required_env": ["JIRA_URL", "JIRA_EMAIL", "JIRA_API_TOKEN"],
+      "homepage": "https://atlassian.com/jira",
+      "tags": ["issues", "agile", "project-management", "atlassian"]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "description": "Notion workspace, pages, and database operations",
+      "category": "Productivity",
+      "install": { "type": "npx", "package": "notion-mcp" },
+      "required_env": ["NOTION_API_KEY"],
+      "homepage": "https://notion.so",
+      "tags": ["notes", "documentation", "wiki", "workspace"]
+    },
+    {
+      "id": "todoist",
+      "name": "Todoist",
+      "description": "Todoist task management and to-do lists",
+      "category": "Productivity",
+      "install": { "type": "npx", "package": "mcp-server-todoist" },
+      "required_env": ["TODOIST_API_TOKEN"],
+      "homepage": "https://todoist.com",
+      "tags": ["tasks", "todo", "productivity", "lists"]
+    },
+    {
+      "id": "google-calendar",
+      "name": "Google Calendar",
+      "description": "Google Calendar event management and scheduling",
+      "category": "Productivity",
+      "install": { "type": "npx", "package": "mcp-server-google-calendar" },
+      "required_env": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+      "homepage": "https://calendar.google.com",
+      "tags": ["calendar", "events", "scheduling", "google"]
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "description": "Google Drive file storage and document management",
+      "category": "Files",
+      "install": { "type": "npx", "package": "mcp-server-google-drive" },
+      "required_env": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+      "homepage": "https://drive.google.com",
+      "tags": ["files", "storage", "documents", "google"]
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "description": "Dropbox file storage and sharing",
+      "category": "Files",
+      "install": { "type": "npx", "package": "mcp-server-dropbox" },
+      "required_env": ["DROPBOX_ACCESS_TOKEN"],
+      "homepage": "https://dropbox.com",
+      "tags": ["files", "storage", "sharing", "sync"]
+    },
+    {
+      "id": "brave-search",
+      "name": "Brave Search",
+      "description": "Brave Search API for web searches",
+      "category": "Web",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-brave-search" },
+      "required_env": ["BRAVE_API_KEY"],
+      "homepage": "https://search.brave.com",
+      "tags": ["search", "web", "api", "brave"]
+    },
+    {
+      "id": "google-search",
+      "name": "Google Search",
+      "description": "Google Custom Search API for web searches",
+      "category": "Web",
+      "install": { "type": "npx", "package": "mcp-server-google-search" },
+      "required_env": ["GOOGLE_API_KEY", "GOOGLE_CX"],
+      "homepage": "https://google.com",
+      "tags": ["search", "web", "api", "google"]
+    },
+    {
+      "id": "fetch",
+      "name": "Fetch",
+      "description": "HTTP fetch operations for web requests",
+      "category": "Web",
+      "install": { "type": "uvx", "package": "mcp-server-fetch" },
+      "required_env": [],
+      "homepage": "https://github.com/modelcontextprotocol/servers",
+      "tags": ["http", "fetch", "api", "requests"]
+    },
+    {
+      "id": "puppeteer",
+      "name": "Puppeteer",
+      "description": "Browser automation with Puppeteer for web scraping and testing",
+      "category": "Web",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-puppeteer" },
+      "required_env": [],
+      "homepage": "https://pptr.dev",
+      "tags": ["browser", "automation", "testing", "scraping"]
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "description": "Browser automation and testing with Playwright",
+      "category": "Development",
+      "install": { "type": "npx", "package": "@anthropic/mcp-playwright" },
+      "config_template": { "headless": true },
+      "required_env": [],
+      "homepage": "https://playwright.dev",
+      "tags": ["browser", "testing", "automation", "e2e"]
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "description": "Sentry error tracking and performance monitoring",
+      "category": "Development",
+      "install": { "type": "npx", "package": "mcp-server-sentry" },
+      "required_env": ["SENTRY_AUTH_TOKEN", "SENTRY_ORG"],
+      "homepage": "https://sentry.io",
+      "tags": ["errors", "monitoring", "debugging", "apm"]
+    },
+    {
+      "id": "datadog",
+      "name": "Datadog",
+      "description": "Datadog monitoring, metrics, and logging",
+      "category": "Development",
+      "install": { "type": "npx", "package": "mcp-server-datadog" },
+      "required_env": ["DD_API_KEY", "DD_APP_KEY"],
+      "homepage": "https://datadoghq.com",
+      "tags": ["monitoring", "metrics", "logging", "apm"]
+    },
+    {
+      "id": "snyk",
+      "name": "Snyk",
+      "description": "Snyk security vulnerability scanning",
+      "category": "Security",
+      "install": { "type": "npx", "package": "snyk-mcp" },
+      "required_env": ["SNYK_TOKEN"],
+      "homepage": "https://snyk.io",
+      "tags": ["security", "vulnerabilities", "scanning", "dependencies"]
+    },
+    {
+      "id": "semgrep",
+      "name": "Semgrep",
+      "description": "Semgrep static analysis and security scanning",
+      "category": "Security",
+      "install": { "type": "pip", "package": "semgrep-mcp" },
+      "required_env": [],
+      "homepage": "https://semgrep.dev",
+      "tags": ["security", "static-analysis", "code-review", "sast"]
+    },
+    {
+      "id": "aws",
+      "name": "AWS",
+      "description": "Amazon Web Services cloud operations",
+      "category": "Cloud",
+      "install": { "type": "npx", "package": "mcp-server-aws" },
+      "required_env": ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"],
+      "homepage": "https://aws.amazon.com",
+      "tags": ["cloud", "aws", "infrastructure", "services"]
+    },
+    {
+      "id": "azure",
+      "name": "Azure",
+      "description": "Microsoft Azure cloud services",
+      "category": "Cloud",
+      "install": { "type": "npx", "package": "mcp-server-azure" },
+      "required_env": ["AZURE_SUBSCRIPTION_ID", "AZURE_TENANT_ID"],
+      "homepage": "https://azure.microsoft.com",
+      "tags": ["cloud", "azure", "microsoft", "infrastructure"]
+    },
+    {
+      "id": "gcp",
+      "name": "Google Cloud",
+      "description": "Google Cloud Platform services",
+      "category": "Cloud",
+      "install": { "type": "npx", "package": "mcp-server-gcp" },
+      "required_env": ["GOOGLE_APPLICATION_CREDENTIALS"],
+      "homepage": "https://cloud.google.com",
+      "tags": ["cloud", "gcp", "google", "infrastructure"]
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "description": "Vercel deployment and hosting management",
+      "category": "Cloud",
+      "install": { "type": "npx", "package": "vercel-mcp" },
+      "required_env": ["VERCEL_TOKEN"],
+      "homepage": "https://vercel.com",
+      "tags": ["deployment", "hosting", "serverless", "frontend"]
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "description": "Cloudflare DNS, workers, and CDN management",
+      "category": "Cloud",
+      "install": { "type": "npx", "package": "mcp-server-cloudflare" },
+      "required_env": ["CLOUDFLARE_API_TOKEN"],
+      "homepage": "https://cloudflare.com",
+      "tags": ["cdn", "dns", "workers", "security"]
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "description": "Docker container management and operations",
+      "category": "Development",
+      "install": { "type": "npx", "package": "mcp-server-docker" },
+      "required_env": [],
+      "homepage": "https://docker.com",
+      "tags": ["containers", "docker", "devops", "orchestration"]
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "description": "Kubernetes cluster management and operations",
+      "category": "Cloud",
+      "install": { "type": "npx", "package": "mcp-server-kubernetes" },
+      "required_env": [],
+      "homepage": "https://kubernetes.io",
+      "tags": ["containers", "k8s", "orchestration", "cloud-native"]
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "description": "Persistent memory storage for context retention",
+      "category": "AI",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-memory" },
+      "required_env": [],
+      "homepage": "https://github.com/modelcontextprotocol/servers",
+      "tags": ["memory", "context", "persistence", "storage"]
+    },
+    {
+      "id": "sequential-thinking",
+      "name": "Sequential Thinking",
+      "description": "Step-by-step reasoning and chain-of-thought processing",
+      "category": "AI",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-sequential-thinking" },
+      "required_env": [],
+      "homepage": "https://github.com/modelcontextprotocol/servers",
+      "tags": ["reasoning", "thinking", "chain-of-thought", "ai"]
+    },
+    {
+      "id": "time",
+      "name": "Time",
+      "description": "Time and timezone utilities",
+      "category": "Other",
+      "install": { "type": "uvx", "package": "mcp-server-time" },
+      "required_env": [],
+      "homepage": "https://github.com/modelcontextprotocol/servers",
+      "tags": ["time", "timezone", "date", "utilities"]
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "description": "Stripe payment processing and billing management",
+      "category": "Cloud",
+      "install": { "type": "npx", "package": "stripe-mcp" },
+      "required_env": ["STRIPE_API_KEY"],
+      "homepage": "https://stripe.com",
+      "tags": ["payments", "billing", "subscriptions", "commerce"]
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "description": "OpenAI API for GPT models and embeddings",
+      "category": "AI",
+      "install": { "type": "npx", "package": "mcp-server-openai" },
+      "required_env": ["OPENAI_API_KEY"],
+      "homepage": "https://openai.com",
+      "tags": ["ai", "llm", "gpt", "embeddings"]
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "description": "Anthropic Claude API integration",
+      "category": "AI",
+      "install": { "type": "npx", "package": "mcp-server-anthropic" },
+      "required_env": ["ANTHROPIC_API_KEY"],
+      "homepage": "https://anthropic.com",
+      "tags": ["ai", "llm", "claude", "anthropic"]
+    },
+    {
+      "id": "braintrust",
+      "name": "Braintrust",
+      "description": "Braintrust AI evaluation and monitoring",
+      "category": "AI",
+      "install": { "type": "npx", "package": "braintrust-mcp" },
+      "required_env": ["BRAINTRUST_API_KEY"],
+      "homepage": "https://braintrust.dev",
+      "tags": ["ai", "evaluation", "monitoring", "testing"]
+    },
+    {
+      "id": "honeycomb",
+      "name": "Honeycomb",
+      "description": "Honeycomb observability and debugging",
+      "category": "Development",
+      "install": { "type": "npx", "package": "honeycomb-mcp" },
+      "required_env": ["HONEYCOMB_API_KEY"],
+      "homepage": "https://honeycomb.io",
+      "tags": ["observability", "debugging", "tracing", "monitoring"]
+    },
+    {
+      "id": "google-maps",
+      "name": "Google Maps",
+      "description": "Google Maps API for geocoding and directions",
+      "category": "Web",
+      "install": { "type": "npx", "package": "@modelcontextprotocol/server-google-maps" },
+      "required_env": ["GOOGLE_MAPS_API_KEY"],
+      "homepage": "https://developers.google.com/maps",
+      "tags": ["maps", "geocoding", "directions", "google"]
+    },
+    {
+      "id": "twilio",
+      "name": "Twilio",
+      "description": "Twilio SMS, voice, and communication APIs",
+      "category": "Communication",
+      "install": { "type": "npx", "package": "mcp-server-twilio" },
+      "required_env": ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN"],
+      "homepage": "https://twilio.com",
+      "tags": ["sms", "voice", "messaging", "communication"]
+    },
+    {
+      "id": "contentful",
+      "name": "Contentful",
+      "description": "Contentful headless CMS content management",
+      "category": "Web",
+      "install": { "type": "npx", "package": "mcp-server-contentful" },
+      "required_env": ["CONTENTFUL_SPACE_ID", "CONTENTFUL_ACCESS_TOKEN"],
+      "homepage": "https://contentful.com",
+      "tags": ["cms", "content", "headless", "api"]
+    },
+    {
+      "id": "shopify",
+      "name": "Shopify",
+      "description": "Shopify e-commerce store management",
+      "category": "Web",
+      "install": { "type": "npx", "package": "mcp-server-shopify" },
+      "required_env": ["SHOPIFY_STORE_URL", "SHOPIFY_ACCESS_TOKEN"],
+      "homepage": "https://shopify.com",
+      "tags": ["ecommerce", "store", "products", "orders"]
+    }
+  ]
+}

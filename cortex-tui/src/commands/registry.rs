@@ -714,6 +714,15 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         false,
     ));
 
+    registry.register(CommandDef::new(
+        "mcp-registry",
+        &["registry", "mcp-browse"],
+        "Browse and install MCP servers from the registry",
+        "/mcp-registry [search] [--category <cat>] [--install <id>]",
+        CommandCategory::Mcp,
+        true,
+    ));
+
     // NOTE: /mcp-tools, /mcp-auth, /mcp-reload, /mcp-logs are deprecated.
     // All MCP management is now centralized in the interactive /mcp panel.
     // These commands are hidden but still work for backwards compatibility.
