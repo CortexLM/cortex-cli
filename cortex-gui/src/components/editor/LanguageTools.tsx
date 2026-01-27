@@ -31,7 +31,7 @@ import {
 import { createStore } from "solid-js/store";
 import type * as Monaco from "monaco-editor";
 import { invoke } from "@tauri-apps/api/core";
-import { useLSP, type Range, type Position, type TextEdit } from "@/context/LSPContext";
+import { useLSP, type Range, type TextEdit } from "@/context/LSPContext";
 import { useEditor } from "@/context/EditorContext";
 
 // ============================================================================
@@ -1024,12 +1024,10 @@ export function LanguageTools(props: LanguageToolsProps) {
 
     const disposables: Monaco.IDisposable[] = [];
 
-    // Ctrl+. to open code actions
-    disposables.push(
-      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Period, () => {
-        openMenu();
-      })
-    );
+    // Ctrl+. to open code actions (returns command ID, not IDisposable)
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Period, () => {
+      openMenu();
+    });
 
     // Register code action provider keyboard shortcut
     editor.addAction({

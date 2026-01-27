@@ -15,11 +15,10 @@
  * - Undo support after rename
  */
 
-import { Show, createSignal, createEffect, onCleanup, onMount, For } from "solid-js";
+import { Show, createSignal, createEffect, onCleanup, onMount } from "solid-js";
 import type * as Monaco from "monaco-editor";
 import { invoke } from "@tauri-apps/api/core";
 import type { 
-  RenameWidgetState, 
   RenameLocation, 
   EditorRange 
 } from "@/types/editor";
@@ -27,8 +26,7 @@ import type {
   PrepareRenameResult, 
   WorkspaceEdit, 
   TextEdit,
-  Range as LSPRange,
-  Position as LSPPosition 
+  Range as LSPRange
 } from "@/context/LSPContext";
 
 // ============================================================================
