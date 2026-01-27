@@ -305,14 +305,18 @@ pub fn get_help_sections() -> Vec<HelpSection> {
             HelpContent::Title("MCP Commands".to_string()),
             HelpContent::Command {
                 name: "/mcp".to_string(),
-                description: "Manage MCP servers".to_string(),
-                usage: "/mcp <list|add|remove>".to_string(),
+                description: "Open interactive MCP management panel".to_string(),
+                usage: "/mcp".to_string(),
             },
-            HelpContent::Command {
-                name: "/mcp-tools".to_string(),
-                description: "List MCP tools".to_string(),
-                usage: "/mcp-tools".to_string(),
-            },
+            HelpContent::Paragraph(
+                "The /mcp command opens an interactive panel where you can:\n\
+                • Add new servers (stdio, HTTP, or from registry)\n\
+                • View all available tools\n\
+                • Start, stop, or restart servers\n\
+                • Configure authentication\n\
+                • View server logs"
+                    .to_string(),
+            ),
             HelpContent::Separator,
             HelpContent::Title("Configuration".to_string()),
             HelpContent::Paragraph(
