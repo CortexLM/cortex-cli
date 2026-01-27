@@ -355,8 +355,8 @@ impl<'a> InteractiveWidget<'a> {
 
         hints.push(("Esc", "cancel"));
 
-        // Dark green color for hints
-        let dark_green = Color::Rgb(0, 100, 0);
+        // Use standard TEXT_DIM color for hints
+        let hint_color = TEXT_DIM;
 
         let mut spans = Vec::new();
         for (i, (key, action)) in hints.iter().enumerate() {
@@ -365,11 +365,11 @@ impl<'a> InteractiveWidget<'a> {
             }
             spans.push(Span::styled(
                 format!("[{}]", key),
-                Style::default().fg(dark_green),
+                Style::default().fg(hint_color),
             ));
             spans.push(Span::styled(
                 format!(" {}", action),
-                Style::default().fg(dark_green),
+                Style::default().fg(hint_color),
             ));
         }
 
@@ -504,7 +504,8 @@ impl<'a> InteractiveWidget<'a> {
     fn render_form_hints(&self, area: Rect, buf: &mut Buffer) {
         let hints = vec![("Tab", "next"), ("Enter", "submit"), ("Esc", "cancel")];
 
-        let dark_green = Color::Rgb(0, 100, 0);
+        // Use standard TEXT_DIM color for hints
+        let hint_color = TEXT_DIM;
 
         let mut spans = Vec::new();
         for (i, (key, action)) in hints.iter().enumerate() {
@@ -513,11 +514,11 @@ impl<'a> InteractiveWidget<'a> {
             }
             spans.push(Span::styled(
                 format!("[{}]", key),
-                Style::default().fg(dark_green),
+                Style::default().fg(hint_color),
             ));
             spans.push(Span::styled(
                 format!(" {}", action),
-                Style::default().fg(dark_green),
+                Style::default().fg(hint_color),
             ));
         }
 

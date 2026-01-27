@@ -35,9 +35,9 @@ fn is_terminal_output(stderr: bool) -> bool {
 
 /// ANSI color codes for light theme (bright/light terminal backgrounds).
 mod light_theme {
-    pub const SUCCESS: &str = "\x1b[38;2;0;150;100m"; // Dark green for contrast
-    pub const ERROR: &str = "\x1b[38;2;180;40;40m"; // Dark red for contrast
-    pub const WARNING: &str = "\x1b[38;2;180;120;0m"; // Dark amber for contrast
+    pub const SUCCESS: &str = "\x1b[38;2;0;150;125m"; // #00967D - Teal for contrast
+    pub const ERROR: &str = "\x1b[38;2;217;61;61m"; // #D93D3D - Darker red for contrast
+    pub const WARNING: &str = "\x1b[38;2;201;154;46m"; // #C99A2E - Darker amber for contrast
     pub const INFO: &str = "\x1b[38;2;0;100;160m"; // Dark blue for contrast
     pub const DIM: &str = "\x1b[38;2;100;100;100m"; // Gray for muted text
     pub const BOLD: &str = "\x1b[1m";
