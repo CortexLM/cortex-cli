@@ -1,7 +1,7 @@
 import { createSignal, createEffect, For, Show, createMemo, onMount, onCleanup } from "solid-js";
 import { Icon } from "../ui/Icon";
 import { useRemote, DevContainer, ContainerStatus, DevContainerConfig } from "@/context/RemoteContext";
-import { Button, IconButton, Input, Text, Badge } from "@/components/ui";
+import { Button, IconButton, Input, Text } from "@/components/ui";
 
 interface ContainerConnectProps {
   onContainerSelect?: (containerId: string) => void;
@@ -56,7 +56,6 @@ function ContainerCard(props: {
 
   const canConnect = () => props.container.status === "running";
   const canStart = () => props.container.status === "stopped";
-  const canStop = () => props.container.status === "running" || props.container.status === "starting";
   const isBusy = () => props.container.status === "building" || props.container.status === "starting";
 
   const formatUptime = (startedAt?: number) => {
@@ -371,16 +370,18 @@ function BuildFromDevContainerDialog(props: {
                       >
                         <Icon name="gear" class="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "var(--accent)" }} />
                         <div class="min-w-0">
-                          <Text size="sm" weight="medium" class="truncate">
+                          <Text size="sm" weight="medium" truncate>
                             {config.name || "Default Configuration"}
                           </Text>
-                          <Text size="xs" color="muted" class="truncate">
+                          <Text size="xs" color="muted" truncate>
                             {config.path}
                           </Text>
                           <Show when={config.image}>
-                            <Text size="xs" color="muted" class="mt-1">
-                              Image: {config.image}
-                            </Text>
+                            <div class="mt-1">
+                              <Text size="xs" color="muted">
+                                Image: {config.image}
+                              </Text>
+                            </div>
                           </Show>
                         </div>
                       </Button>
@@ -610,9 +611,11 @@ export function ContainerConnect(props: ContainerConnectProps) {
               <p class="text-sm font-medium mb-1" style={{ color: "var(--text-weak)" }}>
                 No Dev Containers
               </p>
-              <Text size="xs" color="muted" class="mb-4">
-                Build a container from devcontainer.json to get started
-              </Text>
+              <div class="mb-4">
+                <Text size="xs" color="muted">
+                  Build a container from devcontainer.json to get started
+                </Text>
+              </div>
               <Button
                 onClick={() => setShowBuildDialog(true)}
                 variant="primary"

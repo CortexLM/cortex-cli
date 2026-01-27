@@ -156,7 +156,6 @@ export function SVGPreview(props: SVGPreviewProps) {
   let previewContainerRef: HTMLDivElement | undefined;
   let editorContainerRef: HTMLDivElement | undefined;
   let editorInstance: Monaco.editor.IStandaloneCodeEditor | null = null;
-  let monacoInstance: typeof Monaco | null = null;
   
   const [state, setState] = createStore<SVGPreviewState>({
     zoom: 100,
@@ -169,7 +168,7 @@ export function SVGPreview(props: SVGPreviewProps) {
   });
   
   const [localContent, setLocalContent] = createSignal(props.content);
-  const [isEditorReady, setIsEditorReady] = createSignal(false);
+  const [_isEditorReady, setIsEditorReady] = createSignal(false);
   const [splitRatio, setSplitRatio] = createSignal(0.5);
   const [isDraggingSplit, setIsDraggingSplit] = createSignal(false);
   
@@ -202,7 +201,6 @@ export function SVGPreview(props: SVGPreviewProps) {
     if (state.viewMode === "preview") return;
     
     const monaco = await MonacoManager.getInstance().ensureLoaded();
-    monacoInstance = monaco;
     
     if (!editorContainerRef) return;
     
@@ -245,9 +243,10 @@ export function SVGPreview(props: SVGPreviewProps) {
       },
     });
     
-    editorInstance.onDidChangeModelContent(() => {
-      if (!editorInstance) return;
-      const newContent = editorInstance.getValue();
+    // Register content change handler (editorInstance is guaranteed to be non-null here)
+    const editor = editorInstance;
+    editor.onDidChangeModelContent(() => {
+      const newContent = editor.getValue();
       setLocalContent(newContent);
       props.onContentChange?.(newContent);
     });

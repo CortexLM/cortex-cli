@@ -1,4 +1,4 @@
-import { createSignal, createEffect, onCleanup, Show, For, createMemo } from "solid-js";
+import { createSignal, createEffect, onCleanup, Show, createMemo } from "solid-js";
 import { Icon } from "../ui/Icon";
 import { fsReadFileBinary } from "../../utils/tauri-api";
 
