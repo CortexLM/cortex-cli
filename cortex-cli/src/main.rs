@@ -81,6 +81,31 @@ impl LogLevel {
     }
 }
 
+/// After-help section with environment variables documentation.
+const AFTER_HELP: &str = "\
+ENVIRONMENT VARIABLES:
+    CORTEX_HOME          Override config directory (default: ~/.config/cortex)
+    CORTEX_API_KEY       API key (alternative to --with-api-key)
+    CORTEX_MODEL         Default model (alternative to --model)
+    CORTEX_LOG_LEVEL     Log verbosity (error, warn, info, debug, trace)
+    NO_COLOR             Disable colored output (set to '1' or 'true')
+    VISUAL               Editor for /edit command (fallback: EDITOR)
+    EDITOR               Fallback editor if VISUAL is not set
+
+CONFIGURATION:
+    Config file: ~/.config/cortex/config.toml
+    Sessions:    ~/.local/share/cortex/sessions/
+    Logs:        ~/.cache/cortex/logs/
+    Agents:      ~/.cortex/agents/ (personal), .cortex/agents/ (project)
+
+EXAMPLES:
+    cortex                         Start interactive TUI
+    cortex \"fix the bug\"          Start TUI with initial prompt
+    cortex run \"explain this\"     Non-interactive single request
+    cortex exec \"run tests\"       Headless execution for CI/CD
+    cortex resume --last           Continue most recent session
+";
+
 /// Cortex CLI - AI Coding Agent
 ///
 /// If no subcommand is specified, starts the interactive TUI.
@@ -90,7 +115,8 @@ impl LogLevel {
 #[command(about = "Cortex - AI Coding Agent", long_about = None)]
 #[command(
     subcommand_negates_reqs = true,
-    override_usage = "cortex [OPTIONS] [PROMPT]\n       cortex [OPTIONS] <COMMAND> [ARGS]"
+    override_usage = "cortex [OPTIONS] [PROMPT]\n       cortex [OPTIONS] <COMMAND> [ARGS]",
+    after_help = AFTER_HELP
 )]
 struct Cli {
     #[clap(flatten)]
