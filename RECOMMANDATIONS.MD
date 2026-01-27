@@ -5,7 +5,7 @@ Ce document analyse en détail les fonctionnalités d'OpenAI Codex qui pourraien
 **Dernière mise à jour:** 2026-01-27  
 **Source:** Analyse du dépôt officiel OpenAI Codex (https://github.com/openai/codex)  
 **Version Codex analysée:** Dernier commit du dépôt cloné le 2026-01-27  
-**Méthode d'analyse:** Git clone et analyse directe du code source Rust
+**Méthode d'analyse:** Git clone et analyse directe du code source Rust (Edition 2024)
 
 ---
 
@@ -46,15 +46,15 @@ Ce document analyse en détail les fonctionnalités d'OpenAI Codex qui pourraien
 
 ```
 codex-rs/                            # Workspace principal
-├── core/                            # Logique métier centrale
+├── core/                            # Logique métier centrale (~188KB codex.rs)
 │   ├── src/
-│   │   ├── codex.rs                 # Session principale (188KB)
+│   │   ├── codex.rs                 # Session principale
 │   │   ├── thread_manager.rs        # Gestion multi-threads (19KB)
 │   │   ├── shell_snapshot.rs        # Capture état shell (24KB)
 │   │   ├── features.rs              # Feature flags (14KB)
 │   │   ├── agent/                   # Système de contrôle agents
 │   │   │   ├── control.rs           # AgentControl (18KB)
-│   │   │   ├── guards.rs            # Thread spawn guards (7KB)
+│   │   │   ├── guards.rs            # Thread spawn guards (7.6KB)
 │   │   │   ├── role.rs              # AgentRole types (3.5KB)
 │   │   │   └── status.rs            # AgentStatus (0.8KB)
 │   │   ├── tools/handlers/
@@ -79,12 +79,14 @@ codex-rs/                            # Workspace principal
 │   ├── src/
 │   │   ├── policy.rs                # Policy engine (4.5KB)
 │   │   ├── rule.rs                  # Rule definitions (4.7KB)
-│   │   └── parser.rs                # Parser (8KB)
+│   │   ├── parser.rs                # Parser (8KB)
+│   │   └── decision.rs              # Allow/AskUser/Deny
 ├── ollama/                          # Client Ollama
 ├── lmstudio/                        # Client LMStudio
 ├── protocol/                        # Types et événements partagés
 ├── app-server/                      # Serveur JSON-RPC pour IDE
 ├── mcp-server/                      # Mode serveur MCP
+├── responses-api-proxy/             # WebSocket transport
 └── ...
 ```
 
@@ -117,13 +119,13 @@ codex-rs/                            # Workspace principal
 |----------------|:-----:|:----------:|:--------:|
 | **Network Proxy Avancé** | ✅ | ❌ | 🔴 Critique |
 | **Multi-Agent Collaboration** | ✅ | ❌ | 🔴 Critique |
-| **Shell Snapshot** | ✅ | ❌ | 🟠 Important |
+| **Agent Control System** | ✅ | ❌ | 🟠 Important |
+| **Shell Snapshots** | ✅ | ❌ | 🟠 Important |
 | **ThreadManager CLI** | ✅ | ❌ | 🟠 Important |
 | **TUI Backtracking** | ✅ | ❌ | 🟡 Utile |
 | **Feature Flags Avancés** | ✅ | ⚠️ Partiel | 🟡 Utile |
 | **Starlark Exec Policy** | ✅ | ❌ | 🟡 Utile |
 | **Collaboration Modes** | ✅ | ❌ | 🟡 Utile |
-| **Agent Control System** | ✅ | ❌ | 🟠 Important |
 | **Responses WebSocket** | ✅ | ❌ | 🟢 Optionnel |
 
 ---
@@ -221,6 +223,24 @@ fn is_non_public_ipv4(ip: Ipv4Addr) -> bool {
         || ipv4_in_cidr(ip, [198, 51, 100, 0], 24) // TEST-NET-2
         || ipv4_in_cidr(ip, [203, 0, 113, 0], 24)  // TEST-NET-3
         || ipv4_in_cidr(ip, [240, 0, 0, 0], 4)     // Reserved
+}
+
+fn ipv4_in_cidr(ip: Ipv4Addr, base: [u8; 4], prefix: u8) -> bool {
+    let ip = u32::from(ip);
+    let base = u32::from(Ipv4Addr::from(base));
+    let mask = if prefix == 0 { 0 } else { u32::MAX << (32 - prefix) };
+    (ip & mask) == (base & mask)
+}
+
+fn is_non_public_ipv6(ip: Ipv6Addr) -> bool {
+    if let Some(v4) = ip.to_ipv4() {
+        return is_non_public_ipv4(v4) || ip.is_loopback();
+    }
+    ip.is_loopback()
+        || ip.is_unspecified()
+        || ip.is_multicast()
+        || ip.is_unique_local()      // fc00::/7 (RFC 4193)
+        || ip.is_unicast_link_local() // fe80::/10
 }
 ```
 
@@ -336,7 +356,26 @@ impl NetworkProxyState {
 }
 ```
 
-### 4.6 Recommandation d'Implémentation
+### 4.6 Configuration TOML
+
+```toml
+[network_proxy]
+enabled = true
+proxy_url = "http://127.0.0.1:3128"
+admin_url = "http://127.0.0.1:8080"
+allow_upstream_proxy = false
+dangerously_allow_non_loopback_proxy = false
+dangerously_allow_non_loopback_admin = false
+mode = "limited" # or "full"
+
+[network_proxy.policy]
+allowed_domains = ["*.openai.com", "**.github.com"]
+denied_domains = ["evil.example", "*.malware.com"]
+allow_local_binding = false
+allow_unix_sockets = ["/tmp/example.sock"]
+```
+
+### 4.7 Recommandation d'Implémentation pour Cortex
 
 **Créer `cortex-network-proxy/` avec:**
 
@@ -388,6 +427,9 @@ impl ToolHandler for CollabHandler {
 ### 5.2 spawn_agent - Création d'Agents Enfants
 
 ```rust
+// Constantes de profondeur max
+pub(crate) const MAX_THREAD_SPAWN_DEPTH: i32 = 1; // Profondeur 0 = initial, 1 = premier enfant
+
 #[derive(Debug, Deserialize)]
 struct SpawnAgentArgs {
     message: String,
@@ -491,14 +533,14 @@ pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
 
 ```rust
 // Constantes de timeout
-pub(crate) const MIN_WAIT_TIMEOUT_MS: i64 = 10_000;    // 10 secondes
-pub(crate) const DEFAULT_WAIT_TIMEOUT_MS: i64 = 30_000; // 30 secondes
-pub(crate) const MAX_WAIT_TIMEOUT_MS: i64 = 300_000;   // 5 minutes
+pub(crate) const MIN_WAIT_TIMEOUT_MS: i64 = 10_000;    // 10 secondes minimum
+pub(crate) const DEFAULT_WAIT_TIMEOUT_MS: i64 = 30_000; // 30 secondes par défaut
+pub(crate) const MAX_WAIT_TIMEOUT_MS: i64 = 300_000;   // 5 minutes maximum
 
 #[derive(Debug, Deserialize)]
 struct WaitArgs {
     ids: Vec<String>,        // IDs des agents à surveiller
-    timeout_ms: Option<i64>, // Timeout
+    timeout_ms: Option<i64>, // Timeout optionnel
 }
 
 #[derive(Debug, Serialize)]
@@ -622,6 +664,8 @@ pub struct ShellSnapshot {
 
 const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(10);
 const SNAPSHOT_RETENTION: Duration = Duration::from_secs(60 * 60 * 24 * 7); // 7 jours
+const SNAPSHOT_DIR: &str = "shell_snapshots";
+const EXCLUDED_EXPORT_VARS: &[&str] = &["PWD", "OLDPWD"];
 
 impl ShellSnapshot {
     pub fn start_snapshotting(
@@ -640,6 +684,15 @@ impl ShellSnapshot {
             otel_manager.counter("codex.shell_snapshot", 1, &[("success", success)]);
             let _ = shell_snapshot_tx.send(snapshot.map(Arc::new));
         });
+    }
+}
+
+impl Drop for ShellSnapshot {
+    fn drop(&mut self) {
+        // Auto-suppression du fichier snapshot
+        if let Err(err) = std::fs::remove_file(&self.path) {
+            tracing::warn!("Failed to delete shell snapshot: {err:?}");
+        }
     }
 }
 ```
@@ -672,13 +725,7 @@ alias -p
 export -p | awk '...'  # Filtered exports
 ```
 
-### 6.4 Variables Exclues
-
-```rust
-const EXCLUDED_EXPORT_VARS: &[&str] = &["PWD", "OLDPWD"];
-```
-
-### 6.5 Nettoyage Automatique
+### 6.4 Nettoyage Automatique
 
 ```rust
 /// Removes shell snapshots that either lack a matching session rollout file or
@@ -710,7 +757,7 @@ pub struct ThreadManager {
     state: Arc<ThreadManagerState>,
 }
 
-struct ThreadManagerState {
+pub(crate) struct ThreadManagerState {
     threads: Arc<RwLock<HashMap<ThreadId, Arc<CodexThread>>>>,
     thread_created_tx: broadcast::Sender<ThreadId>,
     auth_manager: Arc<AuthManager>,
@@ -748,6 +795,9 @@ impl ThreadManager {
     
     /// S'abonner aux créations de threads
     pub fn subscribe_thread_created(&self) -> broadcast::Receiver<ThreadId>;
+    
+    /// Agent control pour multi-agent
+    pub(crate) fn agent_control(&self) -> AgentControl;
 }
 ```
 
@@ -779,7 +829,7 @@ fn truncate_before_nth_user_message(
 
 ### 8.1 Concept
 
-Permet de naviguer dans l'historique de la conversation et de revenir à un état précédent (undo granulaire).
+Permet de naviguer dans l'historique de la conversation et de revenir à un état précédent (undo granulaire par message utilisateur).
 
 ### 8.2 État du Backtracking
 
@@ -854,7 +904,7 @@ impl App {
 **Statut dans Cortex-CLI:** ⚠️ Partiel  
 **Localisation Codex:** `core/src/features.rs` (14KB)
 
-### 9.1 Définition des Features
+### 9.1 Stages des Features
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -874,7 +924,11 @@ pub enum Stage {
     /// Removed but kept for compatibility
     Removed,
 }
+```
 
+### 9.2 Définition des Features
+
+```rust
 pub enum Feature {
     // Stable
     GhostCommit,
@@ -891,14 +945,16 @@ pub enum Feature {
     WebSearchCached,
     ExecPolicy,
     WindowsSandbox,
+    WindowsSandboxElevated,
     RemoteCompaction,
+    RemoteModels,
     Collab,                // Multi-agent
     CollaborationModes,    // Plan/Code/Pair/Execute
     ResponsesWebsockets,   // WebSocket transport
 }
 ```
 
-### 9.2 Spécifications des Features
+### 9.3 Spécifications des Features
 
 ```rust
 pub const FEATURES: &[FeatureSpec] = &[
@@ -922,11 +978,17 @@ pub const FEATURES: &[FeatureSpec] = &[
         },
         default_enabled: false,
     },
+    FeatureSpec {
+        id: Feature::Collab,
+        key: "collab",
+        stage: Stage::UnderDevelopment,
+        default_enabled: false,
+    },
     // ...
 ];
 ```
 
-### 9.3 Configuration et Application
+### 9.4 Configuration et Application
 
 ```rust
 impl Features {
@@ -969,10 +1031,10 @@ impl Features {
 
 ```rust
 pub enum ModeKind {
-    Plan,            // Mode planification
-    Code,            // Mode codage (default)
+    Plan,            // Mode planification (lecture seule)
+    Code,            // Mode codage (default) - écriture
     PairProgramming, // Mode pair programming
-    Execute,         // Mode exécution
+    Execute,         // Mode exécution directe
 }
 ```
 
@@ -1025,31 +1087,57 @@ impl Policy {
         let matched_rules = self.matches_for_command(cmd, Some(heuristics_fallback));
         Evaluation::from_matches(matched_rules)
     }
+    
+    pub fn add_prefix_rule(&mut self, prefix: &[String], decision: Decision) -> Result<()>;
+    pub fn check_multiple<Commands, F>(&self, commands: Commands, heuristics: &F) -> Evaluation;
 }
 ```
 
 ### 11.2 Décisions
 
 ```rust
+// execpolicy/src/decision.rs
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Decision {
-    Allow,
-    AskUser,
-    Deny,
+    Allow,    // Exécution autorisée
+    AskUser,  // Demande de confirmation
+    Deny,     // Exécution refusée
 }
 ```
 
 ### 11.3 Pattern Matching
 
 ```rust
-pub struct PrefixPattern {
-    first: Arc<str>,
-    rest: Arc<[PatternToken]>,
-}
+// execpolicy/src/rule.rs
 
 pub enum PatternToken {
-    Single(String),
-    Glob(String),
+    Single(String),      // Token fixe
+    Alts(Vec<String>),   // Plusieurs alternatives
+}
+
+pub struct PrefixPattern {
+    pub first: Arc<str>,
+    pub rest: Arc<[PatternToken]>,
+}
+
+pub struct PrefixRule {
+    pub pattern: PrefixPattern,
+    pub decision: Decision,
+    pub justification: Option<String>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub enum RuleMatch {
+    PrefixRuleMatch {
+        matched_prefix: Vec<String>,
+        decision: Decision,
+        justification: Option<String>,
+    },
+    HeuristicsRuleMatch {
+        command: Vec<String>,
+        decision: Decision,
+    },
 }
 ```
 
@@ -1065,50 +1153,43 @@ pub enum PatternToken {
 ```rust
 #[derive(Clone, Default)]
 pub(crate) struct AgentControl {
+    /// Weak handle back to the global thread registry/state.
     manager: Weak<ThreadManagerState>,
     state: Arc<Guards>,
 }
 
 impl AgentControl {
+    pub(crate) fn new(manager: Weak<ThreadManagerState>) -> Self;
+    
+    /// Spawn a new agent thread and submit the initial prompt.
     pub(crate) async fn spawn_agent(
         &self,
         config: Config,
         prompt: String,
         session_source: Option<SessionSource>,
-    ) -> CodexResult<ThreadId> {
-        let state = self.upgrade()?;
-        let reservation = self.state.reserve_spawn_slot(config.agent_max_threads)?;
-        
-        let new_thread = state.spawn_new_thread_with_source(
-            config, 
-            self.clone(), 
-            session_source
-        ).await?;
-        
-        reservation.commit(new_thread.thread_id);
-        state.notify_thread_created(new_thread.thread_id);
-        self.send_prompt(new_thread.thread_id, prompt).await?;
-        
-        Ok(new_thread.thread_id)
-    }
+    ) -> CodexResult<ThreadId>;
     
+    /// Send a user prompt to an existing agent thread.
     pub(crate) async fn send_prompt(
         &self,
         agent_id: ThreadId,
         prompt: String,
-    ) -> CodexResult<String> {
-        let state = self.upgrade()?;
-        state.send_op(agent_id, Op::UserInput { 
-            items: vec![UserInput::Text { text: prompt, text_elements: Vec::new() }],
-            final_output_json_schema: None,
-        }).await
-    }
+    ) -> CodexResult<String>;
     
+    /// Interrupt the current task for an existing agent thread.
     pub(crate) async fn interrupt_agent(&self, agent_id: ThreadId) -> CodexResult<String>;
+    
+    /// Submit a shutdown request to an existing agent thread.
     pub(crate) async fn shutdown_agent(&self, agent_id: ThreadId) -> CodexResult<String>;
+    
+    /// Fetch the last known status for agent_id.
     pub(crate) async fn get_status(&self, agent_id: ThreadId) -> AgentStatus;
-    pub(crate) async fn subscribe_status(&self, agent_id: ThreadId) 
-        -> CodexResult<watch::Receiver<AgentStatus>>;
+    
+    /// Subscribe to status updates for agent_id.
+    pub(crate) async fn subscribe_status(
+        &self,
+        agent_id: ThreadId,
+    ) -> CodexResult<watch::Receiver<AgentStatus>>;
 }
 ```
 
@@ -1117,7 +1198,14 @@ impl AgentControl {
 ```rust
 // core/src/agent/guards.rs
 
-pub(crate) const MAX_THREAD_SPAWN_DEPTH: i32 = 5;
+/// Limits on multi-agent capabilities per user session
+#[derive(Default)]
+pub(crate) struct Guards {
+    threads_set: Mutex<HashSet<ThreadId>>,
+    total_count: AtomicUsize,
+}
+
+pub(crate) const MAX_THREAD_SPAWN_DEPTH: i32 = 1;
 
 pub(crate) fn exceeds_thread_spawn_depth_limit(depth: i32) -> bool {
     depth > MAX_THREAD_SPAWN_DEPTH
@@ -1127,6 +1215,37 @@ pub(crate) fn next_thread_spawn_depth(session_source: &SessionSource) -> i32 {
     match session_source {
         SessionSource::SubAgent(SubAgentSource::ThreadSpawn { depth, .. }) => depth + 1,
         _ => 1,
+    }
+}
+
+impl Guards {
+    pub(crate) fn reserve_spawn_slot(
+        self: &Arc<Self>,
+        max_threads: Option<usize>,
+    ) -> Result<SpawnReservation>;
+    
+    pub(crate) fn release_spawned_thread(&self, thread_id: ThreadId);
+}
+
+/// RAII guard for spawn slot reservation
+pub(crate) struct SpawnReservation {
+    state: Arc<Guards>,
+    active: bool,
+}
+
+impl SpawnReservation {
+    pub(crate) fn commit(mut self, thread_id: ThreadId) {
+        self.state.register_spawned_thread(thread_id);
+        self.active = false;
+    }
+}
+
+impl Drop for SpawnReservation {
+    fn drop(&mut self) {
+        if self.active {
+            // Release slot if not committed
+            self.state.total_count.fetch_sub(1, Ordering::AcqRel);
+        }
     }
 }
 ```
@@ -1215,24 +1334,24 @@ globset = "0.4"
 hyper = { version = "1.0", features = ["server", "http1"] }
 hyper-util = "0.1"
 
-# Pour Starlark Policy
+# Pour Starlark Policy (optionnel - Codex utilise)
 starlark = "0.13.0"
 multimap = "0.10.0"
 
-# Pour Shell Snapshot (déjà présent)
+# Pour Shell Snapshot (déjà présent via tokio)
 tokio = { version = "1", features = ["process", "fs"] }
 ```
 
 ### 14.3 Tests Recommandés
 
 **Network Proxy:**
-- Test filtrage par pattern de domaine
-- Test protection SSRF (IPs privées)
+- Test filtrage par pattern de domaine (`*.example.com`, `**.example.com`)
+- Test protection SSRF (IPs privées, loopback)
 - Test modes réseau (Full/Limited/Disabled)
 - Test DNS rebinding protection
 
 **Multi-Agent:**
-- Test profondeur d'imbrication (max 5)
+- Test profondeur d'imbrication (max 1 niveau par défaut)
 - Test timeout wait (min 10s, max 5min)
 - Test communication inter-agents
 - Test fermeture propre (shutdown)
@@ -1251,21 +1370,21 @@ tokio = { version = "1", features = ["process", "fs"] }
 L'intégration de ces fonctionnalités de Codex dans cortex-cli permettrait:
 
 1. **Sécurité renforcée** avec le network proxy avancé et protection SSRF
-2. **Workflows avancés** avec le système multi-agents complet
+2. **Workflows avancés** avec le système multi-agents complet (spawn_agent, send_input, wait, close_agent)
 3. **Meilleure UX** avec shell snapshots et TUI backtracking
-4. **Contrôle fin** avec les politiques Starlark
+4. **Contrôle fin** avec les politiques d'exécution Starlark
 5. **Gestion sessions améliorée** avec ThreadManager et AgentControl
 
 ### Prochaines Étapes Recommandées
 
 1. **Court terme (1-2 semaines):**
    - Implémenter AgentControl dans `cortex-agents/`
-   - Créer structure de base `cortex-collab/`
+   - Créer structure de base `cortex-collab/` avec les 4 outils
 
 2. **Moyen terme (1-2 mois):**
-   - Implémenter network proxy complet
-   - Finaliser système multi-agents avec les 4 outils
-   - Ajouter shell snapshots
+   - Implémenter network proxy complet avec protection SSRF
+   - Finaliser système multi-agents avec guards de profondeur
+   - Ajouter shell snapshots pour performance
 
 3. **Long terme (3+ mois):**
    - TUI backtracking complet
