@@ -54,6 +54,15 @@ pub struct ListArgs {
     #[arg(long)]
     pub all: bool,
 
+    /// List agents from remote registry.
+    #[arg(long)]
+    pub remote: bool,
+
+    /// Filter agents by pattern (glob-style matching).
+    /// Example: --filter "python*" or --filter "*test*"
+    #[arg(long)]
+    pub filter: Option<String>,
+
     /// Output only agent names (one per line) for shell completion.
     #[arg(long, hide = true)]
     pub names_only: bool,
@@ -712,8 +721,44 @@ fn parse_frontmatter(content: &str) -> Result<(AgentFrontmatter, String)> {
     Ok((frontmatter, markdown_content.to_string()))
 }
 
+/// Simple glob pattern matching for --filter flag.
+fn matches_pattern(name: &str, pattern: &str) -> bool {
+    let pattern = pattern.to_lowercase();
+    let name = name.to_lowercase();
+
+    // Handle simple glob patterns
+    if pattern.starts_with('*') && pattern.ends_with('*') {
+        // *pattern* - contains
+        let inner = &pattern[1..pattern.len() - 1];
+        name.contains(inner)
+    } else if pattern.starts_with('*') {
+        // *pattern - ends with
+        name.ends_with(&pattern[1..])
+    } else if pattern.ends_with('*') {
+        // pattern* - starts with
+        name.starts_with(&pattern[..pattern.len() - 1])
+    } else {
+        // exact match
+        name == pattern
+    }
+}
+
 /// List agents command.
 async fn run_list(args: ListArgs) -> Result<()> {
+    // Handle --remote flag
+    if args.remote {
+        println!("Remote agent registry:");
+        println!("{}", "-".repeat(50));
+        println!("Note: Remote agent registry is not yet implemented.");
+        println!("Agents can be shared via:");
+        println!("  - GitHub repositories with .cortex/agents/ directory");
+        println!("  - Cortex Hub (coming soon)");
+        println!("\nFor now, use local agents from:");
+        println!("  - ~/.cortex/agents/ (personal)");
+        println!("  - .cortex/agents/ (project)");
+        return Ok(());
+    }
+
     let agents = load_all_agents()?;
 
     // Filter agents
@@ -730,6 +775,12 @@ async fn run_list(args: ListArgs) -> Result<()> {
             }
             if args.subagents && !matches!(a.mode, AgentMode::Subagent | AgentMode::All) {
                 return false;
+            }
+            // Filter by pattern
+            if let Some(ref pattern) = args.filter {
+                if !matches_pattern(&a.name, pattern) {
+                    return false;
+                }
             }
             true
         })
