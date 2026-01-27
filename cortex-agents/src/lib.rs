@@ -112,7 +112,37 @@
 //! let decision = decide_routing(&tasks);
 //! assert_eq!(decision.mode, DispatchMode::Parallel);
 //! ```
+//!
+//! # Background Agents
+//!
+//! The background module provides infrastructure for running agents as background
+//! tokio tasks with async messaging:
+//!
+//! ```rust,ignore
+//! use cortex_agents::background::{BackgroundAgentManager, AgentConfig, AgentEvent};
+//!
+//! // Create manager
+//! let mut manager = BackgroundAgentManager::new(5);
+//!
+//! // Subscribe to events
+//! let mut events = manager.subscribe();
+//!
+//! // Spawn a background agent
+//! let id = manager.spawn(AgentConfig::new("Search for patterns")).await?;
+//!
+//! // Monitor events
+//! while let Ok(event) = events.recv().await {
+//!     match event {
+//!         AgentEvent::Completed { id, summary, .. } => {
+//!             println!("Agent {} completed: {}", id, summary);
+//!             break;
+//!         }
+//!         _ => {}
+//!     }
+//! }
+//! ```
 
+pub mod background;
 pub mod collab;
 pub mod control;
 pub mod custom;
@@ -174,6 +204,13 @@ pub use task::{
 // Re-export routing types
 pub use routing::{
     can_parallelize, decide_routing, estimate_duration, DispatchMode, RoutingDecision, TaskInfo,
+};
+
+// Re-export background agent types
+pub use background::{
+    AgentConfig, AgentEvent, AgentMailbox, AgentMessage, AgentResult, AgentStatus, BackgroundAgent,
+    BackgroundAgentError, BackgroundAgentManager, MessageContent, MessageRouter, Notification,
+    NotificationLevel, NotificationManager,
 };
 
 use thiserror::Error;

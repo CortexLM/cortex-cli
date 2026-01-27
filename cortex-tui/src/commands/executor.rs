@@ -83,6 +83,7 @@ impl CommandExecutor {
             "init" => self.cmd_init(cmd),
             "commands" | "cmds" => CommandResult::Async("commands:list".to_string()),
             "agents" | "subagents" => CommandResult::OpenModal(ModalType::Agents),
+            "tasks" | "bg" | "background" => CommandResult::OpenModal(ModalType::Tasks),
             "copy" | "cp" => CommandResult::Message(
                 "To copy text from Cortex:\n\n\
                  - Hold SHIFT while selecting text with mouse\n\
