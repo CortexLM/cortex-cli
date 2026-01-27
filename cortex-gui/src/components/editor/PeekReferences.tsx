@@ -622,20 +622,19 @@ export function PeekReferences(props: PeekReferencesProps) {
 
   // Listen for show/hide events
   onMount(() => {
-    const handleShowPeekReferences = async (
-      e: CustomEvent<{
+    const handleShowPeekReferences = async (e: Event) => {
+      const customEvent = e as CustomEvent<{
         locations: Location[];
         symbolName: string;
         originPosition: Monaco.IPosition;
         originUri: string;
-      }>
-    ) => {
-      if (e.detail) {
+      }>;
+      if (customEvent.detail) {
         await show(
-          e.detail.locations,
-          e.detail.symbolName,
-          e.detail.originPosition,
-          e.detail.originUri
+          customEvent.detail.locations,
+          customEvent.detail.symbolName,
+          customEvent.detail.originPosition,
+          customEvent.detail.originUri
         );
       }
     };
@@ -644,11 +643,11 @@ export function PeekReferences(props: PeekReferencesProps) {
       hide();
     };
 
-    window.addEventListener("peek-references:show", handleShowPeekReferences as EventListener);
+    window.addEventListener("peek-references:show", handleShowPeekReferences);
     window.addEventListener("peek-references:hide", handleHidePeekReferences);
 
     onCleanup(() => {
-      window.removeEventListener("peek-references:show", handleShowPeekReferences as EventListener);
+      window.removeEventListener("peek-references:show", handleShowPeekReferences);
       window.removeEventListener("peek-references:hide", handleHidePeekReferences);
     });
   });

@@ -20,8 +20,7 @@ import {
   Show, 
   For,
   createMemo,
-  JSX,
-  batch
+  JSX
 } from "solid-js";
 import type * as Monaco from "monaco-editor";
 import {
@@ -33,7 +32,6 @@ import {
   createDefaultSearchHistory,
   findAllMatches,
   findNextMatch,
-  findPrevMatch,
   replaceMatch,
   replaceAllMatches,
   addToSearchHistory,
@@ -80,7 +78,7 @@ const MAX_HISTORY_ITEMS = 20;
 // Styles
 // ============================================================================
 
-const containerStyle = (isVisible: boolean, showReplace: boolean): JSX.CSSProperties => ({
+const containerStyle = (isVisible: boolean, _showReplace: boolean): JSX.CSSProperties => ({
   position: "absolute",
   top: "0",
   right: "20px",
@@ -97,13 +95,8 @@ const containerStyle = (isVisible: boolean, showReplace: boolean): JSX.CSSProper
   "pointer-events": isVisible ? "auto" : "none",
 });
 
-const headerStyle: JSX.CSSProperties = {
-  display: "flex",
-  "align-items": "center",
-  padding: "6px 8px",
-  gap: "4px",
-  "border-bottom": "1px solid var(--jb-border-divider)",
-};
+// headerStyle was removed as unused - keeping comment for context
+// If needed, it was: display: flex, align-items: center, padding: 6px 8px
 
 const rowStyle: JSX.CSSProperties = {
   display: "flex",
@@ -323,12 +316,8 @@ const CloseIcon = () => (
   </svg>
 );
 
-const HistoryIcon = () => (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <circle cx="12" cy="12" r="10" />
-    <polyline points="12 6 12 12 16 14" />
-  </svg>
-);
+// HistoryIcon was removed as unused - keeping comment for context
+// It was a clock-like SVG icon for search history
 
 // ============================================================================
 // Sub-components
@@ -614,9 +603,9 @@ export function FindReplaceWidget(props: FindReplaceWidgetProps) {
     const state = findState();
     const match = allMatches[idx];
 
-    // Perform replacement
+    // Perform replacement calculation (for regex/preserveCase logic)
     const text = model.getValue();
-    const { newText } = replaceMatch(text, match, state.replaceString, {
+    replaceMatch(text, match, state.replaceString, {
       isRegex: state.isRegex,
       preserveCase: state.preserveCase,
     });
@@ -876,8 +865,8 @@ export function FindReplaceWidget(props: FindReplaceWidgetProps) {
 
   // Effects
   createEffect(() => {
-    // Re-search when options change
-    const state = findState();
+    // Re-search when options change - accessing findState() to track dependencies
+    findState();
     performSearch();
   });
 

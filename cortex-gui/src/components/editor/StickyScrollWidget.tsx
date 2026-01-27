@@ -18,7 +18,6 @@
 import { 
   createSignal, 
   createEffect, 
-  onMount, 
   onCleanup, 
   Show, 
   For, 
@@ -195,7 +194,8 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
   const lineHeight = createMemo(() => props.lineHeight ?? 20);
   
   // Track if scopes need recalculation
-  let scopesNeedUpdate = true;
+  // Note: This flag is maintained for potential future optimization but currently not checked
+  let _scopesNeedUpdate = true;
   let updateTimeoutId: ReturnType<typeof setTimeout> | null = null;
   let scrollDebounceId: ReturnType<typeof setTimeout> | null = null;
   
@@ -261,7 +261,11 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
     const language = model.getLanguageId();
     
     // Try to get folding ranges from registered providers
-    const providers = props.monaco.languages.FoldingRangeProviderRegistry?.all(model) ?? [];
+    // Note: FoldingRangeProviderRegistry is an internal Monaco API, cast to access it
+    const languagesWithRegistry = props.monaco.languages as typeof props.monaco.languages & {
+      FoldingRangeProviderRegistry?: { all(model: Monaco.editor.ITextModel): Monaco.languages.FoldingRangeProvider[] };
+    };
+    const providers = languagesWithRegistry.FoldingRangeProviderRegistry?.all(model) ?? [];
     
     if (providers.length > 0) {
       try {
@@ -273,7 +277,7 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
         );
         
         if (ranges) {
-          return ranges.map(r => ({
+          return ranges.map((r: Monaco.languages.FoldingRange) => ({
             start: r.start,
             end: r.end,
             kind: r.kind,
@@ -442,7 +446,7 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
    */
   function handleModelChange() {
     // Mark scopes as needing update
-    scopesNeedUpdate = true;
+    _scopesNeedUpdate = true;
     
     // Debounce scope recalculation
     if (updateTimeoutId) {
@@ -452,7 +456,7 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
     updateTimeoutId = setTimeout(async () => {
       const scopes = await calculateScopesFromFolding();
       setCachedScopes(scopes);
-      scopesNeedUpdate = false;
+      _scopesNeedUpdate = false;
       updateStickyLines();
       updateTimeoutId = null;
     }, 250); // Wait for edits to settle
@@ -536,7 +540,7 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
     
     // Listen for model change (file switch)
     disposables.push(editor.onDidChangeModel(async () => {
-      scopesNeedUpdate = true;
+      _scopesNeedUpdate = true;
       const scopes = await calculateScopesFromFolding();
       setCachedScopes(scopes);
       updateStickyLines();

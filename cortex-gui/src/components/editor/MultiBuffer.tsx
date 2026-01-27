@@ -473,7 +473,7 @@ interface MultiBufferToolbarProps {
   onUnsplit: () => void;
 }
 
-function MultiBufferToolbar(props: MultiBufferToolbarProps) {
+function MultiBufferToolbar(_props: MultiBufferToolbarProps) {
   // Hidden by default - split controls are in TabBar actions
   // This toolbar is kept for backwards compatibility but not displayed
   return null;
@@ -543,7 +543,9 @@ export function MultiBuffer() {
     return 0.5;
   };
   
-  const [splitRatio, setSplitRatio] = createSignal(getSavedRatio());
+  // Note: splitRatio is loaded from storage but currently not used as splits are controlled
+  // by the EditorContext. Keeping for potential future use with resizable splits.
+  const [_splitRatio, _setSplitRatio] = createSignal(getSavedRatio());
   const [agentModeActive, setAgentModeActive] = createSignal(false);
   const [newSplitIndex, setNewSplitIndex] = createSignal<number | null>(null);
   

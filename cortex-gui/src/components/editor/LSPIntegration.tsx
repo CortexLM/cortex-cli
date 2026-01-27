@@ -1560,10 +1560,12 @@ function convertFoldingRangeKind(
 /**
  * Convert LSP SelectionRange to Monaco SelectionRange (recursive)
  */
+// Extended type for Monaco selection range with parent (used internally by Monaco)
+type SelectionRangeWithParent = Monaco.languages.SelectionRange & { parent?: SelectionRangeWithParent };
 function convertSelectionRange(
   selRange: { range: Range; parent?: { range: Range; parent?: unknown } },
-): Monaco.languages.SelectionRange {
-  const monacoRange: Monaco.languages.SelectionRange = {
+): SelectionRangeWithParent {
+  const monacoRange: SelectionRangeWithParent = {
     range: {
       startLineNumber: selRange.range.start.line + 1,
       startColumn: selRange.range.start.character + 1,
