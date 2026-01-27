@@ -73,6 +73,9 @@ pub fn install_cleanup_handler() {
 
                 for sig in signals.forever() {
                     if sig == signal_hook::consts::SIGTERM {
+                        // Print graceful shutdown message
+                        eprintln!("\nShutting down gracefully...");
+
                         // Perform cleanup
                         perform_cleanup();
 
@@ -241,6 +244,8 @@ pub fn restore_terminal() {
 
 pub mod acp_cmd;
 pub mod agent_cmd;
+pub mod alias_cmd;
+pub mod cache_cmd;
 pub mod completion_setup;
 pub mod debug_cmd;
 pub mod debug_sandbox;
@@ -251,16 +256,19 @@ pub mod github_cmd;
 pub mod import_cmd;
 pub mod lock_cmd;
 pub mod login;
+pub mod logs_cmd;
 pub mod mcp_cmd;
 pub mod models_cmd;
 pub mod plugin_cmd;
 pub mod pr_cmd;
 pub mod run_cmd;
 pub mod scrape_cmd;
+pub mod shell_cmd;
 pub mod stats_cmd;
 pub mod styled_output;
 pub mod uninstall_cmd;
 pub mod upgrade_cmd;
+pub mod workspace_cmd;
 
 #[cfg(not(windows))]
 pub mod wsl_paths;

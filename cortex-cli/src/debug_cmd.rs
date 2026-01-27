@@ -464,6 +464,12 @@ struct FileMetadata {
     #[serde(skip_serializing_if = "Option::is_none")]
     created: Option<String>,
     readonly: bool,
+    /// Unix-style permission string (e.g., "rw-r--r--")
+    #[serde(skip_serializing_if = "Option::is_none")]
+    permissions: Option<String>,
+    /// Numeric permission mode (e.g., 644)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mode: Option<u32>,
 }
 
 async fn run_file(args: FileArgs) -> Result<()> {
@@ -547,6 +553,9 @@ async fn run_file(args: FileArgs) -> Result<()> {
                     None
                 };
 
+                // Get file permissions
+                let (permissions, mode) = get_unix_permissions(&meta);
+
                 (
                     Some(FileMetadata {
                         size: stat_size,
@@ -560,6 +569,8 @@ async fn run_file(args: FileArgs) -> Result<()> {
                         modified,
                         created,
                         readonly,
+                        permissions,
+                        mode,
                     }),
                     None,
                 )
@@ -661,6 +672,11 @@ async fn run_file(args: FileArgs) -> Result<()> {
 
             if meta.is_virtual_fs.unwrap_or(false) {
                 println!("  Virtual:  yes (procfs/sysfs/etc)");
+            }
+            // Display file permissions in Unix-style format
+            if let Some(ref perms) = meta.permissions {
+                let mode_str = meta.mode.map(|m| format!(" ({:o})", m)).unwrap_or_default();
+                println!("  Perms:    {}{}", perms, mode_str);
             }
             println!("  Readonly: {}", meta.readonly);
             if let Some(ref modified) = meta.modified {
@@ -767,6 +783,38 @@ fn guess_mime_type(ext: &str) -> String {
 /// membership, and ACLs.
 fn is_writable_by_current_user(path: &std::path::Path) -> bool {
     std::fs::OpenOptions::new().write(true).open(path).is_ok()
+}
+
+/// Get Unix permission mode and format as string (e.g., "rw-r--r--").
+/// Returns (permission_string, numeric_mode) tuple.
+#[cfg(unix)]
+fn get_unix_permissions(meta: &std::fs::Metadata) -> (Option<String>, Option<u32>) {
+    use std::os::unix::fs::PermissionsExt;
+    let mode = meta.permissions().mode();
+    // Extract just the permission bits (last 9 bits)
+    let perm_bits = mode & 0o777;
+
+    let permission_string = format!(
+        "{}{}{}{}{}{}{}{}{}",
+        if perm_bits & 0o400 != 0 { 'r' } else { '-' },
+        if perm_bits & 0o200 != 0 { 'w' } else { '-' },
+        if perm_bits & 0o100 != 0 { 'x' } else { '-' },
+        if perm_bits & 0o040 != 0 { 'r' } else { '-' },
+        if perm_bits & 0o020 != 0 { 'w' } else { '-' },
+        if perm_bits & 0o010 != 0 { 'x' } else { '-' },
+        if perm_bits & 0o004 != 0 { 'r' } else { '-' },
+        if perm_bits & 0o002 != 0 { 'w' } else { '-' },
+        if perm_bits & 0o001 != 0 { 'x' } else { '-' },
+    );
+
+    (Some(permission_string), Some(perm_bits))
+}
+
+/// Get Unix permission mode and format as string.
+/// On non-Unix systems, returns None.
+#[cfg(not(unix))]
+fn get_unix_permissions(_meta: &std::fs::Metadata) -> (Option<String>, Option<u32>) {
+    (None, None)
 }
 
 /// Detect special file types (FIFO, socket, block device, char device).
