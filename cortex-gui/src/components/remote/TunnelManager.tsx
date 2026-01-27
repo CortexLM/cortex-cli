@@ -1,4 +1,4 @@
-import { createSignal, For, Show, createMemo, onCleanup, onMount, createEffect } from "solid-js";
+import { createSignal, For, Show, createMemo, onCleanup, createEffect } from "solid-js";
 import { Icon } from "../ui/Icon";
 import { useRemote, TunnelInfo, TunnelStatus, TunnelAuthProvider } from "@/context/RemoteContext";
 import { Button, IconButton } from "@/components/ui";

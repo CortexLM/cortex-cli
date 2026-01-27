@@ -1,6 +1,6 @@
 import { createSignal, For, Show, onMount, onCleanup, createMemo } from "solid-js";
 import { Icon } from "../ui/Icon";
-import { useRemote, ForwardedPort, ForwardedPortStatus } from "@/context/RemoteContext";
+import { useRemote, ForwardedPortStatus } from "@/context/RemoteContext";
 import { Button, IconButton } from "@/components/ui";
 
 interface PortForwardingProps {

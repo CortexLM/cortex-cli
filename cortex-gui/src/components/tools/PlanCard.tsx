@@ -1,6 +1,6 @@
 import { createSignal, Show, For } from "solid-js";
 import { Icon } from "../ui/Icon";
-import { Card, Button, Text, Badge, Textarea, IconButton } from "@/components/ui";
+import { Card, Button, Text, Badge, Textarea } from "@/components/ui";
 
 interface AgentAnalysis {
   agent: string;

@@ -1,7 +1,7 @@
 import { Show, For, createSignal, createEffect, onMount, createMemo } from "solid-js";
 import { Icon } from "../ui/Icon";
 import { ToolCall, useSDK } from "@/context/SDKContext";
-import { Card, Button, Text, Badge, Input, IconButton } from "@/components/ui";
+import { Card, Button, Text, Badge, IconButton } from "@/components/ui";
 
 interface FontWeight {
   value: number;

@@ -1,4 +1,4 @@
-import { Show, createMemo, createEffect, onCleanup } from "solid-js";
+import { Show, createMemo, createEffect } from "solid-js";
 import { Icon } from "./ui/Icon";
 import { useSpeech, type SpeechLanguage } from "@/context/SpeechContext";
 
@@ -35,7 +35,7 @@ export interface VoiceInputProps {
  * - Keyboard shortcut (Ctrl+Alt+V) handled by SpeechContext
  */
 export function VoiceInput(props: VoiceInputProps) {
-  const { state, startListening, stopListening, toggleListening, clearTranscript, setLanguage, getAvailableLanguages } = useSpeech();
+  const { state, stopListening, toggleListening, clearTranscript, setLanguage, getAvailableLanguages } = useSpeech();
 
   let languageSelectRef: HTMLSelectElement | undefined;
 
@@ -453,7 +453,7 @@ export function VoiceMicButton(props: {
   size?: "sm" | "md" | "lg";
   onTranscriptReady?: (transcript: string) => void;
 }) {
-  const { state, toggleListening, clearTranscript, stopListening } = useSpeech();
+  const { state, toggleListening, clearTranscript } = useSpeech();
 
   // Watch for transcript completion and notify parent
   createEffect(() => {

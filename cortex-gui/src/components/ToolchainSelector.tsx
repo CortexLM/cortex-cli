@@ -1,4 +1,4 @@
-import { createSignal, createEffect, Show, For, onMount, onCleanup, createMemo } from "solid-js";
+import { createSignal, createEffect, Show, For, onMount, createMemo } from "solid-js";
 import { Icon } from "./ui/Icon";
 import { useToolchain, type ToolchainKind, type ToolchainInfo } from "@/context/ToolchainContext";
 

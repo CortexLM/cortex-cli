@@ -1,4 +1,4 @@
-import { createSignal, For, Show, onMount, createEffect } from "solid-js";
+import { createSignal, For, Show, onMount } from "solid-js";
 import { Icon } from "../ui/Icon";
 import { useRemote, WSLDistro, WSLConnectionStatus } from "@/context/RemoteContext";
 
