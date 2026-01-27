@@ -246,6 +246,7 @@ pub mod acp_cmd;
 pub mod agent_cmd;
 pub mod alias_cmd;
 pub mod cache_cmd;
+pub mod compact_cmd;
 pub mod completion_setup;
 pub mod debug_cmd;
 pub mod debug_sandbox;
