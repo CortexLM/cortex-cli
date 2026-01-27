@@ -811,10 +811,41 @@ async fn run_add(args: AddArgs) -> Result<()> {
             }
 
             let mut command_parts = stdio.command.into_iter();
-            let command_bin = command_parts
+            let command_bin_raw = command_parts
                 .next()
                 .ok_or_else(|| anyhow::anyhow!("command is required"))?;
-            let command_args: Vec<String> = command_parts.collect();
+
+            // Expand tilde in command path (e.g., ~/script.sh -> /home/user/script.sh) (#2452)
+            let command_bin = if command_bin_raw.starts_with("~/") {
+                if let Some(home) = dirs::home_dir() {
+                    home.join(&command_bin_raw[2..])
+                        .to_string_lossy()
+                        .to_string()
+                } else {
+                    tracing::warn!(
+                        "Could not expand ~ in command path (home directory not found): {}",
+                        command_bin_raw
+                    );
+                    command_bin_raw
+                }
+            } else {
+                command_bin_raw
+            };
+
+            // Also expand tilde in command arguments
+            let command_args: Vec<String> = command_parts
+                .map(|arg| {
+                    if arg.starts_with("~/") {
+                        if let Some(home) = dirs::home_dir() {
+                            home.join(&arg[2..]).to_string_lossy().to_string()
+                        } else {
+                            arg
+                        }
+                    } else {
+                        arg
+                    }
+                })
+                .collect();
 
             // Sanitize command_bin for TOML (escape special characters)
             let command_bin_escaped = command_bin.replace('\\', "\\\\").replace('"', "\\\"");

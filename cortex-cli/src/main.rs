@@ -1081,6 +1081,12 @@ async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Resu
 
     // Apply model override if specified, resolving alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
     if let Some(ref model) = args.model {
+        // Validate model name is not empty (#2459)
+        if model.trim().is_empty() {
+            bail!(
+                "Error: Model name cannot be empty. Please provide a valid model name (e.g., 'gpt-4', 'claude-sonnet-4-20250514')."
+            );
+        }
         config.model = resolve_model_alias(model).to_string();
     }
 
@@ -2160,7 +2166,8 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
                 );
             }
             // Check for permission denied (trying to bind to privileged port)
-            if sanitized_err.contains("Permission denied") || sanitized_err.contains("os error 13") {
+            if sanitized_err.contains("Permission denied") || sanitized_err.contains("os error 13")
+            {
                 bail!(
                     "Error: Permission denied binding to port {}.\n\
                      Hint: Ports below 1024 require root/admin privileges. Try a port >= 1024.",

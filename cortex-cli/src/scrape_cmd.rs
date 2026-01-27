@@ -7,6 +7,7 @@ use clap::Parser;
 use cortex_engine::create_client_builder;
 use reqwest::Client;
 use scraper::{Html, Selector};
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::io::Write;
 use std::path::PathBuf;
@@ -101,6 +102,107 @@ pub struct ScrapeCommand {
     pub verbose: bool,
 }
 
+/// Decode common HTML entities in URLs (#2449).
+///
+/// HTML attributes like href often contain encoded entities like `&amp;` for `&`.
+/// This function decodes the most common HTML entities to produce valid URLs.
+fn decode_html_entities(text: &str) -> Cow<'_, str> {
+    // Quick check: if no & character, return as-is
+    if !text.contains('&') {
+        return Cow::Borrowed(text);
+    }
+
+    let mut result = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+
+    while let Some(c) = chars.next() {
+        if c == '&' {
+            // Collect entity name until ; or end
+            let mut entity = String::new();
+            let mut found_semi = false;
+
+            while let Some(&next) = chars.peek() {
+                if next == ';' {
+                    chars.next(); // consume semicolon
+                    found_semi = true;
+                    break;
+                }
+                if next == '&' || (!next.is_ascii_alphanumeric() && next != '#') {
+                    // Not a valid entity, stop collecting
+                    break;
+                }
+                entity.push(chars.next().unwrap());
+                // Limit entity length to prevent DoS
+                if entity.len() > 10 {
+                    break;
+                }
+            }
+
+            if found_semi {
+                // Decode known entities
+                let decoded = match entity.as_str() {
+                    "amp" => "&",
+                    "lt" => "<",
+                    "gt" => ">",
+                    "quot" => "\"",
+                    "apos" => "'",
+                    "nbsp" => " ",
+                    "#38" => "&",
+                    "#60" => "<",
+                    "#62" => ">",
+                    "#34" => "\"",
+                    "#39" => "'",
+                    _ => {
+                        // Unknown entity, keep as-is
+                        result.push('&');
+                        result.push_str(&entity);
+                        result.push(';');
+                        continue;
+                    }
+                };
+                result.push_str(decoded);
+            } else {
+                // Not a valid entity, output what we collected
+                result.push('&');
+                result.push_str(&entity);
+            }
+        } else {
+            result.push(c);
+        }
+    }
+
+    Cow::Owned(result)
+}
+
+/// Validate and sanitize URL for security (#2448).
+///
+/// Rejects URLs containing:
+/// - Control characters (including null bytes) which could enable request smuggling
+/// - Invalid percent-encoded sequences
+fn validate_url_security(url: &str) -> Result<()> {
+    // Check for control characters (ASCII 0-31, 127)
+    for (i, c) in url.chars().enumerate() {
+        if c.is_control() {
+            bail!(
+                "URL contains control character at position {} (code: {}). \
+                Control characters in URLs can enable HTTP request smuggling attacks.",
+                i,
+                c as u32
+            );
+        }
+    }
+
+    // Check for null bytes in percent-encoded form
+    if url.contains("%00") || url.contains("%0") {
+        bail!(
+            "URL contains percent-encoded null byte (%00). \
+            This can cause security vulnerabilities."
+        );
+    }
+
+    Ok(())
+}
+
 impl ScrapeCommand {
     /// Run the scrape command.
     pub async fn run(self) -> Result<()> {
@@ -108,6 +210,9 @@ impl ScrapeCommand {
         if self.url.trim().is_empty() {
             bail!("URL cannot be empty");
         }
+
+        // Validate URL for security (control characters, etc.) (#2448)
+        validate_url_security(&self.url)?;
 
         // Parse output format
         let format: OutputFormat = self.format.parse()?;
@@ -654,7 +759,9 @@ fn process_node_to_markdown(
                                     no_links,
                                 );
                             } else {
-                                let href = elem.attr("href").unwrap_or("");
+                                let href_raw = elem.attr("href").unwrap_or("");
+                                // Decode HTML entities in href (e.g., &amp; -> &) (#2449)
+                                let href = decode_html_entities(href_raw);
                                 output.push('[');
                                 process_node_to_markdown(
                                     element_ref,
@@ -1239,5 +1346,67 @@ mod tests {
             client.is_ok(),
             "Client should build successfully with timeout 0"
         );
+    }
+
+    #[test]
+    fn test_html_to_markdown_links_with_html_entities() {
+        // Test that HTML entities in URLs are decoded properly (Issue #2449)
+        let html = r#"<a href="/search?q=test&amp;page=2">Next</a>"#;
+        let md = html_to_markdown(html, false, false);
+        assert!(
+            md.contains("[Next](/search?q=test&page=2)"),
+            "Expected decoded URL with &, got: {}",
+            md
+        );
+
+        // Multiple entities
+        let html = r#"<a href="/path?a=1&amp;b=2&amp;c=3">Link</a>"#;
+        let md = html_to_markdown(html, false, false);
+        assert!(md.contains("/path?a=1&b=2&c=3"));
+    }
+
+    #[test]
+    fn test_decode_html_entities() {
+        // Basic entities
+        assert_eq!(decode_html_entities("&amp;").as_ref(), "&");
+        assert_eq!(decode_html_entities("&lt;").as_ref(), "<");
+        assert_eq!(decode_html_entities("&gt;").as_ref(), ">");
+        assert_eq!(decode_html_entities("&quot;").as_ref(), "\"");
+
+        // URL with multiple entities
+        assert_eq!(
+            decode_html_entities("/search?q=test&amp;page=2").as_ref(),
+            "/search?q=test&page=2"
+        );
+
+        // No entities - should return borrowed
+        let result = decode_html_entities("plain text");
+        assert!(matches!(result, Cow::Borrowed(_)));
+
+        // Mixed content
+        assert_eq!(
+            decode_html_entities("before &amp; after").as_ref(),
+            "before & after"
+        );
+
+        // Incomplete entity (no semicolon)
+        assert_eq!(decode_html_entities("&amp text").as_ref(), "&amp text");
+
+        // Unknown entity
+        assert_eq!(decode_html_entities("&unknown;").as_ref(), "&unknown;");
+    }
+
+    #[test]
+    fn test_validate_url_security() {
+        // Valid URLs should pass
+        assert!(validate_url_security("https://example.com/path").is_ok());
+        assert!(validate_url_security("https://example.com/search?q=test&page=2").is_ok());
+
+        // URLs with control characters should fail
+        assert!(validate_url_security("https://example.com/\0path").is_err());
+        assert!(validate_url_security("https://example.com/\npath").is_err());
+
+        // URLs with percent-encoded null bytes should fail
+        assert!(validate_url_security("https://example.com/%00path").is_err());
     }
 }

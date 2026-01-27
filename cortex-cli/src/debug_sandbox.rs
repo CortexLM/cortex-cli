@@ -35,11 +35,8 @@ pub async fn run_command_under_seatbelt(
         .status()
         .await?;
 
-    if !status.success() {
-        std::process::exit(status.code().unwrap_or(1));
-    }
-
-    Ok(())
+    // Preserve the original exit code from the command (#2835)
+    std::process::exit(status.code().unwrap_or(1));
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -77,9 +74,8 @@ pub async fn run_command_under_landlock(
             .status()
             .await?;
 
-        if !status.success() {
-            std::process::exit(status.code().unwrap_or(1));
-        }
+        // Preserve the original exit code from the command (#2835)
+        std::process::exit(status.code().unwrap_or(1));
     }
 
     #[cfg(not(target_os = "linux"))]
@@ -87,8 +83,6 @@ pub async fn run_command_under_landlock(
         let _ = sandbox_mode;
         anyhow::bail!("Landlock sandbox is only available on Linux");
     }
-
-    Ok(())
 }
 
 /// Run a command under Windows sandbox.
@@ -117,9 +111,8 @@ pub async fn run_command_under_windows(
             .status()
             .await?;
 
-        if !status.success() {
-            std::process::exit(status.code().unwrap_or(1));
-        }
+        // Preserve the original exit code from the command (#2835)
+        std::process::exit(status.code().unwrap_or(1));
     }
 
     #[cfg(not(windows))]
@@ -127,8 +120,6 @@ pub async fn run_command_under_windows(
         let _ = sandbox_mode;
         anyhow::bail!("Windows sandbox is only available on Windows");
     }
-
-    Ok(())
 }
 
 /// Create sandbox mode based on full_auto flag.
