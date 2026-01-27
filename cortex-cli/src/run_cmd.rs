@@ -163,8 +163,8 @@ pub struct RunCli {
 
     /// Save the final response to a file.
     /// Parent directory will be created automatically if it doesn't exist.
-    #[arg(short = 'o', long = "output", value_name = "FILE")]
-    pub output: Option<PathBuf>,
+    #[arg(long = "output-file", value_name = "FILE")]
+    pub output_file: Option<PathBuf>,
 
     /// Working directory override.
     #[arg(long = "cwd", value_name = "DIR")]
@@ -1145,7 +1145,7 @@ impl RunCli {
         }
 
         // Save to output file if requested
-        if let Some(ref output_path) = self.output {
+        if let Some(ref output_path) = self.output_file {
             // Create parent directories if they don't exist
             if let Some(parent) = output_path.parent() {
                 if !parent.as_os_str().is_empty() && !parent.exists() {

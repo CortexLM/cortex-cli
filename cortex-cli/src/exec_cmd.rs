@@ -289,6 +289,16 @@ pub struct ExecCli {
     #[arg(short = 'v', long = "verbose")]
     pub verbose: bool,
 
+    /// Custom system prompt to use instead of the default.
+    /// Defines the AI's persona and behavior for this execution.
+    #[arg(long = "system")]
+    pub system_prompt: Option<String>,
+
+    /// Maximum tokens for response generation.
+    /// Limits the length of the AI's response.
+    #[arg(long = "max-tokens")]
+    pub max_tokens: Option<u32>,
+
     // ═══════════════════════════════════════════════════════════════════════════
     // Additional Flags (Issues #2715-2740)
     // ═══════════════════════════════════════════════════════════════════════════

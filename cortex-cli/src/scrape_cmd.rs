@@ -341,7 +341,8 @@ impl ScrapeCommand {
             .headers()
             .get("content-type")
             .and_then(|v| v.to_str().ok())
-            .unwrap_or("text/html");
+            .unwrap_or("text/html")
+            .to_string();
 
         if self.verbose {
             eprintln!("Content-Type: {content_type}");

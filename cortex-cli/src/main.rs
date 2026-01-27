@@ -38,6 +38,8 @@ fn get_styles() -> Styles {
 
 use cortex_cli::acp_cmd::AcpCli;
 use cortex_cli::agent_cmd::AgentCli;
+use cortex_cli::alias_cmd::AliasCli;
+use cortex_cli::cache_cmd::CacheCli;
 use cortex_cli::debug_cmd::DebugCli;
 use cortex_cli::exec_cmd::ExecCli;
 use cortex_cli::export_cmd::ExportCommand;
@@ -49,16 +51,19 @@ use cortex_cli::login::{
     read_api_key_from_stdin, run_login_status, run_login_with_api_key, run_login_with_device_code,
     run_logout,
 };
+use cortex_cli::logs_cmd::LogsCli;
 use cortex_cli::mcp_cmd::McpCli;
 use cortex_cli::models_cmd::ModelsCli;
 use cortex_cli::plugin_cmd::PluginCli;
 use cortex_cli::pr_cmd::PrCli;
 use cortex_cli::run_cmd::RunCli;
 use cortex_cli::scrape_cmd::ScrapeCommand;
+use cortex_cli::shell_cmd::ShellCli;
 use cortex_cli::stats_cmd::StatsCli;
 use cortex_cli::styled_output::{print_error, print_info, print_success, print_warning};
 use cortex_cli::uninstall_cmd::UninstallCli;
 use cortex_cli::upgrade_cmd::UpgradeCli;
+use cortex_cli::workspace_cmd::WorkspaceCli;
 use cortex_cli::{LandlockCommand, SeatbeltCommand, WindowsCommand};
 use cortex_common::CliConfigOverrides;
 
@@ -502,6 +507,24 @@ enum Commands {
     /// Lock/protect sessions from deletion
     #[command(visible_alias = "protect")]
     Lock(LockCli),
+
+    /// Manage command aliases
+    #[command(visible_alias = "aliases")]
+    Alias(AliasCli),
+
+    /// Manage cache
+    Cache(CacheCli),
+
+    /// View application logs
+    Logs(LogsCli),
+
+    /// Start interactive shell/REPL mode
+    #[command(visible_aliases = ["interactive", "repl"])]
+    Shell(ShellCli),
+
+    /// Manage workspace/project settings
+    #[command(visible_alias = "project")]
+    Workspace(WorkspaceCli),
 }
 
 // Note: ExecCommand has been replaced by the comprehensive ExecCli from exec_cmd module.
@@ -1046,6 +1069,11 @@ async fn main() -> Result<()> {
         Some(Commands::Plugin(plugin_cli)) => plugin_cli.run().await,
         Some(Commands::Feedback(feedback_cli)) => feedback_cli.run().await,
         Some(Commands::Lock(lock_cli)) => lock_cli.run().await,
+        Some(Commands::Alias(alias_cli)) => alias_cli.run().await,
+        Some(Commands::Cache(cache_cli)) => cache_cli.run().await,
+        Some(Commands::Logs(logs_cli)) => logs_cli.run().await,
+        Some(Commands::Shell(shell_cli)) => shell_cli.run().await,
+        Some(Commands::Workspace(workspace_cli)) => workspace_cli.run().await,
     }
 }
 
