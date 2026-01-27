@@ -66,6 +66,17 @@ pub struct ScrapeCommand {
     #[arg(short, long, default_value = "30")]
     pub timeout: u64,
 
+    /// Maximum number of HTTP redirects to follow (#2939).
+    /// Set to 0 to disable following redirects.
+    /// Default is 10 redirects.
+    #[arg(long = "max-redirects", default_value = "10")]
+    pub max_redirects: usize,
+
+    /// Disable following HTTP redirects (#2939).
+    /// Equivalent to --max-redirects 0.
+    #[arg(long = "no-redirects", default_value_t = false)]
+    pub no_redirects: bool,
+
     /// Custom User-Agent string to identify the request.
     /// Common examples:
     ///   Mozilla/5.0 (compatible; Googlebot/2.1)   - Googlebot
@@ -227,8 +238,16 @@ impl ScrapeCommand {
         // Build HTTP client with redirect policy and cookie store
         // Cookie store is enabled to persist cookies across redirects, which is
         // required for auth-gated pages that set cookies then redirect.
+        // (#2939: Configurable redirect limit)
+        let redirect_policy = if self.no_redirects {
+            reqwest::redirect::Policy::none()
+        } else if self.max_redirects == 0 {
+            reqwest::redirect::Policy::none()
+        } else {
+            reqwest::redirect::Policy::limited(self.max_redirects)
+        };
         let mut client_builder = create_client_builder()
-            .redirect(reqwest::redirect::Policy::limited(10))
+            .redirect(redirect_policy)
             .cookie_store(true);
 
         // Override timeout if specified (0 means no timeout)

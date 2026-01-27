@@ -34,6 +34,9 @@ pub enum GitHubSubcommand {
 
     /// Update the Cortex GitHub workflow to the latest version.
     Update(UpdateArgs),
+
+    /// List supported GitHub event types (#2948).
+    Events(EventsArgs),
 }
 
 /// Arguments for install command.
@@ -142,6 +145,14 @@ pub struct UpdateArgs {
     pub issue_automation: bool,
 }
 
+/// Arguments for events command (#2948).
+#[derive(Debug, Parser)]
+pub struct EventsArgs {
+    /// Output as JSON.
+    #[arg(long)]
+    pub json: bool,
+}
+
 impl GitHubCli {
     /// Run the GitHub command.
     pub async fn run(self) -> Result<()> {
@@ -151,8 +162,66 @@ impl GitHubCli {
             GitHubSubcommand::Status(args) => run_status(args).await,
             GitHubSubcommand::Uninstall(args) => run_uninstall(args).await,
             GitHubSubcommand::Update(args) => run_update(args).await,
+            GitHubSubcommand::Events(args) => run_events(args).await,
         }
     }
+}
+
+/// List supported GitHub event types (#2948).
+async fn run_events(args: EventsArgs) -> Result<()> {
+    let events = vec![
+        (
+            "issue_comment",
+            "Triggered when an issue comment is created, edited, or deleted",
+            "Comment on issues or PRs to invoke Cortex commands",
+        ),
+        (
+            "pull_request",
+            "Triggered on pull request activity (opened, closed, synchronize, etc.)",
+            "Auto-review PRs, welcome contributors, suggest improvements",
+        ),
+        (
+            "pull_request_review",
+            "Triggered when a PR review is submitted",
+            "Respond to review comments, update code based on feedback",
+        ),
+        (
+            "issues",
+            "Triggered when an issue is opened, edited, labeled, etc.",
+            "Auto-triage issues, provide initial responses",
+        ),
+    ];
+
+    if args.json {
+        let json_events: Vec<_> = events
+            .iter()
+            .map(|(name, description, use_case)| {
+                serde_json::json!({
+                    "name": name,
+                    "description": description,
+                    "use_case": use_case,
+                })
+            })
+            .collect();
+        println!("{}", serde_json::to_string_pretty(&json_events)?);
+    } else {
+        println!("Supported GitHub Event Types");
+        println!("{}", "=".repeat(60));
+        println!();
+        for (name, description, use_case) in &events {
+            println!("\x1b[1;32m{}\x1b[0m", name);
+            println!("  Description: {}", description);
+            println!("  Use case: {}", use_case);
+            println!();
+        }
+        println!("Usage: cortex github run --event <EVENT_TYPE> --token <TOKEN> ...");
+        println!();
+        println!(
+            "For more details, see: https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows"
+        );
+    }
+
+    Ok(())
 }
 
 /// Install GitHub Actions workflow.

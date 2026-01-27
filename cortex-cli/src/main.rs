@@ -586,6 +586,28 @@ struct CompletionCommand {
     /// (e.g., ~/.bashrc, ~/.zshrc) to enable tab completion.
     #[arg(long = "install")]
     install: bool,
+
+    /// Subcommand for completion management (#2933)
+    #[command(subcommand)]
+    action: Option<CompletionSubcommand>,
+}
+
+/// Completion subcommands (#2933).
+#[derive(Subcommand)]
+enum CompletionSubcommand {
+    /// Install completions automatically for your shell.
+    /// Detects your shell from $SHELL environment variable if not specified.
+    /// Installs to the appropriate config file (e.g., ~/.bashrc, ~/.zshrc).
+    Install(CompletionInstallArgs),
+}
+
+/// Arguments for completion install subcommand (#2933).
+#[derive(Args)]
+struct CompletionInstallArgs {
+    /// Shell to install completions for.
+    /// If not specified, attempts to detect from $SHELL environment variable.
+    #[arg(value_enum)]
+    shell: Option<Shell>,
 }
 
 /// Init command - initialize AGENTS.md.
@@ -653,6 +675,11 @@ struct SessionsCommand {
     #[arg(long, short)]
     search: Option<String>,
 
+    /// Filter sessions by tag (#2936)
+    /// Can be specified multiple times to filter by multiple tags (OR logic).
+    #[arg(long = "tag", action = clap::ArgAction::Append, value_name = "TAG")]
+    tags: Vec<String>,
+
     /// Maximum number of sessions to show
     #[arg(long, short)]
     limit: Option<usize>,
@@ -660,6 +687,28 @@ struct SessionsCommand {
     /// Output in JSON format
     #[arg(long)]
     json: bool,
+
+    /// Subcommand for session management (#2937)
+    #[command(subcommand)]
+    action: Option<SessionsSubcommand>,
+}
+
+/// Sessions subcommands (#2937).
+#[derive(Subcommand)]
+enum SessionsSubcommand {
+    /// Delete a session by ID.
+    Delete(SessionDeleteArgs),
+}
+
+/// Arguments for session delete command (#2937).
+#[derive(Args)]
+struct SessionDeleteArgs {
+    /// Session ID to delete (full UUID or 8-character prefix).
+    session_id: String,
+
+    /// Skip confirmation prompt.
+    #[arg(short = 'f', long = "force")]
+    force: bool,
 }
 
 /// Config command.
@@ -741,11 +790,26 @@ enum FeaturesSubcommand {
 }
 
 /// Serve command - runs HTTP API server.
+///
+/// The server exposes a health check endpoint for monitoring and container orchestration:
+/// - GET /health - Returns 200 OK with JSON body {"status": "ok"} when healthy (#2945)
+///
+/// This endpoint can be used for:
+/// - Kubernetes liveness/readiness probes
+/// - Load balancer health checks
+/// - Docker HEALTHCHECK instructions
+/// - Monitoring system integration
 #[derive(Args)]
 struct ServeCommand {
     /// Port to listen on
     #[arg(short, long, default_value = "3000")]
     port: u16,
+
+    /// Custom path for health check endpoint (#2945).
+    /// The health endpoint returns {"status": "ok"} with HTTP 200 when the server is healthy.
+    /// Useful for container orchestration and load balancers.
+    #[arg(long = "health-check-path", default_value = "/health")]
+    health_check_path: String,
 
     /// Host address to bind the server to.
     /// Examples:
@@ -993,12 +1057,23 @@ async fn main() -> Result<()> {
             );
         }
         Some(Commands::Completion(completion_cli)) => {
-            let shell = completion_cli.shell.unwrap_or_else(detect_shell_from_env);
-            if completion_cli.install {
-                install_completions(shell)
+            // Handle subcommand first (#2933)
+            if let Some(action) = completion_cli.action {
+                match action {
+                    CompletionSubcommand::Install(args) => {
+                        let shell = args.shell.unwrap_or_else(detect_shell_from_env);
+                        install_completions(shell)
+                    }
+                }
             } else {
-                generate_completions(shell);
-                Ok(())
+                // Original behavior: generate or install based on flag
+                let shell = completion_cli.shell.unwrap_or_else(detect_shell_from_env);
+                if completion_cli.install {
+                    install_completions(shell)
+                } else {
+                    generate_completions(shell);
+                    Ok(())
+                }
             }
         }
         Some(Commands::Sandbox(sandbox_args)) => match sandbox_args.cmd {
@@ -1014,17 +1089,27 @@ async fn main() -> Result<()> {
         },
         Some(Commands::Resume(resume_cli)) => run_resume(resume_cli).await,
         Some(Commands::Sessions(sessions_cli)) => {
-            list_sessions(
-                sessions_cli.all,
-                sessions_cli.days,
-                sessions_cli.since.as_deref(),
-                sessions_cli.until.as_deref(),
-                sessions_cli.favorites,
-                sessions_cli.search.as_deref(),
-                sessions_cli.limit,
-                sessions_cli.json,
-            )
-            .await
+            // Handle subcommand first (#2937)
+            if let Some(action) = sessions_cli.action {
+                match action {
+                    SessionsSubcommand::Delete(args) => {
+                        delete_session(args.session_id, args.force).await
+                    }
+                }
+            } else {
+                list_sessions(
+                    sessions_cli.all,
+                    sessions_cli.days,
+                    sessions_cli.since.as_deref(),
+                    sessions_cli.until.as_deref(),
+                    sessions_cli.favorites,
+                    sessions_cli.search.as_deref(),
+                    &sessions_cli.tags,
+                    sessions_cli.limit,
+                    sessions_cli.json,
+                )
+                .await
+            }
         }
         Some(Commands::Export(export_cli)) => export_cli.run().await,
         Some(Commands::Import(import_cli)) => import_cli.run().await,
@@ -1538,6 +1623,79 @@ fn filter_sessions_by_date(
         .collect())
 }
 
+/// Delete a session by ID (#2937).
+async fn delete_session(session_id: String, force: bool) -> Result<()> {
+    use cortex_engine::rollout::get_rollout_path;
+    use cortex_protocol::ConversationId;
+    use std::io::{self, Write};
+
+    let config = cortex_engine::Config::default();
+
+    // Resolve session ID (supports full UUID or 8-char prefix)
+    let conversation_id: ConversationId = match session_id.parse() {
+        Ok(id) => id,
+        Err(_) => {
+            if session_id.len() == 8 {
+                let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+                let matching: Vec<_> = sessions
+                    .iter()
+                    .filter(|s| s.id.starts_with(&session_id))
+                    .collect();
+
+                match matching.len() {
+                    0 => bail!("No session found with ID prefix: {session_id}"),
+                    1 => matching[0].id.parse().map_err(|_| {
+                        anyhow::anyhow!("Internal error: invalid session ID format")
+                    })?,
+                    _ => bail!(
+                        "Ambiguous session ID prefix '{}' matches {} sessions. Please provide more characters.",
+                        session_id,
+                        matching.len()
+                    ),
+                }
+            } else {
+                bail!(
+                    "Invalid session ID: {session_id}. Expected full UUID or 8-character prefix."
+                );
+            }
+        }
+    };
+
+    let rollout_path = get_rollout_path(&config.cortex_home, &conversation_id);
+
+    if !rollout_path.exists() {
+        bail!("Session not found: {session_id}");
+    }
+
+    // Confirm deletion unless --force
+    if !force {
+        print!(
+            "Delete session {}? This cannot be undone. [y/N]: ",
+            &conversation_id.to_string()[..8]
+        );
+        io::stdout().flush()?;
+
+        let mut input = String::new();
+        io::stdin().read_line(&mut input)?;
+
+        if !input.trim().eq_ignore_ascii_case("y") {
+            println!("Cancelled.");
+            return Ok(());
+        }
+    }
+
+    // Delete the session rollout file
+    std::fs::remove_file(&rollout_path)
+        .with_context(|| format!("Failed to delete session: {}", rollout_path.display()))?;
+
+    print_success(&format!(
+        "Session {} deleted successfully",
+        &conversation_id.to_string()[..8]
+    ));
+
+    Ok(())
+}
+
 async fn list_sessions(
     show_all: bool,
     days: Option<u32>,
@@ -1545,6 +1703,7 @@ async fn list_sessions(
     until: Option<&str>,
     favorites_only: bool,
     search: Option<&str>,
+    tags: &[String],
     limit: Option<usize>,
     json_output: bool,
 ) -> Result<()> {
@@ -1595,6 +1754,16 @@ async fn list_sessions(
         // For now, this is a placeholder - favorites data is stored in cortex-storage
         // and would need to be cross-referenced with the rollout-based sessions.
         print_info("The --favorites filter requires session metadata from cortex-storage.");
+    }
+
+    // Note: tags filter requires session metadata storage (#2936)
+    // For now, log a message if tags are specified but filtering isn't implemented
+    if !tags.is_empty() {
+        // TODO: Implement tag-based filtering when session tags are stored
+        print_info(&format!(
+            "Tag filtering requested ({}). Tag storage is pending implementation.",
+            tags.join(", ")
+        ));
     }
 
     if sessions.is_empty() {

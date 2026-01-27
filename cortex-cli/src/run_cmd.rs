@@ -71,6 +71,13 @@ pub struct RunCli {
     #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     pub message: Vec<String>,
 
+    /// Read prompt from a file instead of command line.
+    /// Use "-" to read from stdin.
+    /// Supports UTF-8 encoded text files.
+    /// (#2932)
+    #[arg(long = "prompt-file", short = 'P', value_name = "PATH")]
+    pub prompt_file: Option<PathBuf>,
+
     /// Execute a predefined command instead of a prompt.
     /// Use message arguments as command arguments.
     #[arg(long = "command")]
@@ -114,6 +121,12 @@ pub struct RunCli {
     /// If empty string is provided, uses truncated prompt.
     #[arg(long = "title")]
     pub title: Option<String>,
+
+    /// Tags for session organization and filtering (#2936).
+    /// Can be specified multiple times for multiple tags.
+    /// Example: --tag project-x --tag bug-fix
+    #[arg(long = "tag", action = clap::ArgAction::Append, value_name = "TAG")]
+    pub tags: Vec<String>,
 
     /// Attach to a running Cortex server (e.g., http://localhost:3000).
     #[arg(long = "attach")]
@@ -163,8 +176,8 @@ pub struct RunCli {
 
     /// Save the final response to a file.
     /// Parent directory will be created automatically if it doesn't exist.
-    #[arg(short = 'o', long = "output", value_name = "FILE")]
-    pub output: Option<PathBuf>,
+    #[arg(short = 'O', long = "output-file", value_name = "FILE")]
+    pub output_file: Option<PathBuf>,
 
     /// Working directory override.
     #[arg(long = "cwd", value_name = "DIR")]
@@ -423,9 +436,10 @@ impl RunCli {
         }
 
         // Validate top_p if provided using epsilon-based comparison
+        // (#2931: Use consistent float formatting in error message)
         if let Some(top_p) = self.top_p {
             if top_p < -EPSILON || top_p > 1.0 + EPSILON {
-                bail!("top-p must be between 0.0 and 1.0, got {top_p}");
+                bail!("top-p must be between 0.0 and 1.0, got {:.1}", top_p);
             }
         }
 
@@ -475,8 +489,29 @@ impl RunCli {
             .collect::<Vec<_>>()
             .join(" ");
 
-        // Read from stdin if not a TTY (piped input)
-        if !io::stdin().is_terminal() {
+        // Read prompt from file if --prompt-file is specified (#2932)
+        if let Some(ref prompt_file) = self.prompt_file {
+            let file_content = if prompt_file.as_os_str() == "-" {
+                // Read from stdin
+                let mut stdin_content = String::new();
+                io::stdin()
+                    .lock()
+                    .read_to_string(&mut stdin_content)
+                    .context("Failed to read prompt from stdin")?;
+                stdin_content
+            } else {
+                std::fs::read_to_string(prompt_file).with_context(|| {
+                    format!("Failed to read prompt file: {}", prompt_file.display())
+                })?
+            };
+            if !file_content.is_empty() {
+                if !message.is_empty() {
+                    message.push('\n');
+                }
+                message.push_str(&file_content);
+            }
+        } else if !io::stdin().is_terminal() {
+            // Read from stdin if not a TTY (piped input) and no --prompt-file
             let mut stdin_content = String::new();
             io::stdin().lock().read_to_string(&mut stdin_content)?;
             if !stdin_content.is_empty() {
@@ -1129,23 +1164,26 @@ impl RunCli {
             println!("{}", serde_json::to_string_pretty(&result)?);
         }
 
-        // Copy to clipboard if requested
+        // Copy to clipboard if requested (#2929: confirm success/failure)
         if self.copy && !final_message.is_empty() {
-            if copy_to_clipboard(&final_message).is_ok() {
-                if is_terminal {
-                    println!(
-                        "{}~{} Response copied to clipboard",
-                        TermColor::Cyan.ansi_code(),
-                        TermColor::Default.ansi_code()
-                    );
+            match copy_to_clipboard(&final_message) {
+                Ok(()) => {
+                    if is_terminal {
+                        print_success("Response copied to clipboard");
+                    }
                 }
-            } else {
-                print_warning("Failed to copy to clipboard.");
+                Err(e) => {
+                    // Report specific error message for better debugging (#2929)
+                    print_warning(&format!(
+                        "Failed to copy to clipboard: {}. Check clipboard access permissions.",
+                        e
+                    ));
+                }
             }
         }
 
         // Save to output file if requested
-        if let Some(ref output_path) = self.output {
+        if let Some(ref output_path) = self.output_file {
             // Create parent directories if they don't exist
             if let Some(parent) = output_path.parent() {
                 if !parent.as_os_str().is_empty() && !parent.exists() {

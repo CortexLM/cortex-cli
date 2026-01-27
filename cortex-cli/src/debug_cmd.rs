@@ -1999,6 +1999,19 @@ struct WaitResult {
 }
 
 async fn run_wait(args: WaitArgs) -> Result<()> {
+    // Validate that at least one condition is specified (#2949)
+    // This check is done upfront to provide a clear error message
+    if !args.lsp_ready && !args.server_ready && args.port.is_none() {
+        bail!(
+            "Error: At least one wait condition required.\n\n\
+            Use one of the following:\n  \
+            --lsp-ready      Wait for LSP server to be available\n  \
+            --server-ready   Wait for HTTP server at --server-url\n  \
+            --port <PORT>    Wait for TCP port to be open\n\n\
+            Example: cortex debug wait --server-ready --timeout 30"
+        );
+    }
+
     let start = std::time::Instant::now();
     let timeout = Duration::from_secs(args.timeout);
 
@@ -2091,7 +2104,8 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
 
         (condition, success, error)
     } else {
-        bail!("No condition specified. Use --lsp-ready, --server-ready, or --port");
+        // This should be unreachable due to the early validation (#2949)
+        unreachable!("No condition specified - validation should have caught this");
     };
 
     let waited_ms = start.elapsed().as_millis() as u64;
