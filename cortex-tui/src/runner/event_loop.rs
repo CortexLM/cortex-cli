@@ -3012,6 +3012,42 @@ impl EventLoop {
                         // Login successful
                         self.app_state.login_flow = None;
                         self.app_state.exit_interactive_mode();
+
+                        // CRITICAL: Reload fresh auth token into provider_manager
+                        // Without this, the provider_manager still has the old/expired token
+                        // and subsequent API calls will fail with "session invalid"
+                        if let Some(ref pm) = self.provider_manager {
+                            if let Some(token) = cortex_login::get_auth_token() {
+                                tracing::info!(
+                                    "Reloading fresh auth token into provider_manager after login"
+                                );
+                                pm.write().await.set_auth_token(token);
+                            } else {
+                                tracing::warn!(
+                                    "Login succeeded but could not load fresh token from keyring"
+                                );
+                            }
+                        }
+
+                        self.app_state.toasts.success("Logged in!");
+                        return;
+                    } else if id == "login" && success {
+                        // Legacy login flow (from handle_auth_login) - also reload the token
+                        // CRITICAL: Reload fresh auth token into provider_manager
+                        // Without this, the provider_manager still has the old/expired token
+                        if let Some(ref pm) = self.provider_manager {
+                            if let Some(token) = cortex_login::get_auth_token() {
+                                tracing::info!(
+                                    "Reloading fresh auth token into provider_manager after legacy login"
+                                );
+                                pm.write().await.set_auth_token(token);
+                            } else {
+                                tracing::warn!(
+                                    "Login succeeded but could not load fresh token from keyring"
+                                );
+                            }
+                        }
+                        self.add_system_message(&output);
                         self.app_state.toasts.success("Logged in!");
                         return;
                     }
