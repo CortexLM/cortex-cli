@@ -207,16 +207,28 @@ impl Default for CortexConfig {
 
 impl CortexConfig {
     /// Gets the Cortex configuration directory.
+    ///
+    /// Uses platform-specific conventions:
+    /// - Linux/macOS: `~/.cortex`
+    /// - Windows: `%APPDATA%\cortex`
+    ///
+    /// Can be overridden with the `CORTEX_HOME` environment variable.
     pub fn config_dir() -> Result<PathBuf> {
+        // Check for CORTEX_HOME override first
+        if let Ok(home) = std::env::var("CORTEX_HOME") {
+            return Ok(PathBuf::from(home));
+        }
+
         let config_dir = if cfg!(windows) {
+            // Windows: %APPDATA%\cortex
             dirs::config_dir()
                 .context("Could not find config directory")?
                 .join("cortex")
         } else {
+            // Linux/macOS: ~/.cortex
             dirs::home_dir()
                 .context("Could not find home directory")?
-                .join(".config")
-                .join("cortex")
+                .join(".cortex")
         };
         Ok(config_dir)
     }
