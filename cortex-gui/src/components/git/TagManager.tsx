@@ -340,10 +340,14 @@ export function TagManager(props: TagManagerProps) {
               </span>
             </Show>
             <Show when={tag().isPushed}>
-              <Icon name="cloud" style={{ width: "12px", height: "12px", color: tokens.colors.semantic.success }} title="Pushed to remote" />
+              <span title="Pushed to remote">
+                <Icon name="cloud" style={{ width: "12px", height: "12px", color: tokens.colors.semantic.success }} />
+              </span>
             </Show>
             <Show when={!tag().isPushed}>
-              <Icon name="cloud-slash" style={{ width: "12px", height: "12px", color: tokens.colors.text.muted }} title="Local only" />
+              <span title="Local only">
+                <Icon name="cloud-slash" style={{ width: "12px", height: "12px", color: tokens.colors.text.muted }} />
+              </span>
             </Show>
           </div>
         }

@@ -8,7 +8,7 @@
  * - Lock icon: File is locked
  */
 
-import { createSignal, createEffect, Show, createMemo } from "solid-js";
+import { createSignal, createEffect, createMemo } from "solid-js";
 import { Icon } from '../ui/Icon';
 import { invoke } from "@tauri-apps/api/core";
 import { SimpleTooltip } from "@/components/ui";
@@ -267,7 +267,7 @@ export function LFSFileIndicator(props: LFSFileIndicatorProps) {
   // Wrap with tooltip if enabled
   if (props.showTooltip !== false && status() !== "not-tracked") {
     return (
-      <SimpleTooltip content={getTooltipText()}>
+      <SimpleTooltip text={getTooltipText()}>
         {indicator}
       </SimpleTooltip>
     );
@@ -338,7 +338,7 @@ export function LFSDirectoryIndicator(props: LFSDirectoryIndicatorProps) {
   // Show warning if there are pointer files
   if (s.pointerFiles > 0) {
     return (
-      <SimpleTooltip content={`${s.pointerFiles} LFS files not fetched`}>
+      <SimpleTooltip text={`${s.pointerFiles} LFS files not fetched`}>
         <span style={{ display: "inline-flex", "align-items": "center" }}>
           <Icon
             name="download"
@@ -356,7 +356,7 @@ export function LFSDirectoryIndicator(props: LFSDirectoryIndicatorProps) {
   // Show lock icon if there are locked files
   if (s.lockedFiles > 0) {
     return (
-      <SimpleTooltip content={`${s.lockedFiles} locked files`}>
+      <SimpleTooltip text={`${s.lockedFiles} locked files`}>
         <span style={{ display: "inline-flex", "align-items": "center" }}>
           <Icon
             name="lock"
@@ -373,7 +373,7 @@ export function LFSDirectoryIndicator(props: LFSDirectoryIndicatorProps) {
 
   // Show cloud icon for fully synced LFS directory
   return (
-    <SimpleTooltip content={`${s.totalFiles} LFS files`}>
+    <SimpleTooltip text={`${s.totalFiles} LFS files`}>
       <span style={{ display: "inline-flex", "align-items": "center" }}>
         <Icon
           name="cloud"

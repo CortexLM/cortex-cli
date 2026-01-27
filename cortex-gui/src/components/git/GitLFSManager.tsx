@@ -9,7 +9,7 @@
  * - File locking support
  */
 
-import { createSignal, createEffect, For, Show, createMemo, onMount, onCleanup } from "solid-js";
+import { createSignal, For, Show, createMemo, onMount, onCleanup } from "solid-js";
 import { Icon } from "../ui/Icon";
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -19,7 +19,6 @@ import {
   Badge,
   Text,
   ListItem,
-  Modal,
   ProgressBar,
   EmptyState,
   Tabs,
@@ -159,7 +158,8 @@ async function unlockFile(repoPath: string, filePath: string, force: boolean = f
   return invoke("git_lfs_unlock", { path: repoPath, filePath, force });
 }
 
-async function getLFSLocks(repoPath: string): Promise<LFSLock[]> {
+// Prepared for locks feature (future use)
+async function _getLFSLocks(repoPath: string): Promise<LFSLock[]> {
   return invoke("git_lfs_locks", { path: repoPath });
 }
 
@@ -610,7 +610,7 @@ export function GitLFSManager(props: GitLFSManagerProps) {
         display: "flex",
         "flex-direction": "column",
         height: "100%",
-        background: tokens.colors.surface.default,
+        background: tokens.colors.surface.base,
       }}
     >
       {/* Header */}
@@ -698,7 +698,7 @@ export function GitLFSManager(props: GitLFSManagerProps) {
           <Show when={storagePercentage() !== null}>
             <ProgressBar
               value={storagePercentage()!}
-              variant={storagePercentage()! > 90 ? "error" : storagePercentage()! > 75 ? "warning" : "default"}
+              variant={storagePercentage()! > 90 ? "error" : storagePercentage()! > 75 ? "primary" : "default"}
               size="sm"
             />
           </Show>
@@ -759,9 +759,9 @@ export function GitLFSManager(props: GitLFSManagerProps) {
       </div>
 
       {/* Tabs */}
-      <Tabs value={activeTab()} onChange={setActiveTab}>
+      <Tabs activeTab={activeTab()} onChange={setActiveTab}>
         <TabList>
-          <Tab value="files">
+          <Tab id="files">
             Files
             <Show when={pointerFileCount() > 0}>
               <Badge variant="warning" size="sm" style={{ "margin-left": "6px" }}>
@@ -769,13 +769,13 @@ export function GitLFSManager(props: GitLFSManagerProps) {
               </Badge>
             </Show>
           </Tab>
-          <Tab value="patterns">
+          <Tab id="patterns">
             Patterns
             <Badge variant="default" size="sm" style={{ "margin-left": "6px" }}>
               {status()?.trackedPatterns.length || 0}
             </Badge>
           </Tab>
-          <Tab value="locks">
+          <Tab id="locks">
             Locks
             <Show when={(status()?.locks.length || 0) > 0}>
               <Badge variant="warning" size="sm" style={{ "margin-left": "6px" }}>
@@ -783,11 +783,11 @@ export function GitLFSManager(props: GitLFSManagerProps) {
               </Badge>
             </Show>
           </Tab>
-          <Tab value="storage">Storage</Tab>
+          <Tab id="storage">Storage</Tab>
         </TabList>
 
         {/* Files Tab */}
-        <TabPanel value="files">
+        <TabPanel id="files">
           <div style={{ height: "100%", "overflow-y": "auto" }}>
             {/* Search */}
             <div style={{ padding: "8px 16px" }}>
@@ -897,7 +897,7 @@ export function GitLFSManager(props: GitLFSManagerProps) {
         </TabPanel>
 
         {/* Patterns Tab */}
-        <TabPanel value="patterns">
+        <TabPanel id="patterns">
           <div style={{ height: "100%", "overflow-y": "auto" }}>
             <Show
               when={(status()?.trackedPatterns.length || 0) > 0}
@@ -949,7 +949,7 @@ export function GitLFSManager(props: GitLFSManagerProps) {
         </TabPanel>
 
         {/* Locks Tab */}
-        <TabPanel value="locks">
+        <TabPanel id="locks">
           <div style={{ height: "100%", "overflow-y": "auto" }}>
             <Show
               when={(status()?.locks.length || 0) > 0}
@@ -1002,7 +1002,7 @@ export function GitLFSManager(props: GitLFSManagerProps) {
         </TabPanel>
 
         {/* Storage Tab */}
-        <TabPanel value="storage">
+        <TabPanel id="storage">
           <div style={{ padding: "16px" }}>
             <Show
               when={status()?.storage}

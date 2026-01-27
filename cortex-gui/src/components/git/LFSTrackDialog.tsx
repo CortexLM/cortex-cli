@@ -8,7 +8,7 @@
  * - Common patterns quick-select
  */
 
-import { createSignal, createEffect, For, Show, createMemo, onMount } from "solid-js";
+import { createSignal, createEffect, For, Show, createMemo } from "solid-js";
 import { Icon } from '../ui/Icon';
 import { invoke } from "@tauri-apps/api/core";
 import {
