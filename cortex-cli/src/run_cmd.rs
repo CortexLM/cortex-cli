@@ -245,18 +245,30 @@ struct FileAttachment {
 impl RunCli {
     /// Run the command.
     pub async fn run(self) -> Result<()> {
-        // Validate temperature if provided
+        // Validate temperature if provided using epsilon-based comparison
+        // to handle floating-point boundary issues (#2179)
+        const EPSILON: f32 = 1e-6;
         if let Some(temp) = self.temperature {
-            if !(0.0..=2.0).contains(&temp) {
+            if temp < -EPSILON || temp > 2.0 + EPSILON {
                 bail!("Temperature must be between 0.0 and 2.0, got {temp}");
             }
         }
 
-        // Validate top_p if provided
+        // Validate top_p if provided using epsilon-based comparison
         if let Some(top_p) = self.top_p {
-            if !(0.0..=1.0).contains(&top_p) {
+            if top_p < -EPSILON || top_p > 1.0 + EPSILON {
                 bail!("top-p must be between 0.0 and 1.0, got {top_p}");
             }
+        }
+
+        // Warn if both temperature and top-p are specified (#2175)
+        if self.temperature.is_some() && self.top_p.is_some() {
+            eprintln!(
+                "{}Warning:{} Using both --temperature and --top-p together may produce unpredictable results. \
+                Most LLM providers recommend using only one sampling parameter at a time.",
+                TermColor::Yellow.ansi_code(),
+                TermColor::Default.ansi_code()
+            );
         }
 
         // Validate command is not empty if provided
@@ -612,6 +624,7 @@ impl RunCli {
         let mut streaming_started = false;
         let mut error_occurred = false;
         let mut task_completed = false;
+        let mut response_truncated = false; // Track if response was truncated (#2174)
 
         // Set up timeout if specified
         let timeout_duration = if self.timeout > 0 {
@@ -651,6 +664,19 @@ impl RunCli {
             match &event.msg {
                 EventMsg::AgentMessage(msg) => {
                     final_message = msg.message.clone();
+                    // Check if response was truncated due to token limit (#2174)
+                    if let Some(ref reason) = msg.finish_reason {
+                        if reason == "length" {
+                            response_truncated = true;
+                            if !is_json {
+                                eprintln!(
+                                    "{}Warning:{} Response was truncated due to max token limit.",
+                                    TermColor::Yellow.ansi_code(),
+                                    TermColor::Default.ansi_code()
+                                );
+                            }
+                        }
+                    }
                 }
                 EventMsg::AgentMessageDelta(delta) => {
                     // Handle streaming output
@@ -770,6 +796,8 @@ impl RunCli {
                 "message": final_message,
                 "events": event_count,
                 "success": !error_occurred,
+                "truncated": response_truncated,
+                "finish_reason": if response_truncated { "length" } else if error_occurred { "error" } else { "stop" },
             });
             println!("{}", serde_json::to_string_pretty(&result)?);
         }
@@ -812,8 +840,13 @@ impl RunCli {
         drop(handle);
         let _ = session_task.await;
 
+        // Exit with appropriate code (#2174)
         if error_occurred {
             std::process::exit(1);
+        }
+        if response_truncated {
+            // Exit with code 2 to indicate truncation (distinct from error code 1)
+            std::process::exit(2);
         }
 
         Ok(())

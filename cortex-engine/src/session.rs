@@ -817,6 +817,7 @@ impl Session {
                     id: None,
                     parent_id: None,
                     message: full_content.clone(),
+                    finish_reason: None,
                 }))
                 .await;
             }
@@ -1204,6 +1205,7 @@ impl Session {
                                 id: None,
                                 parent_id: None,
                                 message: text.to_string(),
+                                finish_reason: None,
                             }))
                             .await;
                         }
@@ -1568,6 +1570,7 @@ impl Session {
                                 id: None,
                                 parent_id: None,
                                 message: text.to_string(),
+                                finish_reason: None,
                             }),
                         })?;
                     }

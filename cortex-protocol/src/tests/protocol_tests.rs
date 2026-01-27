@@ -191,6 +191,7 @@ fn test_agent_message_events() {
         id: Some("msg_1".to_string()),
         parent_id: None,
         message: "Hello, I'm your assistant!".to_string(),
+        finish_reason: None,
     });
 
     let delta = EventMsg::AgentMessageDelta(AgentMessageDeltaEvent {

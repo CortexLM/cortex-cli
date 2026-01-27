@@ -408,6 +408,143 @@ impl StreamBuffer {
     }
 }
 
+/// UTF-8 safe byte buffer for streaming that handles multi-byte characters
+/// split across network packet boundaries (#2196).
+///
+/// This buffer accumulates raw bytes and only emits complete UTF-8 characters,
+/// holding back incomplete multi-byte sequences until more data arrives.
+pub struct Utf8StreamBuffer {
+    /// Accumulated bytes that may include incomplete UTF-8 sequences.
+    buffer: Vec<u8>,
+}
+
+impl Utf8StreamBuffer {
+    /// Create a new UTF-8 stream buffer.
+    pub fn new() -> Self {
+        Self { buffer: Vec::new() }
+    }
+
+    /// Push raw bytes into the buffer and return any complete UTF-8 string.
+    ///
+    /// Incomplete multi-byte sequences at the end are held in the buffer
+    /// until more data arrives.
+    pub fn push(&mut self, data: &[u8]) -> Option<String> {
+        self.buffer.extend_from_slice(data);
+        self.extract_complete_utf8()
+    }
+
+    /// Extract complete UTF-8 characters from the buffer.
+    fn extract_complete_utf8(&mut self) -> Option<String> {
+        if self.buffer.is_empty() {
+            return None;
+        }
+
+        // Find the last valid UTF-8 boundary
+        let valid_len = self.find_valid_utf8_boundary();
+
+        if valid_len == 0 {
+            return None;
+        }
+
+        // Extract the valid portion
+        let valid_bytes: Vec<u8> = self.buffer.drain(..valid_len).collect();
+
+        // This should always succeed since we found the valid boundary
+        match String::from_utf8(valid_bytes) {
+            Ok(s) => Some(s),
+            Err(_) => None, // Should not happen
+        }
+    }
+
+    /// Find the position up to which the buffer contains valid UTF-8.
+    /// Returns the number of bytes that form complete characters.
+    fn find_valid_utf8_boundary(&self) -> usize {
+        let len = self.buffer.len();
+
+        // Try the full buffer first
+        if std::str::from_utf8(&self.buffer).is_ok() {
+            return len;
+        }
+
+        // Check trailing bytes that might be incomplete multi-byte sequences
+        // UTF-8 encoding:
+        // - 1 byte:  0xxxxxxx
+        // - 2 bytes: 110xxxxx 10xxxxxx
+        // - 3 bytes: 1110xxxx 10xxxxxx 10xxxxxx
+        // - 4 bytes: 11110xxx 10xxxxxx 10xxxxxx 10xxxxxx
+
+        // Check last 1-3 bytes for incomplete sequences
+        for trailing in 1..=3.min(len) {
+            let boundary = len - trailing;
+            if std::str::from_utf8(&self.buffer[..boundary]).is_ok() {
+                // Check if the remaining bytes look like an incomplete sequence
+                let remaining = &self.buffer[boundary..];
+                if Self::is_incomplete_utf8_start(remaining) {
+                    return boundary;
+                }
+            }
+        }
+
+        // Fallback: return what we can parse
+        for i in (0..len).rev() {
+            if std::str::from_utf8(&self.buffer[..i]).is_ok() {
+                return i;
+            }
+        }
+
+        0
+    }
+
+    /// Check if bytes look like the start of an incomplete UTF-8 sequence.
+    fn is_incomplete_utf8_start(bytes: &[u8]) -> bool {
+        if bytes.is_empty() {
+            return false;
+        }
+
+        let first = bytes[0];
+
+        // Check for multi-byte sequence start
+        if first & 0b11100000 == 0b11000000 {
+            // 2-byte sequence, need 2 bytes
+            return bytes.len() < 2;
+        } else if first & 0b11110000 == 0b11100000 {
+            // 3-byte sequence, need 3 bytes
+            return bytes.len() < 3;
+        } else if first & 0b11111000 == 0b11110000 {
+            // 4-byte sequence, need 4 bytes
+            return bytes.len() < 4;
+        }
+
+        false
+    }
+
+    /// Flush any remaining bytes, replacing invalid sequences with replacement character.
+    pub fn flush(&mut self) -> String {
+        if self.buffer.is_empty() {
+            return String::new();
+        }
+
+        let bytes = std::mem::take(&mut self.buffer);
+        String::from_utf8_lossy(&bytes).into_owned()
+    }
+
+    /// Check if the buffer is empty.
+    pub fn is_empty(&self) -> bool {
+        self.buffer.is_empty()
+    }
+
+    /// Get the number of pending bytes.
+    pub fn pending_bytes(&self) -> usize {
+        self.buffer.len()
+    }
+}
+
+impl Default for Utf8StreamBuffer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// Word boundary buffer for clean output.
 pub struct WordBuffer {
     /// Buffer.

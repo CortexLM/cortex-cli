@@ -288,6 +288,7 @@ impl CortexAgent {
             id: None,
             parent_id: None,
             message: response.clone(),
+            finish_reason: None,
         }))
         .await;
 

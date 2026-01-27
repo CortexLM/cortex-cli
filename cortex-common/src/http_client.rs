@@ -6,6 +6,9 @@
 //! - `create_client_with_timeout(duration)` - Custom timeout
 //!
 //! All clients include: User-Agent, tcp_nodelay, and proper error handling.
+//!
+//! DNS caching is configured with reasonable TTL to allow failover and load
+//! balancer updates (#2177).
 
 use reqwest::Client;
 use std::time::Duration;
@@ -21,6 +24,11 @@ pub const STREAMING_TIMEOUT: Duration = Duration::from_secs(300);
 
 /// Short timeout for health checks (5 seconds)
 pub const HEALTH_CHECK_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Connection pool idle timeout to ensure DNS is re-resolved periodically.
+/// This helps with failover scenarios where DNS records change (#2177).
+/// Set to 60 seconds to balance between performance and DNS freshness.
+pub const POOL_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// Creates an HTTP client with default configuration (30s timeout).
 ///
@@ -58,12 +66,17 @@ pub fn create_health_check_client() -> Result<Client, String> {
 /// All clients include:
 /// - User-Agent: `cortex-cli/{version}`
 /// - tcp_nodelay: true (for lower latency)
+/// - pool_idle_timeout: 60s (for DNS TTL respect, #2177)
 /// - Specified timeout
 pub fn create_client_with_timeout(timeout: Duration) -> Result<Client, String> {
     Client::builder()
         .user_agent(USER_AGENT)
         .timeout(timeout)
         .tcp_nodelay(true)
+        // Ensure connections are closed periodically to allow DNS re-resolution
+        // This prevents stale IP addresses from being used after DNS changes (#2177)
+        .pool_idle_timeout(POOL_IDLE_TIMEOUT)
+        .pool_max_idle_per_host(4)
         .build()
         .map_err(|e| format!("Failed to build HTTP client: {e}"))
 }
@@ -84,6 +97,9 @@ pub fn create_client_builder() -> reqwest::ClientBuilder {
         .user_agent(USER_AGENT)
         .timeout(DEFAULT_TIMEOUT)
         .tcp_nodelay(true)
+        // Ensure connections are closed periodically to allow DNS re-resolution (#2177)
+        .pool_idle_timeout(POOL_IDLE_TIMEOUT)
+        .pool_max_idle_per_host(4)
 }
 
 /// Creates a blocking HTTP client with default configuration.
