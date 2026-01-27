@@ -3826,3 +3826,698 @@ opencode web --mdns --port 4096
 
 *Mise à jour effectuée le 2026-01-27 (Session 5)*
 *Sources consultées: blakecrosley.com, docs.factory.ai, opencode.ai, developers.openai.com/codex, GitHub releases, Hacker News, Medium, YouTube*
+
+---
+
+## 31. Nouvelles Découvertes - Mise à jour 2026-01-27 (Session 6)
+
+Cette section contient les fonctionnalités supplémentaires découvertes lors de l'analyse approfondie des concurrents (sixième session d'analyse).
+
+### 31.1 Claude Code - Fonctionnalités Additionnelles (Session 6)
+
+#### 31.1.1 Task Delete via TaskUpdate Tool 🟡 UTILE
+
+**Description:** Possibilité de supprimer des tâches via l'outil TaskUpdate (v2.1.20).
+
+**Fonctionnement:**
+- L'utilisateur peut supprimer des tâches spécifiques du système de gestion
+- Améliore la flexibilité du task management
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.1.2 PR Review Status Indicator avec Couleurs 🟡 UTILE
+
+**Description:** Indicateur coloré du statut de review PR dans le footer du prompt (v2.1.20).
+
+**États affichés:**
+- Approved (vert)
+- Changes requested (rouge)
+- Pending review (jaune)
+- Draft (gris)
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.1.3 Support --add-dir pour CLAUDE.md 🟠 IMPORTANT
+
+**Description:** Charger des fichiers CLAUDE.md depuis des répertoires additionnels via le flag --add-dir (v2.1.20).
+
+**Usage:**
+```bash
+claude --add-dir ../shared-rules --add-dir ../team-config
+```
+
+**Avantage:** Partage de règles entre projets sans duplication.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.1.4 Skills avec Isolated Context et Hot Reloading 🔴 CRITIQUE
+
+**Description:** Skills avec contexte isolé et rechargement en temps réel (v2.2).
+
+**Fonctionnalités:**
+- Isolation de contexte pour chaque skill
+- Hot reloading sans redémarrage
+- Modèles spécifiques par skill
+- Allowed skills et hooks pour subagents
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.1.5 Wildcard Pattern Matching pour Skills 🟠 IMPORTANT
+
+**Description:** Support des patterns wildcard pour les configurations de skills (v2.2).
+
+**Exemple:**
+```json
+{
+  "skills": {
+    "mcp_*": "allow",
+    "edit_*": "prompt"
+  }
+}
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.1.6 Real-Time Thinking Block 🟠 IMPORTANT
+
+**Description:** Bloc de raisonnement en temps réel pendant l'exécution (v2.2).
+
+**Fonctionnalités:**
+- Affichage du processus de réflexion
+- Décisions dynamiques visibles
+- Meilleure transparence sur le raisonnement
+
+**Statut Cortex-CLI:** ⚠️ Partiel (affichage thinking mais pas real-time blocks)
+
+---
+
+#### 31.1.7 Bash Subagent Integration 🟠 IMPORTANT
+
+**Description:** Intégration améliorée des subagents bash (v2.2).
+
+**Capacités:**
+- Exécution de commandes bash dans un contexte isolé
+- Préservation de l'état entre appels
+- Meilleure gestion des erreurs
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 31.1.8 Tab Navigation Shortcuts Améliorés 🟡 UTILE
+
+**Description:** Raccourcis de navigation Tab améliorés pour basculer entre modes (v2.2).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 31.2 Droid (Factory.ai) - Fonctionnalités Additionnelles (Session 6)
+
+#### 31.2.1 CLI Axiom Skill 🟠 IMPORTANT
+
+**Description:** Nouvelle skill pour interroger les métriques et logs CLI avec des datasets pertinents (v0.49.0).
+
+**Fonctionnalités:**
+- Query de métriques d'utilisation CLI
+- Accès aux logs structurés
+- Datasets et champs pertinents
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.2.2 Custom Models dans Model Selector 🟡 UTILE
+
+**Description:** Les modèles personnalisés apparaissent maintenant dans le sélecteur de modèles (v0.49.0).
+
+**Avantage:** Meilleure découvrabilité des modèles BYOK.
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 31.2.3 PR Overview dans FetchUrl 🟠 IMPORTANT
+
+**Description:** Les résultats de fetch GitHub PR incluent maintenant une vue d'ensemble (v0.46.0).
+
+**Informations incluses:**
+- Fichiers modifiés
+- Nombre de commentaires
+- Table des matières
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.2.4 Background Processes Support Complet 🔴 CRITIQUE
+
+**Description:** Support complet pour la gestion des processus en arrière-plan (v0.26.8).
+
+**Commande:** `/bg-process`
+
+**Fonctionnalités:**
+- Lister les processus
+- Tuer des processus
+- Nettoyer les processus
+- État persistant des processus
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 31.2.5 Directory-Specific Sessions 🟠 IMPORTANT
+
+**Description:** Sessions stockées par répertoire avec changement automatique de répertoire (v0.26.7).
+
+**Fonctionnalités:**
+- Sessions automatiquement liées au répertoire de travail
+- `/sessions` montre uniquement les sessions du répertoire courant + favorites
+- Changement automatique de cwd lors du chargement
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.2.6 MCP Image Support 🟡 UTILE
+
+**Description:** Les outils MCP peuvent retourner des images envoyées au LLM (v0.26.7).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.2.7 MCP Registry avec 30+ Serveurs 🔴 CRITIQUE
+
+**Description:** Expansion massive du registre MCP avec 30+ nouvelles intégrations (v0.26.10).
+
+**Nouveaux serveurs:**
+- **Développement:** Playwright, Braintrust, Honeycomb
+- **Bases de données:** Supabase, MongoDB, Prisma, Neon
+- **Sécurité:** Snyk, Semgrep
+- **Et plus...**
+
+**Statut Cortex-CLI:** ⚠️ Partiel via MCP client
+
+---
+
+#### 31.2.8 Interleaved Thinking Support 🟠 IMPORTANT
+
+**Description:** Affichage de multiples blocs de pensée pendant le streaming (v0.27.4).
+
+**Fonctionnalités:**
+- Blocs de pensée entrelacés
+- Blocs redactés avec messages de sécurité
+- Setting on/off dans `/settings`
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 31.2.9 Project-Level MCP Configs 🟠 IMPORTANT
+
+**Description:** Configuration MCP au niveau projet via `.factory/mcp.json` (v0.27.2).
+
+**Avantage:** Configuration MCP partageable avec l'équipe.
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 31.2.10 /ide Command 🟡 UTILE
+
+**Description:** Commande pour gérer les intégrations IDE (VS Code, Cursor, Windsurf) (v0.27.2).
+
+**Fonctionnalités:**
+- Affiche la version de l'extension actuelle
+- Propose d'installer si absente
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.2.11 Extra Args dans Custom Models 🟡 UTILE
+
+**Description:** Passer des arguments supplémentaires aux configurations de modèles personnalisés (v0.27.2).
+
+**Arguments supportés:**
+- `service_tier`
+- `temperature`
+- `top_p`
+- Et autres...
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+### 31.3 OpenCode - Fonctionnalités Additionnelles (Session 6)
+
+#### 31.3.1 OpenCode Web Interface 🟠 IMPORTANT
+
+**Description:** Interface web avec découverte mDNS et accès distant.
+
+**Commande:**
+```bash
+opencode web --mdns --port 4096
+```
+
+**Fonctionnalités:**
+- Interface web complète
+- Découverte automatique via mDNS
+- Accès mobile/tablette
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex serve`
+
+---
+
+#### 31.3.2 GitHub Agent avec Installation Auto 🔴 CRITIQUE
+
+**Description:** Agent GitHub pour automatisation des repositories avec installation facile.
+
+**Commandes:**
+```bash
+opencode github install  # Installe l'agent dans le repo
+opencode github run      # Exécute l'agent (via GitHub Actions)
+```
+
+**Fonctionnalités:**
+- Configuration automatique du workflow
+- Gestion des tokens
+- Event mocking pour tests
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 31.3.3 MCP OAuth Management Complet 🟡 UTILE
+
+**Description:** Gestion OAuth complète pour serveurs MCP.
+
+**Commandes:**
+```bash
+opencode mcp auth [name]      # Authentifier
+opencode mcp auth list        # Lister serveurs OAuth
+opencode mcp logout [name]    # Supprimer credentials
+opencode mcp debug <name>     # Debug OAuth
+```
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 31.3.4 Stats Command avec Filtering 🟡 UTILE
+
+**Description:** Statistiques d'utilisation détaillées avec options de filtrage.
+
+**Options:**
+```bash
+opencode stats --days 30     # Derniers 30 jours
+opencode stats --tools 10    # Top 10 outils
+opencode stats --models      # Par modèle
+opencode stats --project     # Par projet
+```
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `/cost`
+
+---
+
+#### 31.3.5 Environment Variables Extensives 🟡 UTILE
+
+**Description:** Variables d'environnement pour configuration fine.
+
+**Variables clés:**
+- `OPENCODE_DISABLE_AUTOCOMPACT` - Désactiver compaction auto
+- `OPENCODE_DISABLE_CLAUDE_CODE` - Désactiver lecture `.claude`
+- `OPENCODE_ENABLE_EXA` - Activer Exa web search
+- `OPENCODE_EXPERIMENTAL_LSP_TOOL` - Activer LSP expérimental
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+### 31.4 OpenAI Codex - Fonctionnalités Additionnelles (Session 6)
+
+#### 31.4.1 /personality Command 🟡 UTILE
+
+**Description:** Commande pour configurer la personnalité de l'agent (v0.92.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.2 Dynamic Tools Injection via API v2 🔴 CRITIQUE
+
+**Description:** Injection d'outils dynamiques au démarrage via threads API v2 (v0.92.0).
+
+**Fonctionnalités:**
+- Route les appels/réponses d'outils end-to-end
+- Pipeline serveur et core intégré
+- Flexibilité maximale pour outils custom
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.3 Thread Filtering et Unarchive 🟡 UTILE
+
+**Description:** Filtrage sur liste de threads et restauration de threads archivés (v0.92.0).
+
+**Nouvelles opérations:**
+- `thread/unarchive` - Restaurer rollouts archivés
+- Filtrage pour grands ensembles de threads
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.4 MCP OAuth Scopes dans Config 🟡 UTILE
+
+**Description:** Définir les scopes OAuth dans config.toml pour serveurs MCP (v0.92.0).
+
+**Avantage:** Évite de passer `--scopes` à chaque login.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.5 Multi-Agent Collaboration Améliorée 🔴 CRITIQUE
+
+**Description:** Améliorations majeures de la collaboration multi-agents (v0.92.0).
+
+**Fonctionnalités:**
+- **Explorer role** pour collaboration
+- Meilleur mapping des événements collab
+- **Max-depth guardrails** pour éviter l'explosion
+- Cap à 6 subagents maximum (v0.91.0)
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.6 Cached Web Search par Défaut 🟡 UTILE
+
+**Description:** `web_search` cached est maintenant le comportement par défaut (v0.92.0).
+
+**Avantages:**
+- Réduction des coûts
+- Latence réduite pour recherches répétées
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.7 Network Sandbox Proxy 🔴 CRITIQUE
+
+**Description:** Proxy réseau avec enforcement de politiques de sécurité (v0.90.0).
+
+**Fonctionnalités:**
+- Contrôle des accès réseau sortants
+- Enforcement granulaire de politiques
+- Protection SSRF intégrée
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.8 Collaboration Mode Beta (Plan → Execute) 🔴 CRITIQUE
+
+**Description:** Mode collaboration avec workflow plan → execute (v0.90.0).
+
+**Modes:**
+- **Coding** - Mode par défaut
+- **Plan** - Planification avant exécution
+
+**Workflow:**
+1. User décrit la tâche
+2. Agent planifie en mode Plan
+3. Prompt pour implémenter et switch vers Execute
+4. Exécution avec les modifications
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.9 Connectors Support via App Server 🟠 IMPORTANT
+
+**Description:** Support des connecteurs ChatGPT via app server et MCP (v0.90.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.10 Ephemeral Threads avec Provenance 🟡 UTILE
+
+**Description:** Threads éphémères avec metadata de provenance pour spawned threads (v0.90.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.11 /permissions Command Simplifiée 🟡 UTILE
+
+**Description:** Nouvelle commande `/permissions` avec set d'approbation réduit (v0.89.0).
+
+**Note:** `/approvals` conservé pour compatibilité.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.12 /skill UI Enable/Disable 🟡 UTILE
+
+**Description:** Interface UI pour activer/désactiver des skills individuelles (v0.89.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.13 Team Config pour Configuration Partagée 🔴 CRITIQUE
+
+**Description:** Configuration d'équipe standardisée pour Codex.
+
+**Fichiers partagés:**
+- `config.toml` defaults
+- `rules/` pour commandes hors sandbox
+- `skills/` pour workflows réutilisables
+
+**Hiérarchie de chargement:**
+1. `.codex/` dans cwd, parents, repo root
+2. User (`~/.codex/`)
+3. System (`/etc/codex/`)
+
+**Override:** `requirements.toml` pour contraintes admin.
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 31.4.14 Slack Integration Native 🔴 CRITIQUE
+
+**Description:** Intégration Slack native pour Codex (GA).
+
+**Fonctionnalités:**
+- Interagir avec Codex dans les channels Slack
+- Délégation de tâches
+- Réponses context-aware automatiques
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.15 Codex SDK TypeScript 🔴 CRITIQUE
+
+**Description:** SDK pour intégrer Codex dans des applications custom.
+
+**Exemple:**
+```typescript
+import { Codex } from "@openai/codex-sdk";
+
+const agent = new Codex();
+const thread = await agent.startThread();
+const result = await thread.run("Explore this repo");
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 31.4.16 Admin Analytics Dashboard 🟠 IMPORTANT
+
+**Description:** Dashboards analytics pour les admins d'espace de travail.
+
+**Métriques:**
+- Usage de Codex
+- Feedback de code review
+- Statistiques par équipe
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+---
+
+## 32. Tableau Comparatif Mis à Jour (Session 6)
+
+### 32.1 Nouvelles Fonctionnalités Découvertes (Session 6)
+
+| Fonctionnalité | Claude Code | Droid | OpenCode | Codex | Cortex-CLI |
+|----------------|:-----------:|:-----:|:--------:|:-----:|:----------:|
+| **Skills Hot Reloading** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Wildcard Patterns Skills** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Real-Time Thinking Block** | ✅ | ❌ | ❌ | ❌ | ⚠️ |
+| **--add-dir CLAUDE.md** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **CLI Axiom Skill** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **PR Overview FetchUrl** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Background Processes /bg-process** | ❌ | ✅ | ❌ | ❌ | ⚠️ |
+| **Directory-Specific Sessions** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **MCP Registry 30+ Servers** | ❌ | ✅ | ❌ | ❌ | ⚠️ |
+| **Interleaved Thinking** | ❌ | ✅ | ❌ | ❌ | ⚠️ |
+| **GitHub Agent Install** | ❌ | ❌ | ✅ | ❌ | ⚠️ |
+| **Web Interface mDNS** | ❌ | ❌ | ✅ | ❌ | ⚠️ |
+| **/personality Command** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Dynamic Tools Injection** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Network Sandbox Proxy** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Collaboration Mode Beta** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Slack Integration Native** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Codex SDK TypeScript** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Team Config Sharing** | ❌ | ❌ | ❌ | ✅ | ⚠️ |
+| **Admin Analytics Dashboard** | ✅ | ❌ | ❌ | ✅ | ❌ |
+
+---
+
+## 33. Nouvelles Priorisations (Session 6)
+
+### 🔴 Priorité 1 Additionnelle (Session 6)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Skills Hot Reloading | Claude Code | Moyen | Élevé |
+| Network Sandbox Proxy | Codex | Élevé | Très élevé |
+| Collaboration Mode Beta | Codex | Moyen | Élevé |
+| Slack Integration Native | Codex | Élevé | Élevé |
+| Codex SDK TypeScript | Codex | Élevé | Élevé |
+| MCP Registry 30+ Servers | Droid | Moyen | Élevé |
+| Dynamic Tools Injection | Codex | Moyen | Élevé |
+| Background Processes | Droid | Moyen | Élevé |
+| Team Config Sharing | Codex | Moyen | Élevé |
+
+### 🟠 Priorité 2 Additionnelle (Session 6)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| --add-dir CLAUDE.md | Claude Code | Bas | Moyen |
+| Wildcard Patterns Skills | Claude Code | Bas | Moyen |
+| Real-Time Thinking Block | Claude Code | Moyen | Moyen |
+| CLI Axiom Skill | Droid | Moyen | Moyen |
+| PR Overview FetchUrl | Droid | Bas | Moyen |
+| Directory-Specific Sessions | Droid | Moyen | Moyen |
+| Interleaved Thinking | Droid | Moyen | Moyen |
+| Project-Level MCP Configs | Droid | Bas | Moyen |
+| GitHub Agent Install | OpenCode | Moyen | Moyen |
+| Connectors Support | Codex | Moyen | Moyen |
+| Admin Analytics | Claude Code, Codex | Moyen | Moyen |
+
+### 🟡 Priorité 3 Additionnelle (Session 6)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Task Delete via TaskUpdate | Claude Code | Bas | Bas |
+| PR Review Status Indicator | Claude Code | Bas | Bas |
+| Tab Navigation Shortcuts | Claude Code | Bas | Bas |
+| Custom Models Selector | Droid | Bas | Bas |
+| MCP Image Support | Droid | Bas | Bas |
+| /ide Command | Droid | Bas | Bas |
+| Extra Args Custom Models | Droid | Bas | Bas |
+| Web Interface mDNS | OpenCode | Moyen | Bas |
+| MCP OAuth Management | OpenCode | Bas | Bas |
+| Stats Command Filtering | OpenCode | Bas | Bas |
+| /personality Command | Codex | Bas | Bas |
+| Thread Filtering | Codex | Bas | Bas |
+| MCP OAuth Scopes Config | Codex | Bas | Bas |
+| Cached Web Search | Codex | Bas | Bas |
+| /permissions Simplifiée | Codex | Bas | Bas |
+| /skill Enable/Disable UI | Codex | Bas | Bas |
+| Ephemeral Threads | Codex | Bas | Bas |
+
+---
+
+## 34. Résumé des Gaps Critiques (Session 6)
+
+### Fonctionnalités Manquantes les Plus Importantes (Session 6)
+
+1. **Network Sandbox Proxy** - Contrôle sécurisé des accès réseau sortants avec policies
+2. **Collaboration Mode (Plan → Execute)** - Workflow structuré planification puis exécution
+3. **Slack Integration Native** - Délégation de tâches directement depuis Slack
+4. **Codex SDK TypeScript** - SDK pour intégrer Codex dans des applications custom
+5. **Skills Hot Reloading** - Rechargement en temps réel des skills sans redémarrage
+6. **Dynamic Tools Injection** - Injection d'outils au runtime via API
+7. **Team Config Sharing** - Configuration d'équipe partagée et standardisée
+8. **MCP Registry 30+ Servers** - Large bibliothèque de serveurs MCP pré-configurés
+
+### Patterns Émergents (Session 6)
+
+1. **Security-First Sandboxing** - Codex continue d'investir massivement dans le network proxy et l'isolation
+2. **Enterprise Integrations** - Slack et autres intégrations enterprise deviennent critiques
+3. **SDK Strategy** - Codex SDK permet l'intégration dans n'importe quel workflow
+4. **Real-Time Features** - Hot reloading, thinking blocks en temps réel
+5. **Team Configuration** - Standardisation des configs d'équipe pour l'enterprise
+6. **MCP Ecosystem** - Expansion rapide du catalogue de serveurs MCP
+
+### Recommandations Immédiates (Session 6)
+
+1. **Sécurité:** Implémenter un network sandbox proxy avec policies configurables
+2. **Enterprise:** Ajouter une intégration Slack native
+3. **SDK:** Créer un SDK TypeScript/Rust pour intégration programmatique
+4. **Skills:** Implémenter le hot reloading pour les skills
+5. **MCP:** Étendre le registre MCP avec plus de serveurs pré-configurés
+6. **Collaboration:** Ajouter un mode Plan → Execute pour les workflows structurés
+7. **Team Config:** Implémenter la configuration d'équipe partagée
+
+---
+
+## 35. Statistiques Comparatives Globales Mises à Jour (Session 6)
+
+### 35.1 Fonctionnalités par Concurrent (Session 6)
+
+| Concurrent | Fonctionnalités Uniques | Total Features |
+|------------|------------------------|----------------|
+| Claude Code | 32 | 80+ |
+| Droid | 38 | 85+ |
+| OpenCode | 24 | 60+ |
+| Codex | 34 | 75+ |
+| **Cortex-CLI** | **0** | **25-30** |
+
+### 35.2 Gaps par Catégorie (Session 6)
+
+| Catégorie | Gaps Critiques | Gaps Importants | Gaps Utiles |
+|-----------|----------------|-----------------|-------------|
+| Multi-Agent/Swarms | 10 | 14 | 10 |
+| Sécurité/Sandbox | 7 | 6 | 5 |
+| UX/TUI | 5 | 12 | 22 |
+| Intégrations | 10 | 11 | 12 |
+| Configuration | 5 | 10 | 14 |
+| Task Management | 4 | 6 | 8 |
+| Enterprise/SDK | 4 | 4 | 4 |
+
+### 35.3 Effort Estimé Total (Session 6)
+
+| Priorité | Nombre de Features | Effort Total Estimé |
+|----------|-------------------|---------------------|
+| 🔴 Critique | 39 | 15-18 mois développeur |
+| 🟠 Important | 55 | 10-12 mois développeur |
+| 🟡 Utile | 82+ | 6-8 mois développeur |
+
+---
+
+*Mise à jour effectuée le 2026-01-27 (Session 6)*
+*Sources consultées: claudelog.com, docs.factory.ai, opencode.ai, developers.openai.com/codex, GitHub releases, Hacker News, Medium, YouTube*
