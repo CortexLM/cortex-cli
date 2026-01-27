@@ -19,7 +19,7 @@ use std::time::Duration;
 use tokio::sync::oneshot;
 
 use crate::pkce::PkceChallenge;
-use crate::{CredentialsStoreMode, DEFAULT_ISSUER, SecureAuthData, save_auth};
+use crate::{CredentialsStoreMode, DEFAULT_ISSUER, SecureAuthData, save_auth_with_fallback};
 
 /// Maximum time the callback server will listen for (in seconds).
 /// Reduced from 5 minutes to 60 seconds to minimize attack window.
@@ -527,10 +527,12 @@ async fn handle_callback(
         .expires_in
         .map(|secs| chrono::Utc::now().timestamp() + secs as i64);
 
-    // Save auth data securely
+    // Save auth data securely with automatic fallback
+    // This also clears any existing credentials from all storage locations
+    // to prevent stale tokens from being loaded on subsequent auth checks
     let auth_data = SecureAuthData::with_oauth(token.access_token, token.refresh_token, expires_at);
 
-    save_auth(&opts.cortex_home, &auth_data, opts.credentials_store_mode)?;
+    save_auth_with_fallback(&opts.cortex_home, &auth_data)?;
 
     tracing::info!("OAuth authentication successful");
 

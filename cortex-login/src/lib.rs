@@ -361,6 +361,10 @@ pub fn logout_with_fallback(cortex_home: &Path) -> Result<bool> {
 /// Tries keyring first, falls back to encrypted file if keyring fails.
 /// Returns the storage mode that was actually used.
 ///
+/// **Important**: Before saving to a new storage location, this function clears
+/// credentials from ALL other storage locations to prevent stale data from being
+/// loaded on subsequent authentication checks.
+///
 /// # Windows Note
 /// On Windows, the Credential Manager has a 2560-byte limit per credential.
 /// Large OAuth tokens are automatically split into chunks. If chunking still
@@ -374,6 +378,12 @@ pub fn save_auth_with_fallback(
         cortex_home = %cortex_home.display(),
         "Attempting to save credentials with fallback support"
     );
+
+    // IMPORTANT: Clear ALL existing credentials from all storage locations before saving.
+    // This prevents stale/expired tokens from being loaded from other storage locations
+    // on subsequent authentication checks.
+    tracing::debug!("Clearing existing credentials from all storage locations before saving");
+    clear_all_auth_storage(cortex_home);
 
     // Try keyring first
     match save_to_keyring(data) {
@@ -440,6 +450,29 @@ pub fn save_auth_with_fallback(
 
     tracing::error!("{}", error_msg);
     Err(anyhow::anyhow!("{}", error_msg))
+}
+
+/// Clear credentials from all storage locations (keyring, encrypted file, legacy file).
+///
+/// This is used internally before saving new credentials to ensure no stale data
+/// remains in other storage locations.
+///
+/// Errors are logged but not propagated since this is a best-effort cleanup.
+fn clear_all_auth_storage(cortex_home: &Path) {
+    // Clear keyring (ignore errors - it might not exist or be unavailable)
+    if let Err(e) = delete_from_keyring() {
+        tracing::debug!(error = %e, "Failed to clear keyring (may not exist)");
+    }
+
+    // Clear encrypted file (ignore errors - it might not exist)
+    if let Err(e) = delete_from_encrypted_file(cortex_home) {
+        tracing::debug!(error = %e, "Failed to clear encrypted file (may not exist)");
+    }
+
+    // Clear legacy file (ignore errors - it might not exist)
+    if let Err(e) = delete_from_file_legacy(cortex_home) {
+        tracing::debug!(error = %e, "Failed to clear legacy file (may not exist)");
+    }
 }
 
 /// Load authentication data with automatic fallback.
@@ -1231,10 +1264,17 @@ pub fn migrate_to_secure_storage(cortex_home: &Path) -> Result<bool> {
 
 /// Check if valid authentication exists (without loading secrets).
 ///
-/// This is a fast check that avoids loading actual tokens into memory.
+/// This checks all storage locations (keyring, encrypted file, legacy file)
+/// using the same fallback mechanism as `load_auth_with_fallback`.
 /// Useful for UI status checks.
 pub fn has_valid_auth() -> bool {
-    match load_from_keyring() {
+    // Get default cortex home for fallback loading
+    let cortex_home = match dirs::home_dir() {
+        Some(home) => home.join(".cortex"),
+        None => return false,
+    };
+
+    match load_auth_with_fallback(&cortex_home) {
         Ok(Some(auth)) => !auth.is_expired() && auth.get_token().is_some(),
         _ => false,
     }
