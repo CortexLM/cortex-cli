@@ -10,6 +10,10 @@ description = "TUI capture and snapshot testing framework for Cortex CLI debuggi
 [lib]
 doctest = false
 
+[[bin]]
+name = "generate_tui_screenshots"
+path = "src/bin/generate_tui_screenshots.rs"
+
 [dependencies]
 # TUI dependencies
 ratatui = { workspace = true }
