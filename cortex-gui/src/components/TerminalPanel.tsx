@@ -1299,7 +1299,7 @@ export function TerminalPanel() {
           oscillator.frequency.value = 800;
           oscillator.type = "sine";
           gainNode.gain.value = 0.1;
-          oscillator.start();
+          oscillator.start(audioContext.currentTime);
           oscillator.stop(audioContext.currentTime + 0.1);
         } catch (e) {
           console.warn("[Terminal] Failed to play bell sound:", e);
