@@ -46,6 +46,7 @@ members = [
     "cortex-utils/image",
     "cortex-utils/string",
     "cortex-utils/cache",
+    "cortex-utils/file-safety",
     
     # CLI - Features (Phase 1)
     "cortex-lsp",
@@ -183,6 +184,7 @@ cortex-utils-pty = { path = "cortex-utils/pty" }
 cortex-utils-image = { path = "cortex-utils/image" }
 cortex-utils-string = { path = "cortex-utils/string" }
 cortex-utils-cache = { path = "cortex-utils/cache" }
+cortex-utils-file-safety = { path = "cortex-utils/file-safety" }
 cortex-login = { path = "cortex-login" }
 cortex-keyring-store = { path = "cortex-keyring-store" }
 cortex-feedback = { path = "cortex-feedback" }

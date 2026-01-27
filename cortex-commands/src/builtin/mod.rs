@@ -8,6 +8,8 @@
 //! - `/init` - Initialize a project with AGENTS.md
 //! - `/commands` - List all available custom commands
 //! - `/droids` - List all available droids (subagents)
+//! - `/favorite` - Toggle favorite status of current session
+//! - `/share` - Generate a share link for current session
 //!
 //! # Usage
 //!
@@ -26,14 +28,18 @@
 
 mod commands_cmd;
 mod droids_cmd;
+mod favorite_cmd;
 mod init;
+mod share_cmd;
 mod templates;
 
 pub use commands_cmd::{CommandInfo, CommandsCommand, CommandsError, CommandsResult};
 pub use droids_cmd::{BuiltinAgentInfo, DroidInfo, DroidsCommand, DroidsError, DroidsResult};
+pub use favorite_cmd::FavoriteResult;
 pub use init::{
     InitCommand, InitError, InitOptions, InitResult, KeyFile, ProjectInfo, ProjectType,
 };
+pub use share_cmd::{format_duration, parse_duration, ShareResult, DEFAULT_SHARE_DURATION};
 pub use templates::{
     AGENTS_MD_MINIMAL_TEMPLATE, AGENTS_MD_TEMPLATE, GO_PROJECT_DEFAULTS, NODE_PROJECT_DEFAULTS,
     PYTHON_PROJECT_DEFAULTS, ProjectDefaults, RUST_PROJECT_DEFAULTS,
@@ -69,6 +75,24 @@ impl BuiltinCommand for DroidsCommand {
     const USAGE: &'static str = "/droids";
 }
 
+/// Favorite command metadata.
+pub struct FavoriteCommand;
+
+impl BuiltinCommand for FavoriteCommand {
+    const NAME: &'static str = "favorite";
+    const DESCRIPTION: &'static str = "Toggle favorite status of the current session";
+    const USAGE: &'static str = "/favorite";
+}
+
+/// Share command metadata.
+pub struct ShareCommand;
+
+impl BuiltinCommand for ShareCommand {
+    const NAME: &'static str = "share";
+    const DESCRIPTION: &'static str = "Generate a share link for the current session";
+    const USAGE: &'static str = "/share [duration]";
+}
+
 /// Registry of all built-in commands.
 #[derive(Debug, Default)]
 pub struct BuiltinRegistry {
@@ -88,12 +112,15 @@ impl BuiltinRegistry {
 
     /// Get the names of all built-in commands.
     pub fn command_names() -> &'static [&'static str] {
-        &["init", "commands", "droids"]
+        &["init", "commands", "droids", "favorite", "share"]
     }
 
     /// Check if a command name is a built-in command.
     pub fn is_builtin(name: &str) -> bool {
-        matches!(name.to_lowercase().as_str(), "init" | "commands" | "droids")
+        matches!(
+            name.to_lowercase().as_str(),
+            "init" | "commands" | "droids" | "favorite" | "share"
+        )
     }
 
     /// Get information about all built-in commands.
@@ -113,6 +140,16 @@ impl BuiltinRegistry {
                 name: DroidsCommand::NAME,
                 description: DroidsCommand::DESCRIPTION,
                 usage: DroidsCommand::USAGE,
+            },
+            BuiltinCommandInfo {
+                name: FavoriteCommand::NAME,
+                description: FavoriteCommand::DESCRIPTION,
+                usage: FavoriteCommand::USAGE,
+            },
+            BuiltinCommandInfo {
+                name: ShareCommand::NAME,
+                description: ShareCommand::DESCRIPTION,
+                usage: ShareCommand::USAGE,
             },
         ]
     }
@@ -142,6 +179,10 @@ mod tests {
         assert!(BuiltinRegistry::is_builtin("COMMANDS"));
         assert!(BuiltinRegistry::is_builtin("droids"));
         assert!(BuiltinRegistry::is_builtin("DROIDS"));
+        assert!(BuiltinRegistry::is_builtin("favorite"));
+        assert!(BuiltinRegistry::is_builtin("FAVORITE"));
+        assert!(BuiltinRegistry::is_builtin("share"));
+        assert!(BuiltinRegistry::is_builtin("SHARE"));
         assert!(!BuiltinRegistry::is_builtin("unknown"));
     }
 
@@ -151,15 +192,19 @@ mod tests {
         assert!(names.contains(&"init"));
         assert!(names.contains(&"commands"));
         assert!(names.contains(&"droids"));
+        assert!(names.contains(&"favorite"));
+        assert!(names.contains(&"share"));
     }
 
     #[test]
     fn test_command_info() {
         let info = BuiltinRegistry::command_info();
-        assert_eq!(info.len(), 3);
+        assert_eq!(info.len(), 5);
         assert!(info.iter().any(|i| i.name == "init"));
         assert!(info.iter().any(|i| i.name == "commands"));
         assert!(info.iter().any(|i| i.name == "droids"));
+        assert!(info.iter().any(|i| i.name == "favorite"));
+        assert!(info.iter().any(|i| i.name == "share"));
     }
 
     #[test]
@@ -181,5 +226,19 @@ mod tests {
         assert_eq!(DroidsCommand::NAME, "droids");
         assert!(!DroidsCommand::DESCRIPTION.is_empty());
         assert!(DroidsCommand::USAGE.contains("/droids"));
+    }
+
+    #[test]
+    fn test_favorite_command_trait() {
+        assert_eq!(FavoriteCommand::NAME, "favorite");
+        assert!(!FavoriteCommand::DESCRIPTION.is_empty());
+        assert!(FavoriteCommand::USAGE.contains("/favorite"));
+    }
+
+    #[test]
+    fn test_share_command_trait() {
+        assert_eq!(ShareCommand::NAME, "share");
+        assert!(!ShareCommand::DESCRIPTION.is_empty());
+        assert!(ShareCommand::USAGE.contains("/share"));
     }
 }

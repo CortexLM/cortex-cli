@@ -11,16 +11,19 @@
 //! - [`ToolIndicator`](spinner::ToolIndicator) - Tool execution indicator
 //! - [`StreamingIndicator`](spinner::StreamingIndicator) - Streaming response indicator
 //! - [`ApprovalIndicator`](spinner::ApprovalIndicator) - Approval waiting indicator
+//! - [`ModeIndicator`](mode_indicator::ModeIndicator) - Operation mode indicator (Build/Plan/Spec)
 
 pub mod brain;
 pub mod chat;
 pub mod input;
+pub mod mode_indicator;
 pub mod spinner;
 
 // Re-exports
 pub use brain::Brain;
 pub use chat::{ChatWidget, Message, MessageRole};
 pub use input::CortexInput;
+pub use mode_indicator::{CompactModeIndicator, DisplayMode, ModeIndicator};
 pub use spinner::{
     ApprovalIndicator, ProgressSpinner, SpinnerWidget, StatusSpinner, StreamingIndicator,
     ThinkingIndicator, ToolIndicator,

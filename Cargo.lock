@@ -1431,7 +1431,9 @@ name = "cortex-agents"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "chrono",
  "dirs 6.0.0",
+ "futures",
  "regex",
  "serde",
  "serde_json",
@@ -1891,6 +1893,8 @@ dependencies = [
 name = "cortex-hooks"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
+ "dirs 5.0.1",
  "glob",
  "lazy_static",
  "serde",
@@ -2180,6 +2184,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "cortex-protocol",
+ "dirs 6.0.0",
  "landlock",
  "libc",
  "seccompiler 0.5.0",
@@ -2320,6 +2325,14 @@ dependencies = [
  "anyhow",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "cortex-utils-file-safety"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "thiserror 2.0.18",
 ]
 
 [[package]]

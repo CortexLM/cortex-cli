@@ -5,11 +5,15 @@ use crate::views::tool_call::{ContentSegment, ToolCallDisplay, ToolResultDisplay
 use crate::widgets::ToastManager;
 use cortex_core::{
     animation::{Pulse, Spinner, Typewriter},
-    widgets::{CortexInput, Message},
+    widgets::{CortexInput, DisplayMode, Message},
 };
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 use uuid::Uuid;
+
+/// Re-export OperationMode from cortex_core's DisplayMode
+/// This is used to track the agent operation mode (Build/Plan/Spec)
+pub type OperationMode = DisplayMode;
 
 /// The current view/screen being displayed
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -601,6 +605,8 @@ pub struct AppState {
     pub telemetry_enabled: bool,
     /// Analytics enabled
     pub analytics_enabled: bool,
+    /// Current operation mode (Build/Plan/Spec)
+    pub operation_mode: OperationMode,
 }
 
 impl AppState {
@@ -680,6 +686,7 @@ impl AppState {
             session_history_enabled: true,
             telemetry_enabled: false,
             analytics_enabled: false,
+            operation_mode: OperationMode::default(),
         }
     }
 
@@ -1445,6 +1452,50 @@ impl AppState {
                 self.command_history.remove(0);
             }
         }
+    }
+
+    // ============================================================
+    // OPERATION MODE
+    // ============================================================
+
+    /// Toggle the operation mode (Build -> Plan -> Spec -> Build)
+    pub fn toggle_operation_mode(&mut self) {
+        self.operation_mode = self.operation_mode.next();
+    }
+
+    /// Set the operation mode directly
+    pub fn set_operation_mode(&mut self, mode: OperationMode) {
+        self.operation_mode = mode;
+    }
+
+    /// Get the current operation mode
+    pub fn get_operation_mode(&self) -> OperationMode {
+        self.operation_mode
+    }
+
+    /// Check if the current mode allows writing
+    pub fn can_write(&self) -> bool {
+        matches!(self.operation_mode, OperationMode::Build)
+    }
+
+    /// Check if the current mode is Plan mode
+    pub fn is_plan_mode(&self) -> bool {
+        matches!(self.operation_mode, OperationMode::Plan)
+    }
+
+    /// Check if the current mode is Spec mode
+    pub fn is_spec_mode(&self) -> bool {
+        matches!(self.operation_mode, OperationMode::Spec)
+    }
+
+    /// Get the mode indicator text for display
+    pub fn mode_indicator(&self) -> &'static str {
+        self.operation_mode.indicator()
+    }
+
+    /// Get the mode name for display
+    pub fn mode_name(&self) -> &'static str {
+        self.operation_mode.name()
     }
 }
 

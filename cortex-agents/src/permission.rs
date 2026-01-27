@@ -1,5 +1,9 @@
 //! Permission system for agents.
+//!
+//! This module provides permission configuration for controlling what agents
+//! can do, including file operations, command execution, and web access.
 
+use crate::spec::OperationMode;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -83,6 +87,53 @@ impl PermissionConfig {
     /// Check if a bash command is allowed.
     pub fn can_execute_bash(&self, command: &str) -> bool {
         self.bash.check(command).is_allowed()
+    }
+
+    /// Filter permissions based on the operation mode.
+    ///
+    /// In Plan and Spec modes, write operations are denied.
+    /// This returns a new `PermissionConfig` with appropriate restrictions.
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// use cortex_agents::permission::PermissionConfig;
+    /// use cortex_agents::spec::OperationMode;
+    ///
+    /// let config = PermissionConfig::full_access();
+    /// let filtered = config.filter_for_mode(OperationMode::Plan);
+    /// assert!(filtered.edit.is_denied());
+    /// ```
+    pub fn filter_for_mode(&self, mode: OperationMode) -> Self {
+        match mode {
+            OperationMode::Build => self.clone(),
+            OperationMode::Plan | OperationMode::Spec => {
+                Self {
+                    edit: Permission::Deny,
+                    bash: BashPermissions::read_only(),
+                    // Keep read-only permissions
+                    webfetch: self.webfetch,
+                    doom_loop: self.doom_loop,
+                    external_directory: self.external_directory,
+                }
+            }
+        }
+    }
+
+    /// Check if write operations are allowed in the current config.
+    pub fn can_write(&self) -> bool {
+        self.edit.is_allowed()
+    }
+
+    /// Create a permission config appropriate for the given mode.
+    ///
+    /// This is a convenience method that returns the right config
+    /// for each operation mode.
+    pub fn for_mode(mode: OperationMode) -> Self {
+        match mode {
+            OperationMode::Build => Self::full_access(),
+            OperationMode::Plan | OperationMode::Spec => Self::read_only(),
+        }
     }
 }
 
@@ -229,5 +280,49 @@ mod tests {
         let config = PermissionConfig::read_only();
         assert!(config.edit.is_denied());
         assert!(config.webfetch.is_allowed());
+    }
+
+    #[test]
+    fn test_filter_for_mode_build() {
+        let config = PermissionConfig::full_access();
+        let filtered = config.filter_for_mode(OperationMode::Build);
+
+        assert!(filtered.edit.is_allowed());
+        assert!(filtered.can_write());
+    }
+
+    #[test]
+    fn test_filter_for_mode_plan() {
+        let config = PermissionConfig::full_access();
+        let filtered = config.filter_for_mode(OperationMode::Plan);
+
+        assert!(filtered.edit.is_denied());
+        assert!(!filtered.can_write());
+        // Read-only bash commands should still work
+        assert!(filtered.bash.check("ls -la").is_allowed());
+        assert!(filtered.bash.check("cat file.txt").is_allowed());
+        // Write commands should be denied/ask
+        assert!(filtered.bash.check("rm -rf /").is_denied());
+    }
+
+    #[test]
+    fn test_filter_for_mode_spec() {
+        let config = PermissionConfig::full_access();
+        let filtered = config.filter_for_mode(OperationMode::Spec);
+
+        assert!(filtered.edit.is_denied());
+        assert!(!filtered.can_write());
+    }
+
+    #[test]
+    fn test_for_mode() {
+        let build_config = PermissionConfig::for_mode(OperationMode::Build);
+        assert!(build_config.can_write());
+
+        let plan_config = PermissionConfig::for_mode(OperationMode::Plan);
+        assert!(!plan_config.can_write());
+
+        let spec_config = PermissionConfig::for_mode(OperationMode::Spec);
+        assert!(!spec_config.can_write());
     }
 }

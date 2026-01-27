@@ -31,6 +31,10 @@
 //! }
 //! ```
 
+// Core modules available on all platforms
+pub mod boundary;
+pub mod modes;
+
 #[cfg(target_os = "macos")]
 pub mod seatbelt;
 
@@ -42,6 +46,13 @@ pub mod windows;
 
 #[cfg(test)]
 mod tests;
+
+// Re-exports for convenient access
+pub use boundary::{
+    BoundaryCheckResult, BoundaryContext, check_path_boundary, contains_traversal_pattern,
+    validate_path_in_boundary,
+};
+pub use modes::{SandboxMode, SandboxModeConfig};
 
 /// Trait for multi-platform sandbox backends.
 ///
