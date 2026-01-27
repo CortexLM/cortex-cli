@@ -9,11 +9,9 @@ import {
 } from "@/context/SettingsSyncContext";
 import {
   Toggle,
-  Select,
   SectionHeader,
   FormGroup,
   Button,
-  Checkbox,
   InfoBox,
   Input,
   PasswordInput,
@@ -221,7 +219,7 @@ function AccountSetup() {
   const { enableSync } = useSettingsSync();
   const [provider, setProvider] = createSignal<"github" | "custom">("github");
   const [token, setToken] = createSignal("");
-  const [username, setUsername] = createSignal("");
+  const [username] = createSignal("");
   const [gistId, setGistId] = createSignal("");
   const [customEndpoint, setCustomEndpoint] = createSignal("");
   const [loading, setLoading] = createSignal(false);

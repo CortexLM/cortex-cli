@@ -8,12 +8,12 @@ import { useSupermaven } from "@/context/SupermavenContext";
 import { useFormatter, type FormatterType } from "@/context/FormatterContext";
 import { useSettings, type SettingsScope, type SettingSource, type CortexSettings, type ExplorerSortOrder } from "@/context/SettingsContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { useMultiRepo, type GitSyncSettings } from "@/context/MultiRepoContext";
+import { useMultiRepo } from "@/context/MultiRepoContext";
 import { KeymapProvider } from "@/context/KeymapContext";
 import { KeymapEditor, Toggle, Select, SectionHeader, OptionCard, FormGroup, InfoBox, Button, Kbd, EditorSettingsPanel, TerminalSettingsPanel, FilesSettingsPanel, NetworkSettingsPanel, JsonSettingsEditor, GitSettingsPanel } from "@/components/settings";
 import { CopilotSettingsPanel, CopilotSignInModal } from "@/components/ai/CopilotStatus";
 import { ExtensionsPanel } from "@/components/extensions";
-import { Button as UIButton, IconButton, Input, Card, ListItem, Text, Badge } from "@/components/ui";
+import { Button as UIButton, IconButton, Input, Card, Text, Badge } from "@/components/ui";
 import type { LLMProviderType } from "@/utils/llm";
 
 /** Map tree item IDs to settings sections for modified count */
@@ -163,12 +163,11 @@ function SettingsTreeItem(props: {
           <span class="text-sm truncate flex-1">{props.item.label}</span>
           {/* Modified count badge */}
           <Show when={totalModifiedCount() > 0}>
-            <Badge 
-              size="sm"
-              title={`${totalModifiedCount()} modified setting${totalModifiedCount() > 1 ? 's' : ''}`}
-            >
-              {totalModifiedCount()}
-            </Badge>
+            <span title={`${totalModifiedCount()} modified setting${totalModifiedCount() > 1 ? 's' : ''}`}>
+              <Badge size="sm">
+                {totalModifiedCount()}
+              </Badge>
+            </span>
           </Show>
         </UIButton>
         <Show when={hasChildren() && isExpanded()}>
@@ -290,13 +289,13 @@ function SettingRow(props: {
 }
 
 export function SettingsDialog(props: SettingsDialogProps) {
-  const { theme, setTheme } = useTheme();
+  const { setTheme } = useTheme();
   const { state, updateConfig } = useSDK();
   const vim = useVim();
   const llm = useLLM();
   const supermaven = useSupermaven();
   const formatter = useFormatter();
-  const multiRepo = useMultiRepo();
+  useMultiRepo(); // Context provider hook (values not destructured yet)
   const settings = useSettings();
   const [activeTab, setActiveTab] = createSignal<string>(props.initialSection ?? "general");
   const [searchQuery, setSearchQuery] = createSignal("");
@@ -309,8 +308,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
       }, 100);
     }
   });
-  const [supermavenApiKey, setSupermavenApiKey] = createSignal("");
-  const [showSupermavenKey, setShowSupermavenKey] = createSignal(false);
+  // Removed unused signals: supermavenApiKey, showSupermavenKey
   const [showCopilotSignIn, setShowCopilotSignIn] = createSignal(false);
   
   // Settings scope toggle: user vs workspace
@@ -355,7 +353,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
   });
   const [validatingProvider, setValidatingProvider] = createSignal<LLMProviderType | null>(null);
 
-  const [contentRef, setContentRef] = createSignal<HTMLDivElement | null>(null);
+  const [, setContentRef] = createSignal<HTMLDivElement | null>(null);
 
   const findTreeItem = (items: TreeItem[], id: string): TreeItem | undefined => {
     for (const item of items) {
@@ -946,11 +944,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     icon={<Icon name="desktop" class="h-4 w-4" />}
                   />
                   <div>
-                    <Text as="h4" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Theme</Text>
+                    <Text as="h3" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Theme</Text>
                     <div style={{ display: "flex", gap: "8px" }}>
                       <For each={themes}>
                         {(t) => {
-                          const source = () => settings.getSettingSource("theme", "theme");
                           const hasOverride = () => settings.hasWorkspaceOverride("theme", "theme");
                           const isSelected = () => settings.effectiveSettings().theme.theme === t.value;
                           
@@ -965,7 +962,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                                   }
                                 }}
                                 variant={isSelected() ? "primary" : "secondary"}
-                                icon={<t.icon style={{ width: "16px", height: "16px" }} />}
+                                icon={<span style={{ width: "16px", height: "16px", display: "inline-flex" }}><t.icon /></span>}
                                 style={hasOverride() ? { "box-shadow": "0 0 0 2px rgba(168, 85, 247, 0.5)" } : {}}
                               >
                                 {t.label}
@@ -1006,7 +1003,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
 
                   {/* Editor Tabs Settings */}
                   <div>
-                    <Text as="h4" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Editor Tabs</Text>
+                    <Text as="h3" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Editor Tabs</Text>
                     <div style={{ position: "relative" }}>
                       <OptionCard
                         selected={settings.effectiveSettings().theme.wrapTabs}
@@ -1087,7 +1084,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   
                   {/* Sort Order */}
                   <div>
-                    <Text as="h4" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Sort Order</Text>
+                    <Text as="h3" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Sort Order</Text>
                     <FormGroup
                       label="File Sort Order"
                       description="Choose how files and folders are sorted in the explorer"
@@ -1127,7 +1124,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 </div>
                   
                 <div>
-                  <Text as="h4" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Drag and Drop</Text>
+                  <Text as="h3" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Drag and Drop</Text>
                     <OptionCard
                       selected={settings.effectiveSettings().files?.confirmDragAndDrop ?? true}
                       onSelect={async () => {
@@ -1295,7 +1292,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   
                   {/* Vim Mode Toggle */}
                   <div>
-                    <Text as="h4" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Vim Mode</Text>
+                    <Text as="h3" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Vim Mode</Text>
                     <div style={{ position: "relative" }}>
                       <OptionCard
                         selected={vim.enabled()}

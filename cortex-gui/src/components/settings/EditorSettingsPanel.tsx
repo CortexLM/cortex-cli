@@ -1,8 +1,8 @@
 import { Show, For, JSX } from "solid-js";
 import { useSettings, type SettingsScope, type EditorSettings } from "@/context/SettingsContext";
-import { Toggle, SectionHeader, FormGroup } from "./FormComponents";
+import { Toggle, SectionHeader } from "./FormComponents";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+// Input not currently used
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { Badge } from "@/components/ui/Badge";
@@ -366,7 +366,7 @@ export function EditorSettingsPanel(props: EditorSettingsPanelProps) {
         <SettingRowWithOverride 
           label="Font Ligatures" 
           settingKey="fontLigatures"
-          description="Enable font ligatures (e.g., =>, !==, ===, ->)"
+
           hasOverride={hasOverride("fontLigatures")}
           isModified={isModified("fontLigatures")}
           onReset={() => resetOverride("fontLigatures")}
@@ -795,7 +795,7 @@ export function EditorSettingsPanel(props: EditorSettingsPanelProps) {
           onResetToDefault={() => resetToDefault("largeFileOptimizations")}
         >
           <Toggle
-            checked={editor().largeFileOptimizations}
+            checked={editor().largeFileOptimizations ?? true}
             onChange={(checked) => updateSetting("largeFileOptimizations", checked)}
           />
         </SettingRowWithOverride>
