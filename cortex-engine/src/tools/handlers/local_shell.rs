@@ -99,7 +99,7 @@ impl Default for LocalShellHandler {
 #[async_trait]
 impl ToolHandler for LocalShellHandler {
     fn name(&self) -> &str {
-        "Shell"
+        "Execute"
     }
 
     async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
