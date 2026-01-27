@@ -613,6 +613,7 @@ impl RunCli {
         let mut streaming_started = false;
         let mut error_occurred = false;
         let mut task_completed = false;
+        let mut interrupted = false;
 
         // Set up timeout if specified
         let timeout_duration = if self.timeout > 0 {
@@ -628,6 +629,7 @@ impl RunCli {
             if let Some(timeout) = timeout_duration {
                 if start_time.elapsed() > timeout {
                     eprintln!("Timeout reached after {} seconds", self.timeout);
+                    interrupted = true;
                     break;
                 }
             }
@@ -740,11 +742,14 @@ impl RunCli {
 
         // Verify task completion and warn about partial responses
         if !task_completed && !error_occurred {
-            eprintln!(
-                "{}Warning:{} Response may be incomplete. The task did not complete successfully.",
-                TermColor::Yellow.ansi_code(),
-                TermColor::Default.ansi_code()
-            );
+            interrupted = true;
+            if !is_json {
+                eprintln!(
+                    "{}Warning:{} Response may be incomplete. The task did not complete successfully.",
+                    TermColor::Yellow.ansi_code(),
+                    TermColor::Default.ansi_code()
+                );
+            }
         }
 
         // Final output handling
@@ -764,13 +769,17 @@ impl RunCli {
         }
 
         // Handle JSON result output
+        // This ensures valid JSON output even when interrupted, addressing the issue
+        // where partial JSON output would be left unclosed on interruption.
         if matches!(self.format, OutputFormat::Json) {
             let result = serde_json::json!({
                 "type": "result",
                 "session_id": session_id,
                 "message": final_message,
                 "events": event_count,
-                "success": !error_occurred,
+                "success": !error_occurred && !interrupted,
+                "interrupted": interrupted,
+                "complete": task_completed,
             });
             println!("{}", serde_json::to_string_pretty(&result)?);
         }
