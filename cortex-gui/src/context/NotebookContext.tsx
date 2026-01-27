@@ -263,7 +263,7 @@ function parseNotebookFile(content: string): JupyterNotebook {
       : (cell.source as string) || "";
     
     const outputs: CellOutput[] = Array.isArray(cell.outputs) 
-      ? (cell.outputs as CellOutput[]).map(normalizeOutput)
+      ? (cell.outputs as Record<string, unknown>[]).map(normalizeOutput)
       : [];
 
     return {
