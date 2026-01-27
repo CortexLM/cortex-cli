@@ -147,7 +147,7 @@ impl Default for FetchUrlHandler {
 #[async_trait]
 impl ToolHandler for FetchUrlHandler {
     fn name(&self) -> &str {
-        "Fetch"
+        "FetchUrl"
     }
 
     async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
@@ -196,7 +196,7 @@ mod tests {
     #[test]
     fn test_handler_creation() {
         let handler = FetchUrlHandler::new();
-        assert_eq!(handler.name(), "Fetch");
+        assert_eq!(handler.name(), "FetchUrl");
     }
 
     #[test]

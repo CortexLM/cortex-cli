@@ -36,7 +36,7 @@ impl Default for GlobHandler {
 #[async_trait]
 impl ToolHandler for GlobHandler {
     fn name(&self) -> &str {
-        "Find"
+        "Glob"
     }
 
     async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {

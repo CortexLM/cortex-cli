@@ -59,7 +59,7 @@ impl Default for GrepHandler {
 #[async_trait]
 impl ToolHandler for GrepHandler {
     fn name(&self) -> &str {
-        "Search"
+        "Grep"
     }
 
     async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
