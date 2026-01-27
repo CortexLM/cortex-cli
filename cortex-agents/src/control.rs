@@ -5,9 +5,9 @@
 
 use crate::AgentInfo;
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use tokio::sync::{RwLock, watch};
+use std::sync::Arc;
+use tokio::sync::{watch, RwLock};
 use uuid::Uuid;
 
 /// Unique identifier for an agent thread.
