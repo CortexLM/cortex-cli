@@ -18,18 +18,14 @@ import {
   gitWorktreeRepair,
   gitWorktreePrune,
   gitStatus,
-  gitBranches,
   type GitWorktree,
-  type GitBranch,
 } from "../../utils/tauri-api";
-import { getProjectPath } from "../../utils/workspace";
 import {
   Button,
   IconButton,
   Input,
   Badge,
   Text,
-  ListItem,
   Modal,
 } from "@/components/ui";
 import { tokens } from "@/design-system/tokens";
@@ -244,7 +240,8 @@ export function WorktreeManager(props: WorktreeManagerProps) {
     return parts[parts.length - 1];
   };
 
-  const getParentPath = (path: string): string => {
+  // Helper for potential future use (e.g., path navigation)
+  const _getParentPath = (path: string): string => {
     const parts = path.split(/[/\\]/);
     if (parts.length <= 1) return "";
     return parts.slice(0, -1).join("/");
@@ -498,7 +495,9 @@ export function WorktreeManager(props: WorktreeManagerProps) {
                           </Show>
 
                           <Show when={worktree.isLocked}>
-                            <Icon name="lock" size={12} style={{ color: tokens.colors.semantic.warning }} title="Locked" />
+                            <span title="Locked">
+                              <Icon name="lock" size={12} style={{ color: tokens.colors.semantic.warning }} />
+                            </span>
                           </Show>
 
                           <Show when={isDirty()}>
@@ -529,25 +528,26 @@ export function WorktreeManager(props: WorktreeManagerProps) {
                               detached HEAD
                             </Text>
                           </Show>
-                          <Text style={{ "font-size": "10px", "font-family": tokens.typography.fontFamily.code, color: tokens.colors.text.muted }}>
+                          <Text style={{ "font-size": "10px", "font-family": tokens.typography.fontFamily.mono, color: tokens.colors.text.muted }}>
                             {worktree.commit.substring(0, 7)}
                           </Text>
                         </div>
 
                         {/* Path */}
-                        <Text
-                          style={{
-                            "font-size": "10px",
-                            color: tokens.colors.text.muted,
-                            overflow: "hidden",
-                            "text-overflow": "ellipsis",
-                            "white-space": "nowrap",
-                            "margin-top": "2px",
-                          }}
-                          title={worktree.path}
-                        >
-                          {worktree.path}
-                        </Text>
+                        <span title={worktree.path}>
+                          <Text
+                            style={{
+                              "font-size": "10px",
+                              color: tokens.colors.text.muted,
+                              overflow: "hidden",
+                              "text-overflow": "ellipsis",
+                              "white-space": "nowrap",
+                              "margin-top": "2px",
+                            }}
+                          >
+                            {worktree.path}
+                          </Text>
+                        </span>
                       </div>
 
                       {/* Quick actions */}
@@ -625,7 +625,7 @@ export function WorktreeManager(props: WorktreeManagerProps) {
                             <Text style={{ "font-size": "10px", "font-weight": "600", "text-transform": "uppercase", "letter-spacing": "0.5px", color: tokens.colors.text.muted, "margin-bottom": tokens.spacing.xs }}>
                               Path
                             </Text>
-                            <Text style={{ "font-size": "11px", "font-family": tokens.typography.fontFamily.code, color: tokens.colors.text.primary, "word-break": "break-all" }}>
+                            <Text style={{ "font-size": "11px", "font-family": tokens.typography.fontFamily.mono, color: tokens.colors.text.primary, "word-break": "break-all" }}>
                               {worktree.path}
                             </Text>
                           </div>
@@ -645,7 +645,7 @@ export function WorktreeManager(props: WorktreeManagerProps) {
                             <Text style={{ "font-size": "10px", "font-weight": "600", "text-transform": "uppercase", "letter-spacing": "0.5px", color: tokens.colors.text.muted, "margin-bottom": tokens.spacing.xs }}>
                               HEAD Commit
                             </Text>
-                            <Text style={{ "font-size": "11px", "font-family": tokens.typography.fontFamily.code, color: tokens.colors.text.primary }}>
+                            <Text style={{ "font-size": "11px", "font-family": tokens.typography.fontFamily.mono, color: tokens.colors.text.primary }}>
                               {worktree.commit}
                             </Text>
                           </div>
@@ -794,7 +794,7 @@ export function WorktreeManager(props: WorktreeManagerProps) {
               <Text style={{ "font-size": "12px", "font-weight": "500", color: tokens.colors.text.primary }}>
                 {getWorktreeName(confirmRemove()!.path)}
               </Text>
-              <Text style={{ "font-size": "11px", "font-family": tokens.typography.fontFamily.code, color: tokens.colors.text.muted, "margin-top": tokens.spacing.xs }}>
+              <Text style={{ "font-size": "11px", "font-family": tokens.typography.fontFamily.mono, color: tokens.colors.text.muted, "margin-top": tokens.spacing.xs }}>
                 {confirmRemove()!.path}
               </Text>
             </div>
@@ -857,7 +857,7 @@ export function WorktreeManager(props: WorktreeManagerProps) {
               <Text style={{ "font-size": "12px", "font-weight": "500", color: tokens.colors.text.muted, "margin-bottom": tokens.spacing.sm }}>
                 Current Location
               </Text>
-              <Text style={{ "font-size": "12px", "font-family": tokens.typography.fontFamily.code, color: tokens.colors.text.primary }}>
+              <Text style={{ "font-size": "12px", "font-family": tokens.typography.fontFamily.mono, color: tokens.colors.text.primary }}>
                 {showMoveDialog()!.path}
               </Text>
             </div>

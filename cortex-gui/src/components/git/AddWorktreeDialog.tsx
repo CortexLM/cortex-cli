@@ -8,7 +8,7 @@
  * - Remote branch tracking
  */
 
-import { createSignal, Show, For, createEffect, onMount } from "solid-js";
+import { createSignal, Show, For, createEffect } from "solid-js";
 import { Icon } from "../ui/Icon";
 import {
   gitBranches,
@@ -54,7 +54,7 @@ export function AddWorktreeDialog(props: AddWorktreeDialogProps) {
   // UI state
   const [branches, setBranches] = createSignal<GitBranch[]>([]);
   const [branchSearch, setBranchSearch] = createSignal("");
-  const [loadingBranches, setLoadingBranches] = createSignal(false);
+  const [_loadingBranches, setLoadingBranches] = createSignal(false);
   const [showBranchList, setShowBranchList] = createSignal(false);
 
   // Validation state
