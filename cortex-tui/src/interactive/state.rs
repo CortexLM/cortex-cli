@@ -134,25 +134,53 @@ impl InteractiveState {
         self.filtered_indices.get(self.selected).copied()
     }
 
-    /// Move selection up.
+    /// Move selection up, skipping separators and disabled items.
     pub fn select_prev(&mut self) {
         if self.filtered_indices.is_empty() {
             return;
         }
-        if self.selected == 0 {
-            self.selected = self.filtered_indices.len() - 1;
-        } else {
-            self.selected -= 1;
+        let len = self.filtered_indices.len();
+        let start = self.selected;
+        loop {
+            if self.selected == 0 {
+                self.selected = len - 1;
+            } else {
+                self.selected -= 1;
+            }
+            // Stop if we've wrapped around completely
+            if self.selected == start {
+                break;
+            }
+            // Stop if we found a selectable item
+            if let Some(item) = self.selected_item() {
+                if !item.is_separator && !item.disabled {
+                    break;
+                }
+            }
         }
         self.ensure_visible();
     }
 
-    /// Move selection down.
+    /// Move selection down, skipping separators and disabled items.
     pub fn select_next(&mut self) {
         if self.filtered_indices.is_empty() {
             return;
         }
-        self.selected = (self.selected + 1) % self.filtered_indices.len();
+        let len = self.filtered_indices.len();
+        let start = self.selected;
+        loop {
+            self.selected = (self.selected + 1) % len;
+            // Stop if we've wrapped around completely
+            if self.selected == start {
+                break;
+            }
+            // Stop if we found a selectable item
+            if let Some(item) = self.selected_item() {
+                if !item.is_separator && !item.disabled {
+                    break;
+                }
+            }
+        }
         self.ensure_visible();
     }
 
@@ -442,5 +470,41 @@ mod tests {
         state.toggle_check();
         assert!(!state.is_checked(1));
         assert_eq!(state.checked.len(), 1);
+    }
+
+    #[test]
+    fn test_navigation_skips_separators() {
+        let items = vec![
+            InteractiveItem::new("1", "Item 1"),
+            InteractiveItem::new("sep", "─────").as_separator(),
+            InteractiveItem::new("2", "Item 2"),
+            InteractiveItem::new("disabled", "Disabled").with_disabled(true),
+            InteractiveItem::new("3", "Item 3"),
+        ];
+        let mut state =
+            InteractiveState::new("Test", items, InteractiveAction::Custom("test".into()));
+
+        // Should start at 0 (Item 1)
+        assert_eq!(state.selected, 0);
+
+        // select_next should skip separator (1) and go to Item 2 (2)
+        state.select_next();
+        assert_eq!(state.selected, 2); // Skipped separator at index 1
+
+        // select_next should skip disabled item (3) and go to Item 3 (4)
+        state.select_next();
+        assert_eq!(state.selected, 4); // Skipped disabled at index 3
+
+        // select_next should wrap around and go back to Item 1 (0)
+        state.select_next();
+        assert_eq!(state.selected, 0);
+
+        // select_prev should wrap around to Item 3 (4)
+        state.select_prev();
+        assert_eq!(state.selected, 4);
+
+        // select_prev should skip disabled (3) and go to Item 2 (2)
+        state.select_prev();
+        assert_eq!(state.selected, 2);
     }
 }
