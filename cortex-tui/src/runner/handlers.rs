@@ -182,6 +182,17 @@ impl<'a> ActionHandler<'a> {
             // Transcript (handled in event_loop.rs)
             KeyAction::ViewTranscript => Ok(false),
 
+            // Backtracking actions (handled in event_loop.rs for state coordination)
+            KeyAction::OpenBacktrack => Ok(false),
+            KeyAction::ConfirmBacktrack => Ok(false),
+            KeyAction::CancelBacktrack => Ok(false),
+            KeyAction::BacktrackPrev => Ok(false),
+            KeyAction::BacktrackNext => Ok(false),
+            KeyAction::ForkSession => Ok(false),
+
+            // External editor (handled in event_loop.rs)
+            KeyAction::OpenExternalEditor => Ok(false),
+
             // No action
             KeyAction::None => Ok(false),
         }

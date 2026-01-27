@@ -51,6 +51,12 @@ url = { workspace = true }
 # Clipboard
 arboard = { workspace = true }
 
+# File search and fuzzy matching
+walkdir = { workspace = true }
+
+# External editor
+which = { workspace = true }
+
 [dev-dependencies]
 tokio-test = { workspace = true }
 tempfile = { workspace = true }

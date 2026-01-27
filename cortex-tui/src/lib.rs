@@ -102,6 +102,12 @@ pub mod runner;
 // Backtracking system for conversation history navigation
 pub mod backtrack;
 
+// File mentions system for @ references
+pub mod mentions;
+
+// External editor support (Ctrl+G)
+pub mod external_editor;
+
 // Collaboration modes (Plan/Code/Pair/Execute)
 pub mod collaboration_modes;
 
@@ -133,13 +139,22 @@ pub use session::{CortexSession, ExportFormat, SessionMeta, SessionStorage, Stor
 
 // Backtracking re-exports
 pub use backtrack::{
-    BacktrackSelection, BacktrackState, PendingBacktrackRollback, TextElement, TextElementType,
+    BacktrackAction, BacktrackMode, BacktrackSelection, BacktrackState, Direction, ForkRequest,
+    MessageRole, MessageSnapshot, PendingBacktrackRollback, TextElement, TextElementType,
     backtrack_hint, calculate_rollback_turns, count_user_messages,
 };
 
 // Collaboration modes re-exports
 pub use collaboration_modes::{
     CollaborationModeMask, ModeKind, next_mode, presets_for_tui, prev_mode,
+};
+
+// File mentions re-exports
+pub use mentions::{FileMentionState, MentionInsert};
+
+// External editor re-exports
+pub use external_editor::{
+    EditorError, get_editor, open_external_editor, open_external_editor_sync,
 };
 
 // Re-export cortex-core for downstream users
