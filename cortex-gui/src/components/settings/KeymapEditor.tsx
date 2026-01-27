@@ -1,6 +1,6 @@
 import { Show, For, createSignal, createMemo, createEffect, onCleanup } from "solid-js";
 import { Icon } from "../ui/Icon";
-import { useKeymap, keyboardEventToKeystroke, type CommandBinding, type Keystroke } from "@/context/KeymapContext";
+import { useKeymap, type CommandBinding, type Keystroke } from "@/context/KeymapContext";
 import { WhenClauseInput, WhenClauseDisplay, validateWhenClause } from "./WhenClauseInput";
 
 interface KeymapEditorProps {
@@ -8,7 +8,7 @@ interface KeymapEditorProps {
 }
 
 /** VS Code Keybindings Editor - follows keybindingsEditor.css spec */
-export function KeymapEditor(props: KeymapEditorProps) {
+export function KeymapEditor(_props: KeymapEditorProps) {
   const keymap = useKeymap();
   const [searchQuery, setSearchQuery] = createSignal("");
   const [selectedCategory, setSelectedCategory] = createSignal<string | null>(null);

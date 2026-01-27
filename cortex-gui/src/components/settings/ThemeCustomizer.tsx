@@ -1,4 +1,4 @@
-import { createSignal, createMemo, Show, For, batch } from "solid-js";
+import { createSignal, createMemo, Show, For } from "solid-js";
 import {
   useTheme,
   ColorCategory,
@@ -8,8 +8,8 @@ import {
   SYNTAX_COLOR_TOKENS,
   TERMINAL_COLOR_TOKENS,
 } from "@/context/ThemeContext";
-import { SectionHeader, FormGroup, Button } from "./FormComponents";
-import { tokens } from '@/design-system/tokens';
+import { SectionHeader, Button } from "./FormComponents";
+// tokens imported for future use
 
 // ============================================================================
 // Types
@@ -693,8 +693,8 @@ export function ThemeCustomizer() {
               description="Customize the main interface colors"
               category="ui"
               tokens={UI_COLOR_TOKENS}
-              currentColors={colors()}
-              defaultColors={defaults().ui}
+              currentColors={colors() as unknown as Record<string, string>}
+              defaultColors={defaults().ui as unknown as Record<string, string>}
               customizations={colorCustomizations().ui}
               onColorChange={(token, color) => handleColorChange("ui", token, color)}
               onResetToken={(token) => handleResetToken("ui", token)}
@@ -708,8 +708,8 @@ export function ThemeCustomizer() {
               description="Customize code editor appearance"
               category="editor"
               tokens={EDITOR_COLOR_TOKENS}
-              currentColors={editorColors()}
-              defaultColors={defaults().editor}
+              currentColors={editorColors() as unknown as Record<string, string>}
+              defaultColors={defaults().editor as unknown as Record<string, string>}
               customizations={colorCustomizations().editor}
               onColorChange={(token, color) => handleColorChange("editor", token, color)}
               onResetToken={(token) => handleResetToken("editor", token)}
@@ -723,8 +723,8 @@ export function ThemeCustomizer() {
               description="Customize code syntax highlighting"
               category="syntax"
               tokens={SYNTAX_COLOR_TOKENS}
-              currentColors={syntaxColors()}
-              defaultColors={defaults().syntax}
+              currentColors={syntaxColors() as unknown as Record<string, string>}
+              defaultColors={defaults().syntax as unknown as Record<string, string>}
               customizations={colorCustomizations().syntax}
               onColorChange={(token, color) => handleColorChange("syntax", token, color)}
               onResetToken={(token) => handleResetToken("syntax", token)}
@@ -738,8 +738,8 @@ export function ThemeCustomizer() {
               description="Customize integrated terminal colors"
               category="terminal"
               tokens={TERMINAL_COLOR_TOKENS}
-              currentColors={terminalColors()}
-              defaultColors={defaults().terminal}
+              currentColors={terminalColors() as unknown as Record<string, string>}
+              defaultColors={defaults().terminal as unknown as Record<string, string>}
               customizations={colorCustomizations().terminal}
               onColorChange={(token, color) => handleColorChange("terminal", token, color)}
               onResetToken={(token) => handleResetToken("terminal", token)}
