@@ -3088,3 +3088,741 @@ Cette section contient les fonctionnalités supplémentaires découvertes lors d
 
 *Mise à jour effectuée le 2026-01-27 (Session 4)*
 *Sources consultées: docs.anthropic.com, docs.factory.ai, opencode.ai, developers.openai.com/codex, GitHub discussions, Medium articles, Hacker News*
+
+---
+
+## 26. Nouvelles Découvertes - Mise à jour 2026-01-27 (Session 5)
+
+Cette section contient les fonctionnalités supplémentaires découvertes lors de l'analyse approfondie des concurrents (cinquième session d'analyse).
+
+### 26.1 Claude Code - Fonctionnalités Additionnelles (Session 5)
+
+#### 26.1.1 TeammateTool / Swarms Multi-Agent 🔴 CRITIQUE
+
+**Description:** Système de coordination multi-agents caché mais entièrement implémenté dans Claude Code (feature-flagged off).
+
+**Fonctionnalités (13 opérations):**
+- **Team Lifecycle:** Spawn teams, join/leave, team listings
+- **Coordination:** Task assignment, messaging entre agents
+- **Graceful Shutdown:** Terminaison propre des équipes
+
+**Architecture:**
+- **Leader:** Agent qui planifie et délègue sans coder
+- **Teammates:** Agents spécialisés exécutant les tâches
+- **Swarms:** Groupes d'agents pour traitement parallèle
+
+**Activation (via claude-sneakpeek):** Outil tiers permettant d'activer le mode swarm
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.2 Task System avec DAG et Dépendances 🔴 CRITIQUE
+
+**Description:** Système de gestion de tâches remplaçant les "Todos" avec graphe orienté acyclique (DAG).
+
+**Fonctionnalités (v2.1.16+):**
+- Directed Acyclic Graph pour dépendances entre tâches
+- Persistance sur filesystem (pas éphémère)
+- Exécution parallèle de tâches indépendantes
+- Hydration pattern pour continuité entre sessions
+- Variable `CLAUDE_CODE_ENABLE_TASKS` pour toggle
+
+**Avantages:**
+- Meilleure gestion de projets multi-fichiers
+- Continuité garantie pour sessions longues
+- Coordination entre sessions et subagents
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.3 Async Messaging for Background Agents 🔴 CRITIQUE
+
+**Description:** Les subagents peuvent notifier l'agent principal de manière asynchrone (v2.0.64+).
+
+**Fonctionnement (v2.1.17+):**
+- Agents et commandes bash s'exécutent de manière concurrente
+- L'agent principal est alerté par les subagents
+- Coordination implicite entre agents parallèles
+
+**Cas d'usage:**
+- Monitoring de logs en continu
+- Attente de builds longues
+- Processus de validation asynchrones
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.4 MCP Tool Search Auto Mode 🟠 IMPORTANT
+
+**Description:** Auto-activation des outils MCP basée sur le pourcentage du context window (v2.1.7+).
+
+**Configuration:**
+- `auto:N` syntax pour configurer le seuil (0-100%)
+- Seuil par défaut: 10% du context window
+- Les outils dépassant le seuil sont différés automatiquement
+
+**Impact performance:**
+- Opus 4: 49% → 74% accuracy
+- Opus 4.5: 79.5% → 88.1% accuracy
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.5 Plugin System avec Search et SHA Pinning 🟠 IMPORTANT
+
+**Description:** Système de plugins avancé avec découverte et versioning (v2.1.14+).
+
+**Fonctionnalités:**
+- Recherche dans les plugins installés
+- Pin plugins à un git commit SHA spécifique
+- Install counts et trust warnings dans VSCode
+- Native plugin management dans VSCode (v2.1.16)
+
+**Statut Cortex-CLI:** ⚠️ Partiel via cortex-plugins, pas de search/pinning
+
+---
+
+#### 26.1.6 History-Based Autocomplete en Bash Mode 🟡 UTILE
+
+**Description:** Autocomplétion basée sur l'historique en mode bash (v2.1.14+).
+
+**Usage:** `!` puis Tab pour autocomplétion
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.7 Setup Hook Event 🟠 IMPORTANT
+
+**Description:** Hook déclenché via `--init`, `--init-only`, ou `--maintenance` (v2.1.10+).
+
+**Cas d'usage:**
+- Configuration automatique du repository
+- Scripts de maintenance périodiques
+- Setup d'environnement
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.8 Cowork GUI pour Non-Développeurs 🟡 UTILE
+
+**Description:** Version GUI de Claude Code intégrée à Claude Desktop (Jan 2026).
+
+**Fonctionnalités:**
+- Interface graphique pour utilisateurs non-techniques
+- Désigner un folder pour read/modify sans coder
+- Accessible via Claude Desktop
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.9 Remote Session Browse/Resume pour OAuth Users 🟡 UTILE
+
+**Description:** Les utilisateurs OAuth peuvent parcourir et reprendre des sessions distantes (v2.1.16+).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.10 PlansDirectory Setting 🟡 UTILE
+
+**Description:** Configurer un répertoire personnalisé pour les fichiers de plan (v2.1.9+).
+
+```json
+{
+  "plansDirectory": ".claude/plans"
+}
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.11 Permission Feedback on Accept 🟡 UTILE
+
+**Description:** Possibilité de fournir un feedback lors de l'acceptation des permissions (v2.1.7+).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.12 PreToolUse additionalContext Injection 🟠 IMPORTANT
+
+**Description:** Les hooks PreToolUse peuvent retourner `additionalContext` pour injecter des informations dans le modèle (v2.1.9+).
+
+**Cas d'usage:**
+- Enrichir le contexte avant exécution d'outil
+- Ajouter des instructions dynamiques
+- Injection de métadonnées
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.1.13 Claude Code Analytics Admin API 🟠 IMPORTANT
+
+**Description:** API pour accéder aux analytics d'utilisation de Claude Code (Jan 2026).
+
+**Fonctionnalités:**
+- Métriques de productivité par organisation
+- Usage analytics programmatiques
+- Dashboard enterprise
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 26.2 Droid (Factory.ai) - Fonctionnalités Additionnelles (Session 5)
+
+#### 26.2.1 /share Command avec Copy-to-Clipboard 🟠 IMPORTANT
+
+**Description:** Partager la session actuelle et copier l'URL dans le presse-papiers (v0.52.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.2 /create-skill Command avec Guided Flow 🟠 IMPORTANT
+
+**Description:** Créer des skills personnalisées avec un flux guidé (v0.46.0).
+
+**Fonctionnalités:**
+- Flow interactif de création
+- Exemples et best practices intégrés
+- Skill tool activé en exec mode
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.3 /rename Command avec Auto-Generated Names 🟡 UTILE
+
+**Description:** Renommer les sessions avec génération automatique basée sur le contenu (v0.46.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.4 /statusline Command avec PS1 Import 🟡 UTILE
+
+**Description:** Configurer une status line personnalisée, importable depuis PS1 shell (v0.44.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.5 Bulk MCP Tool Management 🟡 UTILE
+
+**Description:** Gérer plusieurs outils MCP en même temps via ToolsOverviewView (v0.44.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.6 /wrapped Command - Year-in-Review Stats 🟡 UTILE
+
+**Description:** Statistiques annuelles d'utilisation (v0.41.0).
+
+**Métriques affichées:**
+- Usage de Droid
+- Badges gagnés
+- Préférences de modèles
+- Métriques de session
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.7 Batched Tool Permissions 🟠 IMPORTANT
+
+**Description:** Afficher un seul prompt de permission pour les tool calls parallèles (v0.41.0).
+
+**Avantage:** Moins d'interruptions lors d'opérations parallèles.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.8 Multi-Option Spec Mode 🟠 IMPORTANT
+
+**Description:** Le mode spec peut présenter plusieurs options d'implémentation (v0.40.0).
+
+**Fonctionnement:**
+- Présentation de plusieurs approches
+- L'utilisateur sélectionne son choix
+- Implémentation basée sur la sélection
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.9 Settings File Hot-Watching 🟡 UTILE
+
+**Description:** Les settings se rechargent automatiquement quand le fichier change (v0.40.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.10 Stop Hook avec Decision/Reason 🟡 UTILE
+
+**Description:** Support de decision et reason pour le Stop hook (v0.40.0).
+
+**Compatibilité:** Conforme à la spec Claude Code.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.11 Claude Code Hooks Auto-Migration 🟠 IMPORTANT
+
+**Description:** Détection et import automatiques des hooks depuis Claude Code CLI (v0.26.3).
+
+**Fonctionnalités:**
+- Smart translation (`bash_tool` → `Execute`, `CLAUDE_CWD` → `DROID_CWD`)
+- Prévention des duplicatas
+- Tracking de l'état de migration
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.12 @ Suggestions avec Folders 🟡 UTILE
+
+**Description:** Les suggestions @ incluent les dossiers en plus des fichiers (v0.26.3).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.2.13 Skills System Claude Code-Compatible 🟠 IMPORTANT
+
+**Description:** Support des skills `.factory/skills` compatible avec Claude Code (v0.26.0).
+
+**Fonctionnalités:**
+- Format compatible Claude Code
+- Découverte dynamique
+- Modules prompt-based réutilisables
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 26.3 OpenCode - Fonctionnalités Additionnelles (Session 5)
+
+#### 26.3.1 Agent Attach à Backend Distant 🟠 IMPORTANT
+
+**Description:** Se connecter à un backend OpenCode en cours d'exécution (`opencode attach`).
+
+**Usage:**
+```bash
+# Démarrer le serveur backend
+opencode serve --port 4096
+
+# Attacher le TUI depuis un autre terminal
+opencode attach http://localhost:4096
+```
+
+**Cas d'usage:**
+- Accès mobile/web via serveur local
+- Éviter les temps de démarrage MCP à chaque run
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex serve`
+
+---
+
+#### 26.3.2 ACP (Agent Client Protocol) Server 🟠 IMPORTANT
+
+**Description:** Serveur ACP communiquant via stdin/stdout en nd-JSON.
+
+```bash
+opencode acp --port 4096
+```
+
+**Statut Cortex-CLI:** ⚠️ Partiel via ACP cortex
+
+---
+
+#### 26.3.3 GitHub Agent avec Install/Run 🔴 CRITIQUE
+
+**Description:** Agent GitHub pour automatisation des repositories.
+
+**Commandes:**
+- `opencode github install` - Installer l'agent dans le repo
+- `opencode github run` - Exécuter l'agent (typiquement via GitHub Actions)
+
+**Fonctionnalités:**
+- Configuration automatique du workflow
+- Token management
+- Event mocking
+
+**Statut Cortex-CLI:** ⚠️ Partiel via intégrations existantes
+
+---
+
+#### 26.3.4 MCP OAuth Management 🟡 UTILE
+
+**Description:** Gestion OAuth pour serveurs MCP.
+
+**Commandes:**
+- `opencode mcp auth [name]` - Authentifier avec OAuth
+- `opencode mcp auth list` - Lister les serveurs OAuth
+- `opencode mcp logout [name]` - Supprimer credentials
+- `opencode mcp debug <name>` - Debug OAuth issues
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 26.3.5 Session Export/Import 🟡 UTILE
+
+**Description:** Exporter et importer des sessions.
+
+```bash
+opencode export [sessionID]  # Export en JSON
+opencode import session.json  # Import local
+opencode import https://opncd.ai/s/abc123  # Import depuis URL
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.3.6 Web Interface avec mDNS Discovery 🟡 UTILE
+
+**Description:** Interface web avec découverte mDNS.
+
+```bash
+opencode web --mdns --port 4096
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.3.7 Stats Command avec Filtering 🟡 UTILE
+
+**Description:** Statistiques d'utilisation détaillées.
+
+**Options:**
+- `--days` - Stats pour les N derniers jours
+- `--tools` - Nombre d'outils à afficher
+- `--models` - Breakdown par modèle
+- `--project` - Filtrer par projet
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `/cost`
+
+---
+
+#### 26.3.8 Environment Variables Extensives 🟡 UTILE
+
+**Description:** Variables d'environnement pour configuration fine.
+
+**Exemples:**
+- `OPENCODE_DISABLE_AUTOCOMPACT` - Désactiver compaction auto
+- `OPENCODE_DISABLE_CLAUDE_CODE` - Désactiver lecture `.claude`
+- `OPENCODE_ENABLE_EXA` - Activer Exa web search
+- `OPENCODE_EXPERIMENTAL_LSP_TOOL` - Activer LSP tool expérimental
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+### 26.4 OpenAI Codex - Fonctionnalités Additionnelles (Session 5)
+
+#### 26.4.1 Network Sandbox Proxy avec Policy Enforcement 🔴 CRITIQUE
+
+**Description:** Proxy réseau avec enforcement de politiques de sécurité (v0.90.0).
+
+**Fonctionnalités:**
+- Contrôle des accès réseau sortants
+- Enforcement de politiques granulaires
+- Protection SSRF intégrée
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.2 Connectors Support via App Server 🟠 IMPORTANT
+
+**Description:** Support des connecteurs ChatGPT via app server et MCP (v0.90.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.3 Collaboration Mode (Beta) 🔴 CRITIQUE
+
+**Description:** Mode collaboration avec plan → execute handoff (v0.90.0).
+
+**Modes:**
+- **Coding** - Mode par défaut pour développement
+- **Plan** - Mode planification avant exécution
+
+**Fonctionnalités:**
+- Prompt pour implémenter le plan et switch vers Execute
+- Simplified mode selection
+- Explorer role avec max-depth guardrails
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.4 Ephemeral Threads 🟡 UTILE
+
+**Description:** Threads éphémères avec provenance metadata pour spawned threads (v0.90.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.5 Thread Filtering et Unarchive 🟡 UTILE
+
+**Description:** Filtrage sur thread list et restoration de threads archivés (v0.92.0).
+
+**Nouvelles opérations:**
+- `thread/unarchive` - Restaurer archived rollouts
+- Thread list filtering pour large sets
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.6 Dynamic Tools Injection at Startup 🟠 IMPORTANT
+
+**Description:** Injection d'outils dynamiques au démarrage via API v2 threads (v0.92.0).
+
+**Fonctionnalité:** Route tool calls/responses end-to-end à travers server et core pipeline.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.7 Multi-Agent Collaboration Enhancements 🔴 CRITIQUE
+
+**Description:** Améliorations de la collaboration multi-agents (v0.92.0).
+
+**Fonctionnalités:**
+- Explorer role pour collaboration
+- Better collab event mapping
+- Max-depth guardrails
+- Cap à 6 subagents maximum (v0.91.0)
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.8 Cached Web Search par Défaut 🟡 UTILE
+
+**Description:** `web_search` cached est maintenant le comportement client par défaut (v0.92.0).
+
+**Avantage:** Réduction des coûts et latence pour recherches répétées.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.9 MCP Server OAuth Scopes in Config 🟡 UTILE
+
+**Description:** Définir les scopes OAuth dans config.toml pour serveurs MCP (v0.92.0).
+
+**Avantage:** Évite de passer `--scopes` à chaque login.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.10 /permissions Command Simplifiée 🟡 UTILE
+
+**Description:** Nouvelle commande `/permissions` avec set d'approbation réduit (v0.89.0).
+
+**Note:** `/approvals` conservé pour compatibilité.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.11 /skill UI pour Enable/Disable 🟡 UTILE
+
+**Description:** Interface UI pour activer/désactiver des skills individuelles (v0.89.0).
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 26.4.12 Team Config pour Configuration Partagée 🟠 IMPORTANT
+
+**Description:** Configuration d'équipe standardisée (Jan 2026).
+
+**Fichiers partagés:**
+- `config.toml` defaults
+- `rules/` pour commandes hors sandbox
+- `skills/` pour workflows réutilisables
+
+**Hiérarchie de chargement:**
+- `.codex/` dans cwd, parents, repo root
+- User (`~/.codex/`)
+- System (`/etc/codex/`)
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+---
+
+## 27. Tableau Comparatif Mis à Jour (Session 5)
+
+### 27.1 Nouvelles Fonctionnalités Découvertes (Session 5)
+
+| Fonctionnalité | Claude Code | Droid | OpenCode | Codex | Cortex-CLI |
+|----------------|:-----------:|:-----:|:--------:|:-----:|:----------:|
+| **TeammateTool/Swarms** | ✅ (hidden) | ❌ | ❌ | ❌ | ❌ |
+| **Task DAG System** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Async Agent Messaging** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **MCP Tool Search Auto** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Plugin SHA Pinning** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Setup Hook Event** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Analytics Admin API** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **/share avec Clipboard** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **/create-skill Guided** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Batched Permissions** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Multi-Option Spec Mode** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Hooks Auto-Migration** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Agent Attach Backend** | ❌ | ❌ | ✅ | ❌ | ⚠️ |
+| **GitHub Agent Install** | ❌ | ❌ | ✅ | ❌ | ⚠️ |
+| **Session Export/Import** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **Network Sandbox Proxy** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Collaboration Mode** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Dynamic Tools Injection** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Multi-Agent Collab** | ✅ | ❌ | ❌ | ✅ | ❌ |
+| **Team Config Sharing** | ❌ | ❌ | ❌ | ✅ | ⚠️ |
+
+---
+
+## 28. Nouvelles Priorisations (Session 5)
+
+### 🔴 Priorité 1 Additionnelle (Session 5)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| TeammateTool/Swarms | Claude Code | Très élevé | Très élevé |
+| Task DAG System | Claude Code | Élevé | Très élevé |
+| Async Agent Messaging | Claude Code | Élevé | Élevé |
+| Network Sandbox Proxy | Codex | Élevé | Élevé |
+| Collaboration Mode | Codex | Moyen | Élevé |
+| Multi-Agent Collab | Claude Code, Codex | Élevé | Très élevé |
+| GitHub Agent | OpenCode | Moyen | Élevé |
+
+### 🟠 Priorité 2 Additionnelle (Session 5)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| MCP Tool Search Auto | Claude Code | Moyen | Moyen |
+| Plugin SHA Pinning | Claude Code | Bas | Moyen |
+| Setup Hook Event | Claude Code | Bas | Moyen |
+| Analytics Admin API | Claude Code | Moyen | Moyen |
+| /create-skill Guided | Droid | Moyen | Moyen |
+| Batched Permissions | Droid | Bas | Moyen |
+| Multi-Option Spec Mode | Droid | Moyen | Moyen |
+| Hooks Auto-Migration | Droid | Moyen | Moyen |
+| Agent Attach Backend | OpenCode | Moyen | Moyen |
+| Dynamic Tools Injection | Codex | Moyen | Moyen |
+| Team Config Sharing | Codex | Bas | Moyen |
+| PreToolUse additionalContext | Claude Code | Bas | Moyen |
+
+### 🟡 Priorité 3 Additionnelle (Session 5)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| History-Based Autocomplete | Claude Code | Bas | Bas |
+| Cowork GUI | Claude Code | Élevé | Bas |
+| Remote Session Browse | Claude Code | Moyen | Bas |
+| PlansDirectory Setting | Claude Code | Bas | Bas |
+| Permission Feedback | Claude Code | Bas | Bas |
+| /rename Auto-Generated | Droid | Bas | Bas |
+| /statusline PS1 Import | Droid | Bas | Bas |
+| /wrapped Stats | Droid | Moyen | Bas |
+| Settings Hot-Watch | Droid | Bas | Bas |
+| @ Suggestions Folders | Droid | Bas | Bas |
+| Session Export/Import | OpenCode | Bas | Bas |
+| Web Interface mDNS | OpenCode | Moyen | Bas |
+| Ephemeral Threads | Codex | Bas | Bas |
+| Thread Filtering | Codex | Bas | Bas |
+| Cached Web Search | Codex | Bas | Bas |
+| MCP OAuth Scopes Config | Codex | Bas | Bas |
+| /permissions Simplified | Codex | Bas | Bas |
+| /skill Enable/Disable UI | Codex | Bas | Bas |
+
+---
+
+## 29. Résumé des Gaps Critiques (Session 5)
+
+### Fonctionnalités Manquantes les Plus Importantes (Session 5)
+
+1. **TeammateTool/Swarms** - Orchestration multi-agents avec teams, leaders et swarms
+2. **Task DAG System** - Gestion de tâches avec graphe de dépendances et persistance
+3. **Async Agent Messaging** - Communication asynchrone entre agents parallèles
+4. **Network Sandbox Proxy** - Proxy réseau avec enforcement de politiques
+5. **Collaboration Mode** - Mode collaboratif avec plan → execute workflow
+6. **Multi-Agent Collaboration** - Coordination avancée avec explorer roles et guardrails
+
+### Patterns Émergents (Session 5)
+
+1. **Multi-Agent Orchestration Native** - Claude Code a un système de swarms complet (feature-flagged), Codex améliore constamment sa collaboration multi-agents
+2. **Task Management Avancé** - DAG-based task systems deviennent la norme
+3. **Security-First Sandboxing** - Codex continue d'investir dans le network proxy et l'isolation
+4. **Auto-Migration Tools** - Droid facilite la migration depuis Claude Code
+5. **Async-First Architecture** - Les communications agent deviennent asynchrones
+
+### Recommandations Immédiates (Session 5)
+
+1. **Multi-Agent:** Concevoir une architecture de swarms/teams pour cortex-agents
+2. **Task System:** Implémenter un task manager avec DAG et persistance
+3. **Network Security:** Développer un network sandbox proxy
+4. **Collaboration:** Ajouter un mode plan → execute workflow
+5. **Migration:** Créer des outils d'import depuis Claude Code et Droid
+6. **MCP Enhancements:** Ajouter tool search auto mode et OAuth scopes config
+
+---
+
+## 30. Statistiques Comparatives Globales Mises à Jour (Session 5)
+
+### 30.1 Fonctionnalités par Concurrent (Session 5)
+
+| Concurrent | Fonctionnalités Uniques | Total Features |
+|------------|------------------------|----------------|
+| Claude Code | 28 | 70+ |
+| Droid | 32 | 75+ |
+| OpenCode | 20 | 55+ |
+| Codex | 26 | 65+ |
+| **Cortex-CLI** | **0** | **25-30** |
+
+### 30.2 Gaps par Catégorie (Session 5)
+
+| Catégorie | Gaps Critiques | Gaps Importants | Gaps Utiles |
+|-----------|----------------|-----------------|-------------|
+| Multi-Agent/Swarms | 9 | 12 | 8 |
+| Sécurité/Sandbox | 6 | 5 | 4 |
+| UX/TUI | 4 | 10 | 18 |
+| Intégrations | 8 | 9 | 10 |
+| Configuration | 4 | 8 | 12 |
+| Task Management | 3 | 5 | 6 |
+
+### 30.3 Effort Estimé Total (Session 5)
+
+| Priorité | Nombre de Features | Effort Total Estimé |
+|----------|-------------------|---------------------|
+| 🔴 Critique | 30 | 12-15 mois développeur |
+| 🟠 Important | 44 | 8-10 mois développeur |
+| 🟡 Utile | 65+ | 5-7 mois développeur |
+
+---
+
+*Mise à jour effectuée le 2026-01-27 (Session 5)*
+*Sources consultées: blakecrosley.com, docs.factory.ai, opencode.ai, developers.openai.com/codex, GitHub releases, Hacker News, Medium, YouTube*
