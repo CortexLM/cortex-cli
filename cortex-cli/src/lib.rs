@@ -5,6 +5,7 @@
 //! - Agent management commands
 //! - Completion setup (first-run prompt for shell completions)
 //! - Debug sandbox commands
+//! - Exec command (complete headless execution mode)
 //! - GitHub integration commands
 //! - Login management
 //! - MCP commands
@@ -21,6 +22,7 @@ pub mod agent_cmd;
 pub mod completion_setup;
 pub mod debug_cmd;
 pub mod debug_sandbox;
+pub mod exec_cmd;
 pub mod export_cmd;
 pub mod github_cmd;
 pub mod import_cmd;
