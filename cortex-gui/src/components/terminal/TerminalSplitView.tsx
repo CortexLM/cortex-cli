@@ -95,7 +95,8 @@ export interface TerminalSplitViewProps {
 const DEFAULT_MIN_PANE_SIZE = 100;
 const SASH_SIZE = 4;
 const SASH_HOVER_SIZE = 8;
-const DEFAULT_RATIO = 0.5;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const _DEFAULT_RATIO = 0.5;
 
 // =============================================================================
 // SASH (DIVIDER) COMPONENT
@@ -114,7 +115,7 @@ function Sash(props: SashProps) {
   const [isHovered, setIsHovered] = createSignal(false);
   const [isDragging, setIsDragging] = createSignal(false);
 
-  const { startResize, isResizing, handleKeyDown } = useResize({
+  const { startResize, isResizing: _isResizing, handleKeyDown } = useResize({
     direction: props.direction,
     onResize: props.onResize,
     onResizeStart: () => {
@@ -395,7 +396,7 @@ export function TerminalSplitView(props: TerminalSplitViewProps) {
   };
 
   // Reset ratio to equal distribution on double-click
-  const handleSashDoubleClick = (index: number) => {
+  const handleSashDoubleClick = (_index: number) => {
     const terminalCount = terminalsInGroup().length;
     const equalRatio = 1 / terminalCount;
 

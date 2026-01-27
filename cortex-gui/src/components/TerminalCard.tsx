@@ -3,7 +3,6 @@ import { Icon } from "./ui/Icon";
 import { TerminalInfo, useTerminals } from "@/context/TerminalsContext";
 import { Card, Text, Badge, EmptyState, StatusDot } from "@/components/ui";
 import { tokens } from "@/design-system/tokens";
-import { Box, Flex, VStack, HStack } from "@/design-system/primitives/Flex";
 
 interface TerminalCardProps {
   terminal: TerminalInfo;

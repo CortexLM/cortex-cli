@@ -22,6 +22,7 @@
 
 import {
   createSignal,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   createEffect,
   createMemo,
   For,
@@ -60,7 +61,8 @@ export interface TerminalSplitPanelProps {
 
 const TAB_HEIGHT = 35;
 const TOOLBAR_HEIGHT = 28;
-const MIN_PANEL_HEIGHT = 120;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const _MIN_PANEL_HEIGHT = 120;
 
 // =============================================================================
 // TAB COMPONENT
@@ -294,12 +296,15 @@ export function TerminalSplitPanel(props: TerminalSplitPanelProps) {
     splitTerminalInGroup,
     setGroupSplitRatios,
     removeFromGroup,
-    createGroup,
-    addToGroup,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    createGroup: _createGroup,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    addToGroup: _addToGroup,
     setActiveGroup,
   } = useTerminals();
 
   const [containerRef, setContainerRef] = createSignal<HTMLDivElement>();
+  void containerRef; // Used in ref={setContainerRef}
 
   // Get active terminal and group
   const activeTerminal = createMemo(() =>
@@ -380,7 +385,7 @@ export function TerminalSplitPanel(props: TerminalSplitPanelProps) {
   };
 
   // Render terminal content
-  const renderTerminal = (terminal: TerminalInfo, isActive: boolean): JSX.Element => {
+  const renderTerminal = (terminal: TerminalInfo, _isActive: boolean): JSX.Element => {
     return (
       <div
         data-terminal-pane-content={terminal.id}
