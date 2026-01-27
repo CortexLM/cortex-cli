@@ -99,6 +99,12 @@ pub mod bridge;
 // Application runner
 pub mod runner;
 
+// Backtracking system for conversation history navigation
+pub mod backtrack;
+
+// Collaboration modes (Plan/Code/Pair/Execute)
+pub mod collaboration_modes;
+
 // Re-export main types
 pub use actions::{ActionContext, ActionMapper, KeyAction, KeyBinding};
 pub use app::{
@@ -124,6 +130,17 @@ pub use runner::{
 };
 pub use selection::TextSelection;
 pub use session::{CortexSession, ExportFormat, SessionMeta, SessionStorage, StoredMessage};
+
+// Backtracking re-exports
+pub use backtrack::{
+    BacktrackSelection, BacktrackState, PendingBacktrackRollback, TextElement, TextElementType,
+    backtrack_hint, calculate_rollback_turns, count_user_messages,
+};
+
+// Collaboration modes re-exports
+pub use collaboration_modes::{
+    CollaborationModeMask, ModeKind, next_mode, presets_for_tui, prev_mode,
+};
 
 // Re-export cortex-core for downstream users
 pub use cortex_engine;

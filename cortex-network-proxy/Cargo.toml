@@ -1,0 +1,44 @@
+[package]
+name = "cortex-network-proxy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Network proxy with domain filtering and SSRF protection for Cortex CLI"
+
+[lib]
+name = "cortex_network_proxy"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+# Async runtime
+tokio = { workspace = true }
+
+# HTTP
+hyper = { version = "1.6", features = ["server", "http1"] }
+hyper-util = "0.1"
+http-body-util = "0.1"
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+
+# Error handling
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+# Utilities
+url = { workspace = true }
+regex = { workspace = true }
+
+# Pattern matching
+glob = { workspace = true }
+
+[dev-dependencies]
+tokio-test = { workspace = true }

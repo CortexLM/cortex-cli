@@ -160,10 +160,12 @@ impl FeatureMenuItem {
     pub fn format(&self) -> String {
         let status = if self.enabled { "[x]" } else { "[ ]" };
         let stage = match self.stage {
+            FeatureStage::UnderDevelopment => " (dev)",
             FeatureStage::Experimental => " (experimental)",
             FeatureStage::Beta => " (beta)",
             FeatureStage::Stable => "",
             FeatureStage::Deprecated => " (deprecated)",
+            FeatureStage::Removed => " (removed)",
         };
 
         format!("{} {}{} - {}", status, self.name, stage, self.description)
