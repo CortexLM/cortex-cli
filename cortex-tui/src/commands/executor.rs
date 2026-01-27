@@ -161,6 +161,7 @@ impl CommandExecutor {
             // ============ MCP ============
             // All MCP commands redirect to the interactive panel
             "mcp" => self.cmd_mcp(cmd),
+            "mcp-registry" | "registry" | "mcp-browse" => self.cmd_mcp_registry(cmd),
             "mcp-tools" | "tools" | "lt" => CommandResult::OpenModal(ModalType::McpManager),
             "mcp-auth" | "auth" => CommandResult::OpenModal(ModalType::McpManager),
             "mcp-reload" | "reload" => CommandResult::OpenModal(ModalType::McpManager),
@@ -623,6 +624,74 @@ impl CommandExecutor {
     fn cmd_mcp_logs(&self, _cmd: &ParsedCommand) -> CommandResult {
         // Deprecated: redirect to interactive MCP panel
         CommandResult::OpenModal(ModalType::McpManager)
+    }
+
+    /// Handles the /mcp-registry command for browsing and installing MCP servers.
+    ///
+    /// Supports:
+    /// - `/mcp-registry` - Open the MCP registry browser
+    /// - `/mcp-registry <search>` - Search the registry
+    /// - `/mcp-registry --category <cat>` - Filter by category
+    /// - `/mcp-registry --install <id>` - Install a server by ID
+    /// - `/mcp-registry --list` - List all available servers
+    fn cmd_mcp_registry(&self, cmd: &ParsedCommand) -> CommandResult {
+        // Parse arguments
+        let mut search_query: Option<String> = None;
+        let mut category: Option<String> = None;
+        let mut install_id: Option<String> = None;
+        let mut list_mode = false;
+
+        let mut args_iter = cmd.args.iter().peekable();
+        while let Some(arg) = args_iter.next() {
+            match arg.as_str() {
+                "--category" | "-c" => {
+                    if let Some(cat) = args_iter.next() {
+                        category = Some(cat.clone());
+                    }
+                }
+                "--install" | "-i" => {
+                    if let Some(id) = args_iter.next() {
+                        install_id = Some(id.clone());
+                    }
+                }
+                "--list" | "-l" => {
+                    list_mode = true;
+                }
+                _ if !arg.starts_with('-') => {
+                    // Treat non-flag arguments as search query
+                    if search_query.is_none() {
+                        search_query = Some(arg.clone());
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        // Build the async command string
+        if let Some(id) = install_id {
+            // Direct install mode
+            CommandResult::Async(format!("mcp:registry:install:{}", id))
+        } else if list_mode {
+            // List mode
+            if let Some(cat) = category {
+                CommandResult::Async(format!("mcp:registry:list:category={}", cat))
+            } else {
+                CommandResult::Async("mcp:registry:list".to_string())
+            }
+        } else if let Some(query) = search_query {
+            // Search mode
+            if let Some(cat) = category {
+                CommandResult::Async(format!("mcp:registry:search:{}:category={}", query, cat))
+            } else {
+                CommandResult::Async(format!("mcp:registry:search:{}", query))
+            }
+        } else if let Some(cat) = category {
+            // Category filter only
+            CommandResult::Async(format!("mcp:registry:list:category={}", cat))
+        } else {
+            // Default: open the registry browser modal
+            CommandResult::OpenModal(ModalType::McpRegistry)
+        }
     }
 
     // ========== DEBUG ==========
