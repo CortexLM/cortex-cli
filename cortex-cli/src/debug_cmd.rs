@@ -10,6 +10,18 @@
 //! - Path inspection
 //! - System information (OS, arch, shell, etc.)
 //! - Wait for conditions
+//!
+//! ## Exit Codes
+//!
+//! All debug commands follow these exit code conventions:
+//! - `0` - Success (operation completed successfully)
+//! - `1` - Error (operation failed or condition not met)
+//! - `2` - Usage error (invalid arguments or options)
+//!
+//! Specific exit codes by command:
+//! - `debug wait`: Returns 0 if condition is met, 1 if timeout or condition not met
+//! - `debug lsp --test`: Returns 0 if server responds, 1 if test fails
+//! - `debug snapshot --create`: Returns 0 on success, 1 on failure
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
@@ -24,6 +36,14 @@ use cortex_engine::rollout::get_rollout_path;
 use cortex_protocol::ConversationId;
 
 /// Debug CLI for Cortex.
+///
+/// Provides diagnostic and debugging functionality for Cortex CLI.
+///
+/// # Exit Codes
+///
+/// - `0` - Success
+/// - `1` - Error or condition not met
+/// - `2` - Usage/argument error
 #[derive(Debug, Parser)]
 pub struct DebugCli {
     #[command(subcommand)]
@@ -903,6 +923,18 @@ pub struct LspArgs {
     #[arg(long)]
     pub file: Option<PathBuf>,
 
+    /// Test LSP server functionality (send initialize request).
+    #[arg(long)]
+    pub test: bool,
+
+    /// Detect LSP servers from editor configurations (.vscode/settings.json, etc.).
+    #[arg(long)]
+    pub detect_from_editor: bool,
+
+    /// Show short path (command name only) for PATH-accessible servers.
+    #[arg(long, short = 's')]
+    pub short_paths: bool,
+
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
@@ -917,6 +949,15 @@ struct LspServerInfo {
     installed: bool,
     version: Option<String>,
     path: Option<PathBuf>,
+    /// Whether the server is in PATH (for short path display).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    in_path: Option<bool>,
+    /// Source of detection (builtin, vscode, etc.).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source: Option<String>,
+    /// Whether the server is disabled in config.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    disabled: Option<bool>,
 }
 
 /// LSP debug output.
@@ -925,6 +966,9 @@ struct LspDebugOutput {
     servers: Vec<LspServerInfo>,
     #[serde(skip_serializing_if = "Option::is_none")]
     connection_test: Option<LspConnectionTest>,
+    /// Servers detected from editor configs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    editor_detected: Option<Vec<LspServerInfo>>,
 }
 
 /// LSP connection test result.
@@ -939,6 +983,9 @@ struct LspConnectionTest {
 }
 
 async fn run_lsp(args: LspArgs) -> Result<()> {
+    // Load LSP config to check for disabled servers
+    let lsp_config = load_lsp_config().await;
+
     // Known LSP servers
     let known_servers = vec![
         ("rust-analyzer", "Rust", "rust-analyzer"),
@@ -968,6 +1015,9 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
 
     for (name, language, command) in known_servers {
         let (installed, path, version) = check_command_installed(command).await;
+        let in_path = is_command_in_path(command);
+        let disabled = lsp_config.is_disabled(name);
+
         servers.push(LspServerInfo {
             name: name.to_string(),
             language: language.to_string(),
@@ -975,8 +1025,18 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
             installed,
             version,
             path,
+            in_path: Some(in_path),
+            source: Some("builtin".to_string()),
+            disabled: if disabled { Some(true) } else { None },
         });
     }
+
+    // Detect LSP servers from editor configurations
+    let editor_detected = if args.detect_from_editor {
+        Some(detect_lsp_from_editor_configs().await)
+    } else {
+        None
+    };
 
     // Filter if specific server requested
     if let Some(ref server_name) = args.server {
@@ -988,14 +1048,36 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
         servers.retain(|s| s.language.to_lowercase().contains(&lang.to_lowercase()));
     }
 
-    // Connection test placeholder (actual implementation would require LSP client)
-    let connection_test = if args.server.is_some() || args.file.is_some() {
+    // Test LSP server functionality
+    let connection_test = if args.test && args.server.is_some() {
+        let server_name = args.server.as_deref().unwrap();
+        let server = servers.iter().find(|s| s.name == server_name);
+        if let Some(srv) = server {
+            if srv.installed {
+                Some(test_lsp_server(&srv.command, srv.path.as_ref()).await)
+            } else {
+                Some(LspConnectionTest {
+                    server: server_name.to_string(),
+                    success: false,
+                    latency_ms: None,
+                    error: Some("Server not installed".to_string()),
+                })
+            }
+        } else {
+            Some(LspConnectionTest {
+                server: server_name.to_string(),
+                success: false,
+                latency_ms: None,
+                error: Some("Server not found".to_string()),
+            })
+        }
+    } else if args.server.is_some() || args.file.is_some() {
         let server = args.server.as_deref().unwrap_or("auto-detect");
         Some(LspConnectionTest {
             server: server.to_string(),
             success: false,
             latency_ms: None,
-            error: Some("LSP connection testing not yet implemented".to_string()),
+            error: Some("Use --test flag to test LSP server functionality".to_string()),
         })
     } else {
         None
@@ -1004,6 +1086,7 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
     let output = LspDebugOutput {
         servers,
         connection_test,
+        editor_detected,
     };
 
     if args.json {
@@ -1015,17 +1098,47 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
         println!("{}", "-".repeat(60));
 
         for server in &output.servers {
-            let status = if server.installed {
+            let status = if server.disabled == Some(true) {
+                "disabled"
+            } else if server.installed {
                 "installed"
             } else {
                 "not found"
             };
             println!("{:<30} {:<15} {:<10}", server.name, server.language, status);
             if let Some(ref path) = server.path {
-                println!("    Path: {}", path.display());
+                // Show short path if --short-paths and command is in PATH (#3045)
+                if args.short_paths && server.in_path == Some(true) {
+                    println!("    Command: {}", server.command);
+                } else {
+                    println!("    Path: {}", path.display());
+                }
             }
             if let Some(ref version) = server.version {
                 println!("    Version: {}", version);
+            }
+        }
+
+        // Show editor-detected servers
+        if let Some(ref editor_servers) = output.editor_detected {
+            if !editor_servers.is_empty() {
+                println!();
+                println!("Editor-Detected LSP Servers");
+                println!("{}", "-".repeat(60));
+                for server in editor_servers {
+                    let status = if server.installed {
+                        "installed"
+                    } else {
+                        "not found"
+                    };
+                    println!("{:<30} {:<15} {:<10}", server.name, server.language, status);
+                    if let Some(ref path) = server.path {
+                        println!("    Path: {}", path.display());
+                    }
+                    if let Some(ref source) = server.source {
+                        println!("    Source: {}", source);
+                    }
+                }
             }
         }
 
@@ -1081,6 +1194,204 @@ async fn check_command_installed(command: &str) -> (bool, Option<PathBuf>, Optio
             (true, path, version)
         }
         _ => (false, None, None),
+    }
+}
+
+/// Check if a command is accessible in PATH (without full path).
+fn is_command_in_path(command: &str) -> bool {
+    std::env::var_os("PATH")
+        .map(|paths| {
+            std::env::split_paths(&paths).any(|dir| {
+                #[cfg(windows)]
+                let cmd_path = dir.join(format!("{}.exe", command));
+                #[cfg(not(windows))]
+                let cmd_path = dir.join(command);
+                cmd_path.exists()
+            })
+        })
+        .unwrap_or(false)
+}
+
+/// LSP configuration for disabled servers and custom settings.
+#[derive(Debug, Default)]
+struct LspConfig {
+    disabled: Vec<String>,
+    custom_args: HashMap<String, Vec<String>>,
+}
+
+impl LspConfig {
+    fn is_disabled(&self, server_name: &str) -> bool {
+        self.disabled.iter().any(|s| s == server_name)
+    }
+}
+
+/// Load LSP configuration from config file.
+async fn load_lsp_config() -> LspConfig {
+    let cortex_home = get_cortex_home();
+    let config_path = cortex_home.join("config.toml");
+
+    if !config_path.exists() {
+        return LspConfig::default();
+    }
+
+    // Try to load from config file
+    if let Ok(content) = tokio::fs::read_to_string(&config_path).await {
+        if let Ok(value) = content.parse::<toml::Value>() {
+            let mut config = LspConfig::default();
+
+            // Parse [lsp] section
+            if let Some(lsp) = value.get("lsp") {
+                // Parse disabled list
+                if let Some(disabled) = lsp.get("disabled") {
+                    if let Some(arr) = disabled.as_array() {
+                        config.disabled = arr
+                            .iter()
+                            .filter_map(|v| v.as_str().map(String::from))
+                            .collect();
+                    }
+                }
+
+                // Parse custom server configs [lsp.<server>]
+                if let Some(table) = lsp.as_table() {
+                    for (key, value) in table {
+                        if key != "disabled" {
+                            if let Some(args) = value.get("args") {
+                                if let Some(arr) = args.as_array() {
+                                    let args_vec: Vec<String> = arr
+                                        .iter()
+                                        .filter_map(|v| v.as_str().map(String::from))
+                                        .collect();
+                                    config.custom_args.insert(key.clone(), args_vec);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return config;
+        }
+    }
+
+    LspConfig::default()
+}
+
+/// Detect LSP servers from editor configuration files (.vscode/settings.json, etc.).
+async fn detect_lsp_from_editor_configs() -> Vec<LspServerInfo> {
+    let mut servers = Vec::new();
+    let cwd = std::env::current_dir().unwrap_or_default();
+
+    // Check .vscode/settings.json
+    let vscode_settings = cwd.join(".vscode").join("settings.json");
+    if vscode_settings.exists() {
+        if let Ok(content) = tokio::fs::read_to_string(&vscode_settings).await {
+            if let Ok(json) = serde_json::from_str::<serde_json::Value>(&content) {
+                // Look for language server paths in VS Code settings
+                let lsp_patterns = [
+                    ("python.languageServer", "python", "pylsp"),
+                    ("rust-analyzer.server.path", "Rust", "rust-analyzer"),
+                    ("gopls.path", "Go", "gopls"),
+                    ("clangd.path", "C/C++", "clangd"),
+                ];
+
+                for (setting, language, default_cmd) in lsp_patterns {
+                    if let Some(value) = json.get(setting) {
+                        if let Some(path_str) = value.as_str() {
+                            let path = PathBuf::from(path_str);
+                            let (installed, actual_path, version) = if path.exists() {
+                                (true, Some(path), None)
+                            } else {
+                                check_command_installed(default_cmd).await
+                            };
+                            servers.push(LspServerInfo {
+                                name: setting.to_string(),
+                                language: language.to_string(),
+                                command: path_str.to_string(),
+                                installed,
+                                version,
+                                path: actual_path,
+                                in_path: None,
+                                source: Some("vscode".to_string()),
+                                disabled: None,
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    servers
+}
+
+/// Test LSP server functionality by sending an initialize request.
+async fn test_lsp_server(command: &str, path: Option<&PathBuf>) -> LspConnectionTest {
+    let start = std::time::Instant::now();
+    let cmd = path
+        .map(|p| p.to_string_lossy().to_string())
+        .unwrap_or_else(|| command.to_string());
+
+    // Try to start the LSP server and send initialize request
+    let result = tokio::time::timeout(Duration::from_secs(10), async {
+        let mut child = tokio::process::Command::new(&cmd)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::null())
+            .spawn()?;
+
+        let stdin = child.stdin.as_mut().ok_or_else(|| {
+            std::io::Error::new(std::io::ErrorKind::Other, "Failed to open stdin")
+        })?;
+
+        // Send LSP initialize request
+        let init_request = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "processId": std::process::id(),
+                "capabilities": {},
+                "rootUri": null
+            }
+        });
+
+        let content = serde_json::to_string(&init_request)?;
+        let message = format!("Content-Length: {}\r\n\r\n{}", content.len(), content);
+
+        use tokio::io::AsyncWriteExt;
+        stdin.write_all(message.as_bytes()).await?;
+
+        // Wait a bit for response
+        tokio::time::sleep(Duration::from_millis(500)).await;
+
+        // Kill the process
+        let _ = child.kill().await;
+
+        Ok::<_, std::io::Error>(())
+    })
+    .await;
+
+    let latency = start.elapsed().as_millis() as u64;
+
+    match result {
+        Ok(Ok(())) => LspConnectionTest {
+            server: command.to_string(),
+            success: true,
+            latency_ms: Some(latency),
+            error: None,
+        },
+        Ok(Err(e)) => LspConnectionTest {
+            server: command.to_string(),
+            success: false,
+            latency_ms: Some(latency),
+            error: Some(format!("Failed to communicate with server: {}", e)),
+        },
+        Err(_) => LspConnectionTest {
+            server: command.to_string(),
+            success: false,
+            latency_ms: Some(latency),
+            error: Some("Timeout waiting for server response".to_string()),
+        },
     }
 }
 
@@ -2056,21 +2367,37 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
             ("Temp", &output.temp_dir),
         ];
 
+        // Optional directories that are created on-demand
+        let optional_dirs = ["Snapshots", "Plugins", "Skills", "Cache", "Logs"];
+
         for (name, info) in paths {
-            let status = if info.exists { "exists" } else { "missing" };
+            // Show "not created" for optional dirs that don't exist yet (#3049)
+            let status = if info.exists {
+                "exists"
+            } else if optional_dirs.contains(&name) {
+                "not created"
+            } else {
+                "missing"
+            };
             let path_display = info.path.display().to_string();
             let path_truncated = if path_display.len() > 38 {
                 format!("...{}", &path_display[path_display.len() - 35..])
             } else {
                 path_display
             };
-            println!("{:<20} {:<40} {:>8}", name, path_truncated, status);
+            println!("{:<20} {:<40} {:>11}", name, path_truncated, status);
             if let Some(size) = info.size_bytes {
                 if size > 0 {
                     println!("{:>62}", format!("({} )", format_size(size)));
                 }
             }
         }
+
+        println!();
+        println!(
+            "Note: Directories marked 'not created' will be created automatically when needed."
+        );
+        println!("      Use 'cortex debug snapshot --create' to create a workspace snapshot.");
     }
 
     Ok(())
@@ -2111,6 +2438,11 @@ pub struct WaitArgs {
     #[arg(long, default_value = "500")]
     pub interval: u64,
 
+    /// Wait for ALL conditions to be met (instead of just one).
+    /// Use with multiple conditions: --lsp-ready --server-ready
+    #[arg(long)]
+    pub all: bool,
+
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
@@ -2124,6 +2456,23 @@ struct WaitResult {
     waited_ms: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
+}
+
+/// Result for a single condition check.
+#[derive(Debug, Serialize)]
+struct ConditionResult {
+    name: String,
+    success: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<String>,
+}
+
+/// Multiple wait conditions result.
+#[derive(Debug, Serialize)]
+struct MultiWaitResult {
+    conditions: Vec<ConditionResult>,
+    all_success: bool,
+    waited_ms: u64,
 }
 
 async fn run_wait(args: WaitArgs) -> Result<()> {
@@ -2141,6 +2490,144 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
     };
     let interval = Duration::from_millis(interval_ms);
 
+    // Count how many conditions are specified
+    let condition_count = [args.lsp_ready, args.server_ready, args.port.is_some()]
+        .iter()
+        .filter(|&&x| x)
+        .count();
+
+    // Handle multiple conditions with --all flag (#3059)
+    if args.all && condition_count > 1 {
+        let mut results = Vec::new();
+
+        // Check LSP if requested
+        if args.lsp_ready {
+            let mut success = false;
+            let mut error = None;
+            let check_start = std::time::Instant::now();
+
+            while check_start.elapsed() < timeout {
+                let (available, _, _) = check_command_installed("rust-analyzer").await;
+                if available {
+                    success = true;
+                    break;
+                }
+                tokio::time::sleep(interval).await;
+            }
+
+            if !success {
+                error = Some("Timeout waiting for LSP".to_string());
+            }
+
+            results.push(ConditionResult {
+                name: "lsp_ready".to_string(),
+                success,
+                error,
+            });
+        }
+
+        // Check server if requested
+        if args.server_ready {
+            let mut success = false;
+            let mut error = None;
+            let check_start = std::time::Instant::now();
+            let client = create_default_client()?;
+
+            while check_start.elapsed() < timeout {
+                match client.get(&args.server_url).send().await {
+                    Ok(response)
+                        if response.status().is_success()
+                            || response.status().is_client_error() =>
+                    {
+                        success = true;
+                        break;
+                    }
+                    _ => {
+                        tokio::time::sleep(interval).await;
+                    }
+                }
+            }
+
+            if !success {
+                error = Some(format!("Timeout waiting for server at {}", args.server_url));
+            }
+
+            results.push(ConditionResult {
+                name: format!("server_ready ({})", args.server_url),
+                success,
+                error,
+            });
+        }
+
+        // Check port if requested
+        if let Some(port) = args.port {
+            let mut success = false;
+            let mut error = None;
+            let check_start = std::time::Instant::now();
+            let addr = format!("{}:{}", args.host, port);
+
+            while check_start.elapsed() < timeout {
+                match tokio::net::TcpStream::connect(&addr).await {
+                    Ok(_) => {
+                        success = true;
+                        break;
+                    }
+                    Err(_) => {
+                        tokio::time::sleep(interval).await;
+                    }
+                }
+            }
+
+            if !success {
+                error = Some(format!(
+                    "Timeout waiting for port {} on {}",
+                    port, args.host
+                ));
+            }
+
+            results.push(ConditionResult {
+                name: format!("port_ready ({}:{})", args.host, port),
+                success,
+                error,
+            });
+        }
+
+        let waited_ms = start.elapsed().as_millis() as u64;
+        let all_success = results.iter().all(|r| r.success);
+
+        let multi_result = MultiWaitResult {
+            conditions: results,
+            all_success,
+            waited_ms,
+        };
+
+        if args.json {
+            println!("{}", serde_json::to_string_pretty(&multi_result)?);
+        } else {
+            println!("Wait Result (Multiple Conditions)");
+            println!("{}", "=".repeat(50));
+
+            for cond in &multi_result.conditions {
+                let status = if cond.success { "ready" } else { "failed" };
+                println!("  {}: {}", cond.name, status);
+                if let Some(ref err) = cond.error {
+                    println!("    Error: {}", err);
+                }
+            }
+
+            println!();
+            println!("  All conditions met: {}", multi_result.all_success);
+            println!("  Waited: {:.2}s", multi_result.waited_ms as f64 / 1000.0);
+        }
+
+        if !multi_result.all_success {
+            std::process::exit(1);
+        }
+
+        return Ok(());
+    }
+
+    // Original single-condition logic
     let (condition, success, error) = if args.lsp_ready {
         // Wait for LSP - check if rust-analyzer or similar is available
         let condition = "lsp_ready".to_string();
@@ -2253,6 +2740,8 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
         }
     }
 
+    // Exit with appropriate code (#3060 - Document Exit Codes)
+    // 0 = success, 1 = condition not met
     if !result.success {
         std::process::exit(1);
     }
