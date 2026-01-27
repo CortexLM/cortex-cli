@@ -56,8 +56,8 @@ use tokio_stream::StreamExt;
 
 use crate::actions::{ActionContext, ActionMapper, KeyAction};
 use crate::app::{
-    AppState, AppView, ApprovalMode, ApprovalState, AutocompleteItem, AutocompleteTrigger,
-    FocusTarget, PendingToolResult, SubagentDisplayStatus, SubagentTaskDisplay,
+    AppState, AppView, ApprovalMode, AutocompleteItem, AutocompleteTrigger, FocusTarget,
+    PendingToolResult, SubagentDisplayStatus, SubagentTaskDisplay,
 };
 use crate::bridge::{SessionBridge, StreamController, adapt_event};
 use crate::commands::{
@@ -77,15 +77,10 @@ use crate::session::{
 };
 use crate::views::tool_call::{ToolStatus, format_result_summary};
 use crate::views::{ApprovalView, QuestionClickZones, QuestionHit, QuestionPromptView};
-use cortex_engine::AgentRegistry;
-use cortex_engine::client::{
-    Message, ResponseEvent, TokenUsage, ToolDefinition as ClientToolDefinition,
-};
+use cortex_engine::client::{Message, ResponseEvent, ToolDefinition as ClientToolDefinition};
 use cortex_engine::streaming::StreamEvent;
-use cortex_engine::tools::handlers::subagent::{
-    ProgressEvent, SubagentConfig, SubagentExecutor, SubagentType,
-};
-use cortex_engine::tools::{ExecutorConfig, ToolRegistry, ToolResult, UnifiedToolExecutor};
+use cortex_engine::tools::handlers::subagent::{ProgressEvent, SubagentExecutor};
+use cortex_engine::tools::{ToolRegistry, UnifiedToolExecutor};
 
 use crate::agent::build_system_prompt;
 use crate::capture::TuiCapture;
@@ -353,12 +348,12 @@ impl EventLoop {
                         let hours = remaining / 3600;
                         let minutes = (remaining % 3600) / 60;
                         if hours > 0 {
-                            self.app_state.toasts.warning(&format!(
+                            self.app_state.toasts.warning(format!(
                                 "Session expires in {} hours. Run /login to refresh.",
                                 hours
                             ));
                         } else if minutes > 0 {
-                            self.app_state.toasts.warning(&format!(
+                            self.app_state.toasts.warning(format!(
                                 "Session expires in {} minutes. Run /login to refresh.",
                                 minutes
                             ));
@@ -549,13 +544,21 @@ impl EventLoop {
             let started_at = Instant::now();
 
             // Send started event
-            let _ = tool_tx
+            if let Err(e) = tool_tx
                 .send(ToolEvent::Started {
                     id: id.clone(),
                     name: "Task".to_string(),
                     started_at,
                 })
-                .await;
+                .await
+            {
+                tracing::error!(
+                    "Failed to send ToolEvent::Started for subagent {}: {:?}",
+                    id,
+                    e
+                );
+                return;
+            }
 
             // Build subagent system prompt (like OpenCode)
             // Note: Subagents now have access to TodoWrite to provide real-time progress updates
@@ -608,28 +611,37 @@ impl EventLoop {
                 let client = {
                     let mut pm = provider_manager.write().await;
                     if let Err(e) = pm.ensure_client() {
-                        let _ = tool_tx
+                        let error_msg = format!("Failed to initialize provider: {}", e);
+                        tracing::error!("Subagent {}: {}", id, error_msg);
+                        if let Err(send_err) = tool_tx
                             .send(ToolEvent::Failed {
                                 id: id.clone(),
                                 name: "Task".to_string(),
-                                error: format!("Failed to initialize provider: {}", e),
+                                error: error_msg,
                                 duration: started_at.elapsed(),
                             })
-                            .await;
+                            .await
+                        {
+                            tracing::error!("Failed to send ToolEvent::Failed: {:?}", send_err);
+                        }
                         return;
                     }
                     pm.take_client()
                 };
 
                 let Some(client) = client else {
-                    let _ = tool_tx
+                    tracing::error!("Subagent {}: No client available", id);
+                    if let Err(e) = tool_tx
                         .send(ToolEvent::Failed {
                             id: id.clone(),
                             name: "Task".to_string(),
                             error: "No client available".to_string(),
                             duration: started_at.elapsed(),
                         })
-                        .await;
+                        .await
+                    {
+                        tracing::error!("Failed to send ToolEvent::Failed: {:?}", e);
+                    }
                     return;
                 };
 
@@ -649,25 +661,34 @@ impl EventLoop {
                 let mut stream = match stream_result {
                     Ok(Ok(s)) => s,
                     Ok(Err(e)) => {
-                        let _ = tool_tx
+                        let error_msg = simplify_error_message(&e.to_string());
+                        tracing::error!("Subagent {} LLM request failed: {}", id, error_msg);
+                        if let Err(send_err) = tool_tx
                             .send(ToolEvent::Failed {
                                 id: id.clone(),
                                 name: "Task".to_string(),
-                                error: simplify_error_message(&e.to_string()),
+                                error: error_msg,
                                 duration: started_at.elapsed(),
                             })
-                            .await;
+                            .await
+                        {
+                            tracing::error!("Failed to send ToolEvent::Failed: {:?}", send_err);
+                        }
                         return;
                     }
                     Err(_) => {
-                        let _ = tool_tx
+                        tracing::error!("Subagent {} connection timeout (120s)", id);
+                        if let Err(e) = tool_tx
                             .send(ToolEvent::Failed {
                                 id: id.clone(),
                                 name: "Task".to_string(),
                                 error: "Connection timeout".to_string(),
                                 duration: started_at.elapsed(),
                             })
-                            .await;
+                            .await
+                        {
+                            tracing::error!("Failed to send ToolEvent::Failed: {:?}", e);
+                        }
                         return;
                     }
                 };
@@ -692,37 +713,60 @@ impl EventLoop {
                             iteration_tool_calls.push((tc.id, tc.name, args));
                         }
                         Ok(Some(Ok(ResponseEvent::Error(e)))) => {
-                            let _ = tool_tx
+                            tracing::error!("Subagent {} received error from LLM: {}", id, e);
+                            if let Err(send_err) = tool_tx
                                 .send(ToolEvent::Failed {
                                     id: id.clone(),
                                     name: "Task".to_string(),
                                     error: e,
                                     duration: started_at.elapsed(),
                                 })
-                                .await;
+                                .await
+                            {
+                                tracing::error!("Failed to send ToolEvent::Failed: {:?}", send_err);
+                            }
                             return;
                         }
                         Ok(Some(Err(e))) => {
-                            let _ = tool_tx
+                            tracing::error!("Subagent {} stream error: {}", id, e);
+                            if let Err(send_err) = tool_tx
                                 .send(ToolEvent::Failed {
                                     id: id.clone(),
                                     name: "Task".to_string(),
                                     error: e.to_string(),
                                     duration: started_at.elapsed(),
                                 })
-                                .await;
+                                .await
+                            {
+                                tracing::error!("Failed to send ToolEvent::Failed: {:?}", send_err);
+                            }
                             return;
                         }
-                        Ok(None) => break,
+                        Ok(None) => {
+                            tracing::warn!(
+                                "Subagent {} stream ended without Done event at iteration {}",
+                                id,
+                                iteration + 1
+                            );
+                            break;
+                        }
                         Err(_) => {
-                            let _ = tool_tx
+                            tracing::error!(
+                                "Subagent {} response timeout at iteration {}",
+                                id,
+                                iteration + 1
+                            );
+                            if let Err(e) = tool_tx
                                 .send(ToolEvent::Failed {
                                     id: id.clone(),
                                     name: "Task".to_string(),
                                     error: "Response timeout".to_string(),
                                     duration: started_at.elapsed(),
                                 })
-                                .await;
+                                .await
+                            {
+                                tracing::error!("Failed to send ToolEvent::Failed: {:?}", e);
+                            }
                             return;
                         }
                         _ => {}
@@ -849,28 +893,30 @@ impl EventLoop {
                     tracing::info!("Subagent executing tool: {} ({})", tc_name, tc_id);
 
                     // If this is TodoWrite, parse and send todo updates to UI
-                    if tc_name == "TodoWrite" {
-                        if let Some(todos_arr) = tc_args.get("todos").and_then(|v| v.as_array()) {
-                            let todos: Vec<(String, String)> = todos_arr
-                                .iter()
-                                .filter_map(|t| {
-                                    let content = t.get("content").and_then(|v| v.as_str())?;
-                                    let status = t
-                                        .get("status")
-                                        .and_then(|v| v.as_str())
-                                        .unwrap_or("pending");
-                                    Some((content.to_string(), status.to_string()))
-                                })
-                                .collect();
+                    if tc_name == "TodoWrite"
+                        && let Some(todos_arr) = tc_args.get("todos").and_then(|v| v.as_array())
+                    {
+                        let todos: Vec<(String, String)> = todos_arr
+                            .iter()
+                            .filter_map(|t| {
+                                let content = t.get("content").and_then(|v| v.as_str())?;
+                                let status = t
+                                    .get("status")
+                                    .and_then(|v| v.as_str())
+                                    .unwrap_or("pending");
+                                Some((content.to_string(), status.to_string()))
+                            })
+                            .collect();
 
-                            if !todos.is_empty() {
-                                let _ = tool_tx
-                                    .send(ToolEvent::TodoUpdated {
-                                        session_id: format!("subagent_{}", id),
-                                        todos,
-                                    })
-                                    .await;
-                            }
+                        if !todos.is_empty()
+                            && let Err(e) = tool_tx
+                                .send(ToolEvent::TodoUpdated {
+                                    session_id: format!("subagent_{}", id),
+                                    todos,
+                                })
+                                .await
+                        {
+                            tracing::warn!("Failed to send TodoUpdated event: {:?}", e);
                         }
                     }
 
@@ -981,15 +1027,23 @@ impl EventLoop {
 
             let duration = started_at.elapsed();
 
-            let _ = tool_tx
+            if let Err(e) = tool_tx
                 .send(ToolEvent::Completed {
-                    id,
+                    id: id.clone(),
                     name: "Task".to_string(),
-                    output,
+                    output: output.clone(),
                     success: true,
                     duration,
                 })
-                .await;
+                .await
+            {
+                tracing::error!(
+                    "CRITICAL: Failed to send ToolEvent::Completed for subagent {}: {:?}. Output was: {}",
+                    id,
+                    e,
+                    &output[..output.len().min(500)]
+                );
+            }
         });
 
         self.running_tool_tasks.insert(tool_call_id, task);
@@ -1562,12 +1616,9 @@ impl EventLoop {
 
                 // Check modal stack first (new unified modal system)
                 if self.modal_stack.is_active() {
-                    let result = self.modal_stack.handle_key(key_event.clone());
-                    match result {
-                        ModalResult::Action(action) => {
-                            self.process_modal_action(action).await;
-                        }
-                        _ => {}
+                    let result = self.modal_stack.handle_key(key_event);
+                    if let ModalResult::Action(action) = result {
+                        self.process_modal_action(action).await;
                     }
                     self.render(terminal)?;
                     return Ok(());
@@ -1576,8 +1627,7 @@ impl EventLoop {
                 // Check if in interactive mode and handle its input first
                 if self.app_state.is_interactive_mode() {
                     if let Some(state) = self.app_state.get_interactive_state_mut() {
-                        let result =
-                            crate::interactive::handle_interactive_key(state, key_event.clone());
+                        let result = crate::interactive::handle_interactive_key(state, key_event);
                         match result {
                             crate::interactive::InteractiveResult::Selected {
                                 action,
@@ -1616,29 +1666,25 @@ impl EventLoop {
                 }
 
                 // Check if a card is active and handle its input first
-                if self.card_handler.is_active() {
-                    if self.card_handler.handle_key(key_event.clone()) {
-                        // Process any pending card actions
-                        self.process_card_actions();
-                        self.render(terminal)?;
-                        return Ok(());
-                    }
+                if self.card_handler.is_active() && self.card_handler.handle_key(key_event) {
+                    // Process any pending card actions
+                    self.process_card_actions();
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 // Check if a modal is open and handle its input first
-                if self.app_state.has_modal() {
-                    if self.handle_modal_key(key_event.clone()).await? {
-                        self.render(terminal)?;
-                        return Ok(());
-                    }
+                if self.app_state.has_modal() && self.handle_modal_key(key_event).await? {
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 // Handle Questions view input
-                if self.app_state.view == AppView::Questions {
-                    if self.handle_question_key(key_event.clone()).await? {
-                        self.render(terminal)?;
-                        return Ok(());
-                    }
+                if self.app_state.view == AppView::Questions
+                    && self.handle_question_key(key_event).await?
+                {
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 // Handle Ctrl+C with contextual behavior
@@ -1714,7 +1760,7 @@ impl EventLoop {
                 self.app_state.reset_ctrl_c();
 
                 let context = self.get_action_context();
-                let action = self.action_mapper.get_action(key_event.clone(), context);
+                let action = self.action_mapper.get_action(key_event, context);
 
                 // Check if autocomplete is visible and handle its navigation
                 if self.app_state.autocomplete.visible {
@@ -2279,11 +2325,11 @@ impl EventLoop {
         if self.app_state.streaming.is_streaming {
             let display_text = self.stream_controller.display_text();
             // Update app_state typewriter with current streaming content
-            if let Some(ref mut typewriter) = self.app_state.typewriter {
-                if typewriter.visible_text() != display_text {
-                    typewriter.set_text(display_text.to_string());
-                    typewriter.skip_to_end();
-                }
+            if let Some(ref mut typewriter) = self.app_state.typewriter
+                && typewriter.visible_text() != display_text
+            {
+                typewriter.set_text(display_text.to_string());
+                typewriter.skip_to_end();
             }
         }
 
@@ -2481,26 +2527,26 @@ impl EventLoop {
                     .register(ClickZoneId::InputField, input_area);
 
                 // Calculate click zones for interactive mode (if active)
-                if self.app_state.is_interactive_mode() {
-                    if let Some(state) = self.app_state.get_interactive_state_mut() {
-                        // Calculate interactive widget area (same logic as MinimalSessionView)
-                        let items_count = state.filtered_indices.len().min(state.max_visible);
-                        let required_height = (items_count as u16) + 4; // items + border(2) + hints(1) + title(1)
-                        let max_height = (area.height * 85 / 100).max(12);
-                        let widget_height = required_height.min(max_height);
-                        let extra_height = widget_height.saturating_sub(input_height);
-                        let interactive_area = Rect::new(
-                            input_area.x,
-                            input_area.y.saturating_sub(extra_height),
-                            input_area.width,
-                            widget_height,
-                        );
-                        // Calculate and store click zones for the interactive widget
-                        crate::interactive::InteractiveWidget::calculate_click_zones(
-                            state,
-                            interactive_area,
-                        );
-                    }
+                if self.app_state.is_interactive_mode()
+                    && let Some(state) = self.app_state.get_interactive_state_mut()
+                {
+                    // Calculate interactive widget area (same logic as MinimalSessionView)
+                    let items_count = state.filtered_indices.len().min(state.max_visible);
+                    let required_height = (items_count as u16) + 4; // items + border(2) + hints(1) + title(1)
+                    let max_height = (area.height * 85 / 100).max(12);
+                    let widget_height = required_height.min(max_height);
+                    let extra_height = widget_height.saturating_sub(input_height);
+                    let interactive_area = Rect::new(
+                        input_area.x,
+                        input_area.y.saturating_sub(extra_height),
+                        input_area.width,
+                        widget_height,
+                    );
+                    // Calculate and store click zones for the interactive widget
+                    crate::interactive::InteractiveWidget::calculate_click_zones(
+                        state,
+                        interactive_area,
+                    );
                 }
             }
         }
@@ -2964,41 +3010,40 @@ impl EventLoop {
                 // Add assistant message to session (always, if there's content OR tool calls)
                 // IMPORTANT: This must happen BEFORE continue_with_tool_results() so the LLM
                 // sees its own tool_calls in the conversation history.
-                if !content.is_empty() || has_tool_calls {
-                    if let Some(ref mut session) = self.cortex_session {
-                        // Create assistant message with tool calls
-                        let mut stored_msg = crate::session::StoredMessage::assistant(&content);
+                if (!content.is_empty() || has_tool_calls)
+                    && let Some(ref mut session) = self.cortex_session
+                {
+                    // Create assistant message with tool calls
+                    let mut stored_msg = crate::session::StoredMessage::assistant(&content);
 
-                        // Add tool calls to the message
-                        for tc in &tool_calls_for_message {
-                            let tool_call =
-                                StoredToolCall::new(&tc.id, &tc.name, tc.arguments.clone());
-                            stored_msg = stored_msg.with_tool_call(tool_call);
-                        }
+                    // Add tool calls to the message
+                    for tc in &tool_calls_for_message {
+                        let tool_call = StoredToolCall::new(&tc.id, &tc.name, tc.arguments.clone());
+                        stored_msg = stored_msg.with_tool_call(tool_call);
+                    }
 
-                        // Add reasoning if present
-                        if !reasoning.is_empty() {
-                            stored_msg = stored_msg.with_reasoning(&reasoning);
-                        }
+                    // Add reasoning if present
+                    if !reasoning.is_empty() {
+                        stored_msg = stored_msg.with_reasoning(&reasoning);
+                    }
 
-                        // Add tokens
-                        if let Some(ref t) = tokens {
-                            stored_msg = stored_msg
-                                .with_tokens(t.prompt_tokens as i64, t.completion_tokens as i64);
-                        }
+                    // Add tokens
+                    if let Some(ref t) = tokens {
+                        stored_msg = stored_msg
+                            .with_tokens(t.prompt_tokens as i64, t.completion_tokens as i64);
+                    }
 
-                        // Add to session via internal method
-                        session.add_message_raw(stored_msg);
+                    // Add to session via internal method
+                    session.add_message_raw(stored_msg);
 
-                        // Update token counts in metadata
-                        if let Some(ref t) = tokens {
-                            session.add_tokens(t.prompt_tokens as i64, t.completion_tokens as i64);
-                        }
+                    // Update token counts in metadata
+                    if let Some(ref t) = tokens {
+                        session.add_tokens(t.prompt_tokens as i64, t.completion_tokens as i64);
+                    }
 
-                        // Auto-generate title from first message
-                        if session.message_count() <= 2 {
-                            session.auto_title();
-                        }
+                    // Auto-generate title from first message
+                    if session.message_count() <= 2 {
+                        session.auto_title();
                     }
                 }
 
@@ -3012,7 +3057,7 @@ impl EventLoop {
 
                 // Reset continuation flag after stream completes
                 // This ensures next user message will clear tool calls normally
-                let was_continuation = self.is_continuation;
+                let _was_continuation = self.is_continuation;
                 self.is_continuation = false;
 
                 // Now check if we need to continue the agentic loop.
@@ -3125,14 +3170,14 @@ impl EventLoop {
                 }
 
                 // Special handling for Questions tool - show interactive TUI
-                if name == "Questions" || name == "question" {
-                    if let Some(request) = QuestionRequest::from_tool_args(&id, &arguments) {
-                        let state = QuestionState::new(request);
-                        self.app_state.start_question_prompt(state);
-                        self.app_state.update_tool_status(&id, ToolStatus::Running);
-                        // Don't execute the tool yet - wait for user answers
-                        return;
-                    }
+                if (name == "Questions" || name == "question")
+                    && let Some(request) = QuestionRequest::from_tool_args(&id, &arguments)
+                {
+                    let state = QuestionState::new(request);
+                    self.app_state.start_question_prompt(state);
+                    self.app_state.update_tool_status(&id, ToolStatus::Running);
+                    // Don't execute the tool yet - wait for user answers
+                    return;
                 }
 
                 // Special handling for Task and Batch tools - use UnifiedToolExecutor
@@ -4024,23 +4069,23 @@ impl EventLoop {
         match key_event.code {
             KeyCode::Esc => {
                 self.cancel_question_prompt().await?;
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Up | KeyCode::Char('k') => {
                 q_state.move_up();
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Down | KeyCode::Char('j') => {
                 q_state.move_down();
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Left | KeyCode::Char('h') => {
                 q_state.prev_tab();
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Right | KeyCode::Char('l') => {
                 q_state.next_tab();
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Enter => {
                 q_state.toggle_current();
@@ -4051,7 +4096,7 @@ impl EventLoop {
                 {
                     self.submit_question_answers().await?;
                 }
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Char(c) if c.is_ascii_digit() => {
                 // Quick select by number (1-9)
@@ -4067,9 +4112,9 @@ impl EventLoop {
                         self.submit_question_answers().await?;
                     }
                 }
-                return Ok(true);
+                Ok(true)
             }
-            _ => return Ok(true),
+            _ => Ok(true),
         }
     }
 
@@ -4172,10 +4217,10 @@ impl EventLoop {
                             self.app_state.model = model_id.clone();
 
                             // Update provider manager
-                            if let Some(pm) = &self.provider_manager {
-                                if let Ok(mut manager) = pm.try_write() {
-                                    let _ = manager.set_model(&model_id);
-                                }
+                            if let Some(pm) = &self.provider_manager
+                                && let Ok(mut manager) = pm.try_write()
+                            {
+                                let _ = manager.set_model(&model_id);
                             }
 
                             // Save last used model to config
@@ -4528,7 +4573,7 @@ impl EventLoop {
                     } else {
                         "hidden"
                     };
-                    self.app_state.toasts.info(&format!("Sidebar {}", state));
+                    self.app_state.toasts.info(format!("Sidebar {}", state));
                 }
                 "compact" => {
                     self.app_state.toggle_compact();
@@ -4539,7 +4584,7 @@ impl EventLoop {
                     };
                     self.app_state
                         .toasts
-                        .info(&format!("Compact mode: {}", state));
+                        .info(format!("Compact mode: {}", state));
                 }
                 "favorite" => {
                     if self.cortex_session.is_some() {
@@ -4568,9 +4613,7 @@ impl EventLoop {
                     } else {
                         "off"
                     };
-                    self.app_state
-                        .toasts
-                        .info(&format!("Debug mode: {}", state));
+                    self.app_state.toasts.info(format!("Debug mode: {}", state));
                 }
                 "sandbox" => {
                     self.app_state.toggle_sandbox();
@@ -4581,7 +4624,7 @@ impl EventLoop {
                     };
                     self.app_state
                         .toasts
-                        .info(&format!("Sandbox mode: {}", state));
+                        .info(format!("Sandbox mode: {}", state));
                 }
                 "auto" => {
                     // Toggle auto-approve mode
@@ -4600,7 +4643,7 @@ impl EventLoop {
                 _ => {
                     self.app_state
                         .toasts
-                        .error(&format!("Unknown toggle: {}", feature));
+                        .error(format!("Unknown toggle: {}", feature));
                 }
             },
 
@@ -4742,7 +4785,7 @@ impl EventLoop {
                                         "eval" => "/eval <expression>",
                                         _ => &cmd_name,
                                     };
-                                    self.app_state.toasts.info(&format!("Usage: {}", usage));
+                                    self.app_state.toasts.info(format!("Usage: {}", usage));
                                 }
                             }
                         }
@@ -4780,7 +4823,7 @@ impl EventLoop {
                             let fork_name = format!("{} (fork)", session.title());
                             self.app_state
                                 .toasts
-                                .success(&format!("Forked: {}", fork_name));
+                                .success(format!("Forked: {}", fork_name));
                             // TODO: Actually create forked session
                         } else {
                             self.app_state.toasts.error("No active session to fork");
@@ -4808,7 +4851,7 @@ impl EventLoop {
                                 _ => {
                                     self.app_state
                                         .toasts
-                                        .error(&format!("Unknown format: {}", fmt));
+                                        .error(format!("Unknown format: {}", fmt));
                                 }
                             }
                         } else {
@@ -4843,7 +4886,7 @@ impl EventLoop {
                     _ => {
                         self.app_state
                             .toasts
-                            .error(&format!("Not implemented: {:?}", modal_type));
+                            .error(format!("Not implemented: {:?}", modal_type));
                     }
                 }
             }
@@ -5036,7 +5079,7 @@ impl EventLoop {
                     // Show as warning toast (orange, no emoji)
                     self.app_state
                         .toasts
-                        .warning(&format!("Command not yet implemented: {}", cmd));
+                        .warning(format!("Command not yet implemented: {}", cmd));
                 }
             }
         }
@@ -5465,34 +5508,34 @@ impl EventLoop {
                     continue;
                 }
 
-                if let Ok(error) = serde_json::from_str::<serde_json::Value>(&body) {
-                    if let Some(err) = error.get("error").and_then(|e| e.as_str()) {
-                        match err {
-                            "authorization_pending" | "slow_down" => continue,
-                            "expired_token" => {
-                                let _ = tx
-                                    .send(crate::events::ToolEvent::Failed {
-                                        id: "login_poll".to_string(),
-                                        name: "login".to_string(),
-                                        error: "login:expired".to_string(),
-                                        duration: std::time::Duration::from_secs(0),
-                                    })
-                                    .await;
-                                return;
-                            }
-                            "access_denied" => {
-                                let _ = tx
-                                    .send(crate::events::ToolEvent::Failed {
-                                        id: "login_poll".to_string(),
-                                        name: "login".to_string(),
-                                        error: "login:denied".to_string(),
-                                        duration: std::time::Duration::from_secs(0),
-                                    })
-                                    .await;
-                                return;
-                            }
-                            _ => {}
+                if let Ok(error) = serde_json::from_str::<serde_json::Value>(&body)
+                    && let Some(err) = error.get("error").and_then(|e| e.as_str())
+                {
+                    match err {
+                        "authorization_pending" | "slow_down" => continue,
+                        "expired_token" => {
+                            let _ = tx
+                                .send(crate::events::ToolEvent::Failed {
+                                    id: "login_poll".to_string(),
+                                    name: "login".to_string(),
+                                    error: "login:expired".to_string(),
+                                    duration: std::time::Duration::from_secs(0),
+                                })
+                                .await;
+                            return;
                         }
+                        "access_denied" => {
+                            let _ = tx
+                                .send(crate::events::ToolEvent::Failed {
+                                    id: "login_poll".to_string(),
+                                    name: "login".to_string(),
+                                    error: "login:denied".to_string(),
+                                    duration: std::time::Duration::from_secs(0),
+                                })
+                                .await;
+                            return;
+                        }
+                        _ => {}
                     }
                 }
             }
@@ -5530,13 +5573,13 @@ impl EventLoop {
         };
 
         // Check if already logged in
-        if let Ok(Some(auth)) = load_auth(&cortex_home, CredentialsStoreMode::default()) {
-            if !auth.is_expired() {
-                self.add_system_message(
+        if let Ok(Some(auth)) = load_auth(&cortex_home, CredentialsStoreMode::default())
+            && !auth.is_expired()
+        {
+            self.add_system_message(
                     "Already logged in. Use /logout to sign out first, or /account to see your account info."
                 );
-                return;
-            }
+            return;
         }
 
         self.add_system_message("Starting login...");
@@ -5719,38 +5762,37 @@ impl EventLoop {
                 }
 
                 // Handle error responses
-                if let Ok(error) = serde_json::from_str::<serde_json::Value>(&body) {
-                    if let Some(err) = error.get("error").and_then(|e| e.as_str()) {
-                        match err {
-                            "authorization_pending" | "slow_down" => continue,
-                            "expired_token" => {
-                                tracing::error!("Login failed: Device code expired");
-                                let _ = tx
-                                    .send(crate::events::ToolEvent::Failed {
-                                        id: "login".to_string(),
-                                        name: "login".to_string(),
-                                        error:
-                                            "Login failed: Device code expired. Please try again."
-                                                .to_string(),
-                                        duration: std::time::Duration::from_secs(0),
-                                    })
-                                    .await;
-                                return;
-                            }
-                            "access_denied" => {
-                                tracing::error!("Login failed: Access denied");
-                                let _ = tx
-                                    .send(crate::events::ToolEvent::Failed {
-                                        id: "login".to_string(),
-                                        name: "login".to_string(),
-                                        error: "Login failed: Access denied.".to_string(),
-                                        duration: std::time::Duration::from_secs(0),
-                                    })
-                                    .await;
-                                return;
-                            }
-                            _ => {}
+                if let Ok(error) = serde_json::from_str::<serde_json::Value>(&body)
+                    && let Some(err) = error.get("error").and_then(|e| e.as_str())
+                {
+                    match err {
+                        "authorization_pending" | "slow_down" => continue,
+                        "expired_token" => {
+                            tracing::error!("Login failed: Device code expired");
+                            let _ = tx
+                                .send(crate::events::ToolEvent::Failed {
+                                    id: "login".to_string(),
+                                    name: "login".to_string(),
+                                    error: "Login failed: Device code expired. Please try again."
+                                        .to_string(),
+                                    duration: std::time::Duration::from_secs(0),
+                                })
+                                .await;
+                            return;
                         }
+                        "access_denied" => {
+                            tracing::error!("Login failed: Access denied");
+                            let _ = tx
+                                .send(crate::events::ToolEvent::Failed {
+                                    id: "login".to_string(),
+                                    name: "login".to_string(),
+                                    error: "Login failed: Access denied.".to_string(),
+                                    duration: std::time::Duration::from_secs(0),
+                                })
+                                .await;
+                            return;
+                        }
+                        _ => {}
                     }
                 }
             }
@@ -6251,10 +6293,10 @@ impl EventLoop {
         match key {
             "model" => {
                 self.app_state.model = value.to_string();
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_model(value);
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_model(value);
                 }
                 // Update session model metadata
                 self.update_session_model(value);
@@ -6262,10 +6304,10 @@ impl EventLoop {
             }
             "provider" => {
                 self.app_state.provider = value.to_string();
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_provider(value);
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_provider(value);
                 }
                 self.add_system_message(&format!("Provider set to: {}", value));
             }
@@ -6273,9 +6315,7 @@ impl EventLoop {
                 if let Some(ref mut session) = self.cortex_session {
                     session.set_title(value);
                 }
-                self.app_state
-                    .toasts
-                    .success(&format!("Renamed: {}", value));
+                self.app_state.toasts.success(format!("Renamed: {}", value));
             }
             "theme" => {
                 // Currently only Ocean theme is supported
@@ -6304,7 +6344,7 @@ impl EventLoop {
                 self.app_state.sandbox_mode = enabled;
                 self.app_state
                     .toasts
-                    .info(&format!("Sandbox: {}", if enabled { "on" } else { "off" }));
+                    .info(format!("Sandbox: {}", if enabled { "on" } else { "off" }));
             }
             "auto_approve" => {
                 let enabled = value == "on" || value == "true";
@@ -6322,7 +6362,7 @@ impl EventLoop {
                     self.app_state.temperature = temp;
                     self.app_state
                         .toasts
-                        .success(&format!("Temperature: {:.1}", temp));
+                        .success(format!("Temperature: {:.1}", temp));
                 } else {
                     self.app_state.toasts.error("Invalid temperature value");
                 }
@@ -6361,15 +6401,15 @@ impl EventLoop {
                     }
 
                     // Update provider manager config if available
-                    if let Some(ref pm) = self.provider_manager {
-                        if let Ok(mut manager) = pm.try_write() {
-                            manager.config_mut().max_tokens = tokens;
-                        }
+                    if let Some(ref pm) = self.provider_manager
+                        && let Ok(mut manager) = pm.try_write()
+                    {
+                        manager.config_mut().max_tokens = tokens;
                     }
 
                     self.app_state
                         .toasts
-                        .success(&format!("Max tokens: {}", tokens));
+                        .success(format!("Max tokens: {}", tokens));
                 } else {
                     self.app_state.toasts.error("Invalid max_tokens value");
                 }
@@ -6379,7 +6419,7 @@ impl EventLoop {
                 self.app_state.debug_mode = enabled;
                 self.app_state
                     .toasts
-                    .info(&format!("Debug: {}", if enabled { "on" } else { "off" }));
+                    .info(format!("Debug: {}", if enabled { "on" } else { "off" }));
             }
             "auto" => {
                 // Alias for auto_approve
@@ -6412,7 +6452,7 @@ impl EventLoop {
                 _ => {
                     self.app_state
                         .toasts
-                        .error(&format!("Unknown approval mode: {}", value));
+                        .error(format!("Unknown approval mode: {}", value));
                 }
             },
             "scroll" => match value {
@@ -6429,7 +6469,7 @@ impl EventLoop {
                         self.app_state.scroll_chat(lines);
                         self.app_state
                             .toasts
-                            .info(&format!("Scrolled {} lines", lines));
+                            .info(format!("Scrolled {} lines", lines));
                     } else {
                         self.app_state.toasts.error("Invalid scroll value");
                     }
@@ -6446,11 +6486,11 @@ impl EventLoop {
                         self.app_state.chat_scroll_pinned_bottom = false;
                         self.app_state
                             .toasts
-                            .info(&format!("Jumped to message {}", msg_num));
+                            .info(format!("Jumped to message {}", msg_num));
                     } else {
                         self.app_state
                             .toasts
-                            .error(&format!("Message {} not found (have {})", msg_num, total));
+                            .error(format!("Message {} not found (have {})", msg_num, total));
                     }
                 } else {
                     self.app_state.toasts.error("Invalid message number");
@@ -6461,10 +6501,10 @@ impl EventLoop {
                     // Rewind by removing last N exchanges
                     let mut rewound = 0;
                     for _ in 0..steps {
-                        if let Some(ref mut session) = self.cortex_session {
-                            if session.pop_last_exchange().is_some() {
-                                rewound += 1;
-                            }
+                        if let Some(ref mut session) = self.cortex_session
+                            && session.pop_last_exchange().is_some()
+                        {
+                            rewound += 1;
                         }
                     }
                     if rewound > 0 {
@@ -6489,7 +6529,7 @@ impl EventLoop {
                         }
                         self.app_state
                             .toasts
-                            .success(&format!("Rewound {} step(s)", rewound));
+                            .success(format!("Rewound {} step(s)", rewound));
                     } else {
                         self.app_state.toasts.info("Nothing to rewind");
                     }
@@ -6551,7 +6591,7 @@ impl EventLoop {
                     tracing::error!("Failed to save MCP server config: {}", e);
                     self.app_state
                         .toasts
-                        .error(&format!("Failed to save MCP server: {}", e));
+                        .error(format!("Failed to save MCP server: {}", e));
                     return false;
                 }
 
@@ -6559,7 +6599,7 @@ impl EventLoop {
                 self.app_state.mcp_servers.push(server_info);
                 self.app_state
                     .toasts
-                    .success(&format!("Added stdio MCP server: {}", name));
+                    .success(format!("Added stdio MCP server: {}", name));
 
                 tracing::info!(
                     "Added stdio MCP server: {} (command: {}, args: {:?})",
@@ -6603,7 +6643,7 @@ impl EventLoop {
                     tracing::error!("Failed to save MCP server config: {}", e);
                     self.app_state
                         .toasts
-                        .error(&format!("Failed to save MCP server: {}", e));
+                        .error(format!("Failed to save MCP server: {}", e));
                     return false;
                 }
 
@@ -6611,7 +6651,7 @@ impl EventLoop {
                 self.app_state.mcp_servers.push(server_info);
                 self.app_state
                     .toasts
-                    .success(&format!("Added HTTP MCP server: {}", name));
+                    .success(format!("Added HTTP MCP server: {}", name));
 
                 tracing::info!(
                     "Added HTTP MCP server: {} (url: {}, has_api_key: {})",
@@ -6734,20 +6774,20 @@ impl EventLoop {
 
         match action {
             InteractiveAction::SetProvider => {
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_provider(&item_id);
-                        self.app_state.provider = item_id.clone();
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_provider(&item_id);
+                    self.app_state.provider = item_id.clone();
                 }
                 return false;
             }
             InteractiveAction::SetModel => {
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_model(&item_id);
-                        self.app_state.model = item_id.clone();
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_model(&item_id);
+                    self.app_state.model = item_id.clone();
                 }
                 self.update_session_model(&item_id);
                 return false;
@@ -6869,7 +6909,7 @@ impl EventLoop {
                         } else {
                             self.app_state
                                 .toasts
-                                .error(&format!("Server not found: {}", item_id));
+                                .error(format!("Server not found: {}", item_id));
                         }
                     }
                 }
@@ -7068,7 +7108,7 @@ impl EventLoop {
                                 self.app_state.input.insert_str(&mention);
                                 self.app_state
                                     .toasts
-                                    .info(&format!("Agent @{} ready to use", agent_name));
+                                    .info(format!("Agent @{} ready to use", agent_name));
                             }
                             id if id.starts_with("project:") || id.starts_with("global:") => {
                                 // Insert @agent mention into input
@@ -7129,7 +7169,6 @@ impl EventLoop {
                     "agent_permissions" => {
                         use crate::interactive::builders::{
                             AgentLocation, NewAgentConfig, PermissionPreset,
-                            build_agent_confirm_selector,
                         };
                         // Handle permission selection
                         let preset = match item_id.as_str() {
@@ -7163,12 +7202,12 @@ impl EventLoop {
                                     if let Err(e) = self.save_agent_config(&config) {
                                         self.app_state
                                             .toasts
-                                            .error(&format!("Failed to save agent: {}", e));
+                                            .error(format!("Failed to save agent: {}", e));
                                     } else {
                                         let agent_name = config.name.clone();
                                         self.app_state
                                             .toasts
-                                            .success(&format!("Agent @{} created!", agent_name));
+                                            .success(format!("Agent @{} created!", agent_name));
                                         // Inject event into chat
                                         self.inject_agent_created_event(&agent_name);
                                     }
@@ -7259,19 +7298,19 @@ impl EventLoop {
                             "start" => {
                                 self.app_state
                                     .toasts
-                                    .info(&format!("Starting {}...", server_name));
+                                    .info(format!("Starting {}...", server_name));
                                 // TODO: Actually start the server via MCP integration
                             }
                             "stop" => {
                                 self.app_state
                                     .toasts
-                                    .info(&format!("Stopping {}...", server_name));
+                                    .info(format!("Stopping {}...", server_name));
                                 // TODO: Actually stop the server via MCP integration
                             }
                             "restart" => {
                                 self.app_state
                                     .toasts
-                                    .info(&format!("Restarting {}...", server_name));
+                                    .info(format!("Restarting {}...", server_name));
                                 // TODO: Actually restart the server via MCP integration
                             }
                             "auth" => {
@@ -7308,7 +7347,7 @@ impl EventLoop {
                                     self.app_state.mcp_servers.remove(pos);
                                     self.app_state
                                         .toasts
-                                        .success(&format!("Removed MCP server: {}", server_name));
+                                        .success(format!("Removed MCP server: {}", server_name));
                                 }
                             }
                             _ => {}
@@ -7342,7 +7381,7 @@ impl EventLoop {
                             {
                                 self.app_state
                                     .toasts
-                                    .info(&format!("Code: {}", flow.user_code));
+                                    .info(format!("Code: {}", flow.user_code));
                             }
                         }
                         if let Some(ref flow) = self.app_state.login_flow {
@@ -7542,7 +7581,7 @@ impl EventLoop {
     /// Handles the /transcript command - shows the full conversation.
     fn handle_transcript(&mut self) {
         if let Some(ref session) = self.cortex_session {
-            let mut output = format!("=== Session Transcript ===\n");
+            let mut output = "=== Session Transcript ===\n".to_string();
             output.push_str(&format!("Title: {}\n", session.title()));
             output.push_str(&format!("Messages: {}\n\n", session.message_count()));
 
@@ -7597,15 +7636,14 @@ impl EventLoop {
             for msg in session.messages() {
                 if msg.role == "assistant" {
                     // Check for file modification patterns in content
-                    if msg.content.contains("```diff")
+                    if (msg.content.contains("```diff")
                         || msg.content.contains("Edit:")
-                        || msg.content.contains("Create:")
+                        || msg.content.contains("Create:"))
+                        && (file.is_empty() || msg.content.contains(file))
                     {
-                        if file.is_empty() || msg.content.contains(file) {
-                            output.push_str(&msg.content);
-                            output.push_str("\n---\n");
-                            found_diffs = true;
-                        }
+                        output.push_str(&msg.content);
+                        output.push_str("\n---\n");
+                        found_diffs = true;
                     }
                 }
             }
@@ -8153,10 +8191,10 @@ impl EventLoop {
 
         // For now, generate a local share link (actual backend integration would go here)
         let session_id = session.id();
-        let short_id = if session_id.len() >= 8 {
+        let _short_id = if session_id.len() >= 8 {
             &session_id[..8]
         } else {
-            &session_id
+            session_id
         };
 
         let expires_str = format_duration(Some(share_duration));
@@ -8177,7 +8215,7 @@ impl EventLoop {
         self.add_system_message(&output);
         self.app_state
             .toasts
-            .info(&format!("Share expires in {}", expires_str));
+            .info(format!("Share expires in {}", expires_str));
     }
 
     // ========================================================================
@@ -8615,26 +8653,28 @@ impl EventLoop {
                 }
 
                 // Handle clicks in Questions view
-                if self.app_state.view == AppView::Questions && button == MouseButton::Left {
-                    if self.handle_question_click(x, y) {
-                        self.render(terminal)?;
-                        return Ok(());
-                    }
+                if self.app_state.view == AppView::Questions
+                    && button == MouseButton::Left
+                    && self.handle_question_click(x, y)
+                {
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 // Handle clicks in interactive mode (/settings, /mcp, etc.)
-                if self.app_state.is_interactive_mode() && button == MouseButton::Left {
-                    if let Some((action, item_id, item_ids)) = self.handle_interactive_click(x, y) {
-                        // Selection was made via click - handle it same as keyboard selection
-                        let keep_open = self
-                            .handle_interactive_selection(action, item_id, item_ids)
-                            .await;
-                        if !keep_open {
-                            self.app_state.exit_interactive_mode();
-                        }
-                        self.render(terminal)?;
-                        return Ok(());
+                if self.app_state.is_interactive_mode()
+                    && button == MouseButton::Left
+                    && let Some((action, item_id, item_ids)) = self.handle_interactive_click(x, y)
+                {
+                    // Selection was made via click - handle it same as keyboard selection
+                    let keep_open = self
+                        .handle_interactive_selection(action, item_id, item_ids)
+                        .await;
+                    if !keep_open {
+                        self.app_state.exit_interactive_mode();
                     }
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 if let Some(zone_id) = self.click_zones.find(x, y) {
@@ -8768,14 +8808,14 @@ impl EventLoop {
                     self.render(terminal)?;
                 }
                 // Handle hover effects for interactive mode (/settings, /mcp, etc.)
-                else if self.app_state.is_interactive_mode() {
-                    if let Some(state) = self.app_state.get_interactive_state_mut() {
-                        // Hit test using stored click zones
-                        let hit_idx = state.hit_test(x, y);
-                        if state.set_hover(hit_idx) {
-                            // Hover state changed, re-render
-                            self.render(terminal)?;
-                        }
+                else if self.app_state.is_interactive_mode()
+                    && let Some(state) = self.app_state.get_interactive_state_mut()
+                {
+                    // Hit test using stored click zones
+                    let hit_idx = state.hit_test(x, y);
+                    if state.set_hover(hit_idx) {
+                        // Hover state changed, re-render
+                        self.render(terminal)?;
                     }
                 }
             }
@@ -8901,7 +8941,7 @@ impl EventLoop {
         state.hovered = Some(idx);
 
         // Get the selected item to check if it's selectable
-        let item = match state.selected_item() {
+        let _item = match state.selected_item() {
             Some(item) if !item.disabled && !item.is_separator => item,
             _ => return None, // Click was on the interactive area but not a valid item
         };
@@ -9207,10 +9247,10 @@ impl EventLoop {
             };
 
             for col in col_start..=col_end {
-                if col < buf_area.width {
-                    if let Some(cell) = buf.cell_mut(ratatui::layout::Position::new(col, row)) {
-                        cell.set_bg(selection_bg);
-                    }
+                if col < buf_area.width
+                    && let Some(cell) = buf.cell_mut(ratatui::layout::Position::new(col, row))
+                {
+                    cell.set_bg(selection_bg);
                 }
             }
         }
@@ -9377,10 +9417,10 @@ impl EventLoop {
                     // Update the model in app state
                     self.app_state.model = model_id.clone();
                     // Update provider manager
-                    if let Some(pm) = &self.provider_manager {
-                        if let Ok(mut manager) = pm.try_write() {
-                            let _ = manager.set_model(&model_id);
-                        }
+                    if let Some(pm) = &self.provider_manager
+                        && let Ok(mut manager) = pm.try_write()
+                    {
+                        let _ = manager.set_model(&model_id);
                     }
                     // Save last used model to config
                     if let Ok(mut config) = crate::providers::config::CortexConfig::load() {
@@ -9585,11 +9625,9 @@ impl EventLoop {
                 CardAction::Custom(data) => {
                     tracing::debug!("Custom card action: {}", data);
                     // Parse custom actions (e.g., "fork:session_path", "delete:session_path")
-                    if data.starts_with("fork:") {
-                        let path = &data[5..];
+                    if let Some(path) = data.strip_prefix("fork:") {
                         self.add_system_message(&format!("Forking session: {}", path));
-                    } else if data.starts_with("delete:") {
-                        let path = &data[7..];
+                    } else if let Some(path) = data.strip_prefix("delete:") {
                         self.add_system_message(&format!("Deleting session: {}", path));
                     }
                 }
@@ -9605,10 +9643,10 @@ impl EventLoop {
                     // Integrate with permission manager to mark tool as approved
                     self.permission_manager.approve_once(&id);
                     // Clear pending approval in app state
-                    if let Some(ref pending) = self.app_state.pending_approval {
-                        if pending.tool_call_id == id {
-                            self.app_state.approve();
-                        }
+                    if let Some(ref pending) = self.app_state.pending_approval
+                        && pending.tool_call_id == id
+                    {
+                        self.app_state.approve();
                     }
                     self.add_system_message(&format!("Approved: {}", id));
                 }
@@ -9616,20 +9654,20 @@ impl EventLoop {
                     tracing::info!("Approval granted for session: {}", id);
                     // Mark as approved for the entire session
                     self.permission_manager.approve_for_session(&id);
-                    if let Some(ref pending) = self.app_state.pending_approval {
-                        if pending.tool_call_id == id {
-                            self.app_state.approve();
-                        }
+                    if let Some(ref pending) = self.app_state.pending_approval
+                        && pending.tool_call_id == id
+                    {
+                        self.app_state.approve();
                     }
                     self.add_system_message(&format!("Approved for session: {}", id));
                 }
                 ApprovalDecision::Rejected => {
                     tracing::info!("Approval rejected for: {}", id);
                     self.permission_manager.reject(&id);
-                    if let Some(ref pending) = self.app_state.pending_approval {
-                        if pending.tool_call_id == id {
-                            self.app_state.reject();
-                        }
+                    if let Some(ref pending) = self.app_state.pending_approval
+                        && pending.tool_call_id == id
+                    {
+                        self.app_state.reject();
                     }
                     self.add_system_message(&format!("Rejected: {}", id));
                 }
@@ -9657,10 +9695,10 @@ impl EventLoop {
             ModalAction::SelectModel(model_id) => {
                 self.app_state.model = model_id.clone();
                 // Update provider manager
-                if let Some(pm) = &self.provider_manager {
-                    if let Ok(mut manager) = pm.try_write() {
-                        let _ = manager.set_model(&model_id);
-                    }
+                if let Some(pm) = &self.provider_manager
+                    && let Ok(mut manager) = pm.try_write()
+                {
+                    let _ = manager.set_model(&model_id);
                 }
                 // Save last used model to config
                 if let Ok(mut config) = crate::providers::config::CortexConfig::load() {
@@ -9786,11 +9824,11 @@ impl EventLoop {
                 match CortexSession::delete(&session_id) {
                     Ok(_) => {
                         // If we're deleting the current session, clear it
-                        if let Some(ref session) = self.cortex_session {
-                            if session.id() == session_id {
-                                self.cortex_session = None;
-                                self.app_state.new_session();
-                            }
+                        if let Some(ref session) = self.cortex_session
+                            && session.id() == session_id
+                        {
+                            self.cortex_session = None;
+                            self.app_state.new_session();
                         }
                         // Remove from session history
                         self.app_state
@@ -9806,25 +9844,27 @@ impl EventLoop {
             ModalAction::RestartMcpServer(name) => {
                 // Implement MCP server restart
                 // Stop and then start the server
-                self.app_state
+                if let Some(s) = self
+                    .app_state
                     .mcp_servers
                     .iter_mut()
                     .find(|s| s.name == name)
-                    .map(|s| {
-                        s.status = crate::modal::mcp_manager::McpStatus::Starting;
-                    });
+                {
+                    s.status = crate::modal::mcp_manager::McpStatus::Starting;
+                }
                 // Simulate restart by setting to starting then running after a delay
                 // In a real implementation, this would call the MCP runtime
                 tracing::info!("MCP server restart requested: {}", name);
                 self.add_system_message(&format!("Restarting MCP server: {}", name));
                 // After some time, mark as running (simulated)
-                self.app_state
+                if let Some(s) = self
+                    .app_state
                     .mcp_servers
                     .iter_mut()
                     .find(|s| s.name == name)
-                    .map(|s| {
-                        s.status = crate::modal::mcp_manager::McpStatus::Running;
-                    });
+                {
+                    s.status = crate::modal::mcp_manager::McpStatus::Running;
+                }
             }
             ModalAction::StartMcpServer(name) => {
                 // Implement MCP server start
@@ -9947,7 +9987,7 @@ impl EventLoop {
                     self.add_system_message(&format!("MCP server not found: {}", name));
                 }
             }
-            ModalAction::AuthMcpServer { name, api_key } => {
+            ModalAction::AuthMcpServer { name, api_key: _ } => {
                 // Implement MCP server auth
                 if let Some(server) = self
                     .app_state
@@ -10348,7 +10388,7 @@ impl EventLoop {
                 let new_str = arguments.get("new_str")?.as_str()?;
 
                 // Read current file content
-                let current_content = std::fs::read_to_string(file_path).ok()?;
+                let _current_content = std::fs::read_to_string(file_path).ok()?;
 
                 // Generate a simple unified diff preview
                 let preview = format!(
