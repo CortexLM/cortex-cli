@@ -601,7 +601,7 @@ impl EventLoop {
 
             let mut final_content = String::new();
             let mut tool_calls_executed: Vec<String> = Vec::new();
-            let max_iterations = 10; // Prevent infinite loops
+            let max_iterations = 500; // Match default subagent iteration limit
 
             // Agentic loop - continues until no more tool calls
             for iteration in 0..max_iterations {
