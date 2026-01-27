@@ -267,8 +267,10 @@ export function AccessibilityHelp() {
       return;
     }
 
-    // Ctrl+Shift+? to open
-    if (e.ctrlKey && e.shiftKey && e.key === "?") {
+    // Ctrl+Shift+? to open (require ONLY Ctrl+Shift, not Alt or Meta)
+    // Note: We explicitly check for ctrlKey to avoid interfering with typing "?"
+    // which only requires Shift on most keyboard layouts
+    if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.key === "?") {
       e.preventDefault();
       setIsOpen(true);
       return;
