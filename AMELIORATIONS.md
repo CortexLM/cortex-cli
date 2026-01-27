@@ -20,6 +20,10 @@ Ce document analyse les fonctionnalités des concurrents (Droid/Factory.ai, Clau
 5. [OpenAI Codex - Fonctionnalités Manquantes](#5-openai-codex---fonctionnalités-manquantes)
 6. [Priorisation des Améliorations](#6-priorisation-des-améliorations)
 7. [Tableau Comparatif Complet](#7-tableau-comparatif-complet)
+8. [Nouvelles Découvertes - Mise à jour 2026-01-27](#8-nouvelles-découvertes---mise-à-jour-2026-01-27)
+9. [Tableau Comparatif Mis à Jour](#9-tableau-comparatif-mis-à-jour)
+10. [Nouvelles Priorisations](#10-nouvelles-priorisations)
+11. [Résumé des Gaps Critiques](#11-résumé-des-gaps-critiques)
 
 ---
 
@@ -737,4 +741,614 @@ You are the team's senior reviewer...
 ---
 
 *Document généré le 2026-01-27*
+*Dernière mise à jour: 2026-01-27*
 *Sources: docs.anthropic.com, docs.factory.ai, opencode.ai, github.com/openai/codex*
+
+---
+
+## 8. Nouvelles Découvertes - Mise à jour 2026-01-27
+
+Cette section contient les fonctionnalités supplémentaires découvertes lors de l'analyse approfondie des concurrents.
+
+### 8.1 Claude Code - Fonctionnalités Additionnelles
+
+#### 8.1.1 Hook Events System 🔴 CRITIQUE
+
+**Description:** Système de hooks complet avec 11 types d'événements différents.
+
+**Événements supportés:**
+| Événement | Description |
+|-----------|-------------|
+| `PreToolUse` | S'exécute avant les appels d'outils (peut les bloquer) |
+| `PermissionRequest` | S'exécute lors d'une demande de permission (peut allow/deny) |
+| `PostToolUse` | S'exécute après les appels d'outils |
+| `UserPromptSubmit` | S'exécute quand l'utilisateur soumet un prompt |
+| `Notification` | S'exécute lors des notifications |
+| `Stop` | S'exécute quand Claude termine sa réponse |
+| `SubagentStop` | S'exécute quand une tâche de subagent termine |
+| `PreCompact` | S'exécute avant une opération de compaction |
+| `Setup` | S'exécute avec `--init`, `--init-only`, ou `--maintenance` |
+| `SessionStart` | S'exécute au démarrage ou reprise de session |
+| `SessionEnd` | S'exécute à la fin de session |
+
+**Exemple de hook:**
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx prettier --write \"$file_path\""
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**Cas d'usage:**
+- Formatage automatique après édition
+- Notifications personnalisées
+- Logging de conformité
+- Protection de fichiers sensibles
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-hooks` mais pas tous les événements
+
+---
+
+#### 8.1.2 Parallel Task Execution (Async Workflows) 🔴 CRITIQUE
+
+**Description:** Exécution parallèle de subagents avec gestion en arrière-plan.
+
+**Fonctionnement:**
+- Ctrl+B pour lancer un subagent en arrière-plan
+- `/tasks` pour vérifier le statut des agents en cours
+- Affichage du progrès et utilisation des ressources
+
+**Cas d'usage idéaux:**
+- Recherche et analyse
+- Génération de documentation
+- Audits de sécurité
+- Tâches longues sans besoin d'input immédiat
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.1.3 Tasks System (Session-Scoped) 🟠 IMPORTANT
+
+**Description:** Système de gestion de tâches évoluant du simple "Todo" vers des tâches session-scoped.
+
+**Capacités:**
+- Gestion des dépendances complexes
+- Exécution parallèle de tâches
+- Spécifications persistantes au-delà d'une session
+- Gestion implicite des tâches simples
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.1.4 Plugin Marketplace 🟠 IMPORTANT
+
+**Description:** Marketplace officiel de plugins avec installation en une commande.
+
+**Fonctionnalités:**
+- Installation via `claude plugins install <name>`
+- Plugins validés par Anthropic
+- Ex: "Superpowers" - enforce TDD et planning structuré
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.1.5 @ Mentions et Fuzzy File Search 🟡 UTILE
+
+**Description:** Système de mentions pour ajouter rapidement du contexte.
+
+**Usage:**
+- `@` ouvre une recherche fuzzy sur les fichiers du workspace
+- Tab/Enter pour insérer le chemin dans le message
+- Support des répertoires en plus des fichiers
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.1.6 Web Search Tool 🟠 IMPORTANT
+
+**Description:** Outil de recherche web intégré (opt-in).
+
+**Configuration:**
+```toml
+[features]
+web_search_request = true
+
+[sandbox_workspace_write]
+network_access = true
+```
+
+**Statut Cortex-CLI:** ⚠️ Partiel (via MCP, pas intégré nativement)
+
+---
+
+#### 8.1.7 Prompt Editor (Ctrl+G) 🟡 UTILE
+
+**Description:** Édition de prompts longs dans un éditeur externe.
+
+- Ctrl+G ouvre $VISUAL ou $EDITOR
+- Facilite l'écriture de prompts complexes
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.1.8 Setting Sources Control 🟡 UTILE
+
+**Description:** Contrôle granulaire des sources de configuration.
+
+```bash
+claude --setting-sources user,project
+# Ignore local settings
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.1.9 JSON Schema Output 🟠 IMPORTANT
+
+**Description:** Obtenir des outputs JSON validés contre un schema.
+
+```bash
+claude -p --json-schema '{"type":"object","properties":{...}}' "query"
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.1.10 Betas Headers 🟡 UTILE
+
+**Description:** Activer des fonctionnalités beta via headers API.
+
+```bash
+claude --betas interleaved-thinking
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 8.2 Droid (Factory.ai) - Fonctionnalités Additionnelles
+
+#### 8.2.1 /share Command 🟠 IMPORTANT
+
+**Description:** Partager la session actuelle avec les membres de l'organisation.
+
+- Copie l'URL de partage dans le presse-papiers
+- Permet la collaboration sur les sessions
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.2 Autonomy Levels System 🔴 CRITIQUE
+
+**Description:** Système de niveaux d'autonomie pour contrôler les permissions.
+
+| Niveau | Description | Permissions |
+|--------|-------------|-------------|
+| (défaut) | Read-only reconnaissance | Lecture, git diffs, inspection |
+| `--auto low` | Safe edits | Créer/éditer fichiers, formatters |
+| `--auto medium` | Local development | Install deps, build/test, git commits |
+| `--auto high` | CI/CD & orchestration | Git push, deploy scripts |
+| `--skip-permissions-unsafe` | Sandboxes only | Aucune limite |
+
+**Usage:**
+```bash
+droid exec --auto medium "run tests and fix issues"
+```
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-execpolicy`
+
+---
+
+#### 8.2.3 Delegation URL 🟡 UTILE
+
+**Description:** Déléguer des sessions à Slack ou Linear.
+
+```bash
+droid exec --delegation-url <slack-or-linear-url> "task"
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.4 /statusline Command 🟡 UTILE
+
+**Description:** Configurer une status line personnalisée.
+
+- Peut importer PS1 depuis la config shell
+- Affichage d'informations contextuelles
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.5 /create-skill Command 🟠 IMPORTANT
+
+**Description:** Créer des skills personnalisées directement depuis le CLI.
+
+- Flow guidé pour la création
+- Exemples et best practices intégrés
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.6 /readiness-report Command 🟠 IMPORTANT
+
+**Description:** Générer un rapport de préparation agent.
+
+- Analyse la configuration
+- Vérifie les prérequis
+- Suggestions d'amélioration
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.7 /rewind-conversation Command 🟠 IMPORTANT
+
+**Description:** Annuler les changements récents dans la session.
+
+- Permet de revenir en arrière dans la conversation
+- Plus granulaire que undo simple
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.8 Bash Mode (!) 🟡 UTILE
+
+**Description:** Mode bash rapide avec toggle.
+
+- Press `!` quand l'input est vide
+- Exécute des commandes shell sans interprétation AI
+- Prompt change de `>` à `$`
+- Esc pour retourner au mode normal
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.9 Session Search 🟡 UTILE
+
+**Description:** Recherche dans le sélecteur de sessions.
+
+- Trouver rapidement des sessions passées
+- Filtrage par mots-clés
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.10 Image Compression 🟡 UTILE
+
+**Description:** Compression automatique des images avant upload.
+
+- Réduit la bande passante
+- Limite configurable pour éviter les erreurs 413
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.11 /wrapped Command 🟡 UTILE
+
+**Description:** Statistiques annuelles d'utilisation (Year-in-Review).
+
+- Usage de Droid
+- Badges gagnés
+- Préférences de modèles
+- Métriques de session
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.12 MCP Tools Individual Enable/Disable 🟡 UTILE
+
+**Description:** Activer/désactiver des outils MCP individuellement par serveur.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.2.13 Context Utilization Setting 🟡 UTILE
+
+**Description:** Afficher un indicateur d'utilisation des tokens dans la status bar.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 8.3 OpenCode - Fonctionnalités Additionnelles
+
+#### 8.3.1 Multi-Session Support 🟠 IMPORTANT
+
+**Description:** Exécuter plusieurs agents en parallèle sur le même projet.
+
+- Sessions indépendantes
+- Pas de conflit de contexte
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.3.2 75+ Model Providers 🟠 IMPORTANT
+
+**Description:** Support de plus de 75 providers de modèles via Models.dev.
+
+- Claude, GPT, Gemini, modèles locaux
+- GitHub Copilot login
+- ChatGPT Plus/Pro login
+
+**Statut Cortex-CLI:** ⚠️ Partiel via cortex-ollama et cortex-lmstudio
+
+---
+
+#### 8.3.3 Desktop App (Beta) 🟡 UTILE
+
+**Description:** Application desktop native en plus du terminal.
+
+- macOS, Windows, Linux
+- Interface graphique complète
+
+**Statut Cortex-CLI:** ❌ Non implémenté (cortex-gui existe mais différent)
+
+---
+
+#### 8.3.4 Privacy-First Architecture 🟡 UTILE
+
+**Description:** Architecture qui ne stocke aucune donnée code ou contexte.
+
+- Adapté aux environnements sensibles
+- Pas de télémétrie sur le code
+
+**Statut Cortex-CLI:** ⚠️ À vérifier
+
+---
+
+#### 8.3.5 Zen (Optimized Models) 🟡 UTILE
+
+**Description:** Set de modèles optimisés et validés pour les coding agents.
+
+- Benchmarkés spécifiquement pour coding
+- Performance consistante
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 8.4 OpenAI Codex - Fonctionnalités Additionnelles
+
+#### 8.4.1 Codex Cloud 🔴 CRITIQUE
+
+**Description:** Exécution de tâches dans le cloud avec environnements dédiés.
+
+```bash
+codex cloud exec --env ENV_ID "task"
+codex cloud exec --env ENV_ID --attempts 3 "task"
+```
+
+**Capacités:**
+- Best-of-N runs (1-4 attempts)
+- Environnements configurables
+- Application des changements en local
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.4.2 Resume System Avancé 🟠 IMPORTANT
+
+**Description:** Reprise de sessions avec options avancées.
+
+```bash
+codex resume          # Picker interactif
+codex resume --all    # Toutes les sessions
+codex resume --last   # Dernière session
+codex resume <ID>     # Session spécifique
+```
+
+**Statut Cortex-CLI:** ⚠️ Partiel via cortex-resume
+
+---
+
+#### 8.4.3 Approval Modes 🟠 IMPORTANT
+
+**Description:** Modes d'approbation configurables via `/approvals`.
+
+| Mode | Description |
+|------|-------------|
+| Auto (défaut) | Lecture/édition dans le working directory |
+| Read-only | Mode consultatif, pas de modifications |
+| Full Access | Accès complet machine + réseau |
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.4.4 Skills System 🟠 IMPORTANT
+
+**Description:** Capacités riches auto-découvertes.
+
+- Non exécutables manuellement
+- Chargées automatiquement selon contexte
+- Création via `/skills create`
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.4.5 Double-Escape Rewind 🟡 UTILE
+
+**Description:** Double Esc pour éditer le message précédent.
+
+- Esc une fois : prime le mode
+- Esc deux fois : éditer message précédent
+- Continuer Esc : remonter dans le transcript
+- Enter : fork depuis ce point
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.4.6 Queue Follow-up Prompts (Tab) 🟡 UTILE
+
+**Description:** Tab pour mettre en queue un prompt de suivi pendant l'exécution.
+
+- Enter : injecter instructions dans le tour actuel
+- Tab : queue pour le prochain tour
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.4.7 RULES.md Support 🟠 IMPORTANT
+
+**Description:** Fichier de règles distinctes du AGENTS.md.
+
+- Règles de comportement
+- Contraintes de projet
+- Conventions d'équipe
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 8.4.8 --add-dir Flag 🟡 UTILE
+
+**Description:** Exposer des répertoires additionnels en écriture.
+
+```bash
+codex --cd apps/frontend --add-dir ../backend --add-dir ../shared
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+---
+
+## 9. Tableau Comparatif Mis à Jour
+
+### 9.1 Nouvelles Fonctionnalités Découvertes
+
+| Fonctionnalité | Claude Code | Droid | OpenCode | Codex | Cortex-CLI |
+|----------------|:-----------:|:-----:|:--------:|:-----:|:----------:|
+| **Hook Events System** | ✅ 11 events | ✅ | ❌ | ❌ | ⚠️ |
+| **Async Parallel Tasks** | ✅ | ✅ | ❌ | ❌ | ❌ |
+| **Session-Scoped Tasks** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Plugin Marketplace** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **@ Mentions Search** | ✅ | ✅ | ❌ | ✅ | ❌ |
+| **JSON Schema Output** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Autonomy Levels** | ❌ | ✅ | ❌ | ✅ | ⚠️ |
+| **/share Command** | ✅ | ✅ | ✅ | ❌ | ❌ |
+| **Readiness Report** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Create Skill Wizard** | ❌ | ✅ | ❌ | ✅ | ❌ |
+| **Multi-Session Support** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **75+ Model Providers** | ❌ | ❌ | ✅ | ❌ | ⚠️ |
+| **Cloud Execution** | ❌ | ✅ | ❌ | ✅ | ❌ |
+| **RULES.md Support** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Bash Mode Toggle** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Image Compression** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Year Wrapped Stats** | ❌ | ✅ | ❌ | ❌ | ❌ |
+
+---
+
+## 10. Nouvelles Priorisations
+
+### 🔴 Priorité 1 Additionnelle
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Hook Events System complet | Claude Code | Élevé | Très élevé |
+| Async Parallel Tasks | Claude Code, Droid | Élevé | Très élevé |
+| Autonomy Levels System | Droid, Codex | Moyen | Élevé |
+| Codex Cloud Execution | Codex | Élevé | Élevé |
+
+### 🟠 Priorité 2 Additionnelle
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| /share Command | Claude Code, Droid, OpenCode | Moyen | Moyen |
+| JSON Schema Output | Claude Code | Moyen | Moyen |
+| Readiness Report | Droid | Moyen | Moyen |
+| Multi-Session Support | OpenCode | Élevé | Moyen |
+| RULES.md Support | Codex | Bas | Moyen |
+| Skills System | Codex, Droid | Moyen | Moyen |
+
+### 🟡 Priorité 3 Additionnelle
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| @ Mentions Search | Claude Code, Droid | Moyen | Bas |
+| Bash Mode Toggle | Droid | Bas | Bas |
+| Image Compression | Droid | Bas | Bas |
+| Prompt Editor (Ctrl+G) | Claude Code | Bas | Bas |
+| Year Wrapped Stats | Droid | Moyen | Bas |
+| --add-dir Flag | Codex | Bas | Bas |
+| Queue Follow-up (Tab) | Codex | Bas | Bas |
+
+---
+
+## 11. Résumé des Gaps Critiques
+
+### Fonctionnalités les Plus Demandées (par nombre de concurrents)
+
+1. **Plan/Spec Mode** - 4/4 concurrents (Claude Code, Droid, OpenCode, Codex)
+2. **Subagents/Multi-Agent** - 3/4 concurrents (Claude Code, Droid, Codex)
+3. **Custom Slash Commands** - 3/4 concurrents (Claude Code, Droid, OpenCode)
+4. **Hook Events System** - 2/4 concurrents (Claude Code, Droid)
+5. **Session Sharing** - 3/4 concurrents (Claude Code, Droid, OpenCode)
+6. **Undo/Redo/Rewind** - 3/4 concurrents (Claude Code, OpenCode, Codex)
+7. **Autonomy Levels** - 2/4 concurrents (Droid, Codex)
+
+### Fonctionnalités Uniques par Concurrent
+
+**Claude Code uniquement:**
+- Plugin Marketplace
+- Chrome/Browser Integration
+- Session Teleport
+- JSON Schema Output
+- Betas Headers
+
+**Droid uniquement:**
+- Jira/Notion/Slack Integration
+- Year Wrapped Statistics
+- Statusline Customization
+- Delegation URL
+
+**OpenCode uniquement:**
+- Multi-Session Parallel
+- 75+ Model Providers via Models.dev
+- Privacy-First Architecture
+- Zen Optimized Models
+
+**Codex uniquement:**
+- Codex Cloud Execution
+- RULES.md Support
+- Starlark Execution Policy
+- Shell Snapshot System
+
+---
+
+*Mise à jour effectuée le 2026-01-27*
