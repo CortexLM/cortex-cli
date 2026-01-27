@@ -3419,12 +3419,23 @@ impl EventLoop {
                     format!("Error: {}", error),
                 );
 
-                // If this is a Task tool, remove the subagent from display
+                // If this is a Task tool, update subagent status to Failed with error message
+                // Keep the subagent visible so users can see what error occurred
                 if name == "Task" || name == "task" {
                     let session_id = format!("subagent_{}", id);
-                    self.app_state.remove_subagent(&session_id);
-                    // Stop delegation mode if no more active subagents
-                    if !self.app_state.has_active_subagents() {
+                    let error_clone = error.clone();
+                    self.app_state.update_subagent(&session_id, |task| {
+                        task.status = SubagentDisplayStatus::Failed;
+                        task.error_message = Some(error_clone);
+                        task.current_activity = "Failed".to_string();
+                    });
+                    // Stop delegation mode if no more active (non-failed) subagents
+                    let has_running_subagents = self
+                        .app_state
+                        .active_subagents
+                        .iter()
+                        .any(|t| !t.status.is_terminal());
+                    if !has_running_subagents {
                         self.app_state.streaming.stop_delegation();
                     }
                 }
