@@ -807,6 +807,22 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     Ok(())
 }
 
+/// Format model name to be more user-friendly.
+///
+/// Strips date suffixes from model IDs like "claude-3-5-sonnet-20241022" to show "claude-3-5-sonnet".
+fn format_model_name(model: &str) -> String {
+    // Pattern: many model IDs end with a date like -20241022 or -20250514
+    // Strip the last part if it looks like a date (8 digits after a hyphen)
+    if let Some(last_hyphen) = model.rfind('-') {
+        let suffix = &model[last_hyphen + 1..];
+        // Check if suffix is an 8-digit date
+        if suffix.len() == 8 && suffix.chars().all(|c| c.is_ascii_digit()) {
+            return model[..last_hyphen].to_string();
+        }
+    }
+    model.to_string()
+}
+
 /// Filter sessions by date range.
 fn filter_sessions_by_date(
     sessions: Vec<cortex_engine::SessionInfo>,
@@ -997,7 +1013,9 @@ async fn list_sessions(
     println!("{:-<80}", "");
 
     for session in display_sessions.iter().take(display_limit) {
-        let model = session.model.as_deref().unwrap_or("unknown");
+        let raw_model = session.model.as_deref().unwrap_or("unknown");
+        // Format model name to be more user-friendly (strip date suffixes)
+        let model = format_model_name(raw_model);
         // Display timestamp in ISO8601 format with UTC timezone suffix for clarity
         let date = if let Ok(parsed) = chrono::DateTime::parse_from_rfc3339(&session.timestamp) {
             // Format as "YYYY-MM-DD HH:MM:SS UTC" for unambiguous timezone

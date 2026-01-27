@@ -942,7 +942,10 @@ async fn run_show(args: ShowArgs) -> Result<()> {
         } else {
             prompt.clone()
         };
-        println!("{preview}");
+        // Display each line with proper indentation to handle multi-line prompts
+        for line in preview.lines() {
+            println!("  {}", line);
+        }
     }
 
     Ok(())
