@@ -267,6 +267,10 @@ pub async fn body_limit_middleware(
 /// CORS configuration.
 /// Includes Access-Control-Max-Age header to allow browsers to cache
 /// preflight responses, reducing the number of OPTIONS requests.
+///
+/// Issue #2423: Handles the incompatibility between wildcard CORS origin (*)
+/// and credential requests. When credentials are needed, specific origins
+/// must be used instead of wildcards.
 pub fn cors_layer(origins: &[String]) -> tower_http::cors::CorsLayer {
     use tower_http::cors::{Any, CorsLayer};
 
@@ -275,17 +279,50 @@ pub fn cors_layer(origins: &[String]) -> tower_http::cors::CorsLayer {
     let max_age = std::time::Duration::from_secs(86400);
 
     if origins.is_empty() {
+        // Issue #2423: Using permissive() creates a CORS layer that allows
+        // any origin, but does NOT support credentials. This is intentional
+        // because Access-Control-Allow-Origin: * is incompatible with
+        // credentials: 'include' in fetch requests.
+        //
+        // If you need to support credentials, you must specify explicit
+        // origins using the cors_origins config option instead of using
+        // the permissive default.
         CorsLayer::permissive().max_age(max_age)
     } else {
-        let origins: Vec<HeaderValue> = origins
-            .iter()
-            .filter_map(|o| HeaderValue::from_str(o).ok())
-            .collect();
-        CorsLayer::new()
-            .allow_origin(origins)
-            .allow_methods(Any)
-            .allow_headers(Any)
-            .max_age(max_age)
+        // Issue #2423: Check for special "reflect" origin that mirrors
+        // the request origin. This allows credentials while being flexible.
+        let has_reflect = origins.iter().any(|o| o == "reflect" || o == "mirror");
+
+        if has_reflect {
+            // When "reflect" is specified, we allow credentials and will
+            // mirror the request's Origin header. This requires using
+            // allow_origin with a function that returns the request origin.
+            CorsLayer::new()
+                .allow_origin(tower_http::cors::AllowOrigin::mirror_request())
+                .allow_methods(Any)
+                .allow_headers(Any)
+                .allow_credentials(true)
+                .max_age(max_age)
+        } else {
+            // With specific origins, we can safely support credentials
+            let origins: Vec<HeaderValue> = origins
+                .iter()
+                .filter(|o| *o != "*") // Filter out wildcards when specific origins exist
+                .filter_map(|o| HeaderValue::from_str(o).ok())
+                .collect();
+
+            if origins.is_empty() {
+                // All origins were wildcards, fall back to permissive (no credentials)
+                CorsLayer::permissive().max_age(max_age)
+            } else {
+                CorsLayer::new()
+                    .allow_origin(origins)
+                    .allow_methods(Any)
+                    .allow_headers(Any)
+                    .allow_credentials(true) // Safe to enable with specific origins
+                    .max_age(max_age)
+            }
+        }
     }
 }
 

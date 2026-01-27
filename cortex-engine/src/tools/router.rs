@@ -178,18 +178,38 @@ impl ToolRouter {
     }
 
     /// Execute a tool.
+    ///
+    /// Issue #2420: When a tool is not found, instead of returning an error that
+    /// might cause infinite retry loops, we return an error ToolResult that the
+    /// model can understand and react to appropriately.
     pub async fn execute(
         &self,
         tool_name: &str,
         arguments: Value,
         context: &ToolContext,
     ) -> Result<ToolResult> {
-        let handler = self
-            .handlers
-            .get(tool_name)
-            .ok_or_else(|| CortexError::UnknownTool {
-                name: tool_name.to_string(),
-            })?;
+        // Issue #2420: Return an error result instead of causing a retry loop
+        // when the model calls a non-existent tool
+        let handler = match self.handlers.get(tool_name) {
+            Some(h) => h,
+            None => {
+                // Get list of available tools to help the model
+                let available_tools: Vec<&String> = self.handlers.keys().take(10).collect();
+                let error_message = format!(
+                    "Error: Tool '{}' does not exist. Available tools include: {}. \
+                     Please use only tools that are available.",
+                    tool_name,
+                    available_tools
+                        .iter()
+                        .map(|s| s.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                );
+
+                // Return as error result so model can understand and adjust
+                return Ok(ToolResult::error(error_message));
+            }
+        };
 
         handler.execute(arguments, context).await
     }

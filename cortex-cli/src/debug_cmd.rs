@@ -26,6 +26,11 @@ use cortex_protocol::ConversationId;
 /// Debug CLI for Cortex.
 #[derive(Debug, Parser)]
 pub struct DebugCli {
+    /// Suppress non-essential output (quiet mode).
+    /// Issue #2419: Debug commands now respect the --quiet flag.
+    #[arg(long, short = 'q', global = true)]
+    pub quiet: bool,
+
     #[command(subcommand)]
     pub subcommand: DebugSubcommand,
 }
@@ -2537,17 +2542,69 @@ fn get_cortex_home() -> PathBuf {
 
 impl DebugCli {
     /// Run the debug command.
+    ///
+    /// Issue #2419: Debug commands now respect the --quiet flag.
+    /// When quiet mode is enabled, only essential output (JSON, errors) is shown.
     pub async fn run(self) -> Result<()> {
+        // Pass quiet flag to subcommands that support it
+        let quiet = self.quiet;
+
         match self.subcommand {
-            DebugSubcommand::Config(args) => run_config(args).await,
-            DebugSubcommand::File(args) => run_file(args).await,
-            DebugSubcommand::Lsp(args) => run_lsp(args).await,
-            DebugSubcommand::Ripgrep(args) => run_ripgrep(args).await,
-            DebugSubcommand::Skill(args) => run_skill(args).await,
-            DebugSubcommand::Snapshot(args) => run_snapshot(args).await,
-            DebugSubcommand::Paths(args) => run_paths(args).await,
-            DebugSubcommand::System(args) => run_system(args).await,
-            DebugSubcommand::Wait(args) => run_wait(args).await,
+            DebugSubcommand::Config(mut args) => {
+                // In quiet mode, default to JSON output for machine parsing
+                if quiet && !args.json {
+                    args.json = true;
+                }
+                run_config(args).await
+            }
+            DebugSubcommand::File(mut args) => {
+                if quiet && !args.json {
+                    args.json = true;
+                }
+                run_file(args).await
+            }
+            DebugSubcommand::Lsp(mut args) => {
+                if quiet && !args.json {
+                    args.json = true;
+                }
+                run_lsp(args).await
+            }
+            DebugSubcommand::Ripgrep(mut args) => {
+                if quiet && !args.json {
+                    args.json = true;
+                }
+                run_ripgrep(args).await
+            }
+            DebugSubcommand::Skill(mut args) => {
+                if quiet && !args.json {
+                    args.json = true;
+                }
+                run_skill(args).await
+            }
+            DebugSubcommand::Snapshot(mut args) => {
+                if quiet && !args.json {
+                    args.json = true;
+                }
+                run_snapshot(args).await
+            }
+            DebugSubcommand::Paths(mut args) => {
+                if quiet && !args.json {
+                    args.json = true;
+                }
+                run_paths(args).await
+            }
+            DebugSubcommand::System(mut args) => {
+                if quiet && !args.json {
+                    args.json = true;
+                }
+                run_system(args).await
+            }
+            DebugSubcommand::Wait(mut args) => {
+                if quiet && !args.json {
+                    args.json = true;
+                }
+                run_wait(args).await
+            }
         }
     }
 }

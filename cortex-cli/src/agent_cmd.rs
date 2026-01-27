@@ -83,6 +83,11 @@ pub struct ShowArgs {
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
+
+    /// Output only definition properties (excludes runtime data like last_used, usage_count).
+    /// Use this flag when exporting an agent for re-import.
+    #[arg(long, alias = "export")]
+    pub definition_only: bool,
 }
 
 /// Arguments for create command.
@@ -1050,6 +1055,24 @@ async fn run_show(args: ShowArgs) -> Result<()> {
                     "path".to_string(),
                     serde_json::Value::String("builtin".to_string()),
                 );
+            }
+
+            // Issue #2417: Remove runtime properties when --definition-only is set
+            // This allows the output to be directly re-imported without errors
+            if args.definition_only {
+                // Remove runtime properties that shouldn't be in agent definitions
+                let runtime_properties = [
+                    "last_used",
+                    "usage_count",
+                    "created_at",
+                    "updated_at",
+                    "native",
+                    "source",
+                    "path",
+                ];
+                for prop in runtime_properties {
+                    map.remove(prop);
+                }
             }
         }
         let json = serde_json::to_string_pretty(&json_value)?;

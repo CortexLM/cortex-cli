@@ -4,7 +4,7 @@
 //! readline, history, and completion.
 
 use std::collections::VecDeque;
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, IsTerminal, Write};
 
 use serde::{Deserialize, Serialize};
 
@@ -293,7 +293,18 @@ impl<R: BufRead, W: Write> InputReader<R, W> {
     }
 
     /// Read confirmation.
+    ///
+    /// Issue #2413: Only accepts input when stdin is connected to an active TTY.
+    /// This prevents confirmation prompts from capturing input when the terminal
+    /// is unfocused or running in background (e.g., in tmux/screen).
     fn read_confirm(&mut self, config: &InputConfig) -> io::Result<InputResult> {
+        // Check if stdin is connected to a TTY before prompting for confirmation
+        // This prevents capturing input from unfocused terminals (#2413)
+        if !std::io::stdin().is_terminal() {
+            // If not a TTY, default to "no" for safety
+            return Ok(InputResult::new("", "no"));
+        }
+
         write!(self.writer, "{} [y/N]: ", config.prompt)?;
         self.writer.flush()?;
 

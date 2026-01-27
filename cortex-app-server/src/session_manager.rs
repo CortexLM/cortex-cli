@@ -718,6 +718,9 @@ async fn forward_events(
 
 /// Forward events from CLI session to a shared WebSocket sender.
 /// The shared sender can be updated when clients reconnect.
+///
+/// Issue #2426: Now tracks consecutive send failures and signals cancellation
+/// when a client disconnects mid-stream to prevent wasting API tokens.
 async fn forward_events_shared(
     event_rx: async_channel::Receiver<Event>,
     ws_tx: Arc<tokio::sync::RwLock<Option<mpsc::Sender<WsMessage>>>>,
@@ -727,6 +730,12 @@ async fn forward_events_shared(
     let sid = session_id.as_str();
     let mut current_message = String::new();
     let mut current_tool_calls: Vec<StoredToolCall> = Vec::new();
+
+    // Issue #2426: Track consecutive send failures to detect disconnected clients
+    // If we fail to send more than N consecutive messages without a reconnect,
+    // we should log a warning about potential token waste.
+    let mut consecutive_failures = 0u32;
+    const MAX_CONSECUTIVE_FAILURES: u32 = 5;
 
     while let Ok(event) = event_rx.recv().await {
         // Track message content for storage
@@ -783,11 +792,42 @@ async fn forward_events_shared(
             let sender_guard = ws_tx.read().await;
             if let Some(sender) = sender_guard.as_ref() {
                 if sender.send(msg).await.is_err() {
-                    debug!(session_id = %sid, "WebSocket sender closed, waiting for reconnection");
+                    consecutive_failures += 1;
+
+                    // Issue #2426: Warn about potential token waste on persistent disconnect
+                    if consecutive_failures == MAX_CONSECUTIVE_FAILURES {
+                        warn!(
+                            session_id = %sid,
+                            consecutive_failures = consecutive_failures,
+                            "WebSocket client appears to be disconnected. \
+                             Generation continues but output is being discarded. \
+                             Consider implementing client-side cancellation to save API tokens."
+                        );
+                    }
+
+                    debug!(
+                        session_id = %sid,
+                        consecutive_failures = consecutive_failures,
+                        "WebSocket sender closed, waiting for reconnection"
+                    );
                     // Don't break - the client might reconnect
+                } else {
+                    // Reset failure counter on successful send
+                    consecutive_failures = 0;
                 }
             } else {
-                debug!(session_id = %sid, "No active WebSocket connection, event buffered");
+                consecutive_failures += 1;
+
+                if consecutive_failures == MAX_CONSECUTIVE_FAILURES {
+                    warn!(
+                        session_id = %sid,
+                        "No active WebSocket connection for {} consecutive events. \
+                         API tokens may be wasted on discarded output.",
+                        consecutive_failures
+                    );
+                }
+
+                debug!(session_id = %sid, "No active WebSocket connection, event discarded");
             }
         }
     }

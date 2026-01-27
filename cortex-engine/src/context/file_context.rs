@@ -378,7 +378,13 @@ impl FileContextCollection {
     }
 
     /// Trim to fit within max tokens.
-    pub fn trim_to_fit(&mut self) {
+    ///
+    /// Issue #2422: Now logs a warning when files are dropped due to token limits.
+    /// Returns the number of files that were dropped.
+    pub fn trim_to_fit(&mut self) -> usize {
+        let original_count = self.contexts.len();
+        let mut dropped_files: Vec<String> = Vec::new();
+
         while self.token_count() > self.max_tokens && !self.contexts.is_empty() {
             // Remove lowest relevance file
             let lowest = self
@@ -392,9 +398,25 @@ impl FileContextCollection {
                 .map(|(k, _)| k.clone());
 
             if let Some(path) = lowest {
+                dropped_files.push(path.display().to_string());
                 self.contexts.remove(&path);
             }
         }
+
+        // Issue #2422: Log warning when files are dropped
+        let dropped_count = dropped_files.len();
+        if dropped_count > 0 {
+            tracing::warn!(
+                "Context truncated: {} of {} files dropped to fit {} token limit. \
+                 Dropped files: {}",
+                dropped_count,
+                original_count,
+                self.max_tokens,
+                dropped_files.join(", ")
+            );
+        }
+
+        dropped_count
     }
 
     /// Format all contexts for prompt.

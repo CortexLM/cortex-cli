@@ -587,6 +587,10 @@ fn init_terminal(options: &TerminalOptions) -> Result<()> {
 /// and by the panic hook. It disables all terminal features that were
 /// enabled during initialization.
 ///
+/// Issue #2424: Enhanced terminal restoration for Screen/tmux sessions.
+/// The function now sends additional escape sequences to properly reset
+/// terminal state in terminal multiplexers.
+///
 /// # Arguments
 ///
 /// * `alternate_screen` - Whether alternate screen was enabled
@@ -615,15 +619,33 @@ fn restore_terminal_impl(
         execute!(stdout, DisableBracketedPaste)?;
     }
 
-    // Disable mouse capture
+    // Issue #2424: Explicitly disable all mouse modes for tmux/screen compatibility
+    // Different terminal multiplexers use different mouse mode escape sequences
     if mouse_capture {
         execute!(stdout, DisableMouseCapture)?;
+
+        // Send explicit mouse mode disable sequences for terminal multiplexers
+        // These sequences ensure mouse reporting is fully disabled:
+        // - \x1b[?1000l - Disable X10 mouse reporting
+        // - \x1b[?1002l - Disable button event tracking
+        // - \x1b[?1003l - Disable any-event tracking
+        // - \x1b[?1006l - Disable SGR mouse mode
+        let _ =
+            std::io::Write::write_all(&mut stdout, b"\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l");
     }
 
     // Leave alternate screen
     if alternate_screen {
         execute!(stdout, LeaveAlternateScreen)?;
     }
+
+    // Issue #2424: Reset scroll region to full terminal height
+    // This fixes issues in tmux/screen where scroll region might be limited
+    let _ = std::io::Write::write_all(&mut stdout, b"\x1b[r");
+
+    // Issue #2424: Reset character set to default (G0)
+    // This fixes rendering issues when special character sets were enabled
+    let _ = std::io::Write::write_all(&mut stdout, b"\x1b(B");
 
     // Restore original terminal title if we saved one
     if restore_title {
@@ -633,6 +655,9 @@ fn restore_terminal_impl(
             }
         }
     }
+
+    // Issue #2424: Ensure all escape sequences are flushed before disabling raw mode
+    let _ = std::io::Write::flush(&mut stdout);
 
     // Disable raw mode
     disable_raw_mode()?;
