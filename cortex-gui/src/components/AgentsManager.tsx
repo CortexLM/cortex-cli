@@ -175,7 +175,8 @@ Guidelines for generating agents:
           model: state.config?.model || "anthropic/claude-sonnet-4",
           messages: [
             { role: "system", content: systemPrompt },
-            { role: "user", content: `Create an agent with the following description:\n\n${aiPrompt()}` }
+            // User message is internal - don't expose "Create an agent with..." to the user
+            { role: "user", content: aiPrompt() }
           ],
           tools: [{
             type: "function",
@@ -211,8 +212,148 @@ Guidelines for generating agents:
       setFormModel(agentConfig.model || "inherit");
       setFormPermission("default"); // Default permission mode for safety
       
-      // Switch to create mode to review
+      // Switch to create mode to review and validate tools
       setMode("create");
+    } catch (e) {
+      console.error("AI generation error:", e);
+      setAiError(e instanceof Error ? e.message : "Failed to generate agent");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  // Auto-save and return to list after AI generation creates valid agent
+  const generateAndSaveWithAI = async () => {
+    if (!aiPrompt().trim()) return;
+    
+    setGenerating(true);
+    setAiError(null);
+    
+    try {
+      // Use the completions API with function calling to generate agent config
+      const systemPrompt = `You are an AI assistant that helps create custom agent configurations for Cortex, an AI-powered coding assistant.
+
+When the user describes what kind of agent they want, you must generate a complete agent configuration by calling the generate_agent_config function.
+
+Guidelines for generating agents:
+1. Name should be lowercase, hyphenated, and descriptive (e.g., "code-reviewer", "security-auditor")
+2. Description should clearly explain when to use this agent
+3. Select appropriate tools based on what the agent needs to do:
+   - Read: For reading file contents
+   - Create: For creating new files
+   - Edit: For modifying existing files
+   - Glob: For finding files by pattern
+   - Grep: For searching file contents
+   - Execute: For running shell commands
+   - LS: For listing directories
+   - WebSearch: For searching the web
+   - FetchUrl: For fetching URL content
+   - TodoWrite: For managing todo lists
+4. Do NOT include tools that require user interaction/ask (the agent should work autonomously)
+5. The system prompt should be detailed and clearly define the agent's expertise, behavior, and guidelines`;
+
+      const res = await fetch(`${CORTEX_API_URL}/v1/chat/completions`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: state.config?.model || "anthropic/claude-sonnet-4",
+          messages: [
+            { role: "system", content: systemPrompt },
+            // User message is just the description - no "Create an agent with..." prefix
+            { role: "user", content: aiPrompt() }
+          ],
+          tools: [{
+            type: "function",
+            function: AGENT_GENERATION_FUNCTION
+          }],
+          tool_choice: { type: "function", function: { name: "generate_agent_config" } }
+        }),
+      });
+      
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to generate agent");
+      }
+      
+      const data = await res.json();
+      
+      // Extract the function call result
+      const choice = data.choices?.[0];
+      const toolCall = choice?.message?.tool_calls?.[0];
+      
+      if (!toolCall || toolCall.function?.name !== "generate_agent_config") {
+        throw new Error("AI did not return a valid agent configuration");
+      }
+      
+      // Parse the function arguments
+      const agentConfig = JSON.parse(toolCall.function.arguments);
+      
+      // Validate tools - filter to only valid tools
+      const validTools = (agentConfig.tools || []).filter((t: string) => 
+        AVAILABLE_TOOLS.some(at => at.id === t)
+      );
+      
+      // Create the agent definition
+      const agent: AgentDefinition = {
+        name: agentConfig.name || "",
+        description: agentConfig.description || "",
+        tools: validTools,
+        model: agentConfig.model || "inherit",
+        permissionMode: "default",
+        prompt: agentConfig.prompt || "",
+        scope: formScope(),
+      };
+      
+      // Validate required fields
+      if (!agent.name || !agent.description || !agent.prompt) {
+        // Fill form and let user complete
+        setFormName(agent.name);
+        setFormDescription(agent.description);
+        setFormPrompt(agent.prompt);
+        setFormTools(validTools);
+        setFormModel(agent.model);
+        setFormPermission("default");
+        setMode("create");
+        return;
+      }
+      
+      // Auto-save the agent
+      try {
+        const saveRes = await fetch(`${state.serverUrl}/api/v1/agents`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(agent),
+        });
+        
+        if (saveRes.ok) {
+          // Refresh agents list and go back to list view
+          await fetchAgents();
+          setMode("list");
+          resetForm();
+        } else {
+          // Save failed - show form for manual review
+          setFormName(agent.name);
+          setFormDescription(agent.description);
+          setFormPrompt(agent.prompt);
+          setFormTools(validTools);
+          setFormModel(agent.model);
+          setFormPermission("default");
+          setMode("create");
+          setAiError("Agent generated but failed to save. Please review and save manually.");
+        }
+      } catch (saveError) {
+        // Network error - show form for manual save
+        setFormName(agent.name);
+        setFormDescription(agent.description);
+        setFormPrompt(agent.prompt);
+        setFormTools(validTools);
+        setFormModel(agent.model);
+        setFormPermission("default");
+        setMode("create");
+        console.error("Failed to save agent:", saveError);
+      }
     } catch (e) {
       console.error("AI generation error:", e);
       setAiError(e instanceof Error ? e.message : "Failed to generate agent");
@@ -535,27 +676,46 @@ Guidelines for generating agents:
                 </div>
               </Show>
 
-              {/* Generate button */}
-              <button
-                onClick={generateWithAI}
-                disabled={!aiPrompt().trim() || generating()}
-                class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded transition-colors"
-                style={{ 
-                  background: aiPrompt().trim() && !generating() ? "var(--surface-raised)" : "var(--surface-base)",
-                  color: aiPrompt().trim() && !generating() ? "var(--text-base)" : "var(--text-weaker)",
-                  "border": "1px solid var(--border-base)"
-                }}
-              >
-                <Show when={generating()} fallback={<Icon name="bolt" size={16} />}>
-                  <Icon name="spinner" size={16} class="animate-spin" />
-                </Show>
-                <span class="text-sm">
-                  {generating() ? "Generating..." : "Generate Agent"}
-                </span>
-              </button>
+              {/* Generate buttons */}
+              <div class="flex gap-2">
+                {/* Auto-generate and save button - primary action */}
+                <button
+                  onClick={generateAndSaveWithAI}
+                  disabled={!aiPrompt().trim() || generating()}
+                  class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded transition-colors"
+                  style={{ 
+                    background: aiPrompt().trim() && !generating() ? "var(--surface-raised)" : "var(--surface-base)",
+                    color: aiPrompt().trim() && !generating() ? "var(--text-base)" : "var(--text-weaker)",
+                    "border": "1px solid var(--border-base)"
+                  }}
+                >
+                  <Show when={generating()} fallback={<Icon name="bolt" size={16} />}>
+                    <Icon name="spinner" size={16} class="animate-spin" />
+                  </Show>
+                  <span class="text-sm">
+                    {generating() ? "Creating Agent..." : "Create Agent"}
+                  </span>
+                </button>
+                
+                {/* Review before save button */}
+                <button
+                  onClick={generateWithAI}
+                  disabled={!aiPrompt().trim() || generating()}
+                  class="flex items-center justify-center gap-2 px-3 py-3 rounded transition-colors"
+                  style={{ 
+                    background: "transparent",
+                    color: aiPrompt().trim() && !generating() ? "var(--text-weak)" : "var(--text-weaker)",
+                    "border": "1px solid var(--border-weak)"
+                  }}
+                  title="Review the generated agent before saving"
+                >
+                  <Icon name="pen" size={14} />
+                  <span class="text-xs">Review</span>
+                </button>
+              </div>
 
               <p class="text-xs text-center" style={{ color: "var(--text-weaker)" }}>
-                You'll be able to review and edit before saving
+                Agent will be created automatically. Use "Review" to edit before saving.
               </p>
             </div>
           </Show>
