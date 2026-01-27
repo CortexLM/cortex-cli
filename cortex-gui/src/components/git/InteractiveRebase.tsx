@@ -678,25 +678,6 @@ export function InteractiveRebase(props: InteractiveRebaseProps) {
             </button>
           </div>
         </Show>
-
-        <Show when={isEditing()}>
-          <div class="flex items-center gap-1">
-            <button
-              class="p-1 rounded hover:bg-white/10 transition-colors"
-              onClick={() => saveMessageEdit(rowProps.commit.hash)}
-              title="Save"
-            >
-              <Icon name="check" class="w-4 h-4 text-green-400" />
-            </button>
-            <button
-              class="p-1 rounded hover:bg-white/10 transition-colors"
-              onClick={cancelMessageEdit}
-              title="Cancel"
-            >
-              <Icon name="xmark" class="w-4 h-4 text-red-400" />
-            </button>
-          </div>
-        </Show>
       </div>
     );
   };
