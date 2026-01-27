@@ -263,17 +263,21 @@ pub struct AgentInfo {
     pub color: Option<String>,
     /// Model override.
     pub model: Option<String>,
-    /// Tools configuration.
+    /// Tools configuration (tool_name -> enabled).
+    /// Empty means no tool-specific overrides.
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     pub tools: HashMap<String, bool>,
     /// Allowed tools.
     pub allowed_tools: Option<Vec<String>>,
     /// Denied tools.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub denied_tools: Vec<String>,
     /// Maximum turns.
     pub max_turns: Option<u32>,
     /// Can delegate to sub-agents.
     pub can_delegate: bool,
     /// Tags.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     /// Source of the agent.
     pub source: AgentSource,
@@ -613,20 +617,28 @@ fn load_agents_from_dir(dir: &Path, source: AgentSource) -> Result<Vec<AgentInfo
     Ok(agents)
 }
 
+/// Normalize line endings by converting CRLF to LF.
+/// This handles files with mixed line endings (common when editing on different OSes).
+fn normalize_line_endings(content: String) -> String {
+    // Replace all CRLF with LF to handle mixed line endings
+    content.replace("\r\n", "\n").replace('\r', "\n")
+}
+
 /// Read a file with automatic encoding detection (UTF-8 and UTF-16).
+/// Also normalizes line endings (CRLF -> LF) to handle mixed line endings.
 fn read_file_with_encoding(path: &Path) -> Result<String> {
     let bytes =
         std::fs::read(path).with_context(|| format!("Failed to read {}", path.display()))?;
 
     // Check for UTF-16 BOM and convert if needed
-    if bytes.starts_with(&[0xFF, 0xFE]) {
+    let content = if bytes.starts_with(&[0xFF, 0xFE]) {
         // UTF-16 LE BOM
         let u16_chars: Vec<u16> = bytes[2..]
             .chunks_exact(2)
             .map(|chunk| u16::from_le_bytes([chunk[0], chunk[1]]))
             .collect();
         String::from_utf16(&u16_chars)
-            .with_context(|| format!("Invalid UTF-16 LE content in {}", path.display()))
+            .with_context(|| format!("Invalid UTF-16 LE content in {}", path.display()))?
     } else if bytes.starts_with(&[0xFE, 0xFF]) {
         // UTF-16 BE BOM
         let u16_chars: Vec<u16> = bytes[2..]
@@ -634,16 +646,19 @@ fn read_file_with_encoding(path: &Path) -> Result<String> {
             .map(|chunk| u16::from_be_bytes([chunk[0], chunk[1]]))
             .collect();
         String::from_utf16(&u16_chars)
-            .with_context(|| format!("Invalid UTF-16 BE content in {}", path.display()))
+            .with_context(|| format!("Invalid UTF-16 BE content in {}", path.display()))?
     } else if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
         // UTF-8 BOM - skip it
         String::from_utf8(bytes[3..].to_vec())
-            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))
+            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))?
     } else {
         // Assume UTF-8
         String::from_utf8(bytes)
-            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))
-    }
+            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))?
+    };
+
+    // Normalize line endings to handle mixed CRLF/LF
+    Ok(normalize_line_endings(content))
 }
 
 /// Load an agent from a markdown file with YAML frontmatter.
@@ -871,7 +886,17 @@ async fn run_show(args: ShowArgs) -> Result<()> {
     }
 
     if args.json {
-        let json = serde_json::to_string_pretty(&agent)?;
+        // Create a custom JSON value to show "builtin" instead of null for native agents
+        let mut json_value = serde_json::to_value(agent)?;
+        if let serde_json::Value::Object(ref mut map) = json_value {
+            if agent.native && agent.path.is_none() {
+                map.insert(
+                    "path".to_string(),
+                    serde_json::Value::String("builtin".to_string()),
+                );
+            }
+        }
+        let json = serde_json::to_string_pretty(&json_value)?;
         println!("{json}");
         return Ok(());
     }
@@ -953,8 +978,10 @@ async fn run_show(args: ShowArgs) -> Result<()> {
         }
     }
 
-    if let Some(ref path) = agent.path {
-        println!("Path: {}", path.display());
+    match &agent.path {
+        Some(path) => println!("Path: {}", path.display()),
+        None if agent.native => println!("Path: (builtin)"),
+        None => {} // Non-native with no path shouldn't happen, but handle gracefully
     }
 
     if let Some(ref prompt) = agent.prompt {
@@ -1013,9 +1040,12 @@ async fn run_create(args: CreateArgs) -> Result<()> {
         }
     }
 
-    println!("Cortex Agent Creator");
-    println!("{}", "=".repeat(40));
-    println!();
+    // Only show banner in interactive mode
+    if !args.non_interactive {
+        println!("🤖 Cortex Agent Creator");
+        println!("{}", "=".repeat(40));
+        println!();
+    }
 
     // Get agent name
     let name = if let Some(ref n) = args.name {

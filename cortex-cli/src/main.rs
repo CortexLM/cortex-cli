@@ -1424,11 +1424,26 @@ async fn list_features() -> Result<()> {
 
 /// Check for special IP addresses that may have security implications.
 fn check_special_ip_address(host: &str) {
+    // Special handling for 0.0.0.0 - strong security warning
+    if host == "0.0.0.0" {
+        eprintln!();
+        eprintln!("=======================================================================");
+        eprintln!("  SECURITY WARNING: Binding to 0.0.0.0 (all network interfaces)");
+        eprintln!("=======================================================================");
+        eprintln!("  The server will be accessible from ANY device on your network.");
+        eprintln!("  This includes other computers, phones, and potentially the internet");
+        eprintln!("  if your firewall allows it.");
+        eprintln!();
+        eprintln!("  Recommendations:");
+        eprintln!("    - Use authentication if sensitive data is involved");
+        eprintln!("    - Ensure your firewall blocks external access to port");
+        eprintln!("    - Consider using 127.0.0.1 for local-only access");
+        eprintln!("=======================================================================");
+        eprintln!();
+        return;
+    }
+
     let special_addresses = [
-        (
-            "0.0.0.0",
-            "binds to all interfaces - accessible from network",
-        ),
         (
             "255.255.255.255",
             "broadcast address - not recommended for servers",
