@@ -1,0 +1,57 @@
+[package]
+name = "cortex-slack"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Slack integration for Cortex CLI - bot, OAuth, messaging"
+
+[lints]
+workspace = true
+
+[dependencies]
+# Async runtime
+tokio = { workspace = true }
+
+# HTTP/WebSocket
+reqwest = { workspace = true }
+url = { workspace = true }
+
+# Web framework for OAuth callback
+axum = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Error handling
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+
+# Logging/Tracing
+tracing = { workspace = true }
+
+# Security
+secrecy = { workspace = true }
+hmac = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+# Time
+chrono = { workspace = true }
+
+# Utilities
+uuid = { workspace = true }
+futures = { workspace = true }
+async-trait = { workspace = true }
+tokio-stream = { workspace = true }
+rand = { workspace = true }
+urlencoding = { workspace = true }
+
+# Internal crates
+cortex-keyring-store = { path = "../cortex-keyring-store" }
+
+[dev-dependencies]
+tokio-test = { workspace = true }
+tempfile = { workspace = true }

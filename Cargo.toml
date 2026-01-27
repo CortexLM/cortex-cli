@@ -78,6 +78,9 @@ members = [
     # CLI - Ollama Integration
     "cortex-ollama",
     
+    # CLI - Slack Integration
+    "cortex-slack",
+    
     # CLI - TUI
     "cortex-core",
     "cortex-tui",
@@ -218,6 +221,7 @@ cortex-linux-sandbox = { path = "cortex-linux-sandbox" }
 cortex-windows-sandbox = { path = "cortex-windows-sandbox" }
 cortex-lmstudio = { path = "cortex-lmstudio" }
 cortex-ollama = { path = "cortex-ollama" }
+cortex-slack = { path = "cortex-slack" }
 
 # Phase 3 - Codex-inspired crates
 cortex-collab = { path = "cortex-collab" }
