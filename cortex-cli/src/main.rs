@@ -536,6 +536,12 @@ struct ResumeCommand {
     #[arg(long = "all", default_value_t = false)]
     all: bool,
 
+    /// Do not persist session changes (incompatible with resume, will error).
+    /// This flag is invalid for `resume` command since resuming inherently
+    /// requires session persistence (#2197).
+    #[arg(long = "no-session", default_value_t = false)]
+    no_session: bool,
+
     #[clap(flatten)]
     config_overrides: CliConfigOverrides,
 }
@@ -969,6 +975,15 @@ fn generate_completions(shell: Shell) {
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     use cortex_protocol::ConversationId;
+
+    // Validate that --no-session is not used with resume (#2197)
+    if resume_cli.no_session {
+        anyhow::bail!(
+            "The --no-session flag is incompatible with the 'resume' command. \
+            Resuming a session inherently requires session persistence. \
+            If you want to start a new session without persistence, use 'cortex run --no-session' instead."
+        );
+    }
 
     let config = cortex_engine::Config::default();
 

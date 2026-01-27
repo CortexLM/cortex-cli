@@ -237,33 +237,47 @@ impl<'a> CortexInput<'a> {
     ///
     /// If not currently browsing history, starts from the most recent item.
     /// If already at the oldest item, stays there.
+    ///
+    /// Note: When running in terminal multiplexers (tmux/screen) with alternate
+    /// screen mode, arrow keys may sometimes be misinterpreted. Use Ctrl+P as
+    /// an alternative, or configure your multiplexer's escape-time setting (#2201).
     pub fn history_prev(&mut self) {
         if self.history.is_empty() {
             return;
         }
 
+        // Calculate new index with bounds checking to prevent wrapping issues (#2201)
         let new_index = match self.history_index {
             None => {
                 // Start browsing from most recent
-                self.history.len() - 1
+                self.history.len().saturating_sub(1)
             }
             Some(0) => {
-                // Already at oldest, stay there
+                // Already at oldest, stay there (don't wrap)
                 0
             }
             Some(idx) => {
-                // Move to older item
-                idx - 1
+                // Move to older item, ensuring we don't underflow
+                idx.saturating_sub(1)
             }
         };
 
-        self.history_index = Some(new_index);
-        self.set_text(&self.history[new_index].clone());
+        // Only update if the index actually changed or we're starting navigation
+        if self.history_index != Some(new_index) {
+            self.history_index = Some(new_index);
+            if let Some(text) = self.history.get(new_index) {
+                self.set_text(&text.clone());
+            }
+        }
     }
 
     /// Navigate to the next history item (Down key).
     ///
     /// If at the most recent item, clears the input and exits history browsing.
+    ///
+    /// Note: When running in terminal multiplexers (tmux/screen) with alternate
+    /// screen mode, arrow keys may sometimes be misinterpreted. Use Ctrl+N as
+    /// an alternative, or configure your multiplexer's escape-time setting (#2201).
     pub fn history_next(&mut self) {
         if self.history.is_empty() {
             return;
@@ -273,15 +287,18 @@ impl<'a> CortexInput<'a> {
             None => {
                 // Not browsing history, do nothing
             }
-            Some(idx) if idx >= self.history.len() - 1 => {
+            Some(idx) if idx >= self.history.len().saturating_sub(1) => {
                 // At most recent, exit history browsing and clear
                 self.history_index = None;
                 self.clear();
             }
             Some(idx) => {
-                // Move to more recent item
-                self.history_index = Some(idx + 1);
-                self.set_text(&self.history[idx + 1].clone());
+                // Move to more recent item with bounds checking (#2201)
+                let new_idx = (idx + 1).min(self.history.len().saturating_sub(1));
+                self.history_index = Some(new_idx);
+                if let Some(text) = self.history.get(new_idx) {
+                    self.set_text(&text.clone());
+                }
             }
         }
     }

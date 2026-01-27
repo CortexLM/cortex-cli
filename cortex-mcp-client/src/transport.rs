@@ -200,6 +200,9 @@ impl StdioTransport {
     }
 
     /// Reconnect with exponential backoff.
+    ///
+    /// Properly cleans up existing connections before each attempt to prevent
+    /// file descriptor leaks (#2198).
     async fn reconnect(&self) -> Result<()> {
         if !self.reconnect_config.enabled {
             return Err(anyhow!("Reconnection disabled"));
@@ -215,6 +218,22 @@ impl StdioTransport {
                 max = self.reconnect_config.max_attempts,
                 "Attempting reconnection"
             );
+
+            // Clean up any existing connection before attempting reconnect
+            // This prevents file descriptor leaks on repeated failures (#2198)
+            {
+                let mut process_guard = self.process.lock().await;
+                if let Some(mut child) = process_guard.take() {
+                    // Kill the process and wait for it to clean up
+                    let _ = child.kill().await;
+                    // Wait a short time for resources to be released
+                    drop(child);
+                }
+                self.connected.store(false, Ordering::SeqCst);
+            }
+
+            // Clear any stale pending responses
+            self.pending_responses.write().await.clear();
 
             match self.connect().await {
                 Ok(()) => {

@@ -320,6 +320,7 @@ fn message_to_event(message: &ExportMessage, turn_id: &mut u64, cwd: &PathBuf) -
             id: None,
             parent_id: None,
             message: message.content.clone(),
+            finish_reason: None,
         }),
         "tool" => {
             // Reconstruct tool result as ExecCommandEnd
@@ -349,6 +350,7 @@ fn message_to_event(message: &ExportMessage, turn_id: &mut u64, cwd: &PathBuf) -
                 id: None,
                 parent_id: None,
                 message: format!("[System] {}", message.content),
+                finish_reason: None,
             })
         }
         other => {
@@ -357,6 +359,7 @@ fn message_to_event(message: &ExportMessage, turn_id: &mut u64, cwd: &PathBuf) -
                 id: None,
                 parent_id: None,
                 message: format!("[{other}] {}", message.content),
+                finish_reason: None,
             })
         }
     };
