@@ -248,6 +248,7 @@ pub mod exec_cmd;
 pub mod export_cmd;
 pub mod feedback_cmd;
 pub mod github_cmd;
+pub mod gitlab_cmd;
 pub mod import_cmd;
 pub mod lock_cmd;
 pub mod login;

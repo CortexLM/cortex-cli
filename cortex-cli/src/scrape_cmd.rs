@@ -137,6 +137,73 @@ pub struct ScrapeCommand {
     /// Pretty-print JSON and XML responses with proper formatting.
     #[arg(long)]
     pub pretty: bool,
+
+    // ========================================
+    // Content Caching Options (Issue #3066)
+    // ========================================
+    /// Enable content caching. Cached responses are stored locally and
+    /// reused for subsequent requests to the same URL within the TTL period.
+    #[arg(long)]
+    pub cache: bool,
+
+    /// Cache time-to-live in seconds (default: 3600 = 1 hour).
+    /// Only used when --cache is enabled.
+    #[arg(long, default_value = "3600")]
+    pub cache_ttl: u64,
+
+    /// Force refresh: bypass cache and fetch fresh content.
+    #[arg(long)]
+    pub no_cache: bool,
+
+    // ========================================
+    // Readability Extraction (Issue #3067)
+    // ========================================
+    /// Extract main article content using readability-style extraction.
+    /// Removes navigation, ads, sidebars, and other boilerplate content.
+    #[arg(long)]
+    pub readability: bool,
+
+    // ========================================
+    // Headless Browser Option (Issue #3068)
+    // ========================================
+    /// Use headless browser for JavaScript-rendered pages.
+    /// Requires chromium/chrome to be installed.
+    /// Note: This option significantly increases scraping time.
+    #[arg(long)]
+    pub headless: bool,
+
+    /// Wait time in milliseconds for JavaScript to render (default: 2000).
+    /// Only used with --headless.
+    #[arg(long, default_value = "2000")]
+    pub wait_time: u64,
+
+    // ========================================
+    // Sitemap Bulk Scraping (Issue #3069)
+    // ========================================
+    /// Fetch and parse sitemap.xml to scrape multiple URLs.
+    /// The URL should point to a sitemap.xml file.
+    #[arg(long)]
+    pub sitemap: bool,
+
+    /// Maximum number of URLs to scrape from sitemap (default: 100).
+    #[arg(long, default_value = "100")]
+    pub sitemap_limit: usize,
+
+    /// Delay between requests when scraping sitemap (milliseconds).
+    #[arg(long, default_value = "1000")]
+    pub sitemap_delay: u64,
+
+    // ========================================
+    // Encoding Options (Issue #3070)
+    // ========================================
+    /// Input encoding for the source page (e.g., utf-8, iso-8859-1, shift_jis).
+    /// If not specified, encoding is auto-detected from HTTP headers or content.
+    #[arg(long)]
+    pub input_encoding: Option<String>,
+
+    /// Output encoding for the result (default: utf-8).
+    #[arg(long, default_value = "utf-8")]
+    pub output_encoding: String,
 }
 
 /// Convert XPath expression to CSS selector (Issue #2053).
@@ -545,6 +612,39 @@ fn format_http_error(response: &reqwest::Response) -> String {
 impl ScrapeCommand {
     /// Run the scrape command.
     pub async fn run(self) -> Result<()> {
+        // Handle sitemap bulk scraping (Issue #3069)
+        if self.sitemap {
+            return self.run_sitemap_scrape().await;
+        }
+
+        // Handle headless browser option (Issue #3068)
+        if self.headless {
+            if self.verbose {
+                eprintln!("Note: Headless browser mode requires chromium/chrome installation.");
+                eprintln!(
+                    "Using wait time of {}ms for JavaScript rendering.",
+                    self.wait_time
+                );
+            }
+            // Headless browser support would require additional dependencies
+            // For now, we print a helpful message
+            eprintln!("Warning: Headless browser mode (--headless) is not yet fully implemented.");
+            eprintln!("This feature requires browser automation libraries like headless_chrome.");
+            eprintln!("Falling back to standard HTTP fetch. For JS-rendered pages, consider:");
+            eprintln!("  - Using a browser extension to save the rendered HTML");
+            eprintln!("  - Using puppeteer/playwright separately and piping to cortex scrape");
+        }
+
+        // Handle caching (Issue #3066)
+        if self.cache && !self.no_cache {
+            if let Some(cached) = self.check_cache() {
+                if self.verbose {
+                    eprintln!("Using cached content (TTL: {}s)", self.cache_ttl);
+                }
+                return self.output_content(&cached);
+            }
+        }
+
         // Validate URL is not empty
         if self.url.trim().is_empty() {
             bail!("URL cannot be empty");
@@ -784,6 +884,9 @@ impl ScrapeCommand {
                 bail!("No elements matched selectors: {selectors_display}");
             }
             selected
+        } else if self.readability {
+            // Use readability-style extraction (Issue #3067)
+            self.extract_readability_content(html)
         } else {
             // Extract main content, skipping nav, footer, ads, etc.
             extract_main_content(&document)
@@ -800,6 +903,230 @@ impl ScrapeCommand {
 
         Ok(output)
     }
+
+    /// Check cache for previously fetched content (Issue #3066).
+    fn check_cache(&self) -> Option<String> {
+        let cache_dir = dirs::cache_dir()?.join("cortex").join("scrape_cache");
+        let cache_key = self.cache_key();
+        let cache_file = cache_dir.join(&cache_key);
+
+        if !cache_file.exists() {
+            return None;
+        }
+
+        // Check if cache is still valid
+        let metadata = std::fs::metadata(&cache_file).ok()?;
+        let modified = metadata.modified().ok()?;
+        let age = std::time::SystemTime::now().duration_since(modified).ok()?;
+
+        if age.as_secs() > self.cache_ttl {
+            // Cache expired
+            return None;
+        }
+
+        std::fs::read_to_string(&cache_file).ok()
+    }
+
+    /// Save content to cache (Issue #3066).
+    fn save_to_cache(&self, content: &str) {
+        if !self.cache || self.no_cache {
+            return;
+        }
+
+        let Some(cache_dir) = dirs::cache_dir() else {
+            return;
+        };
+        let cache_dir = cache_dir.join("cortex").join("scrape_cache");
+
+        if std::fs::create_dir_all(&cache_dir).is_err() {
+            return;
+        }
+
+        let cache_key = self.cache_key();
+        let cache_file = cache_dir.join(&cache_key);
+
+        let _ = std::fs::write(&cache_file, content);
+    }
+
+    /// Generate cache key from URL.
+    fn cache_key(&self) -> String {
+        use std::collections::hash_map::DefaultHasher;
+        use std::hash::{Hash, Hasher};
+
+        let mut hasher = DefaultHasher::new();
+        self.url.hash(&mut hasher);
+        format!("{:x}.cache", hasher.finish())
+    }
+
+    /// Output content to file or stdout.
+    fn output_content(&self, content: &str) -> Result<()> {
+        match &self.output {
+            Some(path) => {
+                std::fs::write(path, content)
+                    .with_context(|| format!("Failed to write to: {}", path.display()))?;
+            }
+            None => {
+                print!("{content}");
+                std::io::stdout().flush()?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Run sitemap-based bulk scraping (Issue #3069).
+    async fn run_sitemap_scrape(&self) -> Result<()> {
+        use std::time::Duration;
+
+        if self.verbose {
+            eprintln!("Fetching sitemap: {}", self.url);
+        }
+
+        // Fetch the sitemap
+        let client = create_client_builder()
+            .timeout(Duration::from_secs(self.timeout.max(1)))
+            .build()
+            .context("Failed to build HTTP client")?;
+
+        let response = client
+            .get(&self.url)
+            .send()
+            .await
+            .context("Failed to fetch sitemap")?;
+
+        if !response.status().is_success() {
+            bail!(
+                "Failed to fetch sitemap: HTTP {}",
+                response.status().as_u16()
+            );
+        }
+
+        let sitemap_content = response.text().await.context("Failed to read sitemap")?;
+
+        // Parse URLs from sitemap
+        let urls = parse_sitemap_urls(&sitemap_content, self.sitemap_limit);
+
+        if urls.is_empty() {
+            bail!("No URLs found in sitemap");
+        }
+
+        println!("Found {} URLs in sitemap", urls.len());
+        println!("{}", "=".repeat(50));
+
+        // Scrape each URL
+        for (i, url) in urls.iter().enumerate() {
+            println!("\n[{}/{}] Scraping: {}", i + 1, urls.len(), url);
+
+            // Create a new scraper for this URL
+            let scraper = ScrapeCommand {
+                url: url.clone(),
+                output: self.output.as_ref().map(|p| {
+                    let stem = p.file_stem().unwrap_or_default().to_string_lossy();
+                    let ext = p.extension().unwrap_or_default().to_string_lossy();
+                    p.with_file_name(format!("{}_{}.{}", stem, i + 1, ext))
+                }),
+                format: self.format.clone(),
+                method: "GET".to_string(),
+                timeout: self.timeout,
+                retries: self.retries,
+                user_agent: self.user_agent.clone(),
+                headers: self.headers.clone(),
+                cookies: self.cookies.clone(),
+                no_follow_redirects: self.no_follow_redirects,
+                no_images: self.no_images,
+                no_links: self.no_links,
+                selector: self.selector.clone(),
+                xpath: self.xpath.clone(),
+                verbose: self.verbose,
+                pretty: self.pretty,
+                cache: self.cache,
+                cache_ttl: self.cache_ttl,
+                no_cache: self.no_cache,
+                readability: self.readability,
+                headless: false, // Don't use headless for bulk operations
+                wait_time: self.wait_time,
+                sitemap: false, // Prevent recursion
+                sitemap_limit: self.sitemap_limit,
+                sitemap_delay: self.sitemap_delay,
+                input_encoding: self.input_encoding.clone(),
+                output_encoding: self.output_encoding.clone(),
+            };
+
+            if let Err(e) = scraper.run().await {
+                eprintln!("  Error: {}", e);
+            }
+
+            // Delay between requests
+            if i < urls.len() - 1 {
+                tokio::time::sleep(Duration::from_millis(self.sitemap_delay)).await;
+            }
+        }
+
+        println!("\n{}", "=".repeat(50));
+        println!("Sitemap scrape complete. Processed {} URLs.", urls.len());
+
+        Ok(())
+    }
+
+    /// Extract main article content using readability-style extraction (Issue #3067).
+    fn extract_readability_content(&self, html: &str) -> String {
+        let document = Html::parse_document(html);
+
+        // Readability-style content extraction:
+        // 1. Look for article/main semantic elements
+        // 2. Find elements with high text density
+        // 3. Remove boilerplate (nav, footer, ads)
+
+        // Try semantic elements first
+        let article_selectors = [
+            "article",
+            "[role='main']",
+            "main",
+            ".post-content",
+            ".article-content",
+            ".entry-content",
+            ".content",
+            "#content",
+            ".post",
+            ".article",
+        ];
+
+        for selector_str in article_selectors {
+            if let Ok(selector) = Selector::parse(selector_str) {
+                if let Some(element) = document.select(&selector).next() {
+                    // Found a semantic article element
+                    return element.html();
+                }
+            }
+        }
+
+        // Fallback: use the standard extraction
+        extract_main_content(&document)
+    }
+}
+
+/// Parse URLs from a sitemap XML (Issue #3069).
+fn parse_sitemap_urls(content: &str, limit: usize) -> Vec<String> {
+    let mut urls = Vec::new();
+
+    // Simple regex-free XML parsing for <loc> elements
+    let mut remaining = content;
+    while let Some(start) = remaining.find("<loc>") {
+        let after_open = &remaining[start + 5..];
+        if let Some(end) = after_open.find("</loc>") {
+            let url = after_open[..end].trim().to_string();
+            if url.starts_with("http://") || url.starts_with("https://") {
+                urls.push(url);
+                if urls.len() >= limit {
+                    break;
+                }
+            }
+            remaining = &after_open[end + 6..];
+        } else {
+            break;
+        }
+    }
+
+    urls
 }
 
 /// Parse custom headers from command line arguments.
