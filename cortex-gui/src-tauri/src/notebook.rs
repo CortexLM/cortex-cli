@@ -6,7 +6,7 @@
 use crate::repl::{KernelEvent, KernelInfo, KernelManager};
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
-use tauri::{AppHandle, Manager, command};
+use tauri::{AppHandle, Emitter, Manager, command};
 use tokio::sync::mpsc;
 use tracing::{info, warn};
 

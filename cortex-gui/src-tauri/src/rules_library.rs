@@ -177,6 +177,15 @@ pub async fn rules_write_file(path: String, content: String) -> Result<(), Strin
     Ok(())
 }
 
+/// Save content to a .rules file (alias for rules_write_file)
+///
+/// This provides a consistent naming convention with the frontend
+/// which expects `rules_save_file` for saving operations.
+#[tauri::command]
+pub async fn rules_save_file(path: String, content: String) -> Result<(), String> {
+    rules_write_file(path, content).await
+}
+
 /// Delete a .rules file from the filesystem
 #[tauri::command]
 pub async fn rules_delete_file(path: String) -> Result<(), String> {

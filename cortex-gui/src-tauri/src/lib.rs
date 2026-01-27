@@ -1247,6 +1247,24 @@ pub fn run() {
             git::git_remote_add,
             git::git_remote_remove,
             git::git_remote_rename,
+            // Testing stop command (for stopping tests in terminal)
+            testing::testing_stop,
+            // Extension update command
+            extensions::update_extension,
+            // Profile management commands
+            settings::profiles_save,
+            settings::profiles_load,
+            // Remote port forwarding commands
+            remote::commands::remote_forward_port,
+            remote::commands::remote_stop_forward,
+            remote::commands::tunnel_close,
+            // SSH profile management commands
+            ssh_terminal::ssh_save_profile,
+            ssh_terminal::ssh_delete_profile,
+            ssh_terminal::ssh_generate_profile_id,
+            ssh_terminal::ssh_list_profiles,
+            // Rules file save command (alias for write)
+            rules_library::rules_save_file,
         ])
         .setup(move |app| {
             app.manage(window::WindowManagerState::new());
