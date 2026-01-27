@@ -729,6 +729,9 @@ impl AppRunner {
             event_loop = event_loop.with_unified_executor(executor);
         }
 
+        // Load persisted MCP server configurations
+        event_loop.load_mcp_servers();
+
         // Handle initial prompt if provided
         if let Some(prompt) = self.initial_prompt {
             tracing::debug!("Initial prompt queued: {}", prompt);
@@ -829,6 +832,9 @@ impl AppRunner {
             .with_session(session_bridge)
             .with_tool_registry(tool_registry);
 
+        // Load persisted MCP server configurations
+        event_loop.load_mcp_servers();
+
         // Handle initial prompt if provided
         if let Some(prompt) = self.initial_prompt {
             tracing::debug!("Initial prompt queued: {}", prompt);
@@ -900,6 +906,9 @@ impl AppRunner {
 
         // Create event loop WITHOUT session bridge
         let mut event_loop = EventLoop::new(app_state);
+
+        // Load persisted MCP server configurations
+        event_loop.load_mcp_servers();
 
         // Run the event loop
         let result = event_loop.run(&mut terminal).await;
