@@ -59,6 +59,12 @@ pub enum CortexError {
     #[error("Rate limit: {0}")]
     RateLimit(String),
 
+    #[error("Rate limit exceeded, retry after {retry_after_secs} seconds: {message}")]
+    RateLimitWithRetryAfter {
+        message: String,
+        retry_after_secs: u64,
+    },
+
     // Model errors
     #[error("Model error: {0}")]
     Model(String),
@@ -218,9 +224,20 @@ impl CortexError {
                 | Self::Timeout
                 | Self::RateLimitExceeded
                 | Self::RateLimit(_)
+                | Self::RateLimitWithRetryAfter { .. }
                 | Self::ConnectionFailed { .. }
                 | Self::BackendUnavailable(_)
         )
+    }
+
+    /// Get the retry-after value in seconds if this is a rate limit error with that info.
+    pub fn retry_after_secs(&self) -> Option<u64> {
+        match self {
+            Self::RateLimitWithRetryAfter {
+                retry_after_secs, ..
+            } => Some(*retry_after_secs),
+            _ => None,
+        }
     }
 
     /// Check if this error indicates authentication issues.

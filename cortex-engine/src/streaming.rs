@@ -2,6 +2,9 @@
 //!
 //! Provides utilities for handling streaming responses from LLMs
 //! including delta processing, buffering, and event handling.
+//!
+//! All functions use safe array access with `.get()` and proper error handling
+//! to prevent index out of bounds panics on malformed API responses.
 
 use std::collections::VecDeque;
 use std::pin::Pin;
@@ -71,6 +74,9 @@ pub enum StreamEvent {
     ErrorInfo { message: String },
     /// Error occurred (tuple variant for convenience).
     Error(String),
+    /// Empty response (no choices in API response).
+    /// This handles malformed/truncated API responses gracefully instead of panicking.
+    EmptyResponse { message: String },
 }
 
 /// Stream state.
@@ -257,7 +263,9 @@ impl StreamProcessor {
             StreamEvent::Done { .. } => {
                 self.state = StreamState::Complete;
             }
-            StreamEvent::Error(_) | StreamEvent::ErrorInfo { .. } => {
+            StreamEvent::Error(_)
+            | StreamEvent::ErrorInfo { .. }
+            | StreamEvent::EmptyResponse { .. } => {
                 self.state = StreamState::Error;
             }
             StreamEvent::Delta(delta) => {

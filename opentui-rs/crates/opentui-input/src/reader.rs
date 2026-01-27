@@ -299,6 +299,10 @@ impl InputReader {
 
     /// Checks if an event is available without blocking.
     ///
+    /// Note: If stdin is in non-blocking mode and returns EAGAIN repeatedly,
+    /// this function will properly return false instead of busy-looping.
+    /// Callers should use `poll()` with a timeout for efficient waiting.
+    ///
     /// # Errors
     ///
     /// Returns an error if the reader is not initialized or if an I/O error occurs.
@@ -308,6 +312,61 @@ impl InputReader {
         }
 
         Ok(event::poll(Duration::ZERO)?)
+    }
+
+    /// Polls for an event with automatic backoff to prevent CPU spin.
+    ///
+    /// This method is designed to avoid busy-looping when stdin is in non-blocking
+    /// mode and repeatedly returns EAGAIN/WouldBlock. It introduces a small delay
+    /// between poll attempts to reduce CPU usage.
+    ///
+    /// # Arguments
+    ///
+    /// * `timeout` - Maximum time to wait for an event
+    /// * `backoff` - Minimum delay between poll attempts (recommended: 1-10ms)
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the reader is not initialized or if an I/O error occurs.
+    pub fn poll_with_backoff(
+        &self,
+        timeout: Duration,
+        backoff: Duration,
+    ) -> InputResult<Option<Event>> {
+        if !self.initialized {
+            return Err(InputError::NotInitialized);
+        }
+
+        let start = std::time::Instant::now();
+
+        loop {
+            // Check if event is available
+            match event::poll(Duration::from_millis(1)) {
+                Ok(true) => {
+                    let crossterm_event = event::read()?;
+                    return Ok(Some(crossterm_event.into()));
+                }
+                Ok(false) => {
+                    // No event available - check if timeout exceeded
+                    if start.elapsed() >= timeout {
+                        return Ok(None);
+                    }
+                    // Small sleep to prevent CPU spin on EAGAIN
+                    std::thread::sleep(backoff);
+                }
+                Err(e) => {
+                    // Check for WouldBlock/EAGAIN (treat as "no event available")
+                    if e.kind() == io::ErrorKind::WouldBlock {
+                        if start.elapsed() >= timeout {
+                            return Ok(None);
+                        }
+                        std::thread::sleep(backoff);
+                    } else {
+                        return Err(InputError::Io(e));
+                    }
+                }
+            }
+        }
     }
 
     /// Drains all currently available events.

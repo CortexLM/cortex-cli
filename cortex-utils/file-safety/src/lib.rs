@@ -251,6 +251,90 @@ pub fn is_special_path(path: &Path) -> bool {
     false
 }
 
+/// Atomically write content to a file.
+///
+/// This function prevents file corruption if the process is killed during write.
+/// It works by:
+/// 1. Writing to a temporary file in the same directory
+/// 2. Syncing the temporary file to disk (fsync)
+/// 3. Atomically renaming the temp file to the target path
+///
+/// This ensures that the target file either has the old content or the new content,
+/// never a partial/corrupt state.
+///
+/// # Arguments
+///
+/// * `path` - The target file path
+/// * `content` - The content to write
+///
+/// # Returns
+///
+/// * `Ok(())` on success
+/// * `Err(std::io::Error)` on failure
+///
+/// # Examples
+///
+/// ```no_run
+/// use cortex_utils_file_safety::atomic_write;
+/// use std::path::Path;
+///
+/// atomic_write(Path::new("config.toml"), b"key = \"value\"\n").expect("Failed to write");
+/// ```
+pub fn atomic_write(path: &Path, content: &[u8]) -> Result<(), std::io::Error> {
+    use std::fs::{File, OpenOptions};
+    use std::io::Write;
+
+    // Get parent directory for temp file
+    let parent = path.parent().unwrap_or(Path::new("."));
+
+    // Create parent directory if it doesn't exist
+    std::fs::create_dir_all(parent)?;
+
+    // Generate temp file name in the same directory
+    let temp_name = format!(
+        ".{}.tmp.{}",
+        path.file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("config"),
+        std::process::id()
+    );
+    let temp_path = parent.join(&temp_name);
+
+    // Write to temp file
+    {
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .open(&temp_path)?;
+
+        file.write_all(content)?;
+
+        // Sync to disk to ensure data is written before rename
+        file.sync_all()?;
+    }
+
+    // Atomic rename (on POSIX systems, rename is atomic if src and dst are on same filesystem)
+    std::fs::rename(&temp_path, path)?;
+
+    // On some systems, we may want to sync the directory too
+    #[cfg(unix)]
+    {
+        if let Ok(dir) = File::open(parent) {
+            let _ = dir.sync_all();
+        }
+    }
+
+    Ok(())
+}
+
+/// Atomically write a string to a file.
+///
+/// Convenience wrapper around [`atomic_write`] for string content.
+pub fn atomic_write_string(path: &Path, content: &str) -> Result<(), std::io::Error> {
+    atomic_write(path, content.as_bytes())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -352,5 +436,61 @@ mod tests {
         assert!(is_special_path(Path::new("NUL")));
         assert!(is_special_path(Path::new("COM1")));
         assert!(!is_special_path(Path::new("C:\\Users\\test\\file.txt")));
+    }
+
+    #[test]
+    fn test_atomic_write() {
+        let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
+        let file_path = temp_dir.path().join("test_config.toml");
+
+        let content = "key = \"value\"\nother = 42";
+        atomic_write_string(&file_path, content).expect("Failed to atomic write");
+
+        // Verify content was written correctly
+        let read_content = std::fs::read_to_string(&file_path).expect("Failed to read");
+        assert_eq!(read_content, content);
+
+        // Verify no temp file remains
+        let temp_pattern = format!(".test_config.toml.tmp.");
+        let dir_contents: Vec<_> = std::fs::read_dir(temp_dir.path())
+            .expect("Failed to read dir")
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_name().to_string_lossy().contains(&temp_pattern))
+            .collect();
+        assert!(dir_contents.is_empty(), "Temp file should be removed");
+    }
+
+    #[test]
+    fn test_atomic_write_creates_parent_dirs() {
+        let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
+        let file_path = temp_dir
+            .path()
+            .join("nested")
+            .join("deep")
+            .join("config.toml");
+
+        let content = "test = true";
+        atomic_write_string(&file_path, content).expect("Failed to atomic write");
+
+        // Verify content was written correctly
+        let read_content = std::fs::read_to_string(&file_path).expect("Failed to read");
+        assert_eq!(read_content, content);
+    }
+
+    #[test]
+    fn test_atomic_write_overwrites_existing() {
+        let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
+        let file_path = temp_dir.path().join("existing.toml");
+
+        // Write initial content
+        std::fs::write(&file_path, "old content").expect("Failed to write");
+
+        // Overwrite with atomic write
+        let new_content = "new content";
+        atomic_write_string(&file_path, new_content).expect("Failed to atomic write");
+
+        // Verify new content
+        let read_content = std::fs::read_to_string(&file_path).expect("Failed to read");
+        assert_eq!(read_content, new_content);
     }
 }

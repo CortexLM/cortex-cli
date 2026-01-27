@@ -52,6 +52,12 @@ pub struct ScrapeCommand {
     #[arg(short, long, default_value = "markdown")]
     pub format: String,
 
+    /// HTTP method to use for the request.
+    /// Use HEAD to check headers without downloading content.
+    /// Supported values: GET (default), HEAD.
+    #[arg(long, default_value = "GET", value_name = "METHOD")]
+    pub method: String,
+
     /// Request timeout in seconds (0 means no timeout).
     #[arg(short, long, default_value = "30")]
     pub timeout: u64,
@@ -106,9 +112,12 @@ impl ScrapeCommand {
         // Parse output format
         let format: OutputFormat = self.format.parse()?;
 
-        // Build HTTP client with redirect policy (keep custom redirect limit)
-        let mut client_builder =
-            create_client_builder().redirect(reqwest::redirect::Policy::limited(10));
+        // Build HTTP client with redirect policy and cookie store
+        // Cookie store is enabled to persist cookies across redirects, which is
+        // required for auth-gated pages that set cookies then redirect.
+        let mut client_builder = create_client_builder()
+            .redirect(reqwest::redirect::Policy::limited(10))
+            .cookie_store(true);
 
         // Override timeout if specified (0 means no timeout)
         if self.timeout > 0 {
@@ -124,20 +133,72 @@ impl ScrapeCommand {
             .build()
             .context("Failed to build HTTP client")?;
 
-        // Build request
-        let mut request = client.get(&self.url);
+        // Parse the HTTP method
+        let method_upper = self.method.to_uppercase();
+        let use_head = match method_upper.as_str() {
+            "GET" => false,
+            "HEAD" => true,
+            _ => bail!("Unsupported HTTP method: {}. Use GET or HEAD.", self.method),
+        };
 
         // Add custom headers
         let parsed_headers = parse_headers(&self.headers)?;
+
+        if self.verbose {
+            eprintln!(
+                "Fetching: {} (method: {})",
+                self.url,
+                if use_head { "HEAD" } else { "GET" }
+            );
+        }
+
+        // Handle HEAD and GET requests separately for proper type inference
+        if use_head {
+            // HEAD request - just return headers
+            let mut request = client.head(&self.url);
+            for (name, value) in &parsed_headers {
+                request = request.header(name.as_str(), value.as_str());
+            }
+
+            let response = request.send().await.context("Failed to fetch URL")?;
+
+            if !response.status().is_success() {
+                bail!(
+                    "HTTP error: {} {}",
+                    response.status().as_u16(),
+                    response.status().canonical_reason().unwrap_or("Unknown")
+                );
+            }
+
+            let content_type = response
+                .headers()
+                .get("content-type")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("text/html");
+
+            println!("Status: {}", response.status());
+            println!("Content-Type: {content_type}");
+            if let Some(content_length) = response.headers().get("content-length") {
+                println!(
+                    "Content-Length: {}",
+                    content_length.to_str().unwrap_or("unknown")
+                );
+            }
+            if let Some(last_modified) = response.headers().get("last-modified") {
+                println!(
+                    "Last-Modified: {}",
+                    last_modified.to_str().unwrap_or("unknown")
+                );
+            }
+            return Ok(());
+        }
+
+        // GET request - fetch content
+        let mut request = client.get(&self.url);
         for (name, value) in &parsed_headers {
             request = request.header(name.as_str(), value.as_str());
         }
 
-        if self.verbose {
-            eprintln!("Fetching: {}", self.url);
-        }
-
-        // Fetch the page
         let response = request.send().await.context("Failed to fetch URL")?;
 
         if !response.status().is_success() {

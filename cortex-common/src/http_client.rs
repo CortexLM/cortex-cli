@@ -59,10 +59,16 @@ pub fn create_health_check_client() -> Result<Client, String> {
 /// - User-Agent: `cortex-cli/{version}`
 /// - tcp_nodelay: true (for lower latency)
 /// - Specified timeout
+/// - Read timeout to prevent hangs on Content-Length mismatches
 pub fn create_client_with_timeout(timeout: Duration) -> Result<Client, String> {
+    // Set read timeout to prevent hangs when Content-Length doesn't match actual body size
+    // This handles cases where connection closes early or proxy truncates responses
+    let read_timeout = timeout.min(Duration::from_secs(60));
+
     Client::builder()
         .user_agent(USER_AGENT)
         .timeout(timeout)
+        .read_timeout(read_timeout)
         .tcp_nodelay(true)
         .build()
         .map_err(|e| format!("Failed to build HTTP client: {e}"))
@@ -71,6 +77,7 @@ pub fn create_client_with_timeout(timeout: Duration) -> Result<Client, String> {
 /// Creates an HTTP client builder with standard configuration.
 ///
 /// Use this when you need to customize the client further before building.
+/// Includes read timeout to prevent hangs on truncated responses.
 ///
 /// # Example
 /// ```ignore
@@ -83,6 +90,7 @@ pub fn create_client_builder() -> reqwest::ClientBuilder {
     Client::builder()
         .user_agent(USER_AGENT)
         .timeout(DEFAULT_TIMEOUT)
+        .read_timeout(DEFAULT_TIMEOUT)
         .tcp_nodelay(true)
 }
 

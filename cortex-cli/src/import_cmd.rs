@@ -3,6 +3,7 @@
 //! Imports a session from a portable JSON format (exported or shared).
 
 use anyhow::{Context, Result, bail};
+use base64::Engine;
 use clap::Parser;
 use std::path::PathBuf;
 
@@ -100,6 +101,9 @@ impl ImportCommand {
                 export.version
             );
         }
+
+        // Validate all messages, including base64 content
+        validate_export_messages(&export.messages)?;
 
         // Generate a new session ID (we always create a new session on import)
         let new_conversation_id = ConversationId::new();
@@ -230,6 +234,80 @@ async fn fetch_url(url: &str) -> Result<String> {
 
         Ok(String::from_utf8_lossy(&output.stdout).to_string())
     }
+}
+
+/// Validate all messages in an export, including base64-encoded content.
+/// Returns a clear error message if invalid data is found.
+fn validate_export_messages(messages: &[ExportMessage]) -> Result<()> {
+    for (idx, message) in messages.iter().enumerate() {
+        // Check for base64-encoded image data in content
+        // Common pattern: "data:image/png;base64,..." or "data:image/jpeg;base64,..."
+        if let Some(data_uri_start) = message.content.find("data:image/") {
+            if let Some(base64_marker) = message.content[data_uri_start..].find(";base64,") {
+                let base64_start = data_uri_start + base64_marker + 8; // 8 = len(";base64,")
+                let remaining = &message.content[base64_start..];
+
+                // Find end of base64 data (could end with quote, whitespace, or end of string)
+                let base64_end = remaining
+                    .find(|c: char| c == '"' || c == '\'' || c == ' ' || c == '\n' || c == ')')
+                    .unwrap_or(remaining.len());
+                let base64_data = &remaining[..base64_end];
+
+                // Validate the base64 data
+                if !base64_data.is_empty() {
+                    let engine = base64::engine::general_purpose::STANDARD;
+                    if let Err(e) = engine.decode(base64_data) {
+                        bail!(
+                            "Invalid base64 encoding in message {} (role: '{}'): {}\n\
+                            The image data starting at position {} has invalid base64 encoding.\n\
+                            Please ensure all embedded images use valid base64 encoding.",
+                            idx + 1,
+                            message.role,
+                            e,
+                            data_uri_start
+                        );
+                    }
+                }
+            }
+        }
+
+        // Validate tool call arguments if present
+        if let Some(ref tool_calls) = message.tool_calls {
+            for (tc_idx, tool_call) in tool_calls.iter().enumerate() {
+                // Check for base64 in tool call arguments
+                let args_str = tool_call.arguments.to_string();
+                if args_str.contains(";base64,") {
+                    // Try to find and validate any base64 in the arguments
+                    for (pos, _) in args_str.match_indices(";base64,") {
+                        let base64_start = pos + 8;
+                        let remaining = &args_str[base64_start..];
+                        let base64_end = remaining
+                            .find(|c: char| {
+                                c == '"' || c == '\'' || c == ' ' || c == '\n' || c == ')'
+                            })
+                            .unwrap_or(remaining.len());
+                        let base64_data = &remaining[..base64_end];
+
+                        if !base64_data.is_empty() {
+                            let engine = base64::engine::general_purpose::STANDARD;
+                            if let Err(e) = engine.decode(base64_data) {
+                                bail!(
+                                    "Invalid base64 encoding in message {} tool call {} ('{}' arguments): {}\n\
+                                    Please ensure all embedded data uses valid base64 encoding.",
+                                    idx + 1,
+                                    tc_idx + 1,
+                                    tool_call.name,
+                                    e
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Ok(())
 }
 
 /// Convert an export message to a protocol event.
