@@ -2928,9 +2928,12 @@ impl EventLoop {
                     arguments: arguments.clone(),
                 });
 
-                // Add tool call to display
-                self.app_state
-                    .add_tool_call(id.clone(), name.clone(), arguments.clone());
+                // Add tool call to display - but NOT for Task tools
+                // Task tools use SubagentTaskDisplay for better visualization
+                if name != "Task" && name != "task" {
+                    self.app_state
+                        .add_tool_call(id.clone(), name.clone(), arguments.clone());
+                }
 
                 // Special handling for Questions tool - show interactive TUI
                 if name == "Questions" || name == "question" {
@@ -2945,7 +2948,11 @@ impl EventLoop {
 
                 // Special handling for Task and Batch tools - use UnifiedToolExecutor
                 if name == "Task" || name == "task" || name == "Batch" || name == "batch" {
-                    self.app_state.update_tool_status(&id, ToolStatus::Running);
+                    // Note: Task tools don't need update_tool_status here because
+                    // they use SubagentTaskDisplay which has its own status tracking
+                    if name == "Batch" || name == "batch" {
+                        self.app_state.update_tool_status(&id, ToolStatus::Running);
+                    }
 
                     // Use UnifiedToolExecutor if available, otherwise fall back to old behavior
                     if self.unified_executor.is_some() {
