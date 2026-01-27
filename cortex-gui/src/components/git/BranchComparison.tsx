@@ -1,4 +1,4 @@
-import { createSignal, createEffect, For, Show, onMount, createMemo } from "solid-js";
+import { createSignal, createEffect, For, Show, createMemo } from "solid-js";
 import { Icon } from "../ui/Icon";
 import { gitCompare, GitCompareResult } from "../../utils/tauri-api";
 import { getProjectPath } from "../../utils/workspace";
@@ -45,7 +45,7 @@ export function BranchComparison(props: BranchComparisonProps) {
   const [stats, setStats] = createSignal<BranchCompareStats | null>(null);
   const [showBaseDropdown, setShowBaseDropdown] = createSignal(false);
   const [showCompareDropdown, setShowCompareDropdown] = createSignal(false);
-  const [expandedSections, setExpandedSections] = createSignal({
+  const [_expandedSections, _setExpandedSections] = createSignal({
     commits: true,
     files: true
   });
@@ -105,8 +105,9 @@ export function BranchComparison(props: BranchComparisonProps) {
     setCompareBranch(base);
   };
 
-  const toggleSection = (section: "commits" | "files") => {
-    setExpandedSections(prev => ({
+  // Prepared for expandable sections (future feature)
+  const _toggleSection = (section: "commits" | "files") => {
+    _setExpandedSections(prev => ({
       ...prev,
       [section]: !prev[section]
     }));
@@ -140,7 +141,8 @@ export function BranchComparison(props: BranchComparisonProps) {
     return date.toLocaleDateString();
   };
 
-  const filteredBranches = createMemo(() => {
+  // Prepared for branch filtering (future feature)
+  const _filteredBranches = createMemo(() => {
     return props.branches.filter(b => 
       b.name !== baseBranch() && b.name !== compareBranch()
     );

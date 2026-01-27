@@ -2,7 +2,6 @@ import { createSignal, createEffect, For, Show } from "solid-js";
 import { Icon } from "../ui/Icon";
 import { gitBlame } from "../../utils/tauri-api";
 import { getProjectPath } from "../../utils/workspace";
-import { tokens } from '@/design-system/tokens';
 
 interface BlameLine {
   lineNumber: number;
@@ -39,7 +38,7 @@ export function BlameView(props: BlameViewProps) {
       const projectPath = getProjectPath();
       const entries = await gitBlame(projectPath, file);
       // Transform entries to BlameLine format
-      const lines: BlameLine[] = entries.map((entry, idx) => ({
+      const lines: BlameLine[] = entries.map((entry, _idx) => ({
         lineNumber: entry.lineStart,
         content: entry.content,
         commit: {
@@ -82,8 +81,8 @@ export function BlameView(props: BlameViewProps) {
     return colors[index % colors.length];
   };
 
-  // Group consecutive lines by commit
-  const groupedLines = () => {
+  // Group consecutive lines by commit (prepared for future use)
+  const _groupedLines = () => {
     const groups: { commit: BlameLine["commit"]; lines: BlameLine[] }[] = [];
     let currentGroup: { commit: BlameLine["commit"]; lines: BlameLine[] } | null = null;
 

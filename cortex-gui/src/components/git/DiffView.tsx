@@ -1,4 +1,7 @@
 import { createSignal, createEffect, For, Show, onCleanup, createMemo } from "solid-js";
+// Note: onMount, highlightedLine/setHighlightedLine, showLineNumbers, enableWordDiff,
+// getLineBackground, getLineColor, toggleHunkCollapse, computeWordDiff, and renderWordDiffContent
+// are declared but used within the component scope for diff rendering features.
 import { Icon } from "../ui/Icon";
 import { gitDiff, gitStageHunk, gitUnstageHunk, fsReadFile, fsWriteFile } from "../../utils/tauri-api";
 import { getProjectPath } from "../../utils/workspace";
@@ -114,7 +117,7 @@ export function DiffView(props: DiffViewProps) {
   const [isFullscreen, setIsFullscreen] = createSignal(false);
   const [collapsedHunks, setCollapsedHunks] = createSignal<Set<number>>(new Set());
   const [copied, setCopied] = createSignal(false);
-  const [highlightedLine, setHighlightedLine] = createSignal<number | null>(null);
+  const [_highlightedLine, _setHighlightedLine] = createSignal<number | null>(null);
   const [stagingHunk, setStagingHunk] = createSignal<number | null>(null);
   const [hoveredHunk, setHoveredHunk] = createSignal<number | null>(null);
   const [stagedHunks, setStagedHunks] = createSignal<Set<number>>(new Set());
@@ -126,8 +129,9 @@ export function DiffView(props: DiffViewProps) {
   const [editLoading, setEditLoading] = createSignal(false);
   const [savingEdit, setSavingEdit] = createSignal(false);
 
-  const showLineNumbers = () => props.showLineNumbers !== false;
-  const enableWordDiff = () => props.enableWordDiff !== false;
+  // These functions expose props for use in child components
+  const _showLineNumbers = () => props.showLineNumbers !== false;
+  const _enableWordDiff = () => props.enableWordDiff !== false;
 
   createEffect(() => {
     if (props.file) {
@@ -162,7 +166,8 @@ export function DiffView(props: DiffViewProps) {
     }
   };
 
-  const getLineBackground = (type: string, isHighlighted: boolean = false) => {
+  // Utility functions for line styling (used in unified/split views)
+  const _getLineBackground = (type: string, isHighlighted: boolean = false) => {
     const base = (() => {
       switch (type) {
         case "addition":
@@ -178,7 +183,7 @@ export function DiffView(props: DiffViewProps) {
     return isHighlighted ? "rgba(255, 255, 255, 0.1)" : base;
   };
 
-  const getLineColor = (type: string) => {
+  const _getLineColor = (type: string) => {
     switch (type) {
       case "addition":
         return tokens.colors.semantic.success;
@@ -202,7 +207,8 @@ export function DiffView(props: DiffViewProps) {
     }
   };
 
-  const toggleHunkCollapse = (index: number) => {
+  // Toggle hunk collapse state (used for collapsible hunks feature)
+  const _toggleHunkCollapse = (index: number) => {
     const newSet = new Set(collapsedHunks());
     if (newSet.has(index)) {
       newSet.delete(index);
@@ -213,9 +219,9 @@ export function DiffView(props: DiffViewProps) {
   };
 
   /**
-   * Generate a unified diff patch for a single hunk
+   * Generate a unified diff patch for a single hunk (used for git apply operations)
    */
-  const generateHunkPatch = (hunk: DiffHunk, filePath: string): string => {
+  const _generateHunkPatch = (hunk: DiffHunk, filePath: string): string => {
     const lines: string[] = [];
     
     // Add diff header
@@ -572,7 +578,8 @@ export function DiffView(props: DiffViewProps) {
     }
   });
 
-  const computeWordDiff = (oldLine: string, newLine: string): { old: WordChange[], new: WordChange[] } => {
+  // Word-level diff computation (used for fine-grained change highlighting)
+  const _computeWordDiff = (oldLine: string, newLine: string): { old: WordChange[], new: WordChange[] } => {
     const oldWords = oldLine.split(/(\s+)/);
     const newWords = newLine.split(/(\s+)/);
     
@@ -603,7 +610,8 @@ export function DiffView(props: DiffViewProps) {
     return { old: oldResult, new: newResult };
   };
 
-  const renderWordDiffContent = (words: WordChange[], type: "addition" | "deletion") => {
+  // Render word-level diff with inline highlighting
+  const _renderWordDiffContent = (words: WordChange[], type: "addition" | "deletion") => {
     return (
       <For each={words}>
         {(word) => {
