@@ -52,7 +52,7 @@ base64 = { workspace = true }
 reqwest = { workspace = true, features = ["json"] }
 
 # For upgrade command (archive extraction)
-zip = "0.6"
+zip = { workspace = true }
 flate2 = "1.0"
 tar = "0.4"
 

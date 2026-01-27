@@ -63,7 +63,9 @@ pub struct PrCli {
     #[arg(short, long)]
     pub path: Option<PathBuf>,
 
-    /// Force checkout even if there are uncommitted changes. WARNING: This may discard uncommitted work
+    /// Force checkout even if there are uncommitted changes.
+    /// WARNING: This may result in data loss! Uncommitted changes in your working
+    /// directory may be overwritten. Consider using 'git stash' first to save your work.
     #[arg(short, long)]
     pub force: bool,
 

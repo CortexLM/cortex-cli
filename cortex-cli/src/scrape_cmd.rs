@@ -56,7 +56,13 @@ pub struct ScrapeCommand {
     #[arg(short, long, default_value = "30")]
     pub timeout: u64,
 
-    /// Custom User-Agent string. Examples: 'Mozilla/5.0 (compatible; Googlebot/2.1)', 'curl/7.68.0', 'PostmanRuntime/7.29.0'
+    /// Custom User-Agent string to identify the request.
+    /// Common examples:
+    ///   Mozilla/5.0 (compatible; Googlebot/2.1)   - Googlebot
+    ///   Mozilla/5.0 (Windows NT 10.0; Win64)      - Windows browser
+    ///   curl/7.68.0                               - curl client
+    ///   PostmanRuntime/7.29.0                     - Postman
+    /// Some sites block requests from unknown user agents.
     #[arg(long)]
     pub user_agent: Option<String>,
 
@@ -72,7 +78,15 @@ pub struct ScrapeCommand {
     #[arg(long)]
     pub no_links: bool,
 
-    /// CSS selector to extract specific elements. Examples: 'article', '.content', '#main', 'div.post > p', 'table tbody tr'
+    /// CSS selector to extract specific elements from the page.
+    /// Examples:
+    ///   article           - Select all <article> elements
+    ///   .content          - Select elements with class "content"
+    ///   #main             - Select element with id "main"
+    ///   div.post > p      - Select <p> children of div.post
+    ///   table tbody tr    - Select table rows in tbody
+    ///   h1, h2, h3        - Select multiple heading levels
+    ///   [data-id="123"]   - Select by attribute
     #[arg(long, value_name = "SELECTOR")]
     pub selector: Option<String>,
 

@@ -6,7 +6,7 @@ use cortex_login::{
     safe_format_key, save_auth_with_fallback,
 };
 use std::collections::HashSet;
-use std::io::{IsTerminal, Read};
+use std::io::{BufRead, IsTerminal, Read};
 use std::path::PathBuf;
 
 /// Check for duplicate config override keys and warn the user.
@@ -142,6 +142,34 @@ pub async fn run_login_status(config_overrides: CliConfigOverrides) -> ! {
 pub async fn run_logout(config_overrides: CliConfigOverrides) -> ! {
     check_duplicate_config_overrides(&config_overrides);
     let fabric_home = get_fabric_home();
+
+    // Check if user is logged in first
+    match load_auth_with_fallback(&fabric_home) {
+        Ok(Some(_)) => {
+            // User is logged in, ask for confirmation if terminal is interactive
+            if std::io::stdin().is_terminal() {
+                eprint!("Are you sure you want to log out? This will remove your stored credentials. [y/N]: ");
+                let _ = std::io::Write::flush(&mut std::io::stderr());
+
+                let mut input = String::new();
+                if std::io::stdin().read_line(&mut input).is_ok() {
+                    let input = input.trim().to_lowercase();
+                    if input != "y" && input != "yes" {
+                        eprintln!("Logout cancelled.");
+                        std::process::exit(0);
+                    }
+                }
+            }
+        }
+        Ok(None) => {
+            eprintln!("Not logged in");
+            std::process::exit(0);
+        }
+        Err(e) => {
+            eprintln!("Error checking login status: {e}");
+            std::process::exit(1);
+        }
+    }
 
     match logout(&fabric_home, CredentialsStoreMode::default()) {
         Ok(true) => {
