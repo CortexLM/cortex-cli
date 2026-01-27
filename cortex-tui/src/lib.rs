@@ -117,6 +117,9 @@ pub mod capture;
 // MCP server storage (persistent storage for MCP configurations)
 pub mod mcp_storage;
 
+// Prompt macros storage (#3085)
+pub mod macros;
+
 // Re-export main types
 pub use actions::{ActionContext, ActionMapper, KeyAction, KeyBinding};
 pub use app::{
@@ -168,6 +171,9 @@ pub use capture::{TuiCapture, capture_enabled};
 
 // MCP storage re-exports
 pub use mcp_storage::{McpStorage, McpTransport, StoredMcpServer};
+
+// Macros re-exports (#3085)
+pub use macros::{MacroStorage, PromptMacro};
 
 // Re-export cortex-core for downstream users
 pub use cortex_engine;
