@@ -59,6 +59,9 @@ pub enum DebugSubcommand {
 
     /// Wait for a condition (useful for scripts).
     Wait(WaitArgs),
+
+    /// Show shell environment information.
+    Shell(ShellArgs),
 }
 
 // =============================================================================
@@ -2016,6 +2019,247 @@ fn get_cortex_home_or_default() -> PathBuf {
 }
 
 // =============================================================================
+// Shell subcommand
+// =============================================================================
+
+/// Arguments for shell subcommand.
+#[derive(Debug, Parser)]
+pub struct ShellArgs {
+    /// Output as JSON.
+    #[arg(long)]
+    pub json: bool,
+
+    /// Show shell startup time.
+    #[arg(long)]
+    pub timing: bool,
+}
+
+/// Shell debug output.
+#[derive(Debug, Serialize)]
+struct ShellDebugOutput {
+    shell: ShellInfo,
+    environment: ShellEnvironment,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    timing: Option<ShellTiming>,
+}
+
+/// Shell information.
+#[derive(Debug, Serialize)]
+struct ShellInfo {
+    name: String,
+    path: Option<PathBuf>,
+    version: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    config_file: Option<PathBuf>,
+}
+
+/// Shell environment variables.
+#[derive(Debug, Serialize)]
+struct ShellEnvironment {
+    term: Option<String>,
+    term_program: Option<String>,
+    colorterm: Option<String>,
+    lang: Option<String>,
+    lc_all: Option<String>,
+    path_entries: usize,
+    home: Option<PathBuf>,
+    pwd: Option<PathBuf>,
+    user: Option<String>,
+    columns: Option<String>,
+    lines: Option<String>,
+}
+
+/// Shell timing information.
+#[derive(Debug, Serialize)]
+struct ShellTiming {
+    startup_ms: Option<u64>,
+    note: String,
+}
+
+async fn run_shell(args: ShellArgs) -> Result<()> {
+    // Get shell information
+    let shell_path = std::env::var("SHELL").ok();
+    let comspec = std::env::var("COMSPEC").ok();
+
+    let shell_name = if let Some(ref path) = shell_path {
+        PathBuf::from(path)
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_else(|| "unknown".to_string())
+    } else if comspec.is_some() {
+        "cmd.exe".to_string()
+    } else {
+        "unknown".to_string()
+    };
+
+    // Get shell version
+    let shell_version = get_shell_version(&shell_name).await;
+
+    // Find shell config file
+    let config_file = find_shell_config(&shell_name);
+
+    let shell = ShellInfo {
+        name: shell_name.clone(),
+        path: shell_path.map(PathBuf::from).or(comspec.map(PathBuf::from)),
+        version: shell_version,
+        config_file,
+    };
+
+    // Get environment variables
+    let environment = ShellEnvironment {
+        term: std::env::var("TERM").ok(),
+        term_program: std::env::var("TERM_PROGRAM").ok(),
+        colorterm: std::env::var("COLORTERM").ok(),
+        lang: std::env::var("LANG").ok(),
+        lc_all: std::env::var("LC_ALL").ok(),
+        path_entries: std::env::var("PATH")
+            .map(|p| p.split(if cfg!(windows) { ';' } else { ':' }).count())
+            .unwrap_or(0),
+        home: dirs::home_dir(),
+        pwd: std::env::current_dir().ok(),
+        user: std::env::var("USER")
+            .ok()
+            .or_else(|| std::env::var("USERNAME").ok()),
+        columns: std::env::var("COLUMNS").ok(),
+        lines: std::env::var("LINES").ok(),
+    };
+
+    // Get timing if requested
+    let timing = if args.timing {
+        Some(ShellTiming {
+            startup_ms: None,
+            note: "Shell startup timing requires running: time $SHELL -i -c exit".to_string(),
+        })
+    } else {
+        None
+    };
+
+    let output = ShellDebugOutput {
+        shell,
+        environment,
+        timing,
+    };
+
+    if args.json {
+        println!("{}", serde_json::to_string_pretty(&output)?);
+    } else {
+        println!("Shell Information");
+        println!("{}", "=".repeat(50));
+
+        println!();
+        println!("Shell");
+        println!("{}", "-".repeat(40));
+        println!("  Name:    {}", output.shell.name);
+        if let Some(ref path) = output.shell.path {
+            println!("  Path:    {}", path.display());
+        }
+        if let Some(ref version) = output.shell.version {
+            println!("  Version: {}", version);
+        }
+        if let Some(ref config) = output.shell.config_file {
+            println!("  Config:  {}", config.display());
+        }
+
+        println!();
+        println!("Terminal Environment");
+        println!("{}", "-".repeat(40));
+        if let Some(ref term) = output.environment.term {
+            println!("  TERM:         {}", term);
+        }
+        if let Some(ref term_program) = output.environment.term_program {
+            println!("  TERM_PROGRAM: {}", term_program);
+        }
+        if let Some(ref colorterm) = output.environment.colorterm {
+            println!("  COLORTERM:    {}", colorterm);
+        }
+        if let Some(ref lang) = output.environment.lang {
+            println!("  LANG:         {}", lang);
+        }
+        if let Some(ref lc_all) = output.environment.lc_all {
+            println!("  LC_ALL:       {}", lc_all);
+        }
+        if let Some(ref columns) = output.environment.columns {
+            println!("  COLUMNS:      {}", columns);
+        }
+        if let Some(ref lines) = output.environment.lines {
+            println!("  LINES:        {}", lines);
+        }
+
+        println!();
+        println!("Paths");
+        println!("{}", "-".repeat(40));
+        println!("  PATH entries: {}", output.environment.path_entries);
+        if let Some(ref home) = output.environment.home {
+            println!("  HOME:         {}", home.display());
+        }
+        if let Some(ref pwd) = output.environment.pwd {
+            println!("  PWD:          {}", pwd.display());
+        }
+        if let Some(ref user) = output.environment.user {
+            println!("  USER:         {}", user);
+        }
+
+        if let Some(ref timing) = output.timing {
+            println!();
+            println!("Timing");
+            println!("{}", "-".repeat(40));
+            if let Some(ms) = timing.startup_ms {
+                println!("  Startup: {}ms", ms);
+            } else {
+                println!("  Note: {}", timing.note);
+            }
+        }
+    }
+
+    Ok(())
+}
+
+/// Get shell version.
+async fn get_shell_version(shell_name: &str) -> Option<String> {
+    let (cmd, args) = match shell_name {
+        "bash" => ("bash", vec!["--version"]),
+        "zsh" => ("zsh", vec!["--version"]),
+        "fish" => ("fish", vec!["--version"]),
+        "sh" => ("sh", vec!["--version"]),
+        "pwsh" | "powershell" => ("pwsh", vec!["--version"]),
+        "cmd.exe" => return Some("Windows Command Processor".to_string()),
+        _ => return None,
+    };
+
+    let output = tokio::process::Command::new(cmd)
+        .args(&args)
+        .output()
+        .await
+        .ok()?;
+
+    if output.status.success() {
+        let ver = String::from_utf8_lossy(&output.stdout);
+        Some(ver.lines().next()?.trim().to_string())
+    } else {
+        None
+    }
+}
+
+/// Find shell configuration file.
+fn find_shell_config(shell_name: &str) -> Option<PathBuf> {
+    let home = dirs::home_dir()?;
+
+    let config_files: Vec<PathBuf> = match shell_name {
+        "bash" => vec![
+            home.join(".bashrc"),
+            home.join(".bash_profile"),
+            home.join(".profile"),
+        ],
+        "zsh" => vec![home.join(".zshrc"), home.join(".zprofile")],
+        "fish" => vec![home.join(".config/fish/config.fish")],
+        "sh" => vec![home.join(".profile")],
+        _ => return None,
+    };
+
+    config_files.into_iter().find(|p| p.exists())
+}
+
+// =============================================================================
 // Main entry point
 // =============================================================================
 
@@ -2039,6 +2283,7 @@ impl DebugCli {
             DebugSubcommand::Paths(args) => run_paths(args).await,
             DebugSubcommand::System(args) => run_system(args).await,
             DebugSubcommand::Wait(args) => run_wait(args).await,
+            DebugSubcommand::Shell(args) => run_shell(args).await,
         }
     }
 }

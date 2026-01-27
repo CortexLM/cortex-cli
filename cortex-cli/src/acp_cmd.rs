@@ -3,9 +3,9 @@
 //! The ACP protocol enables IDE integration (like Zed) with Cortex.
 //! Supports both stdio and HTTP transports for flexible integration.
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use clap::Parser;
-use cortex_common::resolve_model_alias;
+use cortex_common::{resolve_model_alias, validate_model_format};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
@@ -54,7 +54,10 @@ impl AcpCli {
         }
 
         if let Some(model) = &self.model {
-            // Resolve model alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+            // Validate and resolve model alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+            if let Err(e) = validate_model_format(model) {
+                bail!("Invalid model format: {}", e);
+            }
             config.model = resolve_model_alias(model).to_string();
         }
 

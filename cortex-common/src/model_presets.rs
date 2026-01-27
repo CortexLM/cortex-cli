@@ -1146,6 +1146,169 @@ pub fn list_model_aliases() -> &'static [ModelAlias] {
     MODEL_ALIASES
 }
 
+/// Model format validation error.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ModelFormatError {
+    /// Model string is empty.
+    Empty,
+    /// Model string contains invalid characters.
+    InvalidCharacters(String),
+    /// Model string uses an unsupported protocol.
+    UnsupportedProtocol(String),
+    /// Model string has an invalid format.
+    InvalidFormat(String),
+}
+
+impl std::fmt::Display for ModelFormatError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ModelFormatError::Empty => write!(f, "Model string cannot be empty"),
+            ModelFormatError::InvalidCharacters(chars) => {
+                write!(f, "Model string contains invalid characters: {}", chars)
+            }
+            ModelFormatError::UnsupportedProtocol(protocol) => {
+                write!(
+                    f,
+                    "Unsupported protocol '{}'. Only 'ollama://' is supported for local models",
+                    protocol
+                )
+            }
+            ModelFormatError::InvalidFormat(reason) => {
+                write!(f, "Invalid model format: {}", reason)
+            }
+        }
+    }
+}
+
+impl std::error::Error for ModelFormatError {}
+
+/// Validates a model format string.
+///
+/// Valid formats:
+/// - Simple model name: "gpt-4", "claude-3-opus"
+/// - Provider/model format: "anthropic/claude-3-opus", "openai/gpt-4"
+/// - Ollama local format: "ollama://model-name"
+/// - Known aliases: "sonnet", "opus", "gpt4"
+///
+/// Invalid formats:
+/// - Empty strings
+/// - Strings with @ symbol (reserved)
+/// - Unsupported protocols like "local://", "http://", etc.
+/// - Strings with control characters
+///
+/// # Examples
+///
+/// ```
+/// use cortex_common::validate_model_format;
+///
+/// assert!(validate_model_format("anthropic/claude-3-opus").is_ok());
+/// assert!(validate_model_format("gpt-4").is_ok());
+/// assert!(validate_model_format("sonnet").is_ok());
+/// assert!(validate_model_format("ollama://llama3").is_ok());
+///
+/// assert!(validate_model_format("").is_err());
+/// assert!(validate_model_format("invalid@format:tag").is_err());
+/// assert!(validate_model_format("local://something").is_err());
+/// ```
+pub fn validate_model_format(model: &str) -> Result<(), ModelFormatError> {
+    // Check for empty string
+    if model.is_empty() {
+        return Err(ModelFormatError::Empty);
+    }
+
+    let model_trimmed = model.trim();
+    if model_trimmed.is_empty() {
+        return Err(ModelFormatError::Empty);
+    }
+
+    // Check for control characters
+    if model_trimmed.chars().any(|c| c.is_control()) {
+        return Err(ModelFormatError::InvalidCharacters(
+            "control characters".to_string(),
+        ));
+    }
+
+    // Check for @ symbol (reserved, often indicates invalid Docker-like format)
+    if model_trimmed.contains('@') {
+        return Err(ModelFormatError::InvalidCharacters(
+            "'@' is not allowed in model identifiers".to_string(),
+        ));
+    }
+
+    // Check for protocol prefixes
+    if let Some(colon_pos) = model_trimmed.find("://") {
+        let protocol = &model_trimmed[..colon_pos];
+
+        // Only allow ollama:// protocol
+        if protocol.eq_ignore_ascii_case("ollama") {
+            // Validate ollama model name after protocol
+            let model_name = &model_trimmed[colon_pos + 3..];
+            if model_name.is_empty() {
+                return Err(ModelFormatError::InvalidFormat(
+                    "model name cannot be empty after 'ollama://'".to_string(),
+                ));
+            }
+            return Ok(());
+        } else {
+            return Err(ModelFormatError::UnsupportedProtocol(protocol.to_string()));
+        }
+    }
+
+    // Check for invalid protocols without :// (e.g., "local:something")
+    if let Some(colon_pos) = model_trimmed.find(':') {
+        // Allow provider:model format only if it doesn't look like a protocol
+        // Protocols typically are lowercase letters followed by colon
+        let before_colon = &model_trimmed[..colon_pos];
+        let after_colon = &model_trimmed[colon_pos + 1..];
+
+        // If it looks like "protocol:rest" where protocol is all lowercase letters,
+        // it's likely an invalid protocol attempt
+        if before_colon.chars().all(|c| c.is_ascii_lowercase())
+            && !after_colon.is_empty()
+            && !after_colon.starts_with('/')
+        {
+            // Check if it's a known invalid protocol pattern
+            let known_invalid = ["local", "file", "http", "https", "ftp", "ssh"];
+            if known_invalid.contains(&before_colon) {
+                return Err(ModelFormatError::UnsupportedProtocol(
+                    before_colon.to_string(),
+                ));
+            }
+        }
+    }
+
+    // Valid model format
+    Ok(())
+}
+
+/// Validates and resolves a model string, returning the resolved model name.
+///
+/// This function first validates the model format, then resolves any aliases.
+///
+/// # Examples
+///
+/// ```
+/// use cortex_common::validate_and_resolve_model;
+///
+/// // Known alias
+/// let result = validate_and_resolve_model("sonnet");
+/// assert!(result.is_ok());
+/// assert_eq!(result.unwrap(), "anthropic/claude-sonnet-4-20250514");
+///
+/// // Direct model name
+/// let result = validate_and_resolve_model("anthropic/claude-3-opus");
+/// assert!(result.is_ok());
+/// assert_eq!(result.unwrap(), "anthropic/claude-3-opus");
+///
+/// // Invalid format
+/// let result = validate_and_resolve_model("invalid@format");
+/// assert!(result.is_err());
+/// ```
+pub fn validate_and_resolve_model(model: &str) -> Result<String, ModelFormatError> {
+    validate_model_format(model)?;
+    Ok(resolve_model_alias(model).to_string())
+}
+
 #[cfg(test)]
 mod alias_tests {
     use super::*;
@@ -1190,5 +1353,71 @@ mod alias_tests {
         let aliases = list_model_aliases();
         assert!(!aliases.is_empty());
         assert!(aliases.iter().any(|a| a.alias == "sonnet"));
+    }
+
+    #[test]
+    fn test_validate_model_format_valid() {
+        // Simple model names
+        assert!(validate_model_format("gpt-4").is_ok());
+        assert!(validate_model_format("claude-3-opus").is_ok());
+        assert!(validate_model_format("sonnet").is_ok());
+
+        // Provider/model format
+        assert!(validate_model_format("anthropic/claude-3-opus").is_ok());
+        assert!(validate_model_format("openai/gpt-4").is_ok());
+
+        // Ollama protocol
+        assert!(validate_model_format("ollama://llama3").is_ok());
+        assert!(validate_model_format("ollama://mistral:7b").is_ok());
+    }
+
+    #[test]
+    fn test_validate_model_format_invalid() {
+        // Empty
+        assert!(matches!(
+            validate_model_format(""),
+            Err(ModelFormatError::Empty)
+        ));
+        assert!(matches!(
+            validate_model_format("   "),
+            Err(ModelFormatError::Empty)
+        ));
+
+        // @ symbol
+        assert!(matches!(
+            validate_model_format("invalid@format:tag"),
+            Err(ModelFormatError::InvalidCharacters(_))
+        ));
+
+        // Invalid protocols
+        assert!(matches!(
+            validate_model_format("local://something"),
+            Err(ModelFormatError::UnsupportedProtocol(_))
+        ));
+        assert!(matches!(
+            validate_model_format("http://example.com/model"),
+            Err(ModelFormatError::UnsupportedProtocol(_))
+        ));
+        assert!(matches!(
+            validate_model_format("file:///path/to/model"),
+            Err(ModelFormatError::UnsupportedProtocol(_))
+        ));
+    }
+
+    #[test]
+    fn test_validate_and_resolve_model() {
+        // Valid alias
+        let result = validate_and_resolve_model("sonnet");
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), "anthropic/claude-sonnet-4-20250514");
+
+        // Valid direct model
+        let result = validate_and_resolve_model("anthropic/claude-3-opus");
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), "anthropic/claude-3-opus");
+
+        // Invalid format
+        let result = validate_and_resolve_model("invalid@format");
+        assert!(result.is_err());
     }
 }

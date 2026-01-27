@@ -18,7 +18,7 @@ use std::io::{self, BufRead, IsTerminal, Read, Write};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use cortex_common::resolve_model_alias;
+use cortex_common::{resolve_model_alias, validate_model_format};
 use cortex_engine::{Session, list_sessions};
 use cortex_protocol::{
     AskForApproval, ConversationId, Event, EventMsg, Op, ReviewDecision, SandboxPolicy, Submission,
@@ -427,8 +427,12 @@ impl ExecCli {
             .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
         config.cwd = cwd.clone();
 
-        // Apply model if specified
+        // Validate and apply model if specified
         if let Some(ref model) = self.model {
+            // Validate model format before using it
+            if let Err(e) = validate_model_format(model) {
+                bail!("Invalid model format: {}", e);
+            }
             config.model = resolve_model_alias(model).to_string();
         }
 
@@ -844,8 +848,12 @@ impl ExecCli {
             .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
         config.cwd = cwd.clone();
 
-        // Apply model if specified
+        // Validate and apply model if specified (multiturn)
         if let Some(ref model) = self.model {
+            // Validate model format before using it
+            if let Err(e) = validate_model_format(model) {
+                bail!("Invalid model format: {}", e);
+            }
             config.model = resolve_model_alias(model).to_string();
         }
 

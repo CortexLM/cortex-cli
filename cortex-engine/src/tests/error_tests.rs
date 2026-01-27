@@ -155,8 +155,11 @@ fn test_provider_not_found() {
 #[test]
 fn test_context_window_exceeded() {
     let err = CortexError::ContextWindowExceeded {
-        used: 10000,
+        total: 10000,
         limit: 8000,
+        system_prompt_tokens: Some(2000),
+        tool_definition_tokens: Some(1000),
+        user_prompt_tokens: Some(7000),
     };
     assert!(err.to_string().contains("10000"));
     assert!(err.to_string().contains("8000"));

@@ -301,6 +301,23 @@ enum Commands {
 
     /// Discover Cortex servers on the local network
     Servers(ServersCommand),
+
+    /// Quick question (alias for run command).
+    /// Use for one-off questions without full interactive mode.
+    #[command(visible_alias = "a")]
+    Ask(RunCli),
+
+    /// Query the AI (alias for run command).
+    /// Use for one-off queries without full interactive mode.
+    #[command(visible_alias = "q")]
+    Query(RunCli),
+
+    /// Manage saved prompts and templates.
+    Prompts(PromptsCommand),
+
+    /// Manage git hooks integration.
+    #[command(visible_alias = "hooks")]
+    Hook(HookCommand),
 }
 
 // Note: ExecCommand has been replaced by the comprehensive ExecCli from exec_cmd module.
@@ -510,6 +527,70 @@ struct ServersCommand {
     json: bool,
 }
 
+/// Prompts command - manage saved prompts and templates.
+#[derive(Args)]
+struct PromptsCommand {
+    #[command(subcommand)]
+    action: PromptsSubcommand,
+}
+
+/// Prompts subcommands.
+#[derive(Subcommand)]
+enum PromptsSubcommand {
+    /// List all saved prompts.
+    List,
+    /// Show a specific prompt by name.
+    Show {
+        /// Name of the prompt to show.
+        name: String,
+    },
+    /// Add a new prompt.
+    Add {
+        /// Name for the new prompt.
+        name: String,
+        /// Prompt content (or read from stdin if not provided).
+        #[arg(long)]
+        content: Option<String>,
+    },
+    /// Remove a saved prompt.
+    Remove {
+        /// Name of the prompt to remove.
+        name: String,
+    },
+}
+
+/// Hook command - manage git hooks integration.
+#[derive(Args)]
+struct HookCommand {
+    #[command(subcommand)]
+    action: HookSubcommand,
+}
+
+/// Hook subcommands.
+#[derive(Subcommand)]
+enum HookSubcommand {
+    /// List configured hooks.
+    List,
+    /// Install a git hook.
+    Install {
+        /// Hook type (pre-commit, commit-msg, pre-push, etc.).
+        hook_type: String,
+        /// Command or script to run.
+        #[arg(long)]
+        command: Option<String>,
+    },
+    /// Uninstall a git hook.
+    Uninstall {
+        /// Hook type to uninstall.
+        hook_type: String,
+    },
+    /// Run a hook manually.
+    Run {
+        /// Hook type to run.
+        hook_type: String,
+    },
+}
+
 /// Apply process hardening measures early in startup.
 #[cfg(not(debug_assertions))]
 #[ctor::ctor]
@@ -649,16 +730,24 @@ async fn main() -> Result<()> {
         Some(Commands::Acp(acp_cli)) => acp_cli.run().await,
         Some(Commands::Debug(debug_cli)) => debug_cli.run().await,
         Some(Commands::Servers(servers_cli)) => run_servers(servers_cli).await,
+        Some(Commands::Ask(run_cli)) => run_cli.run().await,
+        Some(Commands::Query(run_cli)) => run_cli.run().await,
+        Some(Commands::Prompts(prompts_cli)) => run_prompts(prompts_cli).await,
+        Some(Commands::Hook(hook_cli)) => run_hook(hook_cli).await,
     }
 }
 
 async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Result<()> {
-    use cortex_common::resolve_model_alias;
+    use cortex_common::{resolve_model_alias, validate_model_format};
 
     let mut config = cortex_engine::Config::default();
 
-    // Apply model override if specified, resolving alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+    // Apply model override if specified, validating and resolving alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
     if let Some(ref model) = args.model {
+        // Validate model format before using it
+        if let Err(e) = validate_model_format(model) {
+            bail!("Invalid model format: {}", e);
+        }
         config.model = resolve_model_alias(model).to_string();
     }
 
@@ -1278,8 +1367,39 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         None
     };
 
-    // Run the server
-    let result = cortex_app_server::run(config).await;
+    // Set up signal handlers for graceful shutdown (works with systemd)
+    let shutdown = async {
+        // Handle Ctrl+C
+        let ctrl_c = async {
+            tokio::signal::ctrl_c()
+                .await
+                .expect("Failed to install Ctrl+C handler");
+        };
+
+        // Handle SIGTERM (Unix only) - important for systemd
+        #[cfg(unix)]
+        let terminate = async {
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+                .expect("Failed to install SIGTERM handler")
+                .recv()
+                .await;
+        };
+
+        #[cfg(not(unix))]
+        let terminate = std::future::pending::<()>();
+
+        tokio::select! {
+            _ = ctrl_c => {
+                println!("\nReceived Ctrl+C, shutting down gracefully...");
+            }
+            _ = terminate => {
+                println!("\nReceived SIGTERM, shutting down gracefully...");
+            }
+        }
+    };
+
+    // Run the server with graceful shutdown
+    let result = cortex_app_server::run_with_shutdown(config, shutdown).await;
 
     // Stop mDNS advertising on shutdown
     if let Some(ref mut mdns) = mdns_service {
@@ -1288,6 +1408,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         }
     }
 
+    println!("Server stopped");
     result.map_err(Into::into)
 }
 
@@ -1400,4 +1521,216 @@ async fn check_for_updates_background() {
             // Network error or other issue, silently ignore
         }
     }
+}
+
+/// Run the prompts command.
+async fn run_prompts(prompts_cli: PromptsCommand) -> Result<()> {
+    let cortex_home = dirs::config_dir()
+        .map(|d| d.join("cortex"))
+        .unwrap_or_else(|| PathBuf::from(".cortex"));
+    let prompts_dir = cortex_home.join("prompts");
+
+    match prompts_cli.action {
+        PromptsSubcommand::List => {
+            println!("Saved Prompts:");
+            println!("{}", "-".repeat(40));
+
+            if !prompts_dir.exists() {
+                println!("  (no prompts saved)");
+                println!();
+                println!("To add a prompt: cortex prompts add <name> --content \"your prompt\"");
+                return Ok(());
+            }
+
+            let mut found = false;
+            for entry in std::fs::read_dir(&prompts_dir)? {
+                let entry = entry?;
+                let path = entry.path();
+                if path.extension().is_some_and(|e| e == "txt" || e == "md") {
+                    let name = path.file_stem().unwrap_or_default().to_string_lossy();
+                    let metadata = std::fs::metadata(&path)?;
+                    let size = metadata.len();
+                    println!("  {} ({} bytes)", name, size);
+                    found = true;
+                }
+            }
+
+            if !found {
+                println!("  (no prompts saved)");
+            }
+
+            println!();
+            println!("Prompts are stored in: {}", prompts_dir.display());
+        }
+        PromptsSubcommand::Show { name } => {
+            let prompt_path = prompts_dir.join(format!("{}.txt", name));
+            if !prompt_path.exists() {
+                let prompt_path_md = prompts_dir.join(format!("{}.md", name));
+                if prompt_path_md.exists() {
+                    let content = std::fs::read_to_string(&prompt_path_md)?;
+                    println!("{}", content);
+                } else {
+                    bail!("Prompt '{}' not found", name);
+                }
+            } else {
+                let content = std::fs::read_to_string(&prompt_path)?;
+                println!("{}", content);
+            }
+        }
+        PromptsSubcommand::Add { name, content } => {
+            std::fs::create_dir_all(&prompts_dir)?;
+
+            let content = if let Some(c) = content {
+                c
+            } else {
+                // Read from stdin
+                use std::io::Read;
+                let mut buffer = String::new();
+                std::io::stdin().read_to_string(&mut buffer)?;
+                buffer
+            };
+
+            let prompt_path = prompts_dir.join(format!("{}.txt", name));
+            std::fs::write(&prompt_path, &content)?;
+            println!("Prompt '{}' saved to {}", name, prompt_path.display());
+        }
+        PromptsSubcommand::Remove { name } => {
+            let prompt_path = prompts_dir.join(format!("{}.txt", name));
+            let prompt_path_md = prompts_dir.join(format!("{}.md", name));
+
+            if prompt_path.exists() {
+                std::fs::remove_file(&prompt_path)?;
+                println!("Prompt '{}' removed", name);
+            } else if prompt_path_md.exists() {
+                std::fs::remove_file(&prompt_path_md)?;
+                println!("Prompt '{}' removed", name);
+            } else {
+                bail!("Prompt '{}' not found", name);
+            }
+        }
+    }
+
+    Ok(())
+}
+
+/// Run the hook command.
+async fn run_hook(hook_cli: HookCommand) -> Result<()> {
+    let git_dir = std::env::current_dir()?.join(".git");
+    let hooks_dir = git_dir.join("hooks");
+
+    if !git_dir.exists() {
+        bail!("Not a git repository (or any of the parent directories)");
+    }
+
+    match hook_cli.action {
+        HookSubcommand::List => {
+            println!("Git Hooks:");
+            println!("{}", "-".repeat(40));
+
+            if !hooks_dir.exists() {
+                println!("  (no hooks directory)");
+                return Ok(());
+            }
+
+            let hook_types = [
+                "pre-commit",
+                "prepare-commit-msg",
+                "commit-msg",
+                "post-commit",
+                "pre-push",
+                "pre-rebase",
+                "post-checkout",
+                "post-merge",
+            ];
+
+            let mut found = false;
+            for hook_type in hook_types {
+                let hook_path = hooks_dir.join(hook_type);
+                if hook_path.exists() {
+                    let is_cortex = std::fs::read_to_string(&hook_path)
+                        .map(|c| c.contains("cortex"))
+                        .unwrap_or(false);
+                    let status = if is_cortex {
+                        "(cortex managed)"
+                    } else {
+                        "(custom)"
+                    };
+                    println!("  {} {}", hook_type, status);
+                    found = true;
+                }
+            }
+
+            if !found {
+                println!("  (no hooks installed)");
+            }
+
+            println!();
+            println!("Hooks directory: {}", hooks_dir.display());
+        }
+        HookSubcommand::Install { hook_type, command } => {
+            std::fs::create_dir_all(&hooks_dir)?;
+
+            let hook_path = hooks_dir.join(&hook_type);
+            let cmd = command
+                .unwrap_or_else(|| format!("cortex exec \"Review changes for {}\"", hook_type));
+
+            let hook_content = format!(
+                r#"#!/bin/sh
+# Cortex CLI hook - {}
+# Auto-generated by cortex hook install
+
+{}
+"#,
+                hook_type, cmd
+            );
+
+            std::fs::write(&hook_path, &hook_content)?;
+
+            // Make executable on Unix
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let mut perms = std::fs::metadata(&hook_path)?.permissions();
+                perms.set_mode(0o755);
+                std::fs::set_permissions(&hook_path, perms)?;
+            }
+
+            println!("Hook '{}' installed at {}", hook_type, hook_path.display());
+        }
+        HookSubcommand::Uninstall { hook_type } => {
+            let hook_path = hooks_dir.join(&hook_type);
+
+            if !hook_path.exists() {
+                bail!("Hook '{}' is not installed", hook_type);
+            }
+
+            std::fs::remove_file(&hook_path)?;
+            println!("Hook '{}' uninstalled", hook_type);
+        }
+        HookSubcommand::Run { hook_type } => {
+            let hook_path = hooks_dir.join(&hook_type);
+
+            if !hook_path.exists() {
+                bail!("Hook '{}' is not installed", hook_type);
+            }
+
+            println!("Running hook '{}'...", hook_type);
+
+            let status = std::process::Command::new(&hook_path)
+                .current_dir(std::env::current_dir()?)
+                .status()?;
+
+            if status.success() {
+                println!("Hook '{}' completed successfully", hook_type);
+            } else {
+                bail!(
+                    "Hook '{}' failed with exit code: {:?}",
+                    hook_type,
+                    status.code()
+                );
+            }
+        }
+    }
+
+    Ok(())
 }

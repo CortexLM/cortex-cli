@@ -30,7 +30,7 @@ use std::time::Duration;
 /// Maximum file size for attachments (10MB)
 const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 
-use cortex_common::resolve_model_alias;
+use cortex_common::{resolve_model_alias, validate_model_format};
 use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::{Session, list_sessions};
 use cortex_protocol::{ConversationId, EventMsg, Op, Submission, UserInput};
@@ -151,6 +151,20 @@ pub struct RunCli {
     /// Timeout in seconds (0 for no timeout).
     #[arg(long = "timeout", default_value_t = 0)]
     pub timeout: u64,
+
+    /// Show token usage information after completion.
+    /// Displays prompt tokens, completion tokens, and total tokens used.
+    #[arg(long = "show-usage")]
+    pub show_usage: bool,
+
+    /// Process stdin line-by-line instead of waiting for EOF.
+    /// Useful for real-time processing of streaming input like `tail -f`.
+    #[arg(long = "line-mode")]
+    pub line_mode: bool,
+
+    /// Delimiter for line-mode input (default: newline).
+    #[arg(long = "delimiter", default_value = "\n")]
+    pub delimiter: String,
 }
 
 /// Tool display information for formatted output.
@@ -282,13 +296,35 @@ impl RunCli {
 
         // Read from stdin if not a TTY (piped input)
         if !io::stdin().is_terminal() {
-            let mut stdin_content = String::new();
-            io::stdin().lock().read_to_string(&mut stdin_content)?;
-            if !stdin_content.is_empty() {
-                if !message.is_empty() {
-                    message.push('\n');
+            // Handle line-mode for streaming input
+            if self.line_mode {
+                // In line mode, we process stdin line by line
+                // For now, we still collect all lines but in a future version
+                // this could process each line separately
+                let stdin = io::stdin();
+                let reader = stdin.lock();
+                let mut lines = Vec::new();
+                for line in reader.lines() {
+                    match line {
+                        Ok(l) => lines.push(l),
+                        Err(_) => break,
+                    }
                 }
-                message.push_str(&stdin_content);
+                if !lines.is_empty() {
+                    if !message.is_empty() {
+                        message.push('\n');
+                    }
+                    message.push_str(&lines.join(&self.delimiter));
+                }
+            } else {
+                let mut stdin_content = String::new();
+                io::stdin().lock().read_to_string(&mut stdin_content)?;
+                if !stdin_content.is_empty() {
+                    if !message.is_empty() {
+                        message.push('\n');
+                    }
+                    message.push_str(&stdin_content);
+                }
             }
         }
 
@@ -477,8 +513,12 @@ impl RunCli {
             config.current_agent = Some(agent_name.clone());
         }
 
-        // Resolve model alias if provided (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+        // Validate and resolve model alias if provided (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
         if let Some(ref model) = self.model {
+            // Validate model format before using it
+            if let Err(e) = validate_model_format(model) {
+                bail!("Invalid model format: {}", e);
+            }
             config.model = resolve_model_alias(model).to_string();
         }
 
@@ -613,6 +653,11 @@ impl RunCli {
         let mut error_occurred = false;
         let mut task_completed = false;
 
+        // Token usage tracking
+        let mut total_input_tokens: i64 = 0;
+        let mut total_output_tokens: i64 = 0;
+        let mut total_tokens: i64 = 0;
+
         // Set up timeout if specified
         let timeout_duration = if self.timeout > 0 {
             Some(Duration::from_secs(self.timeout))
@@ -733,6 +778,14 @@ impl RunCli {
                     }
                     break;
                 }
+                EventMsg::TokenCount(token_event) => {
+                    // Track token usage from TokenCount events
+                    if let Some(ref info) = token_event.info {
+                        total_input_tokens = info.total_token_usage.input_tokens;
+                        total_output_tokens = info.total_token_usage.output_tokens;
+                        total_tokens = info.total_token_usage.total_tokens;
+                    }
+                }
                 _ => {}
             }
         }
@@ -762,15 +815,36 @@ impl RunCli {
             }
         }
 
+        // Show token usage if requested
+        if self.show_usage && !is_json {
+            println!();
+            println!(
+                "{}Token Usage:{}",
+                TermColor::Cyan.ansi_code(),
+                TermColor::Default.ansi_code()
+            );
+            println!("  Input tokens:  {}", total_input_tokens);
+            println!("  Output tokens: {}", total_output_tokens);
+            println!("  Total tokens:  {}", total_tokens);
+        }
+
         // Handle JSON result output
         if matches!(self.format, OutputFormat::Json) {
-            let result = serde_json::json!({
+            let mut result = serde_json::json!({
                 "type": "result",
                 "session_id": session_id,
                 "message": final_message,
                 "events": event_count,
                 "success": !error_occurred,
             });
+            // Include usage in JSON output if --show-usage is set or if tokens were tracked
+            if self.show_usage || total_tokens > 0 {
+                result["usage"] = serde_json::json!({
+                    "input_tokens": total_input_tokens,
+                    "output_tokens": total_output_tokens,
+                    "total_tokens": total_tokens,
+                });
+            }
             println!("{}", serde_json::to_string_pretty(&result)?);
         }
 

@@ -69,8 +69,17 @@ pub enum CortexError {
     #[error("Provider not found: {provider}")]
     ProviderNotFound { provider: String },
 
-    #[error("Context window exceeded: {used} / {limit} tokens")]
-    ContextWindowExceeded { used: i64, limit: i64 },
+    #[error("Context window exceeded: {total} / {limit} tokens")]
+    ContextWindowExceeded {
+        total: i64,
+        limit: i64,
+        /// Tokens used by system prompt
+        system_prompt_tokens: Option<i64>,
+        /// Tokens used by tool definitions
+        tool_definition_tokens: Option<i64>,
+        /// Tokens used by user prompt/messages
+        user_prompt_tokens: Option<i64>,
+    },
 
     #[error("Rate limit exceeded")]
     RateLimitExceeded,
@@ -237,7 +246,13 @@ impl From<cortex_protocol::CortexErrorInfo> for CortexError {
     fn from(info: cortex_protocol::CortexErrorInfo) -> Self {
         match info {
             cortex_protocol::CortexErrorInfo::ContextWindowExceeded => {
-                Self::ContextWindowExceeded { used: 0, limit: 0 }
+                Self::ContextWindowExceeded {
+                    total: 0,
+                    limit: 0,
+                    system_prompt_tokens: None,
+                    tool_definition_tokens: None,
+                    user_prompt_tokens: None,
+                }
             }
             cortex_protocol::CortexErrorInfo::UsageLimitExceeded => Self::RateLimitExceeded,
             cortex_protocol::CortexErrorInfo::Unauthorized => Self::Auth("Unauthorized".into()),
