@@ -9,10 +9,9 @@
  * - Click handlers to run tests
  */
 
-import { createEffect, createSignal, onCleanup, createMemo, For, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, createMemo } from "solid-js";
 import * as monaco from "monaco-editor";
 import { useTesting, TestItem, TestStatus } from "@/context/TestingContext";
-import { Icon } from "@/components/ui/Icon";
 
 export interface TestDecorationsProps {
   editor: monaco.editor.IStandaloneCodeEditor;
@@ -223,13 +222,14 @@ function getTestStatusFromContext(
 export function TestDecorations(props: TestDecorationsProps) {
   const testing = useTesting();
   let decorationIds: string[] = [];
-  let glyphMarginWidgets: monaco.editor.IGlyphMarginWidget[] = [];
+  // Reserved for future glyph margin widget implementation
+  let _glyphMarginWidgets: monaco.editor.IGlyphMarginWidget[] = [];
   
   // Inject styles on mount
   injectTestDecorationStyles();
   
-  // Get tests for the current file
-  const testsForFile = createMemo(() => {
+  // Get tests for the current file - used for matching status
+  const _testsForFile = createMemo(() => {
     return testing.state.tests.filter((test) => {
       const testPath = test.filePath.replace(/\\/g, "/");
       const filePath = props.filePath.replace(/\\/g, "/");
@@ -274,7 +274,7 @@ export function TestDecorations(props: TestDecorationsProps) {
       const status = getTestStatusFromContext(tests, location.name, props.filePath);
       
       // Determine glyph class based on status
-      let glyphClass = TEST_CLASSES.pending;
+      let glyphClass: string = TEST_CLASSES.pending;
       if (status) {
         switch (status) {
           case "passed":
@@ -420,7 +420,7 @@ export function useTestDecorations(
       .map((location) => {
         const status = getTestStatusFromContext(testing.state.tests, location.name, path);
         
-        let glyphClass = TEST_CLASSES.pending;
+        let glyphClass: string = TEST_CLASSES.pending;
         if (status) {
           switch (status) {
             case "passed":

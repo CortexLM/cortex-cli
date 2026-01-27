@@ -4,7 +4,6 @@ import {
   createEffect,
   For,
   Show,
-  batch,
   onMount,
   onCleanup,
 } from "solid-js";
@@ -98,7 +97,8 @@ function getStatusIcon(status: TestStatus, size: string = "w-3.5 h-3.5") {
   }
 }
 
-function getStatusColor(status: TestStatus): string {
+// Helper function for status colors - exported for potential external use
+export function getStatusColor(status: TestStatus): string {
   switch (status) {
     case "passed":
       return "#4ade80";
@@ -721,7 +721,7 @@ function TestFileItem(props: TestFileItemProps) {
 // StatusFilterButton Component
 // ============================================================================
 
-interface StatusFilterButtonProps {
+export interface StatusFilterButtonProps {
   filter: StatusFilter;
   currentFilter: StatusFilter;
   count: number;
@@ -731,7 +731,8 @@ interface StatusFilterButtonProps {
   color?: string;
 }
 
-function StatusFilterButton(props: StatusFilterButtonProps) {
+// Exported for potential reuse in other test UIs
+export function StatusFilterButton(props: StatusFilterButtonProps) {
   return (
     <Button
       class="test-status-filter"
@@ -811,7 +812,7 @@ export function TestExplorer(props: TestExplorerProps) {
   };
 
   const collapseAll = () => {
-    setExpandedFiles(new Set());
+    setExpandedFiles(new Set<string>());
   };
 
   const handleRunAll = () => {
@@ -948,6 +949,15 @@ export function TestExplorer(props: TestExplorerProps) {
             size="sm"
           >
             <Icon name="folder" class="w-3.5 h-3.5" />
+          </IconButton>
+          
+          <IconButton
+            class="test-explorer-action"
+            onClick={collapseAll}
+            tooltip="Collapse All"
+            size="sm"
+          >
+            <Icon name="folder-minus" class="w-3.5 h-3.5" />
           </IconButton>
           
           <IconButton

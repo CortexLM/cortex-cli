@@ -22,7 +22,6 @@ import { useDebug } from "../../context/DebugContext";
 import type {
   ExceptionInfo,
   ExceptionDetails,
-  ExceptionWidgetPosition,
 } from "../../types/debug";
 
 // ============================================================================

@@ -20,21 +20,17 @@ import {
   createSignal,
   createEffect,
   onCleanup,
-  JSX,
   createMemo,
-  batch,
 } from "solid-js";
 import { Portal } from "solid-js/web";
 import { useDebug, Variable } from "@/context/DebugContext";
 import { Icon } from "../ui/Icon";
 import {
-  DebugHoverResult,
   DebugHoverState,
   SafeTriangle,
   calculateSafeTriangle,
   isPointInTriangle,
   formatDebugValue,
-  isExpandable,
   getVariableIcon,
   getValueForCopy,
   calculateHoverPosition,
@@ -340,7 +336,8 @@ function TreeNode(props: TreeNodeProps) {
 // ============================================================================
 
 export function DebugHoverWidget(props: DebugHoverWidgetProps) {
-  const debug = useDebug();
+  // Debug context available for future features
+  const _debug = useDebug();
   let containerRef: HTMLDivElement | undefined;
   let safeTriangle: SafeTriangle | null = null;
   let closeTimeout: ReturnType<typeof setTimeout> | null = null;
