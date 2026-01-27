@@ -401,6 +401,11 @@ enum Commands {
     #[command(next_help_heading = CAT_AUTH)]
     Logout(LogoutCommand),
 
+    /// Show currently authenticated user
+    #[command(display_order = 22)]
+    #[command(next_help_heading = CAT_AUTH)]
+    Whoami,
+
     // ═══════════════════════════════════════════════════════════════════════════
     // Extensibility (Agents, MCP, Plugins)
     // ═══════════════════════════════════════════════════════════════════════════
@@ -487,6 +492,11 @@ enum Commands {
     #[command(display_order = 62)]
     #[command(next_help_heading = CAT_ADVANCED)]
     Servers(ServersCommand),
+
+    /// View prompt history from past sessions
+    #[command(display_order = 63)]
+    #[command(next_help_heading = CAT_ADVANCED)]
+    History(HistoryCommand),
 
     /// Check for and install updates
     #[command(display_order = 70)]
@@ -813,6 +823,9 @@ struct ServeCommand {
 /// Servers command - discover Cortex servers on the network.
 #[derive(Args)]
 struct ServersCommand {
+    #[command(subcommand)]
+    action: Option<ServersSubcommand>,
+
     /// Timeout for discovery in seconds
     #[arg(short, long, default_value = "3")]
     timeout: u64,
@@ -820,6 +833,77 @@ struct ServersCommand {
     /// Output in JSON format
     #[arg(long)]
     json: bool,
+}
+
+/// Servers subcommands.
+#[derive(Subcommand)]
+enum ServersSubcommand {
+    /// Re-scan the network for mDNS servers (forces a fresh discovery)
+    Refresh(ServersRefreshArgs),
+}
+
+/// Arguments for servers refresh command.
+#[derive(Args)]
+struct ServersRefreshArgs {
+    /// Timeout for discovery in seconds
+    #[arg(short, long, default_value = "5")]
+    timeout: u64,
+
+    /// Output in JSON format
+    #[arg(long)]
+    json: bool,
+}
+
+/// History command - view past prompts and sessions.
+#[derive(Args)]
+struct HistoryCommand {
+    #[command(subcommand)]
+    action: Option<HistorySubcommand>,
+
+    /// Maximum number of entries to show
+    #[arg(short = 'n', long, default_value = "20")]
+    limit: usize,
+
+    /// Show history from all directories
+    #[arg(long)]
+    all: bool,
+
+    /// Output in JSON format
+    #[arg(long)]
+    json: bool,
+}
+
+/// History subcommands.
+#[derive(Subcommand)]
+enum HistorySubcommand {
+    /// Search history for a pattern
+    Search(HistorySearchArgs),
+
+    /// Clear history (requires confirmation)
+    Clear(HistoryClearArgs),
+}
+
+/// Arguments for history search command.
+#[derive(Args)]
+struct HistorySearchArgs {
+    /// Pattern to search for in prompts
+    pub pattern: String,
+
+    /// Maximum number of results
+    #[arg(short = 'n', long, default_value = "20")]
+    pub limit: usize,
+
+    /// Output in JSON format
+    #[arg(long)]
+    pub json: bool,
+}
+
+/// Arguments for history clear command.
+#[derive(Args)]
+struct HistoryClearArgs {
+    /// Skip confirmation prompt
+    #[arg(short = 'y', long)]
+    pub yes: bool,
 }
 
 /// Apply process hardening measures early in startup.
@@ -1007,6 +1091,10 @@ async fn main() -> Result<()> {
             run_logout(logout_cli.config_overrides, skip_confirmation).await;
             Ok(())
         }
+        Some(Commands::Whoami) => {
+            run_whoami().await;
+            Ok(())
+        }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
         Some(Commands::Agent(agent_cli)) => agent_cli.run().await,
         Some(Commands::McpServer) => {
@@ -1065,6 +1153,7 @@ async fn main() -> Result<()> {
         Some(Commands::Acp(acp_cli)) => acp_cli.run().await,
         Some(Commands::Debug(debug_cli)) => debug_cli.run().await,
         Some(Commands::Servers(servers_cli)) => run_servers(servers_cli).await,
+        Some(Commands::History(history_cli)) => run_history(history_cli).await,
         Some(Commands::Plugin(plugin_cli)) => plugin_cli.run().await,
         Some(Commands::Feedback(feedback_cli)) => feedback_cli.run().await,
         Some(Commands::Lock(lock_cli)) => lock_cli.run().await,
@@ -2254,10 +2343,20 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
     use cortex_engine::MdnsBrowser;
     use std::time::Duration;
 
+    // Handle subcommands
+    let (timeout, json) = match servers_cli.action {
+        Some(ServersSubcommand::Refresh(args)) => {
+            println!("Refreshing server discovery (forcing fresh mDNS scan)...");
+            println!();
+            (args.timeout, args.json)
+        }
+        None => (servers_cli.timeout, servers_cli.json),
+    };
+
     println!("Discovering Cortex servers on local network...");
     println!();
 
-    let browser = MdnsBrowser::with_timeout(Duration::from_secs(servers_cli.timeout)).await?;
+    let browser = MdnsBrowser::with_timeout(Duration::from_secs(timeout)).await?;
     let services = browser.browse().await?;
 
     if services.is_empty() {
@@ -2268,7 +2367,7 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
         return Ok(());
     }
 
-    if servers_cli.json {
+    if json {
         let json_services: Vec<_> = services
             .iter()
             .map(|s| {
@@ -2309,6 +2408,202 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
     }
 
     Ok(())
+}
+
+/// View prompt history from past sessions.
+async fn run_history(history_cli: HistoryCommand) -> Result<()> {
+    use std::io::{BufRead, Write};
+
+    let config = cortex_engine::Config::default();
+    let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+
+    match history_cli.action {
+        Some(HistorySubcommand::Search(args)) => {
+            // Search history for a pattern
+            let pattern_lower = args.pattern.to_lowercase();
+            let current_dir = std::env::current_dir().ok();
+
+            let filtered: Vec<_> = sessions
+                .iter()
+                .filter(|s| {
+                    // Filter by cwd if not showing all
+                    if !history_cli.all {
+                        if let Some(ref cwd) = current_dir {
+                            if s.cwd != *cwd {
+                                return false;
+                            }
+                        }
+                    }
+                    // Match against session ID or cwd
+                    s.id.to_lowercase().contains(&pattern_lower)
+                        || s.cwd
+                            .to_string_lossy()
+                            .to_lowercase()
+                            .contains(&pattern_lower)
+                })
+                .take(args.limit)
+                .collect();
+
+            if args.json {
+                let json_sessions: Vec<_> = filtered
+                    .iter()
+                    .map(|s| {
+                        serde_json::json!({
+                            "id": s.id,
+                            "timestamp": s.timestamp,
+                            "cwd": s.cwd,
+                            "model": s.model,
+                            "message_count": s.message_count,
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&json_sessions)?);
+            } else {
+                if filtered.is_empty() {
+                    println!("No history entries found matching '{}'.", args.pattern);
+                } else {
+                    println!("History entries matching '{}':", args.pattern);
+                    println!("{:-<70}", "");
+                    for session in filtered {
+                        let date = &session.timestamp[..10.min(session.timestamp.len())];
+                        println!(
+                            "{} | {} | {} msgs | {}",
+                            &session.id[..8.min(session.id.len())],
+                            date,
+                            session.message_count,
+                            session.cwd.display()
+                        );
+                    }
+                }
+            }
+        }
+        Some(HistorySubcommand::Clear(args)) => {
+            // Clear history
+            if !args.yes {
+                print!("This will clear all session history. Are you sure? [y/N]: ");
+                io::stdout().flush()?;
+
+                let mut input = String::new();
+                io::stdin().lock().read_line(&mut input)?;
+
+                if !input.trim().eq_ignore_ascii_case("y") {
+                    println!("Cancelled.");
+                    return Ok(());
+                }
+            }
+
+            let sessions_dir = config.cortex_home.join("sessions");
+            if sessions_dir.exists() {
+                let count = std::fs::read_dir(&sessions_dir)
+                    .map(|entries| entries.count())
+                    .unwrap_or(0);
+
+                std::fs::remove_dir_all(&sessions_dir)?;
+                std::fs::create_dir_all(&sessions_dir)?;
+                println!("Cleared {} session(s) from history.", count);
+            } else {
+                println!("No history to clear.");
+            }
+        }
+        None => {
+            // Show recent history
+            let current_dir = std::env::current_dir().ok();
+
+            let filtered: Vec<_> = if history_cli.all {
+                sessions.iter().take(history_cli.limit).collect()
+            } else {
+                sessions
+                    .iter()
+                    .filter(|s| current_dir.as_ref().is_none_or(|cwd| s.cwd == *cwd))
+                    .take(history_cli.limit)
+                    .collect()
+            };
+
+            if history_cli.json {
+                let json_sessions: Vec<_> = filtered
+                    .iter()
+                    .map(|s| {
+                        serde_json::json!({
+                            "id": s.id,
+                            "timestamp": s.timestamp,
+                            "cwd": s.cwd,
+                            "model": s.model,
+                            "message_count": s.message_count,
+                            "git_branch": s.git_branch,
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&json_sessions)?);
+            } else {
+                if filtered.is_empty() {
+                    println!("No history found.");
+                    if !history_cli.all {
+                        println!("Use --all to show history from all directories.");
+                    }
+                } else {
+                    println!(
+                        "Recent History{}:",
+                        if history_cli.all { " (all)" } else { "" }
+                    );
+                    println!("{:-<70}", "");
+                    for session in filtered {
+                        let date = &session.timestamp[..10.min(session.timestamp.len())];
+                        let model = session.model.as_deref().unwrap_or("unknown");
+                        println!(
+                            "{} | {} | {} msgs | {} | {}",
+                            &session.id[..8.min(session.id.len())],
+                            date,
+                            session.message_count,
+                            model,
+                            session.cwd.display()
+                        );
+                    }
+                    println!();
+                    println!("Use 'cortex resume <session-id>' to continue a session.");
+                    println!("Use 'cortex history search <pattern>' to search history.");
+                }
+            }
+        }
+    }
+
+    Ok(())
+}
+
+/// Show currently authenticated user.
+async fn run_whoami() {
+    use cortex_login::{AuthMode, load_auth_with_fallback, safe_format_key};
+
+    let cortex_home = cortex_common::get_cortex_home().unwrap_or_else(|| {
+        dirs::home_dir()
+            .map(|h| h.join(".cortex"))
+            .unwrap_or_else(|| std::path::PathBuf::from(".cortex"))
+    });
+
+    match load_auth_with_fallback(&cortex_home) {
+        Ok(Some(auth)) => match auth.mode {
+            AuthMode::ApiKey => {
+                if let Some(key) = auth.get_token() {
+                    println!("Authenticated with API key: {}", safe_format_key(key));
+                } else {
+                    println!("Authenticated (API key mode) but token unavailable");
+                }
+            }
+            AuthMode::OAuth => {
+                println!("Authenticated via OAuth");
+                if auth.is_expired() {
+                    print_warning("Token may be expired. Run 'cortex login' to re-authenticate.");
+                }
+            }
+        },
+        Ok(None) => {
+            println!("Not logged in.");
+            println!();
+            println!("To authenticate, run: cortex login");
+        }
+        Err(e) => {
+            print_error(&format!("Failed to check authentication status: {e}"));
+        }
+    }
 }
 
 /// Check for updates in the background (non-blocking).

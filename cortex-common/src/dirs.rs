@@ -38,12 +38,37 @@ impl AppDirs {
     /// - `CORTEX_CONFIG_DIR`: Override config directory only
     /// - `CORTEX_DATA_DIR`: Override data directory only
     /// - `CORTEX_CACHE_DIR`: Override cache directory only
+    ///
+    /// Note: Relative paths in environment variables (like CORTEX_HOME=.)
+    /// are automatically resolved to absolute paths to prevent config files
+    /// being created in unexpected locations.
     pub fn new() -> Option<Self> {
         let home_dir = dirs::home_dir()?;
 
         // Check for CORTEX_HOME override first
         if let Ok(home) = std::env::var("CORTEX_HOME") {
-            let home = PathBuf::from(home);
+            let home = PathBuf::from(&home);
+            // Resolve relative paths to absolute to prevent unexpected behavior (#2008)
+            // e.g., HOME=. would otherwise create config in current directory
+            let home = if home.is_relative() {
+                match std::env::current_dir() {
+                    Ok(cwd) => {
+                        let resolved = cwd.join(&home);
+                        // Canonicalize if possible to resolve . and ..
+                        resolved.canonicalize().unwrap_or(resolved)
+                    }
+                    Err(_) => {
+                        // If we can't get cwd, fall back to home directory
+                        eprintln!(
+                            "Warning: CORTEX_HOME is a relative path ('{}') but current directory is unavailable. Using default location.",
+                            home.display()
+                        );
+                        home_dir.join(HOME_DIR_NAME)
+                    }
+                }
+            } else {
+                home
+            };
             return Some(Self {
                 config_dir: home.clone(),
                 data_dir: home.clone(),
