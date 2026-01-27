@@ -106,6 +106,18 @@ EXAMPLES:
     cortex resume --last           Continue most recent session
 ";
 
+/// Color output mode for CLI.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
+pub enum ColorMode {
+    /// Automatically detect if output is a terminal
+    #[default]
+    Auto,
+    /// Always output with colors
+    Always,
+    /// Never output with colors
+    Never,
+}
+
 /// Cortex CLI - AI Coding Agent
 ///
 /// If no subcommand is specified, starts the interactive TUI.
@@ -121,6 +133,18 @@ EXAMPLES:
 struct Cli {
     #[clap(flatten)]
     pub config_overrides: CliConfigOverrides,
+
+    /// Enable verbose output (same as --log-level debug)
+    #[arg(long = "verbose", short = 'v', global = true)]
+    verbose: bool,
+
+    /// Enable trace-level logging for debugging
+    #[arg(long = "trace", global = true)]
+    trace: bool,
+
+    /// Control color output: auto (default), always, or never
+    #[arg(long = "color", global = true, value_enum, default_value_t = ColorMode::Auto)]
+    color: ColorMode,
 
     #[clap(flatten)]
     interactive: InteractiveArgs,
@@ -524,11 +548,25 @@ async fn main() -> Result<()> {
 
     let cli = Cli::parse();
 
+    // Handle color mode - set NO_COLOR env if --color never is used
+    // SAFETY: These environment variable mutations happen early in main() before
+    // any threads are spawned, so there are no data races.
+    match cli.color {
+        ColorMode::Never => unsafe { std::env::set_var("NO_COLOR", "1") },
+        ColorMode::Always => unsafe { std::env::remove_var("NO_COLOR") },
+        ColorMode::Auto => {} // Let individual commands decide based on terminal detection
+    }
+
     // Initialize logging only for non-TUI commands
     // TUI mode has its own file-based logging to avoid stdout pollution
     if cli.command.is_some() {
-        // Determine log level with precedence: --debug flag > --log-level > CORTEX_LOG_LEVEL env > default (info)
-        let log_level = if cli.interactive.debug {
+        // Determine log level with precedence:
+        // --trace > --verbose > --debug flag > --log-level > CORTEX_LOG_LEVEL env > default (info)
+        let log_level = if cli.trace {
+            LogLevel::Trace
+        } else if cli.verbose {
+            LogLevel::Debug
+        } else if cli.interactive.debug {
             // Deprecated --debug flag takes precedence for backward compatibility
             LogLevel::Debug
         } else if let Ok(env_level) = std::env::var("CORTEX_LOG_LEVEL") {

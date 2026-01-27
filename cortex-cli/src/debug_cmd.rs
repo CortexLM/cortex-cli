@@ -1797,6 +1797,15 @@ struct OsInfo {
 struct HardwareInfo {
     arch: String,
     cpu_cores: Option<usize>,
+    /// Total memory in bytes (considers container limits on Linux)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    total_memory_bytes: Option<u64>,
+    /// Human-readable memory string
+    #[serde(skip_serializing_if = "Option::is_none")]
+    total_memory: Option<String>,
+    /// Whether running in a container with memory limits
+    #[serde(skip_serializing_if = "Option::is_none")]
+    container_memory_limit: Option<bool>,
 }
 
 /// Environment information.
@@ -1806,6 +1815,9 @@ struct EnvironmentInfo {
     home_dir: Option<PathBuf>,
     current_dir: Option<PathBuf>,
     user: Option<String>,
+    /// User ID (Unix only) - useful for container environments
+    #[serde(skip_serializing_if = "Option::is_none")]
+    uid: Option<u32>,
     term: Option<String>,
 }
 
@@ -1835,7 +1847,17 @@ async fn run_system(args: SystemArgs) -> Result<()> {
     let arch = std::env::consts::ARCH.to_string();
     let cpu_cores = std::thread::available_parallelism().map(|p| p.get()).ok();
 
-    let hardware = HardwareInfo { arch, cpu_cores };
+    // Get memory info, considering container limits
+    let (total_memory_bytes, container_memory_limit) = get_available_memory();
+    let total_memory = total_memory_bytes.map(format_size);
+
+    let hardware = HardwareInfo {
+        arch,
+        cpu_cores,
+        total_memory_bytes,
+        total_memory,
+        container_memory_limit,
+    };
 
     // Gather environment information
     let shell = std::env::var("SHELL")
@@ -1843,9 +1865,9 @@ async fn run_system(args: SystemArgs) -> Result<()> {
         .or_else(|| std::env::var("COMSPEC").ok());
     let home_dir = dirs::home_dir();
     let current_dir = std::env::current_dir().ok();
-    let user = std::env::var("USER")
-        .ok()
-        .or_else(|| std::env::var("USERNAME").ok());
+
+    // Get username - fallback to UID string if not found (container environments)
+    let (user, uid) = get_user_info();
     let term = std::env::var("TERM").ok();
 
     let environment = EnvironmentInfo {
@@ -1853,6 +1875,7 @@ async fn run_system(args: SystemArgs) -> Result<()> {
         home_dir,
         current_dir,
         user,
+        uid,
         term,
     };
 
@@ -1896,6 +1919,14 @@ async fn run_system(args: SystemArgs) -> Result<()> {
         if let Some(cores) = output.hardware.cpu_cores {
             println!("  CPU Cores:    {}", cores);
         }
+        if let Some(ref mem) = output.hardware.total_memory {
+            let mem_note = if output.hardware.container_memory_limit == Some(true) {
+                " (container limit)"
+            } else {
+                ""
+            };
+            println!("  RAM:          {}{}", mem, mem_note);
+        }
 
         println!();
         println!("Environment");
@@ -1911,6 +1942,9 @@ async fn run_system(args: SystemArgs) -> Result<()> {
         }
         if let Some(ref user) = output.environment.user {
             println!("  User:        {}", user);
+        }
+        if let Some(uid) = output.environment.uid {
+            println!("  UID:         {}", uid);
         }
         if let Some(ref term) = output.environment.term {
             println!("  Terminal:    {}", term);
@@ -2006,6 +2040,112 @@ async fn get_rust_version() -> Option<String> {
         return Some(ver.trim().to_string());
     }
     None
+}
+
+/// Get user information, handling container environments where UID may not be in /etc/passwd.
+///
+/// Returns (username, uid) where username falls back to "uid:<number>" if not found.
+fn get_user_info() -> (Option<String>, Option<u32>) {
+    // Try to get username from environment first
+    let env_user = std::env::var("USER")
+        .ok()
+        .or_else(|| std::env::var("USERNAME").ok());
+
+    #[cfg(unix)]
+    {
+        let uid = unsafe { libc::getuid() };
+
+        // If we got a username from env, use it
+        if let Some(user) = env_user {
+            return (Some(user), Some(uid));
+        }
+
+        // Fallback: use UID string (common in containers with arbitrary UIDs)
+        (Some(format!("uid:{}", uid)), Some(uid))
+    }
+
+    #[cfg(not(unix))]
+    {
+        (env_user, None)
+    }
+}
+
+/// Get available memory, considering container cgroup limits on Linux.
+///
+/// Returns (memory_bytes, is_container_limited).
+fn get_available_memory() -> (Option<u64>, Option<bool>) {
+    #[cfg(target_os = "linux")]
+    {
+        // Try cgroup v2 first (unified hierarchy)
+        if let Ok(limit) = std::fs::read_to_string("/sys/fs/cgroup/memory.max") {
+            let limit = limit.trim();
+            if limit != "max" {
+                if let Ok(bytes) = limit.parse::<u64>() {
+                    return (Some(bytes), Some(true));
+                }
+            }
+        }
+
+        // Try cgroup v1
+        if let Ok(limit) = std::fs::read_to_string("/sys/fs/cgroup/memory/memory.limit_in_bytes") {
+            let limit = limit.trim();
+            // Check if it's not the max value (which means unlimited)
+            if let Ok(bytes) = limit.parse::<u64>() {
+                // 9223372036854771712 is typically "unlimited" in cgroup v1
+                if bytes < 9223372036854771712 {
+                    return (Some(bytes), Some(true));
+                }
+            }
+        }
+
+        // Fall back to /proc/meminfo for host memory
+        if let Ok(meminfo) = std::fs::read_to_string("/proc/meminfo") {
+            for line in meminfo.lines() {
+                if line.starts_with("MemTotal:") {
+                    let parts: Vec<&str> = line.split_whitespace().collect();
+                    if parts.len() >= 2 {
+                        if let Ok(kb) = parts[1].parse::<u64>() {
+                            return (Some(kb * 1024), Some(false));
+                        }
+                    }
+                }
+            }
+        }
+
+        (None, None)
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        // Use sysctl on macOS
+        let output = std::process::Command::new("sysctl")
+            .args(["-n", "hw.memsize"])
+            .output()
+            .ok();
+
+        if let Some(output) = output {
+            if output.status.success() {
+                let mem_str = String::from_utf8_lossy(&output.stdout);
+                if let Ok(bytes) = mem_str.trim().parse::<u64>() {
+                    return (Some(bytes), Some(false));
+                }
+            }
+        }
+
+        (None, None)
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        // On Windows, we could use GlobalMemoryStatusEx but it requires windows-sys crate
+        // For now, return None
+        (None, None)
+    }
+
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        (None, None)
+    }
 }
 
 /// Get the cortex home directory (alternative function name for clarity).

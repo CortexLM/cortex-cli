@@ -72,3 +72,8 @@ which = { workspace = true }
 
 # For Ctrl+C handling and terminal cleanup
 ctrlc = { version = "3.4", features = ["termination"] }
+
+# For SIGTERM signal handling on Unix (graceful container shutdown)
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.3"
+libc = "0.2"
