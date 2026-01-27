@@ -104,9 +104,42 @@ pub struct DateRange {
 }
 
 /// Pricing information per 1M tokens.
+#[derive(Debug, Clone)]
 struct ModelPricing {
     input_per_million: f64,
     output_per_million: f64,
+}
+
+/// Custom pricing configuration loaded from config file or environment.
+/// This allows users to override default pricing when provider prices change.
+fn load_custom_pricing() -> std::collections::HashMap<String, ModelPricing> {
+    let mut custom = std::collections::HashMap::new();
+
+    // Try to load from environment variables in format:
+    // CORTEX_PRICING_<MODEL>=<input_price>,<output_price>
+    // Example: CORTEX_PRICING_GPT4O=2.5,10.0
+    for (key, value) in std::env::vars() {
+        if let Some(model_suffix) = key.strip_prefix("CORTEX_PRICING_") {
+            let model_name = model_suffix.to_lowercase().replace('_', "-");
+            let parts: Vec<&str> = value.split(',').collect();
+            if parts.len() == 2 {
+                if let (Ok(input), Ok(output)) = (
+                    parts[0].trim().parse::<f64>(),
+                    parts[1].trim().parse::<f64>(),
+                ) {
+                    custom.insert(
+                        model_name,
+                        ModelPricing {
+                            input_per_million: input,
+                            output_per_million: output,
+                        },
+                    );
+                }
+            }
+        }
+    }
+
+    custom
 }
 
 impl StatsCli {
@@ -165,8 +198,26 @@ fn get_cortex_home() -> PathBuf {
 }
 
 /// Get pricing for a model.
+/// Checks custom pricing from environment first, then falls back to defaults.
 fn get_model_pricing(model: &str) -> ModelPricing {
-    // Pricing per 1M tokens (approximate as of late 2024)
+    // First check for custom pricing from environment
+    let custom_pricing = load_custom_pricing();
+    let model_lower = model.to_lowercase();
+
+    // Check for exact match in custom pricing
+    if let Some(pricing) = custom_pricing.get(&model_lower) {
+        return pricing.clone();
+    }
+
+    // Check for partial match in custom pricing (e.g., "gpt-4o" matches "gpt-4o-mini")
+    for (key, pricing) in &custom_pricing {
+        if model_lower.contains(key) {
+            return pricing.clone();
+        }
+    }
+
+    // Fall back to default pricing (may be outdated - users can override via CORTEX_PRICING_*)
+    // Pricing per 1M tokens (as of late 2024/early 2025 - may change)
     match model {
         // Anthropic
         m if m.contains("claude-opus-4") || m.contains("opus-4") => ModelPricing {

@@ -124,6 +124,13 @@ pub struct ScrapeCommand {
     #[arg(long, default_value = "highest", value_name = "RESOLUTION")]
     pub image_resolution: String,
 
+    /// Attempt to traverse shadow DOM elements.
+    /// When enabled, will look for <template> tags with shadowrootmode attribute
+    /// and include their content. This is a best-effort feature as shadow DOM
+    /// content is typically only accessible via JavaScript execution.
+    #[arg(long)]
+    pub include_shadow_dom: bool,
+
     /// Show verbose output (includes fetching info).
     #[arg(short, long)]
     pub verbose: bool,
@@ -224,7 +231,14 @@ impl ScrapeCommand {
 
     /// Process HTML content based on options.
     fn process_html(&self, html: &str, format: OutputFormat) -> Result<String> {
-        let document = Html::parse_document(html);
+        // Preprocess HTML to extract shadow DOM content if requested
+        let processed_html = if self.include_shadow_dom {
+            extract_shadow_dom_content(html)
+        } else {
+            html.to_string()
+        };
+
+        let document = Html::parse_document(&processed_html);
 
         // If a selector is provided, extract only that content
         let content_html = if let Some(selector_str) = &self.selector {
@@ -267,6 +281,36 @@ impl ScrapeCommand {
 
         Ok(output)
     }
+}
+
+/// Extract shadow DOM content from HTML.
+/// This is a best-effort approach that handles declarative shadow DOM (template tags
+/// with shadowrootmode attribute) and replaces custom elements with their shadow content.
+fn extract_shadow_dom_content(html: &str) -> String {
+    let document = Html::parse_document(html);
+    let mut result = html.to_string();
+
+    // Look for declarative shadow DOM templates
+    // These are <template shadowrootmode="open"> or <template shadowroot="open"> tags
+    if let Ok(template_selector) = Selector::parse("template") {
+        for template in document.select(&template_selector) {
+            // Check for shadow root attributes
+            let has_shadow_attr = template.value().attr("shadowrootmode").is_some()
+                || template.value().attr("shadowroot").is_some();
+
+            if has_shadow_attr {
+                // Get the inner HTML of the template
+                let inner_html = template.inner_html();
+
+                // Replace the template with its content
+                // This makes shadow DOM content visible to the scraper
+                let template_html = template.html();
+                result = result.replace(&template_html, &inner_html);
+            }
+        }
+    }
+
+    result
 }
 
 /// Parse custom headers from command line arguments.
