@@ -359,7 +359,6 @@ bitflags = "2.6"
 slotmap = "1.0"
 parking_lot = "0.12"
 flume = "0.11"
-tiktoken-rs = "0.6"
 secrecy = { version = "0.10", features = ["serde"] }
 zeroize = { version = "1.8", features = ["derive"] }
 glob = "0.3"
