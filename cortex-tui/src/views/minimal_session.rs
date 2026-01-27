@@ -428,8 +428,30 @@ impl<'a> MinimalSessionView<'a> {
             ),
         ]));
 
-        // Line 2: Tool calls summary if any
-        if !task.tool_calls.is_empty() {
+        // Display todos if any (real-time todo list from subagent)
+        if !task.todos.is_empty() {
+            use crate::app::SubagentTodoStatus;
+            for todo in &task.todos {
+                let (status_icon, status_color) = match todo.status {
+                    SubagentTodoStatus::Completed => ("✓", self.colors.success),
+                    SubagentTodoStatus::InProgress => ("●", self.colors.accent),
+                    SubagentTodoStatus::Pending => ("○", self.colors.text_muted),
+                };
+                // Truncate long todo content
+                let content = if todo.content.len() > 55 {
+                    format!("{}...", &todo.content.chars().take(52).collect::<String>())
+                } else {
+                    todo.content.clone()
+                };
+                lines.push(Line::from(vec![
+                    Span::styled("  ", Style::default()),
+                    Span::styled(status_icon, Style::default().fg(status_color)),
+                    Span::styled(" ", Style::default()),
+                    Span::styled(content, Style::default().fg(self.colors.text_dim)),
+                ]));
+            }
+        } else if !task.tool_calls.is_empty() {
+            // Fallback: show tool calls summary if no todos
             let tool_summary: String = task
                 .tool_calls
                 .iter()
@@ -450,10 +472,8 @@ impl<'a> MinimalSessionView<'a> {
                     Style::default().fg(self.colors.text_dim),
                 ),
             ]));
-        }
-
-        // Line 3: Output preview if any
-        if !task.output_preview.is_empty() {
+        } else if !task.output_preview.is_empty() {
+            // Fallback: show output preview if no todos and no tool calls
             let preview = if task.output_preview.len() > 60 {
                 format!(
                     "{}...",
@@ -587,18 +607,9 @@ impl<'a> MinimalSessionView<'a> {
         }
 
         // Render active subagents (always visible when running)
-        if !self.app_state.active_subagents.is_empty() {
-            // Add separator if we have other content
-            if !all_lines.is_empty() {
-                all_lines.push(Line::from(Span::styled(
-                    "── Subagents ──",
-                    Style::default().fg(self.colors.text_muted),
-                )));
-            }
-
-            for task in &self.app_state.active_subagents {
-                all_lines.extend(self.render_subagent(task));
-            }
+        // Note: No "Subagents" header - todos are displayed directly
+        for task in &self.app_state.active_subagents {
+            all_lines.extend(self.render_subagent(task));
         }
 
         let total_lines = all_lines.len();
