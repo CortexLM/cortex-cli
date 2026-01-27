@@ -1,4 +1,4 @@
-import { Component, Show, createSignal, For } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 import { Extension, MarketplaceExtension, ExtensionUpdateInfo } from "../../context/ExtensionsContext";
 import { Card, Text, Button, Badge } from "@/components/ui";
 import { tokens } from "@/design-system/tokens";
@@ -108,82 +108,6 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
 
   const hasUpdate = () => !!props.updateInfo;
   const isUpdating = () => !!props.isUpdating;
-
-  const formatNumber = (num: number): string => {
-    if (num >= 1000000) {
-      return (num / 1000000).toFixed(1) + "M";
-    }
-    if (num >= 1000) {
-      return (num / 1000).toFixed(1) + "K";
-    }
-    return num.toString();
-  };
-
-  // Star rating component - VS Code specifications
-  // 3px margin-left between stars, 0.75 opacity for empty stars
-  const StarRating = (rating: number) => {
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 >= 0.5;
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-    return (
-      <div class="extension-ratings" style={{ display: "flex", "align-items": "center" }}>
-        <For each={Array(fullStars).fill(0)}>
-          {(_, index) => (
-            <svg
-              class="star star-full"
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill={tokens.colors.semantic.warning}
-              stroke="none"
-              style={{ "margin-left": index() > 0 ? "3px" : "0" }}
-            >
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-          )}
-        </For>
-        <Show when={hasHalfStar}>
-          <svg
-            class="star star-half"
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            style={{ "margin-left": fullStars > 0 ? "3px" : "0" }}
-          >
-            <defs>
-              <linearGradient id="half-star-small">
-                <stop offset="50%" stop-color={tokens.colors.semantic.warning} />
-                <stop offset="50%" stop-color={tokens.colors.surface.canvas} />
-              </linearGradient>
-            </defs>
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="url(#half-star-small)" />
-          </svg>
-        </Show>
-        <For each={Array(emptyStars).fill(0)}>
-          {(_, index) => (
-            <svg
-              class="star star-empty"
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill={tokens.colors.surface.canvas}
-              stroke={tokens.colors.text.muted}
-              stroke-width="1"
-              style={{
-                "margin-left": "3px",
-                opacity: 0.75  /* VS Code: empty stars at 0.75 opacity */
-              }}
-            >
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-          )}
-        </For>
-        <span class="count" style={{ "font-size": "12px", color: tokens.colors.text.muted, "margin-left": "6px" }}>
-          {rating.toFixed(1)}
-        </span>
-      </div>
-    );
-  };
 
   // VS Code-style list view (60px height, compact)
   if (isListView()) {

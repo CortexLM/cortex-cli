@@ -6,8 +6,6 @@ import {
   createMemo,
   onMount,
   onCleanup,
-  batch,
-  type JSX,
 } from "solid-js";
 import { marked, type Token, type Tokens } from "marked";
 import { Icon } from "../ui/Icon";
@@ -382,7 +380,7 @@ class MarkdownRenderer {
     </div>`;
   }
 
-  private async renderListItem(item: Tokens.ListItem, ordered: boolean): Promise<string> {
+  private async renderListItem(item: Tokens.ListItem, _ordered: boolean): Promise<string> {
     const checkbox = item.task
       ? `<input type="checkbox" class="md-task-checkbox" ${item.checked ? "checked" : ""} disabled />`
       : "";
@@ -624,7 +622,8 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
     URL.revokeObjectURL(url);
   }
 
-  async function exportToPdf(): Promise<void> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async function _exportToPdf(): Promise<void> {
     const content = parsedContent();
     const printWindow = window.open("", "_blank");
     if (!printWindow) {

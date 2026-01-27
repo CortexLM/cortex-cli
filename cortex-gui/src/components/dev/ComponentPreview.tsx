@@ -10,7 +10,7 @@ import {
   onMount,
 } from "solid-js";
 import { Icon } from "../ui/Icon";
-import { useTheme, Theme } from "@/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 
 // Component metadata type
 interface ComponentMeta {
@@ -533,7 +533,7 @@ function getCategories(): string[] {
 
 // Component Preview Panel
 export function ComponentPreview() {
-  const { theme, setTheme, isDark, colors } = useTheme();
+  const { theme, setTheme, isDark } = useTheme();
   const [isOpen, setIsOpen] = createSignal(false);
   const [searchQuery, setSearchQuery] = createSignal("");
   const [selectedComponent, setSelectedComponent] = createSignal<ComponentMeta | null>(null);
@@ -1025,7 +1025,7 @@ export function ComponentPreview() {
                             style={{ "min-height": "inherit" }}
                           >
                             {/* Render component with current props */}
-                            <div key={resetKey()}>
+                            <div data-reset-key={resetKey()}>
                               {(() => {
                                 const Component = comp().component;
                                 return <Component {...componentProps()} />;

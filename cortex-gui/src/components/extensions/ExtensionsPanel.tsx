@@ -39,7 +39,6 @@ export const ExtensionsPanel: Component<ExtensionsPanelProps> = (props) => {
   const {
     recommendations,
     uninstalledRecommendations,
-    hasUninstalledRecommendations,
     loading: recommendationsLoading,
     installAllRecommendations,
     reloadRecommendations,
@@ -48,7 +47,7 @@ export const ExtensionsPanel: Component<ExtensionsPanelProps> = (props) => {
   const [searchQuery, setSearchQuery] = createSignal("");
   const [filter, setFilter] = createSignal<FilterType>("all");
   // VS Code responsive breakpoints: normal, narrow, mini
-  const [viewportMode, setViewportMode] = createSignal<ViewportMode>("normal");
+  const [viewportMode] = createSignal<ViewportMode>("normal");
   const [installingAll, setInstallingAll] = createSignal(false);
   const [updatingAll, setUpdatingAll] = createSignal(false);
 
