@@ -15,7 +15,7 @@
 const CORE_LOAD_TIME = performance.now();
 console.log(`[STARTUP] AppCore.tsx module loading @ ${CORE_LOAD_TIME.toFixed(1)}ms`);
 
-import { ParentProps, createSignal, onMount, onCleanup, createEffect, Show, lazy, ErrorBoundary, Suspense } from "solid-js";
+import { ParentProps, createSignal, onMount, onCleanup, createEffect, Show, lazy, Suspense } from "solid-js";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { invoke } from "@tauri-apps/api/core";
 import { getWindowLabel } from "@/utils/windowStorage";
