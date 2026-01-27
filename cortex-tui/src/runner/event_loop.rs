@@ -4338,6 +4338,23 @@ impl EventLoop {
                 self.handle_config_list();
             }
 
+            // === CUSTOM COMMANDS ===
+            "commands:list" => {
+                self.handle_commands_list();
+            }
+            "agents:list" => {
+                self.handle_agents_list();
+            }
+            "init" => {
+                self.handle_init(false);
+            }
+            "init:force" => {
+                self.handle_init(true);
+            }
+            "share" => {
+                self.handle_share(None).await;
+            }
+
             // === PATTERN-MATCHED COMMANDS ===
             _ => {
                 // Handle commands with parameters
@@ -4376,9 +4393,14 @@ impl EventLoop {
                     self.handle_dump(file)?;
                 } else if let Some(expr) = cmd.strip_prefix("eval:") {
                     self.handle_eval(expr);
+                } else if let Some(duration) = cmd.strip_prefix("share:") {
+                    self.handle_share(Some(duration)).await;
                 } else {
                     tracing::debug!("Unhandled async command: {}", cmd);
-                    self.add_system_message(&format!("Command not yet implemented: {}", cmd));
+                    // Show as warning toast (orange, no emoji)
+                    self.app_state
+                        .toasts
+                        .warning(&format!("Command not yet implemented: {}", cmd));
                 }
             }
         }
@@ -6790,6 +6812,135 @@ impl EventLoop {
             server
         };
         self.add_system_message(&format!("MCP logs for {}:\n\n(Log viewing not yet implemented. Check ~/.cortex/logs/ for log files.)", server_name));
+    }
+
+    // ========================================================================
+    // CUSTOM COMMANDS HANDLERS
+    // ========================================================================
+
+    /// Handles the /commands command - lists all custom commands.
+    fn handle_commands_list(&mut self) {
+        use cortex_commands::builtin::CommandsCommand;
+
+        let cwd = std::env::current_dir().ok();
+        let cmd = CommandsCommand::new();
+
+        match cmd.execute(cwd.as_deref()) {
+            Ok(result) => {
+                let output = cmd.format_result(&result);
+                self.add_system_message(&output);
+            }
+            Err(e) => {
+                self.add_system_message(&format!("Failed to list commands: {}", e));
+            }
+        }
+    }
+
+    /// Handles the /agents command - lists all custom agents.
+    fn handle_agents_list(&mut self) {
+        use cortex_commands::builtin::AgentsCommand;
+
+        let cwd = std::env::current_dir().ok();
+        let cmd = AgentsCommand::new();
+
+        match cmd.execute(cwd.as_deref()) {
+            Ok(result) => {
+                let output = cmd.format_result(&result);
+                self.add_system_message(&output);
+            }
+            Err(e) => {
+                self.add_system_message(&format!("Failed to list agents: {}", e));
+            }
+        }
+    }
+
+    /// Handles the /init command - initializes AGENTS.md.
+    fn handle_init(&mut self, force: bool) {
+        use cortex_commands::builtin::{InitCommand, InitResult};
+
+        let cwd = match std::env::current_dir() {
+            Ok(path) => path,
+            Err(e) => {
+                self.add_system_message(&format!("Failed to get current directory: {}", e));
+                return;
+            }
+        };
+
+        let cmd = InitCommand::new().force(force);
+
+        match cmd.execute(&cwd) {
+            Ok(result) => {
+                let message: String = result.message();
+                self.add_system_message(&message);
+                match &result {
+                    InitResult::Created(_) => {
+                        self.app_state.toasts.success("AGENTS.md created");
+                    }
+                    InitResult::AlreadyExists(_) => {
+                        self.app_state.toasts.info("AGENTS.md already exists");
+                    }
+                    InitResult::Updated(_) => {
+                        self.app_state.toasts.success("AGENTS.md updated");
+                    }
+                }
+            }
+            Err(e) => {
+                self.add_system_message(&format!("Failed to initialize: {}", e));
+                self.app_state.toasts.error("Init failed");
+            }
+        }
+    }
+
+    /// Handles the /share command - generates a share link for the current session.
+    async fn handle_share(&mut self, duration: Option<&str>) {
+        use cortex_commands::builtin::{DEFAULT_SHARE_DURATION, format_duration, parse_duration};
+
+        // Ensure we have an active session
+        let Some(ref session) = self.cortex_session else {
+            self.add_system_message("No active session to share.");
+            self.app_state.toasts.warning("No session to share");
+            return;
+        };
+
+        // Parse duration if provided
+        let share_duration = match duration {
+            Some(d) => match parse_duration(d) {
+                Ok(dur) => dur.unwrap_or(DEFAULT_SHARE_DURATION),
+                Err(e) => {
+                    self.add_system_message(&format!("Invalid duration: {}", e));
+                    return;
+                }
+            },
+            None => DEFAULT_SHARE_DURATION,
+        };
+
+        // For now, generate a local share link (actual backend integration would go here)
+        let session_id = session.id();
+        let short_id = if session_id.len() >= 8 {
+            &session_id[..8]
+        } else {
+            &session_id
+        };
+
+        let expires_str = format_duration(Some(share_duration));
+
+        // TODO: In a real implementation, this would call a backend API to generate a share URL
+        // For now, we'll show a placeholder message
+        let output = format!(
+            "Share Link Generated:\n\n\
+             Session: {}\n\
+             Expires: {}\n\n\
+             Note: Session sharing requires backend integration.\n\
+             The session ID is: {}",
+            session.title(),
+            expires_str,
+            session_id
+        );
+
+        self.add_system_message(&output);
+        self.app_state
+            .toasts
+            .info(&format!("Share expires in {}", expires_str));
     }
 
     // ========================================================================
