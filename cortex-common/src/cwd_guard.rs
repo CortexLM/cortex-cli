@@ -187,6 +187,122 @@ where
     f()
 }
 
+/// Check if the current working directory exists and is accessible (#2744).
+///
+/// This function detects when the CWD has been deleted by another process
+/// and returns a clear error instead of letting subsequent operations fail
+/// with cryptic errors.
+///
+/// # Returns
+/// - `Ok(PathBuf)` - The valid current working directory
+/// - `Err` - A descriptive error if the CWD is invalid
+///
+/// # Examples
+/// ```ignore
+/// use cortex_common::cwd_guard::validate_cwd;
+///
+/// match validate_cwd() {
+///     Ok(cwd) => println!("Working in: {}", cwd.display()),
+///     Err(e) => eprintln!("CWD error: {}", e),
+/// }
+/// ```
+pub fn validate_cwd() -> io::Result<PathBuf> {
+    // Try to get the current directory
+    let cwd = match env::current_dir() {
+        Ok(path) => path,
+        Err(e) => {
+            // If we can't get the current directory, it likely doesn't exist
+            return Err(io::Error::new(
+                io::ErrorKind::NotFound,
+                format!(
+                    "Current working directory is invalid or has been deleted: {}. \
+                     Please change to a valid directory using 'cd' or restart the application.",
+                    e
+                ),
+            ));
+        }
+    };
+
+    // Verify the directory actually exists and is accessible
+    if !cwd.exists() {
+        return Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            format!(
+                "Current working directory '{}' no longer exists. \
+                 It may have been deleted by another process. \
+                 Please change to a valid directory using 'cd' or restart the application.",
+                cwd.display()
+            ),
+        ));
+    }
+
+    // Try to read the directory to verify it's accessible
+    match std::fs::read_dir(&cwd) {
+        Ok(_) => Ok(cwd),
+        Err(e) if e.kind() == io::ErrorKind::PermissionDenied => Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            format!(
+                "Cannot access current working directory '{}': permission denied. \
+                 Please check directory permissions or change to an accessible directory.",
+                cwd.display()
+            ),
+        )),
+        Err(e) => Err(io::Error::new(
+            e.kind(),
+            format!(
+                "Current working directory '{}' is not accessible: {}. \
+                 Please change to a valid directory.",
+                cwd.display(),
+                e
+            ),
+        )),
+    }
+}
+
+/// Check if a specific directory exists and is accessible.
+///
+/// This is useful for validating a target directory before operations.
+///
+/// # Arguments
+/// * `dir` - The directory to validate
+///
+/// # Returns
+/// - `Ok(())` - The directory is valid and accessible
+/// - `Err` - A descriptive error if the directory is invalid
+pub fn validate_directory(dir: impl AsRef<Path>) -> io::Result<()> {
+    let path = dir.as_ref();
+
+    if !path.exists() {
+        return Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            format!("Directory '{}' does not exist.", path.display()),
+        ));
+    }
+
+    if !path.is_dir() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("Path '{}' is not a directory.", path.display()),
+        ));
+    }
+
+    // Try to read the directory to verify it's accessible
+    match std::fs::read_dir(path) {
+        Ok(_) => Ok(()),
+        Err(e) if e.kind() == io::ErrorKind::PermissionDenied => Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            format!(
+                "Cannot access directory '{}': permission denied.",
+                path.display()
+            ),
+        )),
+        Err(e) => Err(io::Error::new(
+            e.kind(),
+            format!("Cannot access directory '{}': {}", path.display(), e),
+        )),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

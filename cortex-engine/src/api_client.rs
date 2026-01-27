@@ -296,13 +296,41 @@ impl ApiClient {
                         return Ok(result);
                     }
 
-                    // Check if retryable
+                    // Check if retryable (including HTTP 429 with Retry-After)
                     if Self::is_retryable_status(status) && attempt < self.config.max_retries {
-                        last_error = Some(CortexError::ConnectionFailed {
-                            endpoint: url.clone(),
-                            message: format!("HTTP {status}"),
-                        });
+                        // Parse Retry-After header for HTTP 429 responses (#2745)
+                        let retry_after_secs = if status == StatusCode::TOO_MANY_REQUESTS {
+                            Self::parse_retry_after_header(&response)
+                        } else {
+                            None
+                        };
+
+                        last_error = if let Some(secs) = retry_after_secs {
+                            Some(CortexError::RateLimitWithRetryAfter {
+                                message: format!("HTTP {status}"),
+                                retry_after_secs: secs,
+                            })
+                        } else {
+                            Some(CortexError::ConnectionFailed {
+                                endpoint: url.clone(),
+                                message: format!("HTTP {status}"),
+                            })
+                        };
                         continue;
+                    }
+
+                    // For non-retryable responses, still check for rate limit info
+                    if status == StatusCode::TOO_MANY_REQUESTS {
+                        let retry_after = Self::parse_retry_after_header(&response);
+                        let error_body = response.text().await.unwrap_or_default();
+                        return Err(if let Some(secs) = retry_after {
+                            CortexError::RateLimitWithRetryAfter {
+                                message: format!("HTTP {status}: {error_body}"),
+                                retry_after_secs: secs,
+                            }
+                        } else {
+                            CortexError::RateLimit(format!("HTTP {status}: {error_body}"))
+                        });
                     }
 
                     let error_body = response.text().await.unwrap_or_default();
@@ -371,6 +399,35 @@ impl ApiClient {
             || err_str.contains("h2 protocol error")
             || err.is_connect()
             || err.is_timeout()
+    }
+
+    /// Parse Retry-After header from HTTP response (#2745).
+    ///
+    /// Supports both formats:
+    /// - Seconds: "Retry-After: 30" (most common)
+    /// - HTTP date: "Retry-After: Wed, 21 Oct 2015 07:28:00 GMT"
+    fn parse_retry_after_header(response: &Response) -> Option<u64> {
+        let retry_after = response.headers().get("retry-after")?;
+        let value = retry_after.to_str().ok()?.trim();
+
+        // Try parsing as seconds (most common format)
+        if let Ok(secs) = value.parse::<u64>() {
+            return Some(secs);
+        }
+
+        // For HTTP date format, return a default fallback since parsing
+        // full HTTP dates would require additional dependencies.
+        // Most rate limit responses use seconds format.
+        if value.contains(',') || value.contains("GMT") {
+            // Looks like an HTTP date, use a reasonable default
+            tracing::debug!(
+                retry_after = value,
+                "Retry-After header is HTTP date format, using default 60s"
+            );
+            return Some(60);
+        }
+
+        None
     }
 
     /// Get raw response.
