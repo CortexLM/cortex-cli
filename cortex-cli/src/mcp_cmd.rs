@@ -419,9 +419,16 @@ pub struct AuthListArgs {
 
 /// Arguments for logout command.
 #[derive(Debug, Parser)]
+#[command(
+    about = "Remove OAuth credentials for an MCP server",
+    long_about = "Remove OAuth credentials for an MCP server.\n\n\
+You must specify either a server name or --all to remove all credentials.\n\n\
+Examples:\n  cortex mcp logout my-server\n  cortex mcp logout --all"
+)]
 pub struct LogoutArgs {
     /// Name of the MCP server to remove credentials for.
-    #[arg(required_unless_present = "all")]
+    /// Required unless --all is specified.
+    #[arg(required_unless_present = "all", value_name = "SERVER_NAME")]
     pub name: Option<String>,
 
     /// Remove OAuth credentials for all servers.

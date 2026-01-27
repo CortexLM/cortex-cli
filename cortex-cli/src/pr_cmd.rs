@@ -109,9 +109,9 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
     let pr_number = args.number;
 
-    // Validate PR number is positive
+    // Validate PR number is at least 1
     if pr_number == 0 {
-        bail!("Error: PR number must be a positive integer");
+        bail!("Error: PR number must be at least 1");
     }
 
     // Change to repo directory

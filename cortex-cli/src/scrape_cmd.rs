@@ -326,17 +326,36 @@ impl ScrapeCommand {
             eprintln!("Content-Type: {content_type}");
         }
 
-        let html = response
+        let body = response
             .text()
             .await
             .context("Failed to read response body")?;
 
         if self.verbose {
-            eprintln!("Received {} bytes", html.len());
+            eprintln!("Received {} bytes", body.len());
         }
 
+        // Check if content is plain text (not HTML)
+        let is_plain_text = content_type.starts_with("text/plain")
+            || (!content_type.contains("html") && !body.trim_start().starts_with('<'));
+
         // Parse and convert
-        let output = self.process_html(&html, format)?;
+        let output = if is_plain_text {
+            // For plain text content, return as-is without HTML processing
+            match format {
+                OutputFormat::Text | OutputFormat::Markdown => body,
+                OutputFormat::Html => {
+                    // Escape HTML special characters
+                    let escaped = body
+                        .replace('&', "&amp;")
+                        .replace('<', "&lt;")
+                        .replace('>', "&gt;");
+                    format!("<pre>{}</pre>", escaped)
+                }
+            }
+        } else {
+            self.process_html(&body, format)?
+        };
 
         // Write output
         match &self.output {

@@ -1023,6 +1023,51 @@ async fn run_list(args: ListArgs) -> Result<()> {
     Ok(())
 }
 
+/// Compute the effective tools available to an agent.
+/// Returns a summary of allowed, denied, and explicitly configured tools.
+fn compute_effective_tools(agent: &AgentInfo) -> serde_json::Value {
+    // All available tools in the system
+    let all_tools = vec![
+        "Read",
+        "Write",
+        "Edit",
+        "MultiEdit",
+        "Create",
+        "LS",
+        "Glob",
+        "Grep",
+        "Execute",
+        "WebSearch",
+        "FetchUrl",
+        "TodoRead",
+        "TodoWrite",
+        "AskUser",
+        "Skill",
+        "Task",
+        "Batch",
+    ];
+
+    let allowed = if let Some(ref allowed_list) = agent.allowed_tools {
+        allowed_list.clone()
+    } else {
+        // No allow list means all tools are potentially available (minus denied)
+        all_tools.iter().map(|s| s.to_string()).collect()
+    };
+
+    // Remove denied tools
+    let denied = &agent.denied_tools;
+    let effective: Vec<String> = allowed
+        .into_iter()
+        .filter(|t| !denied.iter().any(|d| d.eq_ignore_ascii_case(t)))
+        .collect();
+
+    serde_json::json!({
+        "available": effective,
+        "explicitly_denied": denied,
+        "has_restrictions": agent.allowed_tools.is_some() || !agent.denied_tools.is_empty()
+    })
+}
+
 /// Show agent details command.
 async fn run_show(args: ShowArgs) -> Result<()> {
     let agents = load_all_agents()?;
@@ -1043,6 +1088,7 @@ async fn run_show(args: ShowArgs) -> Result<()> {
 
     if args.json {
         // Create a custom JSON value to show "builtin" instead of null for native agents
+        // and include effective tools information
         let mut json_value = serde_json::to_value(agent)?;
         if let serde_json::Value::Object(ref mut map) = json_value {
             if agent.native && agent.path.is_none() {
@@ -1051,6 +1097,12 @@ async fn run_show(args: ShowArgs) -> Result<()> {
                     serde_json::Value::String("builtin".to_string()),
                 );
             }
+            // Add effective_tools field showing what tools this agent can use
+            let effective_tools = compute_effective_tools(agent);
+            map.insert(
+                "effective_tools".to_string(),
+                serde_json::to_value(&effective_tools).unwrap_or(serde_json::Value::Null),
+            );
         }
         let json = serde_json::to_string_pretty(&json_value)?;
         println!("{json}");

@@ -396,7 +396,13 @@ impl ExecCli {
         let prompt = self.build_prompt().await?;
 
         if prompt.is_empty() {
-            bail!("No prompt provided. Use positional argument, --file, or pipe via stdin.");
+            bail!(
+                "Please provide a prompt.\n\n\
+                Usage:\n  \
+                cortex exec \"your prompt here\"\n  \
+                cortex exec --file prompt.txt\n  \
+                echo \"prompt\" | cortex exec"
+            );
         }
 
         // Echo prompt if requested (#2715)
