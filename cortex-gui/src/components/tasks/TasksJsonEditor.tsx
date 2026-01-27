@@ -271,7 +271,7 @@ export function TasksJsonEditor(props: TasksJsonEditorProps) {
 
       // Ensure .vscode directory exists
       try {
-        await sdk.invoke("fs_create_dir", { path: dirPath });
+        await sdk.invoke("fs_create_directory", { path: dirPath });
       } catch {
         // Directory might already exist
       }
