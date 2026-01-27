@@ -105,6 +105,7 @@ pub const RUST_PROJECT_DEFAULTS: ProjectDefaults = ProjectDefaults {
         "Use `cargo clippy` for linting",
         "Prefer `Result` and `Option` over panics",
         "Document public APIs with doc comments",
+        "When adding new slash commands, register them in BOTH places: cortex-tui/src/commands/registry.rs (for autocomplete) AND cortex-tui/src/commands/executor.rs (for execution)",
     ],
     testing: &[
         "Write unit tests in the same file using `#[cfg(test)]`",
