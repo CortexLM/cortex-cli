@@ -252,7 +252,7 @@ pub fn routes() -> Router<Arc<AppState>> {
         .route("/files/mkdir", post(create_directory))
         .route("/files/rename", post(rename_file))
         .route("/files/watch", get(watch_files))
-        // Agents (custom droids)
+        // Custom agents
         .route("/agents", get(list_agents))
         .route("/agents", post(create_agent))
         .route("/agents/builtin", get(list_builtin_agents))
@@ -1447,7 +1447,7 @@ async fn proxy_to_port_path(
 }
 
 // ============================================================================
-// Agents (Custom Droids)
+// Custom Agents API
 // ============================================================================
 
 /// Agent definition.
@@ -1493,8 +1493,8 @@ pub struct CreateAgentRequest {
 async fn list_agents() -> AppResult<Json<Vec<AgentDefinition>>> {
     let mut agents = Vec::new();
 
-    // Project agents (.factory/droids/)
-    let project_dir = std::path::Path::new(".factory/droids");
+    // Project agents (.factory/agents/)
+    let project_dir = std::path::Path::new(".factory/agents");
     if project_dir.exists() {
         if let Ok(entries) = std::fs::read_dir(project_dir) {
             for entry in entries.flatten() {
@@ -1505,9 +1505,9 @@ async fn list_agents() -> AppResult<Json<Vec<AgentDefinition>>> {
         }
     }
 
-    // User agents (~/.factory/droids/)
+    // User agents (~/.factory/agents/)
     if let Some(home) = dirs::home_dir() {
-        let user_dir = home.join(".factory/droids");
+        let user_dir = home.join(".factory/agents");
         if user_dir.exists() {
             if let Ok(entries) = std::fs::read_dir(&user_dir) {
                 for entry in entries.flatten() {
@@ -1579,14 +1579,14 @@ fn read_agent_file(path: &std::path::Path, scope: &str) -> Option<AgentDefinitio
 /// Get a specific agent.
 async fn get_agent(Path(name): Path<String>) -> AppResult<Json<AgentDefinition>> {
     // Check project first
-    let project_path = std::path::Path::new(".factory/droids").join(format!("{}.md", name));
+    let project_path = std::path::Path::new(".factory/agents").join(format!("{}.md", name));
     if let Some(agent) = read_agent_file(&project_path, "project") {
         return Ok(Json(agent));
     }
 
     // Check user
     if let Some(home) = dirs::home_dir() {
-        let user_path = home.join(".factory/droids").join(format!("{}.md", name));
+        let user_path = home.join(".factory/agents").join(format!("{}.md", name));
         if let Some(agent) = read_agent_file(&user_path, "user") {
             return Ok(Json(agent));
         }
@@ -1598,11 +1598,11 @@ async fn get_agent(Path(name): Path<String>) -> AppResult<Json<AgentDefinition>>
 /// Create or update an agent.
 async fn create_agent(Json(req): Json<CreateAgentRequest>) -> AppResult<Json<AgentDefinition>> {
     let dir = if req.scope == "project" {
-        std::path::PathBuf::from(".factory/droids")
+        std::path::PathBuf::from(".factory/agents")
     } else {
         dirs::home_dir()
             .ok_or_else(|| AppError::Internal("Cannot find home directory".to_string()))?
-            .join(".factory/droids")
+            .join(".factory/agents")
     };
 
     std::fs::create_dir_all(&dir)
@@ -1643,7 +1643,7 @@ async fn create_agent(Json(req): Json<CreateAgentRequest>) -> AppResult<Json<Age
 /// Delete an agent.
 async fn delete_agent(Path(name): Path<String>) -> AppResult<Json<serde_json::Value>> {
     // Try project first
-    let project_path = std::path::Path::new(".factory/droids").join(format!("{}.md", name));
+    let project_path = std::path::Path::new(".factory/agents").join(format!("{}.md", name));
     if project_path.exists() {
         std::fs::remove_file(&project_path)
             .map_err(|e| AppError::Internal(format!("Failed to delete: {}", e)))?;
@@ -1652,7 +1652,7 @@ async fn delete_agent(Path(name): Path<String>) -> AppResult<Json<serde_json::Va
 
     // Try user
     if let Some(home) = dirs::home_dir() {
-        let user_path = home.join(".factory/droids").join(format!("{}.md", name));
+        let user_path = home.join(".factory/agents").join(format!("{}.md", name));
         if user_path.exists() {
             std::fs::remove_file(&user_path)
                 .map_err(|e| AppError::Internal(format!("Failed to delete: {}", e)))?;
@@ -1717,9 +1717,9 @@ async fn update_agent(
     Json(req): Json<UpdateAgentRequest>,
 ) -> AppResult<Json<AgentDefinition>> {
     // Find existing agent
-    let project_path = std::path::Path::new(".factory/droids").join(format!("{}.md", name));
+    let project_path = std::path::Path::new(".factory/agents").join(format!("{}.md", name));
     let user_path =
-        dirs::home_dir().map(|h| h.join(".factory/droids").join(format!("{}.md", name)));
+        dirs::home_dir().map(|h| h.join(".factory/agents").join(format!("{}.md", name)));
 
     let (existing, path) = if let Some(agent) = read_agent_file(&project_path, "project") {
         (agent, project_path)
@@ -1795,11 +1795,11 @@ async fn import_agent(Json(req): Json<ImportAgentRequest>) -> AppResult<Json<Age
 
     // Determine directory
     let dir = if req.scope == "project" {
-        std::path::PathBuf::from(".factory/droids")
+        std::path::PathBuf::from(".factory/agents")
     } else {
         dirs::home_dir()
             .ok_or_else(|| AppError::Internal("Cannot find home directory".to_string()))?
-            .join(".factory/droids")
+            .join(".factory/agents")
     };
 
     std::fs::create_dir_all(&dir)

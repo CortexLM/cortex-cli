@@ -7,7 +7,7 @@
 //!
 //! - `/init` - Initialize a project with AGENTS.md
 //! - `/commands` - List all available custom commands
-//! - `/droids` - List all available droids (subagents)
+//! - `/agents` - List all available custom agents (subagents)
 //! - `/favorite` - Toggle favorite status of current session
 //! - `/share` - Generate a share link for current session
 //!
@@ -26,20 +26,20 @@
 //! }
 //! ```
 
+mod agents_cmd;
 mod commands_cmd;
-mod droids_cmd;
 mod favorite_cmd;
 mod init;
 mod share_cmd;
 mod templates;
 
+pub use agents_cmd::{AgentsCommand, AgentsError, AgentsResult, BuiltinAgentInfo, CustomAgentInfo};
 pub use commands_cmd::{CommandInfo, CommandsCommand, CommandsError, CommandsResult};
-pub use droids_cmd::{BuiltinAgentInfo, DroidInfo, DroidsCommand, DroidsError, DroidsResult};
 pub use favorite_cmd::FavoriteResult;
 pub use init::{
     InitCommand, InitError, InitOptions, InitResult, KeyFile, ProjectInfo, ProjectType,
 };
-pub use share_cmd::{format_duration, parse_duration, ShareResult, DEFAULT_SHARE_DURATION};
+pub use share_cmd::{DEFAULT_SHARE_DURATION, ShareResult, format_duration, parse_duration};
 pub use templates::{
     AGENTS_MD_MINIMAL_TEMPLATE, AGENTS_MD_TEMPLATE, GO_PROJECT_DEFAULTS, NODE_PROJECT_DEFAULTS,
     PYTHON_PROJECT_DEFAULTS, ProjectDefaults, RUST_PROJECT_DEFAULTS,
@@ -69,10 +69,10 @@ impl BuiltinCommand for CommandsCommand {
     const USAGE: &'static str = "/commands";
 }
 
-impl BuiltinCommand for DroidsCommand {
-    const NAME: &'static str = "droids";
-    const DESCRIPTION: &'static str = "List all available droids (subagents)";
-    const USAGE: &'static str = "/droids";
+impl BuiltinCommand for AgentsCommand {
+    const NAME: &'static str = "agents";
+    const DESCRIPTION: &'static str = "List all available custom agents (subagents)";
+    const USAGE: &'static str = "/agents";
 }
 
 /// Favorite command metadata.
@@ -100,8 +100,8 @@ pub struct BuiltinRegistry {
     pub init: InitCommand,
     /// Commands command handler.
     pub commands: CommandsCommand,
-    /// Droids command handler.
-    pub droids: DroidsCommand,
+    /// Agents command handler.
+    pub agents: AgentsCommand,
 }
 
 impl BuiltinRegistry {
@@ -112,14 +112,14 @@ impl BuiltinRegistry {
 
     /// Get the names of all built-in commands.
     pub fn command_names() -> &'static [&'static str] {
-        &["init", "commands", "droids", "favorite", "share"]
+        &["init", "commands", "agents", "favorite", "share"]
     }
 
     /// Check if a command name is a built-in command.
     pub fn is_builtin(name: &str) -> bool {
         matches!(
             name.to_lowercase().as_str(),
-            "init" | "commands" | "droids" | "favorite" | "share"
+            "init" | "commands" | "agents" | "favorite" | "share"
         )
     }
 
@@ -137,9 +137,9 @@ impl BuiltinRegistry {
                 usage: CommandsCommand::USAGE,
             },
             BuiltinCommandInfo {
-                name: DroidsCommand::NAME,
-                description: DroidsCommand::DESCRIPTION,
-                usage: DroidsCommand::USAGE,
+                name: AgentsCommand::NAME,
+                description: AgentsCommand::DESCRIPTION,
+                usage: AgentsCommand::USAGE,
             },
             BuiltinCommandInfo {
                 name: FavoriteCommand::NAME,
@@ -177,8 +177,8 @@ mod tests {
         assert!(BuiltinRegistry::is_builtin("Init"));
         assert!(BuiltinRegistry::is_builtin("commands"));
         assert!(BuiltinRegistry::is_builtin("COMMANDS"));
-        assert!(BuiltinRegistry::is_builtin("droids"));
-        assert!(BuiltinRegistry::is_builtin("DROIDS"));
+        assert!(BuiltinRegistry::is_builtin("agents"));
+        assert!(BuiltinRegistry::is_builtin("AGENTS"));
         assert!(BuiltinRegistry::is_builtin("favorite"));
         assert!(BuiltinRegistry::is_builtin("FAVORITE"));
         assert!(BuiltinRegistry::is_builtin("share"));
@@ -191,7 +191,7 @@ mod tests {
         let names = BuiltinRegistry::command_names();
         assert!(names.contains(&"init"));
         assert!(names.contains(&"commands"));
-        assert!(names.contains(&"droids"));
+        assert!(names.contains(&"agents"));
         assert!(names.contains(&"favorite"));
         assert!(names.contains(&"share"));
     }
@@ -202,7 +202,7 @@ mod tests {
         assert_eq!(info.len(), 5);
         assert!(info.iter().any(|i| i.name == "init"));
         assert!(info.iter().any(|i| i.name == "commands"));
-        assert!(info.iter().any(|i| i.name == "droids"));
+        assert!(info.iter().any(|i| i.name == "agents"));
         assert!(info.iter().any(|i| i.name == "favorite"));
         assert!(info.iter().any(|i| i.name == "share"));
     }
@@ -222,10 +222,10 @@ mod tests {
     }
 
     #[test]
-    fn test_droids_command_trait() {
-        assert_eq!(DroidsCommand::NAME, "droids");
-        assert!(!DroidsCommand::DESCRIPTION.is_empty());
-        assert!(DroidsCommand::USAGE.contains("/droids"));
+    fn test_agents_command_trait() {
+        assert_eq!(AgentsCommand::NAME, "agents");
+        assert!(!AgentsCommand::DESCRIPTION.is_empty());
+        assert!(AgentsCommand::USAGE.contains("/agents"));
     }
 
     #[test]

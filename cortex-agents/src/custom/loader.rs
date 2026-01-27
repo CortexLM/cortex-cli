@@ -1,25 +1,25 @@
-//! Droid loader for reading droids from filesystem.
+//! Custom agent loader for reading agents from filesystem.
 
 use std::path::{Path, PathBuf};
 
 use tracing::{debug, warn};
 
-use super::config::{DroidConfig, DroidError};
+use super::config::{CustomAgentConfig, CustomAgentError};
 
-/// Loader for droids from filesystem.
+/// Loader for custom agents from filesystem.
 #[derive(Debug, Clone)]
-pub struct DroidLoader {
+pub struct CustomAgentLoader {
     /// Search paths in order of priority.
     search_paths: Vec<PathBuf>,
 }
 
-impl Default for DroidLoader {
+impl Default for CustomAgentLoader {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl DroidLoader {
+impl CustomAgentLoader {
     /// Create a new loader with no paths.
     pub fn new() -> Self {
         Self {
@@ -30,19 +30,19 @@ impl DroidLoader {
     /// Create a loader with default paths.
     ///
     /// Default paths:
-    /// 1. `.cortex/droids/` (project-local)
-    /// 2. `~/.config/cortex/droids/` (global)
+    /// 1. `.cortex/agents/` (project-local)
+    /// 2. `~/.config/cortex/agents/` (global)
     pub fn with_default_paths(project_root: Option<&Path>) -> Self {
         let mut loader = Self::new();
 
-        // Project-local droids
+        // Project-local agents
         if let Some(root) = project_root {
-            loader.search_paths.push(root.join(".cortex/droids"));
+            loader.search_paths.push(root.join(".cortex/agents"));
         }
 
-        // Global droids
+        // Global agents
         if let Some(config) = dirs::config_dir() {
-            loader.search_paths.push(config.join("cortex/droids"));
+            loader.search_paths.push(config.join("cortex/agents"));
         }
 
         loader
@@ -69,40 +69,40 @@ impl DroidLoader {
         &self.search_paths
     }
 
-    /// Load all droids from all search paths.
-    pub async fn load_all(&self) -> Result<Vec<DroidConfig>, DroidError> {
-        let mut droids = Vec::new();
+    /// Load all custom agents from all search paths.
+    pub async fn load_all(&self) -> Result<Vec<CustomAgentConfig>, CustomAgentError> {
+        let mut agents = Vec::new();
         let mut seen_names = std::collections::HashSet::new();
 
         for path in &self.search_paths {
             if !path.exists() {
-                debug!("Droid directory {:?} does not exist, skipping", path);
+                debug!("Agent directory {:?} does not exist, skipping", path);
                 continue;
             }
 
             match self.load_from_dir(path).await {
-                Ok(dir_droids) => {
-                    for droid in dir_droids {
-                        if !seen_names.contains(&droid.name) {
-                            seen_names.insert(droid.name.clone());
-                            droids.push(droid);
+                Ok(dir_agents) => {
+                    for agent in dir_agents {
+                        if !seen_names.contains(&agent.name) {
+                            seen_names.insert(agent.name.clone());
+                            agents.push(agent);
                         } else {
-                            debug!("Skipping duplicate droid '{}' from {:?}", droid.name, path);
+                            debug!("Skipping duplicate agent '{}' from {:?}", agent.name, path);
                         }
                     }
                 }
                 Err(e) => {
-                    warn!("Error loading droids from {:?}: {}", path, e);
+                    warn!("Error loading agents from {:?}: {}", path, e);
                 }
             }
         }
 
-        Ok(droids)
+        Ok(agents)
     }
 
-    /// Load droids from a specific directory.
-    async fn load_from_dir(&self, dir: &Path) -> Result<Vec<DroidConfig>, DroidError> {
-        let mut droids = Vec::new();
+    /// Load custom agents from a specific directory.
+    async fn load_from_dir(&self, dir: &Path) -> Result<Vec<CustomAgentConfig>, CustomAgentError> {
+        let mut agents = Vec::new();
 
         let mut entries = tokio::fs::read_dir(dir).await?;
 
@@ -111,29 +111,29 @@ impl DroidLoader {
 
             // Only process .md files
             if path.extension().is_some_and(|e| e == "md") {
-                match self.load_droid(&path).await {
-                    Ok(droid) => {
-                        debug!("Loaded droid '{}' from {:?}", droid.name, path);
-                        droids.push(droid);
+                match self.load_agent(&path).await {
+                    Ok(agent) => {
+                        debug!("Loaded agent '{}' from {:?}", agent.name, path);
+                        agents.push(agent);
                     }
                     Err(e) => {
-                        warn!("Failed to load droid from {:?}: {}", path, e);
+                        warn!("Failed to load agent from {:?}: {}", path, e);
                     }
                 }
             }
         }
 
-        Ok(droids)
+        Ok(agents)
     }
 
-    /// Load a single droid from a file.
-    async fn load_droid(&self, path: &Path) -> Result<DroidConfig, DroidError> {
+    /// Load a single custom agent from a file.
+    async fn load_agent(&self, path: &Path) -> Result<CustomAgentConfig, CustomAgentError> {
         let content = tokio::fs::read_to_string(path).await?;
 
         // Parse frontmatter YAML
         let (frontmatter, body) = parse_frontmatter(&content)?;
 
-        let mut config: DroidConfig = serde_yaml::from_value(frontmatter)?;
+        let mut config: CustomAgentConfig = serde_yaml::from_value(frontmatter)?;
         config.prompt = body;
 
         // Use filename if name not set
@@ -148,7 +148,7 @@ impl DroidLoader {
         Ok(config)
     }
 
-    /// Check if a droid exists by name.
+    /// Check if a custom agent exists by name.
     pub async fn exists(&self, name: &str) -> bool {
         for dir in &self.search_paths {
             let path = dir.join(format!("{}.md", name));
@@ -159,8 +159,8 @@ impl DroidLoader {
         false
     }
 
-    /// Get the path where a droid would be saved.
-    pub fn droid_path(&self, name: &str) -> Option<PathBuf> {
+    /// Get the path where a custom agent would be saved.
+    pub fn agent_path(&self, name: &str) -> Option<PathBuf> {
         self.search_paths
             .first()
             .map(|dir| dir.join(format!("{}.md", name)))
@@ -168,7 +168,7 @@ impl DroidLoader {
 }
 
 /// Parse YAML frontmatter from content.
-fn parse_frontmatter(content: &str) -> Result<(serde_yaml::Value, String), DroidError> {
+fn parse_frontmatter(content: &str) -> Result<(serde_yaml::Value, String), CustomAgentError> {
     let content = content.trim();
 
     if !content.starts_with("---") {
@@ -180,7 +180,7 @@ fn parse_frontmatter(content: &str) -> Result<(serde_yaml::Value, String), Droid
 
     let end = content[3..]
         .find("\n---")
-        .ok_or_else(|| DroidError::InvalidFrontmatter("Missing closing '---'".to_string()))?;
+        .ok_or_else(|| CustomAgentError::InvalidFrontmatter("Missing closing '---'".to_string()))?;
 
     let yaml_str = &content[3..end + 3];
     let body = content[end + 7..].trim();
@@ -195,15 +195,15 @@ pub mod sync {
     use std::fs;
     use std::path::{Path, PathBuf};
 
-    use super::DroidError;
-    use crate::droid::DroidConfig;
+    use super::CustomAgentError;
+    use crate::custom::CustomAgentConfig;
 
-    /// Load droids from a directory synchronously.
-    pub fn load_from_dir(dir: &Path) -> Result<Vec<DroidConfig>, DroidError> {
-        let mut droids = Vec::new();
+    /// Load custom agents from a directory synchronously.
+    pub fn load_from_dir(dir: &Path) -> Result<Vec<CustomAgentConfig>, CustomAgentError> {
+        let mut agents = Vec::new();
 
         if !dir.exists() {
-            return Ok(droids);
+            return Ok(agents);
         }
 
         for entry in fs::read_dir(dir)? {
@@ -212,24 +212,24 @@ pub mod sync {
 
             if path.extension().is_some_and(|e| e == "md") {
                 match load_from_file(&path) {
-                    Ok(droid) => droids.push(droid),
+                    Ok(agent) => agents.push(agent),
                     Err(e) => {
-                        tracing::warn!("Failed to load droid from {:?}: {}", path, e);
+                        tracing::warn!("Failed to load agent from {:?}: {}", path, e);
                     }
                 }
             }
         }
 
-        Ok(droids)
+        Ok(agents)
     }
 
-    /// Load a droid from a file synchronously.
-    pub fn load_from_file(path: &Path) -> Result<DroidConfig, DroidError> {
+    /// Load a custom agent from a file synchronously.
+    pub fn load_from_file(path: &Path) -> Result<CustomAgentConfig, CustomAgentError> {
         let content = fs::read_to_string(path)?;
 
         let (frontmatter, body) = super::parse_frontmatter(&content)?;
 
-        let mut config: DroidConfig = serde_yaml::from_value(frontmatter)?;
+        let mut config: CustomAgentConfig = serde_yaml::from_value(frontmatter)?;
         config.prompt = body;
 
         if config.name.is_empty() {
@@ -248,11 +248,11 @@ pub mod sync {
         let mut dirs = Vec::new();
 
         if let Some(root) = project_root {
-            dirs.push(root.join(".cortex/droids"));
+            dirs.push(root.join(".cortex/agents"));
         }
 
         if let Some(config) = dirs::config_dir() {
-            dirs.push(config.join("cortex/droids"));
+            dirs.push(config.join("cortex/agents"));
         }
 
         dirs
@@ -267,16 +267,16 @@ mod tests {
     #[test]
     fn test_parse_frontmatter() {
         let content = r#"---
-name: test-droid
-description: A test droid
+name: test-agent
+description: A test agent
 ---
 
 This is the prompt."#;
 
         let (fm, body) = parse_frontmatter(content).unwrap();
 
-        assert_eq!(fm["name"].as_str(), Some("test-droid"));
-        assert_eq!(fm["description"].as_str(), Some("A test droid"));
+        assert_eq!(fm["name"].as_str(), Some("test-agent"));
+        assert_eq!(fm["description"].as_str(), Some("A test agent"));
         assert_eq!(body, "This is the prompt.");
     }
 
@@ -302,70 +302,70 @@ No closing delimiter"#;
     #[tokio::test]
     async fn test_loader_with_default_paths() {
         let temp = TempDir::new().unwrap();
-        let loader = DroidLoader::with_default_paths(Some(temp.path()));
+        let loader = CustomAgentLoader::with_default_paths(Some(temp.path()));
 
         let paths = loader.search_paths();
         assert!(!paths.is_empty());
-        assert!(paths[0].ends_with(".cortex/droids"));
+        assert!(paths[0].ends_with(".cortex/agents"));
     }
 
     #[tokio::test]
-    async fn test_load_droid() {
+    async fn test_load_agent() {
         let temp = TempDir::new().unwrap();
 
         std::fs::write(
-            temp.path().join("test-droid.md"),
+            temp.path().join("test-agent.md"),
             r#"---
-name: test-droid
-description: A test droid
+name: test-agent
+description: A test agent
 model: gpt-4
 reasoning_effort: high
 tools: read-only
 ---
 
-You are a helpful test droid."#,
+You are a helpful test agent."#,
         )
         .unwrap();
 
-        let mut loader = DroidLoader::new();
+        let mut loader = CustomAgentLoader::new();
         loader.add_path(temp.path().to_path_buf());
 
-        let droids = loader.load_all().await.unwrap();
+        let agents = loader.load_all().await.unwrap();
 
-        assert_eq!(droids.len(), 1);
-        let droid = &droids[0];
-        assert_eq!(droid.name, "test-droid");
-        assert_eq!(droid.description, "A test droid");
-        assert_eq!(droid.model, "gpt-4");
-        assert_eq!(droid.prompt, "You are a helpful test droid.");
+        assert_eq!(agents.len(), 1);
+        let agent = &agents[0];
+        assert_eq!(agent.name, "test-agent");
+        assert_eq!(agent.description, "A test agent");
+        assert_eq!(agent.model, "gpt-4");
+        assert_eq!(agent.prompt, "You are a helpful test agent.");
     }
 
     #[tokio::test]
-    async fn test_load_droid_name_from_filename() {
+    async fn test_load_agent_name_from_filename() {
         let temp = TempDir::new().unwrap();
 
         // No name in frontmatter
         std::fs::write(
-            temp.path().join("my-droid.md"),
+            temp.path().join("my-agent.md"),
             r#"---
-description: A droid
+description: An agent
 ---
 
 Prompt content."#,
         )
         .unwrap();
 
-        let mut loader = DroidLoader::new();
+        let mut loader = CustomAgentLoader::new();
         loader.add_path(temp.path().to_path_buf());
 
-        let droids = loader.load_all().await.unwrap();
+        let agents = loader.load_all().await.unwrap();
 
-        assert_eq!(droids.len(), 1);
-        assert_eq!(droids[0].name, "my-droid");
+        assert_eq!(agents.len(), 1);
+        assert_eq!(agents[0].name, "my-agent");
     }
 
     #[tokio::test]
-    async fn test_droid_precedence() {
+    async fn test_agent_precedence() {
         let temp1 = TempDir::new().unwrap();
         let temp2 = TempDir::new().unwrap();
 
@@ -382,14 +382,14 @@ Prompt content."#,
         )
         .unwrap();
 
-        let mut loader = DroidLoader::new();
+        let mut loader = CustomAgentLoader::new();
         loader.add_path(temp1.path().to_path_buf());
         loader.add_path(temp2.path().to_path_buf());
 
-        let droids = loader.load_all().await.unwrap();
+        let agents = loader.load_all().await.unwrap();
 
-        assert_eq!(droids.len(), 1);
-        assert_eq!(droids[0].description, "First"); // First takes precedence
+        assert_eq!(agents.len(), 1);
+        assert_eq!(agents[0].description, "First"); // First takes precedence
     }
 
     #[test]
@@ -397,14 +397,14 @@ Prompt content."#,
         let temp = TempDir::new().unwrap();
 
         std::fs::write(
-            temp.path().join("sync-droid.md"),
-            "---\nname: sync-droid\n---\nSync prompt",
+            temp.path().join("sync-agent.md"),
+            "---\nname: sync-agent\n---\nSync prompt",
         )
         .unwrap();
 
-        let droids = sync::load_from_dir(temp.path()).unwrap();
+        let agents = sync::load_from_dir(temp.path()).unwrap();
 
-        assert_eq!(droids.len(), 1);
-        assert_eq!(droids[0].name, "sync-droid");
+        assert_eq!(agents.len(), 1);
+        assert_eq!(agents[0].name, "sync-agent");
     }
 }

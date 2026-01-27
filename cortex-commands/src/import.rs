@@ -35,15 +35,15 @@ pub enum ImportError {
 pub enum ImportType {
     /// Custom command.
     Command,
-    /// Droid/agent configuration.
-    Droid,
+    /// Custom agent configuration.
+    Agent,
 }
 
 impl std::fmt::Display for ImportType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             ImportType::Command => write!(f, "command"),
-            ImportType::Droid => write!(f, "droid"),
+            ImportType::Agent => write!(f, "agent"),
         }
     }
 }
@@ -53,7 +53,7 @@ impl std::fmt::Display for ImportType {
 pub struct ImportScan {
     /// Found command files.
     pub commands: Vec<PathBuf>,
-    /// Found agent/droid files.
+    /// Found custom agent files.
     pub agents: Vec<PathBuf>,
 }
 
@@ -131,10 +131,7 @@ impl ClaudeImporter {
                     // Only process .md files
                     if path.extension().is_some_and(|e| e == "md") {
                         // Determine type based on parent directory name
-                        if dir
-                            .file_name()
-                            .is_some_and(|n| n == "agents" || n == "droids")
-                        {
+                        if dir.file_name().is_some_and(|n| n == "agents") {
                             scan.agents.push(path);
                         } else {
                             scan.commands.push(path);
@@ -218,8 +215,8 @@ impl ClaudeImporter {
                     new_frontmatter.push_str(&format!("subtask: {}\n", subtask));
                 }
             }
-            ImportType::Droid => {
-                // Droid-specific fields
+            ImportType::Agent => {
+                // Agent-specific fields
                 if let Some(name) = frontmatter.get("name") {
                     new_frontmatter.push_str(&format!("name: {}\n", name));
                 }
@@ -259,7 +256,7 @@ impl ClaudeImporter {
     pub async fn import_all(
         &self,
         command_target: &Path,
-        droid_target: &Path,
+        agent_target: &Path,
     ) -> Result<usize, ImportError> {
         let scan = self.scan();
         let mut total = 0;
@@ -272,7 +269,7 @@ impl ClaudeImporter {
 
         if !scan.agents.is_empty() {
             total += self
-                .import(&scan.agents, droid_target, ImportType::Droid)
+                .import(&scan.agents, agent_target, ImportType::Agent)
                 .await?;
         }
 
@@ -352,14 +349,14 @@ pub fn default_command_target(project_path: Option<&Path>) -> PathBuf {
         })
 }
 
-/// Helper function to get the default droid import target.
-pub fn default_droid_target(project_path: Option<&Path>) -> PathBuf {
+/// Helper function to get the default agent import target.
+pub fn default_agent_target(project_path: Option<&Path>) -> PathBuf {
     project_path
-        .map(|p| p.join(".cortex/droids"))
+        .map(|p| p.join(".cortex/agents"))
         .unwrap_or_else(|| {
             dirs::config_dir()
                 .expect("Config directory should exist")
-                .join("cortex/droids")
+                .join("cortex/agents")
         })
 }
 
@@ -465,26 +462,26 @@ Template content"#;
     }
 
     #[test]
-    fn test_convert_droid() {
+    fn test_convert_agent() {
         let importer = ClaudeImporter::new();
 
         let content = r#"---
-name: "test-droid"
-description: "A test droid"
+name: "test-agent"
+description: "A test agent"
 model: "gpt-4"
 reasoningEffort: high
 tools: read-only
 ---
 
-Droid prompt content"#;
+Agent prompt content"#;
 
-        let converted = importer.convert(content, ImportType::Droid).unwrap();
+        let converted = importer.convert(content, ImportType::Agent).unwrap();
 
         assert!(converted.contains("name:"));
         assert!(converted.contains("description:"));
         assert!(converted.contains("reasoning_effort:"));
         assert!(converted.contains("tools:"));
-        assert!(converted.contains("Droid prompt content"));
+        assert!(converted.contains("Agent prompt content"));
     }
 
     #[test]
