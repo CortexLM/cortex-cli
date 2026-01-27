@@ -313,7 +313,7 @@ fn get_project_agents_dir() -> Option<PathBuf> {
 }
 
 /// Load all agents from various sources.
-fn load_all_agents() -> Result<Vec<AgentInfo>> {
+pub fn load_all_agents() -> Result<Vec<AgentInfo>> {
     let mut agents = Vec::new();
 
     // Load built-in agents

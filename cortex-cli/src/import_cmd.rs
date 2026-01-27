@@ -4,6 +4,7 @@
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
+use std::collections::HashSet;
 use std::path::PathBuf;
 
 use cortex_engine::rollout::recorder::{RolloutRecorder, SessionMeta};
@@ -13,6 +14,7 @@ use cortex_protocol::{
     ParsedCommand, UserMessageEvent,
 };
 
+use crate::agent_cmd::load_all_agents;
 use crate::export_cmd::{ExportMessage, SessionExport};
 
 /// Import a session from JSON format.
@@ -99,6 +101,25 @@ impl ImportCommand {
                 "Unsupported export version: {}. This CLI supports version 1.",
                 export.version
             );
+        }
+
+        // Validate agent references in the imported session
+        let missing_agents = validate_agent_references(&export)?;
+        if !missing_agents.is_empty() {
+            eprintln!(
+                "Warning: The following agent references in this session are not available locally:"
+            );
+            for agent in &missing_agents {
+                eprintln!("  - @{}", agent);
+            }
+            eprintln!();
+            eprintln!(
+                "The session will be imported, but agent-related functionality may not work as expected."
+            );
+            eprintln!(
+                "To fix this, create the missing agents using 'cortex agent create <name>' or copy them from the source system."
+            );
+            eprintln!();
         }
 
         // Generate a new session ID (we always create a new session on import)
@@ -230,6 +251,54 @@ async fn fetch_url(url: &str) -> Result<String> {
 
         Ok(String::from_utf8_lossy(&output.stdout).to_string())
     }
+}
+
+/// Validate agent references in the imported session.
+/// Returns a list of missing agent names that are referenced but not available locally.
+fn validate_agent_references(export: &SessionExport) -> Result<Vec<String>> {
+    // Get all locally available agents
+    let local_agents: HashSet<String> = match load_all_agents() {
+        Ok(agents) => agents.into_iter().map(|a| a.name).collect(),
+        Err(e) => {
+            // If we can't load agents, log a warning but continue
+            tracing::warn!("Could not load local agents for validation: {}", e);
+            HashSet::new()
+        }
+    };
+
+    let mut missing_agents = Vec::new();
+
+    // Check the session's agent field (if the session was started with -a <agent>)
+    if let Some(ref agent_name) = export.session.agent {
+        if !local_agents.contains(agent_name) {
+            missing_agents.push(agent_name.clone());
+        }
+    }
+
+    // Check agent_refs from the export metadata (pre-extracted @mentions)
+    if let Some(ref agent_refs) = export.session.agent_refs {
+        for agent_ref in agent_refs {
+            if !local_agents.contains(agent_ref) && !missing_agents.contains(agent_ref) {
+                missing_agents.push(agent_ref.clone());
+            }
+        }
+    }
+
+    // Also scan messages for @agent mentions (in case they weren't pre-extracted)
+    let re = regex::Regex::new(r"@([a-zA-Z][a-zA-Z0-9_-]*)").unwrap();
+    for message in &export.messages {
+        for cap in re.captures_iter(&message.content) {
+            if let Some(agent_name) = cap.get(1) {
+                let name = agent_name.as_str().to_string();
+                if !local_agents.contains(&name) && !missing_agents.contains(&name) {
+                    missing_agents.push(name);
+                }
+            }
+        }
+    }
+
+    missing_agents.sort();
+    Ok(missing_agents)
 }
 
 /// Convert an export message to a protocol event.
@@ -418,5 +487,80 @@ mod tests {
 
         assert_eq!(preview_len, 200);
         assert_eq!(&long_content[..preview_len].len(), &200);
+    }
+
+    #[test]
+    fn test_validate_agent_references_with_missing_agents() {
+        use crate::export_cmd::SessionMetadata;
+
+        // Create an export with agent references that don't exist locally
+        let export = SessionExport {
+            version: 1,
+            session: SessionMetadata {
+                id: "test-123".to_string(),
+                title: None,
+                created_at: "2024-01-01T00:00:00Z".to_string(),
+                cwd: None,
+                model: None,
+                agent: Some("custom-nonexistent-agent".to_string()),
+                agent_refs: Some(vec!["another-nonexistent".to_string()]),
+            },
+            messages: vec![ExportMessage {
+                role: "user".to_string(),
+                content: "@yet-another-missing help me".to_string(),
+                tool_calls: None,
+                tool_call_id: None,
+                timestamp: None,
+            }],
+        };
+
+        let missing = validate_agent_references(&export).unwrap();
+
+        // Should find at least the explicitly nonexistent ones
+        // (built-in agents like 'explore', 'research' will exist)
+        assert!(missing.contains(&"custom-nonexistent-agent".to_string()));
+        assert!(missing.contains(&"another-nonexistent".to_string()));
+        assert!(missing.contains(&"yet-another-missing".to_string()));
+    }
+
+    #[test]
+    fn test_validate_agent_references_with_builtin_agents() {
+        use crate::export_cmd::SessionMetadata;
+
+        // Create an export referencing only built-in agents
+        let export = SessionExport {
+            version: 1,
+            session: SessionMetadata {
+                id: "test-123".to_string(),
+                title: None,
+                created_at: "2024-01-01T00:00:00Z".to_string(),
+                cwd: None,
+                model: None,
+                agent: None,
+                agent_refs: None,
+            },
+            messages: vec![
+                ExportMessage {
+                    role: "user".to_string(),
+                    content: "@build help me compile".to_string(),
+                    tool_calls: None,
+                    tool_call_id: None,
+                    timestamp: None,
+                },
+                ExportMessage {
+                    role: "user".to_string(),
+                    content: "@plan create a plan".to_string(),
+                    tool_calls: None,
+                    tool_call_id: None,
+                    timestamp: None,
+                },
+            ],
+        };
+
+        let missing = validate_agent_references(&export).unwrap();
+
+        // Built-in agents should not be reported as missing
+        assert!(!missing.contains(&"build".to_string()));
+        assert!(!missing.contains(&"plan".to_string()));
     }
 }

@@ -55,6 +55,12 @@ pub struct SessionMetadata {
     /// Model used for the session.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub model: Option<String>,
+    /// Agent used for the session (if any).
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub agent: Option<String>,
+    /// Agent references found in messages (for validation during import).
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub agent_refs: Option<Vec<String>>,
 }
 
 /// Message in export format.
@@ -147,6 +153,13 @@ impl ExportCommand {
 
         // Extract metadata
         let meta = get_session_meta(&entries);
+
+        // Extract messages from events
+        let messages = extract_messages(&entries);
+
+        // Extract agent references from messages (@agent mentions)
+        let agent_refs = extract_agent_refs(&messages);
+
         let session_meta = SessionMetadata {
             id: conversation_id.to_string(),
             title: derive_title(&entries),
@@ -155,10 +168,13 @@ impl ExportCommand {
                 .unwrap_or_else(|| chrono::Utc::now().to_rfc3339()),
             cwd: meta.map(|m| m.cwd.clone()),
             model: meta.and_then(|m| m.model.clone()),
+            agent: None, // TODO: Extract from session config if stored
+            agent_refs: if agent_refs.is_empty() {
+                None
+            } else {
+                Some(agent_refs)
+            },
         };
-
-        // Extract messages from events
-        let messages = extract_messages(&entries);
 
         // Build export
         let export = SessionExport {
@@ -292,6 +308,29 @@ fn extract_messages(
     messages
 }
 
+/// Extract agent references (@mentions) from messages.
+/// Returns a deduplicated list of agent names that are referenced.
+fn extract_agent_refs(messages: &[ExportMessage]) -> Vec<String> {
+    use std::collections::HashSet;
+
+    // Regex to match @agent mentions (e.g., @explore, @general, @my-custom-agent)
+    let re = regex::Regex::new(r"@([a-zA-Z][a-zA-Z0-9_-]*)").unwrap();
+
+    let mut agent_refs: HashSet<String> = HashSet::new();
+
+    for message in messages {
+        for cap in re.captures_iter(&message.content) {
+            if let Some(agent_name) = cap.get(1) {
+                agent_refs.insert(agent_name.as_str().to_string());
+            }
+        }
+    }
+
+    let mut refs: Vec<String> = agent_refs.into_iter().collect();
+    refs.sort();
+    refs
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -306,6 +345,8 @@ mod tests {
                 created_at: "2024-01-01T00:00:00Z".to_string(),
                 cwd: Some("/home/user".to_string()),
                 model: Some("claude-3".to_string()),
+                agent: None,
+                agent_refs: None,
             },
             messages: vec![
                 ExportMessage {
@@ -329,5 +370,55 @@ mod tests {
         assert!(json.contains("\"version\": 1"));
         assert!(json.contains("\"role\": \"user\""));
         assert!(json.contains("\"content\": \"Hello\""));
+    }
+
+    #[test]
+    fn test_extract_agent_refs() {
+        let messages = vec![
+            ExportMessage {
+                role: "user".to_string(),
+                content: "@explore find the main function".to_string(),
+                tool_calls: None,
+                tool_call_id: None,
+                timestamp: None,
+            },
+            ExportMessage {
+                role: "user".to_string(),
+                content: "@research analyze this code @my-agent".to_string(),
+                tool_calls: None,
+                tool_call_id: None,
+                timestamp: None,
+            },
+        ];
+
+        let refs = extract_agent_refs(&messages);
+        assert_eq!(refs.len(), 3);
+        assert!(refs.contains(&"explore".to_string()));
+        assert!(refs.contains(&"research".to_string()));
+        assert!(refs.contains(&"my-agent".to_string()));
+    }
+
+    #[test]
+    fn test_extract_agent_refs_no_duplicates() {
+        let messages = vec![
+            ExportMessage {
+                role: "user".to_string(),
+                content: "@explore task 1".to_string(),
+                tool_calls: None,
+                tool_call_id: None,
+                timestamp: None,
+            },
+            ExportMessage {
+                role: "user".to_string(),
+                content: "@explore task 2".to_string(),
+                tool_calls: None,
+                tool_call_id: None,
+                timestamp: None,
+            },
+        ];
+
+        let refs = extract_agent_refs(&messages);
+        assert_eq!(refs.len(), 1);
+        assert!(refs.contains(&"explore".to_string()));
     }
 }
