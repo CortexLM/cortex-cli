@@ -424,20 +424,32 @@ impl HelpBrowserState {
         self
     }
 
-    /// Selects the previous section.
+    /// Selects the previous section with wrap-around.
     pub fn select_prev(&mut self) {
+        if self.sections.is_empty() {
+            return;
+        }
         if self.selected_section > 0 {
             self.selected_section -= 1;
-            self.content_scroll = 0;
+        } else {
+            // Wrap to last item
+            self.selected_section = self.sections.len() - 1;
         }
+        self.content_scroll = 0;
     }
 
-    /// Selects the next section.
+    /// Selects the next section with wrap-around.
     pub fn select_next(&mut self) {
+        if self.sections.is_empty() {
+            return;
+        }
         if self.selected_section < self.sections.len().saturating_sub(1) {
             self.selected_section += 1;
-            self.content_scroll = 0;
+        } else {
+            // Wrap to first item
+            self.selected_section = 0;
         }
+        self.content_scroll = 0;
     }
 
     /// Scrolls content up by one line.
