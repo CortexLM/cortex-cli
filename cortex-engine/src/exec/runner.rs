@@ -76,6 +76,31 @@ pub struct ExecOutput {
     pub timed_out: bool,
 }
 
+/// Validate that the current working directory exists and is accessible.
+/// Returns a clear error message if the CWD is invalid.
+fn validate_cwd(cwd: &PathBuf) -> Result<()> {
+    if !cwd.exists() {
+        return Err(crate::error::CortexError::ToolExecution {
+            tool: "exec".to_string(),
+            message: format!(
+                "Working directory no longer exists: {}. \
+                The directory may have been deleted. Please change to a valid directory.",
+                cwd.display()
+            ),
+        });
+    }
+    if !cwd.is_dir() {
+        return Err(crate::error::CortexError::ToolExecution {
+            tool: "exec".to_string(),
+            message: format!(
+                "Working directory path is not a directory: {}",
+                cwd.display()
+            ),
+        });
+    }
+    Ok(())
+}
+
 /// Execute a command.
 pub async fn execute_command(command: &[String], options: ExecOptions) -> Result<ExecOutput> {
     if command.is_empty() {
@@ -88,6 +113,9 @@ pub async fn execute_command(command: &[String], options: ExecOptions) -> Result
             timed_out: false,
         });
     }
+
+    // Validate CWD before attempting to execute
+    validate_cwd(&options.cwd)?;
 
     let program = &command[0];
     let args = &command[1..];
@@ -203,6 +231,7 @@ fn truncate_output(bytes: &[u8]) -> String {
 
 /// Execute a command with streaming output.
 /// Sends output chunks via the provided sender as they arrive.
+/// Output is interleaved in the order it is received, preserving stdout/stderr ordering.
 pub async fn execute_command_streaming(
     command: &[String],
     options: ExecOptions,
@@ -218,6 +247,9 @@ pub async fn execute_command_streaming(
             timed_out: false,
         });
     }
+
+    // Validate CWD before attempting to execute
+    validate_cwd(&options.cwd)?;
 
     let program = &command[0];
     let args = &command[1..];
@@ -263,88 +295,117 @@ pub async fn execute_command_streaming(
     let mut stdout_acc = String::new();
     let mut stderr_acc = String::new();
 
-    // Read stdout and stderr concurrently, streaming chunks
+    // Read stdout and stderr with interleaved ordering using select!
+    // This preserves the order in which output arrives from the process.
     let result = tokio::time::timeout(options.timeout, async {
-        let stdout_task = async {
-            let mut acc = String::new();
-            if let Some(stdout) = stdout_handle {
-                let mut reader = BufReader::new(stdout).lines();
-                while let Ok(Some(line)) = reader.next_line().await {
-                    let line_with_newline = format!("{line}\n");
-                    let _ = chunk_sender
-                        .send(OutputChunk::Stdout(line_with_newline.clone()))
-                        .await;
-                    acc.push_str(&line_with_newline);
+        let mut stdout_acc = String::new();
+        let mut stderr_acc = String::new();
+        let mut aggregated_acc = String::new();
+
+        // Create buffered line readers
+        let mut stdout_lines = stdout_handle.map(|h| BufReader::new(h).lines());
+        let mut stderr_lines = stderr_handle.map(|h| BufReader::new(h).lines());
+
+        let mut stdout_done = stdout_lines.is_none();
+        let mut stderr_done = stderr_lines.is_none();
+
+        // Read lines in the order they become available using select!
+        while !stdout_done || !stderr_done {
+            tokio::select! {
+                biased; // Check stdout first to maintain fairness
+
+                result = async {
+                    if let Some(ref mut lines) = stdout_lines {
+                        lines.next_line().await
+                    } else {
+                        std::future::pending().await
+                    }
+                }, if !stdout_done => {
+                    match result {
+                        Ok(Some(line)) => {
+                            let line_with_newline = format!("{line}\n");
+                            let _ = chunk_sender
+                                .send(OutputChunk::Stdout(line_with_newline.clone()))
+                                .await;
+                            stdout_acc.push_str(&line_with_newline);
+                            aggregated_acc.push_str(&line_with_newline);
+                        }
+                        _ => {
+                            stdout_done = true;
+                        }
+                    }
+                }
+
+                result = async {
+                    if let Some(ref mut lines) = stderr_lines {
+                        lines.next_line().await
+                    } else {
+                        std::future::pending().await
+                    }
+                }, if !stderr_done => {
+                    match result {
+                        Ok(Some(line)) => {
+                            let line_with_newline = format!("{line}\n");
+                            let _ = chunk_sender
+                                .send(OutputChunk::Stderr(line_with_newline.clone()))
+                                .await;
+                            stderr_acc.push_str(&line_with_newline);
+                            aggregated_acc.push_str(&line_with_newline);
+                        }
+                        _ => {
+                            stderr_done = true;
+                        }
+                    }
                 }
             }
-            acc
-        };
+        }
 
-        let stderr_task = async {
-            let mut acc = String::new();
-            if let Some(stderr) = stderr_handle {
-                let mut reader = BufReader::new(stderr).lines();
-                while let Ok(Some(line)) = reader.next_line().await {
-                    let line_with_newline = format!("{line}\n");
-                    let _ = chunk_sender
-                        .send(OutputChunk::Stderr(line_with_newline.clone()))
-                        .await;
-                    acc.push_str(&line_with_newline);
-                }
-            }
-            acc
-        };
-
-        let (stdout_result, stderr_result) = tokio::join!(stdout_task, stderr_task);
         let status = child.wait().await;
-        (stdout_result, stderr_result, status)
+        (stdout_acc, stderr_acc, aggregated_acc, status)
     })
     .await;
 
     let duration = start.elapsed();
 
     match result {
-        Ok((stdout, stderr, status)) => {
-            stdout_acc = stdout;
-            stderr_acc = stderr;
-
+        Ok((stdout, stderr, aggregated, status)) => {
             let exit_code = status.map(|s| s.code().unwrap_or(-1)).unwrap_or(-1);
 
-            let stdout_truncated = if stdout_acc.len() > MAX_OUTPUT_SIZE {
+            let stdout_truncated = if stdout.len() > MAX_OUTPUT_SIZE {
                 format!(
                     "{}...\n[Output truncated, {} bytes total]",
-                    &stdout_acc[..MAX_OUTPUT_SIZE],
-                    stdout_acc.len()
+                    &stdout[..MAX_OUTPUT_SIZE],
+                    stdout.len()
                 )
             } else {
-                stdout_acc.clone()
+                stdout
             };
 
-            let stderr_truncated = if stderr_acc.len() > MAX_OUTPUT_SIZE {
+            let stderr_truncated = if stderr.len() > MAX_OUTPUT_SIZE {
                 format!(
                     "{}...\n[Output truncated, {} bytes total]",
-                    &stderr_acc[..MAX_OUTPUT_SIZE],
-                    stderr_acc.len()
+                    &stderr[..MAX_OUTPUT_SIZE],
+                    stderr.len()
                 )
             } else {
-                stderr_acc.clone()
+                stderr
             };
 
-            let mut aggregated = String::new();
-            if !stdout_truncated.is_empty() {
-                aggregated.push_str(&stdout_truncated);
-            }
-            if !stderr_truncated.is_empty() {
-                if !aggregated.is_empty() {
-                    aggregated.push('\n');
-                }
-                aggregated.push_str(&stderr_truncated);
-            }
+            // Use the already-ordered aggregated output
+            let aggregated_truncated = if aggregated.len() > MAX_OUTPUT_SIZE {
+                format!(
+                    "{}...\n[Output truncated, {} bytes total]",
+                    &aggregated[..MAX_OUTPUT_SIZE],
+                    aggregated.len()
+                )
+            } else {
+                aggregated
+            };
 
             Ok(ExecOutput {
                 stdout: stdout_truncated,
                 stderr: stderr_truncated,
-                aggregated,
+                aggregated: aggregated_truncated,
                 exit_code,
                 duration,
                 timed_out: false,

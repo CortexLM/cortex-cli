@@ -37,31 +37,6 @@ impl std::str::FromStr for OutputFormat {
     }
 }
 
-/// Image resolution selection for srcset handling.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum ImageResolution {
-    /// Get the smallest image variant (default browser behavior).
-    Smallest,
-    /// Get the highest resolution image available.
-    #[default]
-    Highest,
-    /// Get all image variants.
-    All,
-}
-
-impl std::str::FromStr for ImageResolution {
-    type Err = anyhow::Error;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_lowercase().as_str() {
-            "smallest" | "small" | "low" => Ok(Self::Smallest),
-            "highest" | "high" | "large" | "best" => Ok(Self::Highest),
-            "all" => Ok(Self::All),
-            _ => bail!("Invalid image resolution: {s}. Use smallest, highest, or all"),
-        }
-    }
-}
-
 /// Scrape web content and convert to clean formats.
 #[derive(Debug, Parser)]
 pub struct ScrapeCommand {
@@ -76,6 +51,12 @@ pub struct ScrapeCommand {
     /// Output format (markdown, text, html).
     #[arg(short, long, default_value = "markdown")]
     pub format: String,
+
+    /// HTTP method to use for the request.
+    /// Use HEAD to check headers without downloading content.
+    /// Supported values: GET (default), HEAD.
+    #[arg(long, default_value = "GET", value_name = "METHOD")]
+    pub method: String,
 
     /// Request timeout in seconds (0 means no timeout).
     #[arg(short, long, default_value = "30")]
@@ -92,7 +73,6 @@ pub struct ScrapeCommand {
     pub user_agent: Option<String>,
 
     /// Custom headers (format: "Header-Name: value").
-    /// Can be specified multiple times: -H "Cookie: x" -H "Auth: y"
     #[arg(long = "header", short = 'H', value_name = "HEADER")]
     pub headers: Vec<String>,
 
@@ -116,144 +96,12 @@ pub struct ScrapeCommand {
     #[arg(long, value_name = "SELECTOR")]
     pub selector: Option<String>,
 
-    /// Image resolution selection for srcset attributes.
-    /// Options: smallest, highest (default), all
-    /// - smallest: Get the lowest resolution variant
-    /// - highest: Get the highest resolution variant (best for AI vision)
-    /// - all: Include all variants
-    #[arg(long, default_value = "highest", value_name = "RESOLUTION")]
-    pub image_resolution: String,
-
-    /// Attempt to traverse shadow DOM elements.
-    /// When enabled, will look for <template> tags with shadowrootmode attribute
-    /// and include their content. This is a best-effort feature as shadow DOM
-    /// content is typically only accessible via JavaScript execution.
-    #[arg(long)]
-    pub include_shadow_dom: bool,
-
-    /// Crawl depth for following links (0 = single page only).
-    /// When greater than 0, recursively follows links up to the specified depth.
-    /// Example: --depth 2 will scrape the initial page and pages linked from it,
-    /// plus pages linked from those (2 levels deep).
-    #[arg(long, default_value = "0")]
-    pub depth: u32,
-
-    /// Extract and output only the links from the page.
-    /// When enabled, outputs a list of URLs found on the page instead of content.
-    #[arg(long)]
-    pub links: bool,
-
-    /// Number of retry attempts for failed requests.
-    /// Useful for flaky servers or intermittent network issues.
-    #[arg(long, default_value = "0")]
-    pub retry: u32,
-
     /// Show verbose output (includes fetching info).
     #[arg(short, long)]
     pub verbose: bool,
-
-    /// Rate limit for requests (requests per second).
-    /// Useful when scraping multiple pages to avoid overwhelming servers.
-    /// A value of 0 means no rate limiting.
-    #[arg(long, default_value = "0")]
-    pub rate_limit: u32,
 }
 
 impl ScrapeCommand {
-    /// Fetch a URL with retry logic.
-    async fn fetch_with_retry(
-        &self,
-        client: &Client,
-        url: &str,
-        headers: &HashMap<String, String>,
-    ) -> Result<String> {
-        let mut last_error = None;
-        let max_attempts = self.retry + 1;
-
-        for attempt in 1..=max_attempts {
-            if self.verbose && attempt > 1 {
-                eprintln!("Retry attempt {}/{} for: {}", attempt, max_attempts, url);
-            }
-
-            // Build request
-            let mut request = client.get(url);
-            for (name, value) in headers {
-                request = request.header(name.as_str(), value.as_str());
-            }
-
-            match request.send().await {
-                Ok(response) => {
-                    if response.status().is_success() {
-                        return response
-                            .text()
-                            .await
-                            .context("Failed to read response body");
-                    } else {
-                        last_error = Some(anyhow::anyhow!(
-                            "HTTP error: {} {}",
-                            response.status().as_u16(),
-                            response.status().canonical_reason().unwrap_or("Unknown")
-                        ));
-                    }
-                }
-                Err(e) => {
-                    last_error = Some(anyhow::anyhow!("Request failed: {}", e));
-                }
-            }
-
-            // Wait before retry (exponential backoff)
-            if attempt < max_attempts {
-                let delay = Duration::from_millis(500 * (1 << (attempt - 1)));
-                tokio::time::sleep(delay).await;
-            }
-        }
-
-        Err(last_error.unwrap_or_else(|| anyhow::anyhow!("Failed to fetch URL")))
-    }
-
-    /// Extract all links from the HTML.
-    fn extract_links(&self, html: &str, base_url: &str) -> Vec<String> {
-        let document = Html::parse_document(html);
-        let selector = Selector::parse("a[href]").unwrap();
-        let mut links = Vec::new();
-
-        for element in document.select(&selector) {
-            if let Some(href) = element.value().attr("href") {
-                // Resolve relative URLs
-                let full_url = if href.starts_with("http://") || href.starts_with("https://") {
-                    href.to_string()
-                } else if href.starts_with("//") {
-                    format!("https:{}", href)
-                } else if href.starts_with('/') {
-                    if let Ok(base) = url::Url::parse(base_url) {
-                        format!(
-                            "{}://{}{}",
-                            base.scheme(),
-                            base.host_str().unwrap_or(""),
-                            href
-                        )
-                    } else {
-                        continue;
-                    }
-                } else if !href.starts_with('#') && !href.starts_with("javascript:") {
-                    if let Ok(base) = url::Url::parse(base_url) {
-                        base.join(href).map(|u| u.to_string()).unwrap_or_default()
-                    } else {
-                        continue;
-                    }
-                } else {
-                    continue;
-                };
-
-                if !full_url.is_empty() && !links.contains(&full_url) {
-                    links.push(full_url);
-                }
-            }
-        }
-
-        links
-    }
-
     /// Run the scrape command.
     pub async fn run(self) -> Result<()> {
         // Validate URL is not empty
@@ -264,9 +112,12 @@ impl ScrapeCommand {
         // Parse output format
         let format: OutputFormat = self.format.parse()?;
 
-        // Build HTTP client with redirect policy (keep custom redirect limit)
-        let mut client_builder =
-            create_client_builder().redirect(reqwest::redirect::Policy::limited(10));
+        // Build HTTP client with redirect policy and cookie store
+        // Cookie store is enabled to persist cookies across redirects, which is
+        // required for auth-gated pages that set cookies then redirect.
+        let mut client_builder = create_client_builder()
+            .redirect(reqwest::redirect::Policy::limited(10))
+            .cookie_store(true);
 
         // Override timeout if specified (0 means no timeout)
         if self.timeout > 0 {
@@ -282,127 +133,102 @@ impl ScrapeCommand {
             .build()
             .context("Failed to build HTTP client")?;
 
-        // Parse headers once
+        // Parse the HTTP method
+        let method_upper = self.method.to_uppercase();
+        let use_head = match method_upper.as_str() {
+            "GET" => false,
+            "HEAD" => true,
+            _ => bail!("Unsupported HTTP method: {}. Use GET or HEAD.", self.method),
+        };
+
+        // Add custom headers
         let parsed_headers = parse_headers(&self.headers)?;
 
         if self.verbose {
-            eprintln!("Fetching: {}", self.url);
-            if self.rate_limit > 0 {
-                eprintln!("Rate limit: {} requests/second", self.rate_limit);
-            }
+            eprintln!(
+                "Fetching: {} (method: {})",
+                self.url,
+                if use_head { "HEAD" } else { "GET" }
+            );
         }
 
-        // Apply rate limiting delay if configured
-        // This is useful for future multi-URL scraping support
-        if self.rate_limit > 0 {
-            let delay_ms = 1000 / self.rate_limit as u64;
-            if self.verbose {
-                eprintln!("Rate limit delay: {}ms", delay_ms);
+        // Handle HEAD and GET requests separately for proper type inference
+        if use_head {
+            // HEAD request - just return headers
+            let mut request = client.head(&self.url);
+            for (name, value) in &parsed_headers {
+                request = request.header(name.as_str(), value.as_str());
             }
-            // For single URL, this establishes the rate limit pattern
-            // For future multi-URL support, this would be applied between requests
+
+            let response = request.send().await.context("Failed to fetch URL")?;
+
+            if !response.status().is_success() {
+                bail!(
+                    "HTTP error: {} {}",
+                    response.status().as_u16(),
+                    response.status().canonical_reason().unwrap_or("Unknown")
+                );
+            }
+
+            let content_type = response
+                .headers()
+                .get("content-type")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("text/html");
+
+            println!("Status: {}", response.status());
+            println!("Content-Type: {content_type}");
+            if let Some(content_length) = response.headers().get("content-length") {
+                println!(
+                    "Content-Length: {}",
+                    content_length.to_str().unwrap_or("unknown")
+                );
+            }
+            if let Some(last_modified) = response.headers().get("last-modified") {
+                println!(
+                    "Last-Modified: {}",
+                    last_modified.to_str().unwrap_or("unknown")
+                );
+            }
+            return Ok(());
         }
 
-        // Fetch the page with retry
-        let html = self
-            .fetch_with_retry(&client, &self.url, &parsed_headers)
-            .await?;
+        // GET request - fetch content
+        let mut request = client.get(&self.url);
+        for (name, value) in &parsed_headers {
+            request = request.header(name.as_str(), value.as_str());
+        }
+
+        let response = request.send().await.context("Failed to fetch URL")?;
+
+        if !response.status().is_success() {
+            bail!(
+                "HTTP error: {} {}",
+                response.status().as_u16(),
+                response.status().canonical_reason().unwrap_or("Unknown")
+            );
+        }
+
+        let content_type = response
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("text/html");
+
+        if self.verbose {
+            eprintln!("Content-Type: {content_type}");
+        }
+
+        let html = response
+            .text()
+            .await
+            .context("Failed to read response body")?;
 
         if self.verbose {
             eprintln!("Received {} bytes", html.len());
         }
 
-        // Handle --links flag: extract and output links only
-        if self.links {
-            let links = self.extract_links(&html, &self.url);
-            let output = links.join("\n");
-
-            match &self.output {
-                Some(path) => {
-                    std::fs::write(path, &output)
-                        .with_context(|| format!("Failed to write to: {}", path.display()))?;
-                    if self.verbose {
-                        eprintln!("Output written to: {}", path.display());
-                    }
-                }
-                None => {
-                    println!("{}", output);
-                }
-            }
-            return Ok(());
-        }
-
-        // Handle --depth for recursive crawling
-        if self.depth > 0 {
-            if self.verbose {
-                eprintln!("Crawling with depth: {}", self.depth);
-            }
-
-            let mut all_content = String::new();
-            let mut visited = std::collections::HashSet::new();
-            let mut to_visit = vec![(self.url.clone(), 0u32)];
-
-            while let Some((url, current_depth)) = to_visit.pop() {
-                if visited.contains(&url) || current_depth > self.depth {
-                    continue;
-                }
-                visited.insert(url.clone());
-
-                if self.verbose {
-                    eprintln!("Crawling (depth {}): {}", current_depth, url);
-                }
-
-                let page_html = match self.fetch_with_retry(&client, &url, &parsed_headers).await {
-                    Ok(html) => html,
-                    Err(e) => {
-                        if self.verbose {
-                            eprintln!("Failed to fetch {}: {}", url, e);
-                        }
-                        continue;
-                    }
-                };
-
-                // Process this page
-                let page_output = self.process_html(&page_html, format)?;
-                all_content.push_str(&format!("\n\n## Source: {}\n\n", url));
-                all_content.push_str(&page_output);
-
-                // Extract links for next depth level
-                if current_depth < self.depth {
-                    let links = self.extract_links(&page_html, &url);
-                    // Filter to same domain
-                    if let Ok(base) = url::Url::parse(&url) {
-                        for link in links {
-                            if let Ok(link_url) = url::Url::parse(&link) {
-                                if link_url.host_str() == base.host_str()
-                                    && !visited.contains(&link)
-                                {
-                                    to_visit.push((link, current_depth + 1));
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Write output
-            match &self.output {
-                Some(path) => {
-                    std::fs::write(path, &all_content)
-                        .with_context(|| format!("Failed to write to: {}", path.display()))?;
-                    if self.verbose {
-                        eprintln!("Output written to: {}", path.display());
-                    }
-                }
-                None => {
-                    print!("{}", all_content);
-                    std::io::stdout().flush()?;
-                }
-            }
-            return Ok(());
-        }
-
-        // Single page scrape (original behavior)
+        // Parse and convert
         let output = self.process_html(&html, format)?;
 
         // Write output
@@ -425,29 +251,10 @@ impl ScrapeCommand {
 
     /// Process HTML content based on options.
     fn process_html(&self, html: &str, format: OutputFormat) -> Result<String> {
-        // Preprocess HTML to extract shadow DOM content if requested
-        let processed_html = if self.include_shadow_dom {
-            extract_shadow_dom_content(html)
-        } else {
-            html.to_string()
-        };
-
-        let document = Html::parse_document(&processed_html);
+        let document = Html::parse_document(html);
 
         // If a selector is provided, extract only that content
         let content_html = if let Some(selector_str) = &self.selector {
-            // Check for CSS pseudo-elements which are not supported by the HTML scraper
-            // Pseudo-elements like ::before, ::after, ::first-line, ::first-letter, etc.
-            // are CSS rendering concepts and their content is not part of the DOM
-            if selector_str.contains("::") {
-                bail!(
-                    "CSS pseudo-elements (e.g., ::before, ::after) are not supported in selectors.\n\
-                     Pseudo-element content is generated by CSS and not present in the HTML DOM.\n\
-                     Please use a selector that targets actual HTML elements instead.\n\
-                     Example: Use '.label' instead of '.label::after'"
-                );
-            }
-
             let selector = Selector::parse(selector_str)
                 .map_err(|e| anyhow::anyhow!("Invalid CSS selector: {e:?}"))?;
 
@@ -469,42 +276,12 @@ impl ScrapeCommand {
             OutputFormat::Markdown => {
                 html_to_markdown(&content_html, self.no_images, self.no_links)
             }
-            OutputFormat::Text => html_to_text(&content_html, self.no_images, self.no_links),
+            OutputFormat::Text => html_to_text(&content_html),
             OutputFormat::Html => clean_html(&content_html, self.no_images, self.no_links),
         };
 
         Ok(output)
     }
-}
-
-/// Extract shadow DOM content from HTML.
-/// This is a best-effort approach that handles declarative shadow DOM (template tags
-/// with shadowrootmode attribute) and replaces custom elements with their shadow content.
-fn extract_shadow_dom_content(html: &str) -> String {
-    let document = Html::parse_document(html);
-    let mut result = html.to_string();
-
-    // Look for declarative shadow DOM templates
-    // These are <template shadowrootmode="open"> or <template shadowroot="open"> tags
-    if let Ok(template_selector) = Selector::parse("template") {
-        for template in document.select(&template_selector) {
-            // Check for shadow root attributes
-            let has_shadow_attr = template.value().attr("shadowrootmode").is_some()
-                || template.value().attr("shadowroot").is_some();
-
-            if has_shadow_attr {
-                // Get the inner HTML of the template
-                let inner_html = template.inner_html();
-
-                // Replace the template with its content
-                // This makes shadow DOM content visible to the scraper
-                let template_html = template.html();
-                result = result.replace(&template_html, &inner_html);
-            }
-        }
-    }
-
-    result
 }
 
 /// Parse custom headers from command line arguments.
@@ -526,62 +303,6 @@ fn parse_headers(headers: &[String]) -> Result<HashMap<String, String>> {
         result.insert(name, value);
     }
     Ok(result)
-}
-
-/// Parse srcset attribute and extract image URL based on resolution preference.
-/// srcset format: "small.jpg 480w, medium.jpg 800w, large.jpg 1200w"
-fn select_image_from_srcset(srcset: &str, resolution: ImageResolution) -> Vec<String> {
-    if srcset.trim().is_empty() {
-        return Vec::new();
-    }
-
-    // Parse srcset entries
-    let mut entries: Vec<(String, u32)> = Vec::new();
-
-    for entry in srcset.split(',') {
-        let parts: Vec<&str> = entry.trim().split_whitespace().collect();
-        if !parts.is_empty() {
-            let url = parts[0].to_string();
-            // Parse width descriptor (e.g., "800w") or pixel density (e.g., "2x")
-            let width = if parts.len() > 1 {
-                let descriptor = parts[1];
-                if descriptor.ends_with('w') {
-                    descriptor.trim_end_matches('w').parse::<u32>().unwrap_or(0)
-                } else if descriptor.ends_with('x') {
-                    // Convert pixel density to approximate width
-                    let density = descriptor
-                        .trim_end_matches('x')
-                        .parse::<f32>()
-                        .unwrap_or(1.0);
-                    (density * 1000.0) as u32
-                } else {
-                    0
-                }
-            } else {
-                0
-            };
-            entries.push((url, width));
-        }
-    }
-
-    if entries.is_empty() {
-        return Vec::new();
-    }
-
-    // Sort by width
-    entries.sort_by(|a, b| a.1.cmp(&b.1));
-
-    match resolution {
-        ImageResolution::Smallest => entries
-            .first()
-            .map(|(url, _)| vec![url.clone()])
-            .unwrap_or_default(),
-        ImageResolution::Highest => entries
-            .last()
-            .map(|(url, _)| vec![url.clone()])
-            .unwrap_or_default(),
-        ImageResolution::All => entries.into_iter().map(|(url, _)| url).collect(),
-    }
 }
 
 /// Extract main content from HTML, skipping navigation, footers, ads, etc.
@@ -946,31 +667,12 @@ fn process_node_to_markdown(
                             }
                         }
 
-                        // Images - handle lazy-loaded images by checking data-* attributes
+                        // Images
                         "img" => {
                             if !no_images {
-                                // Try to get the real image URL, checking lazy-load attributes first
-                                // Common lazy-loading attributes: data-src, data-lazy, data-original,
-                                // data-srcset, data-lazy-src
-                                let src = elem
-                                    .attr("data-src")
-                                    .or_else(|| elem.attr("data-lazy"))
-                                    .or_else(|| elem.attr("data-lazy-src"))
-                                    .or_else(|| elem.attr("data-original"))
-                                    .or_else(|| elem.attr("src"))
-                                    .unwrap_or("");
-
-                                // Skip placeholder data URIs and common placeholder paths
-                                let is_placeholder = src.starts_with("data:")
-                                    || src.contains("placeholder")
-                                    || src.contains("blank.gif")
-                                    || src.contains("spacer.gif")
-                                    || src.is_empty();
-
-                                if !is_placeholder {
-                                    let alt = elem.attr("alt").unwrap_or("image");
-                                    output.push_str(&format!("![{alt}]({src})"));
-                                }
+                                let src = elem.attr("src").unwrap_or("");
+                                let alt = elem.attr("alt").unwrap_or("image");
+                                output.push_str(&format!("![{alt}]({src})"));
                             }
                         }
 
@@ -1045,20 +747,9 @@ fn process_node_to_markdown(
     }
 }
 
-/// Convert HTML to plain text with optional link and image removal.
-fn html_to_text(html: &str, no_images: bool, no_links: bool) -> String {
-    let mut cleaned = remove_unwanted_elements(html);
-
-    // Remove images if requested (they're not visible in text anyway, but remove alt text references)
-    if no_images {
-        cleaned = remove_tags(&cleaned, "img");
-    }
-
-    // Remove links if requested (but keep their text content)
-    if no_links {
-        cleaned = unwrap_tags(&cleaned, "a");
-    }
-
+/// Convert HTML to plain text.
+fn html_to_text(html: &str) -> String {
+    let cleaned = remove_unwanted_elements(html);
     let document = Html::parse_fragment(&cleaned);
 
     let mut output = String::new();
@@ -1347,7 +1038,7 @@ mod tests {
     #[test]
     fn test_html_to_text() {
         let html = "<h1>Title</h1><p>Hello <strong>world</strong>!</p>";
-        let text = html_to_text(html, false, false);
+        let text = html_to_text(html);
         assert!(text.contains("Title"));
         // The exact whitespace may vary depending on parser, just check key content
         assert!(text.contains("Hello") && text.contains("world"));
@@ -1546,61 +1237,5 @@ mod tests {
             client.is_ok(),
             "Client should build successfully with timeout 0"
         );
-    }
-
-    #[test]
-    fn test_pseudo_element_selector_error() {
-        // Test that CSS pseudo-elements are detected and rejected with a clear error message
-        let cmd = ScrapeCommand {
-            url: "https://example.com".to_string(),
-            output: None,
-            format: "markdown".to_string(),
-            timeout: 30,
-            user_agent: None,
-            headers: vec![],
-            no_images: false,
-            no_links: false,
-            selector: Some(".label::after".to_string()),
-            verbose: false,
-        };
-
-        let html = "<span class=\"label\">Name</span>";
-        let result = cmd.process_html(html, OutputFormat::Markdown);
-        assert!(result.is_err());
-        let error_msg = result.unwrap_err().to_string();
-        assert!(
-            error_msg.contains("pseudo-elements"),
-            "Error should mention pseudo-elements: {error_msg}"
-        );
-        assert!(
-            error_msg.contains("::before") || error_msg.contains("::after"),
-            "Error should give examples: {error_msg}"
-        );
-    }
-
-    #[test]
-    fn test_valid_selector_without_pseudo_element() {
-        // Test that regular selectors still work
-        let cmd = ScrapeCommand {
-            url: "https://example.com".to_string(),
-            output: None,
-            format: "markdown".to_string(),
-            timeout: 30,
-            user_agent: None,
-            headers: vec![],
-            no_images: false,
-            no_links: false,
-            selector: Some(".label".to_string()),
-            verbose: false,
-        };
-
-        let html = "<span class=\"label\">Name</span>";
-        let result = cmd.process_html(html, OutputFormat::Markdown);
-        assert!(
-            result.is_ok(),
-            "Regular selectors should work: {:?}",
-            result
-        );
-        assert!(result.unwrap().contains("Name"));
     }
 }
