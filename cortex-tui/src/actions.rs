@@ -132,6 +132,14 @@ pub enum KeyAction {
     /// Toggle tool call details (expand/collapse)
     ToggleToolDetails,
 
+    // === Operation Mode ===
+    /// Toggle operation mode (Build -> Plan -> Spec -> Build)
+    ToggleOperationMode,
+    /// Approve a spec plan and transition to build
+    ApproveSpec,
+    /// Reject a spec plan
+    RejectSpec,
+
     // === Context ===
     /// Add a file to the context.
     AddFile,
@@ -222,6 +230,11 @@ impl fmt::Display for KeyAction {
             KeyAction::RetryTool => write!(f, "retry_tool"),
             KeyAction::CyclePermissionMode => write!(f, "cycle_permission_mode"),
             KeyAction::ToggleToolDetails => write!(f, "toggle_tool_details"),
+
+            // Operation Mode
+            KeyAction::ToggleOperationMode => write!(f, "toggle_operation_mode"),
+            KeyAction::ApproveSpec => write!(f, "approve_spec"),
+            KeyAction::RejectSpec => write!(f, "reject_spec"),
 
             // Context
             KeyAction::AddFile => write!(f, "add_file"),
@@ -321,6 +334,11 @@ impl std::str::FromStr for KeyAction {
             "cycle_permission_mode" => Ok(KeyAction::CyclePermissionMode),
             "toggle_tool_details" => Ok(KeyAction::ToggleToolDetails),
 
+            // Operation Mode
+            "toggle_operation_mode" => Ok(KeyAction::ToggleOperationMode),
+            "approve_spec" => Ok(KeyAction::ApproveSpec),
+            "reject_spec" => Ok(KeyAction::RejectSpec),
+
             // Context
             "add_file" => Ok(KeyAction::AddFile),
             "add_folder" => Ok(KeyAction::AddFolder),
@@ -408,6 +426,11 @@ impl KeyAction {
             KeyAction::RetryTool => "Retry tool",
             KeyAction::CyclePermissionMode => "Cycle permission mode",
             KeyAction::ToggleToolDetails => "Toggle tool details",
+
+            // Operation Mode
+            KeyAction::ToggleOperationMode => "Toggle operation mode",
+            KeyAction::ApproveSpec => "Approve spec plan",
+            KeyAction::RejectSpec => "Reject spec plan",
 
             // Context
             KeyAction::AddFile => "Add file",
