@@ -480,6 +480,7 @@ export function TerminalStickyScroll(props: TerminalStickyScrollProps): JSX.Elem
   };
 
   // Expose tracker methods for parent component (used by TerminalPanel)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const _getTracker = (): CommandTrackerResult => tracker();
 
   return (

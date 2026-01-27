@@ -1712,7 +1712,17 @@ export function TerminalPanel() {
     const unsubscribe = subscribeToOutput((output) => {
       if (output.terminal_id === terminalInfo.id) {
         // Write output directly to terminal - no chunking for real-time TUI responsiveness
-        terminal.write(output.data);
+        // Guard against writing to a disposed terminal to prevent crashes
+        try {
+          // Check if terminal is still usable before writing
+          if (terminal.element && !terminal.element.classList.contains('disposed')) {
+            terminal.write(output.data);
+          }
+        } catch (e) {
+          // Terminal may be disposed or in an invalid state - this is expected during cleanup
+          console.debug(`[Terminal] Stream write failed for ${terminalInfo.id}, terminal may be closing:`, e);
+          return; // Skip further processing for this output
+        }
         
         // Defer non-critical processing to avoid blocking TUI updates
         // Use requestIdleCallback for lower priority tasks
