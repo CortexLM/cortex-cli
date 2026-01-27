@@ -554,6 +554,137 @@ impl LineEnding {
     }
 }
 
+/// Information about a write location's accessibility.
+#[derive(Debug, Clone)]
+pub struct WriteLocationStatus {
+    /// The path that was checked.
+    pub path: PathBuf,
+    /// Description of what this location is used for.
+    pub description: &'static str,
+    /// Whether the location is writable.
+    pub is_writable: bool,
+    /// Error message if not writable.
+    pub error: Option<String>,
+}
+
+/// Check if a directory is writable by attempting to create a temp file.
+fn check_dir_writable(path: &Path) -> std::result::Result<(), String> {
+    if !path.exists() {
+        // Try to create the directory
+        if let Err(e) = std::fs::create_dir_all(path) {
+            return Err(format!("Cannot create directory: {e}"));
+        }
+    }
+
+    // Try to create a temp file in the directory
+    let test_file = path.join(format!(".cortex_write_test_{}", std::process::id()));
+    match std::fs::File::create(&test_file) {
+        Ok(_) => {
+            // Clean up
+            let _ = std::fs::remove_file(&test_file);
+            Ok(())
+        }
+        Err(e) => Err(format!("Cannot write to directory: {e}")),
+    }
+}
+
+/// Validate all known write locations used by Cortex.
+///
+/// Returns a list of write location statuses. This is useful for:
+/// - Docker read-only container debugging
+/// - Diagnosing permission issues
+/// - Validating environment variable configuration
+///
+/// Known write locations:
+/// - `CORTEX_HOME` / `CORTEX_CONFIG_DIR` / `~/.cortex`: Config, sessions, logs
+/// - `TMPDIR` / `/tmp`: Temporary files for MCP, transcription, patches
+///
+/// For Docker read-only containers, ensure these volumes are mounted:
+/// - `/path/to/config:/root/.cortex` (or set `CORTEX_HOME`)
+/// - `/tmp` or set `TMPDIR` to a writable location
+pub fn validate_write_locations(cortex_home: &Path) -> Vec<WriteLocationStatus> {
+    let mut results = Vec::new();
+
+    // Check cortex home directory
+    results.push(WriteLocationStatus {
+        path: cortex_home.to_path_buf(),
+        description: "Cortex home (config, sessions, logs)",
+        is_writable: check_dir_writable(cortex_home).is_ok(),
+        error: check_dir_writable(cortex_home).err(),
+    });
+
+    // Check sessions directory
+    let sessions_dir = cortex_home.join("sessions");
+    results.push(WriteLocationStatus {
+        path: sessions_dir.clone(),
+        description: "Session data",
+        is_writable: check_dir_writable(&sessions_dir).is_ok(),
+        error: check_dir_writable(&sessions_dir).err(),
+    });
+
+    // Check log directory
+    let log_dir = cortex_home.join("log");
+    results.push(WriteLocationStatus {
+        path: log_dir.clone(),
+        description: "Log files",
+        is_writable: check_dir_writable(&log_dir).is_ok(),
+        error: check_dir_writable(&log_dir).err(),
+    });
+
+    // Check temp directory (critical for MCP, transcription, etc.)
+    let temp_dir = std::env::temp_dir();
+    results.push(WriteLocationStatus {
+        path: temp_dir.clone(),
+        description: "Temporary files (TMPDIR)",
+        is_writable: check_dir_writable(&temp_dir).is_ok(),
+        error: check_dir_writable(&temp_dir).err(),
+    });
+
+    results
+}
+
+/// Check if running in a read-only environment and return warnings.
+///
+/// This function checks all known write locations and returns a formatted
+/// warning message if any are not writable.
+pub fn check_write_permissions(cortex_home: &Path) -> Option<String> {
+    let statuses = validate_write_locations(cortex_home);
+    let failed: Vec<_> = statuses.iter().filter(|s| !s.is_writable).collect();
+
+    if failed.is_empty() {
+        return None;
+    }
+
+    let mut msg = String::from("Warning: Some write locations are not accessible.\n");
+    msg.push_str(
+        "This may cause failures in read-only environments (e.g., Docker --read-only).\n\n",
+    );
+
+    for status in &failed {
+        msg.push_str(&format!(
+            "  ✗ {} ({})\n    Path: {}\n    Error: {}\n\n",
+            status.description,
+            if status.path == std::env::temp_dir() {
+                "set TMPDIR"
+            } else {
+                "set CORTEX_HOME or mount volume"
+            },
+            status.path.display(),
+            status.error.as_deref().unwrap_or("Unknown error")
+        ));
+    }
+
+    msg.push_str("To fix for Docker, mount writable volumes:\n");
+    msg.push_str("  docker run --read-only \\\n");
+    msg.push_str("    -v /path/to/config:/root/.cortex \\\n");
+    msg.push_str("    -v /tmp:/tmp \\\n");
+    msg.push_str("    your-image\n\n");
+    msg.push_str("Or set environment variables:\n");
+    msg.push_str("  CORTEX_HOME=/writable/path TMPDIR=/writable/tmp cortex\n");
+
+    Some(msg)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

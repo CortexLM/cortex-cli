@@ -421,8 +421,23 @@ impl ProviderManager {
     }
 
     /// Reloads configuration from file.
+    ///
+    /// This method re-loads the config from disk and also re-evaluates any environment
+    /// variable substitutions (e.g., `{env:VAR_NAME}` placeholders) to pick up current values.
     pub fn reload_config(&mut self) -> Result<()> {
+        // Re-load config from file (this will pick up any file changes)
         self.config = CortexConfig::load()?;
+
+        // Re-evaluate environment-dependent config values by refreshing default values
+        // The api_url may reference CORTEX_API_URL which could have changed
+        if self.config.api_url == super::config::DEFAULT_API_URL {
+            // Re-check env var in case it was set after initial load
+            if let Ok(url) = std::env::var("CORTEX_API_URL") {
+                self.config.api_url = url;
+            }
+        }
+
+        // Reset client to pick up new config values
         self.client = None;
         Ok(())
     }

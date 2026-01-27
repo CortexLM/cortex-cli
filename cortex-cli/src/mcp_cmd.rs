@@ -442,6 +442,10 @@ pub struct DebugArgs {
     /// Timeout in seconds for connection test.
     #[arg(long, default_value = "30")]
     pub timeout: u64,
+
+    /// Force fresh health check, bypassing any cache.
+    #[arg(long)]
+    pub no_cache: bool,
 }
 
 impl McpCli {
@@ -1266,7 +1270,12 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         json,
         test_auth,
         timeout,
+        no_cache,
     } = args;
+
+    // Note: no_cache flag ensures fresh health check
+    // When implemented with a health cache, this would clear/bypass it
+    let _ = no_cache; // Currently all debug checks are fresh, flag reserved for future use
 
     validate_server_name(&name)?;
 
@@ -1287,6 +1296,9 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         .and_then(|v| v.as_str())
         .unwrap_or("unknown");
 
+    // Record check timestamp to indicate freshness of results
+    let check_timestamp = chrono::Utc::now().to_rfc3339();
+
     let mut debug_result = serde_json::json!({
         "name": name,
         "enabled": enabled,
@@ -1298,6 +1310,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         "prompts": [],
         "auth_status": null,
         "errors": [],
+        "checked_at": check_timestamp,
     });
 
     let mut errors: Vec<String> = Vec::new();
@@ -1305,6 +1318,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
     if !json {
         println!("Debugging MCP Server: {name}");
         println!("{}", "=".repeat(50));
+        println!("Checked at: {} (fresh)", check_timestamp);
         println!();
         println!("Configuration:");
         println!("  Enabled: {enabled}");

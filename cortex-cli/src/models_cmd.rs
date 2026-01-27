@@ -38,6 +38,14 @@ pub struct ListModelsArgs {
     /// Output as JSON
     #[arg(long)]
     pub json: bool,
+
+    /// Limit number of results (for pagination)
+    #[arg(long)]
+    pub limit: Option<usize>,
+
+    /// Offset for pagination (skip first N models)
+    #[arg(long, default_value_t = 0)]
+    pub offset: usize,
 }
 
 /// Model information for display.
@@ -68,10 +76,12 @@ impl ModelsCli {
     /// Run the models command.
     pub async fn run(self) -> Result<()> {
         match self.subcommand {
-            Some(ModelsSubcommand::List(args)) => run_list(args.provider, args.json).await,
+            Some(ModelsSubcommand::List(args)) => {
+                run_list(args.provider, args.json, args.limit, args.offset).await
+            }
             None => {
-                // Default: list models with optional provider filter
-                run_list(self.provider, self.json).await
+                // Default: list models with optional provider filter (no pagination)
+                run_list(self.provider, self.json, None, 0).await
             }
         }
     }
@@ -364,8 +374,17 @@ fn get_available_models() -> Vec<ModelInfo> {
     ]
 }
 
-async fn run_list(provider_filter: Option<String>, json: bool) -> Result<()> {
-    let models = get_available_models();
+async fn run_list(
+    provider_filter: Option<String>,
+    json: bool,
+    limit: Option<usize>,
+    offset: usize,
+) -> Result<()> {
+    let mut models = get_available_models();
+
+    // Sort by (provider, id) for stable pagination - this ensures consistent ordering
+    // across paginated requests, preventing duplicates or missing items
+    models.sort_by(|a, b| a.provider.cmp(&b.provider).then_with(|| a.id.cmp(&b.id)));
 
     // Filter by provider if specified
     let filtered: Vec<_> = if let Some(ref provider) = provider_filter {
@@ -378,15 +397,37 @@ async fn run_list(provider_filter: Option<String>, json: bool) -> Result<()> {
         models
     };
 
+    let total_count = filtered.len();
+
+    // Apply pagination
+    let paginated: Vec<_> = filtered.into_iter().skip(offset).collect();
+    let paginated: Vec<_> = if let Some(limit) = limit {
+        paginated.into_iter().take(limit).collect()
+    } else {
+        paginated
+    };
+
     if json {
-        let json_output = serde_json::to_string_pretty(&filtered)?;
+        // For JSON output, include pagination metadata
+        let output = serde_json::json!({
+            "models": paginated,
+            "pagination": {
+                "total": total_count,
+                "offset": offset,
+                "limit": limit,
+                "count": paginated.len(),
+            }
+        });
+        let json_output = serde_json::to_string_pretty(&output)?;
         println!("{json_output}");
         return Ok(());
     }
 
-    if filtered.is_empty() {
+    if paginated.is_empty() {
         if let Some(provider) = provider_filter {
             println!("No models found for provider '{provider}'.");
+        } else if offset > 0 {
+            println!("No models at offset {offset} (total: {total_count}).");
         } else {
             println!("No models available.");
         }
@@ -397,7 +438,7 @@ async fn run_list(provider_filter: Option<String>, json: bool) -> Result<()> {
     let mut by_provider: std::collections::BTreeMap<String, Vec<&ModelInfo>> =
         std::collections::BTreeMap::new();
 
-    for model in &filtered {
+    for model in &paginated {
         by_provider
             .entry(model.provider.clone())
             .or_default()

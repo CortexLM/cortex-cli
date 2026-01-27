@@ -130,7 +130,13 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     // Display PR info
     println!("Title: {}", pr_info.title);
     println!("Author: @{}", pr_info.author);
-    println!("State: {}", pr_info.state);
+    // Display state with draft indicator if applicable
+    let state_display = if pr_info.draft {
+        format!("{} (draft)", pr_info.state)
+    } else {
+        pr_info.state.clone()
+    };
+    println!("State: {}", state_display);
     println!(
         "Base: {} ← Head: {}",
         pr_info.base_branch, pr_info.head_branch
