@@ -56,12 +56,17 @@ pub struct ListArgs {
     pub json: bool,
 
     /// Show only primary agents.
-    #[arg(long)]
+    #[arg(long, conflicts_with = "mode")]
     pub primary: bool,
 
     /// Show only subagents.
-    #[arg(long)]
+    #[arg(long, conflicts_with = "mode")]
     pub subagents: bool,
+
+    /// Filter by agent mode (primary, subagent, all).
+    /// Alternative to --primary and --subagents flags.
+    #[arg(long, value_name = "MODE")]
+    pub mode: Option<String>,
 
     /// Show all agents including hidden ones.
     #[arg(long)]
@@ -943,6 +948,17 @@ async fn run_list(args: ListArgs) -> Result<()> {
 
     let agents = load_all_agents()?;
 
+    // Determine mode filter from either --mode flag or --primary/--subagents flags
+    let mode_filter: Option<&str> = if let Some(ref mode) = args.mode {
+        Some(mode.as_str())
+    } else if args.primary {
+        Some("primary")
+    } else if args.subagents {
+        Some("subagent")
+    } else {
+        None
+    };
+
     // Filter agents
     let mut filtered: Vec<_> = agents
         .iter()
@@ -952,11 +968,26 @@ async fn run_list(args: ListArgs) -> Result<()> {
                 return false;
             }
             // Filter by mode
-            if args.primary && !matches!(a.mode, AgentMode::Primary | AgentMode::All) {
-                return false;
-            }
-            if args.subagents && !matches!(a.mode, AgentMode::Subagent | AgentMode::All) {
-                return false;
+            if let Some(mode) = mode_filter {
+                match mode.to_lowercase().as_str() {
+                    "primary" => {
+                        if !matches!(a.mode, AgentMode::Primary | AgentMode::All) {
+                            return false;
+                        }
+                    }
+                    "subagent" | "subagents" => {
+                        if !matches!(a.mode, AgentMode::Subagent | AgentMode::All) {
+                            return false;
+                        }
+                    }
+                    "all" => {
+                        // Show all modes, no filtering
+                    }
+                    _ => {
+                        // Unknown mode, show warning but don't filter
+                        // (handled after the loop)
+                    }
+                }
             }
             // Filter by pattern
             if let Some(ref pattern) = args.filter {

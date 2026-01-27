@@ -291,7 +291,6 @@ impl Default for RateLimitConfig {
             by_user: false,
             trust_proxy: false,
             exempt_paths: vec!["/health".to_string()],
-            trust_proxy: false,
         }
     }
 }
