@@ -431,6 +431,8 @@ struct FileMetadata {
     is_dir: bool,
     is_symlink: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
+    file_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     symlink_target: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     modified: Option<String>,
@@ -447,6 +449,14 @@ async fn run_file(args: FileArgs) -> Result<()> {
     };
 
     let exists = path.exists();
+
+    // Detect special file types using stat() BEFORE attempting any reads
+    // This prevents blocking on FIFOs, sockets, and other special files
+    let special_file_type = if exists {
+        detect_special_file_type(&path)
+    } else {
+        None
+    };
 
     let (metadata, error) = if exists {
         match std::fs::metadata(&path) {
@@ -471,7 +481,12 @@ async fn run_file(args: FileArgs) -> Result<()> {
 
                 // Check if the current user can actually write to the file
                 // This is more accurate than just checking permission bits
-                let readonly = !is_writable_by_current_user(&path);
+                // Skip this check for special files (FIFOs, etc.) to avoid blocking
+                let readonly = if special_file_type.is_some() {
+                    false // Don't check writability for special files
+                } else {
+                    !is_writable_by_current_user(&path)
+                };
 
                 (
                     Some(FileMetadata {
@@ -479,6 +494,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
                         is_file: meta.is_file(),
                         is_dir: meta.is_dir(),
                         is_symlink: meta.file_type().is_symlink(),
+                        file_type: special_file_type.clone(),
                         symlink_target,
                         modified,
                         created,
@@ -493,8 +509,8 @@ async fn run_file(args: FileArgs) -> Result<()> {
         (None, Some("File does not exist".to_string()))
     };
 
-    // Detect MIME type from extension
-    let mime_type = if exists && path.is_file() {
+    // Detect MIME type from extension - skip for special files
+    let mime_type = if exists && path.is_file() && special_file_type.is_none() {
         path.extension()
             .and_then(|ext| ext.to_str())
             .map(|ext| guess_mime_type(ext))
@@ -502,8 +518,8 @@ async fn run_file(args: FileArgs) -> Result<()> {
         None
     };
 
-    // Detect encoding and binary status
-    let (encoding, is_binary) = if exists && path.is_file() {
+    // Detect encoding and binary status - SKIP for special files to avoid blocking
+    let (encoding, is_binary) = if exists && path.is_file() && special_file_type.is_none() {
         detect_encoding_and_binary(&path)
     } else {
         (None, None)
@@ -532,18 +548,21 @@ async fn run_file(args: FileArgs) -> Result<()> {
             println!("Metadata");
             println!("{}", "-".repeat(40));
             println!("  Size:     {}", format_size(meta.size));
-            println!(
-                "  Type:     {}",
-                if meta.is_file {
-                    "file"
-                } else if meta.is_dir {
-                    "directory"
-                } else if meta.is_symlink {
-                    "symlink"
-                } else {
-                    "unknown"
-                }
-            );
+
+            // Display file type, including special types like FIFO, socket, etc.
+            let type_str = if let Some(ref special_type) = meta.file_type {
+                special_type.as_str()
+            } else if meta.is_file {
+                "file"
+            } else if meta.is_dir {
+                "directory"
+            } else if meta.is_symlink {
+                "symlink"
+            } else {
+                "unknown"
+            };
+            println!("  Type:     {}", type_str);
+
             println!("  Readonly: {}", meta.readonly);
             if let Some(ref modified) = meta.modified {
                 println!("  Modified: {}", modified);
@@ -644,6 +663,39 @@ fn guess_mime_type(ext: &str) -> String {
 /// membership, and ACLs.
 fn is_writable_by_current_user(path: &std::path::Path) -> bool {
     std::fs::OpenOptions::new().write(true).open(path).is_ok()
+}
+
+/// Detect special file types (FIFO, socket, block device, char device).
+/// Uses stat() to determine the file type WITHOUT opening/reading the file,
+/// which would block indefinitely for FIFOs and sockets.
+fn detect_special_file_type(path: &std::path::Path) -> Option<String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::FileTypeExt;
+        if let Ok(meta) = std::fs::metadata(path) {
+            let file_type = meta.file_type();
+            if file_type.is_fifo() {
+                return Some("fifo".to_string());
+            }
+            if file_type.is_socket() {
+                return Some("socket".to_string());
+            }
+            if file_type.is_block_device() {
+                return Some("block_device".to_string());
+            }
+            if file_type.is_char_device() {
+                return Some("char_device".to_string());
+            }
+        }
+        None
+    }
+
+    #[cfg(not(unix))]
+    {
+        // On non-Unix systems, special file types are not common
+        let _ = path;
+        None
+    }
 }
 
 /// Detect encoding and binary status.
