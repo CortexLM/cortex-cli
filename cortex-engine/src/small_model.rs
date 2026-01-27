@@ -457,6 +457,7 @@ pub async fn call_with_client(
         model: client.model().to_string(),
         max_tokens: Some(config.effective_max_tokens()),
         temperature: Some(config.effective_temperature()),
+        seed: None,
         tools: vec![],
         stream: false,
     };

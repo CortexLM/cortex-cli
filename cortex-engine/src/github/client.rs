@@ -23,12 +23,15 @@ impl GitHubClient {
 
         let client = create_default_client().context("Failed to create HTTP client")?;
 
+        // Check for GitHub Enterprise Server URL from environment
+        let base_url = Self::detect_api_base_url();
+
         Ok(Self {
             client,
             token: Some(token.to_string()),
             owner,
             repo,
-            base_url: "https://api.github.com".to_string(),
+            base_url,
         })
     }
 
@@ -38,16 +41,89 @@ impl GitHubClient {
 
         let client = create_default_client().context("Failed to create HTTP client")?;
 
+        // Check for GitHub Enterprise Server URL from environment
+        let base_url = Self::detect_api_base_url();
+
         Ok(Self {
             client,
             token: None,
             owner,
             repo,
-            base_url: "https://api.github.com".to_string(),
+            base_url,
         })
     }
 
+    /// Create a client for a specific GitHub Enterprise Server instance.
+    pub fn with_enterprise_url(
+        token: &str,
+        repository: &str,
+        enterprise_url: &str,
+    ) -> Result<Self> {
+        let (owner, repo) = parse_repository(repository)?;
+
+        let client = create_default_client().context("Failed to create HTTP client")?;
+
+        // Construct the API URL for GitHub Enterprise Server
+        let base_url = Self::construct_ghe_api_url(enterprise_url);
+
+        Ok(Self {
+            client,
+            token: Some(token.to_string()),
+            owner,
+            repo,
+            base_url,
+        })
+    }
+
+    /// Detect the API base URL from environment variables or git remote.
+    /// Supports GitHub Enterprise Server via:
+    /// - GITHUB_ENTERPRISE_URL environment variable
+    /// - GH_HOST environment variable (gh CLI compatible)
+    /// - GITHUB_API_URL environment variable (direct API URL)
+    fn detect_api_base_url() -> String {
+        // First check for direct API URL override
+        if let Ok(api_url) = std::env::var("GITHUB_API_URL") {
+            if !api_url.is_empty() {
+                return api_url.trim_end_matches('/').to_string();
+            }
+        }
+
+        // Check for GitHub Enterprise Server URL
+        if let Ok(ghe_url) = std::env::var("GITHUB_ENTERPRISE_URL") {
+            if !ghe_url.is_empty() {
+                return Self::construct_ghe_api_url(&ghe_url);
+            }
+        }
+
+        // Check for GH_HOST (gh CLI compatible)
+        if let Ok(gh_host) = std::env::var("GH_HOST") {
+            if !gh_host.is_empty() && gh_host != "github.com" {
+                return format!("https://{}/api/v3", gh_host.trim_end_matches('/'));
+            }
+        }
+
+        // Default to github.com
+        "https://api.github.com".to_string()
+    }
+
+    /// Construct the API URL for a GitHub Enterprise Server instance.
+    fn construct_ghe_api_url(enterprise_url: &str) -> String {
+        let url = enterprise_url.trim_end_matches('/');
+        // GitHub Enterprise Server API is at /api/v3
+        if url.ends_with("/api/v3") {
+            url.to_string()
+        } else {
+            format!("{}/api/v3", url)
+        }
+    }
+
+    /// Get the base URL being used.
+    pub fn base_url(&self) -> &str {
+        &self.base_url
+    }
+
     /// Get pull request information.
+    /// Always fetches fresh data from GitHub API to handle force-pushed PRs correctly.
     pub async fn get_pull_request(&self, number: u64) -> Result<PullRequestInfo> {
         let url = format!(
             "{}/repos/{}/{}/pulls/{}",
@@ -60,7 +136,10 @@ impl GitHubClient {
             request = request.bearer_auth(token);
         }
 
+        // Bypass any caches to always get fresh PR data (important for force-pushed PRs)
         let response = request
+            .header("Cache-Control", "no-cache, no-store, must-revalidate")
+            .header("Pragma", "no-cache")
             .send()
             .await
             .context("Failed to fetch pull request")?;

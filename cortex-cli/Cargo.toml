@@ -68,6 +68,9 @@ tar = "0.4"
 # For scrape command (HTML parsing)
 scraper = "0.22"
 
+# For agent reference extraction from messages
+regex = { workspace = true }
+
 # For mDNS service discovery
 hostname = { workspace = true }
 

@@ -503,7 +503,14 @@ async fn run_list(args: ListArgs) -> Result<()> {
     let servers = get_mcp_servers()?;
 
     if args.json {
-        let json = serde_json::to_string_pretty(&servers)?;
+        // Sort servers by name for consistent JSON output
+        let mut sorted_servers: Vec<_> = servers.iter().collect();
+        sorted_servers.sort_by(|a, b| a.0.cmp(b.0));
+        let sorted_map: toml::map::Map<String, toml::Value> = sorted_servers
+            .into_iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        let json = serde_json::to_string_pretty(&sorted_map)?;
         println!("{json}");
         return Ok(());
     }
@@ -522,7 +529,11 @@ async fn run_list(args: ListArgs) -> Result<()> {
     );
     println!("{}", "-".repeat(90));
 
-    for (name, server) in &servers {
+    // Sort servers alphabetically by name for deterministic output
+    let mut sorted_servers: Vec<_> = servers.iter().collect();
+    sorted_servers.sort_by(|a, b| a.0.cmp(b.0));
+
+    for (name, server) in sorted_servers {
         let enabled = server
             .get("enabled")
             .and_then(toml::Value::as_bool)
@@ -534,7 +545,7 @@ async fn run_list(args: ListArgs) -> Result<()> {
             .get("_cached_tools_count")
             .and_then(|v| v.as_integer())
             .map(|n| n.to_string())
-            .unwrap_or_else(|| "-".to_string());
+            .unwrap_or_else(|| "unknown".to_string());
 
         // Determine transport type and auth status
         let (transport_info, auth_status) = if let Some(transport) = server.get("transport") {
@@ -548,7 +559,13 @@ async fn run_list(args: ListArgs) -> Result<()> {
                         .get("command")
                         .and_then(|v| v.as_str())
                         .unwrap_or("?");
-                    (format!("stdio: {cmd}"), "N/A".to_string())
+                    // Truncate long commands with ellipsis indicator
+                    let transport_str = if cmd.len() > 22 {
+                        format!("stdio: {}...", &cmd[..19])
+                    } else {
+                        format!("stdio: {cmd}")
+                    };
+                    (transport_str, "N/A".to_string())
                 }
                 "http" => {
                     let url = transport.get("url").and_then(|v| v.as_str()).unwrap_or("?");
@@ -556,9 +573,9 @@ async fn run_list(args: ListArgs) -> Result<()> {
                     let auth = get_auth_status_for_display(name, url)
                         .await
                         .unwrap_or_else(|_| "Unknown".to_string());
-                    // Truncate URL if too long
-                    let transport_str = if url.len() > 28 {
-                        format!("http: {}...", &url[..25])
+                    // Truncate URL if too long with ellipsis indicator
+                    let transport_str = if url.len() > 25 {
+                        format!("http: {}...", &url[..22])
                     } else {
                         format!("http: {url}")
                     };
@@ -574,8 +591,9 @@ async fn run_list(args: ListArgs) -> Result<()> {
     }
 
     println!("\nTotal: {} server(s)", servers.len());
+    println!("Note: Status shows config state (enabled/disabled), not connection health.");
     println!("\nUse 'cortex mcp get <name>' for details.");
-    println!("Use 'cortex mcp debug <name>' to test connection.");
+    println!("Use 'cortex mcp debug <name>' to test connection and verify server health.");
 
     Ok(())
 }
@@ -880,7 +898,8 @@ url = "{url_escaped}"
 
     // Now that config was successfully written, print the success message
     print!("{success_msg}");
-    println!("\nUse 'cortex mcp debug {name}' to test the connection.");
+    println!("\nUse 'cortex mcp get {name}' to view the configuration.");
+    println!("Use 'cortex mcp debug {name}' to test the connection.");
 
     Ok(())
 }
@@ -958,6 +977,14 @@ fn parse_env_pair(raw: &str) -> Result<(String, String), String> {
         .next()
         .map(str::to_string)
         .ok_or_else(|| "environment entries must be in KEY=VALUE form".to_string())?;
+
+    // Validate that value is not empty
+    if value.is_empty() {
+        return Err(format!(
+            "environment variable '{}' has empty value. Use KEY=VALUE format with a non-empty value.",
+            key
+        ));
+    }
 
     Ok((key.to_string(), value))
 }
@@ -1291,13 +1318,15 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         "name": name,
         "enabled": enabled,
         "transport_type": transport_type,
-        "connection": null,
+        "connection": {
+            "success": serde_json::Value::Null,
+            "error": serde_json::Value::Null
+        },
         "capabilities": null,
         "tools": [],
         "resources": [],
         "prompts": [],
         "auth_status": null,
-        "errors": [],
     });
 
     let mut errors: Vec<String> = Vec::new();
@@ -1367,7 +1396,9 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
 
             match test_stdio_connection(&name, cmd, &args, timeout).await {
                 Ok(info) => {
-                    debug_result["connection"] = serde_json::json!("success");
+                    debug_result["connection"] = serde_json::json!({
+                        "success": true
+                    });
                     debug_result["capabilities"] = info.capabilities.clone();
                     debug_result["tools"] = info.tools.clone();
                     debug_result["resources"] = info.resources.clone();
@@ -1409,19 +1440,36 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                             }
                         }
                         println!();
+                        let resources_count =
+                            info.resources.as_array().map(|a| a.len()).unwrap_or(0);
+                        let prompts_count = info.prompts.as_array().map(|a| a.len()).unwrap_or(0);
                         println!(
-                            "Available Resources: {}",
-                            info.resources.as_array().map(|a| a.len()).unwrap_or(0)
+                            "Available Resources: {}{}",
+                            resources_count,
+                            if resources_count == 0 {
+                                " (server does not expose any resources)"
+                            } else {
+                                ""
+                            }
                         );
                         println!(
-                            "Available Prompts: {}",
-                            info.prompts.as_array().map(|a| a.len()).unwrap_or(0)
+                            "Available Prompts: {}{}",
+                            prompts_count,
+                            if prompts_count == 0 {
+                                " (server does not expose any prompts)"
+                            } else {
+                                ""
+                            }
                         );
                     }
                 }
                 Err(e) => {
-                    debug_result["connection"] = serde_json::json!("failed");
-                    errors.push(format!("Connection failed: {}", e));
+                    let error_msg = format!("Connection failed: {}", e);
+                    debug_result["connection"] = serde_json::json!({
+                        "success": false,
+                        "error": error_msg.clone()
+                    });
+                    errors.push(error_msg);
 
                     if !json {
                         println!("  ✗ Connection failed: {e}");
@@ -1446,7 +1494,9 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
 
             match test_http_connection(&name, url, timeout).await {
                 Ok(info) => {
-                    debug_result["connection"] = serde_json::json!("success");
+                    debug_result["connection"] = serde_json::json!({
+                        "success": true
+                    });
                     debug_result["capabilities"] = info.capabilities.clone();
                     debug_result["tools"] = info.tools.clone();
                     debug_result["resources"] = info.resources.clone();
@@ -1488,19 +1538,36 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                             }
                         }
                         println!();
+                        let resources_count =
+                            info.resources.as_array().map(|a| a.len()).unwrap_or(0);
+                        let prompts_count = info.prompts.as_array().map(|a| a.len()).unwrap_or(0);
                         println!(
-                            "Available Resources: {}",
-                            info.resources.as_array().map(|a| a.len()).unwrap_or(0)
+                            "Available Resources: {}{}",
+                            resources_count,
+                            if resources_count == 0 {
+                                " (server does not expose any resources)"
+                            } else {
+                                ""
+                            }
                         );
                         println!(
-                            "Available Prompts: {}",
-                            info.prompts.as_array().map(|a| a.len()).unwrap_or(0)
+                            "Available Prompts: {}{}",
+                            prompts_count,
+                            if prompts_count == 0 {
+                                " (server does not expose any prompts)"
+                            } else {
+                                ""
+                            }
                         );
                     }
                 }
                 Err(e) => {
-                    debug_result["connection"] = serde_json::json!("failed");
-                    errors.push(format!("Connection failed: {}", e));
+                    let error_msg = format!("Connection failed: {}", e);
+                    debug_result["connection"] = serde_json::json!({
+                        "success": false,
+                        "error": error_msg.clone()
+                    });
+                    errors.push(error_msg);
 
                     if !json {
                         println!("  ✗ Connection failed: {e}");
@@ -1537,7 +1604,10 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         }
     }
 
-    debug_result["errors"] = serde_json::json!(errors);
+    // Only include errors field if there are errors
+    if !errors.is_empty() {
+        debug_result["errors"] = serde_json::json!(errors);
+    }
 
     if json {
         let output = serde_json::to_string_pretty(&debug_result)?;

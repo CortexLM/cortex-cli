@@ -66,6 +66,9 @@ pub enum CortexError {
     #[error("Model not found: {model}")]
     ModelNotFound { model: String },
 
+    #[error("Model deprecated: {model}. {suggestion}")]
+    ModelDeprecated { model: String, suggestion: String },
+
     #[error("Provider not found: {provider}")]
     ProviderNotFound { provider: String },
 
@@ -104,6 +107,9 @@ pub enum CortexError {
 
     #[error("Permission denied: {path}")]
     PermissionDenied { path: PathBuf },
+
+    #[error("Permission denied (possible SELinux denial): {path}. {hint}")]
+    PermissionDeniedSelinux { path: PathBuf, hint: String },
 
     // Serialization errors
     #[error("JSON error: {0}")]
@@ -210,6 +216,13 @@ impl CortexError {
         Self::MdnsError(message.into())
     }
 
+    /// Create a deprecated model error with a helpful suggestion.
+    pub fn model_deprecated(model: impl Into<String>, raw_error: &str) -> Self {
+        let model = model.into();
+        let suggestion = suggest_model_replacement(&model, raw_error);
+        Self::ModelDeprecated { model, suggestion }
+    }
+
     /// Check if this error is retriable.
     pub fn is_retriable(&self) -> bool {
         matches!(
@@ -229,6 +242,80 @@ impl CortexError {
             self,
             Self::Auth(_) | Self::ApiKeyNotFound { .. } | Self::TokenExpired
         )
+    }
+}
+
+/// Suggest a replacement model for deprecated models.
+fn suggest_model_replacement(model: &str, _raw_error: &str) -> String {
+    // Common deprecated model replacements
+    let suggestion = match model {
+        // OpenAI deprecated models
+        m if m.contains("gpt-3.5-turbo-0301") => "Try 'gpt-3.5-turbo' or 'gpt-4o-mini' instead.",
+        m if m.contains("gpt-3.5-turbo-0613") => "Try 'gpt-3.5-turbo' or 'gpt-4o-mini' instead.",
+        m if m.contains("gpt-4-0314") => "Try 'gpt-4' or 'gpt-4-turbo' instead.",
+        m if m.contains("gpt-4-0613") => "Try 'gpt-4' or 'gpt-4-turbo' instead.",
+        m if m.contains("gpt-4-32k") => "Try 'gpt-4-turbo' (128K context) instead.",
+        m if m.contains("text-davinci") => "Try 'gpt-3.5-turbo' or 'gpt-4o-mini' instead.",
+        m if m.contains("code-davinci") => "Try 'gpt-4' or 'gpt-4-turbo' instead.",
+        // Anthropic deprecated models
+        m if m.contains("claude-instant") => "Try 'claude-3-haiku' instead.",
+        m if m.contains("claude-2.0") => "Try 'claude-3-sonnet' or 'claude-3-opus' instead.",
+        m if m.contains("claude-2.1") => "Try 'claude-3-sonnet' or 'claude-3-opus' instead.",
+        // Generic suggestion
+        _ => "Run 'cortex models list' to see available models.",
+    };
+
+    format!(
+        "{} {}",
+        suggestion, "Run 'cortex models list' for all available models."
+    )
+}
+
+/// Check if an API error message indicates a deprecated model.
+pub fn is_deprecated_model_error(error_message: &str) -> bool {
+    let lower = error_message.to_lowercase();
+    lower.contains("deprecated")
+        || lower.contains("decommissioned")
+        || lower.contains("no longer available")
+        || lower.contains("model has been removed")
+        || lower.contains("model is retired")
+        || (lower.contains("model") && lower.contains("not found") && lower.contains("has been"))
+}
+
+/// Check if SELinux is enabled and enforcing on the system.
+#[cfg(target_os = "linux")]
+pub fn is_selinux_enforcing() -> bool {
+    // Check /sys/fs/selinux/enforce (reads "1" if enforcing)
+    if let Ok(content) = std::fs::read_to_string("/sys/fs/selinux/enforce") {
+        return content.trim() == "1";
+    }
+    // Alternative: check getenforce command
+    if let Ok(output) = std::process::Command::new("getenforce").output() {
+        if let Ok(status) = String::from_utf8(output.stdout) {
+            return status.trim().eq_ignore_ascii_case("enforcing");
+        }
+    }
+    false
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn is_selinux_enforcing() -> bool {
+    false
+}
+
+/// Create a permission denied error with SELinux hint if applicable.
+pub fn permission_denied_with_selinux_check(path: PathBuf) -> CortexError {
+    if is_selinux_enforcing() {
+        CortexError::PermissionDeniedSelinux {
+            path: path.clone(),
+            hint: format!(
+                "SELinux may be blocking access. Check 'ausearch -m avc -ts recent' for denials. \
+                 Try 'restorecon -Rv {}' to fix SELinux contexts.",
+                path.display()
+            ),
+        }
+    } else {
+        CortexError::PermissionDenied { path }
     }
 }
 

@@ -152,6 +152,11 @@ pub struct RunCli {
     /// Timeout in seconds (0 for no timeout).
     #[arg(long = "timeout", default_value_t = 0)]
     pub timeout: u64,
+
+    /// Preview what would be sent without executing.
+    /// Shows estimated token counts including system prompt and tool definitions.
+    #[arg(long = "dry-run")]
+    pub dry_run: bool,
 }
 
 /// Tool display information for formatted output.
@@ -467,6 +472,11 @@ impl RunCli {
         attachments: &[FileAttachment],
         session_mode: SessionMode,
     ) -> Result<()> {
+        // Handle dry-run mode - show token estimates without executing
+        if self.dry_run {
+            return self.run_dry_run(message, attachments).await;
+        }
+
         let is_json = matches!(self.format, OutputFormat::Json | OutputFormat::Jsonl);
         let is_terminal = io::stdout().is_terminal();
 
@@ -613,6 +623,7 @@ impl RunCli {
         let mut streaming_started = false;
         let mut error_occurred = false;
         let mut task_completed = false;
+        let mut interrupted = false;
 
         // Set up timeout if specified
         let timeout_duration = if self.timeout > 0 {
@@ -628,6 +639,7 @@ impl RunCli {
             if let Some(timeout) = timeout_duration {
                 if start_time.elapsed() > timeout {
                     eprintln!("Timeout reached after {} seconds", self.timeout);
+                    interrupted = true;
                     break;
                 }
             }
@@ -740,11 +752,14 @@ impl RunCli {
 
         // Verify task completion and warn about partial responses
         if !task_completed && !error_occurred {
-            eprintln!(
-                "{}Warning:{} Response may be incomplete. The task did not complete successfully.",
-                TermColor::Yellow.ansi_code(),
-                TermColor::Default.ansi_code()
-            );
+            interrupted = true;
+            if !is_json {
+                eprintln!(
+                    "{}Warning:{} Response may be incomplete. The task did not complete successfully.",
+                    TermColor::Yellow.ansi_code(),
+                    TermColor::Default.ansi_code()
+                );
+            }
         }
 
         // Final output handling
@@ -764,13 +779,17 @@ impl RunCli {
         }
 
         // Handle JSON result output
+        // This ensures valid JSON output even when interrupted, addressing the issue
+        // where partial JSON output would be left unclosed on interruption.
         if matches!(self.format, OutputFormat::Json) {
             let result = serde_json::json!({
                 "type": "result",
                 "session_id": session_id,
                 "message": final_message,
                 "events": event_count,
-                "success": !error_occurred,
+                "success": !error_occurred && !interrupted,
+                "interrupted": interrupted,
+                "complete": task_completed,
             });
             println!("{}", serde_json::to_string_pretty(&result)?);
         }
@@ -815,6 +834,109 @@ impl RunCli {
 
         if error_occurred {
             std::process::exit(1);
+        }
+
+        Ok(())
+    }
+
+    /// Run in dry-run mode - show token estimates without executing.
+    async fn run_dry_run(&self, message: &str, attachments: &[FileAttachment]) -> Result<()> {
+        use cortex_engine::tokenizer::{TokenCounter, TokenizerType};
+
+        let config = cortex_engine::Config::default();
+        let model = self
+            .model
+            .as_ref()
+            .map(|m| resolve_model_alias(m).to_string())
+            .unwrap_or_else(|| config.model.clone());
+
+        let mut counter = TokenCounter::for_model(&model);
+
+        // Count user prompt tokens
+        let user_prompt_tokens = counter.count(message);
+
+        // Count attachment tokens
+        let mut attachment_tokens = 0u32;
+        for attachment in attachments {
+            let content =
+                std::fs::read_to_string(&attachment.path).unwrap_or_else(|_| String::new());
+            attachment_tokens += counter.count(&content);
+            // Add overhead for file markers
+            attachment_tokens += 20; // Approximate overhead for "--- File: ... ---" markers
+        }
+
+        // Estimate system prompt tokens (typical system prompt is ~500-2000 tokens)
+        // This is an approximation as the actual system prompt varies
+        let system_prompt_tokens = 1500u32;
+
+        // Estimate tool definition tokens
+        // Each tool definition is approximately 100-200 tokens on average
+        // Common tools: Execute, Read, Write, Edit, LS, Grep, Glob, etc.
+        let tool_count = 15; // Approximate number of default tools
+        let tool_tokens = tool_count * 150; // ~150 tokens per tool definition
+
+        // Calculate totals
+        let total_input_tokens =
+            user_prompt_tokens + attachment_tokens + system_prompt_tokens + tool_tokens;
+
+        // Output based on format
+        if matches!(self.format, OutputFormat::Json | OutputFormat::Jsonl) {
+            let output = serde_json::json!({
+                "dry_run": true,
+                "model": model,
+                "token_estimates": {
+                    "user_prompt": user_prompt_tokens,
+                    "attachments": attachment_tokens,
+                    "system_prompt": system_prompt_tokens,
+                    "tool_definitions": tool_tokens,
+                    "total_input": total_input_tokens,
+                },
+                "message_preview": if message.len() > 100 {
+                    format!("{}...", &message[..100])
+                } else {
+                    message.to_string()
+                },
+                "attachment_count": attachments.len(),
+            });
+            println!("{}", serde_json::to_string_pretty(&output)?);
+        } else {
+            println!("Dry Run - Token Estimate");
+            println!("{}", "=".repeat(50));
+            println!();
+            println!("Model: {}", model);
+            println!();
+            println!("Token Breakdown:");
+            println!("  User prompt:      {:>8} tokens", user_prompt_tokens);
+            if !attachments.is_empty() {
+                println!(
+                    "  Attachments:      {:>8} tokens ({} files)",
+                    attachment_tokens,
+                    attachments.len()
+                );
+            }
+            println!(
+                "  System prompt:    {:>8} tokens (estimated)",
+                system_prompt_tokens
+            );
+            println!(
+                "  Tool definitions: {:>8} tokens (estimated, {} tools)",
+                tool_tokens, tool_count
+            );
+            println!("  {}", "-".repeat(30));
+            println!("  Total input:      {:>8} tokens", total_input_tokens);
+            println!();
+            println!("Note: System prompt and tool definition token counts are estimates.");
+            println!("Actual counts may vary based on agent configuration.");
+            if !message.is_empty() {
+                println!();
+                println!("Message preview:");
+                let preview = if message.len() > 200 {
+                    format!("  {}...", &message[..200])
+                } else {
+                    format!("  {}", message)
+                };
+                println!("{}", preview);
+            }
         }
 
         Ok(())

@@ -537,13 +537,112 @@ pub struct SystemResources {
 
 impl SystemResources {
     /// Detect system resources.
+    /// Respects container CPU limits when running in containerized environments.
     pub fn detect() -> Self {
         Self {
-            cpu_cores: num_cpus::get(),
+            cpu_cores: Self::detect_cpu_cores(),
             total_memory: 0, // Would use sysinfo crate
             available_memory: 0,
             disk: DiskInfo::default(),
         }
+    }
+
+    /// Detect the number of available CPU cores, respecting cgroup limits.
+    /// This is important for containers/VMs where the host may report more CPUs
+    /// than are actually available to the process.
+    fn detect_cpu_cores() -> usize {
+        // First try to detect cgroup CPU limits (Linux containers)
+        if let Some(cgroup_cpus) = Self::detect_cgroup_cpu_limit() {
+            return cgroup_cpus;
+        }
+
+        // Fall back to std::thread::available_parallelism which is cgroup-aware
+        // on newer Rust versions
+        std::thread::available_parallelism()
+            .map(|p| p.get())
+            .unwrap_or_else(|_| num_cpus::get())
+    }
+
+    /// Try to detect cgroup CPU limits.
+    /// Returns None if not in a cgroup or unable to read limits.
+    fn detect_cgroup_cpu_limit() -> Option<usize> {
+        // Try cgroup v2 first
+        if let Some(cpus) = Self::detect_cgroup_v2_cpu_limit() {
+            return Some(cpus);
+        }
+
+        // Fall back to cgroup v1
+        Self::detect_cgroup_v1_cpu_limit()
+    }
+
+    /// Detect cgroup v2 CPU limits.
+    #[cfg(target_os = "linux")]
+    fn detect_cgroup_v2_cpu_limit() -> Option<usize> {
+        // cgroup v2 uses cpu.max file with format "max 100000" or "200000 100000"
+        // where first number is quota and second is period
+        let cpu_max = std::fs::read_to_string("/sys/fs/cgroup/cpu.max").ok()?;
+        let parts: Vec<&str> = cpu_max.trim().split_whitespace().collect();
+
+        if parts.len() >= 2 {
+            let quota = parts[0];
+            let period = parts[1];
+
+            if quota == "max" {
+                return None; // No limit set
+            }
+
+            let quota: f64 = quota.parse().ok()?;
+            let period: f64 = period.parse().ok()?;
+
+            if period > 0.0 {
+                let cpus = (quota / period).ceil() as usize;
+                return Some(cpus.max(1));
+            }
+        }
+
+        None
+    }
+
+    /// Detect cgroup v1 CPU limits.
+    #[cfg(target_os = "linux")]
+    fn detect_cgroup_v1_cpu_limit() -> Option<usize> {
+        // cgroup v1 uses cpu.cfs_quota_us and cpu.cfs_period_us
+        let quota_path = "/sys/fs/cgroup/cpu/cpu.cfs_quota_us";
+        let period_path = "/sys/fs/cgroup/cpu/cpu.cfs_period_us";
+
+        let quota: i64 = std::fs::read_to_string(quota_path)
+            .ok()?
+            .trim()
+            .parse()
+            .ok()?;
+
+        // -1 means no limit
+        if quota < 0 {
+            return None;
+        }
+
+        let period: i64 = std::fs::read_to_string(period_path)
+            .ok()?
+            .trim()
+            .parse()
+            .ok()?;
+
+        if period > 0 {
+            let cpus = ((quota as f64) / (period as f64)).ceil() as usize;
+            return Some(cpus.max(1));
+        }
+
+        None
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    fn detect_cgroup_v2_cpu_limit() -> Option<usize> {
+        None // cgroups are Linux-specific
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    fn detect_cgroup_v1_cpu_limit() -> Option<usize> {
+        None // cgroups are Linux-specific
     }
 }
 

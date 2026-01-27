@@ -31,6 +31,9 @@ pub enum AgentSubcommand {
     /// Create a new agent interactively.
     Create(CreateArgs),
 
+    /// Edit an existing agent in your default editor.
+    Edit(EditArgs),
+
     /// Remove a user-defined agent.
     Remove(RemoveArgs),
 }
@@ -111,6 +114,17 @@ pub struct CreateArgs {
     /// Model to use for AI generation (default: gpt-4o).
     #[arg(long, default_value = "gpt-4o")]
     pub model: String,
+}
+
+/// Arguments for edit command.
+#[derive(Debug, Parser)]
+pub struct EditArgs {
+    /// Name of the agent to edit.
+    pub name: String,
+
+    /// Editor to use (defaults to $EDITOR or $VISUAL).
+    #[arg(short, long)]
+    pub editor: Option<String>,
 }
 
 /// Arguments for remove command.
@@ -263,17 +277,21 @@ pub struct AgentInfo {
     pub color: Option<String>,
     /// Model override.
     pub model: Option<String>,
-    /// Tools configuration.
+    /// Tools configuration (tool_name -> enabled).
+    /// Empty means no tool-specific overrides.
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     pub tools: HashMap<String, bool>,
     /// Allowed tools.
     pub allowed_tools: Option<Vec<String>>,
     /// Denied tools.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub denied_tools: Vec<String>,
     /// Maximum turns.
     pub max_turns: Option<u32>,
     /// Can delegate to sub-agents.
     pub can_delegate: bool,
     /// Tags.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     /// Source of the agent.
     pub source: AgentSource,
@@ -288,6 +306,7 @@ impl AgentCli {
             AgentSubcommand::List(args) => run_list(args).await,
             AgentSubcommand::Show(args) => run_show(args).await,
             AgentSubcommand::Create(args) => run_create(args).await,
+            AgentSubcommand::Edit(args) => run_edit(args).await,
             AgentSubcommand::Remove(args) => run_remove(args).await,
         }
     }
@@ -323,7 +342,7 @@ fn get_project_agents_dirs() -> Vec<PathBuf> {
 }
 
 /// Load all agents from various sources.
-fn load_all_agents() -> Result<Vec<AgentInfo>> {
+pub fn load_all_agents() -> Result<Vec<AgentInfo>> {
     let mut agents = Vec::new();
     let mut seen_names = std::collections::HashSet::new();
 
@@ -613,20 +632,28 @@ fn load_agents_from_dir(dir: &Path, source: AgentSource) -> Result<Vec<AgentInfo
     Ok(agents)
 }
 
+/// Normalize line endings by converting CRLF to LF.
+/// This handles files with mixed line endings (common when editing on different OSes).
+fn normalize_line_endings(content: String) -> String {
+    // Replace all CRLF with LF to handle mixed line endings
+    content.replace("\r\n", "\n").replace('\r', "\n")
+}
+
 /// Read a file with automatic encoding detection (UTF-8 and UTF-16).
+/// Also normalizes line endings (CRLF -> LF) to handle mixed line endings.
 fn read_file_with_encoding(path: &Path) -> Result<String> {
     let bytes =
         std::fs::read(path).with_context(|| format!("Failed to read {}", path.display()))?;
 
     // Check for UTF-16 BOM and convert if needed
-    if bytes.starts_with(&[0xFF, 0xFE]) {
+    let content = if bytes.starts_with(&[0xFF, 0xFE]) {
         // UTF-16 LE BOM
         let u16_chars: Vec<u16> = bytes[2..]
             .chunks_exact(2)
             .map(|chunk| u16::from_le_bytes([chunk[0], chunk[1]]))
             .collect();
         String::from_utf16(&u16_chars)
-            .with_context(|| format!("Invalid UTF-16 LE content in {}", path.display()))
+            .with_context(|| format!("Invalid UTF-16 LE content in {}", path.display()))?
     } else if bytes.starts_with(&[0xFE, 0xFF]) {
         // UTF-16 BE BOM
         let u16_chars: Vec<u16> = bytes[2..]
@@ -634,16 +661,19 @@ fn read_file_with_encoding(path: &Path) -> Result<String> {
             .map(|chunk| u16::from_be_bytes([chunk[0], chunk[1]]))
             .collect();
         String::from_utf16(&u16_chars)
-            .with_context(|| format!("Invalid UTF-16 BE content in {}", path.display()))
+            .with_context(|| format!("Invalid UTF-16 BE content in {}", path.display()))?
     } else if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
         // UTF-8 BOM - skip it
         String::from_utf8(bytes[3..].to_vec())
-            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))
+            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))?
     } else {
         // Assume UTF-8
         String::from_utf8(bytes)
-            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))
-    }
+            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))?
+    };
+
+    // Normalize line endings to handle mixed CRLF/LF
+    Ok(normalize_line_endings(content))
 }
 
 /// Load an agent from a markdown file with YAML frontmatter.
@@ -871,7 +901,17 @@ async fn run_show(args: ShowArgs) -> Result<()> {
     }
 
     if args.json {
-        let json = serde_json::to_string_pretty(&agent)?;
+        // Create a custom JSON value to show "builtin" instead of null for native agents
+        let mut json_value = serde_json::to_value(agent)?;
+        if let serde_json::Value::Object(ref mut map) = json_value {
+            if agent.native && agent.path.is_none() {
+                map.insert(
+                    "path".to_string(),
+                    serde_json::Value::String("builtin".to_string()),
+                );
+            }
+        }
+        let json = serde_json::to_string_pretty(&json_value)?;
         println!("{json}");
         return Ok(());
     }
@@ -953,8 +993,10 @@ async fn run_show(args: ShowArgs) -> Result<()> {
         }
     }
 
-    if let Some(ref path) = agent.path {
-        println!("Path: {}", path.display());
+    match &agent.path {
+        Some(path) => println!("Path: {}", path.display()),
+        None if agent.native => println!("Path: (builtin)"),
+        None => {} // Non-native with no path shouldn't happen, but handle gracefully
     }
 
     if let Some(ref prompt) = agent.prompt {
@@ -969,7 +1011,10 @@ async fn run_show(args: ShowArgs) -> Result<()> {
         } else {
             prompt.clone()
         };
-        println!("{preview}");
+        // Display each line with proper indentation to handle multi-line prompts
+        for line in preview.lines() {
+            println!("  {}", line);
+        }
     }
 
     Ok(())
@@ -1010,9 +1055,12 @@ async fn run_create(args: CreateArgs) -> Result<()> {
         }
     }
 
-    println!("Cortex Agent Creator");
-    println!("{}", "=".repeat(40));
-    println!();
+    // Only show banner in interactive mode
+    if !args.non_interactive {
+        println!("🤖 Cortex Agent Creator");
+        println!("{}", "=".repeat(40));
+        println!();
+    }
 
     // Get agent name
     let name = if let Some(ref n) = args.name {
@@ -1256,6 +1304,121 @@ mode: {mode}
     println!("\n   Use 'Cortex Agent show {name}' to view details.");
 
     Ok(())
+}
+
+/// Edit agent command.
+///
+/// Opens the agent file in the user's default editor, then validates the file
+/// after editing. If validation fails, offers to re-open the editor to fix issues.
+async fn run_edit(args: EditArgs) -> Result<()> {
+    let agents = load_all_agents()?;
+
+    let agent = agents
+        .iter()
+        .find(|a| a.name == args.name)
+        .ok_or_else(|| anyhow::anyhow!("Agent '{}' not found", args.name))?;
+
+    if agent.native {
+        bail!(
+            "Cannot edit built-in agent '{}'.\n\n\
+            Built-in agents are part of the Cortex core and cannot be modified.\n\
+            To customize this agent, create a copy:\n\
+            cortex agent create my-{}",
+            args.name,
+            args.name
+        );
+    }
+
+    let path = agent
+        .path
+        .as_ref()
+        .ok_or_else(|| anyhow::anyhow!("Agent '{}' has no file path", args.name))?;
+
+    // Determine the editor to use
+    let editor = args
+        .editor
+        .or_else(|| std::env::var("VISUAL").ok())
+        .or_else(|| std::env::var("EDITOR").ok())
+        .unwrap_or_else(|| {
+            if cfg!(windows) {
+                "notepad".to_string()
+            } else {
+                "vi".to_string()
+            }
+        });
+
+    // Make a backup of the original file
+    let backup_content = std::fs::read_to_string(path)
+        .with_context(|| format!("Failed to read agent file: {}", path.display()))?;
+
+    loop {
+        // Open the editor
+        println!("Opening {} in {}...", path.display(), editor);
+        let status = std::process::Command::new(&editor)
+            .arg(path)
+            .status()
+            .with_context(|| format!("Failed to launch editor: {}", editor))?;
+
+        if !status.success() {
+            bail!("Editor exited with error");
+        }
+
+        // Read and validate the edited file
+        let content = std::fs::read_to_string(path)
+            .with_context(|| format!("Failed to read edited file: {}", path.display()))?;
+
+        // Try to parse the frontmatter to validate
+        match parse_frontmatter(&content) {
+            Ok((frontmatter, _body)) => {
+                // Validate required fields
+                if frontmatter.name.trim().is_empty() {
+                    eprintln!("\nError: Agent name cannot be empty.");
+                } else if !frontmatter
+                    .name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+                {
+                    eprintln!(
+                        "\nError: Agent name must contain only alphanumeric characters, hyphens, and underscores."
+                    );
+                } else {
+                    // Validation passed
+                    println!("\nAgent '{}' updated successfully!", frontmatter.name);
+                    return Ok(());
+                }
+            }
+            Err(e) => {
+                eprintln!("\nError: Invalid agent configuration: {}", e);
+            }
+        }
+
+        // Validation failed - offer to re-edit or rollback
+        print!(
+            "Would you like to (e)dit again, (r)ollback to original, or (k)eep invalid file? [e/r/k]: "
+        );
+        io::stdout().flush()?;
+
+        let mut input = String::new();
+        io::stdin().lock().read_line(&mut input)?;
+
+        match input.trim().to_lowercase().as_str() {
+            "r" | "rollback" => {
+                // Restore the backup
+                std::fs::write(path, &backup_content)
+                    .with_context(|| format!("Failed to restore backup: {}", path.display()))?;
+                println!("Rolled back to original version.");
+                return Ok(());
+            }
+            "k" | "keep" => {
+                eprintln!("Warning: Keeping invalid configuration. The agent may fail to load.");
+                return Ok(());
+            }
+            _ => {
+                // Default: re-edit
+                continue;
+            }
+        }
+    }
 }
 
 /// Remove agent command.

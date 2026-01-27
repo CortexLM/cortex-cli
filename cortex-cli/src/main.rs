@@ -642,6 +642,12 @@ struct ServeCommand {
     #[arg(long, default_value = "127.0.0.1")]
     host: String,
 
+    /// Authentication token for API access.
+    /// When set, clients must provide this token to access the API.
+    /// The token is masked in all error messages and logs.
+    #[arg(long = "auth-token")]
+    auth_token: Option<String>,
+
     /// Enable mDNS service discovery (advertise on local network)
     #[arg(long = "mdns", default_value_t = false)]
     mdns: bool,
@@ -1026,6 +1032,22 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     Ok(())
 }
 
+/// Format model name to be more user-friendly.
+///
+/// Strips date suffixes from model IDs like "claude-3-5-sonnet-20241022" to show "claude-3-5-sonnet".
+fn format_model_name(model: &str) -> String {
+    // Pattern: many model IDs end with a date like -20241022 or -20250514
+    // Strip the last part if it looks like a date (8 digits after a hyphen)
+    if let Some(last_hyphen) = model.rfind('-') {
+        let suffix = &model[last_hyphen + 1..];
+        // Check if suffix is an 8-digit date
+        if suffix.len() == 8 && suffix.chars().all(|c| c.is_ascii_digit()) {
+            return model[..last_hyphen].to_string();
+        }
+    }
+    model.to_string()
+}
+
 /// Filter sessions by date range.
 fn filter_sessions_by_date(
     sessions: Vec<cortex_engine::SessionInfo>,
@@ -1216,7 +1238,9 @@ async fn list_sessions(
     println!("{:-<80}", "");
 
     for session in display_sessions.iter().take(display_limit) {
-        let model = session.model.as_deref().unwrap_or("unknown");
+        let raw_model = session.model.as_deref().unwrap_or("unknown");
+        // Format model name to be more user-friendly (strip date suffixes)
+        let model = format_model_name(raw_model);
         // Display timestamp in ISO8601 format with UTC timezone suffix for clarity
         let date = if let Ok(parsed) = chrono::DateTime::parse_from_rfc3339(&session.timestamp) {
             // Format as "YYYY-MM-DD HH:MM:SS UTC" for unambiguous timezone
@@ -1400,11 +1424,26 @@ async fn list_features() -> Result<()> {
 
 /// Check for special IP addresses that may have security implications.
 fn check_special_ip_address(host: &str) {
+    // Special handling for 0.0.0.0 - strong security warning
+    if host == "0.0.0.0" {
+        eprintln!();
+        eprintln!("=======================================================================");
+        eprintln!("  SECURITY WARNING: Binding to 0.0.0.0 (all network interfaces)");
+        eprintln!("=======================================================================");
+        eprintln!("  The server will be accessible from ANY device on your network.");
+        eprintln!("  This includes other computers, phones, and potentially the internet");
+        eprintln!("  if your firewall allows it.");
+        eprintln!();
+        eprintln!("  Recommendations:");
+        eprintln!("    - Use authentication if sensitive data is involved");
+        eprintln!("    - Ensure your firewall blocks external access to port");
+        eprintln!("    - Consider using 127.0.0.1 for local-only access");
+        eprintln!("=======================================================================");
+        eprintln!();
+        return;
+    }
+
     let special_addresses = [
-        (
-            "0.0.0.0",
-            "binds to all interfaces - accessible from network",
-        ),
         (
             "255.255.255.255",
             "broadcast address - not recommended for servers",
@@ -1464,14 +1503,32 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     // Check for special IP addresses
     check_special_ip_address(&serve_cli.host);
 
+    // Build auth config - tokens are masked in all error messages
+    let auth_config = if let Some(ref token) = serve_cli.auth_token {
+        cortex_app_server::config::AuthConfig {
+            enabled: true,
+            api_keys: vec![token.clone()],
+            ..Default::default()
+        }
+    } else {
+        cortex_app_server::config::AuthConfig::default()
+    };
+
     let config = cortex_app_server::ServerConfig {
         listen_addr: format!("{}:{}", serve_cli.host, serve_cli.port),
+        auth: auth_config,
         ..Default::default()
     };
 
+    // Print startup message without exposing auth token
+    let auth_status = if serve_cli.auth_token.is_some() {
+        " (authentication enabled)"
+    } else {
+        ""
+    };
     print_info(&format!(
-        "Starting Cortex server on {}:{}...",
-        serve_cli.host, serve_cli.port
+        "Starting Cortex server on {}:{}{}...",
+        serve_cli.host, serve_cli.port, auth_status
     ));
 
     // Setup mDNS advertising if enabled
@@ -1500,7 +1557,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         None
     };
 
-    // Run the server
+    // Run the server - capture any errors and sanitize them to prevent token leakage
     let result = cortex_app_server::run(config).await;
 
     // Stop mDNS advertising on shutdown
@@ -1510,7 +1567,19 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         }
     }
 
-    result.map_err(Into::into)
+    // Sanitize error messages to prevent auth token leakage
+    result.map_err(|e| {
+        let error_msg = e.to_string();
+        // If an auth token was provided, ensure it's not in any error messages
+        if let Some(ref token) = serve_cli.auth_token {
+            if !token.is_empty() && error_msg.contains(token) {
+                // Mask the token in the error message
+                let sanitized = error_msg.replace(token, "[REDACTED]");
+                return anyhow::anyhow!("{}", sanitized);
+            }
+        }
+        e.into()
+    })
 }
 
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {

@@ -739,6 +739,7 @@ impl Session {
                 max_tokens: Some(4096),
                 // Use CLI-provided temperature or default to 0.7
                 temperature: Some(self.config.temperature.unwrap_or(0.7)),
+                seed: None,
                 tools,
                 stream: true,
             };

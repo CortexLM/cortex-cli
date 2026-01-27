@@ -1,11 +1,14 @@
 //! Session persistence storage for cortex-app-server.
 //!
 //! Saves sessions and message history to disk so they survive server restarts.
+//! Uses file locking to prevent corruption when multiple server instances share
+//! the same storage directory.
 
 use std::fs;
 use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
+use fs2::FileExt;
 use serde::{Deserialize, Serialize};
 use tracing::{debug, error, info, warn};
 
@@ -78,24 +81,45 @@ impl SessionStorage {
         Self::new(base_dir)
     }
 
-    /// Save a session to disk.
+    /// Save a session to disk with exclusive file locking.
+    ///
+    /// Uses file locking to prevent concurrent write corruption when multiple
+    /// server instances share the same storage directory.
     pub fn save_session(&self, session: &StoredSession) -> std::io::Result<()> {
         let path = self.session_path(&session.id);
         let file = fs::File::create(&path)?;
-        let writer = BufWriter::new(file);
-        serde_json::to_writer_pretty(writer, session)
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+
+        // Acquire exclusive lock for writing
+        file.lock_exclusive()?;
+
+        let writer = BufWriter::new(&file);
+        let result = serde_json::to_writer_pretty(writer, session)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e));
+
+        // Lock is automatically released when file is dropped
+        file.unlock()?;
+
+        result?;
         debug!("Saved session {} to {:?}", session.id, path);
         Ok(())
     }
 
-    /// Load a session from disk.
+    /// Load a session from disk with shared file locking.
+    ///
+    /// Uses shared locking to allow concurrent reads while preventing
+    /// reads during writes.
     pub fn load_session(&self, id: &str) -> std::io::Result<StoredSession> {
         let path = self.session_path(id);
         let file = fs::File::open(&path)?;
-        let reader = BufReader::new(file);
+
+        // Acquire shared lock for reading
+        file.lock_shared()?;
+
+        let reader = BufReader::new(&file);
         let session: StoredSession = serde_json::from_reader(reader)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+
+        file.unlock()?;
         Ok(session)
     }
 
@@ -142,21 +166,30 @@ impl SessionStorage {
 
     /// Append a message to session history (JSONL format).
     ///
-    /// This function ensures data durability by calling sync_all() (fsync)
-    /// after writing to prevent data loss on crash or forceful termination.
+    /// This function uses file locking to prevent concurrent write corruption
+    /// and ensures data durability by calling sync_all() (fsync) after writing.
     pub fn append_message(&self, session_id: &str, message: &StoredMessage) -> std::io::Result<()> {
         let path = self.history_path(session_id);
-        let mut file = fs::OpenOptions::new()
+        let file = fs::OpenOptions::new()
             .create(true)
             .append(true)
             .open(&path)?;
 
+        // Acquire exclusive lock for writing
+        file.lock_exclusive()?;
+
         let json = serde_json::to_string(message)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
-        writeln!(file, "{}", json)?;
+
+        // Write using a mutable reference to the locked file
+        use std::io::Write;
+        let mut writer = &file;
+        writeln!(writer, "{}", json)?;
 
         // Ensure data is durably written to disk (fsync) to prevent data loss on crash
         file.sync_all()?;
+
+        file.unlock()?;
 
         debug!("Appended message to session {} history", session_id);
         Ok(())

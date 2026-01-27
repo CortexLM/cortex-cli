@@ -408,6 +408,45 @@ impl KeyEvent {
         self.code == code && self.modifiers == modifiers
     }
 
+    /// Checks if this key event matches a character shortcut.
+    /// This method normalizes the character case for better international keyboard support.
+    /// For example, Ctrl+C will match regardless of whether shift is also pressed,
+    /// and handles keyboard layouts where the character might require shift.
+    #[must_use]
+    pub fn matches_char(&self, c: char, modifiers: KeyModifiers) -> bool {
+        // Check that the required modifiers (excluding shift) are present
+        let required_mods = modifiers - KeyModifiers::SHIFT;
+        let actual_mods = self.modifiers - KeyModifiers::SHIFT;
+
+        if required_mods != actual_mods {
+            return false;
+        }
+
+        // Match the character in a case-insensitive way for letters
+        match self.code {
+            KeyCode::Char(key_char) => {
+                let target_lower = c.to_lowercase().next().unwrap_or(c);
+                let key_lower = key_char.to_lowercase().next().unwrap_or(key_char);
+                target_lower == key_lower
+            }
+            _ => false,
+        }
+    }
+
+    /// Check if this is a specific control+char shortcut (e.g., Ctrl+C, Ctrl+Z).
+    /// This is layout-aware and handles international keyboards correctly.
+    #[must_use]
+    pub fn is_ctrl_char(&self, c: char) -> bool {
+        self.ctrl() && self.matches_char(c, KeyModifiers::CONTROL)
+    }
+
+    /// Check if this is a specific alt+char shortcut.
+    /// This is layout-aware and handles international keyboards correctly.
+    #[must_use]
+    pub fn is_alt_char(&self, c: char) -> bool {
+        self.alt() && self.matches_char(c, KeyModifiers::ALT)
+    }
+
     /// Returns a descriptive string for this key combination.
     #[must_use]
     pub fn to_shortcut_string(&self) -> String {
@@ -526,5 +565,40 @@ mod tests {
         assert!(press.is_press());
         assert!(release.is_release());
         assert!(repeat.is_repeat());
+    }
+
+    #[test]
+    fn test_matches_char_case_insensitive() {
+        // Ctrl+C should match both 'c' and 'C'
+        let ctrl_c_lower = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL);
+        let ctrl_c_upper = KeyEvent::new(
+            KeyCode::Char('C'),
+            KeyModifiers::CONTROL | KeyModifiers::SHIFT,
+        );
+
+        assert!(ctrl_c_lower.matches_char('c', KeyModifiers::CONTROL));
+        assert!(ctrl_c_lower.matches_char('C', KeyModifiers::CONTROL));
+        assert!(ctrl_c_upper.matches_char('c', KeyModifiers::CONTROL));
+        assert!(ctrl_c_upper.matches_char('C', KeyModifiers::CONTROL));
+    }
+
+    #[test]
+    fn test_is_ctrl_char() {
+        let ctrl_c = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL);
+        assert!(ctrl_c.is_ctrl_char('c'));
+        assert!(ctrl_c.is_ctrl_char('C'));
+        assert!(!ctrl_c.is_ctrl_char('z'));
+
+        let ctrl_z = KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL);
+        assert!(ctrl_z.is_ctrl_char('z'));
+        assert!(!ctrl_z.is_ctrl_char('c'));
+    }
+
+    #[test]
+    fn test_is_alt_char() {
+        let alt_x = KeyEvent::new(KeyCode::Char('x'), KeyModifiers::ALT);
+        assert!(alt_x.is_alt_char('x'));
+        assert!(alt_x.is_alt_char('X'));
+        assert!(!alt_x.is_alt_char('y'));
     }
 }

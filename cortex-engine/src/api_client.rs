@@ -36,6 +36,9 @@ pub const STREAMING_TIMEOUT: Duration = Duration::from_secs(300);
 /// Short timeout for health checks (5 seconds)
 pub const HEALTH_CHECK_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// Default connection timeout (10 seconds)
+pub const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+
 // ============================================================================
 // Global HTTP Client Factory Functions
 // ============================================================================
@@ -81,6 +84,28 @@ pub fn create_client_with_timeout(timeout: Duration) -> Result<Client> {
     Client::builder()
         .user_agent(USER_AGENT)
         .timeout(timeout)
+        .connect_timeout(DEFAULT_CONNECT_TIMEOUT)
+        .tcp_nodelay(true)
+        .build()
+        .map_err(|e| CortexError::Internal(format!("Failed to build HTTP client: {e}")))
+}
+
+/// Creates an HTTP client with separate connect and response timeouts.
+///
+/// This allows distinguishing between connection establishment and response waiting.
+/// Use this when you need different timeouts for initial connection vs response.
+///
+/// # Arguments
+/// * `connect_timeout` - Timeout for establishing TCP connection
+/// * `response_timeout` - Total timeout for the entire request/response cycle
+pub fn create_client_with_timeouts(
+    connect_timeout: Duration,
+    response_timeout: Duration,
+) -> Result<Client> {
+    Client::builder()
+        .user_agent(USER_AGENT)
+        .connect_timeout(connect_timeout)
+        .timeout(response_timeout)
         .tcp_nodelay(true)
         .build()
         .map_err(|e| CortexError::Internal(format!("Failed to build HTTP client: {e}")))

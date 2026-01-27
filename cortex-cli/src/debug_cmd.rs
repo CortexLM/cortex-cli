@@ -149,13 +149,9 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         ];
         for var in cortex_vars {
             if let Ok(val) = std::env::var(var) {
-                // Mask API keys
-                let display_val = if var.contains("API_KEY") || var.contains("SECRET") {
-                    if val.len() > 8 {
-                        format!("{}...{}", &val[..4], &val[val.len() - 4..])
-                    } else {
-                        "***".to_string()
-                    }
+                // Mask sensitive values (API keys, secrets, tokens, passwords, credentials)
+                let display_val = if is_sensitive_var_name(var) {
+                    redact_sensitive_value(&val)
                 } else {
                     val
                 };
@@ -179,7 +175,13 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         println!("Resolved Configuration");
         println!("{}", "=".repeat(50));
         println!("  Model:       {}", output.resolved.model);
-        println!("  Provider:    {}", output.resolved.provider);
+        // Clarify that 'cortex' provider means requests go through Cortex backend
+        let provider_desc = if output.resolved.provider == "cortex" {
+            "cortex (routes to model's underlying provider)"
+        } else {
+            &output.resolved.provider
+        };
+        println!("  Provider:    {}", provider_desc);
         println!("  CWD:         {}", output.resolved.cwd.display());
         println!("  Cortex Home: {}", output.resolved.cortex_home.display());
         println!();
@@ -219,6 +221,10 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
                 }
             }
         }
+
+        // Show hints about available options
+        println!();
+        println!("Tip: Use --json for machine-readable output, --env for environment variables.");
     }
 
     // Handle --diff flag: compare local and global configs
@@ -415,9 +421,7 @@ struct FileDebugOutput {
     metadata: Option<FileMetadata>,
     #[serde(skip_serializing_if = "Option::is_none")]
     mime_type: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     encoding: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     is_binary: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
@@ -735,9 +739,7 @@ struct LspServerInfo {
     language: String,
     command: String,
     installed: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
     version: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     path: Option<PathBuf>,
 }
 
@@ -1425,6 +1427,15 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
         println!("  Count:     {}", output.snapshot_count);
         println!("  Total Size: {}", format_size(output.total_size_bytes));
 
+        // Provide guidance when snapshots directory doesn't exist
+        if !output.snapshots_dir_exists {
+            println!();
+            println!("Note: Snapshots are created automatically during sessions when the agent");
+            println!(
+                "      makes changes to your workspace. Start a new session to create snapshots."
+            );
+        }
+
         if let Some(ref snapshots) = output.session_snapshots {
             println!();
             println!("Session Snapshots");
@@ -1749,8 +1760,17 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
         println!("Wait Result");
         println!("{}", "=".repeat(40));
         println!("  Condition: {}", result.condition);
-        println!("  Success:   {}", result.success);
-        println!("  Waited:    {}ms", result.waited_ms);
+        println!(
+            "  Success:   {} ({})",
+            result.success,
+            if result.success {
+                format!("{} is ready", result.condition)
+            } else {
+                "condition not met".to_string()
+            }
+        );
+        // Display waited time in seconds (consistent with --timeout which is in seconds)
+        println!("  Waited:    {:.2}s", result.waited_ms as f64 / 1000.0);
         if let Some(ref err) = result.error {
             println!("  Error:     {}", err);
         }
@@ -2043,6 +2063,40 @@ impl DebugCli {
     }
 }
 
+/// Patterns that indicate a variable contains sensitive data.
+const SENSITIVE_PATTERNS: &[&str] = &[
+    "API_KEY",
+    "SECRET",
+    "TOKEN",
+    "PASSWORD",
+    "CREDENTIAL",
+    "PRIVATE",
+    "AUTH",
+    "ACCESS_KEY",
+    "BEARER",
+    "SESSION",
+];
+
+/// Check if an environment variable name indicates sensitive data.
+fn is_sensitive_var_name(name: &str) -> bool {
+    let name_upper = name.to_uppercase();
+    SENSITIVE_PATTERNS
+        .iter()
+        .any(|pattern| name_upper.contains(pattern))
+}
+
+/// Redact a sensitive value, showing only first and last few characters.
+fn redact_sensitive_value(value: &str) -> String {
+    if value.is_empty() {
+        return "[EMPTY]".to_string();
+    }
+    if value.len() <= 8 {
+        return "[REDACTED]".to_string();
+    }
+    // Show first 4 and last 4 characters
+    format!("{}...{}", &value[..4], &value[value.len() - 4..])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2061,5 +2115,39 @@ mod tests {
         assert_eq!(format_size(1024), "1.00 KB");
         assert_eq!(format_size(1048576), "1.00 MB");
         assert_eq!(format_size(1073741824), "1.00 GB");
+    }
+
+    #[test]
+    fn test_is_sensitive_var_name() {
+        // Should match sensitive patterns
+        assert!(is_sensitive_var_name("OPENAI_API_KEY"));
+        assert!(is_sensitive_var_name("DATABASE_PASSWORD"));
+        assert!(is_sensitive_var_name("AWS_SECRET_ACCESS_KEY"));
+        assert!(is_sensitive_var_name("AUTH_TOKEN"));
+        assert!(is_sensitive_var_name("GITHUB_TOKEN"));
+        assert!(is_sensitive_var_name("PRIVATE_KEY"));
+        assert!(is_sensitive_var_name("CREDENTIAL_FILE"));
+        assert!(is_sensitive_var_name("BEARER_TOKEN"));
+
+        // Should not match non-sensitive patterns
+        assert!(!is_sensitive_var_name("PATH"));
+        assert!(!is_sensitive_var_name("HOME"));
+        assert!(!is_sensitive_var_name("USER"));
+        assert!(!is_sensitive_var_name("EDITOR"));
+        assert!(!is_sensitive_var_name("SHELL"));
+    }
+
+    #[test]
+    fn test_redact_sensitive_value() {
+        // Empty value
+        assert_eq!(redact_sensitive_value(""), "[EMPTY]");
+
+        // Short value (8 or fewer chars)
+        assert_eq!(redact_sensitive_value("short"), "[REDACTED]");
+        assert_eq!(redact_sensitive_value("12345678"), "[REDACTED]");
+
+        // Longer value shows first/last 4 chars
+        assert_eq!(redact_sensitive_value("sk-abc123xyz789"), "sk-a...9789");
+        assert_eq!(redact_sensitive_value("supersecretpassword"), "supe...word");
     }
 }

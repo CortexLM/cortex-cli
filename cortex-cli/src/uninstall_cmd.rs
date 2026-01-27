@@ -57,9 +57,9 @@ impl std::fmt::Display for InstallMethod {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             InstallMethod::Cargo => write!(f, "cargo install"),
-            InstallMethod::Manual => write!(f, "manual installation"),
+            InstallMethod::Manual => write!(f, "manual"),
             InstallMethod::Installer => write!(f, "system installer"),
-            InstallMethod::Unknown => write!(f, "unknown method"),
+            InstallMethod::Unknown => write!(f, "unknown"),
         }
     }
 }

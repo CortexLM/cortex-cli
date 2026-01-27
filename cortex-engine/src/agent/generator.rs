@@ -242,6 +242,7 @@ impl AgentGenerator {
             model: self.model.clone(),
             max_tokens: Some(4096),
             temperature: Some(0.7),
+            seed: None,
             tools: vec![],
             stream: false,
         };

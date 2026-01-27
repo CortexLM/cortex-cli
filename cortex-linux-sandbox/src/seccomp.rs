@@ -1,7 +1,8 @@
 //! Seccomp network filtering.
 //!
 //! Applies seccomp filters to block network syscalls while allowing
-//! AF_UNIX sockets for local IPC.
+//! AF_UNIX sockets for local IPC. Also blocks DNS resolution by preventing
+//! network connections that would leak DNS queries.
 
 use std::collections::BTreeMap;
 
@@ -14,6 +15,10 @@ use seccompiler::{
 /// Apply seccomp network filter.
 ///
 /// This blocks outbound network access except for AF_UNIX domain sockets.
+/// DNS queries are also blocked since they require network access (UDP port 53
+/// or TCP connections to resolvers). The filter blocks the underlying syscalls
+/// that DNS resolution depends on.
+///
 /// Blocked syscalls:
 /// - connect, accept, accept4, bind, listen
 /// - sendto, sendmsg, sendmmsg
@@ -21,6 +26,11 @@ use seccompiler::{
 /// - getsockopt, setsockopt
 /// - getpeername, getsockname
 /// - shutdown, ptrace
+///
+/// Note: DNS resolution is blocked because:
+/// - UDP DNS requires socket(AF_INET, SOCK_DGRAM) which is blocked
+/// - TCP DNS requires connect() which is blocked
+/// - The stub resolver uses these syscalls internally
 pub fn apply_network_filter() -> Result<()> {
     let mut rules: BTreeMap<i64, Vec<SeccompRule>> = BTreeMap::new();
 
@@ -30,6 +40,7 @@ pub fn apply_network_filter() -> Result<()> {
     };
 
     // Block all network-related syscalls
+    // This includes syscalls needed for DNS resolution (connect, sendto for UDP)
     deny_syscall(libc::SYS_connect);
     deny_syscall(libc::SYS_accept);
     deny_syscall(libc::SYS_accept4);
@@ -51,6 +62,7 @@ pub fn apply_network_filter() -> Result<()> {
     deny_syscall(libc::SYS_ptrace);
 
     // For socket syscall, allow only AF_UNIX (arg0 == AF_UNIX)
+    // This blocks AF_INET/AF_INET6 sockets needed for DNS queries
     let unix_only_rule = SeccompRule::new(vec![SeccompCondition::new(
         0, // first argument (domain)
         SeccompCmpArgLen::Dword,

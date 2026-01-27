@@ -303,6 +303,7 @@ pub async fn run_device_code_login(opts: DeviceCodeOptions) -> Result<()> {
     );
 
     // Step 2: Display user instructions
+    // Always show the URL first, so headless environments can still authenticate
     eprintln!("\nTo authenticate, visit:");
     eprintln!("\n  {}", device_code.verification_uri);
     eprintln!("\nAnd enter code: {}", device_code.user_code);
@@ -311,10 +312,30 @@ pub async fn run_device_code_login(opts: DeviceCodeOptions) -> Result<()> {
         eprintln!("\nOr open this link directly:");
         eprintln!("  {complete_uri}");
 
-        // Try to open browser
-        if let Err(e) = webbrowser_open(complete_uri) {
-            debug!(error = %e, "Failed to open browser automatically");
+        // Check if we're in a headless environment
+        let is_headless = is_headless_environment();
+
+        if is_headless {
+            eprintln!(
+                "\n(Headless environment detected - please open the URL in a browser on another device)"
+            );
+            info!(
+                is_headless = true,
+                "Headless environment detected, skipping browser open"
+            );
+        } else {
+            // Try to open browser
+            if let Err(e) = webbrowser_open(complete_uri) {
+                debug!(error = %e, "Failed to open browser automatically");
+                eprintln!(
+                    "\n(Could not open browser automatically - please open the URL manually)"
+                );
+            } else {
+                eprintln!("\n(Opening browser...)");
+            }
         }
+    } else {
+        eprintln!("\n(Please open the URL above in your browser)");
     }
 
     eprintln!("\nWaiting for authentication...");
@@ -489,6 +510,41 @@ pub async fn run_device_code_login(opts: DeviceCodeOptions) -> Result<()> {
         );
         anyhow::bail!("unexpected token response: {status} - {body}");
     }
+}
+
+/// Check if we're running in a headless environment (no display/browser available).
+fn is_headless_environment() -> bool {
+    // Check for SSH session without X forwarding
+    if std::env::var("SSH_CLIENT").is_ok() || std::env::var("SSH_TTY").is_ok() {
+        // Check if DISPLAY is set (X11 forwarding)
+        if std::env::var("DISPLAY").is_err() {
+            return true;
+        }
+    }
+
+    // Check for common headless/container environments
+    if std::env::var("DISPLAY").is_err() {
+        #[cfg(target_os = "linux")]
+        {
+            // On Linux, no DISPLAY usually means headless
+            // Unless we're on Wayland
+            if std::env::var("WAYLAND_DISPLAY").is_err() {
+                return true;
+            }
+        }
+    }
+
+    // Check for Docker/container environment
+    if std::path::Path::new("/.dockerenv").exists() {
+        return true;
+    }
+
+    // Check for CI environment
+    if std::env::var("CI").is_ok() || std::env::var("GITHUB_ACTIONS").is_ok() {
+        return true;
+    }
+
+    false
 }
 
 /// Try to open a URL in the default browser.

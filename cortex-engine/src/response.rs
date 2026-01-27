@@ -26,6 +26,9 @@ pub struct ResponseConfig {
     pub parse_tools: bool,
     /// Extract code blocks.
     pub extract_code: bool,
+    /// Stop sequences to strip from output (if present at the end).
+    #[serde(default)]
+    pub stop_sequences: Vec<String>,
 }
 
 impl Default for ResponseConfig {
@@ -37,8 +40,30 @@ impl Default for ResponseConfig {
             timeout: Duration::from_secs(300),
             parse_tools: true,
             extract_code: true,
+            stop_sequences: Vec::new(),
         }
     }
+}
+
+/// Strip stop sequences from the end of a response text.
+/// Stop sequences cause generation to stop but should not be included in the output.
+pub fn strip_stop_sequences(text: &str, stop_sequences: &[String]) -> String {
+    if stop_sequences.is_empty() {
+        return text.to_string();
+    }
+
+    let mut result = text.to_string();
+
+    // Check each stop sequence and remove it if it appears at the end
+    for stop_seq in stop_sequences {
+        if !stop_seq.is_empty() && result.ends_with(stop_seq) {
+            result = result[..result.len() - stop_seq.len()].to_string();
+            // Only strip one stop sequence (the one that actually caused the stop)
+            break;
+        }
+    }
+
+    result
 }
 
 /// A streaming response chunk.

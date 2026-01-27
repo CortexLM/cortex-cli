@@ -651,6 +651,7 @@ impl EventLoop {
                     model: model.clone(),
                     max_tokens: Some(8192),
                     temperature: Some(0.7),
+                    seed: None,
                     tools: tools.clone(),
                     stream: true,
                 };
@@ -812,7 +813,8 @@ impl EventLoop {
                                 model: model.clone(),
                                 max_tokens: Some(2048),
                                 temperature: Some(0.3), // Lower temperature for more focused summary
-                                tools: vec![],          // No tools for summary - just text
+                                seed: None,
+                                tools: vec![], // No tools for summary - just text
                                 stream: true,
                             };
 
@@ -1276,6 +1278,7 @@ impl EventLoop {
                 model,
                 max_tokens: Some(max_tokens),
                 temperature: Some(temperature),
+                seed: None,
                 tools,
                 stream: true,
             };
@@ -2239,8 +2242,20 @@ impl EventLoop {
             // Scroll actions
             KeyAction::ScrollUp => self.app_state.scroll_chat(-1),
             KeyAction::ScrollDown => self.app_state.scroll_chat(1),
-            KeyAction::ScrollPageUp => self.app_state.scroll_chat(-10),
-            KeyAction::ScrollPageDown => self.app_state.scroll_chat(10),
+            KeyAction::ScrollPageUp => {
+                // Use terminal height - 1 for standard page scroll (provides context overlap)
+                let page_size = (self.app_state.terminal_size.1 as i32)
+                    .saturating_sub(1)
+                    .max(1);
+                self.app_state.scroll_chat(-page_size);
+            }
+            KeyAction::ScrollPageDown => {
+                // Use terminal height - 1 for standard page scroll (provides context overlap)
+                let page_size = (self.app_state.terminal_size.1 as i32)
+                    .saturating_sub(1)
+                    .max(1);
+                self.app_state.scroll_chat(page_size);
+            }
             KeyAction::ScrollToTop => self.app_state.scroll_chat_to_top(),
             KeyAction::ScrollToBottom => self.app_state.scroll_chat_to_bottom(),
 
@@ -2842,6 +2857,7 @@ impl EventLoop {
                 model,
                 max_tokens: Some(max_tokens),
                 temperature: Some(temperature),
+                seed: None,
                 tools,
                 stream: true,
             };
