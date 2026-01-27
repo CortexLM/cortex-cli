@@ -217,56 +217,20 @@ pub fn get_panic_exit_code() -> i32 {
     PANIC_EXIT_CODE.load(Ordering::SeqCst)
 }
 
-/// Install a panic hook that tracks panics in background threads.
-/// This ensures the main thread can detect background panics and exit
-/// with an appropriate error code (#2805).
-fn install_panic_hook() {
-    // Only install once
-    if PANIC_HOOK_INSTALLED.swap(true, Ordering::SeqCst) {
-        return;
-    }
-
-    let original_hook = panic::take_hook();
-
-    panic::set_hook(Box::new(move |panic_info| {
-        // Mark that a panic occurred
-        BACKGROUND_PANIC_OCCURRED.store(true, Ordering::SeqCst);
-
-        // Restore terminal state before printing panic message
-        restore_terminal();
-
-        // Log the panic location for debugging
-        if let Some(location) = panic_info.location() {
-            eprintln!(
-                "Panic in thread '{}' at {}:{}:{}",
-                std::thread::current().name().unwrap_or("<unnamed>"),
-                location.file(),
-                location.line(),
-                location.column()
-            );
-        }
-
-        // Call original hook for standard panic output
-        original_hook(panic_info);
-    }));
-}
-
-/// Check if any background thread has panicked.
-/// Call this before exiting to ensure proper exit code propagation.
-pub fn has_background_panic() -> bool {
-    BACKGROUND_PANIC_OCCURRED.load(Ordering::SeqCst)
-}
-
-/// Get the exit code to use if a background panic occurred.
-pub fn get_panic_exit_code() -> i32 {
-    PANIC_EXIT_CODE.load(Ordering::SeqCst)
-}
-
-/// Restore terminal state (cursor visibility, etc.).
+/// Restore terminal state (cursor visibility, mouse mode, etc.).
 /// Called on Ctrl+C or panic to ensure clean terminal state.
+/// This addresses issue #2766 where mouse mode wasn't reset after abnormal termination.
 pub fn restore_terminal() {
     // Show cursor (in case it was hidden by a spinner)
     eprint!("\x1b[?25h");
+    // Disable mouse tracking modes that may have been enabled (#2766)
+    // CSI ?1000l - Disable mouse click tracking
+    // CSI ?1002l - Disable mouse button tracking
+    // CSI ?1003l - Disable all mouse tracking
+    // CSI ?1006l - Disable SGR extended mouse mode
+    eprint!("\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l");
+    // Disable bracketed paste mode
+    eprint!("\x1b[?2004l");
     // Reset colors/styles
     eprint!("\x1b[0m");
     // Move to new line (in case we were mid-line)

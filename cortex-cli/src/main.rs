@@ -1211,8 +1211,12 @@ fn generate_completions(shell: Shell) {
     let mut output = String::from_utf8_lossy(&buffer).to_string();
 
     // For Bash, add helper function to properly escape paths with special characters
+    // Also add timeout and limit handling to prevent hangs in large directories (#2764)
     if matches!(shell, Shell::Bash) {
         let escape_helper = r#"
+# Maximum number of completions to return (prevents hangs in large directories) (#2764)
+_CORTEX_MAX_COMPLETIONS=1000
+
 # Helper function to properly escape file paths with special characters
 _cortex_escape_path() {
     local path="$1"
@@ -1220,12 +1224,25 @@ _cortex_escape_path() {
     printf '%q' "$path"
 }
 
-# Enhanced file completion that handles special characters
+# Enhanced file completion that handles special characters and limits results (#2764)
 _cortex_complete_files() {
     local cur="$1"
     local IFS=$'\n'
-    # Use compgen with proper quoting
-    COMPREPLY=( $(compgen -f -- "$cur" | while read -r f; do printf '%q\n' "$f"; done) )
+    local count=0
+    local results=()
+    
+    # Use compgen with proper quoting, but limit results to prevent hangs
+    while IFS= read -r f; do
+        if [[ $count -ge $_CORTEX_MAX_COMPLETIONS ]]; then
+            # Show indicator that results were truncated
+            results+=("... (limited to $_CORTEX_MAX_COMPLETIONS results)")
+            break
+        fi
+        results+=("$(printf '%q' "$f")")
+        ((count++))
+    done < <(compgen -f -- "$cur" 2>/dev/null | head -n $((_CORTEX_MAX_COMPLETIONS + 1)))
+    
+    COMPREPLY=("${results[@]}")
 }
 "#;
         // Insert helper after the shebang or at the start
@@ -1238,13 +1255,17 @@ _cortex_complete_files() {
         }
     }
 
-    // For Zsh, add setopt for proper path handling
+    // For Zsh, add setopt for proper path handling and limit results (#2764)
     if matches!(shell, Shell::Zsh) {
         let zsh_helper = r#"
 # Enable extended glob and proper quoting for paths with special characters
 setopt LOCAL_OPTIONS
 setopt NO_GLOB_SUBST
 setopt NO_SH_WORD_SPLIT
+
+# Maximum completions to prevent hangs in large directories (#2764)
+zstyle ':completion:*' max-errors 0
+zstyle ':completion:*:cortex:*' list-max 1000
 
 # Helper to escape paths
 _cortex_quote_path() {
