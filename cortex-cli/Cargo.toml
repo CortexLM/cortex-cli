@@ -20,6 +20,8 @@ workspace = true
 default = ["cortex-tui"]
 # Use the new Cortex TUI (120 FPS, Cortex theme)
 cortex-tui = ["dep:cortex-tui"]
+# Enable HTTP transport for MCP server
+mcp-http = ["cortex-mcp-server/http"]
 
 [dependencies]
 cortex-engine = { workspace = true }
@@ -31,9 +33,11 @@ cortex-login = { workspace = true }
 cortex-process-hardening = { workspace = true }
 cortex-app-server = { workspace = true }
 cortex-update = { workspace = true }
+cortex-mcp-server = { workspace = true }
 
 clap = { workspace = true }
 clap_complete = { workspace = true }
+clap_mangen = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
 anyhow = { workspace = true }
 tracing = { workspace = true }
@@ -61,3 +65,6 @@ scraper = "0.22"
 
 # For mDNS service discovery
 hostname = { workspace = true }
+
+# For finding binary location in PATH
+which = { workspace = true }

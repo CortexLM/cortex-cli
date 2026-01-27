@@ -139,7 +139,11 @@ pub async fn run_login_status(config_overrides: CliConfigOverrides) -> ! {
 }
 
 /// Run logout.
-pub async fn run_logout(config_overrides: CliConfigOverrides) -> ! {
+///
+/// # Arguments
+/// * `config_overrides` - CLI configuration overrides
+/// * `skip_confirmation` - If true, skip the confirmation prompt (--yes flag)
+pub async fn run_logout(config_overrides: CliConfigOverrides, skip_confirmation: bool) -> ! {
     check_duplicate_config_overrides(&config_overrides);
     let cortex_home = get_cortex_home();
 
@@ -147,7 +151,8 @@ pub async fn run_logout(config_overrides: CliConfigOverrides) -> ! {
     match load_auth_with_fallback(&cortex_home) {
         Ok(Some(_)) => {
             // User is logged in, ask for confirmation if terminal is interactive
-            if std::io::stdin().is_terminal() {
+            // unless --yes flag is passed
+            if !skip_confirmation && std::io::stdin().is_terminal() {
                 eprint!(
                     "Are you sure you want to log out? This will remove your stored credentials. [y/N]: "
                 );
