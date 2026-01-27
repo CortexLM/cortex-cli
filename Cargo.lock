@@ -1537,6 +1537,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "cortex-collab"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "cortex-agents",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "tokio-stream",
+ "tokio-test",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "cortex-commands"
 version = "0.1.0"
 dependencies = [
@@ -2008,6 +2025,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "cortex-network-proxy"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "glob",
+ "http-body-util",
+ "hyper 1.8.1",
+ "hyper-util",
+ "regex",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "tokio-test",
+ "toml 0.8.2",
+ "tracing",
+ "url",
+]
+
+[[package]]
 name = "cortex-ollama"
 version = "0.1.0"
 dependencies = [
@@ -2144,6 +2181,23 @@ dependencies = [
  "serde_json",
  "thiserror 1.0.69",
  "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "cortex-shell-snapshot"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "dirs 6.0.0",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "tokio-test",
  "tracing",
  "uuid",
 ]

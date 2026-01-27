@@ -160,10 +160,44 @@ pub static BUILTIN_FEATURES: &[Feature] = &[Feature {
 // Actual builtin features function
 pub fn get_builtin_features() -> Vec<Feature> {
     vec![
+        // ============================================================
+        // Stable features
+        // ============================================================
+        Feature::new("web_search", "Web Search", "Allow agent to search the web")
+            .stage(FeatureStage::Stable)
+            .default_enabled(false),
+        Feature::new("view_image", "View Image", "Enable image viewing tool")
+            .stage(FeatureStage::Stable)
+            .default_enabled(true),
+        Feature::new(
+            "streaming_markdown",
+            "Streaming Markdown",
+            "Render markdown while streaming",
+        )
+        .stage(FeatureStage::Stable)
+        .default_enabled(true),
+        Feature::new("shell_tool", "Shell Tool", "Enable default shell tool")
+            .stage(FeatureStage::Stable)
+            .default_enabled(true),
+        // ============================================================
+        // Beta features
+        // ============================================================
+        Feature::new(
+            "auto_compact",
+            "Auto Compaction",
+            "Automatically compact context when full",
+        )
+        .stage(FeatureStage::Beta)
+        .default_enabled(true),
+        Feature::new("multi_agent", "Multi-Agent", "Enable sub-agent delegation")
+            .stage(FeatureStage::Beta),
+        // ============================================================
+        // Experimental features (visible in /experimental menu)
+        // ============================================================
         Feature::new(
             "unified_exec",
-            "Unified Exec",
-            "Use PTY-backed command execution",
+            "Background Terminal",
+            "Run long-running terminal commands in background (PTY-backed)",
         )
         .stage(FeatureStage::Experimental),
         Feature::new(
@@ -172,25 +206,18 @@ pub fn get_builtin_features() -> Vec<Feature> {
             "Auto-create git snapshots for undo",
         )
         .stage(FeatureStage::Experimental),
-        Feature::new("web_search", "Web Search", "Allow agent to search the web")
-            .stage(FeatureStage::Stable)
-            .default_enabled(false),
-        Feature::new("view_image", "View Image", "Enable image viewing tool")
-            .stage(FeatureStage::Stable)
-            .default_enabled(true),
+        Feature::new(
+            "shell_snapshot",
+            "Shell Snapshot",
+            "Snapshot shell to avoid re-running login scripts",
+        )
+        .stage(FeatureStage::Experimental),
         Feature::new(
             "skills",
             "Skills System",
             "Enable skills discovery and injection",
         )
         .stage(FeatureStage::Experimental),
-        Feature::new(
-            "auto_compact",
-            "Auto Compaction",
-            "Automatically compact context when full",
-        )
-        .stage(FeatureStage::Beta)
-        .default_enabled(true),
         Feature::new(
             "lsp_diagnostics",
             "LSP Diagnostics",
@@ -203,15 +230,75 @@ pub fn get_builtin_features() -> Vec<Feature> {
             "Enable sharing sessions via URL",
         )
         .stage(FeatureStage::Experimental),
-        Feature::new("multi_agent", "Multi-Agent", "Enable sub-agent delegation")
-            .stage(FeatureStage::Beta),
         Feature::new(
-            "streaming_markdown",
-            "Streaming Markdown",
-            "Render markdown while streaming",
+            "steer",
+            "Steer Mode",
+            "Enter key submits immediately (no newline)",
         )
-        .stage(FeatureStage::Stable)
-        .default_enabled(true),
+        .stage(FeatureStage::Experimental),
+        Feature::new(
+            "backtracking",
+            "Backtracking",
+            "Navigate and rollback to previous conversation states",
+        )
+        .stage(FeatureStage::Experimental),
+        Feature::new(
+            "collaboration_modes",
+            "Collaboration Modes",
+            "Switch between Plan/Code/Pair/Execute modes",
+        )
+        .stage(FeatureStage::Experimental),
+        Feature::new(
+            "network_proxy",
+            "Network Proxy",
+            "Control network access with domain filtering",
+        )
+        .stage(FeatureStage::Experimental),
+        // ============================================================
+        // Under Development features (not visible in menu)
+        // ============================================================
+        Feature::new(
+            "exec_policy",
+            "Execution Policy",
+            "Shell/unified exec policy enforcement (Allow/Prompt/Forbidden)",
+        )
+        .stage(FeatureStage::UnderDevelopment),
+        Feature::new(
+            "collab",
+            "Multi-Agent Collaboration",
+            "Full multi-agent collaboration with spawn/wait/close",
+        )
+        .stage(FeatureStage::UnderDevelopment),
+        Feature::new(
+            "connectors",
+            "Connectors",
+            "Apps/connectors integration for external services",
+        )
+        .stage(FeatureStage::UnderDevelopment),
+        Feature::new(
+            "responses_websockets",
+            "WebSocket Transport",
+            "WebSocket transport for OpenAI Responses API",
+        )
+        .stage(FeatureStage::UnderDevelopment),
+        Feature::new(
+            "remote_compaction",
+            "Remote Compaction",
+            "Remote context compaction (ChatGPT auth only)",
+        )
+        .stage(FeatureStage::UnderDevelopment),
+        Feature::new(
+            "child_agents_md",
+            "AGENTS.md Support",
+            "Append AGENTS.md to instructions for sub-agents",
+        )
+        .stage(FeatureStage::UnderDevelopment),
+        Feature::new(
+            "request_compression",
+            "Request Compression",
+            "Zstd compression for API requests",
+        )
+        .stage(FeatureStage::UnderDevelopment),
     ]
 }
 
