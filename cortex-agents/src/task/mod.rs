@@ -10,6 +10,8 @@
 //! - **Status Management**: Lifecycle tracking for all tasks
 //! - **Persistence**: Save and restore DAG state
 //! - **Hydration**: Create DAGs from various specification formats
+//! - **Parallel Execution**: Execute independent tasks concurrently
+//! - **Session Recovery**: Restore and continue from previous sessions
 //!
 //! # Example
 //!
@@ -39,6 +41,30 @@
 //! 4. Mark tasks as completed/failed
 //! 5. Dependent tasks become ready automatically
 //!
+//! # Parallel Execution
+//!
+//! The executor runs independent tasks in parallel:
+//!
+//! ```rust,ignore
+//! use cortex_agents::task::{TaskDag, TaskExecutor, ExecutorConfig, execute_dag};
+//!
+//! // Simple execution
+//! let results = execute_dag(dag, |task| async move {
+//!     println!("Executing: {}", task.name);
+//!     Ok(Some("Done".to_string()))
+//! }).await?;
+//!
+//! // With custom configuration
+//! let config = ExecutorConfig::default()
+//!     .with_max_parallel(4)
+//!     .with_fail_fast(true);
+//! let mut executor = TaskExecutor::new(dag, config);
+//! let results = executor.execute_all(|task| async move {
+//!     // Execute task
+//!     Ok(Some("Done".to_string()))
+//! }).await?;
+//! ```
+//!
 //! # Persistence
 //!
 //! DAGs can be saved and restored for session recovery:
@@ -54,14 +80,36 @@
 //! // Load
 //! let restored = store.load("session-123").await?;
 //! ```
+//!
+//! # Session Restoration
+//!
+//! Resume work from a previous session with stale task detection:
+//!
+//! ```rust,ignore
+//! use cortex_agents::task::{SessionHydrator, StaleTaskChecker};
+//!
+//! let hydrator = SessionHydrator::new(store)
+//!     .with_stale_check("/workspace");
+//!
+//! // Restore previous session, reset running tasks, check for stale tasks
+//! let dag = hydrator.restore_session("old-session", Some("new-session")).await?;
+//! ```
 
 pub mod dag;
+pub mod executor;
 pub mod hydration;
 pub mod persistence;
 
 // Re-export commonly used types
 pub use dag::{DagError, DagResult, Task, TaskDag, TaskId, TaskStatus};
-pub use hydration::{DagBuilder, DagHydrator, TaskSpec};
+pub use executor::{
+    execute_dag, ExecutionProgress, ExecutorConfig, ExecutorError, ExecutorResult,
+    TaskExecutionResult, TaskExecutor, TaskStore,
+};
+pub use hydration::{
+    DagBuilder, DagHydrator, SessionHydrationError, SessionHydrationResult, SessionHydrator,
+    SessionRestoreConfig, StaleTaskChecker, StaleTaskInfo, TaskSpec,
+};
 pub use persistence::{DagStore, InMemoryDagStore, PersistenceError, SerializedDag};
 
 #[cfg(test)]
