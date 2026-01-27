@@ -506,6 +506,11 @@ pub struct AppState {
     pub chat_scroll: usize,
     pub sidebar_scroll: usize,
     pub scrollbar_visible_until: Option<Instant>,
+    pub scrollbar_hovered: bool,
+    pub scrollbar_dragging: bool,
+    /// Cached chat content metrics for scroll calculations
+    pub chat_content_lines: usize,
+    pub chat_visible_lines: usize,
     pub chat_scroll_pinned_bottom: bool,
     pub input: CortexInput<'static>,
     pub autocomplete: AutocompleteState,
@@ -633,6 +638,10 @@ impl AppState {
             chat_scroll: 0,
             sidebar_scroll: 0,
             scrollbar_visible_until: None,
+            scrollbar_hovered: false,
+            scrollbar_dragging: false,
+            chat_content_lines: 0,
+            chat_visible_lines: 0,
             chat_scroll_pinned_bottom: true,
             input: CortexInput::new(),
             autocomplete: AutocompleteState::new(),
@@ -858,13 +867,21 @@ impl AppState {
 
     /// Check if the scrollbar should be visible
     pub fn is_scrollbar_visible(&self) -> bool {
-        self.scrollbar_visible_until
-            .map(|until| Instant::now() < until)
-            .unwrap_or(false)
+        // Scrollbar is visible when: hovered, dragging, or within visibility timeout
+        self.scrollbar_hovered
+            || self.scrollbar_dragging
+            || self.scrollbar_visible_until
+                .map(|until| Instant::now() < until)
+                .unwrap_or(false)
     }
 
     /// Get the scrollbar opacity (for fade effect)
     pub fn scrollbar_opacity(&self) -> f32 {
+        // Full opacity when hovered or dragging
+        if self.scrollbar_hovered || self.scrollbar_dragging {
+            return 1.0;
+        }
+
         self.scrollbar_visible_until
             .map(|until| {
                 let remaining = until.saturating_duration_since(Instant::now());
@@ -880,11 +897,86 @@ impl AppState {
 
     /// Tick the scrollbar visibility timer
     pub fn tick_scrollbar(&mut self) {
+        // Don't expire visibility while hovered or dragging
+        if self.scrollbar_hovered || self.scrollbar_dragging {
+            return;
+        }
         if let Some(until) = self.scrollbar_visible_until {
             if Instant::now() >= until {
                 self.scrollbar_visible_until = None;
             }
         }
+    }
+
+    /// Set scrollbar hover state
+    pub fn set_scrollbar_hovered(&mut self, hovered: bool) {
+        self.scrollbar_hovered = hovered;
+        if hovered {
+            self.show_scrollbar();
+        }
+    }
+
+    /// Start scrollbar drag operation
+    pub fn start_scrollbar_drag(&mut self) {
+        self.scrollbar_dragging = true;
+        self.show_scrollbar();
+    }
+
+    /// End scrollbar drag operation
+    pub fn end_scrollbar_drag(&mut self) {
+        self.scrollbar_dragging = false;
+    }
+
+    /// Update cached chat content metrics (called after rendering)
+    pub fn update_chat_metrics(&mut self, total_lines: usize, visible_lines: usize) {
+        self.chat_content_lines = total_lines;
+        self.chat_visible_lines = visible_lines;
+    }
+
+    /// Estimate total chat content lines based on messages
+    /// This is used for scroll position calculations when actual metrics aren't available
+    pub fn estimate_chat_lines(&self, area_width: u16) -> usize {
+        let mut total = 0;
+        for msg in &self.messages {
+            // Estimate lines: content length / width + 2 for spacing
+            let content_len = msg.content.len();
+            let width = area_width.saturating_sub(4) as usize; // Account for margins
+            if width > 0 {
+                total += (content_len / width) + 1; // At least 1 line per message
+            }
+            total += 2; // Blank line + some overhead
+        }
+        // Add tool calls
+        total += self.tool_calls.len() * 3; // Estimate 3 lines per tool call
+        // Add subagents
+        total += self.active_subagents.len() * 4; // Estimate 4 lines per subagent
+        total
+    }
+
+    /// Calculate scroll position from Y coordinate relative to chat area
+    /// Returns scroll offset (0 = at bottom, max_scroll = at top)
+    pub fn scroll_from_y_position(&self, y_in_area: u16, area_height: u16) -> usize {
+        // Use cached metrics if available, otherwise estimate
+        let total_lines = if self.chat_content_lines > 0 {
+            self.chat_content_lines
+        } else {
+            // Estimate based on terminal width (80 is a reasonable default)
+            self.estimate_chat_lines(80)
+        };
+        let visible_lines = if self.chat_visible_lines > 0 {
+            self.chat_visible_lines
+        } else {
+            area_height as usize
+        };
+
+        if total_lines <= visible_lines {
+            return 0;
+        }
+        let max_scroll = total_lines.saturating_sub(visible_lines);
+        // y_in_area = 0 means top of scrollbar (max_scroll)
+        // y_in_area = area_height-1 means bottom of scrollbar (0)
+        let ratio = 1.0 - (y_in_area as f32 / area_height.saturating_sub(1).max(1) as f32);
+        (ratio * max_scroll as f32).round() as usize
     }
 
     /// Scroll the sidebar

@@ -7918,20 +7918,54 @@ impl EventLoop {
                 current,
                 button: MouseButton::Left,
             } => {
-                // Handle text selection anywhere on screen using absolute screen coordinates
-                let (width, height) = self.app_state.terminal_size;
-                let screen_area = Rect::new(0, 0, width, height);
-
-                self.app_state.text_selection.set_screen_area(screen_area);
-                if !self.app_state.text_selection.is_selecting() {
+                // Check if dragging on scrollbar
+                if self.app_state.scrollbar_dragging {
+                    // Handle scrollbar dragging
+                    self.handle_scrollbar_drag(current.0, current.1)?;
+                    self.render(terminal)?;
+                } else if let Some(chat_area) = self.get_chat_area() {
+                    // Check if starting in the scrollbar zone (right edge of chat area)
+                    let scrollbar_zone_width = 3; // 3 chars from right edge
+                    let scrollbar_x = chat_area.right().saturating_sub(scrollbar_zone_width);
+                    if start.0 >= scrollbar_x
+                        && start.0 < chat_area.right()
+                        && start.1 >= chat_area.y
+                        && start.1 < chat_area.bottom()
+                    {
+                        // Start scrollbar dragging
+                        self.app_state.start_scrollbar_drag();
+                        self.handle_scrollbar_drag(current.0, current.1)?;
+                        self.render(terminal)?;
+                    } else {
+                        // Handle text selection anywhere on screen using absolute screen coordinates
+                        let (width, height) = self.app_state.terminal_size;
+                        let screen_area = Rect::new(0, 0, width, height);
+                        self.app_state.text_selection.set_screen_area(screen_area);
+                        if !self.app_state.text_selection.is_selecting() {
+                            self.app_state
+                                .text_selection
+                                .start_selection(start.0, start.1);
+                        }
+                        self.app_state
+                            .text_selection
+                            .update_selection(current.0, current.1);
+                        self.render(terminal)?;
+                    }
+                } else {
+                    // No chat area - fall back to text selection
+                    let (width, height) = self.app_state.terminal_size;
+                    let screen_area = Rect::new(0, 0, width, height);
+                    self.app_state.text_selection.set_screen_area(screen_area);
+                    if !self.app_state.text_selection.is_selecting() {
+                        self.app_state
+                            .text_selection
+                            .start_selection(start.0, start.1);
+                    }
                     self.app_state
                         .text_selection
-                        .start_selection(start.0, start.1);
+                        .update_selection(current.0, current.1);
+                    self.render(terminal)?;
                 }
-                self.app_state
-                    .text_selection
-                    .update_selection(current.0, current.1);
-                self.render(terminal)?;
             }
 
             MouseAction::Drag { .. } => {
@@ -7943,8 +7977,12 @@ impl EventLoop {
                 y: _,
                 button: MouseButton::Left,
             } => {
-                // Finish selection (but don't auto-copy - wait for right-click or Ctrl+C)
-                if self.app_state.text_selection.is_selecting() {
+                // End scrollbar dragging if active
+                if self.app_state.scrollbar_dragging {
+                    self.app_state.end_scrollbar_drag();
+                    self.render(terminal)?;
+                } else if self.app_state.text_selection.is_selecting() {
+                    // Finish selection (but don't auto-copy - wait for right-click or Ctrl+C)
                     self.app_state.text_selection.finish_selection();
                     self.render(terminal)?;
                 }
@@ -7955,14 +7993,53 @@ impl EventLoop {
             }
 
             MouseAction::Move { x, y } => {
+                // Handle scrollbar hover (show scrollbar when mouse is near right edge of chat area)
+                let mut scrollbar_hover = false;
+                if let Some(chat_area) = self.get_chat_area() {
+                    let scrollbar_hover_zone = 4; // 4 chars from right edge to trigger hover
+                    let hover_x = chat_area.right().saturating_sub(scrollbar_hover_zone);
+                    if x >= hover_x
+                        && x < chat_area.right()
+                        && y >= chat_area.y
+                        && y < chat_area.bottom()
+                    {
+                        scrollbar_hover = true;
+                    }
+                }
+                let was_hovered = self.app_state.scrollbar_hovered;
+                self.app_state.set_scrollbar_hovered(scrollbar_hover);
+
                 // Handle hover effects for Questions view
                 if self.app_state.view == AppView::Questions {
                     self.handle_question_hover(x, y);
+                    self.render(terminal)?;
+                } else if scrollbar_hover != was_hovered {
+                    // Re-render if scrollbar hover state changed
                     self.render(terminal)?;
                 }
             }
         }
 
+        Ok(())
+    }
+
+    /// Handles scrollbar drag - scrolls based on Y position within chat area
+    fn handle_scrollbar_drag(&mut self, _x: u16, y: u16) -> Result<()> {
+        if let Some(chat_area) = self.get_chat_area() {
+            // Calculate Y position relative to chat area
+            let y_in_area = y.saturating_sub(chat_area.y);
+            let area_height = chat_area.height;
+
+            // Calculate new scroll position
+            let new_scroll =
+                self.app_state
+                    .scroll_from_y_position(y_in_area, area_height);
+
+            // Update scroll position directly (bypass scroll_chat to avoid showing "scrolled" behavior)
+            self.app_state.chat_scroll = new_scroll;
+            self.app_state.chat_scroll_pinned_bottom = new_scroll == 0;
+            self.app_state.show_scrollbar();
+        }
         Ok(())
     }
 
