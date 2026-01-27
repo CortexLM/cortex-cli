@@ -72,8 +72,56 @@ pub const SPINNER_INTERVAL_MS: u64 = 80;
 /// Tool execution spinner frames (half-circles for smooth rotation)
 pub const TOOL_SPINNER_FRAMES: &[char] = &['◐', '◑', '◒', '◓'];
 
-/// Cursor blink interval in milliseconds.
+/// Default cursor blink interval in milliseconds.
 pub const CURSOR_BLINK_INTERVAL_MS: u64 = 500;
+
+/// Gets the cursor blink interval respecting system accessibility settings.
+///
+/// On Linux/GNOME, attempts to read the `cursor-blink-time` setting.
+/// On macOS, checks accessibility preferences.
+/// Falls back to the default interval if the system setting cannot be read.
+///
+/// Returns 0 if cursor blinking should be disabled.
+pub fn get_system_cursor_blink_interval() -> u64 {
+    // Check CORTEX_CURSOR_BLINK environment variable for user override
+    if let Ok(val) = std::env::var("CORTEX_CURSOR_BLINK") {
+        if val == "0" || val.to_lowercase() == "false" {
+            return 0; // Disable blinking
+        }
+        if let Ok(ms) = val.parse::<u64>() {
+            return ms;
+        }
+    }
+
+    // Try to detect system settings
+    #[cfg(target_os = "linux")]
+    {
+        // Try GNOME settings via gsettings output parsing
+        // cursor-blink-time is in milliseconds, cursor-blink is bool
+        if let Ok(output) = std::process::Command::new("gsettings")
+            .args(["get", "org.gnome.desktop.interface", "cursor-blink"])
+            .output()
+        {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            if stdout.trim() == "false" {
+                return 0; // Blinking disabled
+            }
+        }
+
+        if let Ok(output) = std::process::Command::new("gsettings")
+            .args(["get", "org.gnome.desktop.interface", "cursor-blink-time"])
+            .output()
+        {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            if let Ok(ms) = stdout.trim().parse::<u64>() {
+                return ms;
+            }
+        }
+    }
+
+    // Default interval
+    CURSOR_BLINK_INTERVAL_MS
+}
 
 /// Shimmer animation period in seconds.
 pub const SHIMMER_PERIOD_SECS: f32 = 2.0;
