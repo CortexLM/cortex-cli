@@ -879,8 +879,7 @@ export function FindReplaceWidget(props: FindReplaceWidgetProps) {
   // Effects
   createEffect(() => {
     // Re-search when options change (access state to create reactive dependency)
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const _state = findState();
+    void findState();
     performSearch();
   });
 
