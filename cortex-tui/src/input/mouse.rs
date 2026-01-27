@@ -93,7 +93,17 @@ pub enum MouseAction {
     },
 
     /// Double click at position (left button only)
+    /// Used for word selection in input fields.
     DoubleClick {
+        /// X coordinate (column)
+        x: u16,
+        /// Y coordinate (row)
+        y: u16,
+    },
+
+    /// Triple click at position (left button only)
+    /// Used for line selection in input fields.
+    TripleClick {
         /// X coordinate (column)
         x: u16,
         /// Y coordinate (row)
@@ -145,6 +155,7 @@ impl MouseAction {
         match self {
             MouseAction::Click { x, y, .. } => (*x, *y),
             MouseAction::DoubleClick { x, y } => (*x, *y),
+            MouseAction::TripleClick { x, y } => (*x, *y),
             MouseAction::Scroll { x, y, .. } => (*x, *y),
             MouseAction::Drag { current, .. } => *current,
             MouseAction::Move { x, y } => (*x, *y),
@@ -160,6 +171,11 @@ impl MouseAction {
     /// Returns true if this is a double-click action.
     pub fn is_double_click(&self) -> bool {
         matches!(self, MouseAction::DoubleClick { .. })
+    }
+
+    /// Returns true if this is a triple-click action.
+    pub fn is_triple_click(&self) -> bool {
+        matches!(self, MouseAction::TripleClick { .. })
     }
 
     /// Returns true if this is a scroll action.
@@ -227,6 +243,8 @@ impl MouseAction {
 pub struct MouseHandler {
     /// Last click position and time for double-click detection
     last_click: Option<(u16, u16, Instant)>,
+    /// Last double-click position and time for triple-click detection
+    last_double_click: Option<(u16, u16, Instant)>,
     /// Drag start position and button
     drag_start: Option<(u16, u16, MouseButton)>,
     /// Double-click detection threshold in milliseconds
@@ -244,6 +262,7 @@ impl MouseHandler {
     pub fn new() -> Self {
         Self {
             last_click: None,
+            last_double_click: None,
             drag_start: None,
             double_click_threshold_ms: 300,
             scroll_delta: 3,
@@ -284,14 +303,29 @@ impl MouseHandler {
                 let btn = MouseButton::from(button);
                 let pos = (event.column, event.row);
 
-                // Check for double-click (left button only)
+                // Check for multi-click sequences (left button only)
                 if btn == MouseButton::Left {
+                    // Check for triple-click first (click after double-click)
+                    if let Some((dx, dy, dtime)) = self.last_double_click {
+                        if dx == pos.0
+                            && dy == pos.1
+                            && dtime.elapsed().as_millis() < self.double_click_threshold_ms as u128
+                        {
+                            self.last_click = None;
+                            self.last_double_click = None;
+                            self.drag_start = None;
+                            return Some(MouseAction::TripleClick { x: pos.0, y: pos.1 });
+                        }
+                    }
+
+                    // Check for double-click
                     if let Some((lx, ly, time)) = self.last_click {
                         if lx == pos.0
                             && ly == pos.1
                             && time.elapsed().as_millis() < self.double_click_threshold_ms as u128
                         {
                             self.last_click = None;
+                            self.last_double_click = Some((pos.0, pos.1, Instant::now()));
                             self.drag_start = None;
                             return Some(MouseAction::DoubleClick { x: pos.0, y: pos.1 });
                         }
@@ -361,12 +395,13 @@ impl MouseHandler {
         }
     }
 
-    /// Clears the double-click detection state.
+    /// Clears the click detection state (both single and double-click tracking).
     ///
     /// Call this when focus changes or when you want to prevent
-    /// accidental double-clicks across different UI elements.
+    /// accidental multi-clicks across different UI elements.
     pub fn clear_click_state(&mut self) {
         self.last_click = None;
+        self.last_double_click = None;
     }
 
     /// Clears the drag state.
@@ -379,6 +414,7 @@ impl MouseHandler {
     /// Resets all handler state.
     pub fn reset(&mut self) {
         self.last_click = None;
+        self.last_double_click = None;
         self.drag_start = None;
     }
 
