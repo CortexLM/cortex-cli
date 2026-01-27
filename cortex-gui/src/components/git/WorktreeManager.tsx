@@ -241,11 +241,11 @@ export function WorktreeManager(props: WorktreeManagerProps) {
   };
 
   // Helper for potential future use (e.g., path navigation)
-  const _getParentPath = (path: string): string => {
-    const parts = path.split(/[/\\]/);
-    if (parts.length <= 1) return "";
-    return parts.slice(0, -1).join("/");
-  };
+  // const getParentPath = (path: string): string => {
+  //   const parts = path.split(/[/\\]/);
+  //   if (parts.length <= 1) return "";
+  //   return parts.slice(0, -1).join("/");
+  // };
 
   return (
     <div

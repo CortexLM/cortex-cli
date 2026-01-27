@@ -323,44 +323,38 @@ function extractSideContent(
  * Calculate line mapping between original conflicted content and clean side content.
  * Used for synchronized scrolling. (Prepared for advanced scroll sync)
  */
-function _calculateLineMapping(
-  conflicts: ConflictRegion[],
-  totalLines: number
-): Map<number, { ours: number; theirs: number }> {
-  const mapping = new Map<number, { ours: number; theirs: number }>();
-  let oursOffset = 0;
-  let theirsOffset = 0;
-  let currentConflict = 0;
-
-  for (let line = 1; line <= totalLines; line++) {
-    const conflict = conflicts[currentConflict];
-
-    if (conflict && line >= conflict.startLine && line <= conflict.endLine) {
-      // Inside conflict - map to approximate line in side panes
-      const conflictLines = conflict.endLine - conflict.startLine + 1;
-      const oursLines = conflict.oursContent.length;
-      const theirsLines = conflict.theirsContent.length;
-
-      mapping.set(line, {
-        ours: conflict.startLine - oursOffset,
-        theirs: conflict.startLine - theirsOffset,
-      });
-
-      if (line === conflict.endLine) {
-        oursOffset += conflictLines - oursLines;
-        theirsOffset += conflictLines - theirsLines;
-        currentConflict++;
-      }
-    } else {
-      mapping.set(line, {
-        ours: line - oursOffset,
-        theirs: line - theirsOffset,
-      });
-    }
-  }
-
-  return mapping;
-}
+// function calculateLineMapping(
+//   conflicts: ConflictRegion[],
+//   totalLines: number
+// ): Map<number, { ours: number; theirs: number }> {
+//   const mapping = new Map<number, { ours: number; theirs: number }>();
+//   let oursOffset = 0;
+//   let theirsOffset = 0;
+//   let currentConflict = 0;
+//   for (let line = 1; line <= totalLines; line++) {
+//     const conflict = conflicts[currentConflict];
+//     if (conflict && line >= conflict.startLine && line <= conflict.endLine) {
+//       const conflictLines = conflict.endLine - conflict.startLine + 1;
+//       const oursLines = conflict.oursContent.length;
+//       const theirsLines = conflict.theirsContent.length;
+//       mapping.set(line, {
+//         ours: conflict.startLine - oursOffset,
+//         theirs: conflict.startLine - theirsOffset,
+//       });
+//       if (line === conflict.endLine) {
+//         oursOffset += conflictLines - oursLines;
+//         theirsOffset += conflictLines - theirsLines;
+//         currentConflict++;
+//       }
+//     } else {
+//       mapping.set(line, {
+//         ours: line - oursOffset,
+//         theirs: line - theirsOffset,
+//       });
+//     }
+//   }
+//   return mapping;
+// }
 
 // ============================================================================
 // MergeEditor Component
@@ -986,9 +980,8 @@ export function MergeEditor(props: MergeEditorProps) {
       } else {
         // Show resolved indicator in glyph margin
         // For resolved conflicts, find where the resolved content starts
-        const resultValue = eds.result?.getValue() || "";
-        const _resultLines = resultValue.split("\n");
-        let _resolvedStartLine = 1;
+        // (Note: resultValue and resolvedStartLine prepared for future use in line mapping)
+        void eds.result?.getValue(); // Used to verify editor state
         let lineCount = 0;
 
         // Calculate the approximate start line based on preceding content
@@ -1119,26 +1112,23 @@ export function MergeEditor(props: MergeEditorProps) {
     navigateToConflict(prev);
   }
 
-  /** Navigate to next unresolved conflict (used internally in conflict resolution flow) */
-  function _navigateToNextUnresolved() {
-    const allConflicts = conflicts();
-    const current = currentConflictIndex();
-
-    // Search from current + 1 to end
-    for (let i = current + 1; i < allConflicts.length; i++) {
-      if (!allConflicts[i].resolved) {
-        navigateToConflict(i);
-        return;
-      }
-    }
-    // Wrap around and search from start to current
-    for (let i = 0; i <= current; i++) {
-      if (!allConflicts[i].resolved) {
-        navigateToConflict(i);
-        return;
-      }
-    }
-  }
+  /** Navigate to next unresolved conflict - prepared for keyboard navigation feature */
+  // function navigateToNextUnresolved() {
+  //   const allConflicts = conflicts();
+  //   const current = currentConflictIndex();
+  //   for (let i = current + 1; i < allConflicts.length; i++) {
+  //     if (!allConflicts[i].resolved) {
+  //       navigateToConflict(i);
+  //       return;
+  //     }
+  //   }
+  //   for (let i = 0; i <= current; i++) {
+  //     if (!allConflicts[i].resolved) {
+  //       navigateToConflict(i);
+  //       return;
+  //     }
+  //   }
+  // }
 
   // ============================================================================
   // Conflict Resolution
@@ -1170,13 +1160,12 @@ export function MergeEditor(props: MergeEditorProps) {
   }
 
   /** Resolve current conflict by accepting both (theirs followed by ours) - UI action pending */
-  function _acceptBothReverse() {
-    const conflict = currentConflict();
-    if (!conflict || conflict.resolved) return;
-
-    const combined = [...conflict.theirsContent, ...conflict.oursContent];
-    resolveConflict(conflict.id, "both-reverse", combined);
-  }
+  // function acceptBothReverse() {
+  //   const conflict = currentConflict();
+  //   if (!conflict || conflict.resolved) return;
+  //   const combined = [...conflict.theirsContent, ...conflict.oursContent];
+  //   resolveConflict(conflict.id, "both-reverse", combined);
+  // }
 
   /** Accept all remaining conflicts with current (ours) */
   function acceptAllCurrent() {

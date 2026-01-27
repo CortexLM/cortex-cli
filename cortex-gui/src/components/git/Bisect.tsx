@@ -51,10 +51,11 @@ export interface BisectProps {
 export function Bisect(props: BisectProps) {
   const [wizardStep, setWizardStep] = createSignal<WizardStep>("idle");
   const [commits, setCommits] = createSignal<BisectCommit[]>([]);
-  const [_loading, setLoading] = createSignal(false);
+  const [, setLoading] = createSignal(false);
   const [operationLoading, setOperationLoading] = createSignal<string | null>(null);
-  const [searchQuery, _setSearchQuery] = createSignal("");
-  const [_showCommitSelector, _setShowCommitSelector] = createSignal(false);
+  // Prepared for future search feature
+  // const [searchQuery, setSearchQuery] = createSignal("");
+  // const [showCommitSelector, setShowCommitSelector] = createSignal(false);
   const [bisectStatus, setBisectStatus] = createSignal<BisectStatus>({
     active: false,
     currentCommit: null,
@@ -285,17 +286,17 @@ export function Bisect(props: BisectProps) {
     }
   };
 
-  const _filteredCommits = createMemo(() => {
-    const query = searchQuery().toLowerCase();
-    if (!query) return commits();
-
-    return commits().filter(commit =>
-      commit.message.toLowerCase().includes(query) ||
-      commit.author.toLowerCase().includes(query) ||
-      commit.hash.toLowerCase().includes(query) ||
-      commit.shortHash.toLowerCase().includes(query)
-    );
-  });
+  // Prepared for future search functionality
+  // const filteredCommits = createMemo(() => {
+  //   const query = searchQuery().toLowerCase();
+  //   if (!query) return commits();
+  //   return commits().filter(commit =>
+  //     commit.message.toLowerCase().includes(query) ||
+  //     commit.author.toLowerCase().includes(query) ||
+  //     commit.hash.toLowerCase().includes(query) ||
+  //     commit.shortHash.toLowerCase().includes(query)
+  //   );
+  // });
 
   const formatDate = (dateStr: string): string => {
     const date = new Date(dateStr);

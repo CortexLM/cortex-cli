@@ -1,4 +1,4 @@
-import { createSignal, createEffect, For, Show, createMemo } from "solid-js";
+import { createSignal, createEffect, For, Show } from "solid-js";
 import { Icon } from "../ui/Icon";
 import { gitCompare, GitCompareResult } from "../../utils/tauri-api";
 import { getProjectPath } from "../../utils/workspace";
@@ -106,12 +106,12 @@ export function BranchComparison(props: BranchComparisonProps) {
   };
 
   // Prepared for expandable sections (future feature)
-  const _toggleSection = (section: "commits" | "files") => {
-    _setExpandedSections(prev => ({
-      ...prev,
-      [section]: !prev[section]
-    }));
-  };
+  // const toggleSection = (section: "commits" | "files") => {
+  //   setExpandedSections(prev => ({
+  //     ...prev,
+  //     [section]: !prev[section]
+  //   }));
+  // };
 
   const getFileIcon = (status: string) => {
     switch (status) {
@@ -142,11 +142,11 @@ export function BranchComparison(props: BranchComparisonProps) {
   };
 
   // Prepared for branch filtering (future feature)
-  const _filteredBranches = createMemo(() => {
-    return props.branches.filter(b => 
-      b.name !== baseBranch() && b.name !== compareBranch()
-    );
-  });
+  // const filteredBranches = createMemo(() => {
+  //   return props.branches.filter(b => 
+  //     b.name !== baseBranch() && b.name !== compareBranch()
+  //   );
+  // });
 
   return (
     <div

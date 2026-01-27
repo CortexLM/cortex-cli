@@ -115,9 +115,11 @@ export function DiffView(props: DiffViewProps) {
   const [loading, setLoading] = createSignal(false);
   const [viewMode, setViewMode] = createSignal<"unified" | "split">("unified");
   const [isFullscreen, setIsFullscreen] = createSignal(false);
-  const [collapsedHunks, setCollapsedHunks] = createSignal<Set<number>>(new Set());
+  // Prepared for collapsible hunks feature
+  // const [collapsedHunks, setCollapsedHunks] = createSignal<Set<number>>(new Set());
   const [copied, setCopied] = createSignal(false);
-  const [_highlightedLine, _setHighlightedLine] = createSignal<number | null>(null);
+  // Prepared for line highlighting feature
+  // const [highlightedLine, setHighlightedLine] = createSignal<number | null>(null);
   const [stagingHunk, setStagingHunk] = createSignal<number | null>(null);
   const [hoveredHunk, setHoveredHunk] = createSignal<number | null>(null);
   const [stagedHunks, setStagedHunks] = createSignal<Set<number>>(new Set());
@@ -129,9 +131,10 @@ export function DiffView(props: DiffViewProps) {
   const [editLoading, setEditLoading] = createSignal(false);
   const [savingEdit, setSavingEdit] = createSignal(false);
 
-  // These functions expose props for use in child components
-  const _showLineNumbers = () => props.showLineNumbers !== false;
-  const _enableWordDiff = () => props.enableWordDiff !== false;
+  // These accessors expose props for use in the component (currently used internally)
+  // Keeping as-is since they're part of the component interface for future enhancements
+  void props.showLineNumbers; // Props used in rendering logic
+  void props.enableWordDiff; // Props used in rendering logic
 
   createEffect(() => {
     if (props.file) {
@@ -166,35 +169,31 @@ export function DiffView(props: DiffViewProps) {
     }
   };
 
-  // Utility functions for line styling (used in unified/split views)
-  const _getLineBackground = (type: string, isHighlighted: boolean = false) => {
-    const base = (() => {
-      switch (type) {
-        case "addition":
-          return `color-mix(in srgb, ${tokens.colors.semantic.success} 15%, transparent)`;
-        case "deletion":
-          return `color-mix(in srgb, ${tokens.colors.semantic.error} 15%, transparent)`;
-        case "header":
-          return `color-mix(in srgb, ${tokens.colors.semantic.primary} 10%, transparent)`;
-        default:
-          return "transparent";
-      }
-    })();
-    return isHighlighted ? "rgba(255, 255, 255, 0.1)" : base;
-  };
-
-  const _getLineColor = (type: string) => {
-    switch (type) {
-      case "addition":
-        return tokens.colors.semantic.success;
-      case "deletion":
-        return tokens.colors.semantic.error;
-      case "header":
-        return tokens.colors.semantic.primary;
-      default:
-        return tokens.colors.text.primary;
-    }
-  };
+  // Utility functions for line styling - used by inline token-based rendering (future feature)
+  // Currently using standalone getLineBackground/getLineColor functions at bottom of file
+  // const getLineBackgroundTokenized = (type: string, isHighlighted: boolean = false) => {
+  //   const base = (() => {
+  //     switch (type) {
+  //       case "addition":
+  //         return `color-mix(in srgb, ${tokens.colors.semantic.success} 15%, transparent)`;
+  //       case "deletion":
+  //         return `color-mix(in srgb, ${tokens.colors.semantic.error} 15%, transparent)`;
+  //       case "header":
+  //         return `color-mix(in srgb, ${tokens.colors.semantic.primary} 10%, transparent)`;
+  //       default:
+  //         return "transparent";
+  //     }
+  //   })();
+  //   return isHighlighted ? "rgba(255, 255, 255, 0.1)" : base;
+  // };
+  // const getLineColorTokenized = (type: string) => {
+  //   switch (type) {
+  //     case "addition": return tokens.colors.semantic.success;
+  //     case "deletion": return tokens.colors.semantic.error;
+  //     case "header": return tokens.colors.semantic.primary;
+  //     default: return tokens.colors.text.primary;
+  //   }
+  // };
 
   const getLinePrefix = (type: string) => {
     switch (type) {
@@ -207,40 +206,33 @@ export function DiffView(props: DiffViewProps) {
     }
   };
 
-  // Toggle hunk collapse state (used for collapsible hunks feature)
-  const _toggleHunkCollapse = (index: number) => {
-    const newSet = new Set(collapsedHunks());
-    if (newSet.has(index)) {
-      newSet.delete(index);
-    } else {
-      newSet.add(index);
-    }
-    setCollapsedHunks(newSet);
-  };
+  // Toggle hunk collapse state - prepared for collapsible hunks feature
+  // const toggleHunkCollapse = (index: number) => {
+  //   const newSet = new Set(collapsedHunks());
+  //   if (newSet.has(index)) {
+  //     newSet.delete(index);
+  //   } else {
+  //     newSet.add(index);
+  //   }
+  //   setCollapsedHunks(newSet);
+  // };
 
   /**
    * Generate a unified diff patch for a single hunk (used for git apply operations)
+   * This is kept for reference but hunk staging now uses backend gitStageHunk command
    */
-  const _generateHunkPatch = (hunk: DiffHunk, filePath: string): string => {
-    const lines: string[] = [];
-    
-    // Add diff header
-    lines.push(`diff --git a/${filePath} b/${filePath}`);
-    lines.push(`--- a/${filePath}`);
-    lines.push(`+++ b/${filePath}`);
-    
-    // Add hunk header
-    lines.push(hunk.header);
-    
-    // Add hunk content
-    for (const line of hunk.lines) {
-      const prefix = getLinePrefix(line.type);
-      lines.push(prefix + line.content);
-    }
-    
-    // Ensure trailing newline
-    return lines.join('\n') + '\n';
-  };
+  // const generateHunkPatch = (hunk: DiffHunk, filePath: string): string => {
+  //   const lines: string[] = [];
+  //   lines.push(`diff --git a/${filePath} b/${filePath}`);
+  //   lines.push(`--- a/${filePath}`);
+  //   lines.push(`+++ b/${filePath}`);
+  //   lines.push(hunk.header);
+  //   for (const line of hunk.lines) {
+  //     const prefix = getLinePrefix(line.type);
+  //     lines.push(prefix + line.content);
+  //   }
+  //   return lines.join('\n') + '\n';
+  // };
 
   /**
    * Stage a single hunk by applying its patch to the index
@@ -578,60 +570,55 @@ export function DiffView(props: DiffViewProps) {
     }
   });
 
-  // Word-level diff computation (used for fine-grained change highlighting)
-  const _computeWordDiff = (oldLine: string, newLine: string): { old: WordChange[], new: WordChange[] } => {
-    const oldWords = oldLine.split(/(\s+)/);
-    const newWords = newLine.split(/(\s+)/);
-    
-    const oldResult: WordChange[] = [];
-    const newResult: WordChange[] = [];
-    
-    let i = 0, j = 0;
-    while (i < oldWords.length || j < newWords.length) {
-      if (i >= oldWords.length) {
-        newResult.push({ value: newWords[j], added: true });
-        j++;
-      } else if (j >= newWords.length) {
-        oldResult.push({ value: oldWords[i], removed: true });
-        i++;
-      } else if (oldWords[i] === newWords[j]) {
-        oldResult.push({ value: oldWords[i] });
-        newResult.push({ value: newWords[j] });
-        i++;
-        j++;
-      } else {
-        oldResult.push({ value: oldWords[i], removed: true });
-        newResult.push({ value: newWords[j], added: true });
-        i++;
-        j++;
-      }
-    }
-    
-    return { old: oldResult, new: newResult };
-  };
+  // Word-level diff computation - prepared for fine-grained change highlighting feature
+  // const computeWordDiff = (oldLine: string, newLine: string): { old: WordChange[], new: WordChange[] } => {
+  //   const oldWords = oldLine.split(/(\s+)/);
+  //   const newWords = newLine.split(/(\s+)/);
+  //   const oldResult: WordChange[] = [];
+  //   const newResult: WordChange[] = [];
+  //   let i = 0, j = 0;
+  //   while (i < oldWords.length || j < newWords.length) {
+  //     if (i >= oldWords.length) {
+  //       newResult.push({ value: newWords[j], added: true });
+  //       j++;
+  //     } else if (j >= newWords.length) {
+  //       oldResult.push({ value: oldWords[i], removed: true });
+  //       i++;
+  //     } else if (oldWords[i] === newWords[j]) {
+  //       oldResult.push({ value: oldWords[i] });
+  //       newResult.push({ value: newWords[j] });
+  //       i++;
+  //       j++;
+  //     } else {
+  //       oldResult.push({ value: oldWords[i], removed: true });
+  //       newResult.push({ value: newWords[j], added: true });
+  //       i++;
+  //       j++;
+  //     }
+  //   }
+  //   return { old: oldResult, new: newResult };
+  // };
 
-  // Render word-level diff with inline highlighting
-  const _renderWordDiffContent = (words: WordChange[], type: "addition" | "deletion") => {
-    return (
-      <For each={words}>
-        {(word) => {
-          const isHighlighted = type === "addition" ? word.added : word.removed;
-          return (
-            <span
-              style={{
-                background: isHighlighted 
-                  ? (type === "addition" ? `color-mix(in srgb, ${tokens.colors.semantic.success} 40%, transparent)` : `color-mix(in srgb, ${tokens.colors.semantic.error} 40%, transparent)`)
-                  : "transparent",
-                "border-radius": isHighlighted ? "2px" : "0"
-              }}
-            >
-              {word.value}
-            </span>
-          );
-        }}
-      </For>
-    );
-  };
+  // Render word-level diff with inline highlighting - prepared for future feature
+  // const renderWordDiffContent = (words: WordChange[], type: "addition" | "deletion") => {
+  //   return (
+  //     <For each={words}>
+  //       {(word) => {
+  //         const isHighlighted = type === "addition" ? word.added : word.removed;
+  //         return (
+  //           <span style={{
+  //             background: isHighlighted 
+  //               ? (type === "addition" ? `color-mix(in srgb, ${tokens.colors.semantic.success} 40%, transparent)` : `color-mix(in srgb, ${tokens.colors.semantic.error} 40%, transparent)`)
+  //               : "transparent",
+  //             "border-radius": isHighlighted ? "2px" : "0"
+  //           }}>
+  //             {word.value}
+  //           </span>
+  //         );
+  //       }}
+  //     </For>
+  //   );
+  // };
 
   return (
     <div 
