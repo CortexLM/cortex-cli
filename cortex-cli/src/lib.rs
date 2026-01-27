@@ -140,7 +140,7 @@ fn cleanup_temp_files(temp_dir: &std::path::Path) {
 /// Install a panic hook that tracks panics in background threads.
 /// This ensures the main thread can detect background panics and exit
 /// with an appropriate error code (#2805).
-fn install_panic_hook() {
+pub fn install_panic_hook() {
     // Only install once
     if PANIC_HOOK_INSTALLED.swap(true, Ordering::SeqCst) {
         return;

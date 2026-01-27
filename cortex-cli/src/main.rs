@@ -747,6 +747,11 @@ struct ServeCommand {
     #[arg(short, long, default_value = "3000")]
     port: u16,
 
+    /// Model to use for AI requests (e.g., gpt-4o, claude-sonnet-4-20250514).
+    /// Overrides the default model from config.
+    #[arg(short, long)]
+    model: Option<String>,
+
     /// Host address to bind the server to.
     /// Examples:
     ///   127.0.0.1  - Local only (default, most secure)
@@ -2072,10 +2077,21 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         vec![]
     };
 
+    // Configure provider settings with model override if specified
+    let providers = if let Some(ref model) = serve_cli.model {
+        cortex_app_server::config::ProviderConfig {
+            default_model: model.clone(),
+            ..Default::default()
+        }
+    } else {
+        cortex_app_server::config::ProviderConfig::default()
+    };
+
     let config = cortex_app_server::ServerConfig {
         listen_addr: format!("{}:{}", serve_cli.host, serve_cli.port),
         auth: auth_config,
         cors_origins,
+        providers,
         ..Default::default()
     };
 
@@ -2089,6 +2105,11 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         "Starting Cortex server on {}:{}{}...",
         serve_cli.host, serve_cli.port, auth_status
     ));
+
+    // Print model information if specified
+    if let Some(ref model) = serve_cli.model {
+        println!("Model: {}", model);
+    }
 
     if serve_cli.cors || !serve_cli.cors_origins.is_empty() {
         if serve_cli.cors_origins.is_empty() {

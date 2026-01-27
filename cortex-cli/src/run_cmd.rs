@@ -102,8 +102,8 @@ pub struct RunCli {
 
     /// Output format alias (same as --format).
     /// Valid values: default, json, jsonl.
-    #[arg(long = "output", value_enum, conflicts_with = "format")]
-    pub output: Option<OutputFormat>,
+    #[arg(long = "output-format", value_enum, conflicts_with = "format")]
+    pub output_format_alias: Option<OutputFormat>,
 
     /// File(s) to attach to the message.
     /// Can be specified multiple times.
@@ -675,8 +675,8 @@ impl RunCli {
             return self.run_dry_run(message, attachments).await;
         }
 
-        // Use --output if provided, otherwise use --format
-        let effective_format = self.output.unwrap_or(self.format);
+        // Use --output-format if provided, otherwise use --format
+        let effective_format = self.output_format_alias.unwrap_or(self.format);
         let is_json = matches!(effective_format, OutputFormat::Json | OutputFormat::Jsonl);
         let is_terminal = io::stdout().is_terminal();
         let streaming_enabled = self.is_streaming_enabled();
