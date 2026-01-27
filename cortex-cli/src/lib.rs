@@ -17,6 +17,7 @@
 //! - Usage statistics
 //! - WSL path handling
 //! - Terminal cleanup for graceful shutdown
+//! - SIGTERM handling for graceful process termination
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -25,19 +26,103 @@ static CLEANUP_REGISTERED: AtomicBool = AtomicBool::new(false);
 /// Install a Ctrl+C handler that restores the terminal before exiting.
 /// This ensures the cursor is visible and terminal state is restored
 /// even when interrupting a spinner or loading animation.
+///
+/// Also handles SIGTERM on Unix systems for graceful container shutdown.
 pub fn install_cleanup_handler() {
     // Only install once
     if CLEANUP_REGISTERED.swap(true, Ordering::SeqCst) {
         return;
     }
 
+    // Install Ctrl+C (SIGINT) handler
     let _ = ctrlc::set_handler(move || {
+        // Perform cleanup
+        perform_cleanup();
+
         // Restore terminal state
         restore_terminal();
 
         // Exit with standard interrupt code
         std::process::exit(130);
     });
+
+    // Install SIGTERM handler on Unix systems for graceful container shutdown
+    #[cfg(unix)]
+    {
+        use std::sync::Once;
+        static SIGTERM_HANDLER: Once = Once::new();
+        SIGTERM_HANDLER.call_once(|| {
+            // Use a simple approach: spawn a thread that waits for SIGTERM
+            std::thread::spawn(|| {
+                // Create a signal iterator for SIGTERM
+                let mut signals =
+                    signal_hook::iterator::Signals::new([signal_hook::consts::SIGTERM])
+                        .expect("Failed to create signal handler");
+
+                for sig in signals.forever() {
+                    if sig == signal_hook::consts::SIGTERM {
+                        // Perform cleanup
+                        perform_cleanup();
+
+                        // Restore terminal state
+                        restore_terminal();
+
+                        // Exit with SIGTERM code (128 + 15 = 143)
+                        std::process::exit(143);
+                    }
+                }
+            });
+        });
+    }
+}
+
+/// Perform cleanup operations before exit.
+/// Removes lock files and temporary files.
+fn perform_cleanup() {
+    // Clean up lock files in cortex home directory
+    if let Some(home) = dirs::home_dir() {
+        let cortex_home = home.join(".cortex");
+        cleanup_lock_files(&cortex_home);
+    }
+
+    // Clean up temporary files
+    let temp_dir = std::env::temp_dir();
+    cleanup_temp_files(&temp_dir);
+}
+
+/// Clean up lock files in the given directory.
+fn cleanup_lock_files(dir: &std::path::Path) {
+    if !dir.exists() {
+        return;
+    }
+
+    // Remove .lock files
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().map_or(false, |e| e == "lock") {
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+    }
+}
+
+/// Clean up temporary files created by cortex.
+fn cleanup_temp_files(temp_dir: &std::path::Path) {
+    if let Ok(entries) = std::fs::read_dir(temp_dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            // Remove cortex-prefixed temp files
+            if file_name.starts_with("cortex-") || file_name.starts_with(".cortex") {
+                if path.is_dir() {
+                    let _ = std::fs::remove_dir_all(&path);
+                } else {
+                    let _ = std::fs::remove_file(&path);
+                }
+            }
+        }
+    }
 }
 
 /// Restore terminal state (cursor visibility, etc.).

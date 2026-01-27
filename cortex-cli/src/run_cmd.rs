@@ -96,6 +96,11 @@ pub struct RunCli {
     #[arg(long = "format", value_enum, default_value_t = OutputFormat::Default)]
     pub format: OutputFormat,
 
+    /// Output format alias (same as --format).
+    /// Valid values: default, json, jsonl.
+    #[arg(long = "output", value_enum, conflicts_with = "format")]
+    pub output: Option<OutputFormat>,
+
     /// File(s) to attach to the message.
     /// Can be specified multiple times.
     #[arg(short = 'f', long = "file", action = clap::ArgAction::Append)]
@@ -179,6 +184,16 @@ pub struct RunCli {
     /// does not exceed the model's context limit before making the API call.
     #[arg(long = "max-tokens")]
     pub max_tokens: Option<u32>,
+
+    /// Custom system prompt to use instead of the default.
+    /// Defines the AI's persona and behavior.
+    #[arg(long = "system")]
+    pub system_prompt: Option<String>,
+
+    /// Path to a JSON schema file for structured output.
+    /// When provided, the AI response will be validated against this schema.
+    #[arg(long = "schema")]
+    pub schema: Option<PathBuf>,
 }
 
 /// Tool display information for formatted output.
@@ -535,7 +550,9 @@ impl RunCli {
             return self.run_dry_run(message, attachments).await;
         }
 
-        let is_json = matches!(self.format, OutputFormat::Json | OutputFormat::Jsonl);
+        // Use --output if provided, otherwise use --format
+        let effective_format = self.output.unwrap_or(self.format);
+        let is_json = matches!(effective_format, OutputFormat::Json | OutputFormat::Jsonl);
         let is_terminal = io::stdout().is_terminal();
         let streaming_enabled = self.is_streaming_enabled();
 
@@ -911,7 +928,7 @@ impl RunCli {
         // Handle JSON result output
         // This ensures valid JSON output even when interrupted, addressing the issue
         // where partial JSON output would be left unclosed on interruption.
-        if matches!(self.format, OutputFormat::Json) {
+        if matches!(effective_format, OutputFormat::Json) {
             let result = serde_json::json!({
                 "type": "result",
                 "session_id": session_id,
