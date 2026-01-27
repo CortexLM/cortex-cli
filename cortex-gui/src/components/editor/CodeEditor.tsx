@@ -68,6 +68,7 @@ const yieldToMain = (): Promise<void> => {
  * This prevents long-running synchronous operations from blocking the UI.
  * @internal Reserved for future use in progressive loading of large files
  */
+// @ts-expect-error Reserved for future use
 const _executeBatched = async (tasks: (() => void)[], batchSize: number = 10): Promise<void> => {
   for (let i = 0; i < tasks.length; i += batchSize) {
     const batch = tasks.slice(i, i + batchSize);
@@ -83,6 +84,7 @@ const _executeBatched = async (tasks: (() => void)[], batchSize: number = 10): P
  * `wait` milliseconds have elapsed since the last call.
  * @internal Reserved for future use in debouncing user input
  */
+// @ts-expect-error Reserved for future use
 function _debounce<T extends (...args: unknown[]) => void>(fn: T, wait: number): T & { cancel: () => void } {
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
   
@@ -146,7 +148,9 @@ function estimateLineCount(content: string): number {
  * Invalidated when settings change.
  * @internal Reserved for future use in options caching
  */
+// @ts-expect-error Reserved for future use
 let _cachedBaseOptions: Monaco.editor.IStandaloneEditorConstructionOptions | null = null;
+// @ts-expect-error Reserved for future use
 let _cachedSettingsVersion = 0;
 
 // ============================================================================
@@ -2493,6 +2497,7 @@ function setupFormatOnPaste(
   let isPasteOperation = false;
   
   // Store the position where paste started (reserved for future cursor restoration)
+  // @ts-expect-error Reserved for future cursor restoration feature
   let _pasteStartPosition: Monaco.Position | null = null;
   
   // Get the editor's DOM node for paste event listening

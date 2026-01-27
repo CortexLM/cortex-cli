@@ -96,6 +96,7 @@ const containerStyle = (isVisible: boolean, _showReplace: boolean): JSX.CSSPrope
 });
 
 // Reserved for future header styling
+// @ts-expect-error Reserved for future use
 const _headerStyle: JSX.CSSProperties = {
   display: "flex",
   "align-items": "center",
@@ -323,6 +324,7 @@ const CloseIcon = () => (
 );
 
 // Reserved for future history dropdown feature
+// @ts-expect-error Reserved for future use
 const _HistoryIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <circle cx="12" cy="12" r="10" />
@@ -877,6 +879,7 @@ export function FindReplaceWidget(props: FindReplaceWidgetProps) {
   // Effects
   createEffect(() => {
     // Re-search when options change (access state to create reactive dependency)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const _state = findState();
     performSearch();
   });
