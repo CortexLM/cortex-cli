@@ -591,6 +591,10 @@ pub enum InteractiveAction {
     DeviceLogin,
     /// Already logged in confirmation action.
     AlreadyLoggedIn,
+    /// Account action (logout, close, etc.).
+    AccountAction,
+    /// Billing action (refresh, manage, close, etc.).
+    BillingAction,
     /// Custom action with identifier.
     Custom(String),
 }
