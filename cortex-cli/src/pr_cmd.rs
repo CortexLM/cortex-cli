@@ -431,7 +431,15 @@ fn get_git_remote_url() -> Result<String> {
         .context("Failed to get git remote URL")?;
 
     if !output.status.success() {
-        bail!("No 'origin' remote found. Is this a git repository?");
+        // Provide clearer error message (Issue #1970)
+        bail!(
+            "No 'origin' remote found.\n\n\
+             This is a git repository, but it doesn't have an 'origin' remote configured.\n\
+             Add one with:\n  \
+             git remote add origin <repository-url>\n\n\
+             Example:\n  \
+             git remote add origin https://github.com/username/repo.git"
+        );
     }
 
     let url = String::from_utf8_lossy(&output.stdout).trim().to_string();

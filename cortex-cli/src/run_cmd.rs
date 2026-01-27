@@ -115,8 +115,11 @@ pub struct RunCli {
     #[arg(long = "title")]
     pub title: Option<String>,
 
-    /// Attach to a running Cortex server (e.g., http://localhost:3000).
-    #[arg(long = "attach")]
+    /// Attach to a running Cortex server instead of starting locally.
+    /// Value should be the server URL (e.g., "http://localhost:3000").
+    /// Use this to connect to a remote Cortex instance or an existing
+    /// local server started with 'cortex serve'.
+    #[arg(long = "attach", value_name = "URL")]
     pub attach: Option<String>,
 
     /// Port for the local server (defaults to random port).
