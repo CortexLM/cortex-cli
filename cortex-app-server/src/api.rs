@@ -2044,7 +2044,7 @@ async fn get_session_history(
 }
 
 // ============================================================================
-// Terminals
+// Terminals (Functionality removed - stubs for API compatibility)
 // ============================================================================
 
 /// Terminal info response.
@@ -2067,28 +2067,12 @@ pub struct TerminalLogEntry {
 }
 
 /// List all terminals.
+/// NOTE: Terminal functionality has been removed. Returns empty list.
 async fn list_terminals(
     State(_state): State<Arc<AppState>>,
 ) -> AppResult<Json<Vec<TerminalResponse>>> {
-    use cortex_engine::tools::handlers::get_terminal_manager;
-
-    let manager = get_terminal_manager();
-    let manager = manager.read().await;
-    let terminals = manager.list_terminals().await;
-
-    let response: Vec<TerminalResponse> = terminals
-        .into_iter()
-        .map(|t| TerminalResponse {
-            id: t.id,
-            name: t.name,
-            cwd: t.cwd,
-            status: format!("{:?}", t.status).to_lowercase(),
-            created_at: t.created_at,
-            exit_code: t.exit_code,
-        })
-        .collect();
-
-    Ok(Json(response))
+    // Terminal functionality removed - return empty list
+    Ok(Json(Vec::new()))
 }
 
 /// Query params for terminal logs.
@@ -2103,31 +2087,17 @@ fn default_tail() -> usize {
 }
 
 /// Get terminal logs.
+/// NOTE: Terminal functionality has been removed. Always returns not found.
 async fn get_terminal_logs(
     State(_state): State<Arc<AppState>>,
     Path(id): Path<String>,
-    Query(query): Query<TerminalLogsQuery>,
+    Query(_query): Query<TerminalLogsQuery>,
 ) -> AppResult<Json<Vec<TerminalLogEntry>>> {
-    use cortex_engine::tools::handlers::get_terminal_manager;
-
-    let manager = get_terminal_manager();
-    let manager = manager.read().await;
-
-    let logs = manager
-        .get_logs(&id, Some(query.tail))
-        .await
-        .map_err(|e| AppError::NotFound(format!("Terminal not found: {}", e)))?;
-
-    let response: Vec<TerminalLogEntry> = logs
-        .into_iter()
-        .map(|l| TerminalLogEntry {
-            timestamp: l.timestamp,
-            content: l.content,
-            stream: l.stream.to_string(),
-        })
-        .collect();
-
-    Ok(Json(response))
+    // Terminal functionality removed
+    Err(AppError::NotFound(format!(
+        "Terminal not found: {}. Terminal functionality has been removed.",
+        id
+    )))
 }
 
 // ============================================================================
