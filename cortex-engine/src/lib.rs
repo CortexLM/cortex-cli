@@ -143,6 +143,7 @@ pub use api_client::{
 };
 pub mod billing_client;
 pub mod github;
+pub mod jira;
 pub mod linear;
 pub mod mcp;
 
@@ -352,10 +353,18 @@ pub use github::{
 
 // Linear re-exports
 pub use linear::{
-    Comment as LinearComment, CommentsConnection as LinearCommentsConnection, Issue as LinearIssue,
+    Comment as LinearComment, CommentsConnection as LinearCommentsConnection,
+    CreateIssueInput as LinearCreateIssueInput, Issue as LinearIssue,
     IssueDetails as LinearIssueDetails, IssueState as LinearIssueState, LINEAR_OAUTH_AUTHORIZE,
     LINEAR_OAUTH_TOKEN, Label as LinearLabel, LabelsConnection as LinearLabelsConnection,
-    LinearClient, Team as LinearTeam, TeamInfo as LinearTeamInfo, User as LinearUser,
+    LinearClient, LinearRef, Team as LinearTeam, TeamInfo as LinearTeamInfo, User as LinearUser,
+    extract_linear_issues,
+};
+
+// Jira re-exports
+pub use jira::{
+    JiraClient, JiraComment, JiraCreateIssueInput, JiraIssue, JiraIssueDetails, JiraIssueType,
+    JiraPriority, JiraProject, JiraRef, JiraStatus, JiraTransition, JiraUser, extract_jira_issues,
 };
 
 // ACP re-exports
