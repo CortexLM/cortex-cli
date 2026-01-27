@@ -9,6 +9,7 @@ use serde_json::Value;
 
 use super::{ToolContext, ToolHandler, ToolResult};
 use crate::error::Result;
+use crate::tools::artifacts::{ArtifactConfig, process_tool_result};
 
 /// Handler for glob tool.
 pub struct GlobHandler;
@@ -70,7 +71,11 @@ impl ToolHandler for GlobHandler {
                 search_path.display()
             )))
         } else {
-            Ok(ToolResult::success(results.join("\n")))
+            let result = ToolResult::success(results.join("\n"));
+
+            // Process through artifact system for large results
+            let artifact_config = ArtifactConfig::default();
+            process_tool_result(result, &context.conversation_id, "Glob", &artifact_config)
         }
     }
 }

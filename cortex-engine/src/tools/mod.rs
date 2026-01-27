@@ -17,7 +17,16 @@
 //! // Execute any tool - Task and Batch are handled automatically
 //! let result = executor.execute("Read", args, context).await?;
 //! ```
+//!
+//! # Tool Artifacts
+//!
+//! When tools return large outputs (>32KB by default), the content is automatically
+//! truncated and the full output is saved to an artifact file. The agent can use
+//! the Read tool to access the full content if needed.
+//!
+//! See [`artifacts`] module for configuration and usage.
 
+pub mod artifacts;
 pub mod context;
 pub mod handlers;
 pub mod registry;
@@ -28,6 +37,11 @@ pub mod unified_executor;
 #[cfg(test)]
 mod tests;
 
+pub use artifacts::{
+    ARTIFACTS_SUBDIR, ArtifactConfig, ArtifactResult, DEFAULT_TRUNCATE_LINES,
+    DEFAULT_TRUNCATE_THRESHOLD, cleanup_old_artifacts, cleanup_session_artifacts, process_output,
+    process_tool_result,
+};
 pub use context::ToolContext;
 pub use handlers::*;
 pub use registry::ToolRegistry;
