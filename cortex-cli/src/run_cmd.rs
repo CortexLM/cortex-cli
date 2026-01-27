@@ -30,6 +30,7 @@ use std::time::Duration;
 /// Maximum file size for attachments (10MB)
 const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 
+use crate::styled_output::{print_success, print_warning};
 use cortex_common::resolve_model_alias;
 use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::{Session, list_sessions};
@@ -455,7 +456,7 @@ impl RunCli {
 
         // TODO: Implement full server attachment when cortex SDK client is available
         // For now, fall back to local execution with a warning
-        eprintln!("Warning: Server attachment not yet fully implemented, running locally");
+        print_warning("Server attachment not yet fully implemented. Running locally instead.");
         self.run_local(message, attachments, session_mode).await
     }
 
@@ -785,7 +786,7 @@ impl RunCli {
                     );
                 }
             } else {
-                eprintln!("Warning: Failed to copy to clipboard");
+                print_warning("Failed to copy to clipboard.");
             }
         }
 
@@ -800,10 +801,10 @@ impl RunCli {
             let share_manager = ShareManager::new();
             match share_manager.share(&session_id).await {
                 Ok(shared) => {
-                    eprintln!("✓ Session shared: {}", shared.url);
+                    print_success(&format!("Session shared: {}", shared.url));
                 }
                 Err(e) => {
-                    eprintln!("Warning: Failed to share session: {}", e);
+                    print_warning(&format!("Failed to share session: {}", e));
                 }
             }
         }

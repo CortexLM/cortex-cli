@@ -69,6 +69,7 @@ pub mod pr_cmd;
 pub mod run_cmd;
 pub mod scrape_cmd;
 pub mod stats_cmd;
+pub mod styled_output;
 pub mod uninstall_cmd;
 pub mod upgrade_cmd;
 

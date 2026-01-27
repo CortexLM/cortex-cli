@@ -1,5 +1,6 @@
 //! Login command handlers.
 
+use crate::styled_output::{print_dim, print_error, print_info, print_success, print_warning};
 use cortex_common::CliConfigOverrides;
 use cortex_login::{
     AuthMode, CredentialsStoreMode, SecureAuthData, load_auth_with_fallback, logout_with_fallback,
@@ -25,8 +26,8 @@ fn check_duplicate_config_overrides(config_overrides: &CliConfigOverrides) {
     }
 
     if has_duplicates {
-        eprintln!(
-            "Warning: Duplicate config override keys detected. Only the last value for each key will be used."
+        print_warning(
+            "Duplicate config override keys detected. Only the last value for each key will be used.",
         );
     }
 }
@@ -53,20 +54,20 @@ pub async fn run_login_with_api_key(config_overrides: CliConfigOverrides, api_ke
         Ok(mode) => {
             match mode {
                 CredentialsStoreMode::Keyring => {
-                    eprintln!("Successfully logged in (credentials stored in system keyring)");
+                    print_success("Logged in successfully. Credentials stored in system keyring.");
                 }
                 CredentialsStoreMode::EncryptedFile => {
-                    eprintln!("Successfully logged in (credentials stored in encrypted file)");
-                    eprintln!("Note: System keyring unavailable, using encrypted file storage");
+                    print_success("Logged in successfully. Credentials stored in encrypted file.");
+                    print_dim("System keyring unavailable, using encrypted file storage.");
                 }
                 CredentialsStoreMode::File => {
-                    eprintln!("Successfully logged in (legacy storage)");
+                    print_success("Logged in successfully (legacy storage).");
                 }
             }
             std::process::exit(0);
         }
         Err(e) => {
-            eprintln!("Error logging in: {e}");
+            print_error(&format!("Login failed: {e}"));
             std::process::exit(1);
         }
     }
@@ -92,11 +93,11 @@ pub async fn run_login_with_device_code(
 
     match cortex_login::run_device_code_login(opts).await {
         Ok(()) => {
-            eprintln!("Successfully logged in");
+            print_success("Logged in successfully.");
             std::process::exit(0);
         }
         Err(e) => {
-            eprintln!("Error logging in with device code: {e}");
+            print_error(&format!("Login failed: {e}"));
             std::process::exit(1);
         }
     }
@@ -112,27 +113,30 @@ pub async fn run_login_status(config_overrides: CliConfigOverrides) -> ! {
         Ok(Some(auth)) => match auth.mode {
             AuthMode::ApiKey => {
                 if let Some(key) = auth.get_token() {
-                    eprintln!("Logged in using an API key - {}", safe_format_key(key));
+                    print_success(&format!(
+                        "Logged in using an API key: {}",
+                        safe_format_key(key)
+                    ));
                     std::process::exit(0);
                 } else {
-                    eprintln!("Logged in but no token available");
+                    print_warning("Logged in but no token available.");
                     std::process::exit(1);
                 }
             }
             AuthMode::OAuth => {
-                eprintln!("Logged in using OAuth");
+                print_success("Logged in using OAuth.");
                 if auth.is_expired() {
-                    eprintln!("(token may be expired)");
+                    print_warning("Token may be expired.");
                 }
                 std::process::exit(0);
             }
         },
         Ok(None) => {
-            eprintln!("Not logged in");
+            print_info("Not logged in.");
             std::process::exit(1);
         }
         Err(e) => {
-            eprintln!("Error checking login status: {e}");
+            print_error(&format!("Failed to check login status: {e}"));
             std::process::exit(1);
         }
     }
@@ -162,18 +166,18 @@ pub async fn run_logout(config_overrides: CliConfigOverrides, skip_confirmation:
                 if std::io::stdin().read_line(&mut input).is_ok() {
                     let input = input.trim().to_lowercase();
                     if input != "y" && input != "yes" {
-                        eprintln!("Logout cancelled.");
+                        print_info("Logout cancelled.");
                         std::process::exit(0);
                     }
                 }
             }
         }
         Ok(None) => {
-            eprintln!("Not logged in");
+            print_info("Not logged in.");
             std::process::exit(0);
         }
         Err(e) => {
-            eprintln!("Error checking login status: {e}");
+            print_error(&format!("Failed to check login status: {e}"));
             std::process::exit(1);
         }
     }
@@ -183,15 +187,15 @@ pub async fn run_logout(config_overrides: CliConfigOverrides, skip_confirmation:
     // may have stored them in encrypted file when keyring was unavailable
     match logout_with_fallback(&cortex_home) {
         Ok(true) => {
-            eprintln!("Successfully logged out");
+            print_success("Logged out successfully. Credentials have been removed.");
             std::process::exit(0);
         }
         Ok(false) => {
-            eprintln!("Not logged in");
+            print_info("Not logged in.");
             std::process::exit(0);
         }
         Err(e) => {
-            eprintln!("Error logging out: {e}");
+            print_error(&format!("Failed to log out: {e}"));
             std::process::exit(1);
         }
     }
@@ -202,24 +206,24 @@ pub fn read_api_key_from_stdin() -> String {
     let mut stdin = std::io::stdin();
 
     if stdin.is_terminal() {
-        eprintln!(
-            "--with-api-key expects the API key on stdin. Try piping it, e.g. \
-            `printenv OPENAI_API_KEY | cortex login --with-api-key`."
+        print_error(
+            "The --with-api-key flag expects input from stdin. Try piping it: \
+             `printenv OPENAI_API_KEY | cortex login --with-api-key`",
         );
         std::process::exit(1);
     }
 
-    eprintln!("Reading API key from stdin...");
+    print_info("Reading API key from stdin...");
 
     let mut buffer = String::new();
     if let Err(err) = stdin.read_to_string(&mut buffer) {
-        eprintln!("Failed to read API key from stdin: {err}");
+        print_error(&format!("Failed to read API key from stdin: {err}"));
         std::process::exit(1);
     }
 
     let api_key = buffer.trim().to_string();
     if api_key.is_empty() {
-        eprintln!("No API key provided via stdin.");
+        print_error("No API key provided via stdin.");
         std::process::exit(1);
     }
 

@@ -5,6 +5,7 @@
 //! - `cortex github run` - Run GitHub agent in Actions context
 //! - `cortex github status` - Check installation status
 
+use crate::styled_output::{print_error, print_success, print_warning};
 use anyhow::{Context, Result, bail};
 use clap::Parser;
 use std::path::PathBuf;
@@ -583,19 +584,19 @@ async fn run_status(args: StatusArgs) -> Result<()> {
     println!();
 
     if !status.is_git_repo {
-        eprintln!("\x1b[1;33mWarning:\x1b[0m Not a git repository");
+        print_warning("Not a git repository.");
         println!("   Run this command from a git repository root.");
         std::process::exit(1);
     }
 
     if !status.github_dir_exists {
-        eprintln!("\x1b[1;31mError:\x1b[0m .github directory not found");
+        print_error(".github directory not found.");
         println!("   Run `cortex github install` to set up GitHub Actions.");
         std::process::exit(1);
     }
 
     if status.workflow_installed {
-        println!("Cortex workflow installed");
+        print_success("Cortex workflow is installed.");
         if let Some(ref path) = status.workflow_path {
             println!("   Path: {}", path.display());
         }
@@ -605,7 +606,7 @@ async fn run_status(args: StatusArgs) -> Result<()> {
             println!("  • {}", feature);
         }
     } else {
-        eprintln!("\x1b[1;31mError:\x1b[0m Cortex workflow not found");
+        print_error("Cortex workflow not found.");
         println!("   Run `cortex github install` to set up GitHub Actions.");
         std::process::exit(1);
     }

@@ -9,6 +9,7 @@
 //! - Show what would be deleted (dry-run mode)
 //! - Create backup before removal
 
+use crate::styled_output::{print_info, print_warning};
 use anyhow::{Context, Result, bail};
 use clap::Parser;
 use std::collections::HashMap;
@@ -163,9 +164,8 @@ impl UninstallCli {
         println!("Total space to free: {}", format_size(total_size));
 
         if has_sudo_items {
-            eprintln!(
-                "\n\x1b[1;33mWarning:\x1b[0m Some items require elevated privileges to remove."
-            );
+            println!();
+            print_warning("Some items require elevated privileges to remove.");
             println!("   You may be prompted for your password.");
         }
 
@@ -177,13 +177,13 @@ impl UninstallCli {
 
         // Backup if requested
         if self.backup {
-            println!("\nCreating backup...");
+            print_info("Creating backup...");
             if let Err(e) = create_backup(&items_to_remove) {
-                eprintln!("Warning: Failed to create backup: {e}");
+                print_warning(&format!("Failed to create backup: {e}"));
                 if !self.force && !self.yes {
                     println!("Continue without backup? [y/N]");
                     if !prompt_yes_no()? {
-                        println!("Uninstall cancelled.");
+                        print_info("Uninstall cancelled.");
                         return Ok(());
                     }
                 }
@@ -224,9 +224,9 @@ impl UninstallCli {
             .iter()
             .any(|i| i.category == RemovalCategory::Completions)
         {
-            println!("\nCleaning shell configuration...");
+            print_info("Cleaning shell configuration...");
             if let Err(e) = clean_shell_completions() {
-                eprintln!("  Warning: Failed to clean shell config: {e}");
+                print_warning(&format!("Failed to clean shell config: {e}"));
             }
         }
 
@@ -237,7 +237,8 @@ impl UninstallCli {
         println!("  Space freed: {}", format_size(total_size));
 
         if !errors.is_empty() {
-            eprintln!("\n\x1b[1;33mWarning:\x1b[0m Some items could not be removed:");
+            println!();
+            print_warning("Some items could not be removed:");
             for (path, error) in &errors {
                 println!("    {} - {error}", path.display());
             }
