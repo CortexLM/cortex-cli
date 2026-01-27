@@ -289,8 +289,9 @@ struct InteractiveArgs {
     #[arg(long, hide = true)]
     debug: bool,
 
-    /// Initial prompt (if no subcommand)
-    #[arg(trailing_var_arg = true)]
+    /// Initial prompt (if no subcommand).
+    /// Prompts starting with a dash (e.g., "--help explain this") are supported.
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     prompt: Vec<String>,
 }
 

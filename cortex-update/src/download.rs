@@ -58,10 +58,36 @@ pub struct Downloader {
 }
 
 impl Downloader {
-    /// Create a new downloader.
+    /// Create a new downloader with a secure temporary directory.
+    ///
+    /// Uses a randomly-named subdirectory to prevent symlink attacks and
+    /// predictable file name exploits.
     pub fn new(client: CortexSoftwareClient) -> UpdateResult<Self> {
-        let temp_dir = std::env::temp_dir().join("cortex-update");
-        std::fs::create_dir_all(&temp_dir)?;
+        // Use a random suffix to prevent predictable temp directory names
+        // This mitigates symlink attacks where an attacker pre-creates
+        // files with expected names
+        let random_suffix: u64 = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos() as u64)
+            .unwrap_or(0)
+            ^ std::process::id() as u64;
+
+        let temp_dir = std::env::temp_dir().join(format!("cortex-update-{:x}", random_suffix));
+
+        // Create with restrictive permissions on Unix
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            std::fs::DirBuilder::new()
+                .mode(0o700) // Owner-only access
+                .recursive(true)
+                .create(&temp_dir)?;
+        }
+
+        #[cfg(not(unix))]
+        {
+            std::fs::create_dir_all(&temp_dir)?;
+        }
 
         Ok(Self { client, temp_dir })
     }

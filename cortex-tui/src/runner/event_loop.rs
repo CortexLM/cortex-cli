@@ -1634,6 +1634,17 @@ impl EventLoop {
                     }
                 }
 
+                // Handle Copy action specially since it needs terminal access
+                // This handles both Ctrl+C (when text selected) and Ctrl+Shift+C
+                if action == KeyAction::Copy {
+                    if self.app_state.text_selection.has_selection() {
+                        self.copy_selection_to_clipboard(terminal)?;
+                        self.app_state.text_selection.clear();
+                    }
+                    self.render(terminal)?;
+                    return Ok(());
+                }
+
                 // Forward key events to input widget when focused and no action mapped
                 // This allows character input, backspace, delete, etc. to work
                 if context == ActionContext::Input && action == KeyAction::None {

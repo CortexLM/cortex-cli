@@ -60,10 +60,13 @@ impl std::fmt::Display for OutputFormat {
 
 /// Run CLI command for non-interactive execution.
 #[derive(Debug, Parser)]
+#[command(allow_hyphen_values = true)]
 pub struct RunCli {
     /// Message to send to the AI agent.
     /// Multiple arguments are joined with spaces.
-    #[arg(trailing_var_arg = true)]
+    /// Note: Prompts starting with a dash (e.g., "--help explain this flag")
+    /// are supported and won't be interpreted as flags.
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     pub message: Vec<String>,
 
     /// Execute a predefined command instead of a prompt.
@@ -143,6 +146,11 @@ pub struct RunCli {
     /// Working directory override.
     #[arg(long = "cwd", value_name = "DIR")]
     pub cwd: Option<PathBuf>,
+
+    /// Additional directories that should be writable.
+    /// Can be specified multiple times to add multiple directories.
+    #[arg(long = "add-dir", value_name = "DIR", action = clap::ArgAction::Append)]
+    pub add_dir: Vec<PathBuf>,
 
     /// Enable verbose/debug output.
     #[arg(long = "verbose", short = 'v')]
@@ -646,6 +654,8 @@ impl RunCli {
 
                 // Output as a single JSON line (JSONL format)
                 println!("{}", serde_json::to_string(&event_json)?);
+                // Flush immediately for piped output to ensure streaming works
+                io::stdout().flush()?;
             }
 
             match &event.msg {
