@@ -4203,9 +4203,6 @@ impl EventLoop {
                                         "mention" => "/mention <file|symbol>",
                                         "tokens" => "/tokens <number>",
                                         "goto" => "/goto <message number>",
-                                        "mcp-add" => "/mcp add <server-name>",
-                                        "mcp-remove" => "/mcp remove <server-name>",
-                                        "mcp-auth" => "/mcp-auth <server>",
                                         "delete" => "/delete <session-id>",
                                         "eval" => "/eval <expression>",
                                         _ => &cmd_name,
@@ -4692,7 +4689,7 @@ impl EventLoop {
         use crate::interactive::builders::{
             LoginFlowState, build_already_logged_in_selector, build_login_selector,
         };
-        use cortex_login::{CredentialsStoreMode, load_auth};
+        use cortex_login::{CredentialsStoreMode, load_auth, logout_with_fallback};
 
         // Get cortex home directory
         let cortex_home = match dirs::home_dir() {
@@ -4709,6 +4706,12 @@ impl EventLoop {
                 let interactive = build_already_logged_in_selector();
                 self.app_state.enter_interactive_mode(interactive);
                 return;
+            } else {
+                // Session is expired - delete the expired token so user won't appear as "logged in"
+                tracing::info!("Detected expired session, removing stale credentials");
+                if let Err(e) = logout_with_fallback(&cortex_home) {
+                    tracing::warn!("Failed to remove expired credentials: {}", e);
+                }
             }
         }
 
@@ -6074,32 +6077,58 @@ impl EventLoop {
             }
             InteractiveAction::McpServerAction => {
                 // Handle MCP server selection
-                if item_id == "__add__" {
-                    // Show add server form
-                    self.app_state
-                        .toasts
-                        .info("Use /mcp add <name> <command> [args] to add a server");
-                    return false;
-                }
+                match item_id.as_str() {
+                    "__add__" => {
+                        // Open the MCP Manager modal for adding a server interactively
+                        use crate::modal::McpManagerModal;
+                        let servers = self.app_state.mcp_servers.clone();
+                        let mut modal = McpManagerModal::new(servers);
+                        // Trigger add mode by sending 'a' key
+                        modal.handle_key(crossterm::event::KeyEvent::new(
+                            crossterm::event::KeyCode::Char('a'),
+                            crossterm::event::KeyModifiers::empty(),
+                        ));
+                        self.modal_stack.push(Box::new(modal));
+                        return false;
+                    }
+                    "__tools__" => {
+                        // Show all MCP tools
+                        self.handle_mcp_tools();
+                        return false;
+                    }
+                    "__reload__" => {
+                        // Reload all servers
+                        self.app_state.toasts.info("Reloading all MCP servers...");
+                        // TODO: Actually reload via MCP integration
+                        return false;
+                    }
+                    id if id.starts_with("__sep_") => {
+                        // Skip separators - stay in interactive mode
+                        return true;
+                    }
+                    _ => {
+                        // Find the selected server and show its actions in the modal
+                        let server = self
+                            .app_state
+                            .mcp_servers
+                            .iter()
+                            .find(|s| s.name == item_id)
+                            .cloned();
 
-                // Find the selected server and toggle its state
-                let server = self
-                    .app_state
-                    .mcp_servers
-                    .iter()
-                    .find(|s| s.name == item_id);
-
-                if let Some(server) = server {
-                    // For now show the server status, actual start/stop would need MCP integration
-                    let status_text = server.status.text();
-                    self.app_state.toasts.info(&format!(
-                        "{}: {} ({} tools)",
-                        item_id, status_text, server.tool_count
-                    ));
-                } else {
-                    self.app_state
-                        .toasts
-                        .error(&format!("Server not found: {}", item_id));
+                        if let Some(server) = server {
+                            // Open server actions panel
+                            let actions =
+                                crate::interactive::builders::mcp::build_mcp_server_actions(
+                                    &server,
+                                );
+                            self.app_state.enter_interactive_mode(actions);
+                            return true; // Stay in interactive mode
+                        } else {
+                            self.app_state
+                                .toasts
+                                .error(&format!("Server not found: {}", item_id));
+                        }
+                    }
                 }
                 return false;
             }
@@ -6418,6 +6447,60 @@ impl EventLoop {
                                 self.app_state.agent_creation_config = None;
                                 self.app_state.agent_creation_location = None;
                                 self.app_state.agent_creation_mode = None;
+                            }
+                            _ => {}
+                        }
+                    }
+                    _ if custom_action.starts_with("mcp:") => {
+                        // Handle MCP server actions - format: "mcp:<server_name>"
+                        let server_name = custom_action.strip_prefix("mcp:").unwrap_or("");
+                        match item_id.as_str() {
+                            "start" => {
+                                self.app_state
+                                    .toasts
+                                    .info(&format!("Starting {}...", server_name));
+                                // TODO: Actually start the server via MCP integration
+                            }
+                            "stop" => {
+                                self.app_state
+                                    .toasts
+                                    .info(&format!("Stopping {}...", server_name));
+                                // TODO: Actually stop the server via MCP integration
+                            }
+                            "restart" => {
+                                self.app_state
+                                    .toasts
+                                    .info(&format!("Restarting {}...", server_name));
+                                // TODO: Actually restart the server via MCP integration
+                            }
+                            "auth" => {
+                                // Open the MCP Manager modal in auth mode for this server
+                                use crate::modal::McpManagerModal;
+                                let servers = self.app_state.mcp_servers.clone();
+                                let mut modal = McpManagerModal::new(servers);
+                                // Trigger auth mode by sending 'k' key
+                                modal.handle_key(crossterm::event::KeyEvent::new(
+                                    crossterm::event::KeyCode::Char('k'),
+                                    crossterm::event::KeyModifiers::empty(),
+                                ));
+                                self.modal_stack.push(Box::new(modal));
+                            }
+                            "logs" => {
+                                self.handle_mcp_logs(server_name);
+                            }
+                            "remove" => {
+                                // Find and remove the server
+                                if let Some(pos) = self
+                                    .app_state
+                                    .mcp_servers
+                                    .iter()
+                                    .position(|s| s.name == server_name)
+                                {
+                                    self.app_state.mcp_servers.remove(pos);
+                                    self.app_state
+                                        .toasts
+                                        .success(&format!("Removed MCP server: {}", server_name));
+                                }
                             }
                             _ => {}
                         }

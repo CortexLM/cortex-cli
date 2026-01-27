@@ -52,7 +52,7 @@ use crate::session::CortexSession;
 
 use anyhow::Result;
 use cortex_engine::Config;
-use cortex_login::{CredentialsStoreMode, load_auth};
+use cortex_login::{CredentialsStoreMode, load_auth, logout_with_fallback};
 use cortex_protocol::ConversationId;
 use std::path::PathBuf;
 use tracing;
@@ -487,7 +487,11 @@ impl AppRunner {
                 AuthStatus::Authenticated
             }
             Ok(Some(_)) => {
-                // Token expired
+                // Token expired - delete stale credentials so user doesn't appear as "logged in"
+                tracing::info!("Token expired, removing stale credentials");
+                if let Err(e) = logout_with_fallback(&cortex_home) {
+                    tracing::warn!("Failed to remove expired credentials: {}", e);
+                }
                 AuthStatus::Expired
             }
             Ok(None) => {
@@ -524,6 +528,10 @@ impl AppRunner {
                     tracing::warn!(
                         "Server rejected authentication - session may have been revoked"
                     );
+                    // Delete the invalidated credentials
+                    if let Err(e) = logout_with_fallback(&cortex_home) {
+                        tracing::warn!("Failed to remove invalidated credentials: {}", e);
+                    }
                     auth_status = AuthStatus::Expired;
                 }
                 Err(e) => {

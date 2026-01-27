@@ -155,11 +155,12 @@ impl CommandExecutor {
             "tokens" | "max-tokens" => self.cmd_tokens(cmd),
 
             // ============ MCP ============
+            // All MCP commands redirect to the interactive panel
             "mcp" => self.cmd_mcp(cmd),
-            "mcp-tools" | "tools" | "lt" => CommandResult::Async("mcp-tools".to_string()),
-            "mcp-auth" | "auth" => self.cmd_mcp_auth(cmd),
-            "mcp-reload" | "reload" => CommandResult::Async("mcp-reload".to_string()),
-            "mcp-logs" => self.cmd_mcp_logs(cmd),
+            "mcp-tools" | "tools" | "lt" => CommandResult::OpenModal(ModalType::McpManager),
+            "mcp-auth" | "auth" => CommandResult::OpenModal(ModalType::McpManager),
+            "mcp-reload" | "reload" => CommandResult::OpenModal(ModalType::McpManager),
+            "mcp-logs" => CommandResult::OpenModal(ModalType::McpManager),
 
             // ============ DEBUG ============
             "debug" | "dbg" => self.cmd_debug(cmd),
@@ -565,40 +566,19 @@ impl CommandExecutor {
 
     // ========== MCP ==========
 
-    fn cmd_mcp(&self, cmd: &ParsedCommand) -> CommandResult {
-        match cmd.first_arg() {
-            None | Some("list") => CommandResult::OpenModal(ModalType::McpManager),
-            Some("add") => {
-                if let Some(server) = cmd.arg(1) {
-                    CommandResult::Async(format!("mcp:add:{}", server))
-                } else {
-                    CommandResult::OpenModal(ModalType::Form("mcp-add".to_string()))
-                }
-            }
-            Some("remove") => {
-                if let Some(server) = cmd.arg(1) {
-                    CommandResult::Async(format!("mcp:remove:{}", server))
-                } else {
-                    CommandResult::OpenModal(ModalType::Form("mcp-remove".to_string()))
-                }
-            }
-            Some("status") => CommandResult::Async("mcp:status".to_string()),
-            _ => {
-                CommandResult::Message("Usage: /mcp [list|add|remove|status] [server]".to_string())
-            }
-        }
+    fn cmd_mcp(&self, _cmd: &ParsedCommand) -> CommandResult {
+        // Always open the interactive MCP panel - all management is centralized there
+        CommandResult::OpenModal(ModalType::McpManager)
     }
 
-    fn cmd_mcp_auth(&self, cmd: &ParsedCommand) -> CommandResult {
-        match cmd.first_arg() {
-            Some(server) => CommandResult::Async(format!("mcp:auth:{}", server)),
-            None => CommandResult::OpenModal(ModalType::Form("mcp-auth".to_string())),
-        }
+    fn cmd_mcp_auth(&self, _cmd: &ParsedCommand) -> CommandResult {
+        // Deprecated: redirect to interactive MCP panel
+        CommandResult::OpenModal(ModalType::McpManager)
     }
 
-    fn cmd_mcp_logs(&self, cmd: &ParsedCommand) -> CommandResult {
-        let server = cmd.first_arg().unwrap_or("all");
-        CommandResult::Async(format!("mcp:logs:{}", server))
+    fn cmd_mcp_logs(&self, _cmd: &ParsedCommand) -> CommandResult {
+        // Deprecated: redirect to interactive MCP panel
+        CommandResult::OpenModal(ModalType::McpManager)
     }
 
     // ========== DEBUG ==========
@@ -980,22 +960,23 @@ mod tests {
             CommandResult::OpenModal(ModalType::McpManager)
         ));
 
+        // All mcp subcommands now redirect to the interactive panel
         let result = executor.execute_str("/mcp status");
         assert!(matches!(
             result,
-            CommandResult::Async(ref s) if s == "mcp:status"
+            CommandResult::OpenModal(ModalType::McpManager)
         ));
 
         let result = executor.execute_str("/mcp add myserver");
         assert!(matches!(
             result,
-            CommandResult::Async(ref s) if s == "mcp:add:myserver"
+            CommandResult::OpenModal(ModalType::McpManager)
         ));
 
         let result = executor.execute_str("/mcp add");
         assert!(matches!(
             result,
-            CommandResult::OpenModal(ModalType::Form(_))
+            CommandResult::OpenModal(ModalType::McpManager)
         ));
     }
 
