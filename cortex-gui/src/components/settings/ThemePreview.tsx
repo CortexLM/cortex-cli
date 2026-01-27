@@ -330,7 +330,7 @@ function ThemeCard(props: ThemeCardProps) {
         border: props.isSelected 
           ? "2px solid var(--jb-border-focus)" 
           : props.isPreviewing 
-            ? "2px solid var(--fabric-accent)" 
+            ? "2px solid var(--cortex-accent)" 
             : "2px solid var(--jb-border-default)",
         background: props.isSelected 
           ? "color-mix(in srgb, var(--jb-border-focus) 5%, var(--jb-panel))"
@@ -391,7 +391,7 @@ function ThemeCard(props: ThemeCardProps) {
           "align-items": "center",
           gap: "6px",
           padding: "6px 12px",
-          background: "var(--fabric-accent)",
+          background: "var(--cortex-accent)",
           color: "#fff",
           "font-size": "12px",
           "font-weight": "500",
@@ -522,11 +522,11 @@ export function ThemePreview() {
           display: "flex",
           "align-items": "center",
           "justify-content": "center",
-          background: "color-mix(in srgb, var(--fabric-accent) 15%, var(--jb-panel))",
-          border: "1px solid var(--fabric-accent)",
+          background: "color-mix(in srgb, var(--cortex-accent) 15%, var(--jb-panel))",
+          border: "1px solid var(--cortex-accent)",
         }}>
           <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-            <span style={{ display: "flex", color: "var(--fabric-accent)" }}>
+            <span style={{ display: "flex", color: "var(--cortex-accent)" }}>
               <svg style={{ width: "16px", height: "16px" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

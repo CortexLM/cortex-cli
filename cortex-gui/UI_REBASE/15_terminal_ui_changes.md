@@ -2,7 +2,7 @@
 
 **Date:** 2025-12-26  
 **Source:** VS Code Terminal UI Analysis (`15_terminal_ui.md`)  
-**Target:** Fabric Desktop Terminal Components
+**Target:** Cortex Desktop Terminal Components
 
 ---
 
@@ -89,7 +89,7 @@ Created comprehensive CSS file with all VS Code terminal specifications:
 
 **Changes:**
 - Added import for `@/styles/terminal.css`
-- Applied `fabric-terminal-panel` and `terminal-outer-container` classes to main container
+- Applied `cortex-terminal-panel` and `terminal-outer-container` classes to main container
 - Updated background to use `--vscode-terminal-background` with fallback
 - Updated border to use `--vscode-terminal-border` with fallback
 - Added `terminal-wrapper` class to content area
@@ -121,7 +121,7 @@ Created comprehensive CSS file with all VS Code terminal specifications:
 
 **Changes:**
 - Added import for `@/styles/terminal.css`
-- Added `simple-find-part-wrapper` and `fabric-terminal-find` classes
+- Added `simple-find-part-wrapper` and `cortex-terminal-find` classes
 - Added `result-count` class conditionally when matches found
 - Set z-index to 33 (VS Code find widget z-index)
 - Updated background to use `--vscode-inlineChat-background` with fallback
@@ -132,7 +132,7 @@ Created comprehensive CSS file with all VS Code terminal specifications:
 
 **Changes:**
 - Added import for `@/styles/terminal.css`
-- Added `terminal-hover-target` and `fabric-terminal-suggest` classes
+- Added `terminal-hover-target` and `cortex-terminal-suggest` classes
 - Set z-index to 33 (VS Code terminal-hover-target z-index)
 - Updated background to use `--vscode-inlineChat-background` with fallback
 - Updated border to use `--vscode-terminal-border` with fallback

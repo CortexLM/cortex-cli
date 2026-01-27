@@ -449,7 +449,7 @@ export function PromptInput() {
           value={input()}
           onInput={handleInput}
           onKeyDown={handleKeyDown}
-          placeholder="Message Fabric... (type / for commands)"
+          placeholder="Message Cortex... (type / for commands)"
           rows={1}
           style={{
             width: "100%",

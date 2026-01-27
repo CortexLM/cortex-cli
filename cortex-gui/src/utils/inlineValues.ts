@@ -1,5 +1,5 @@
 /**
- * Inline Values for Debug in Fabric IDE
+ * Inline Values for Debug in Cortex IDE
  * Shows variable values inline in the editor during debugging
  */
 
@@ -900,7 +900,7 @@ export function getInlineValueStyles(): string {
  * Inject inline value styles into the document
  */
 export function injectInlineValueStyles(): void {
-  const styleId = 'fabric-inline-values-styles';
+  const styleId = 'cortex-inline-values-styles';
   
   // Check if already injected
   if (document.getElementById(styleId)) {

@@ -1,4 +1,4 @@
-//! Fabric OpenTelemetry - Telemetry integration for Cortex CLI.
+//! Cortex OpenTelemetry - Telemetry integration for Cortex CLI.
 //!
 //! This module provides optional OpenTelemetry integration for
 //! tracing, metrics, and logging.

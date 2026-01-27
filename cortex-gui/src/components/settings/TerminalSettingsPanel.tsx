@@ -254,7 +254,7 @@ export function TerminalSettingsPanel(props: TerminalSettingsPanelProps) {
             }}
           >
             <div class="flex gap-2 mb-1">
-              <span style={{ color: currentThemeDef().theme.green }}>user@fabric</span>
+              <span style={{ color: currentThemeDef().theme.green }}>user@cortex</span>
               <span style={{ color: currentThemeDef().theme.blue }}>~/projects</span>
               <span style={{ color: currentThemeDef().theme.foreground }}>$</span>
             </div>

@@ -1,3 +1,3 @@
-//! PTY utilities for Fabric.
+//! PTY utilities for Cortex.
 
 // Placeholder - to be implemented

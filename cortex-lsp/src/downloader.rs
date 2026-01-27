@@ -20,7 +20,7 @@ use tokio::process::Command;
 use tracing::{debug, info};
 
 /// Default directory for storing LSP servers.
-const LSP_SERVERS_DIR: &str = ".fabric/lsp-servers";
+const LSP_SERVERS_DIR: &str = ".cortex/lsp-servers";
 
 /// Progress callback type for download progress reporting.
 pub type ProgressCallback = Box<dyn Fn(u64, u64) + Send + Sync>;

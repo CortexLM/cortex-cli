@@ -1953,7 +1953,7 @@ interface VSCodeTasksFile {
 }
 
 /**
- * Converts a VS Code task to Fabric TaskConfig format
+ * Converts a VS Code task to Cortex TaskConfig format
  */
 const convertVSCodeTask = (vscodeTask: VSCodeTask, cwd: string, globalInputs?: TaskInputVariable[]): TaskConfig => {
   // Determine the command - VS Code uses 'command' for shell tasks, 'script' for npm tasks
@@ -4043,11 +4043,11 @@ export const TasksProvider: ParentComponent = (props) => {
       saveTasksForReconnection();
     };
 
-    window.addEventListener("fabric:project_opened", handleProjectOpen);
-    window.addEventListener("fabric:terminal_status", handleTerminalStatus);
-    window.addEventListener("fabric:terminal_output", handleTerminalOutput);
-    window.addEventListener("fabric:file_saved", handleFileSavedEvent);
-    window.addEventListener("fabric:file_changed", handleFileChangedEvent);
+    window.addEventListener("cortex:project_opened", handleProjectOpen);
+    window.addEventListener("cortex:terminal_status", handleTerminalStatus);
+    window.addEventListener("cortex:terminal_output", handleTerminalOutput);
+    window.addEventListener("cortex:file_saved", handleFileSavedEvent);
+    window.addEventListener("cortex:file_changed", handleFileChangedEvent);
     window.addEventListener("tasks:open-run-dialog", handleOpenRunDialog);
     window.addEventListener("tasks:open-panel", handleOpenPanel);
     window.addEventListener("tasks:open-config-editor", handleOpenConfigEditor);
@@ -4064,11 +4064,11 @@ export const TasksProvider: ParentComponent = (props) => {
     setTimeout(() => reconnectTasks(), 1500);
 
     onCleanup(() => {
-      window.removeEventListener("fabric:project_opened", handleProjectOpen);
-      window.removeEventListener("fabric:terminal_status", handleTerminalStatus);
-      window.removeEventListener("fabric:terminal_output", handleTerminalOutput);
-      window.removeEventListener("fabric:file_saved", handleFileSavedEvent);
-      window.removeEventListener("fabric:file_changed", handleFileChangedEvent);
+      window.removeEventListener("cortex:project_opened", handleProjectOpen);
+      window.removeEventListener("cortex:terminal_status", handleTerminalStatus);
+      window.removeEventListener("cortex:terminal_output", handleTerminalOutput);
+      window.removeEventListener("cortex:file_saved", handleFileSavedEvent);
+      window.removeEventListener("cortex:file_changed", handleFileChangedEvent);
       window.removeEventListener("tasks:open-run-dialog", handleOpenRunDialog);
       window.removeEventListener("tasks:open-panel", handleOpenPanel);
       window.removeEventListener("tasks:open-config-editor", handleOpenConfigEditor);

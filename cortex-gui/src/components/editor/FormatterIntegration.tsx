@@ -280,7 +280,7 @@ export function setupFormatterIntegration(options: FormatterIntegrationOptions):
 
   // Add Format Document action (Shift+Alt+F)
   const formatDocumentAction = editor.addAction({
-    id: "fabric.formatDocument",
+    id: "cortex.formatDocument",
     label: "Format Document",
     keybindings: [monaco.KeyMod.Shift | monaco.KeyMod.Alt | monaco.KeyCode.KeyF],
     contextMenuGroupId: "1_modification",
@@ -293,7 +293,7 @@ export function setupFormatterIntegration(options: FormatterIntegrationOptions):
 
   // Add Format Selection action
   const formatSelectionAction = editor.addAction({
-    id: "fabric.formatSelection",
+    id: "cortex.formatSelection",
     label: "Format Selection",
     keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyK, monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyF],
     contextMenuGroupId: "1_modification",
@@ -306,7 +306,7 @@ export function setupFormatterIntegration(options: FormatterIntegrationOptions):
 
   // Format with Prettier action
   const formatWithPrettierAction = editor.addAction({
-    id: "fabric.formatWithPrettier",
+    id: "cortex.formatWithPrettier",
     label: "Format Document with Prettier",
     contextMenuGroupId: "1_modification",
     contextMenuOrder: 1.7,

@@ -2,7 +2,7 @@
  * Application configuration for API connections
  */
 
-// Default API base URL for the Fabric SDK connection
+// Default API base URL for the Cortex SDK connection
 // This can be updated at runtime if needed
 let apiBaseUrl = "http://localhost:3000";
 

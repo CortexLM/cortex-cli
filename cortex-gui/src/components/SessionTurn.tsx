@@ -43,7 +43,7 @@ function CopyButton(props: { text: string }) {
       size="sm"
       tooltip={copied() ? "Copied!" : "Copy message"}
       style={{
-        color: copied() ? "var(--fabric-success)" : "var(--jb-text-muted-color)",
+        color: copied() ? "var(--cortex-success)" : "var(--jb-text-muted-color)",
       }}
     >
       <Show when={copied()} fallback={<Icon name="copy" size={14} />}>

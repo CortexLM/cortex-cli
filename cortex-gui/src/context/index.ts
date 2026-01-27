@@ -433,7 +433,7 @@ export {
   type HttpSettings,
   type CommandPaletteSettings,
   type ExtensionSettingsMap,
-  type FabricSettings,
+  type CortexSettings,
   type SemanticHighlightingSettings,
   type InlayHintsSettings,
   type CodeLensSettings,

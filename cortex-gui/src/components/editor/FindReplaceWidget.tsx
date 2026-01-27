@@ -1,5 +1,5 @@
 /**
- * FindReplaceWidget - Advanced Find & Replace Component for Fabric IDE
+ * FindReplaceWidget - Advanced Find & Replace Component for Cortex IDE
  * 
  * Features:
  * - Search with history navigation
@@ -131,7 +131,7 @@ const inputStyle = (hasError: boolean): JSX.CSSProperties => ({
   "font-family": "var(--jb-font-code)",
   "font-size": "12px",
   outline: "none",
-  transition: "border-color var(--fabric-transition-fast)",
+  transition: "border-color var(--cortex-transition-fast)",
 });
 
 const inputFocusedStyle: JSX.CSSProperties = {
@@ -158,7 +158,7 @@ const toggleButtonStyle = (active: boolean, disabled: boolean): JSX.CSSPropertie
   color: active ? "var(--jb-btn-primary-color)" : "var(--jb-icon-color-default)",
   cursor: disabled ? "not-allowed" : "pointer",
   opacity: disabled ? "0.5" : "1",
-  transition: "background var(--fabric-transition-fast), color var(--fabric-transition-fast)",
+  transition: "background var(--cortex-transition-fast), color var(--cortex-transition-fast)",
 });
 
 const actionButtonStyle = (variant: "primary" | "secondary" | "ghost"): JSX.CSSProperties => ({
@@ -179,7 +179,7 @@ const actionButtonStyle = (variant: "primary" | "secondary" | "ghost"): JSX.CSSP
   "font-family": "var(--jb-font-ui)",
   "font-size": "11px",
   cursor: "pointer",
-  transition: "background var(--fabric-transition-fast)",
+  transition: "background var(--cortex-transition-fast)",
   "white-space": "nowrap",
 });
 
@@ -204,7 +204,7 @@ const expandButtonStyle: JSX.CSSProperties = {
   "border-radius": "var(--jb-radius-sm)",
   color: "var(--jb-icon-color-default)",
   cursor: "pointer",
-  transition: "background var(--fabric-transition-fast), transform 150ms ease",
+  transition: "background var(--cortex-transition-fast), transform 150ms ease",
 };
 
 const closeButtonStyle: JSX.CSSProperties = {
@@ -219,7 +219,7 @@ const closeButtonStyle: JSX.CSSProperties = {
   "border-radius": "var(--jb-radius-sm)",
   color: "var(--jb-icon-color-default)",
   cursor: "pointer",
-  transition: "background var(--fabric-transition-fast)",
+  transition: "background var(--cortex-transition-fast)",
   "margin-left": "auto",
 };
 

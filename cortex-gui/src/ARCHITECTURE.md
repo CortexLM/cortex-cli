@@ -9,7 +9,7 @@ This document outlines a comprehensive strategy to refactor the Orion Desktop ap
 ### Issues Identified:
 - **23 separate CSS files** with overlapping styles
 - **Mixed styling approaches**: CSS classes, inline styles, Tailwind utilities
-- **Inconsistent design tokens**: Multiple naming conventions (`--jb-*`, `--fabric-*`, legacy aliases)
+- **Inconsistent design tokens**: Multiple naming conventions (`--jb-*`, `--cortex-*`, legacy aliases)
 - **Layout coupling**: Layout logic mixed with business components
 - **No container queries**: Panels don't adapt to their container size
 - **Performance**: Unnecessary re-renders due to non-memoized styles
@@ -106,10 +106,10 @@ export const colors = {
   },
   // Semantic colors
   semantic: {
-    primary: 'var(--fabric-primary)',
-    success: 'var(--fabric-success)',
-    warning: 'var(--fabric-warning)',
-    error: 'var(--fabric-error)',
+    primary: 'var(--cortex-primary)',
+    success: 'var(--cortex-success)',
+    warning: 'var(--cortex-warning)',
+    error: 'var(--cortex-error)',
   },
 } as const;
 ```

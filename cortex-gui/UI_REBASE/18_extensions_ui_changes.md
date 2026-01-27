@@ -1,7 +1,7 @@
 # Extensions UI Rebase - VS Code Specifications Applied
 
 ## Summary
-Rebased Fabric Desktop Extensions UI components to match VS Code specifications from the analysis document `18_extensions_ui.md`. All changes implement pixel-perfect VS Code styling for the extensions viewlet, list items, editor, and action buttons.
+Rebased Cortex Desktop Extensions UI components to match VS Code specifications from the analysis document `18_extensions_ui.md`. All changes implement pixel-perfect VS Code styling for the extensions viewlet, list items, editor, and action buttons.
 
 ---
 

@@ -1,7 +1,7 @@
 # Icons & Codicons System - Implementation Summary
 
 ## Overview
-Rebased Fabric Desktop icon system to match VS Code codicons specifications.
+Rebased Cortex Desktop icon system to match VS Code codicons specifications.
 
 ## Files Created/Modified
 
@@ -64,17 +64,17 @@ Added import for codicons.css:
 
 #### Severity Icons
 ```css
---fabric-problemsErrorIcon-foreground: #ef7177;
---fabric-problemsWarningIcon-foreground: #feb454;
---fabric-problemsInfoIcon-foreground: #5ac1fe;
+--cortex-problemsErrorIcon-foreground: #ef7177;
+--cortex-problemsWarningIcon-foreground: #feb454;
+--cortex-problemsInfoIcon-foreground: #5ac1fe;
 ```
 
 #### Interactive States
 ```css
---fabric-icon-quickInputList-focusBackground: rgba(255, 255, 255, 0.1);
---fabric-icon-quickInputList-focusForeground: #bfbdb6;
---fabric-icon-toolbar-hoverBackground: rgba(255, 255, 255, 0.06);
---fabric-icon-list-hoverForeground: #bfbdb6;
+--cortex-icon-quickInputList-focusBackground: rgba(255, 255, 255, 0.1);
+--cortex-icon-quickInputList-focusForeground: #bfbdb6;
+--cortex-icon-toolbar-hoverBackground: rgba(255, 255, 255, 0.06);
+--cortex-icon-list-hoverForeground: #bfbdb6;
 ```
 
 ### 5. Symbol Icons Color Coding
@@ -100,15 +100,15 @@ CSS Classes: `.symbol-icon-class`, `.symbol-icon-method`, `.symbol-icon-function
 
 #### DOM Structure
 ```
-.fabric-icon-label
-├── .fabric-icon-label-iconpath (optional)
-└── .fabric-icon-label-container
-    ├── .fabric-icon-name-container
+.cortex-icon-label
+├── .cortex-icon-label-iconpath (optional)
+└── .cortex-icon-label-container
+    ├── .cortex-icon-name-container
     │   └── .label-name
     │       └── .label-separator (for multi-part labels)
-    ├── .fabric-icon-suffix-container (optional)
+    ├── .cortex-icon-suffix-container (optional)
     │   └── .label-suffix
-    └── .fabric-icon-description-container (optional)
+    └── .cortex-icon-description-container (optional)
         └── .label-description
 ```
 
@@ -156,21 +156,21 @@ Support for `$(icon-name)` syntax in text via `.inline-codicon` class
 ## CSS Variables Added
 
 ### Severity Colors
-- `--fabric-problemsErrorIcon-foreground`
-- `--fabric-problemsWarningIcon-foreground`
-- `--fabric-problemsInfoIcon-foreground`
+- `--cortex-problemsErrorIcon-foreground`
+- `--cortex-problemsWarningIcon-foreground`
+- `--cortex-problemsInfoIcon-foreground`
 
 ### Symbol Colors (32 total)
-- `--fabric-symbolIcon-arrayForeground`
-- `--fabric-symbolIcon-classForeground`
-- `--fabric-symbolIcon-functionForeground`
+- `--cortex-symbolIcon-arrayForeground`
+- `--cortex-symbolIcon-classForeground`
+- `--cortex-symbolIcon-functionForeground`
 - ... (and 29 more symbol types)
 
 ### Interactive States
-- `--fabric-icon-quickInputList-focusBackground`
-- `--fabric-icon-quickInputList-focusForeground`
-- `--fabric-icon-toolbar-hoverBackground`
-- `--fabric-icon-list-hoverForeground`
+- `--cortex-icon-quickInputList-focusBackground`
+- `--cortex-icon-quickInputList-focusForeground`
+- `--cortex-icon-toolbar-hoverBackground`
+- `--cortex-icon-list-hoverForeground`
 
 ---
 
@@ -193,15 +193,15 @@ Support for `$(icon-name)` syntax in text via `.inline-codicon` class
 
 ### Icon Label
 ```html
-<div class="fabric-icon-label">
-  <div class="fabric-icon-label-iconpath">
+<div class="cortex-icon-label">
+  <div class="cortex-icon-label-iconpath">
     <span class="codicon codicon-file"></span>
   </div>
-  <div class="fabric-icon-label-container">
-    <div class="fabric-icon-name-container">
+  <div class="cortex-icon-label-container">
+    <div class="cortex-icon-name-container">
       <span class="label-name">filename.ts</span>
     </div>
-    <div class="fabric-icon-description-container">
+    <div class="cortex-icon-description-container">
       <span class="label-description">/path/to/file</span>
     </div>
   </div>

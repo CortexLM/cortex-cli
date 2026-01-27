@@ -570,7 +570,7 @@ function PromptItem(props: PromptItemProps) {
               size="sm"
               tooltip="Delete"
             >
-              <Icon name="trash" style={{ width: "14px", height: "14px", color: "var(--fabric-error)" }} />
+              <Icon name="trash" style={{ width: "14px", height: "14px", color: "var(--cortex-error)" }} />
             </IconButton>
             <IconButton
               onClick={(e) => {

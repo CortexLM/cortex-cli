@@ -171,7 +171,7 @@ function AgentCard(props: AgentCardProps) {
       ? "1px solid rgba(157, 91, 210, 0.3)"
       : "1px solid var(--jb-border-default)",
     overflow: "hidden",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
     "margin-bottom": "8px",
   });
 
@@ -234,7 +234,7 @@ function AgentCard(props: AgentCardProps) {
     gap: "4px",
     "flex-shrink": "0",
     opacity: isHovered() ? "1" : "0.5",
-    transition: "opacity var(--fabric-transition-fast)",
+    transition: "opacity var(--cortex-transition-fast)",
   });
 
   const iconButtonStyle: JSX.CSSProperties = {
@@ -248,7 +248,7 @@ function AgentCard(props: AgentCardProps) {
     "border-radius": "var(--jb-radius-sm)",
     color: "var(--jb-icon-color-default)",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   const expandedStyle: JSX.CSSProperties = {
@@ -381,7 +381,7 @@ function AgentCard(props: AgentCardProps) {
             <button
               style={{
                 ...iconButtonStyle,
-                color: "var(--fabric-error)",
+                color: "var(--cortex-error)",
               }}
               onClick={(e) => {
                 e.stopPropagation();
@@ -407,7 +407,7 @@ function AgentCard(props: AgentCardProps) {
             fill="currentColor"
             style={{
               transform: expanded() ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform var(--fabric-transition-fast)",
+              transition: "transform var(--cortex-transition-fast)",
               color: "var(--jb-icon-color-default)",
               "margin-left": "4px",
             }}

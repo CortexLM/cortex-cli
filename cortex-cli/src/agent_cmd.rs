@@ -1259,7 +1259,7 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
         }
     }
 
-    println!("🤖 Fabric AI Agent Generator");
+    println!("🤖 Cortex AI Agent Generator");
     println!("{}", "=".repeat(40));
     println!();
 
@@ -1431,7 +1431,7 @@ fn save_generated_agent(agent: &cortex_engine::agent::GeneratedAgent) -> Result<
         agent.identifier
     );
     println!(
-        "   Use 'fabric -a {}' to start a session with this agent.",
+        "   Use 'cortex -a {}' to start a session with this agent.",
         agent.identifier
     );
 

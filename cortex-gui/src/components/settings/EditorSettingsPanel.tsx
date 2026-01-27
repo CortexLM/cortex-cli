@@ -257,7 +257,7 @@ export function EditorSettingsPanel(props: EditorSettingsPanelProps) {
     "font-size": "var(--jb-text-body-size)",
     cursor: "pointer",
     outline: "none",
-    transition: "border-color var(--fabric-transition-fast)",
+    transition: "border-color var(--cortex-transition-fast)",
   });
 
   // Inline input style helper
@@ -273,7 +273,7 @@ export function EditorSettingsPanel(props: EditorSettingsPanelProps) {
     "font-family": "var(--jb-font-ui)",
     "font-size": "var(--jb-text-body-size)",
     outline: "none",
-    transition: "border-color var(--fabric-transition-fast)",
+    transition: "border-color var(--cortex-transition-fast)",
   });
 
   return (

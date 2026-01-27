@@ -114,7 +114,7 @@ export function ChatMessage(props: ChatMessageProps) {
               color: isUser() ? palette.textTitle : palette.accent,
             }}
           >
-            {isUser() ? "You" : "Fabric"}
+            {isUser() ? "You" : "Cortex"}
           </Text>
           <Text variant="muted" style={{ color: palette.textMuted }}>
             {formatTime(props.message.timestamp)}

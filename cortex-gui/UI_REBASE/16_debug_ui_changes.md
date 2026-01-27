@@ -1,7 +1,7 @@
 # Debug UI Rebase Summary - VS Code Specification Compliance
 
 ## Overview
-Rebased Fabric Desktop debug UI components to match VS Code specifications from analysis document `16_debug_ui.md`.
+Rebased Cortex Desktop debug UI components to match VS Code specifications from analysis document `16_debug_ui.md`.
 
 ## Files Modified
 

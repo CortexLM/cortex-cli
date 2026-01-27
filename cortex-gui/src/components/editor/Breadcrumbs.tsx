@@ -931,7 +931,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
     if (!e.dataTransfer) return;
     
     e.dataTransfer.setData('text/plain', segment.path);
-    e.dataTransfer.setData('application/fabric-path', JSON.stringify({
+    e.dataTransfer.setData('application/cortex-path', JSON.stringify({
       path: segment.path,
       isFile: segment.isFile,
       name: segment.name,

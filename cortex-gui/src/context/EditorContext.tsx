@@ -479,7 +479,7 @@ export function EditorProvider(props: ParentProps) {
       
       // Emit file saved event for run on save tasks
       window.dispatchEvent(
-        new CustomEvent("fabric:file_saved", {
+        new CustomEvent("cortex:file_saved", {
           detail: { path: file.path, fileId: file.id },
         })
       );

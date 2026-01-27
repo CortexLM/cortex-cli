@@ -1231,7 +1231,7 @@ impl ToolHandler for TranscribeHandler {
         // Handle video/conversion if needed
         let working_file = if file_info.needs_conversion {
             let temp_path =
-                std::env::temp_dir().join(format!("fabric_audio_{}.mp3", uuid::Uuid::new_v4()));
+                std::env::temp_dir().join(format!("cortex_audio_{}.mp3", uuid::Uuid::new_v4()));
 
             if let Err(e) = Self::convert_audio(&file_info.path, &temp_path).await {
                 return Ok(ToolResult::error(e));

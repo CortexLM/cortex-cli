@@ -1643,7 +1643,7 @@ export function TerminalPanel() {
       }
       
       // Write connection message AFTER fit to avoid wrapping on small initial size
-      terminal.write(`\x1b[1;34m[Fabric Terminal]\x1b[0m Connected to ${terminalInfo.shell}\r\n`);
+      terminal.write(`\x1b[1;34m[Cortex Terminal]\x1b[0m Connected to ${terminalInfo.shell}\r\n`);
       
       // Secondary fit after container has fully settled (fixes race condition)
       setTimeout(() => {
@@ -2692,11 +2692,11 @@ export function TerminalPanel() {
         }
         
         /* High contrast mode focus border - z-index 32 */
-        .fabric-terminal-panel.high-contrast .xterm.focus::before,
-        .fabric-terminal-panel.high-contrast .xterm:focus::before {
+        .cortex-terminal-panel.high-contrast .xterm.focus::before,
+        .cortex-terminal-panel.high-contrast .xterm:focus::before {
           display: block;
           content: "";
-          border: 1px solid var(--vscode-contrastActiveBorder, var(--fabric-warning));
+          border: 1px solid var(--vscode-contrastActiveBorder, var(--cortex-warning));
           position: absolute;
           left: 0;
           top: 0;

@@ -111,7 +111,7 @@ export function Modal(props: ModalProps) {
     "border-radius": "var(--radius-sm)",
     color: "var(--text-muted)",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   const bodyStyle: JSX.CSSProperties = {

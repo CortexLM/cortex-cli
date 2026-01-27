@@ -1,7 +1,7 @@
 # Editor Core Styling Rebase - Change Summary
 
 ## Overview
-Rebased Fabric Desktop editor core styling to match VS Code Monaco Editor specifications as documented in `vscode/UI_ANALYSIS/10_editor_core_styling.md`.
+Rebased Cortex Desktop editor core styling to match VS Code Monaco Editor specifications as documented in `vscode/UI_ANALYSIS/10_editor_core_styling.md`.
 
 ## Files Modified
 
@@ -105,8 +105,8 @@ Updated editor panel container:
 
 - Added JSDoc documentation referencing VS Code specs
 - Updated CSS custom property usage:
-  - Background: `var(--vscode-editor-background, var(--fabric-bg-base))`
-  - Text colors: `var(--vscode-editor-foreground, var(--fabric-text-muted))`
+  - Background: `var(--vscode-editor-background, var(--cortex-bg-base))`
+  - Text colors: `var(--vscode-editor-foreground, var(--cortex-text-muted))`
   - Keybinding label styling with proper VS Code tokens
 - Added `editor-panel` class for targeted styling
 - Added `position: relative` for z-index stacking context
@@ -116,17 +116,17 @@ Updated editor panel container:
 ### Editor Core
 | Property | Fallback |
 |----------|----------|
-| `--vscode-editor-foreground` | `var(--fabric-text-primary)` |
-| `--vscode-editor-background` | `var(--fabric-bg-base)` |
-| `--vscode-editorCursor-foreground` | `var(--fabric-accent)` |
+| `--vscode-editor-foreground` | `var(--cortex-text-primary)` |
+| `--vscode-editor-background` | `var(--cortex-bg-base)` |
+| `--vscode-editorCursor-foreground` | `var(--cortex-accent)` |
 | `--vscode-editor-selectionBackground` | `rgba(90, 193, 254, 0.25)` |
 | `--vscode-editor-inactiveSelectionBackground` | `rgba(90, 193, 254, 0.15)` |
 
 ### Line Numbers
 | Property | Fallback |
 |----------|----------|
-| `--vscode-editorLineNumber-foreground` | `var(--fabric-text-muted)` |
-| `--vscode-editorLineNumber-activeForeground` | `var(--fabric-text-primary)` |
+| `--vscode-editorLineNumber-foreground` | `var(--cortex-text-muted)` |
+| `--vscode-editorLineNumber-activeForeground` | `var(--cortex-text-primary)` |
 
 ### Minimap
 | Property | Fallback |
@@ -138,10 +138,10 @@ Updated editor panel container:
 ### Diagnostics
 | Property | Fallback |
 |----------|----------|
-| `--vscode-editorError-border` | `var(--fabric-error)` |
-| `--vscode-editorWarning-border` | `var(--fabric-warning)` |
-| `--vscode-editorInfo-border` | `var(--fabric-accent)` |
-| `--vscode-editorHint-border` | `var(--fabric-text-muted)` |
+| `--vscode-editorError-border` | `var(--cortex-error)` |
+| `--vscode-editorWarning-border` | `var(--cortex-warning)` |
+| `--vscode-editorInfo-border` | `var(--cortex-accent)` |
+| `--vscode-editorHint-border` | `var(--cortex-text-muted)` |
 
 ## Testing Checklist
 

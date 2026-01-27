@@ -468,7 +468,7 @@ export function EditorGridPanel() {
       class="editor-grid-panel flex-1 flex flex-col min-h-0 overflow-hidden"
       style={{
         position: "relative",
-        background: "var(--vscode-editor-background, var(--fabric-bg-base))",
+        background: "var(--vscode-editor-background, var(--cortex-bg-base))",
       }}
     >
       {/* Grid Toolbar */}

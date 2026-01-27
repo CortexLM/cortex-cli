@@ -163,7 +163,7 @@ export interface FormatterContextValue {
 
 const FormatterContext = createContext<FormatterContextValue>();
 
-const SETTINGS_KEY = "fabric-formatter-settings";
+const SETTINGS_KEY = "cortex-formatter-settings";
 
 const defaultSettings: FormatterSettings = {
   enabled: true,

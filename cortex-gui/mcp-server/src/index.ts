@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Fabric Desktop MCP Server
+ * Cortex Desktop MCP Server
  * 
- * Enables AI agents (Cursor, Claude Code, etc.) to interact with Fabric Desktop
+ * Enables AI agents (Cursor, Claude Code, etc.) to interact with Cortex Desktop
  * via the Model Context Protocol (MCP).
  */
 
@@ -54,7 +54,7 @@ function truncateText(text: string, config: TruncationConfig = DEFAULT_TRUNCATIO
 
 // Create MCP server instance
   const server = new McpServer({
-    name: "fabric-desktop-mcp",
+    name: "cortex-desktop-mcp",
     version: "1.0.0",
   });
 
@@ -70,7 +70,7 @@ function registerTools() {
   // Ping - test connectivity
   server.tool(
     "ping",
-    "Test connectivity to Fabric Desktop",
+    "Test connectivity to Cortex Desktop",
     {},
     async () => {
       const response = await socketClient.sendCommand("ping", {});
@@ -83,7 +83,7 @@ function registerTools() {
   // Take Screenshot
   server.tool(
     "take_screenshot",
-    "Capture a screenshot of the Fabric Desktop window. Supports compression to reduce file size.",
+    "Capture a screenshot of the Cortex Desktop window. Supports compression to reduce file size.",
     {
       windowLabel: z.string().optional().default("main").describe("Window label (default: 'main')"),
       quality: z.number().min(1).max(100).optional().describe("JPEG quality 1-100 (default: 75). Lower = smaller file, more compression"),
@@ -123,7 +123,7 @@ function registerTools() {
   // Get DOM
   server.tool(
     "get_dom",
-    "Get the HTML DOM content from Fabric Desktop",
+    "Get the HTML DOM content from Cortex Desktop",
     {
       windowLabel: z.string().optional().default("main").describe("Window label (default: 'main')"),
       selector: z.string().optional().describe("CSS selector to get specific element (optional)"),
@@ -150,7 +150,7 @@ function registerTools() {
   // Execute JavaScript
   server.tool(
     "execute_js",
-    "Execute JavaScript code in Fabric Desktop",
+    "Execute JavaScript code in Cortex Desktop",
     {
       script: z.string().describe("JavaScript code to execute"),
       windowLabel: z.string().optional().default("main").describe("Window label (default: 'main')"),
@@ -177,7 +177,7 @@ function registerTools() {
   // Manage Window
   server.tool(
     "manage_window",
-    "Control the Fabric Desktop window (minimize, maximize, move, resize, etc.)",
+    "Control the Cortex Desktop window (minimize, maximize, move, resize, etc.)",
     {
       operation: z.string().describe("Operation: minimize, maximize, unmaximize, close, show, hide, focus, center, setPosition, setSize, toggleFullscreen"),
       windowLabel: z.string().optional().default("main").describe("Window label (default: 'main')"),
@@ -272,7 +272,7 @@ function registerTools() {
   // LocalStorage
   server.tool(
     "local_storage",
-    "Manage localStorage in Fabric Desktop",
+    "Manage localStorage in Cortex Desktop",
     {
       operation: z.string().describe("Operation: get, set, remove, clear, keys"),
       key: z.string().optional().describe("Storage key (for get, set, remove)"),
@@ -359,7 +359,7 @@ function registerTools() {
   // List Windows
   server.tool(
     "list_windows",
-    "List all available windows in Fabric Desktop",
+    "List all available windows in Cortex Desktop",
     {},
     async () => {
       const response = await socketClient.sendCommand("listWindows", {});
@@ -381,10 +381,10 @@ function registerTools() {
 // Main entry point
 async function main() {
   try {
-    // Connect to Fabric Desktop socket server
-    console.error("[MCP Server] Connecting to Fabric Desktop...");
+    // Connect to Cortex Desktop socket server
+    console.error("[MCP Server] Connecting to Cortex Desktop...");
     await socketClient.connect();
-    console.error("[MCP Server] Connected to Fabric Desktop");
+    console.error("[MCP Server] Connected to Cortex Desktop");
 
     // Register all tools
     registerTools();
@@ -392,7 +392,7 @@ async function main() {
     // Start the MCP server with stdio transport
     const transport = new StdioServerTransport();
     await server.connect(transport);
-    console.error("[MCP Server] Fabric Desktop MCP Server running on stdio");
+    console.error("[MCP Server] Cortex Desktop MCP Server running on stdio");
   } catch (error) {
     console.error("[MCP Server] Fatal error:", error);
     process.exit(1);

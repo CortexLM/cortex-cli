@@ -356,7 +356,7 @@ const MAX_SESSIONS_DISPLAY: usize = 15;
 **Recommendation:** Extract into a shared utility function:
 ```rust
 // In lib.rs or a utils module
-pub fn resolve_session_id(id: &str, fabric_home: &Path) -> Result<ConversationId> {
+pub fn resolve_session_id(id: &str, cortex_home: &Path) -> Result<ConversationId> {
     // Unified implementation
 }
 ```
@@ -446,7 +446,7 @@ stats.input_tokens = stats.input_tokens.saturating_add(session_data.input_tokens
 
 **Problem:** Uses `unwrap_or` which could mask errors:
 ```rust
-let command = after_fabric
+let command = after_cortex
     .trim()
     .split_whitespace()
     .next()
@@ -455,7 +455,7 @@ let command = after_fabric
 
 **Recommendation:** Be explicit about the default case:
 ```rust
-let command = after_fabric
+let command = after_cortex
     .trim()
     .split_whitespace()
     .next()
@@ -790,7 +790,7 @@ Multiple `exists()` calls on the same paths during collection.
 
 All sessions are loaded even when filtering will eliminate most:
 ```rust
-let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
 // Then filter...
 ```
 

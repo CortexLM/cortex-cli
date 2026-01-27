@@ -777,7 +777,7 @@ export function AccessibilityHelp() {
               to open this help
             </span>
             <a
-              href="https://docs.fabric.ai/accessibility"
+              href="https://docs.cortex.ai/accessibility"
               target="_blank"
               rel="noopener noreferrer"
               class="text-xs underline transition-colors"

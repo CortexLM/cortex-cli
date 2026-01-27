@@ -255,7 +255,7 @@ impl UninstallCli {
     }
 }
 
-/// Detect how Fabric was installed.
+/// Detect how Cortex was installed.
 fn detect_installation_method() -> InstallMethod {
     let current_exe = match std::env::current_exe() {
         Ok(exe) => exe,
@@ -311,7 +311,7 @@ fn collect_removal_items() -> Result<Vec<RemovalItem>> {
     items.extend(collect_binary_locations(&home_dir)?);
 
     // 2. Cortex home directory (~/.cortex)
-    items.extend(collect_fabric_home_items(&home_dir)?);
+    items.extend(collect_cortex_home_items(&home_dir)?);
 
     // 3. Platform-specific locations
     #[cfg(target_os = "windows")]
@@ -338,7 +338,7 @@ fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
                 category: RemovalCategory::Binary,
             });
 
-            // Check for backup file (fabric.old)
+            // Check for backup file (cortex.old)
             let backup_path = current_exe.with_extension("old");
             if backup_path.exists() {
                 items.push(RemovalItem {
@@ -357,9 +357,9 @@ fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
         home_dir.join(".local").join("bin").join("Cortex"),
         home_dir.join(".cargo").join("bin").join("Cortex"),
         #[cfg(not(target_os = "windows"))]
-        PathBuf::from("/usr/local/bin/fabric"),
+        PathBuf::from("/usr/local/bin/cortex"),
         #[cfg(target_os = "windows")]
-        home_dir.join(".cargo").join("bin").join("fabric.exe"),
+        home_dir.join(".cargo").join("bin").join("cortex.exe"),
     ];
 
     for path in binary_locations {
@@ -378,11 +378,11 @@ fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
 }
 
 /// Collect items from the ~/.cortex directory.
-fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
+fn collect_cortex_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     let mut items = Vec::new();
-    let fabric_home = home_dir.join(".cortex");
+    let cortex_home = home_dir.join(".cortex");
 
-    if !fabric_home.exists() {
+    if !cortex_home.exists() {
         return Ok(items);
     }
 
@@ -394,7 +394,7 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     ];
 
     for (file, desc) in config_files {
-        let path = fabric_home.join(file);
+        let path = cortex_home.join(file);
         if path.exists() {
             items.push(RemovalItem {
                 path: path.clone(),
@@ -407,7 +407,7 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     }
 
     // Session data directory
-    let sessions_dir = fabric_home.join("sessions");
+    let sessions_dir = cortex_home.join("sessions");
     if sessions_dir.exists() {
         items.push(RemovalItem {
             path: sessions_dir.clone(),
@@ -419,7 +419,7 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     }
 
     // Logs directory
-    let logs_dir = fabric_home.join("logs");
+    let logs_dir = cortex_home.join("logs");
     if logs_dir.exists() {
         items.push(RemovalItem {
             path: logs_dir.clone(),
@@ -431,7 +431,7 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     }
 
     // Plugins directory
-    let plugins_dir = fabric_home.join("plugins");
+    let plugins_dir = cortex_home.join("plugins");
     if plugins_dir.exists() {
         items.push(RemovalItem {
             path: plugins_dir.clone(),
@@ -443,7 +443,7 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     }
 
     // Skills directory
-    let skills_dir = fabric_home.join("skills");
+    let skills_dir = cortex_home.join("skills");
     if skills_dir.exists() {
         items.push(RemovalItem {
             path: skills_dir.clone(),
@@ -455,7 +455,7 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     }
 
     // MCP servers directory
-    let mcp_dir = fabric_home.join("mcp");
+    let mcp_dir = cortex_home.join("mcp");
     if mcp_dir.exists() {
         items.push(RemovalItem {
             path: mcp_dir.clone(),
@@ -467,7 +467,7 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     }
 
     // Agents directory
-    let agents_dir = fabric_home.join("agents");
+    let agents_dir = cortex_home.join("agents");
     if agents_dir.exists() {
         items.push(RemovalItem {
             path: agents_dir.clone(),
@@ -479,7 +479,7 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     }
 
     // Cache directory
-    let cache_dir = fabric_home.join("cache");
+    let cache_dir = cortex_home.join("cache");
     if cache_dir.exists() {
         items.push(RemovalItem {
             path: cache_dir.clone(),
@@ -494,21 +494,21 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     // (this catches any subdirectories we might have missed)
     if items
         .iter()
-        .filter(|i| i.path.starts_with(&fabric_home))
+        .filter(|i| i.path.starts_with(&cortex_home))
         .count()
         == 0
     {
         items.push(RemovalItem {
-            path: fabric_home.clone(),
+            path: cortex_home.clone(),
             description: "Cortex home directory".to_string(),
-            size: get_dir_size(&fabric_home),
+            size: get_dir_size(&cortex_home),
             requires_sudo: false,
             category: RemovalCategory::Config,
         });
     } else {
         // Add the parent directory itself at the end (to be removed after contents)
         items.push(RemovalItem {
-            path: fabric_home,
+            path: cortex_home,
             description: "Cortex home directory (if empty)".to_string(),
             size: 0,
             requires_sudo: false,
@@ -524,28 +524,28 @@ fn collect_fabric_home_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
 fn collect_windows_items() -> Result<Vec<RemovalItem>> {
     let mut items = Vec::new();
 
-    // %LOCALAPPDATA%\fabric
+    // %LOCALAPPDATA%\cortex
     if let Some(local_app_data) = dirs::data_local_dir() {
-        let fabric_dir = local_app_data.join("Cortex");
-        if fabric_dir.exists() {
+        let cortex_dir = local_app_data.join("Cortex");
+        if cortex_dir.exists() {
             items.push(RemovalItem {
-                path: fabric_dir.clone(),
+                path: cortex_dir.clone(),
                 description: "Windows local app data".to_string(),
-                size: get_dir_size(&fabric_dir),
+                size: get_dir_size(&cortex_dir),
                 requires_sudo: false,
                 category: RemovalCategory::Data,
             });
         }
     }
 
-    // %APPDATA%\fabric
+    // %APPDATA%\cortex
     if let Some(roaming_data) = dirs::config_dir() {
-        let fabric_dir = roaming_data.join("Cortex");
-        if fabric_dir.exists() {
+        let cortex_dir = roaming_data.join("Cortex");
+        if cortex_dir.exists() {
             items.push(RemovalItem {
-                path: fabric_dir.clone(),
+                path: cortex_dir.clone(),
                 description: "Windows roaming app data".to_string(),
-                size: get_dir_size(&fabric_dir),
+                size: get_dir_size(&cortex_dir),
                 requires_sudo: false,
                 category: RemovalCategory::Config,
             });
@@ -563,9 +563,9 @@ fn collect_completion_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     {
         // Bash completions
         let bash_completions = [
-            home_dir.join(".local/share/bash-completion/completions/fabric"),
-            PathBuf::from("/etc/bash_completion.d/fabric"),
-            PathBuf::from("/usr/local/etc/bash_completion.d/fabric"),
+            home_dir.join(".local/share/bash-completion/completions/cortex"),
+            PathBuf::from("/etc/bash_completion.d/cortex"),
+            PathBuf::from("/usr/local/etc/bash_completion.d/cortex"),
         ];
 
         for path in bash_completions {
@@ -582,9 +582,9 @@ fn collect_completion_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
 
         // Zsh completions
         let zsh_completions = [
-            home_dir.join(".zfunc/_fabric"),
-            home_dir.join(".local/share/zsh/site-functions/_fabric"),
-            PathBuf::from("/usr/local/share/zsh/site-functions/_fabric"),
+            home_dir.join(".zfunc/_cortex"),
+            home_dir.join(".local/share/zsh/site-functions/_cortex"),
+            PathBuf::from("/usr/local/share/zsh/site-functions/_cortex"),
         ];
 
         for path in zsh_completions {
@@ -600,7 +600,7 @@ fn collect_completion_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
         }
 
         // Fish completions
-        let fish_completion = home_dir.join(".config/fish/completions/fabric.fish");
+        let fish_completion = home_dir.join(".config/fish/completions/cortex.fish");
         if fish_completion.exists() {
             items.push(RemovalItem {
                 path: fish_completion.clone(),
@@ -620,7 +620,7 @@ fn collect_completion_items(home_dir: &Path) -> Result<Vec<RemovalItem>> {
             let ps_module = documents
                 .join("PowerShell")
                 .join("Modules")
-                .join("FabricCompletion");
+                .join("CortexCompletion");
             if ps_module.exists() {
                 items.push(RemovalItem {
                     path: ps_module.clone(),
@@ -763,7 +763,7 @@ fn remove_item(item: &RemovalItem) -> Result<()> {
     }
 
     if item.path.is_dir() {
-        // For the fabric home directory, only remove if empty
+        // For the cortex home directory, only remove if empty
         if item.description.contains("if empty") {
             if fs::read_dir(&item.path)?.next().is_none() {
                 fs::remove_dir(&item.path)?;
@@ -816,7 +816,7 @@ fn validate_path_safety(path: &Path) -> Result<()> {
             .file_name()
             .map(|n| {
                 let name = n.to_string_lossy().to_lowercase();
-                name == "Cortex" || name == "fabric.exe" || name == "fabric.old"
+                name == "Cortex" || name == "cortex.exe" || name == "cortex.old"
             })
             .unwrap_or(false);
 
@@ -842,7 +842,7 @@ fn clean_shell_completions() -> Result<()> {
         if bashrc.exists() {
             clean_rc_file(
                 &bashrc,
-                &["Cortex", "# fabric", "eval \"$(fabric completion"],
+                &["Cortex", "# cortex", "eval \"$(cortex completion"],
             )?;
         }
 
@@ -851,14 +851,14 @@ fn clean_shell_completions() -> Result<()> {
         if zshrc.exists() {
             clean_rc_file(
                 &zshrc,
-                &["Cortex", "# fabric", "eval \"$(fabric completion"],
+                &["Cortex", "# cortex", "eval \"$(cortex completion"],
             )?;
         }
 
         // Clean .bash_profile
         let bash_profile = home_dir.join(".bash_profile");
         if bash_profile.exists() {
-            clean_rc_file(&bash_profile, &["Cortex", "# fabric"])?;
+            clean_rc_file(&bash_profile, &["Cortex", "# cortex"])?;
         }
 
         // Clean .profile
@@ -883,7 +883,7 @@ fn clean_shell_completions() -> Result<()> {
     Ok(())
 }
 
-/// Remove lines containing fabric-related content from an rc file.
+/// Remove lines containing cortex-related content from an rc file.
 fn clean_rc_file(path: &Path, patterns: &[&str]) -> Result<()> {
     let content = fs::read_to_string(path)?;
     let mut new_lines: Vec<&str> = Vec::new();
@@ -945,12 +945,12 @@ mod tests {
         // Test binary names (these don't exist so may fail canonicalization but shouldn't panic)
         #[cfg(unix)]
         {
-            let binary_path = Path::new("/usr/local/bin/fabric");
+            let binary_path = Path::new("/usr/local/bin/cortex");
             let _ = validate_path_safety(binary_path); // May succeed or fail depending on path existence
         }
         #[cfg(windows)]
         {
-            let binary_path = Path::new("C:\\Program Files\\fabric\\fabric.exe");
+            let binary_path = Path::new("C:\\Program Files\\cortex\\cortex.exe");
             let _ = validate_path_safety(binary_path); // May succeed or fail depending on path existence
         }
     }

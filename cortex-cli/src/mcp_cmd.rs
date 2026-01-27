@@ -3,7 +3,7 @@
 use anyhow::{Context, Result, bail};
 use clap::{ArgGroup, Parser};
 use cortex_common::CliConfigOverrides;
-use cortex_engine::{config::find_fabric_home, create_default_client};
+use cortex_engine::{config::find_cortex_home, create_default_client};
 use std::io::{self, BufRead, Write};
 
 // ============================================================================
@@ -459,8 +459,8 @@ impl McpCli {
 
 /// Load the config file as a toml::Value.
 fn load_config() -> Result<Option<toml::Value>> {
-    let config_path = find_fabric_home()
-        .map_err(|e| anyhow::anyhow!("Failed to find fabric home: {}", e))?
+    let config_path = find_cortex_home()
+        .map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?
         .join("config.toml");
 
     if !config_path.exists() {
@@ -696,9 +696,9 @@ async fn run_add(args: AddArgs) -> Result<()> {
         }
     }
 
-    let fabric_home =
-        find_fabric_home().map_err(|e| anyhow::anyhow!("Failed to find fabric home: {}", e))?;
-    let config_path = fabric_home.join("config.toml");
+    let cortex_home =
+        find_cortex_home().map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?;
+    let config_path = cortex_home.join("config.toml");
 
     // If force mode and server exists, remove it first
     if server_exists && force {
@@ -890,9 +890,9 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         }
     }
 
-    let fabric_home =
-        find_fabric_home().map_err(|e| anyhow::anyhow!("Failed to find fabric home: {}", e))?;
-    let config_path = fabric_home.join("config.toml");
+    let cortex_home =
+        find_cortex_home().map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?;
+    let config_path = cortex_home.join("config.toml");
 
     if !config_path.exists() {
         bail!("Config file not found");

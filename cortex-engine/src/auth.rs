@@ -24,7 +24,7 @@ use crate::error::{CortexError, Result};
 use crate::secrets::{KeyringSecretStore, SecretStore, SecretType, SecretValue};
 
 /// Keyring service name for credentials.
-const KEYRING_SERVICE: &str = "fabric-cli";
+const KEYRING_SERVICE: &str = "cortex-cli";
 
 /// Keyring account prefix for API keys.
 const KEYRING_APIKEY_PREFIX: &str = "apikey-";
@@ -55,7 +55,7 @@ impl Default for AuthConfig {
     fn default() -> Self {
         let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
         Self {
-            credentials_path: home.join(".config/fabric/credentials.enc"),
+            credentials_path: home.join(".config/cortex/credentials.enc"),
             refresh_threshold: 300,
             max_cached_tokens: 100,
             cache_enabled: true,

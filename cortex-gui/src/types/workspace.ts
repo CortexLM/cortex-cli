@@ -29,7 +29,7 @@ export interface WorkspaceFolder {
 export interface RecentWorkspace {
   /** Unique identifier */
   id: string;
-  /** Path to the workspace file (.fabric-workspace) or folder path for single-folder workspaces */
+  /** Path to the workspace file (.cortex-workspace) or folder path for single-folder workspaces */
   path: string;
   /** Display name for the workspace */
   name: string;
@@ -53,7 +53,7 @@ export interface WorkspaceSettings {
 }
 
 /**
- * Fabric workspace file format (.fabric-workspace).
+ * Cortex workspace file format (.cortex-workspace).
  */
 export interface WorkspaceFile {
   /** Array of workspace folders */
@@ -89,7 +89,7 @@ export interface CodeWorkspaceFile {
 /**
  * Workspace format type.
  */
-export type WorkspaceFormat = "fabric" | "vscode";
+export type WorkspaceFormat = "cortex" | "vscode";
 
 // ============================================================================
 // File Tree Types

@@ -10,7 +10,7 @@ import { createStore, produce } from "solid-js/store";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
 import { useEditor } from "./EditorContext";
 import { useTerminals } from "./TerminalsContext";
-import type { AgentFollowFabricPayload } from "../types/events";
+import type { AgentFollowCortexPayload } from "../types/events";
 import { createLogger } from "../utils/logger";
 
 const agentFollowLogger = createLogger("AgentFollow");
@@ -663,7 +663,7 @@ export const AgentFollowProvider: ParentComponent = (props) => {
 
     // Listen for agent response end (task_complete) to close splits and files
     let unlistenAgentEnd: UnlistenFn | null = null;
-    listen<AgentFollowFabricPayload>("fabric-event", (event) => {
+    listen<AgentFollowCortexPayload>("cortex-event", (event) => {
       const payload = event.payload;
       
       // Check for task_complete event - this signals agent finished
@@ -677,7 +677,7 @@ export const AgentFollowProvider: ParentComponent = (props) => {
     }).then((unlisten) => {
       unlistenAgentEnd = unlisten;
     }).catch((e) => {
-      console.error("[AgentFollow] Failed to listen to fabric-event:", e);
+      console.error("[AgentFollow] Failed to listen to cortex-event:", e);
     });
 
     // Listen for user interaction with editor (click, selection)

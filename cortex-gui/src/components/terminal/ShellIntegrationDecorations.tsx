@@ -1,5 +1,5 @@
 /**
- * Shell Integration Decorations for Fabric IDE Terminal
+ * Shell Integration Decorations for Cortex IDE Terminal
  * 
  * Provides visual decorations for command execution status:
  * - Gutter icons (checkmark/X) indicating success/failure

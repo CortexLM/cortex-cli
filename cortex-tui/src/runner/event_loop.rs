@@ -1,7 +1,7 @@
 //! Main event loop for Cortex TUI.
 //!
 //! This module provides the heart of the application - the main event loop that
-//! coordinates the 120 FPS render loop with fabric-core backend events using
+//! coordinates the 120 FPS render loop with cortex-core backend events using
 //! `tokio::select!`.
 //!
 //! ## Architecture
@@ -1615,7 +1615,7 @@ impl EventLoop {
     // BACKEND EVENT HANDLING
     // ========================================================================
 
-    /// Handles an event from the fabric-core backend.
+    /// Handles an event from the cortex-core backend.
     ///
     /// Converts the protocol event to an application event and dispatches it.
     fn handle_backend_event(&mut self, event: cortex_protocol::Event) -> Result<()> {
@@ -5091,8 +5091,8 @@ impl EventLoop {
     fn handle_auth_logout(&mut self) {
         use cortex_login::{CredentialsStoreMode, logout};
 
-        // Get fabric home directory
-        let fabric_home = match dirs::home_dir() {
+        // Get cortex home directory
+        let cortex_home = match dirs::home_dir() {
             Some(home) => home.join(".cortex"),
             None => {
                 self.add_system_message("Error: Could not determine home directory.");
@@ -5100,7 +5100,7 @@ impl EventLoop {
             }
         };
 
-        match logout(&fabric_home, CredentialsStoreMode::default()) {
+        match logout(&cortex_home, CredentialsStoreMode::default()) {
             Ok(true) => {
                 self.add_system_message("Successfully logged out. Credentials have been removed.");
                 self.app_state.toasts.success("Logged out successfully");
@@ -5119,8 +5119,8 @@ impl EventLoop {
     async fn handle_auth_account(&mut self) {
         use cortex_login::{AuthMode, CredentialsStoreMode, load_auth};
 
-        // Get fabric home directory
-        let fabric_home = match dirs::home_dir() {
+        // Get cortex home directory
+        let cortex_home = match dirs::home_dir() {
             Some(home) => home.join(".cortex"),
             None => {
                 self.add_system_message("Error: Could not determine home directory.");
@@ -5129,7 +5129,7 @@ impl EventLoop {
         };
 
         // Load auth data
-        let auth = match load_auth(&fabric_home, CredentialsStoreMode::default()) {
+        let auth = match load_auth(&cortex_home, CredentialsStoreMode::default()) {
             Ok(Some(auth)) => auth,
             Ok(None) => {
                 self.add_system_message(

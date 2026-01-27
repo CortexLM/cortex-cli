@@ -353,9 +353,9 @@ export function MultiDiffView(props: MultiDiffViewProps) {
   const getStatusIcon = (status: FileStatus) => {
     switch (status) {
       case "added":
-        return <Icon name="file-circle-plus" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />;
+        return <Icon name="file-circle-plus" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />;
       case "deleted":
-        return <Icon name="file-circle-minus" class="w-4 h-4" style={{ color: "var(--fabric-error)" }} />;
+        return <Icon name="file-circle-minus" class="w-4 h-4" style={{ color: "var(--cortex-error)" }} />;
       case "renamed":
         return <Icon name="file" class="w-4 h-4" style={{ color: "#a371f7" }} />;
       default:
@@ -379,9 +379,9 @@ export function MultiDiffView(props: MultiDiffViewProps) {
   const getStatusColor = (status: FileStatus): { color: string; bg: string } => {
     switch (status) {
       case "added":
-        return { color: "var(--fabric-success)", bg: "rgba(63, 185, 80, 0.15)" };
+        return { color: "var(--cortex-success)", bg: "rgba(63, 185, 80, 0.15)" };
       case "deleted":
-        return { color: "var(--fabric-error)", bg: "rgba(248, 81, 73, 0.15)" };
+        return { color: "var(--cortex-error)", bg: "rgba(248, 81, 73, 0.15)" };
       case "renamed":
         return { color: "#a371f7", bg: "rgba(163, 113, 247, 0.15)" };
       default:
@@ -392,9 +392,9 @@ export function MultiDiffView(props: MultiDiffViewProps) {
   const getDecisionColor = (decision: FileDecision): { color: string; bg: string } => {
     switch (decision) {
       case "accepted":
-        return { color: "var(--fabric-success)", bg: "rgba(63, 185, 80, 0.15)" };
+        return { color: "var(--cortex-success)", bg: "rgba(63, 185, 80, 0.15)" };
       case "rejected":
-        return { color: "var(--fabric-error)", bg: "rgba(248, 81, 73, 0.15)" };
+        return { color: "var(--cortex-error)", bg: "rgba(248, 81, 73, 0.15)" };
       default:
         return { color: "var(--text-weak)", bg: "transparent" };
     }
@@ -427,9 +427,9 @@ export function MultiDiffView(props: MultiDiffViewProps) {
   const getLineColor = (type: DiffLine["type"]): string => {
     switch (type) {
       case "add":
-        return "var(--fabric-success)";
+        return "var(--cortex-success)";
       case "remove":
-        return "var(--fabric-error)";
+        return "var(--cortex-error)";
       default:
         return "var(--text-base)";
     }
@@ -495,12 +495,12 @@ export function MultiDiffView(props: MultiDiffViewProps) {
           {/* Stats */}
           <div class="flex items-center gap-1 shrink-0">
             <Show when={file.additions > 0}>
-              <Text class="text-[10px]" style={{ color: "var(--fabric-success)" }}>
+              <Text class="text-[10px]" style={{ color: "var(--cortex-success)" }}>
                 +{file.additions}
               </Text>
             </Show>
             <Show when={file.deletions > 0}>
-              <Text class="text-[10px]" style={{ color: "var(--fabric-error)" }}>
+              <Text class="text-[10px]" style={{ color: "var(--cortex-error)" }}>
                 -{file.deletions}
               </Text>
             </Show>
@@ -619,18 +619,18 @@ export function MultiDiffView(props: MultiDiffViewProps) {
             <Text style={{ color: "var(--text-weak)" }}>
               {totalStats().fileCount} {totalStats().fileCount === 1 ? "file" : "files"}
             </Text>
-            <Text style={{ color: "var(--fabric-success)" }}>+{totalStats().additions}</Text>
-            <Text style={{ color: "var(--fabric-error)" }}>-{totalStats().deletions}</Text>
+            <Text style={{ color: "var(--cortex-success)" }}>+{totalStats().additions}</Text>
+            <Text style={{ color: "var(--cortex-error)" }}>-{totalStats().deletions}</Text>
           </div>
           <Show when={showControls()}>
             <div
               class="flex items-center gap-2 px-2 py-1 rounded text-[10px]"
               style={{ background: "var(--surface-active)" }}
             >
-              <Text style={{ color: "var(--fabric-success)" }}>
+              <Text style={{ color: "var(--cortex-success)" }}>
                 ✓ {decisionSummary().accepted}
               </Text>
-              <Text style={{ color: "var(--fabric-error)" }}>
+              <Text style={{ color: "var(--cortex-error)" }}>
                 ✗ {decisionSummary().rejected}
               </Text>
               <Text style={{ color: "var(--text-weak)" }}>
@@ -686,7 +686,7 @@ export function MultiDiffView(props: MultiDiffViewProps) {
             {/* Accept/Reject All */}
             <Button
               class="px-2 py-1 rounded text-xs hover:bg-white/10 transition-colors flex items-center gap-1"
-              style={{ color: "var(--fabric-success)" }}
+              style={{ color: "var(--cortex-success)" }}
               onClick={handleAcceptAll}
             >
               <Icon name="check" class="w-3.5 h-3.5" />
@@ -694,7 +694,7 @@ export function MultiDiffView(props: MultiDiffViewProps) {
             </Button>
             <Button
               class="px-2 py-1 rounded text-xs hover:bg-white/10 transition-colors flex items-center gap-1"
-              style={{ color: "var(--fabric-error)" }}
+              style={{ color: "var(--cortex-error)" }}
               onClick={handleRejectAll}
             >
               <Icon name="xmark" class="w-3.5 h-3.5" />
@@ -785,8 +785,8 @@ export function MultiDiffView(props: MultiDiffViewProps) {
                   <div class="flex items-center gap-2">
                     {/* Stats */}
                     <div class="flex items-center gap-2 text-xs">
-                      <Text style={{ color: "var(--fabric-success)" }}>+{file().additions}</Text>
-                      <Text style={{ color: "var(--fabric-error)" }}>-{file().deletions}</Text>
+                      <Text style={{ color: "var(--cortex-success)" }}>+{file().additions}</Text>
+                      <Text style={{ color: "var(--cortex-error)" }}>-{file().deletions}</Text>
                     </div>
 
                     {/* Change navigation */}
@@ -819,7 +819,7 @@ export function MultiDiffView(props: MultiDiffViewProps) {
                       title="Copy diff"
                     >
                       {copiedId() === file().id ? (
-                        <Icon name="check" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />
+                        <Icon name="check" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
                       ) : (
                         <Icon name="copy" class="w-4 h-4" style={{ color: "var(--text-weak)" }} />
                       )}
@@ -843,7 +843,7 @@ export function MultiDiffView(props: MultiDiffViewProps) {
                             style={{
                               color:
                                 decisions()[file().id] === "accepted"
-                                  ? "var(--fabric-success)"
+                                  ? "var(--cortex-success)"
                                   : "var(--text-weak)",
                             }}
                           />
@@ -863,7 +863,7 @@ export function MultiDiffView(props: MultiDiffViewProps) {
                             style={{
                               color:
                                 decisions()[file().id] === "rejected"
-                                  ? "var(--fabric-error)"
+                                  ? "var(--cortex-error)"
                                   : "var(--text-weak)",
                             }}
                           />

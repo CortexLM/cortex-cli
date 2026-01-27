@@ -55,7 +55,7 @@ interface ExtensionApiBridge {
 /**
  * Encrypted storage key prefix for authentication sessions.
  */
-const SESSION_STORAGE_PREFIX = "fabric.auth.sessions.";
+const SESSION_STORAGE_PREFIX = "cortex.auth.sessions.";
 
 /**
  * Secure session storage manager.

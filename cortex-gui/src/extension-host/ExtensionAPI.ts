@@ -2,7 +2,7 @@
  * Extension API Surface
  *
  * Defines the API exposed to extensions running in the sandbox.
- * This module creates the `fabric` global object available to extensions.
+ * This module creates the `cortex` global object available to extensions.
  */
 
 import {
@@ -3095,14 +3095,14 @@ export interface SecretStorageChangeEvent {
 }
 
 // ============================================================================
-// Complete Fabric API
+// Complete Cortex API
 // ============================================================================
 
 /**
- * The complete Fabric API exposed to extensions.
- * This is the main API surface available as the `fabric` global object.
+ * The complete Cortex API exposed to extensions.
+ * This is the main API surface available as the `cortex` global object.
  */
-export interface FabricAPI {
+export interface CortexAPI {
   // Core namespaces
   readonly commands: CommandsApi;
   readonly workspace: WorkspaceApi;
@@ -3191,9 +3191,9 @@ export interface FabricAPI {
 }
 
 /**
- * @deprecated Use FabricAPI instead. OrionAPI is kept for backward compatibility.
+ * @deprecated Use CortexAPI instead. OrionAPI is kept for backward compatibility.
  */
-export type OrionAPI = FabricAPI;
+export type OrionAPI = CortexAPI;
 
 // Helper classes for API
 const UriHelper = {
@@ -3235,9 +3235,9 @@ const SelectionHelper = {
 };
 
 /**
- * Options for creating the Fabric API.
+ * Options for creating the Cortex API.
  */
-export interface FabricAPIOptions {
+export interface CortexAPIOptions {
   /**
    * Environment configuration.
    */
@@ -3250,15 +3250,15 @@ export interface FabricAPIOptions {
 }
 
 /**
- * Create the complete Fabric API for an extension.
+ * Create the complete Cortex API for an extension.
  */
-export function createFabricAPI(
+export function createCortexAPI(
   extensionId: string,
   bridge: ExtensionApiBridge,
   disposables: DisposableStore,
   workspaceFolders: WorkspaceFolder[],
-  options?: FabricAPIOptions
-): FabricAPI {
+  options?: CortexAPIOptions
+): CortexAPI {
   // Use default configs if not provided
   const envConfig = options?.envConfig ?? createDefaultEnvConfig();
   const l10nConfig = options?.l10nConfig ?? createDefaultL10nConfig();
@@ -3385,15 +3385,15 @@ export function createFabricAPI(
 }
 
 /**
- * @deprecated Use createFabricAPI instead. createOrionAPI is kept for backward compatibility.
+ * @deprecated Use createCortexAPI instead. createOrionAPI is kept for backward compatibility.
  */
 export function createOrionAPI(
   extensionId: string,
   bridge: ExtensionApiBridge,
   disposables: DisposableStore,
   workspaceFolders: WorkspaceFolder[]
-): FabricAPI {
-  return createFabricAPI(extensionId, bridge, disposables, workspaceFolders);
+): CortexAPI {
+  return createCortexAPI(extensionId, bridge, disposables, workspaceFolders);
 }
 
 /**

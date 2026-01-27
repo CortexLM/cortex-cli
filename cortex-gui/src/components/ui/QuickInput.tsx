@@ -418,8 +418,8 @@ export function QuickInput(props: QuickInputProps) {
     if (!validation?.message) return { display: "none" };
 
     const colorMap: Record<ValidationSeverity, string> = {
-      error: "var(--fabric-error)",
-      warning: "var(--fabric-warning)",
+      error: "var(--cortex-error)",
+      warning: "var(--cortex-warning)",
       info: "var(--jb-border-focus)",
     };
 

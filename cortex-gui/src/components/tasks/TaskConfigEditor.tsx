@@ -401,7 +401,7 @@ export function TaskConfigEditor() {
                           <IconButton
                             onClick={() => removeArg(index())}
                             tooltip="Remove argument"
-                            style={{ color: "var(--fabric-error)" }}
+                            style={{ color: "var(--cortex-error)" }}
                           >
                             <Icon name="trash" class="w-4 h-4" />
                           </IconButton>
@@ -570,7 +570,7 @@ export function TaskConfigEditor() {
                           <IconButton
                             onClick={() => removeEnvVar(index())}
                             tooltip="Remove variable"
-                            style={{ color: "var(--fabric-error)" }}
+                            style={{ color: "var(--cortex-error)" }}
                           >
                             <Icon name="trash" class="w-4 h-4" />
                           </IconButton>
@@ -780,7 +780,7 @@ export function TaskConfigEditor() {
                           <IconButton
                             onClick={() => removeDependency(index())}
                             tooltip="Remove dependency"
-                            style={{ color: "var(--fabric-error)" }}
+                            style={{ color: "var(--cortex-error)" }}
                           >
                             <Icon name="trash" class="w-4 h-4" />
                           </IconButton>

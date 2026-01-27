@@ -1,7 +1,7 @@
 //! HTTP Streaming API for CLI sessions.
 //!
 //! Provides Server-Sent Events (SSE) streaming for real-time communication
-//! with fabric-core CLI sessions. All session management happens server-side.
+//! with cortex-core CLI sessions. All session management happens server-side.
 
 use std::collections::HashMap;
 use std::convert::Infallible;
@@ -211,7 +211,7 @@ async fn create_cli_session(
 ) -> AppResult<Json<CliSessionResponse>> {
     let session_id = Uuid::new_v4().to_string();
 
-    // Build fabric-core Config
+    // Build cortex-core Config
     let mut config = CoreConfig::default();
 
     if let Some(model) = &req.model {
@@ -285,7 +285,7 @@ async fn fork_cli_session(
 
     let new_session_id = Uuid::new_v4().to_string();
 
-    // Build fabric-core Config from original
+    // Build cortex-core Config from original
     let mut config = CoreConfig::default();
     config.model = model;
     config.cwd = cwd;

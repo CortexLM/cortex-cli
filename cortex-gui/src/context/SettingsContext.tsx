@@ -563,7 +563,7 @@ export interface WorkbenchSettings {
 }
 
 /** Main settings interface */
-export interface FabricSettings {
+export interface CortexSettings {
   version: number;
   editor: EditorSettings;
   theme: ThemeSettings;
@@ -903,7 +903,7 @@ export const DEFAULT_WORKBENCH: WorkbenchSettings = {
   editor: DEFAULT_WORKBENCH_EDITOR,
 };
 
-export const DEFAULT_SETTINGS: FabricSettings = {
+export const DEFAULT_SETTINGS: CortexSettings = {
   version: 1,
   editor: DEFAULT_EDITOR,
   theme: DEFAULT_THEME,
@@ -929,17 +929,17 @@ export const DEFAULT_SETTINGS: FabricSettings = {
 // Workspace Types
 // ============================================================================
 
-export type PartialFabricSettings = {
-  [K in keyof FabricSettings]?: K extends "extensions" | "languageOverrides"
-    ? FabricSettings[K]
-    : Partial<FabricSettings[K]>;
+export type PartialCortexSettings = {
+  [K in keyof CortexSettings]?: K extends "extensions" | "languageOverrides"
+    ? CortexSettings[K]
+    : Partial<CortexSettings[K]>;
 };
 
 export type SettingSource = "user" | "workspace" | "folder" | "default";
 export type SettingsScope = "user" | "workspace" | "folder";
 
 export interface SettingsState {
-  settings: FabricSettings;
+  settings: CortexSettings;
   loading: boolean;
   saving: boolean;
   error: string | null;
@@ -949,9 +949,9 @@ export interface SettingsState {
 }
 
 export interface WorkspaceSettingsState {
-  userSettings: FabricSettings;
-  workspaceSettings: PartialFabricSettings;
-  folderSettings: Record<string, PartialFabricSettings>;
+  userSettings: CortexSettings;
+  workspaceSettings: PartialCortexSettings;
+  folderSettings: Record<string, PartialCortexSettings>;
   workspacePath: string | null;
   workspaceSettingsPath: string | null;
   userSettingsPath: string;
@@ -969,17 +969,17 @@ export interface WorkspaceSettingsState {
 
 export interface SettingsContextValue {
   state: SettingsState;
-  settings: Accessor<FabricSettings>;
-  userSettings: Accessor<FabricSettings>;
-  workspaceSettings: Accessor<PartialFabricSettings>;
-  effectiveSettings: Accessor<FabricSettings>;
+  settings: Accessor<CortexSettings>;
+  userSettings: Accessor<CortexSettings>;
+  workspaceSettings: Accessor<PartialCortexSettings>;
+  effectiveSettings: Accessor<CortexSettings>;
   workspacePath: Accessor<string | null>;
   hasWorkspace: Accessor<boolean>;
-  folderSettings: Accessor<Record<string, PartialFabricSettings>>;
+  folderSettings: Accessor<Record<string, PartialCortexSettings>>;
 
   loadSettings: () => Promise<void>;
   saveSettings: () => Promise<void>;
-  updateSettings: <K extends keyof FabricSettings>(section: K, value: FabricSettings[K]) => Promise<void>;
+  updateSettings: <K extends keyof CortexSettings>(section: K, value: CortexSettings[K]) => Promise<void>;
   updateEditorSetting: <K extends keyof EditorSettings>(key: K, value: EditorSettings[K]) => Promise<void>;
   updateInlayHintsSetting: <K extends keyof InlayHintsSettings>(key: K, value: InlayHintsSettings[K]) => Promise<void>;
   updateCodeLensSetting: <K extends keyof CodeLensSettings>(key: K, value: CodeLensSettings[K]) => Promise<void>;
@@ -999,7 +999,7 @@ updateHttpSetting: <K extends keyof HttpSettings>(key: K, value: HttpSettings[K]
   updateWorkbenchEditorSetting: <K extends keyof WorkbenchEditorSettings>(key: K, value: WorkbenchEditorSettings[K]) => Promise<void>;
   updateCenteredLayoutSetting: <K extends keyof CenteredLayoutSettings>(key: K, value: CenteredLayoutSettings[K]) => Promise<void>;
   resetSettings: () => Promise<void>;
-  resetSection: (section: keyof FabricSettings) => Promise<void>;
+  resetSection: (section: keyof CortexSettings) => Promise<void>;
   exportSettings: () => Promise<string>;
   importSettings: (json: string) => Promise<void>;
   getExtensionSettings: (extensionId: string) => Record<string, unknown>;
@@ -1008,24 +1008,24 @@ updateHttpSetting: <K extends keyof HttpSettings>(key: K, value: HttpSettings[K]
 
   loadWorkspaceSettings: (workspacePath: string) => Promise<void>;
   clearWorkspaceSettings: () => void;
-  setWorkspaceSetting: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K, value: FabricSettings[S][K]) => Promise<void>;
-  resetWorkspaceSetting: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K) => Promise<void>;
-  getSettingSource: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K) => SettingSource;
-  hasWorkspaceOverride: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K) => boolean;
+  setWorkspaceSetting: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K, value: CortexSettings[S][K]) => Promise<void>;
+  resetWorkspaceSetting: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K) => Promise<void>;
+  getSettingSource: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K) => SettingSource;
+  hasWorkspaceOverride: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K) => boolean;
   saveWorkspaceSettings: () => Promise<void>;
 
-  isSettingModified: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K) => boolean;
-  getModifiedCountForSection: (section: keyof FabricSettings) => number;
-  getAllModifiedSettings: () => Array<{ section: keyof FabricSettings; key: string; currentValue: unknown; defaultValue: unknown }>;
-  resetSettingToDefault: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K) => Promise<void>;
-  getDefaultValue: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K) => FabricSettings[S][K];
+  isSettingModified: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K) => boolean;
+  getModifiedCountForSection: (section: keyof CortexSettings) => number;
+  getAllModifiedSettings: () => Array<{ section: keyof CortexSettings; key: string; currentValue: unknown; defaultValue: unknown }>;
+  resetSettingToDefault: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K) => Promise<void>;
+  getDefaultValue: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K) => CortexSettings[S][K];
 
   loadFolderSettings: (folderPath: string) => Promise<void>;
-  saveFolderSettings: (folderPath: string, settings: PartialFabricSettings) => Promise<void>;
-  getEffectiveSettingsForPath: (filePath: string) => FabricSettings;
-  setFolderSetting: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(folderPath: string, section: S, key: K, value: FabricSettings[S][K]) => Promise<void>;
-  resetFolderSetting: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(folderPath: string, section: S, key: K) => Promise<void>;
-  hasFolderOverride: <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(folderPath: string, section: S, key: K) => boolean;
+  saveFolderSettings: (folderPath: string, settings: PartialCortexSettings) => Promise<void>;
+  getEffectiveSettingsForPath: (filePath: string) => CortexSettings;
+  setFolderSetting: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(folderPath: string, section: S, key: K, value: CortexSettings[S][K]) => Promise<void>;
+  resetFolderSetting: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(folderPath: string, section: S, key: K) => Promise<void>;
+  hasFolderOverride: <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(folderPath: string, section: S, key: K) => boolean;
   clearFolderSettings: (folderPath: string) => void;
 
   getEditorMonacoOptions: () => Record<string, unknown>;
@@ -1139,7 +1139,7 @@ export function SettingsProvider(props: ParentProps) {
       setWsState("loading", true);
     });
     try {
-      const loaded = await invoke<FabricSettings>("settings_load");
+      const loaded = await invoke<CortexSettings>("settings_load");
       batch(() => {
         setWsState("userSettings", reconcile(loaded));
         setState("isDirty", false);
@@ -1163,12 +1163,12 @@ export function SettingsProvider(props: ParentProps) {
       setWsState("workspacePath", workspacePath);
     });
     try {
-      // Get the actual settings path (prefers .vscode over .fabric)
+      // Get the actual settings path (prefers .vscode over .cortex)
       const settingsPath = await invoke<string>("settings_get_workspace_path", { workspacePath });
       setWsState("workspaceSettingsPath", settingsPath);
       
       // Load workspace settings using the new backend command
-      const ws = await invoke<PartialFabricSettings>("settings_get_workspace", { workspacePath });
+      const ws = await invoke<PartialCortexSettings>("settings_get_workspace", { workspacePath });
       setWsState("workspaceSettings", reconcile(ws));
     } catch {
       setWsState("workspaceSettings", {});
@@ -1227,9 +1227,9 @@ export function SettingsProvider(props: ParentProps) {
     }
   };
 
-  const updateSettings = async <K extends keyof FabricSettings>(section: K, value: FabricSettings[K]) => {
+  const updateSettings = async <K extends keyof CortexSettings>(section: K, value: CortexSettings[K]) => {
     try {
-      const updated = await invoke<FabricSettings>("settings_update", { section, value });
+      const updated = await invoke<CortexSettings>("settings_update", { section, value });
       const now = Date.now();
       batch(() => {
         setWsState("userSettings", reconcile(updated));
@@ -1335,7 +1335,7 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
 
   const resetSettings = async () => {
     try {
-      const def = await invoke<FabricSettings>("settings_reset");
+      const def = await invoke<CortexSettings>("settings_reset");
       setWsState("userSettings", reconcile(def));
       setState("lastSaved", Date.now());
       setWsState("lastSaved", Date.now());
@@ -1347,9 +1347,9 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     }
   };
 
-  const resetSection = async (section: keyof FabricSettings) => {
+  const resetSection = async (section: keyof CortexSettings) => {
     try {
-      const updated = await invoke<FabricSettings>("settings_reset_section", { section });
+      const updated = await invoke<CortexSettings>("settings_reset_section", { section });
       setWsState("userSettings", reconcile(updated));
       setState("lastSaved", Date.now());
       setWsState("lastSaved", Date.now());
@@ -1364,7 +1364,7 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
   const exportSettings = async (): Promise<string> => invoke<string>("settings_export");
 
   const importSettings = async (json: string) => {
-    const imported = await invoke<FabricSettings>("settings_import", { json });
+    const imported = await invoke<CortexSettings>("settings_import", { json });
     setWsState("userSettings", reconcile(imported));
     setState("lastSaved", Date.now());
     setWsState("lastSaved", Date.now());
@@ -1385,17 +1385,17 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     return path;
   };
 
-  const setWorkspaceSetting = async <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K, value: FabricSettings[S][K]) => {
+  const setWorkspaceSetting = async <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K, value: CortexSettings[S][K]) => {
     if (!wsState.workspacePath) return;
-    const currentSection = (wsState.workspaceSettings[section] || {}) as Partial<FabricSettings[S]>;
-    const newSection: Partial<FabricSettings[S]> = { ...currentSection, [key]: value };
+    const currentSection = (wsState.workspaceSettings[section] || {}) as Partial<CortexSettings[S]>;
+    const newSection: Partial<CortexSettings[S]> = { ...currentSection, [key]: value };
     // Type assertion needed for solid-js store path typing limitation
-    setWsState("workspaceSettings", section, newSection as PartialFabricSettings[S]);
+    setWsState("workspaceSettings", section, newSection as PartialCortexSettings[S]);
     await saveWorkspaceSettings();
     window.dispatchEvent(new CustomEvent("settings:workspace-changed", { detail: { section, key, value } }));
   };
 
-  const resetWorkspaceSetting = async <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K) => {
+  const resetWorkspaceSetting = async <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K) => {
     if (!wsState.workspacePath) return;
     const currentSection = wsState.workspaceSettings[section];
     if (!currentSection) return;
@@ -1407,13 +1407,13 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
       setWsState("workspaceSettings", reconcile(newWs));
     } else {
       // Type assertion needed for solid-js store path typing limitation
-      setWsState("workspaceSettings", section, remaining as PartialFabricSettings[S]);
+      setWsState("workspaceSettings", section, remaining as PartialCortexSettings[S]);
     }
     await saveWorkspaceSettings();
     window.dispatchEvent(new CustomEvent("settings:workspace-reset", { detail: { section, key } }));
   };
 
-  const getSettingSource = <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K): SettingSource => {
+  const getSettingSource = <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K): SettingSource => {
     const wsSection = wsState.workspaceSettings[section];
     if (wsSection && key in (wsSection as object)) return "workspace";
     const userSection = wsState.userSettings[section];
@@ -1426,12 +1426,12 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     return "default";
   };
 
-  const hasWorkspaceOverride = <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K): boolean => {
+  const hasWorkspaceOverride = <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K): boolean => {
     const wsSection = wsState.workspaceSettings[section];
     return wsSection !== undefined && key in (wsSection as object);
   };
 
-  const isSettingModified = <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K): boolean => {
+  const isSettingModified = <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K): boolean => {
     const es = effectiveSettings()[section], ds = DEFAULT_SETTINGS[section];
     if (!es || !ds) return false;
     const cv = (es as Record<string, unknown>)[key as string];
@@ -1439,7 +1439,7 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     return JSON.stringify(cv) !== JSON.stringify(dv);
   };
 
-  const getModifiedCountForSection = (section: keyof FabricSettings): number => {
+  const getModifiedCountForSection = (section: keyof CortexSettings): number => {
     const es = effectiveSettings()[section], ds = DEFAULT_SETTINGS[section];
     if (!es || !ds || typeof es !== "object") return 0;
     let count = 0;
@@ -1452,8 +1452,8 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
   };
 
   const getAllModifiedSettings = () => {
-    const modified: Array<{ section: keyof FabricSettings; key: string; currentValue: unknown; defaultValue: unknown }> = [];
-    const sections: (keyof FabricSettings)[] = ["editor", "theme", "terminal", "ai", "security", "files", "explorer", "zenMode", "search", "debug", "git", "http"];
+    const modified: Array<{ section: keyof CortexSettings; key: string; currentValue: unknown; defaultValue: unknown }> = [];
+    const sections: (keyof CortexSettings)[] = ["editor", "theme", "terminal", "ai", "security", "files", "explorer", "zenMode", "search", "debug", "git", "http"];
     for (const section of sections) {
       const es = effectiveSettings()[section], ds = DEFAULT_SETTINGS[section];
       if (!es || !ds || typeof es !== "object") continue;
@@ -1464,20 +1464,20 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
       }
     }
     if (effectiveSettings().vimEnabled !== DEFAULT_SETTINGS.vimEnabled) {
-      modified.push({ section: "vimEnabled" as keyof FabricSettings, key: "vimEnabled", currentValue: effectiveSettings().vimEnabled, defaultValue: DEFAULT_SETTINGS.vimEnabled });
+      modified.push({ section: "vimEnabled" as keyof CortexSettings, key: "vimEnabled", currentValue: effectiveSettings().vimEnabled, defaultValue: DEFAULT_SETTINGS.vimEnabled });
     }
     return modified;
   };
 
-  const resetSettingToDefault = async <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K): Promise<void> => {
+  const resetSettingToDefault = async <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K): Promise<void> => {
     const ds = DEFAULT_SETTINGS[section];
     if (!ds || typeof ds !== "object") return;
     const dv = (ds as Record<string, unknown>)[key as string];
     const existingSection = wsState.userSettings[section];
     if (typeof existingSection !== "object" || existingSection === null) return;
-    const newSection = { ...existingSection, [key]: dv } as FabricSettings[S];
+    const newSection = { ...existingSection, [key]: dv } as CortexSettings[S];
     try {
-      const updated = await invoke<FabricSettings>("settings_update", { section, value: newSection });
+      const updated = await invoke<CortexSettings>("settings_update", { section, value: newSection });
       setWsState("userSettings", reconcile(updated));
       setState("lastSaved", Date.now());
       setWsState("lastSaved", Date.now());
@@ -1489,10 +1489,10 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     }
   };
 
-  const getDefaultValue = <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(section: S, key: K): FabricSettings[S][K] => {
+  const getDefaultValue = <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(section: S, key: K): CortexSettings[S][K] => {
     const ds = DEFAULT_SETTINGS[section];
-    if (!ds || typeof ds !== "object") return undefined as unknown as FabricSettings[S][K];
-    return (ds as Record<string, unknown>)[key as string] as FabricSettings[S][K];
+    if (!ds || typeof ds !== "object") return undefined as unknown as CortexSettings[S][K];
+    return (ds as Record<string, unknown>)[key as string] as CortexSettings[S][K];
   };
 
   const normalizePath = (path: string): string => path.replace(/\\/g, "/").replace(/\/+$/, "");
@@ -1501,7 +1501,7 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     const np = normalizePath(folderPath);
     try {
       // Use the new backend command to load folder settings
-      const fs = await invoke<PartialFabricSettings>("settings_get_folder", { folderPath: np });
+      const fs = await invoke<PartialCortexSettings>("settings_get_folder", { folderPath: np });
       if (fs && Object.keys(fs).length > 0) {
         setWsState("folderSettings", np, fs);
         window.dispatchEvent(new CustomEvent("settings:folder-loaded", { detail: { folderPath: np, settings: fs } }));
@@ -1509,7 +1509,7 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     } catch { /* ignore */ }
   };
 
-  const saveFolderSettings = async (folderPath: string, settings: PartialFabricSettings): Promise<void> => {
+  const saveFolderSettings = async (folderPath: string, settings: PartialCortexSettings): Promise<void> => {
     const np = normalizePath(folderPath);
     setWsState("savingFolder", true);
     try {
@@ -1525,7 +1525,7 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     }
   };
 
-  const getEffectiveSettingsForPath = (filePath: string): FabricSettings => {
+  const getEffectiveSettingsForPath = (filePath: string): CortexSettings => {
     const nfp = normalizePath(filePath);
     let result = effectiveSettings();
     for (const fp of Object.keys(wsState.folderSettings)) {
@@ -1540,17 +1540,17 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     return result;
   };
 
-  const setFolderSetting = async <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(folderPath: string, section: S, key: K, value: FabricSettings[S][K]): Promise<void> => {
+  const setFolderSetting = async <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(folderPath: string, section: S, key: K, value: CortexSettings[S][K]): Promise<void> => {
     const np = normalizePath(folderPath);
     const cfs = wsState.folderSettings[np] || {};
-    const cs = (cfs[section] || {}) as Partial<FabricSettings[S]>;
+    const cs = (cfs[section] || {}) as Partial<CortexSettings[S]>;
     const ns = { ...cs, [key]: value };
-    const nfs: PartialFabricSettings = { ...cfs, [section]: ns };
+    const nfs: PartialCortexSettings = { ...cfs, [section]: ns };
     await saveFolderSettings(np, nfs);
     window.dispatchEvent(new CustomEvent("settings:folder-changed", { detail: { folderPath: np, section, key, value } }));
   };
 
-  const resetFolderSetting = async <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(folderPath: string, section: S, key: K): Promise<void> => {
+  const resetFolderSetting = async <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(folderPath: string, section: S, key: K): Promise<void> => {
     const np = normalizePath(folderPath);
     const cfs = wsState.folderSettings[np];
     if (!cfs) return;
@@ -1558,18 +1558,18 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     if (!cs) return;
     // Create a shallow copy without the key we want to remove
     const { [key as string]: _removed, ...remaining } = cs as Record<string, unknown>;
-    let nfs: PartialFabricSettings;
+    let nfs: PartialCortexSettings;
     if (Object.keys(remaining).length === 0) {
       nfs = { ...cfs };
       delete nfs[section];
     } else {
-      nfs = { ...cfs, [section]: remaining as Partial<FabricSettings[S]> };
+      nfs = { ...cfs, [section]: remaining as Partial<CortexSettings[S]> };
     }
     await saveFolderSettings(np, nfs);
     window.dispatchEvent(new CustomEvent("settings:folder-reset", { detail: { folderPath: np, section, key } }));
   };
 
-  const hasFolderOverride = <S extends keyof FabricSettings, K extends keyof FabricSettings[S]>(folderPath: string, section: S, key: K): boolean => {
+  const hasFolderOverride = <S extends keyof CortexSettings, K extends keyof CortexSettings[S]>(folderPath: string, section: S, key: K): boolean => {
     const np = normalizePath(folderPath);
     const fs = wsState.folderSettings[np];
     if (!fs) return false;
@@ -1599,7 +1599,7 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     const key = `[${language}]`;
     const co = { ...wsState.userSettings.languageOverrides, [key]: overrides };
     try {
-      const updated = await invoke<FabricSettings>("settings_update", { section: "languageOverrides", value: co });
+      const updated = await invoke<CortexSettings>("settings_update", { section: "languageOverrides", value: co });
       setWsState("userSettings", reconcile(updated));
       setState("lastSaved", Date.now());
       setWsState("lastSaved", Date.now());
@@ -1616,7 +1616,7 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
     const co = { ...wsState.userSettings.languageOverrides };
     delete co[key];
     try {
-      const updated = await invoke<FabricSettings>("settings_update", { section: "languageOverrides", value: co });
+      const updated = await invoke<CortexSettings>("settings_update", { section: "languageOverrides", value: co });
       setWsState("userSettings", reconcile(updated));
       setState("lastSaved", Date.now());
       setWsState("lastSaved", Date.now());
@@ -1699,7 +1699,7 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
   });
 
   createEffect(() => {
-    const handleStorage = (e: StorageEvent) => { if (e.key === "fabric-settings-sync") loadSettings(); };
+    const handleStorage = (e: StorageEvent) => { if (e.key === "cortex-settings-sync") loadSettings(); };
     window.addEventListener("storage", handleStorage);
     onCleanup(() => window.removeEventListener("storage", handleStorage));
   });
@@ -1731,13 +1731,13 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
 
   // Handle settings:toggle events for toggling boolean settings
   createEffect(() => {
-    const handleSettingsToggle = async (e: CustomEvent<{ section: keyof FabricSettings; key: string }>) => {
+    const handleSettingsToggle = async (e: CustomEvent<{ section: keyof CortexSettings; key: string }>) => {
       const { section, key } = e.detail;
       const currentSettings = wsState.userSettings[section];
       if (currentSettings && typeof currentSettings === "object" && key in currentSettings) {
         const currentValue = (currentSettings as Record<string, unknown>)[key];
         if (typeof currentValue === "boolean") {
-          await updateSettings(section, { ...currentSettings, [key]: !currentValue } as FabricSettings[typeof section]);
+          await updateSettings(section, { ...currentSettings, [key]: !currentValue } as CortexSettings[typeof section]);
         }
       }
     };

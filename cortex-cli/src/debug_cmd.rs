@@ -88,7 +88,7 @@ struct ResolvedConfig {
     model: String,
     provider: String,
     cwd: PathBuf,
-    fabric_home: PathBuf,
+    cortex_home: PathBuf,
 }
 
 /// Config file locations.
@@ -103,7 +103,7 @@ struct ConfigLocations {
 async fn run_config(args: ConfigArgs) -> Result<()> {
     let config = cortex_engine::Config::default();
 
-    let global_config = config.fabric_home.join("config.toml");
+    let global_config = config.cortex_home.join("config.toml");
     let local_config = std::env::current_dir()
         .ok()
         .map(|d| d.join(".cortex/config.toml"));
@@ -112,7 +112,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         model: config.model.clone(),
         provider: config.model_provider_id.clone(),
         cwd: config.cwd.clone(),
-        fabric_home: config.fabric_home.clone(),
+        cortex_home: config.cortex_home.clone(),
     };
 
     let locations = ConfigLocations {
@@ -124,20 +124,20 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
 
     let environment = if args.env {
         let mut env_vars = HashMap::new();
-        let fabric_vars = [
-            "FABRIC_HOME",
-            "FABRIC_MODEL",
-            "FABRIC_PROVIDER",
+        let cortex_vars = [
+            "CORTEX_HOME",
+            "CORTEX_MODEL",
+            "CORTEX_PROVIDER",
             "CORTEX_API_KEY",
-            "FABRIC_DEBUG",
-            "FABRIC_LOG_LEVEL",
+            "CORTEX_DEBUG",
+            "CORTEX_LOG_LEVEL",
             "CORTEX_AUTH_TOKEN",
             "CORTEX_API_URL",
             "EDITOR",
             "VISUAL",
             "SHELL",
         ];
-        for var in fabric_vars {
+        for var in cortex_vars {
             if let Ok(val) = std::env::var(var) {
                 // Mask API keys
                 let display_val = if var.contains("API_KEY") || var.contains("SECRET") {
@@ -171,7 +171,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         println!("  Model:       {}", output.resolved.model);
         println!("  Provider:    {}", output.resolved.provider);
         println!("  CWD:         {}", output.resolved.cwd.display());
-        println!("  Cortex Home: {}", output.resolved.fabric_home.display());
+        println!("  Cortex Home: {}", output.resolved.cortex_home.display());
         println!();
 
         println!("Config File Locations");
@@ -902,8 +902,8 @@ struct SkillCommand {
 }
 
 async fn run_skill(args: SkillArgs) -> Result<()> {
-    let fabric_home = get_fabric_home();
-    let skills_dir = fabric_home.join("skills");
+    let cortex_home = get_cortex_home();
+    let skills_dir = cortex_home.join("skills");
 
     // Try to find the skill
     let skill_path = if PathBuf::from(&args.name).exists() {
@@ -1078,8 +1078,8 @@ struct SnapshotInfo {
 }
 
 async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
-    let fabric_home = get_fabric_home();
-    let snapshots_dir = fabric_home.join("snapshots");
+    let cortex_home = get_cortex_home();
+    let snapshots_dir = cortex_home.join("snapshots");
 
     let snapshots_dir_exists = snapshots_dir.exists();
     let mut snapshot_count = 0;
@@ -1108,7 +1108,7 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
                     // If parsing failed, check if it's a short ID (8 chars)
                     if session_id.len() == 8 {
                         // Try to find a session with matching prefix
-                        let sessions = list_sessions(&fabric_home)?;
+                        let sessions = list_sessions(&cortex_home)?;
                         let matching: Vec<_> = sessions
                             .iter()
                             .filter(|s| s.id.starts_with(session_id))
@@ -1134,7 +1134,7 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
             };
 
             // Check if session rollout file exists
-            let rollout_path = get_rollout_path(&fabric_home, &conversation_id);
+            let rollout_path = get_rollout_path(&cortex_home, &conversation_id);
             if !rollout_path.exists() {
                 bail!("Session not found: {session_id}");
             }
@@ -1237,7 +1237,7 @@ pub struct PathsArgs {
 /// Paths debug output.
 #[derive(Debug, Serialize)]
 struct PathsDebugOutput {
-    fabric_home: PathInfo,
+    cortex_home: PathInfo,
     config_dir: PathInfo,
     data_dir: PathInfo,
     cache_dir: PathInfo,
@@ -1296,20 +1296,20 @@ fn dir_size(path: &PathBuf) -> Result<u64> {
 }
 
 async fn run_paths(args: PathsArgs) -> Result<()> {
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
     let output = PathsDebugOutput {
-        fabric_home: PathInfo::new(fabric_home.clone()),
-        config_dir: PathInfo::new(fabric_home.clone()),
-        data_dir: PathInfo::new(fabric_home.clone()),
-        cache_dir: PathInfo::new(fabric_home.join("cache")),
-        sessions_dir: PathInfo::new(fabric_home.join("sessions")),
-        plugins_dir: PathInfo::new(fabric_home.join("plugins")),
-        skills_dir: PathInfo::new(fabric_home.join("skills")),
-        agents_dir: PathInfo::new(fabric_home.join("agents")),
-        mcp_dir: PathInfo::new(fabric_home.join("mcp")),
-        logs_dir: PathInfo::new(fabric_home.join("logs")),
-        snapshots_dir: PathInfo::new(fabric_home.join("snapshots")),
+        cortex_home: PathInfo::new(cortex_home.clone()),
+        config_dir: PathInfo::new(cortex_home.clone()),
+        data_dir: PathInfo::new(cortex_home.clone()),
+        cache_dir: PathInfo::new(cortex_home.join("cache")),
+        sessions_dir: PathInfo::new(cortex_home.join("sessions")),
+        plugins_dir: PathInfo::new(cortex_home.join("plugins")),
+        skills_dir: PathInfo::new(cortex_home.join("skills")),
+        agents_dir: PathInfo::new(cortex_home.join("agents")),
+        mcp_dir: PathInfo::new(cortex_home.join("mcp")),
+        logs_dir: PathInfo::new(cortex_home.join("logs")),
+        snapshots_dir: PathInfo::new(cortex_home.join("snapshots")),
         temp_dir: PathInfo::new(std::env::temp_dir().join("Cortex")),
     };
 
@@ -1322,7 +1322,7 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
         println!("{}", "-".repeat(70));
 
         let paths = [
-            ("Cortex Home", &output.fabric_home),
+            ("Cortex Home", &output.cortex_home),
             ("Config", &output.config_dir),
             ("Data", &output.data_dir),
             ("Cache", &output.cache_dir),
@@ -1498,8 +1498,8 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
 // Main entry point
 // =============================================================================
 
-/// Get the fabric home directory.
-fn get_fabric_home() -> PathBuf {
+/// Get the cortex home directory.
+fn get_cortex_home() -> PathBuf {
     dirs::home_dir()
         .map(|h| h.join(".cortex"))
         .unwrap_or_else(|| PathBuf::from(".cortex"))

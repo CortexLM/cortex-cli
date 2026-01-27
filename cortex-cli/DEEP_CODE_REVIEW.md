@@ -125,7 +125,7 @@ pub async fn run_login_with_api_key(...) -> ! {
 
 ### 2.1 Code Duplication
 
-#### 2.1.1 Repeated `get_fabric_home()` Implementation
+#### 2.1.1 Repeated `get_cortex_home()` Implementation
 
 **Files**: `login.rs`, `debug_cmd.rs`, `stats_cmd.rs`, `agent_cmd.rs`  
 **Severity**: 🟡 Low
@@ -133,7 +133,7 @@ pub async fn run_login_with_api_key(...) -> ! {
 The same function is duplicated across multiple files:
 
 ```rust
-fn get_fabric_home() -> PathBuf {
+fn get_cortex_home() -> PathBuf {
     dirs::home_dir()
         .map(|h| h.join(".cortex"))
         .unwrap_or_else(|| PathBuf::from(".cortex"))
@@ -182,20 +182,20 @@ let conversation_id: ConversationId = match session_id.parse() {
 
 ### 2.2 Naming and Documentation Issues
 
-#### 2.2.1 Inconsistent Naming: "Fabric" vs "Cortex"
+#### 2.2.1 Inconsistent Naming: "Cortex" vs "Cortex"
 
 **Files**: Multiple files  
 **Severity**: 🟡 Low
 
 The codebase has mixed naming conventions:
-- Variables named `fabric_home` but the home directory is `~/.cortex`
-- Comments reference "Fabric" but the project is "Cortex"
-- Help messages sometimes say "fabric", sometimes "cortex"
+- Variables named `cortex_home` but the home directory is `~/.cortex`
+- Comments reference "Cortex" but the project is "Cortex"
+- Help messages sometimes say "cortex", sometimes "cortex"
 
 **Examples**:
 ```rust
 // In login.rs:
-fn get_fabric_home() -> PathBuf {
+fn get_cortex_home() -> PathBuf {
     get_cortex_home().unwrap_or_else(|| {
         dirs::home_dir()
             .map(|h| h.join(".cortex"))  // Uses .cortex
@@ -203,7 +203,7 @@ fn get_fabric_home() -> PathBuf {
 
 ```rust
 // In github_cmd.rs:
-let is_fabric_mention = comment.body.contains("@fabric")
+let is_cortex_mention = comment.body.contains("@cortex")
 ```
 
 **Recommendation**: Standardize on "Cortex" naming throughout.
@@ -478,7 +478,7 @@ Most async functions only have basic success-path tests. Error paths and timeout
 ### High Priority
 1. **Security**: Improve URL validation to prevent bypass attacks
 2. **Security**: Complete sandbox implementation or add warnings
-3. **Naming**: Standardize "Cortex" vs "Fabric" naming
+3. **Naming**: Standardize "Cortex" vs "Cortex" naming
 4. **Duplication**: Create shared utility functions for common patterns
 
 ### Medium Priority
@@ -554,7 +554,7 @@ Most async functions only have basic success-path tests. Error paths and timeout
   - Proper path validation for install
 - **Issues**: 
   - Several "not yet implemented" features
-  - References "fabric" in comments
+  - References "cortex" in comments
 
 ### 8.8 `stats_cmd.rs` (20KB, 560 lines)
 - **Strengths**: 
@@ -633,7 +633,7 @@ The `cortex-cli` crate is a well-structured CLI application with comprehensive f
 
 1. **Security hardening** around URL validation and sandbox enforcement
 2. **Code consolidation** to reduce duplication
-3. **Naming standardization** from "Fabric" to "Cortex"
+3. **Naming standardization** from "Cortex" to "Cortex"
 4. **Test coverage** for critical paths and error handling
 5. **Completion of stub implementations** or removal from public API
 

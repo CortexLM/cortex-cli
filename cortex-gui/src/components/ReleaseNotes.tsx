@@ -280,7 +280,7 @@ export function ReleaseNotes() {
     const version = update.releaseNotesVersion;
     if (version) {
       // Open GitHub releases page for this version
-      const releaseUrl = `https://github.com/fabric-dev/fabric/releases/tag/v${version}`;
+      const releaseUrl = `https://github.com/cortex-dev/cortex/releases/tag/v${version}`;
       window.open(releaseUrl, "_blank");
     }
   };

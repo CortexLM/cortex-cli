@@ -503,9 +503,9 @@ pub struct HookStatus {
     pub hook: GitHook,
     /// Whether the hook is installed.
     pub installed: bool,
-    /// Whether it's a Fabric hook.
-    pub is_fabric: bool,
-    /// Hook configuration (if Fabric hook).
+    /// Whether it's a Cortex hook.
+    pub is_cortex: bool,
+    /// Hook configuration (if Cortex hook).
     pub config: Option<HookConfig>,
     /// Path to hook file.
     pub path: PathBuf,
@@ -515,25 +515,25 @@ pub struct HookStatus {
 // Hook Manager
 // ============================================================================
 
-/// Fabric hook file marker.
-const FABRIC_HOOK_MARKER: &str = "# Fabric Git Hook";
+/// Cortex hook file marker.
+const CORTEX_HOOK_MARKER: &str = "# Cortex Git Hook";
 
 /// Default hook script template.
 const HOOK_SCRIPT_TEMPLATE: &str = r#"#!/bin/bash
-# Fabric Git Hook - {hook_name}
+# Cortex Git Hook - {hook_name}
 # Installed by Cortex CLI
-# Do not edit manually - use 'fabric hooks' commands
+# Do not edit manually - use 'cortex hooks' commands
 
-exec fabric hook run {hook_name} "$@"
+exec cortex hook run {hook_name} "$@"
 "#;
 
 /// Windows hook script template.
 const HOOK_SCRIPT_TEMPLATE_WIN: &str = r#"#!/bin/sh
-# Fabric Git Hook - {hook_name}
+# Cortex Git Hook - {hook_name}
 # Installed by Cortex CLI
-# Do not edit manually - use 'fabric hooks' commands
+# Do not edit manually - use 'cortex hooks' commands
 
-fabric.exe hook run {hook_name} "$@"
+cortex.exe hook run {hook_name} "$@"
 "#;
 
 /// Manager for git hooks.
@@ -574,8 +574,8 @@ impl HookManager {
     pub async fn install_hook(&self, hook: GitHook, config: HookConfig) -> Result<()> {
         let hook_path = self.hooks_dir.join(hook.filename());
 
-        // Check for existing non-Fabric hook
-        if hook_path.exists() && !self.is_fabric_hook(&hook_path)? {
+        // Check for existing non-Cortex hook
+        if hook_path.exists() && !self.is_cortex_hook(&hook_path)? {
             // Backup existing hook
             let backup_path = hook_path.with_extension("backup");
             fs::rename(&hook_path, &backup_path).map_err(|e| {
@@ -626,10 +626,10 @@ impl HookManager {
             return Ok(());
         }
 
-        // Only remove if it's a Fabric hook
-        if !self.is_fabric_hook(&hook_path)? {
+        // Only remove if it's a Cortex hook
+        if !self.is_cortex_hook(&hook_path)? {
             return Err(CortexError::Internal(format!(
-                "Hook {} is not a Fabric hook - not removing",
+                "Hook {} is not a Cortex hook - not removing",
                 hook
             )));
         }
@@ -660,7 +660,7 @@ impl HookManager {
         Ok(())
     }
 
-    /// Uninstall all Fabric hooks.
+    /// Uninstall all Cortex hooks.
     pub fn uninstall_all(&self) -> Result<()> {
         for hook in GitHook::all() {
             self.uninstall_hook(hook)?;
@@ -675,8 +675,8 @@ impl HookManager {
         for hook in GitHook::all() {
             let hook_path = self.hooks_dir.join(hook.filename());
             if hook_path.exists() {
-                let is_fabric = self.is_fabric_hook(&hook_path)?;
-                hooks.push((hook, is_fabric));
+                let is_cortex = self.is_cortex_hook(&hook_path)?;
+                hooks.push((hook, is_cortex));
             }
         }
 
@@ -690,12 +690,12 @@ impl HookManager {
         for hook in GitHook::all() {
             let hook_path = self.hooks_dir.join(hook.filename());
             let installed = hook_path.exists();
-            let is_fabric = if installed {
-                self.is_fabric_hook(&hook_path)?
+            let is_cortex = if installed {
+                self.is_cortex_hook(&hook_path)?
             } else {
                 false
             };
-            let config = if is_fabric {
+            let config = if is_cortex {
                 self.load_hook_config(hook).ok()
             } else {
                 None
@@ -704,7 +704,7 @@ impl HookManager {
             statuses.push(HookStatus {
                 hook,
                 installed,
-                is_fabric,
+                is_cortex,
                 config,
                 path: hook_path,
             });
@@ -758,11 +758,11 @@ impl HookManager {
         }
     }
 
-    /// Check if a hook file is a Fabric hook.
-    fn is_fabric_hook(&self, path: &Path) -> Result<bool> {
+    /// Check if a hook file is a Cortex hook.
+    fn is_cortex_hook(&self, path: &Path) -> Result<bool> {
         let content = fs::read_to_string(path)
             .map_err(|e| CortexError::Internal(format!("Failed to read hook: {}", e)))?;
-        Ok(content.contains(FABRIC_HOOK_MARKER))
+        Ok(content.contains(CORTEX_HOOK_MARKER))
     }
 
     /// Generate hook script content.
@@ -775,15 +775,15 @@ impl HookManager {
 
         template
             .replace(
-                "# Fabric Git Hook",
-                &format!("{}\n# Fabric Git Hook", FABRIC_HOOK_MARKER),
+                "# Cortex Git Hook",
+                &format!("{}\n# Cortex Git Hook", CORTEX_HOOK_MARKER),
             )
             .replace("{hook_name}", hook.filename())
     }
 
     /// Save hook configuration.
     fn save_hook_config(&self, hook: GitHook, config: &HookConfig) -> Result<()> {
-        let config_dir = self.repo_path.join(".fabric").join("hooks");
+        let config_dir = self.repo_path.join(".cortex").join("hooks");
         fs::create_dir_all(&config_dir).map_err(|e| {
             CortexError::Internal(format!("Failed to create config directory: {}", e))
         })?;
@@ -802,7 +802,7 @@ impl HookManager {
     fn load_hook_config(&self, hook: GitHook) -> Result<HookConfig> {
         let config_path = self
             .repo_path
-            .join(".fabric")
+            .join(".cortex")
             .join("hooks")
             .join(format!("{}.toml", hook.filename()));
 
@@ -821,7 +821,7 @@ impl HookManager {
     fn remove_hook_config(&self, hook: GitHook) -> Result<()> {
         let config_path = self
             .repo_path
-            .join(".fabric")
+            .join(".cortex")
             .join("hooks")
             .join(format!("{}.toml", hook.filename()));
 

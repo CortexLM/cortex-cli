@@ -39,7 +39,7 @@ use cortex_common::CliConfigOverrides;
 /// Log verbosity level for CLI output.
 ///
 /// Controls the amount of logging detail shown. Can also be set via
-/// the FABRIC_LOG_LEVEL environment variable.
+/// the CORTEX_LOG_LEVEL environment variable.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
 pub enum LogLevel {
     /// Only show errors
@@ -176,7 +176,7 @@ struct InteractiveArgs {
     images: Vec<PathBuf>,
 
     /// Set log verbosity level (error, warn, info, debug, trace)
-    /// Can also be set via FABRIC_LOG_LEVEL environment variable
+    /// Can also be set via CORTEX_LOG_LEVEL environment variable
     #[arg(long = "log-level", short = 'L', value_enum, default_value = "info")]
     log_level: LogLevel,
 
@@ -498,11 +498,11 @@ async fn main() -> Result<()> {
     // Initialize logging only for non-TUI commands
     // TUI mode has its own file-based logging to avoid stdout pollution
     if cli.command.is_some() {
-        // Determine log level with precedence: --debug flag > --log-level > FABRIC_LOG_LEVEL env > default (info)
+        // Determine log level with precedence: --debug flag > --log-level > CORTEX_LOG_LEVEL env > default (info)
         let log_level = if cli.interactive.debug {
             // Deprecated --debug flag takes precedence for backward compatibility
             LogLevel::Debug
-        } else if let Ok(env_level) = std::env::var("FABRIC_LOG_LEVEL") {
+        } else if let Ok(env_level) = std::env::var("CORTEX_LOG_LEVEL") {
             // Check environment variable
             LogLevel::from_str_loose(&env_level).unwrap_or(cli.interactive.log_level)
         } else {
@@ -644,7 +644,7 @@ async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Resu
     // Initialize custom command registry
     let project_root = std::env::current_dir().ok();
     let _custom_registry =
-        cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
+        cortex_engine::init_custom_command_registry(&config.cortex_home, project_root.as_deref());
 
     // Scan and load custom commands
     if let Err(e) = _custom_registry.scan().await {
@@ -685,7 +685,7 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
     // Initialize custom command registry
     let project_root = std::env::current_dir().ok();
     let _custom_registry =
-        cortex_engine::init_custom_command_registry(&config.fabric_home, project_root.as_deref());
+        cortex_engine::init_custom_command_registry(&config.cortex_home, project_root.as_deref());
     if let Err(e) = _custom_registry.scan().await {
         tracing::warn!("Failed to scan custom commands: {}", e);
     }
@@ -865,7 +865,7 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     let id_str = match (resume_cli.session_id, resume_cli.last) {
         (Some(id), _) => id,
         (None, true) | (None, false) => {
-            let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+            let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
             if sessions.is_empty() {
                 println!("No sessions found to resume.");
                 return Ok(());
@@ -882,7 +882,7 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
             // If parsing failed, check if it's a short ID (8 chars)
             if id_str.len() == 8 {
                 // Try to find a session with matching prefix
-                let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+                let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
                 let matching: Vec<_> = sessions
                     .iter()
                     .filter(|s| s.id.starts_with(&id_str))
@@ -983,13 +983,13 @@ async fn list_sessions(
     until: Option<&str>,
 ) -> Result<()> {
     let config = cortex_engine::Config::default();
-    let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+    let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
 
     if sessions.is_empty() {
         println!("No sessions found.");
         println!(
             "Sessions are stored in: {}",
-            config.fabric_home.join("sessions").display()
+            config.cortex_home.join("sessions").display()
         );
         return Ok(());
     }
@@ -1113,11 +1113,11 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
             "model": config.model,
             "provider": config.model_provider_id,
             "cwd": config.cwd,
-            "fabric_home": config.fabric_home,
+            "cortex_home": config.cortex_home,
         });
         println!("{}", serde_json::to_string_pretty(&json)?);
     } else if config_cli.edit {
-        let config_path = config.fabric_home.join("config.toml");
+        let config_path = config.cortex_home.join("config.toml");
         let editor = get_default_editor();
 
         if !config_path.exists() {
@@ -1153,7 +1153,7 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
         println!("  Model: {}", config.model);
         println!("  Provider: {}", config.model_provider_id);
         println!("  CWD: {}", config.cwd.display());
-        println!("  Cortex Home: {}", config.fabric_home.display());
+        println!("  Cortex Home: {}", config.cortex_home.display());
 
         // Also show TUI-specific settings (last selected model/provider)
         println!("\n  TUI Settings:");

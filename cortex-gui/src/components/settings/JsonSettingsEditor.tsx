@@ -50,12 +50,12 @@ interface MonacoLanguagesWithJson {
 }
 
 // ============================================================================
-// JSON Schema for FabricSettings
+// JSON Schema for CortexSettings
 // ============================================================================
 
 /**
- * JSON Schema for FabricSettings - provides autocomplete and validation
- * This schema matches the FabricSettings structure from settings.rs
+ * JSON Schema for CortexSettings - provides autocomplete and validation
+ * This schema matches the CortexSettings structure from settings.rs
  */
 const cortex_SETTINGS_SCHEMA = {
   $schema: "http://json-schema.org/draft-07/schema#",
@@ -791,7 +791,7 @@ export function JsonSettingsEditor(props: JsonSettingsEditorProps) {
       return await settings.getSettingsPath();
     } else {
       const wsPath = settings.workspacePath();
-      return wsPath ? `${wsPath}/.fabric/settings.json` : "";
+      return wsPath ? `${wsPath}/.cortex/settings.json` : "";
     }
   };
 
@@ -812,8 +812,8 @@ export function JsonSettingsEditor(props: JsonSettingsEditorProps) {
           allowComments: true,
           schemas: [
             {
-              uri: "fabric://schemas/settings.json",
-              fileMatch: ["**/settings.json", "fabric-settings-user", "fabric-settings-workspace"],
+              uri: "cortex://schemas/settings.json",
+              fileMatch: ["**/settings.json", "cortex-settings-user", "cortex-settings-workspace"],
               schema: cortex_SETTINGS_SCHEMA
             }
           ],
@@ -828,13 +828,13 @@ export function JsonSettingsEditor(props: JsonSettingsEditorProps) {
       setOriginalContent(content);
 
       // Create model with JSONC language
-      const modelUri = monacoRef.Uri.parse(`fabric-settings-${activeScope()}`);
+      const modelUri = monacoRef.Uri.parse(`cortex-settings-${activeScope()}`);
       modelRef = monacoRef.editor.createModel(content, "json", modelUri);
 
       // Create editor
       editorRef = monacoRef.editor.create(containerRef, {
         model: modelRef,
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         language: "json",
         automaticLayout: true,
         fontSize: 13,
@@ -903,7 +903,7 @@ export function JsonSettingsEditor(props: JsonSettingsEditorProps) {
 
     // Format document command - addAction returns IDisposable
     const formatActionDisposable = editorRef.addAction({
-      id: "fabric.formatDocument",
+      id: "cortex.formatDocument",
       label: "Format Document",
       keybindings: [
         monacoRef.KeyMod.Shift | monacoRef.KeyMod.Alt | monacoRef.KeyCode.KeyF
@@ -1109,7 +1109,7 @@ export function JsonSettingsEditor(props: JsonSettingsEditorProps) {
                   ? "bg-primary text-white"
                   : "text-foreground-muted hover:text-foreground hover:bg-background-tertiary"
               }`}
-              title="User Settings (~/.fabric/settings.json)"
+              title="User Settings (~/.cortex/settings.json)"
             >
               <Icon name="user" class="h-3.5 w-3.5" />
               User
@@ -1125,7 +1125,7 @@ export function JsonSettingsEditor(props: JsonSettingsEditorProps) {
                     : "text-foreground-muted/50 cursor-not-allowed"
               }`}
               title={hasWorkspace() 
-                ? `Workspace Settings (.fabric/settings.json in ${workspaceName()})` 
+                ? `Workspace Settings (.cortex/settings.json in ${workspaceName()})` 
                 : "No workspace open"}
             >
               <Icon name="folder" class="h-3.5 w-3.5" />

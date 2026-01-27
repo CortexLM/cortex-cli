@@ -2367,7 +2367,7 @@ function VirtualizedFileTree(props: VirtualizedFileTreeProps) {
     // Set both standard text and our JSON format
     const pathsJson = JSON.stringify(pathsToDrag);
     e.dataTransfer!.setData("text/plain", pathsJson);
-    e.dataTransfer!.setData("application/x-fabric-paths", pathsJson);
+    e.dataTransfer!.setData("application/x-cortex-paths", pathsJson);
     
     // Add file URLs for OS compatibility
     try {

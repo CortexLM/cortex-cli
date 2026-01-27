@@ -25,7 +25,7 @@
    12. Scroll Shadow Effects
    13. Sash (Resize Handle) Styles
    14. Splitview & Gridview Styles
-   15. Fabric Desktop Resize Handle
+   15. Cortex Desktop Resize Handle
    
    === ANIMATION STYLES ===
    16. Animation Design Tokens
@@ -629,7 +629,7 @@ code, pre {
 }
 
 /* =============================================================================
-   16. FABRIC DESKTOP RESIZE HANDLE COMPONENT
+   16. CORTEX DESKTOP RESIZE HANDLE COMPONENT
    ============================================================================= */
 
 .resize-handle {

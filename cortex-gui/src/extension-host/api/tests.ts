@@ -1,7 +1,7 @@
 /**
- * Testing API for Fabric IDE Extensions
+ * Testing API for Cortex IDE Extensions
  *
- * Provides the `fabric.tests` namespace for extensions to create and manage
+ * Provides the `cortex.tests` namespace for extensions to create and manage
  * test controllers, test items, test runs, and test run profiles.
  * Compatible with VS Code's Testing API structure.
  */
@@ -48,7 +48,7 @@ export { TestRunProfileKind };
 // ============================================================================
 
 /**
- * The tests API exposed to extensions as `fabric.tests`.
+ * The tests API exposed to extensions as `cortex.tests`.
  */
 export interface TestsApi {
   /**

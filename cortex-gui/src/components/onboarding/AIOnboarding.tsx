@@ -347,7 +347,7 @@ function WelcomeStep(props: { onNext: () => void; onSkip: () => void }) {
         <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
           <Icon name="bolt" class="w-10 h-10 text-primary" />
         </div>
-        <h2 class="text-2xl font-bold mb-2">Welcome to Fabric AI</h2>
+        <h2 class="text-2xl font-bold mb-2">Welcome to Cortex AI</h2>
         <p class="text-foreground-muted max-w-md mx-auto">
           Cortex Desktop comes with powerful AI capabilities to help you write, understand, and refactor code faster.
         </p>
@@ -774,7 +774,7 @@ function FeaturesStep(props: { onNext: () => void; onBack: () => void }) {
       <div class="text-center mb-6">
         <h2 class="text-xl font-bold mb-2">AI Features Overview</h2>
         <p class="text-foreground-muted text-sm">
-          Discover what you can do with Fabric AI
+          Discover what you can do with Cortex AI
         </p>
       </div>
 
@@ -886,7 +886,7 @@ function CompleteStep(props: { providerName: string; onFinish: () => void }) {
         </div>
         <h2 class="text-2xl font-bold mb-2">You're All Set!</h2>
         <p class="text-foreground-muted max-w-md mx-auto">
-          Fabric AI is ready to use with {props.providerName}. Start coding smarter with AI assistance.
+          Cortex AI is ready to use with {props.providerName}. Start coding smarter with AI assistance.
         </p>
       </div>
 
@@ -916,7 +916,7 @@ function CompleteStep(props: { providerName: string; onFinish: () => void }) {
         onClick={props.onFinish}
         class="w-full py-3 px-6 rounded-lg bg-primary text-white font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
       >
-        Start Using Fabric AI
+        Start Using Cortex AI
         <Icon name="bolt" class="w-4 h-4" />
       </button>
     </div>

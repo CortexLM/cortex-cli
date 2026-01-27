@@ -15,7 +15,7 @@
  * =============================================================================
  */
 
-import type { FabricSettings } from "../context/SettingsContext";
+import type { CortexSettings } from "../context/SettingsContext";
 
 // ============================================================================
 // Types
@@ -30,15 +30,15 @@ export interface SettingsMigration {
   /** Human-readable description of what this migration does */
   description: string;
   /** The migration function - should be pure and handle missing data gracefully */
-  migrate: (settings: DeepPartial<FabricSettings>) => DeepPartial<FabricSettings>;
+  migrate: (settings: DeepPartial<CortexSettings>) => DeepPartial<CortexSettings>;
   /** Optional validation function to check if migration was successful */
-  validate?: (settings: DeepPartial<FabricSettings>) => boolean;
+  validate?: (settings: DeepPartial<CortexSettings>) => boolean;
 }
 
 /** Migration result */
 export interface MigrationResult {
   /** The migrated settings object */
-  settings: DeepPartial<FabricSettings>;
+  settings: DeepPartial<CortexSettings>;
   /** Whether any migrations were applied */
   migrated: boolean;
   /** The final version number */
@@ -256,14 +256,14 @@ function deepClone<T>(obj: T): T {
 /**
  * Get the settings version from a settings object
  */
-export function getSettingsVersion(settings: DeepPartial<FabricSettings>): number {
+export function getSettingsVersion(settings: DeepPartial<CortexSettings>): number {
   return (settings as { version?: number }).version ?? 1;
 }
 
 /**
  * Set the settings version
  */
-function setSettingsVersion(settings: DeepPartial<FabricSettings>, version: number): void {
+function setSettingsVersion(settings: DeepPartial<CortexSettings>, version: number): void {
   (settings as { version: number }).version = version;
 }
 
@@ -276,7 +276,7 @@ function setSettingsVersion(settings: DeepPartial<FabricSettings>, version: numb
  * @returns Migration result with the migrated settings and metadata
  */
 export function migrateSettings(
-  settings: DeepPartial<FabricSettings>,
+  settings: DeepPartial<CortexSettings>,
   fromVersion?: number,
   toVersion: number = CURRENT_SETTINGS_VERSION
 ): MigrationResult {
@@ -371,7 +371,7 @@ export function migrateSettings(
  * Check if settings need migration
  */
 export function needsMigration(
-  settings: DeepPartial<FabricSettings>,
+  settings: DeepPartial<CortexSettings>,
   targetVersion: number = CURRENT_SETTINGS_VERSION
 ): boolean {
   const currentVersion = getSettingsVersion(settings);
@@ -382,7 +382,7 @@ export function needsMigration(
  * Get list of migrations that would be applied
  */
 export function getPendingMigrations(
-  settings: DeepPartial<FabricSettings>,
+  settings: DeepPartial<CortexSettings>,
   targetVersion: number = CURRENT_SETTINGS_VERSION
 ): SettingsMigration[] {
   const currentVersion = getSettingsVersion(settings);
@@ -421,9 +421,9 @@ export function getMigrationSummary(result: MigrationResult): string {
  * Store migration history in settings
  */
 export function addMigrationHistory(
-  settings: DeepPartial<FabricSettings>,
+  settings: DeepPartial<CortexSettings>,
   result: MigrationResult
-): DeepPartial<FabricSettings> {
+): DeepPartial<CortexSettings> {
   if (!result.migrated) return settings;
   
   const settingsWithHistory = { ...settings } as Record<string, unknown>;
@@ -444,14 +444,14 @@ export function addMigrationHistory(
     });
   }
   
-  return settingsWithHistory as DeepPartial<FabricSettings>;
+  return settingsWithHistory as DeepPartial<CortexSettings>;
 }
 
 /**
  * Get migration history from settings
  */
 export function getMigrationHistory(
-  settings: DeepPartial<FabricSettings>
+  settings: DeepPartial<CortexSettings>
 ): MigrationHistoryEntry[] {
   const settingsWithHistory = settings as Record<string, unknown>;
   
@@ -465,7 +465,7 @@ export function getMigrationHistory(
 /**
  * Create a backup of settings before migration
  */
-export function createSettingsBackup(settings: DeepPartial<FabricSettings>): string {
+export function createSettingsBackup(settings: DeepPartial<CortexSettings>): string {
   const backup = {
     ...settings,
     _backup: {
@@ -480,7 +480,7 @@ export function createSettingsBackup(settings: DeepPartial<FabricSettings>): str
 /**
  * Restore settings from a backup string
  */
-export function restoreSettingsBackup(backupJson: string): DeepPartial<FabricSettings> {
+export function restoreSettingsBackup(backupJson: string): DeepPartial<CortexSettings> {
   const backup = JSON.parse(backupJson);
   delete backup._backup;
   return backup;

@@ -2,7 +2,7 @@
 
 ## Summary
 
-This document summarizes the changes made to Fabric Desktop to align with VS Code workbench layout specifications from `11_workbench_layout_parts.md`.
+This document summarizes the changes made to Cortex Desktop to align with VS Code workbench layout specifications from `11_workbench_layout_parts.md`.
 
 ## Changes Applied
 
@@ -70,18 +70,18 @@ Changes:
 
 ```css
 /* Part Heights - VS Code Standards */
---fabric-height-titlebar: 35px;
---fabric-height-statusbar: 22px;
---fabric-height-panel-title: 35px;
---fabric-height-panel-header: 35px;
+--cortex-height-titlebar: 35px;
+--cortex-height-statusbar: 22px;
+--cortex-height-panel-title: 35px;
+--cortex-height-panel-header: 35px;
 
 /* Activity Bar - 48px fixed width */
---fabric-width-activitybar: 48px;
+--cortex-width-activitybar: 48px;
 
 /* Command Center */
---fabric-height-command-center: 22px;
---fabric-width-command-center: 38vw;
---fabric-width-command-center-max: 600px;
+--cortex-height-command-center: 22px;
+--cortex-width-command-center: 38vw;
+--cortex-width-command-center-max: 600px;
 ```
 
 #### Z-Index Hierarchy

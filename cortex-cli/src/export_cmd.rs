@@ -89,14 +89,14 @@ pub struct ExportToolCall {
 impl ExportCommand {
     /// Run the export command.
     pub async fn run(self) -> Result<()> {
-        let fabric_home = dirs::home_dir()
+        let cortex_home = dirs::home_dir()
             .map(|h| h.join(".cortex"))
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
         // Get session ID - either from arg or interactive picker
         let session_id = match self.session_id {
             Some(id) => id,
-            None => select_session(&fabric_home).await?,
+            None => select_session(&cortex_home).await?,
         };
 
         // Validate session ID is not empty
@@ -111,7 +111,7 @@ impl ExportCommand {
                 // If parsing failed, check if it's a short ID (8 chars)
                 if session_id.len() == 8 {
                     // Try to find a session with matching prefix
-                    let sessions = list_sessions(&fabric_home)?;
+                    let sessions = list_sessions(&cortex_home)?;
                     let matching: Vec<_> = sessions
                         .iter()
                         .filter(|s| s.id.starts_with(&session_id))
@@ -137,7 +137,7 @@ impl ExportCommand {
         };
 
         // Read rollout file
-        let rollout_path = get_rollout_path(&fabric_home, &conversation_id);
+        let rollout_path = get_rollout_path(&cortex_home, &conversation_id);
         if !rollout_path.exists() {
             bail!("Session not found: {session_id}");
         }
@@ -191,8 +191,8 @@ impl ExportCommand {
 }
 
 /// Select a session interactively.
-async fn select_session(fabric_home: &PathBuf) -> Result<String> {
-    let sessions = list_sessions(fabric_home)?;
+async fn select_session(cortex_home: &PathBuf) -> Result<String> {
+    let sessions = list_sessions(cortex_home)?;
 
     if sessions.is_empty() {
         bail!("No sessions found. Create a session first.");

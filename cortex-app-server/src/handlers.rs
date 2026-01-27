@@ -23,7 +23,7 @@ use crate::tools::ToolExecutor;
 
 /// Streaming completion handler.
 /// NOTE: This endpoint is temporarily disabled as the providers module was removed.
-/// Use the TUI (cargo run --bin fabric) for LLM completions instead.
+/// Use the TUI (cargo run --bin cortex) for LLM completions instead.
 pub async fn stream_completion(
     State(_state): State<Arc<AppState>>,
     Json(_req): Json<StreamCompletionRequest>,
@@ -32,7 +32,7 @@ pub async fn stream_completion(
     // Return a stream with a single error message
     let stream = async_stream::stream! {
         let error_event = StreamEvent::Error {
-            message: "Streaming completions API endpoint is temporarily disabled. The providers module was removed during dead code cleanup. Please use the TUI (cargo run --bin fabric) for LLM interactions.".to_string()
+            message: "Streaming completions API endpoint is temporarily disabled. The providers module was removed during dead code cleanup. Please use the TUI (cargo run --bin cortex) for LLM interactions.".to_string()
         };
         let data = serde_json::to_string(&error_event).unwrap_or_default();
         yield Ok(axum::response::sse::Event::default().data(data));

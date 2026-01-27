@@ -127,7 +127,7 @@ export function ShareButton(props: ShareButtonProps) {
           tooltip={isInSession() ? "Sharing session" : "Share session"}
           style={{ 
             position: "relative",
-            color: isInSession() ? "var(--fabric-success)" : "var(--jb-text-muted-color)" 
+            color: isInSession() ? "var(--cortex-success)" : "var(--jb-text-muted-color)" 
           }}
         >
           <Icon name="share-nodes" class="w-4 h-4" />
@@ -158,7 +158,7 @@ export function ShareButton(props: ShareButtonProps) {
         onClick={handleShare}
         icon={<Icon name="share-nodes" class="w-4 h-4" />}
         style={{
-          background: isInSession() ? "var(--fabric-success)" : "var(--jb-btn-primary-bg)",
+          background: isInSession() ? "var(--cortex-success)" : "var(--jb-btn-primary-bg)",
         }}
       >
         {isInSession() ? `Sharing (${participantCount()})` : "Share"}
@@ -201,7 +201,7 @@ export function ShareButton(props: ShareButtonProps) {
                   <Icon 
                     name="users"
                     class="w-5 h-5" 
-                    style={{ color: isInSession() ? "var(--fabric-success)" : "var(--jb-border-focus)" }}
+                    style={{ color: isInSession() ? "var(--cortex-success)" : "var(--jb-border-focus)" }}
                   />
                 </div>
                 <div>
@@ -242,7 +242,7 @@ export function ShareButton(props: ShareButtonProps) {
                     padding="sm"
                     style={{ 
                       background: "rgba(247, 84, 100, 0.1)", 
-                      "border-color": "var(--fabric-error)" 
+                      "border-color": "var(--cortex-error)" 
                     }}
                   >
                     <Text color="error" size="sm">{error()}</Text>
@@ -278,7 +278,7 @@ export function ShareButton(props: ShareButtonProps) {
                           variant="secondary"
                           onClick={() => setShowPermissionDropdown(!showPermissionDropdown())}
                           icon={selectedPermission() === "editor" 
-                            ? <Icon name="pen" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />
+                            ? <Icon name="pen" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
                             : <Icon name="eye" class="w-4 h-4" style={{ color: "var(--jb-border-focus)" }} />
                           }
                           iconRight={<Icon name="chevron-down" class="w-4 h-4" />}
@@ -303,7 +303,7 @@ export function ShareButton(props: ShareButtonProps) {
                               onMouseEnter={(e) => e.currentTarget.style.background = "var(--jb-surface-hover)"}
                               onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
                             >
-                              <Icon name="pen" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />
+                              <Icon name="pen" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
                               <Text size="sm">Can Edit</Text>
                             </button>
                             <button
@@ -338,7 +338,7 @@ export function ShareButton(props: ShareButtonProps) {
                       variant={copied() ? "primary" : "secondary"}
                       onClick={handleCopyLink}
                       icon={copied() ? <Icon name="check" class="w-4 h-4" /> : <Icon name="copy" class="w-4 h-4" />}
-                      style={copied() ? { background: "var(--fabric-success)" } : {}}
+                      style={copied() ? { background: "var(--cortex-success)" } : {}}
                     />
                   </div>
                 </div>

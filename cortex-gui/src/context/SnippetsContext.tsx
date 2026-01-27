@@ -125,7 +125,7 @@ interface SnippetsContextValue {
 
 const SnippetsContext = createContext<SnippetsContextValue>();
 
-const SNIPPETS_STORAGE_KEY = "fabric-user-snippets";
+const SNIPPETS_STORAGE_KEY = "cortex-user-snippets";
 
 // ============================================================================
 // Snippet Parser
@@ -379,11 +379,11 @@ export function SnippetsProvider(props: ParentProps) {
       let userSnippetsDir = "";
       try {
         const homeDir = await invoke<string>("get_home_dir");
-        userSnippetsDir = `${homeDir}/.fabric/snippets`;
+        userSnippetsDir = `${homeDir}/.cortex/snippets`;
         setState("userSnippetsDir", userSnippetsDir);
       } catch {
         // Fallback for browser testing
-        userSnippetsDir = "~/.fabric/snippets";
+        userSnippetsDir = "~/.cortex/snippets";
         setState("userSnippetsDir", userSnippetsDir);
       }
 
@@ -515,8 +515,8 @@ export function SnippetsProvider(props: ParentProps) {
 
   const loadProjectSnippets = async (projectPath: string): Promise<void> => {
     try {
-      // Try to load project-local snippets from .fabric/snippets.json
-      const snippetsPath = `${projectPath}/.fabric/snippets.json`;
+      // Try to load project-local snippets from .cortex/snippets.json
+      const snippetsPath = `${projectPath}/.cortex/snippets.json`;
       const content = await invoke<string>("fs_read_file", { path: snippetsPath }).catch(() => null);
       
       if (content) {

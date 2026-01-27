@@ -1,7 +1,7 @@
 //! Builder for cortex_protocol Submission messages.
 //!
 //! This module provides a clean, ergonomic API for constructing the various
-//! submission types that can be sent to fabric-core.
+//! submission types that can be sent to cortex-core.
 //!
 //! # Example
 //!
@@ -182,7 +182,7 @@ impl SubmissionBuilder {
     /// # Note
     ///
     /// The path should be a valid file path string. The file content
-    /// is not read at builder time - it's handled by fabric-core.
+    /// is not read at builder time - it's handled by cortex-core.
     pub fn file_input(path: impl Into<String>) -> UserInput {
         UserInput::File {
             path: path.into(),
@@ -218,7 +218,7 @@ impl SubmissionBuilder {
 
     /// Create an image input item from a URL.
     ///
-    /// The image will be fetched from the URL by fabric-core.
+    /// The image will be fetched from the URL by cortex-core.
     pub fn image_url_input(url: impl Into<String>) -> UserInput {
         UserInput::ImageUrl {
             url: url.into(),

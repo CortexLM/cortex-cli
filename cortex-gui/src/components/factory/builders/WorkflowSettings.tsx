@@ -405,7 +405,7 @@ function VariablesEditor(props: VariablesEditorProps) {
     border: "none",
     "border-radius": "var(--jb-radius-sm)",
     cursor: "pointer",
-    color: "var(--fabric-error)",
+    color: "var(--cortex-error)",
     padding: "0",
   };
 
@@ -770,7 +770,7 @@ export function WorkflowSettings(props: WorkflowSettingsProps) {
               <Show when={getError("variables")}>
                 <div style={{ 
                   "margin-top": "8px", 
-                  color: "var(--fabric-error)", 
+                  color: "var(--cortex-error)", 
                   "font-size": "12px" 
                 }}>
                   {getError("variables")}
@@ -834,7 +834,7 @@ export function WorkflowSettings(props: WorkflowSettingsProps) {
                     <Show when={getError("supervisorAgentId")}>
                       <div style={{ 
                         "margin-top": "4px", 
-                        color: "var(--fabric-error)", 
+                        color: "var(--cortex-error)", 
                         "font-size": "11px" 
                       }}>
                         {getError("supervisorAgentId")}
@@ -1003,12 +1003,12 @@ export function WorkflowSettings(props: WorkflowSettingsProps) {
           padding: "12px",
           background: "rgba(247, 84, 100, 0.1)",
           "border-radius": "var(--jb-radius-md)",
-          border: "1px solid var(--fabric-error)",
+          border: "1px solid var(--cortex-error)",
         }}>
           <div style={{ 
             "font-size": "12px", 
             "font-weight": "500", 
-            color: "var(--fabric-error)",
+            color: "var(--cortex-error)",
             "margin-bottom": "8px",
           }}>
             Please fix the following errors:

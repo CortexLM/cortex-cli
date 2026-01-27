@@ -41,7 +41,7 @@ export function Card(props: CardProps) {
   const baseStyle: JSX.CSSProperties = {
     "border-radius": "var(--jb-radius-lg)",
     padding: paddingMap[padding()],
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   const variantStyles: Record<string, JSX.CSSProperties> = {

@@ -56,8 +56,8 @@ export interface Agent {
   tasksCompleted: number;
   tasksFailed: number;
   lastActiveAt?: number;
-  // Fabric Core integration
-  /** Whether agent is enabled (available in Fabric Core's Task tool) */
+  // Cortex Core integration
+  /** Whether agent is enabled (available in Cortex Core's Task tool) */
   enabled: boolean;
   /** Allowed tools (undefined means all tools) */
   allowedTools?: string[];

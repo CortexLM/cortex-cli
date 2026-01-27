@@ -1,4 +1,4 @@
-//! String utilities for Fabric.
+//! String utilities for Cortex.
 
 use unicode_width::UnicodeWidthStr;
 

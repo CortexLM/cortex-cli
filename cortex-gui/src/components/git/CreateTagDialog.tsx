@@ -197,7 +197,7 @@ export function CreateTagDialog(props: CreateTagDialogProps) {
     "align-items": "center",
     "justify-content": "center",
     background: "var(--jb-overlay-backdrop)",
-    "z-index": "var(--fabric-z-highest)",
+    "z-index": "var(--cortex-z-highest)",
   };
 
   const dialogStyle = {
@@ -302,7 +302,7 @@ export function CreateTagDialog(props: CreateTagDialogProps) {
                       border: `1px solid ${tagType() === "annotated" ? tokens.colors.semantic.primary : tokens.colors.border.default}`,
                       "border-radius": tokens.radius.md,
                       cursor: "pointer",
-                      transition: "all var(--fabric-transition-fast)",
+                      transition: "all var(--cortex-transition-fast)",
                     }}
                   >
                     <div style={{ display: "flex", "align-items": "center", gap: tokens.spacing.sm }}>
@@ -332,7 +332,7 @@ export function CreateTagDialog(props: CreateTagDialogProps) {
                       border: `1px solid ${tagType() === "lightweight" ? tokens.colors.semantic.primary : tokens.colors.border.default}`,
                       "border-radius": tokens.radius.md,
                       cursor: "pointer",
-                      transition: "all var(--fabric-transition-fast)",
+                      transition: "all var(--cortex-transition-fast)",
                     }}
                   >
                     <div style={{ display: "flex", "align-items": "center", gap: tokens.spacing.sm }}>

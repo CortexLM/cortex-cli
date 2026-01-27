@@ -2,7 +2,7 @@
  * Extension Contributions System
  *
  * Central module for all extension contribution types.
- * Extensions can contribute various features to Fabric IDE through this system.
+ * Extensions can contribute various features to Cortex IDE through this system.
  *
  * Currently supported contributions:
  * - Views: View containers and views in the sidebar

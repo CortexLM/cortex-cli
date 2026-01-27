@@ -1,7 +1,7 @@
 //! Pull Request checkout command.
 //!
 //! Provides commands for working with GitHub pull requests:
-//! - `fabric pr <number>` - Checkout a PR branch locally
+//! - `cortex pr <number>` - Checkout a PR branch locally
 //!
 //! SECURITY: All git command arguments are validated and passed as separate
 //! arguments to prevent shell injection attacks.
@@ -331,22 +331,22 @@ mod tests {
 
     #[test]
     fn test_parse_github_url_ssh() {
-        let (owner, repo) = parse_github_url("git@github.com:fabric-ai/fabric.git").unwrap();
-        assert_eq!(owner, "fabric-ai");
-        assert_eq!(repo, "fabric");
+        let (owner, repo) = parse_github_url("git@github.com:cortex-ai/cortex.git").unwrap();
+        assert_eq!(owner, "cortex-ai");
+        assert_eq!(repo, "cortex");
     }
 
     #[test]
     fn test_parse_github_url_https() {
-        let (owner, repo) = parse_github_url("https://github.com/fabric-ai/fabric.git").unwrap();
-        assert_eq!(owner, "fabric-ai");
-        assert_eq!(repo, "fabric");
+        let (owner, repo) = parse_github_url("https://github.com/cortex-ai/cortex.git").unwrap();
+        assert_eq!(owner, "cortex-ai");
+        assert_eq!(repo, "cortex");
     }
 
     #[test]
     fn test_parse_github_url_https_no_git() {
-        let (owner, repo) = parse_github_url("https://github.com/fabric-ai/fabric").unwrap();
-        assert_eq!(owner, "fabric-ai");
-        assert_eq!(repo, "fabric");
+        let (owner, repo) = parse_github_url("https://github.com/cortex-ai/cortex").unwrap();
+        assert_eq!(owner, "cortex-ai");
+        assert_eq!(repo, "cortex");
     }
 }

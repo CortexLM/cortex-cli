@@ -1,7 +1,7 @@
 # Quick Input / Command Palette - UI Rebase Summary
 
 ## Overview
-Rebased Fabric Desktop's CommandPalette and FileFinder components to match VS Code Quick Input specifications.
+Rebased Cortex Desktop's CommandPalette and FileFinder components to match VS Code Quick Input specifications.
 
 ## Files Modified
 

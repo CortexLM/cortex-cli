@@ -6,7 +6,7 @@ import { useVim } from "@/context/VimContext";
 import { useLLM } from "@/context/LLMContext";
 import { useSupermaven } from "@/context/SupermavenContext";
 import { useFormatter, type FormatterType } from "@/context/FormatterContext";
-import { useSettings, type SettingsScope, type SettingSource, type FabricSettings, type ExplorerSortOrder } from "@/context/SettingsContext";
+import { useSettings, type SettingsScope, type SettingSource, type CortexSettings, type ExplorerSortOrder } from "@/context/SettingsContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useMultiRepo, type GitSyncSettings } from "@/context/MultiRepoContext";
 import { KeymapProvider } from "@/context/KeymapContext";
@@ -17,7 +17,7 @@ import { Button as UIButton, IconButton, Input, Card, ListItem, Text, Badge } fr
 import type { LLMProviderType } from "@/utils/llm";
 
 /** Map tree item IDs to settings sections for modified count */
-const TREE_ID_TO_SECTION: Record<string, keyof FabricSettings | null> = {
+const TREE_ID_TO_SECTION: Record<string, keyof CortexSettings | null> = {
   "common": null,
   "general": "theme",
   "explorer": "explorer",
@@ -641,7 +641,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     "font-size": "var(--jb-text-muted-size)",
                     "font-weight": "500",
                   }}
-                  title="User Settings (~/.fabric/settings.json)"
+                  title="User Settings (~/.cortex/settings.json)"
                 >
                   <Icon name="user" style={{ width: "12px", height: "12px" }} />
                   User
@@ -664,7 +664,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     color: settingsScope() === "workspace" ? "#fff" : "var(--jb-text-muted-color)",
                   }}
                   title={hasWorkspace() 
-                    ? `Workspace Settings (.fabric/settings.json in ${workspaceName()})` 
+                    ? `Workspace Settings (.cortex/settings.json in ${workspaceName()})` 
                     : "No workspace open"}
                 >
                   <Icon name="folder" style={{ width: "12px", height: "12px" }} />
@@ -687,7 +687,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       background: settingsScope() === "folder" ? "#059669" : "transparent",
                       color: settingsScope() === "folder" ? "#fff" : "var(--jb-text-muted-color)",
                     }}
-                    title="Folder Settings ({folder}/.fabric/settings.json)"
+                    title="Folder Settings ({folder}/.cortex/settings.json)"
                   >
                     <Icon name="folder" style={{ width: "12px", height: "12px" }} />
                     Folder
@@ -1057,18 +1057,18 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     <div style={{ display: "flex", "flex-direction": "column", gap: "4px" }}>
                       <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
                         <Text size="xs" style={{ width: "64px", color: "var(--jb-border-focus)" }}>User:</Text>
-                        <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>~/.fabric/settings.json</Text>
+                        <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>~/.cortex/settings.json</Text>
                       </div>
                       <Show when={hasWorkspace()}>
                         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
                           <Text size="xs" style={{ width: "64px", color: "#a855f7" }}>Workspace:</Text>
-                          <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>.fabric/settings.json</Text>
+                          <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>.cortex/settings.json</Text>
                         </div>
                       </Show>
                       <Show when={isMultiRoot()}>
                         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
                           <Text size="xs" style={{ width: "64px", color: "#10b981" }}>Folder:</Text>
-                          <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>{"{folder}"}/.fabric/settings.json</Text>
+                          <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>{"{folder}"}/.cortex/settings.json</Text>
                         </div>
                       </Show>
                     </div>

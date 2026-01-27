@@ -1,7 +1,7 @@
 /**
  * Extension Host API Index
  *
- * Exports all API namespaces for the Fabric IDE extension host.
+ * Exports all API namespaces for the Cortex IDE extension host.
  */
 
 // Debug API

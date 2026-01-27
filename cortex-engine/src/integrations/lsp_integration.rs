@@ -1,6 +1,6 @@
-//! LSP integration for fabric-core.
+//! LSP integration for cortex-core.
 //!
-//! Connects the fabric-lsp crate to provide diagnostics in tool results.
+//! Connects the cortex-lsp crate to provide diagnostics in tool results.
 
 use cortex_lsp::{Diagnostic, DiagnosticSeverity, LspManager};
 use serde_json::Value;
@@ -105,107 +105,107 @@ impl LspIntegration {
         }
     }
 
-    /// Go to definition (stub - not yet implemented in fabric-lsp).
+    /// Go to definition (stub - not yet implemented in cortex-lsp).
     pub async fn go_to_definition(
         &self,
         _path: &str,
         _line: u32,
         _column: u32,
     ) -> anyhow::Result<Vec<Location>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 
-    /// Find references (stub - not yet implemented in fabric-lsp).
+    /// Find references (stub - not yet implemented in cortex-lsp).
     pub async fn find_references(
         &self,
         _path: &str,
         _line: u32,
         _column: u32,
     ) -> anyhow::Result<Vec<Location>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 
-    /// Get document symbols (stub - not yet implemented in fabric-lsp).
+    /// Get document symbols (stub - not yet implemented in cortex-lsp).
     pub async fn document_symbols(&self, _path: &str) -> anyhow::Result<Vec<DocumentSymbol>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 
-    /// Search workspace symbols (stub - not yet implemented in fabric-lsp).
+    /// Search workspace symbols (stub - not yet implemented in cortex-lsp).
     pub async fn workspace_symbols(&self, _query: &str) -> anyhow::Result<Vec<WorkspaceSymbol>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 
-    /// Go to implementation (stub - not yet implemented in fabric-lsp).
+    /// Go to implementation (stub - not yet implemented in cortex-lsp).
     pub async fn go_to_implementation(
         &self,
         _path: &str,
         _line: u32,
         _column: u32,
     ) -> anyhow::Result<Vec<Location>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 
-    /// Prepare call hierarchy (stub - not yet implemented in fabric-lsp).
+    /// Prepare call hierarchy (stub - not yet implemented in cortex-lsp).
     pub async fn prepare_call_hierarchy(
         &self,
         _path: &str,
         _line: u32,
         _column: u32,
     ) -> anyhow::Result<Vec<CallHierarchyItem>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 
-    /// Get incoming calls (stub - not yet implemented in fabric-lsp).
+    /// Get incoming calls (stub - not yet implemented in cortex-lsp).
     pub async fn incoming_calls(
         &self,
         _path: &str,
         _line: u32,
         _column: u32,
     ) -> anyhow::Result<Vec<CallHierarchyIncomingCall>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 
-    /// Get outgoing calls (stub - not yet implemented in fabric-lsp).
+    /// Get outgoing calls (stub - not yet implemented in cortex-lsp).
     pub async fn outgoing_calls(
         &self,
         _path: &str,
         _line: u32,
         _column: u32,
     ) -> anyhow::Result<Vec<CallHierarchyOutgoingCall>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 
-    /// Get completions (stub - not yet implemented in fabric-lsp).
+    /// Get completions (stub - not yet implemented in cortex-lsp).
     pub async fn completions(
         &self,
         _path: &str,
         _line: u32,
         _column: u32,
     ) -> anyhow::Result<Vec<CompletionItem>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 
-    /// Get signature help (stub - not yet implemented in fabric-lsp).
+    /// Get signature help (stub - not yet implemented in cortex-lsp).
     pub async fn signature_help(
         &self,
         _path: &str,
         _line: u32,
         _column: u32,
     ) -> anyhow::Result<Option<SignatureHelp>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(None)
     }
 
-    /// Rename symbol (stub - not yet implemented in fabric-lsp).
+    /// Rename symbol (stub - not yet implemented in cortex-lsp).
     pub async fn rename(
         &self,
         _path: &str,
@@ -213,18 +213,18 @@ impl LspIntegration {
         _column: u32,
         _new_name: &str,
     ) -> anyhow::Result<WorkspaceEdit> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Value::Null)
     }
 
-    /// Get code actions (stub - not yet implemented in fabric-lsp).
+    /// Get code actions (stub - not yet implemented in cortex-lsp).
     pub async fn code_actions(
         &self,
         _path: &str,
         _line: u32,
         _column: u32,
     ) -> anyhow::Result<Vec<CodeAction>> {
-        // TODO: Implement in fabric-lsp
+        // TODO: Implement in cortex-lsp
         Ok(Vec::new())
     }
 

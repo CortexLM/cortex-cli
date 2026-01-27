@@ -1,7 +1,7 @@
 /**
  * Tasks API for Extensions
  *
- * Provides the fabric.tasks namespace for extensions to:
+ * Provides the cortex.tasks namespace for extensions to:
  * - Access running task executions
  * - Subscribe to task lifecycle events
  * - Register custom task providers
@@ -199,7 +199,7 @@ export interface TaskProvider<T extends Task = Task> {
 // ============================================================================
 
 /**
- * Tasks API exposed to extensions as `fabric.tasks`
+ * Tasks API exposed to extensions as `cortex.tasks`
  */
 export interface TasksApi {
   /**

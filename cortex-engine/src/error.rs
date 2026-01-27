@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use thiserror::Error;
 
-/// Result type alias for Fabric operations.
+/// Result type alias for Cortex operations.
 pub type Result<T> = std::result::Result<T, CortexError>;
 
 /// Main error type for Cortex Engine.

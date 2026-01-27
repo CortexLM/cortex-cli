@@ -482,7 +482,7 @@ export function TerminalGroupTabs(props: TerminalGroupTabsProps) {
     border: "none",
     "border-radius": `${tokens.radius.sm} ${tokens.radius.sm} 0 0`,
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
     position: "relative",
     "max-width": "180px",
     "white-space": "nowrap",

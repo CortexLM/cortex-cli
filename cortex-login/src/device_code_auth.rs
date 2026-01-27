@@ -94,20 +94,20 @@ pub struct DeviceCodeOptions {
     pub client_id: String,
     /// The scopes to request.
     pub scopes: Vec<String>,
-    /// Path to fabric home directory.
-    pub fabric_home: std::path::PathBuf,
+    /// Path to cortex home directory.
+    pub cortex_home: std::path::PathBuf,
     /// Credential storage mode.
     pub credentials_store_mode: CredentialsStoreMode,
 }
 
 impl DeviceCodeOptions {
     /// Create new device code options with defaults.
-    pub fn new(fabric_home: std::path::PathBuf, client_id: String) -> Self {
+    pub fn new(cortex_home: std::path::PathBuf, client_id: String) -> Self {
         Self {
             issuer: DEFAULT_ISSUER.to_string(),
             client_id,
             scopes: vec!["openid".to_string(), "profile".to_string()],
-            fabric_home,
+            cortex_home,
             credentials_store_mode: CredentialsStoreMode::default(),
         }
     }
@@ -407,7 +407,7 @@ pub async fn run_device_code_login(opts: DeviceCodeOptions) -> Result<()> {
             let auth_data =
                 SecureAuthData::with_oauth(token.access_token, token.refresh_token, expires_at);
 
-            match save_auth_with_fallback(&opts.fabric_home, &auth_data) {
+            match save_auth_with_fallback(&opts.cortex_home, &auth_data) {
                 Ok(mode) => {
                     match mode {
                         CredentialsStoreMode::Keyring => {

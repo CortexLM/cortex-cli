@@ -1,7 +1,7 @@
 //! Stream controller state machine for managing streaming response state.
 //!
 //! This module provides a state machine that manages the lifecycle of streaming
-//! AI responses, similar to fabric-tui's StreamController but integrated with
+//! AI responses, similar to cortex-tui's StreamController but integrated with
 //! cortex-tui's animation system.
 //!
 //! # Overview

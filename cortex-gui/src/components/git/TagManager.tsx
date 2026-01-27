@@ -405,7 +405,7 @@ export function TagManager(props: TagManagerProps) {
         cursor: "pointer",
         "user-select": "none",
         background: tokens.colors.surface.panel,
-        transition: "background var(--fabric-transition-fast)",
+        transition: "background var(--cortex-transition-fast)",
       }}
       onMouseEnter={(e) => e.currentTarget.style.background = tokens.colors.interactive.hover}
       onMouseLeave={(e) => e.currentTarget.style.background = tokens.colors.surface.panel}
@@ -580,7 +580,7 @@ export function TagManager(props: TagManagerProps) {
             width: selectedTag() ? "50%" : "100%",
             "border-right": selectedTag() ? `1px solid ${tokens.colors.border.divider}` : undefined,
             "overflow-y": "auto",
-            transition: "width var(--fabric-transition-normal)",
+            transition: "width var(--cortex-transition-normal)",
           }}
         >
           <Show when={loading()}>

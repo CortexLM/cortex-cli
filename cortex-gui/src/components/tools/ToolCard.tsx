@@ -391,7 +391,7 @@ function CreateCard(props: { tool: ToolCall }) {
         onClick={() => setCollapsed(!collapsed())}
       >
         <div class="flex items-center gap-2">
-          <Text size="xs" style={{ color: "var(--fabric-success)", "font-family": "var(--jb-font-mono, monospace)" }}>
+          <Text size="xs" style={{ color: "var(--cortex-success)", "font-family": "var(--jb-font-mono, monospace)" }}>
             create
           </Text>
           <Text variant="muted" size="xs" style={{ "font-family": "var(--jb-font-mono, monospace)" }}>
@@ -427,13 +427,13 @@ function CreateCard(props: { tool: ToolCall }) {
                 </span>
                 <span 
                   class="px-1 py-0.5 select-none"
-                  style={{ color: "var(--fabric-success)" }}
+                  style={{ color: "var(--cortex-success)" }}
                 >
                   +
                 </span>
                 <span 
                   class="py-0.5 pr-3"
-                  style={{ color: "var(--fabric-success)" }}
+                  style={{ color: "var(--cortex-success)" }}
                 >
                   {line}
                 </span>
@@ -497,13 +497,13 @@ function EditCard(props: { tool: ToolCall }) {
                     ? "rgba(89, 168, 105, 0.15)" 
                     : "transparent",
                 color: line.type === "remove" 
-                  ? "var(--fabric-error)" 
+                  ? "var(--cortex-error)" 
                   : line.type === "add" 
-                    ? "var(--fabric-success)" 
+                    ? "var(--cortex-success)" 
                     : "var(--jb-text-body-color)"
               }}
             >
-              <span style={{ color: line.type === "remove" ? "var(--fabric-error)" : line.type === "add" ? "var(--fabric-success)" : "var(--jb-text-muted-color)" }}>
+              <span style={{ color: line.type === "remove" ? "var(--cortex-error)" : line.type === "add" ? "var(--cortex-success)" : "var(--jb-text-muted-color)" }}>
                 {line.type === "remove" ? "−" : line.type === "add" ? "+" : " "}
               </span>
               {" "}{line.content}
@@ -557,7 +557,7 @@ function TerminalCreatedCard(props: { tool: ToolCall }) {
         class="flex items-center gap-2 px-3 py-2 border-b"
         style={{ "border-color": "var(--jb-border-default)" }}
       >
-        <Icon name="terminal" class="w-3.5 h-3.5" style={{ color: "var(--fabric-success)" }} />
+        <Icon name="terminal" class="w-3.5 h-3.5" style={{ color: "var(--cortex-success)" }} />
         <Text variant="muted" size="xs" style={{ "font-family": "var(--jb-font-mono, monospace)" }}>
           terminal
         </Text>
@@ -568,7 +568,7 @@ function TerminalCreatedCard(props: { tool: ToolCall }) {
           <Icon name="spinner" class="w-3 h-3 animate-spin ml-auto" />
         </Show>
         <Show when={props.tool.status === "completed"}>
-          <Icon name="check" class="w-3 h-3 ml-auto" style={{ color: "var(--fabric-success)" }} />
+          <Icon name="check" class="w-3 h-3 ml-auto" style={{ color: "var(--cortex-success)" }} />
         </Show>
       </div>
       
@@ -584,7 +584,7 @@ function TerminalCreatedCard(props: { tool: ToolCall }) {
               class="w-8 h-8 rounded flex items-center justify-center"
               style={{ background: "rgba(89, 168, 105, 0.2)" }}
             >
-              <Icon name="terminal" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />
+              <Icon name="terminal" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
             </div>
             <div class="flex-1 min-w-0">
               <Text weight="medium" size="sm" truncate style={{ display: "block" }}>
@@ -597,7 +597,7 @@ function TerminalCreatedCard(props: { tool: ToolCall }) {
             <div class="flex items-center gap-2">
               <span 
                 class="w-2 h-2 rounded-full animate-pulse"
-                style={{ background: "var(--fabric-success)" }}
+                style={{ background: "var(--cortex-success)" }}
               />
               <Icon name="chevron-right" class="w-4 h-4" style={{ color: "var(--jb-text-muted-color)" }} />
             </div>

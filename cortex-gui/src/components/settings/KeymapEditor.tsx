@@ -167,7 +167,7 @@ export function KeymapEditor(props: KeymapEditorProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "fabric-keybindings.json";
+    a.download = "cortex-keybindings.json";
     a.click();
     URL.revokeObjectURL(url);
   };

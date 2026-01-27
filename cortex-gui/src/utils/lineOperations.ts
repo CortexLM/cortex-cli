@@ -1,5 +1,5 @@
 /**
- * Line Operations Utilities for Fabric IDE
+ * Line Operations Utilities for Cortex IDE
  * Sort, join, transform case, duplicate, move lines
  */
 

@@ -281,7 +281,7 @@ function CommitDetailPanel(props: CommitDetailPanelProps) {
                       padding: `${tokens.spacing.sm} ${tokens.spacing.md}`,
                       "border-radius": tokens.radius.sm,
                       cursor: props.onFileSelect ? "pointer" : "default",
-                      transition: "background var(--fabric-transition-fast)",
+                      transition: "background var(--cortex-transition-fast)",
                     }}
                     onMouseEnter={(e) => e.currentTarget.style.background = tokens.colors.interactive.hover}
                     onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
@@ -340,7 +340,7 @@ function CommitListItem(props: CommitListItemProps) {
         gap: tokens.spacing.md,
         padding: `${tokens.spacing.md} ${tokens.spacing.lg}`,
         cursor: "pointer",
-        transition: "background var(--fabric-transition-fast)",
+        transition: "background var(--cortex-transition-fast)",
         background: props.selected ? tokens.colors.interactive.selected : "transparent",
       }}
       onMouseEnter={(e) => {
@@ -455,7 +455,7 @@ function SectionHeader(props: SectionHeaderProps) {
         padding: `0 ${tokens.spacing.lg}`,
         cursor: "pointer",
         "user-select": "none",
-        transition: "background var(--fabric-transition-fast)",
+        transition: "background var(--cortex-transition-fast)",
         background: tokens.colors.surface.panel,
       }}
       onMouseEnter={(e) => e.currentTarget.style.background = tokens.colors.interactive.hover}

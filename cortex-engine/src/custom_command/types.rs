@@ -142,9 +142,9 @@ impl CustomCommand {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CommandSource {
-    /// Personal command from ~/.fabric/commands/
+    /// Personal command from ~/.cortex/commands/
     Personal,
-    /// Project command from .fabric/commands/
+    /// Project command from .cortex/commands/
     Project,
     /// Defined in config.toml
     #[default]

@@ -1,7 +1,7 @@
 # Scrollbar & Sash Components - UI Rebase Summary
 
 ## Overview
-Rebased Fabric Desktop scrollbar and sash (resize handle) components to match VS Code specifications from analysis document `04_scrollbar_sash_components.md`.
+Rebased Cortex Desktop scrollbar and sash (resize handle) components to match VS Code specifications from analysis document `04_scrollbar_sash_components.md`.
 
 ## Files Modified
 
@@ -30,7 +30,7 @@ Created comprehensive scrollbar and sash stylesheet implementing VS Code specifi
 /* Sash Variables */
 --vscode-sash-size: 4px
 --vscode-sash-hover-size: 4px
---vscode-sash-hoverBorder: var(--fabric-accent, #5ac1fe)
+--vscode-sash-hoverBorder: var(--cortex-accent, #5ac1fe)
 --vscode-sash-hover-delay: 300ms
 --vscode-sash-transition: 100ms
 ```

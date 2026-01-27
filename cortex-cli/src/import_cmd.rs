@@ -39,7 +39,7 @@ impl ImportCommand {
             bail!("Error: Source path cannot be empty\n\nUsage: cortex import <FILE_OR_URL>");
         }
 
-        let fabric_home = dirs::home_dir()
+        let cortex_home = dirs::home_dir()
             .map(|h| h.join(".cortex"))
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
@@ -107,7 +107,7 @@ impl ImportCommand {
         // Check if a session with the original ID already exists
         let original_id: Result<ConversationId, _> = export.session.id.parse();
         if let Ok(orig_id) = original_id {
-            let existing_path = get_rollout_path(&fabric_home, &orig_id);
+            let existing_path = get_rollout_path(&cortex_home, &orig_id);
             if existing_path.exists() && !self.force {
                 eprintln!(
                     "Warning: Original session {} already exists locally.",
@@ -118,11 +118,11 @@ impl ImportCommand {
         }
 
         // Create sessions directory if needed
-        let sessions_dir = fabric_home.join(SESSIONS_SUBDIR);
+        let sessions_dir = cortex_home.join(SESSIONS_SUBDIR);
         std::fs::create_dir_all(&sessions_dir)?;
 
         // Initialize rollout recorder for the new session
-        let mut recorder = RolloutRecorder::new(&fabric_home, new_conversation_id)?;
+        let mut recorder = RolloutRecorder::new(&cortex_home, new_conversation_id)?;
         recorder.init()?;
 
         // Record session metadata

@@ -465,9 +465,9 @@ mod tests {
 
     #[test]
     fn test_parse_repository() {
-        let (owner, repo) = parse_repository("fabric-ai/fabric").unwrap();
-        assert_eq!(owner, "fabric-ai");
-        assert_eq!(repo, "fabric");
+        let (owner, repo) = parse_repository("cortex-ai/cortex").unwrap();
+        assert_eq!(owner, "cortex-ai");
+        assert_eq!(repo, "cortex");
     }
 
     #[test]

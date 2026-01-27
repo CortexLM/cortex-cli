@@ -160,7 +160,7 @@ function FileDropZone(props: FileDropZoneProps) {
     "border-radius": "var(--jb-radius-lg)",
     background: isDragging() ? "rgba(53, 116, 240, 0.05)" : "transparent",
     cursor: "pointer",
-    transition: "all var(--fabric-transition-fast)",
+    transition: "all var(--cortex-transition-fast)",
   });
 
   return (
@@ -206,7 +206,7 @@ function WorkflowPreviewCard(props: WorkflowPreviewCardProps) {
   const cardStyle: JSX.CSSProperties = {
     background: "var(--jb-surface-panel)",
     border: props.preview.hasConflicts
-      ? "1px solid var(--fabric-warning)"
+      ? "1px solid var(--cortex-warning)"
       : "1px solid var(--jb-border-default)",
     "border-radius": "var(--jb-radius-md)",
     padding: "12px",
@@ -269,7 +269,7 @@ function WorkflowPreviewCard(props: WorkflowPreviewCardProps) {
 
       <Show when={props.preview.conflicts && props.preview.conflicts.length > 0}>
         <div style={{ "margin-top": "12px" }}>
-          <div style={{ "font-size": "11px", "font-weight": "600", "text-transform": "uppercase", "letter-spacing": "0.5px", color: "var(--fabric-warning)", "margin-bottom": "6px" }}>
+          <div style={{ "font-size": "11px", "font-weight": "600", "text-transform": "uppercase", "letter-spacing": "0.5px", color: "var(--cortex-warning)", "margin-bottom": "6px" }}>
             Conflicts Detected
           </div>
           <ul style={{ margin: "0", padding: "0 0 0 16px", "font-size": "11px", color: "var(--jb-text-muted-color)" }}>
@@ -322,7 +322,7 @@ function HistoryEntryRow(props: HistoryEntryRowProps) {
     padding: "10px 12px",
     background: isHovered() ? "var(--jb-surface-hover)" : "transparent",
     "border-radius": "var(--jb-radius-sm)",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   });
 
   return (
@@ -333,7 +333,7 @@ function HistoryEntryRow(props: HistoryEntryRowProps) {
     >
       <div style={{ display: "flex", "align-items": "center", "justify-content": "center", width: "28px", height: "28px", "border-radius": "var(--jb-radius-sm)", background: props.entry.type === "export" ? "rgba(89, 168, 105, 0.15)" : "rgba(53, 116, 240, 0.15)" }}>
         <Show when={props.entry.type === "export"}>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" style={{ color: "var(--fabric-success)" }}>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" style={{ color: "var(--cortex-success)" }}>
             <path d="M7 1l4 4h-3v5H6V5H3l4-4zm-5 10h10v2H2v-2z" />
           </svg>
         </Show>

@@ -172,7 +172,7 @@ export interface WorkspaceLoadedEvent {
   /** Workspace file path */
   filePath: string;
   /** Workspace format (if detected) */
-  format?: "fabric" | "vscode";
+  format?: "cortex" | "vscode";
 }
 
 /**

@@ -11,7 +11,7 @@ import {
 } from "solid-js";
 import { createStore, produce, reconcile } from "solid-js/store";
 import { invoke } from "@tauri-apps/api/core";
-import { type FabricSettings, DEFAULT_SETTINGS, type PartialFabricSettings } from "./SettingsContext";
+import { type CortexSettings, DEFAULT_SETTINGS, type PartialCortexSettings } from "./SettingsContext";
 import { createLogger } from "../utils/logger";
 
 const profilesLogger = createLogger("Profiles");
@@ -49,7 +49,7 @@ export interface Profile {
   name: string;
   icon?: string;
   isDefault?: boolean;
-  settings: Partial<FabricSettings>;
+  settings: Partial<CortexSettings>;
   keybindings: KeyBinding[];
   enabledExtensions: string[];
   snippets?: Record<string, unknown>;
@@ -212,7 +212,7 @@ export interface ProfilesContextValue {
   importProfile: (json: string) => Promise<{ success: boolean; error?: string; profile?: Profile }>;
   
   // Profile Data Updates
-  updateProfileSettings: (settings: Partial<FabricSettings>) => void;
+  updateProfileSettings: (settings: Partial<CortexSettings>) => void;
   updateProfileKeybindings: (keybindings: KeyBinding[]) => void;
   updateProfileExtensions: (extensions: string[]) => void;
   updateProfileUIState: (uiState: Partial<ProfileUIState>) => void;
@@ -680,7 +680,7 @@ export function ProfilesProvider(props: ParentProps) {
   };
 
   // Update profile data helpers
-  const updateProfileSettings = (settings: Partial<FabricSettings>): void => {
+  const updateProfileSettings = (settings: Partial<CortexSettings>): void => {
     const currentId = state.activeProfileId;
     if (!currentId) return;
 

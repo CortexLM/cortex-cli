@@ -132,7 +132,7 @@ export function Select(props: SelectProps) {
     border: "1px solid var(--border-default)",
     "border-radius": "6px",
     "box-shadow": "0px 8px 24px rgba(0, 0, 0, 0.4)",
-    "z-index": "var(--fabric-z-highest)",
+    "z-index": "var(--cortex-z-highest)",
     padding: "4px",
   });
 

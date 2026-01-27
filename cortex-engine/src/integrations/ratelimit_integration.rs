@@ -1,6 +1,6 @@
-//! Rate limit integration for fabric-core.
+//! Rate limit integration for cortex-core.
 //!
-//! Connects fabric-ratelimits to track and display API rate limits.
+//! Connects cortex-ratelimits to track and display API rate limits.
 
 use cortex_ratelimits::display::format_rate_limits_compact;
 use cortex_ratelimits::{

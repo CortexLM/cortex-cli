@@ -2,7 +2,7 @@
  * Configuration Contribution System
  *
  * Provides a complete system for extensions to contribute configuration settings
- * to Fabric IDE. This mirrors VS Code's configuration contribution model.
+ * to Cortex IDE. This mirrors VS Code's configuration contribution model.
  *
  * Features:
  * - Register configuration schemas

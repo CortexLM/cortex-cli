@@ -4,7 +4,7 @@ import { createStore, reconcile } from "solid-js/store";
 export type Theme = "dark" | "light" | "system";
 
 // Stub types for removed VS Code theme support
-interface FabricTheme {
+interface CortexTheme {
   name: string;
   type: "light" | "dark";
   colors: Record<string, string>;
@@ -12,15 +12,15 @@ interface FabricTheme {
 }
 
 // Stub implementations for removed VS Code theme functions
-async function loadAndConvertVSCodeTheme(_themePath: string): Promise<FabricTheme> {
+async function loadAndConvertVSCodeTheme(_themePath: string): Promise<CortexTheme> {
   throw new Error("VS Code theme support has been removed");
 }
 
-function applyFabricTheme(_theme: FabricTheme): void {
+function applyCortexTheme(_theme: CortexTheme): void {
   // No-op: VS Code theme support has been removed
 }
 
-function applyVSCodeThemeToMonaco(_monaco: unknown, _theme: FabricTheme): void {
+function applyVSCodeThemeToMonaco(_monaco: unknown, _theme: CortexTheme): void {
   // No-op: VS Code theme support has been removed
 }
 
@@ -325,7 +325,7 @@ const DEFAULT_CUSTOMIZATIONS: ColorCustomizations = {
 // Storage Keys
 // ============================================================================
 
-const STORAGE_KEY_CUSTOMIZATIONS = "fabric-color-customizations";
+const STORAGE_KEY_CUSTOMIZATIONS = "cortex-color-customizations";
 
 // ============================================================================
 // Context Value Interface
@@ -388,7 +388,7 @@ interface ThemeContextValue {
   customizationCount: () => number;
   
   // VS Code extension theme support
-  activeVSCodeTheme: () => FabricTheme | null;
+  activeVSCodeTheme: () => CortexTheme | null;
   applyVSCodeExtensionTheme: (themePath: string) => Promise<void>;
   clearVSCodeExtensionTheme: () => void;
   applyVSCodeThemeToMonaco: (monaco: typeof import("monaco-editor")) => void;
@@ -461,7 +461,7 @@ function isValidHexColor(color: string): boolean {
 export function ThemeProvider(props: ParentProps) {
   // Base theme state
   const storedTheme = typeof localStorage !== "undefined" 
-    ? (localStorage.getItem("fabric-theme") as Theme | null) 
+    ? (localStorage.getItem("cortex-theme") as Theme | null) 
     : null;
   const [theme, setThemeState] = createSignal<Theme>(storedTheme || "dark");
 
@@ -475,7 +475,7 @@ export function ThemeProvider(props: ParentProps) {
   );
 
   // VS Code extension theme state
-  const [activeVSCodeTheme, setActiveVSCodeTheme] = createSignal<FabricTheme | null>(null);
+  const [activeVSCodeTheme, setActiveVSCodeTheme] = createSignal<CortexTheme | null>(null);
 
   // Computed: Is preview mode active?
   const isPreviewActive = () => previewTheme() !== null;
@@ -544,7 +544,7 @@ export function ThemeProvider(props: ParentProps) {
     setPreviewTheme(null);
     setThemeState(preview);
     if (typeof localStorage !== "undefined") {
-      localStorage.setItem("fabric-theme", preview);
+      localStorage.setItem("cortex-theme", preview);
     }
     
     window.dispatchEvent(new CustomEvent("theme:preview-applied", {
@@ -588,7 +588,7 @@ export function ThemeProvider(props: ParentProps) {
   const setTheme = (t: Theme) => {
     setThemeState(t);
     if (typeof localStorage !== "undefined") {
-      localStorage.setItem("fabric-theme", t);
+      localStorage.setItem("cortex-theme", t);
     }
   };
 
@@ -717,19 +717,19 @@ export function ThemeProvider(props: ParentProps) {
   // VS Code extension theme methods
   const applyVSCodeExtensionThemeHandler = async (themePath: string): Promise<void> => {
     try {
-      const fabricTheme = await loadAndConvertVSCodeTheme(themePath);
-      setActiveVSCodeTheme(fabricTheme);
-      applyFabricTheme(fabricTheme);
+      const cortexTheme = await loadAndConvertVSCodeTheme(themePath);
+      setActiveVSCodeTheme(cortexTheme);
+      applyCortexTheme(cortexTheme);
       
       // Update base theme to match VS Code theme type
-      if (fabricTheme.type === "light") {
+      if (cortexTheme.type === "light") {
         setThemeState("light");
       } else {
         setThemeState("dark");
       }
       
       window.dispatchEvent(new CustomEvent("theme:vscode-extension-applied", {
-        detail: { theme: fabricTheme, path: themePath },
+        detail: { theme: cortexTheme, path: themePath },
       }));
     } catch (error) {
       console.error("[Theme] Failed to load VS Code extension theme:", error);
@@ -822,52 +822,52 @@ export function ThemeProvider(props: ParentProps) {
       
       // Map theme colors to CSS design system variables (Cursor Dark integration)
       // Backgrounds
-      root.style.setProperty("--fabric-bg-base", uiColors.background);
-      root.style.setProperty("--fabric-bg-elevated", uiColors.backgroundSecondary);
-      root.style.setProperty("--fabric-bg-overlay", uiColors.backgroundTertiary);
+      root.style.setProperty("--cortex-bg-base", uiColors.background);
+      root.style.setProperty("--cortex-bg-elevated", uiColors.backgroundSecondary);
+      root.style.setProperty("--cortex-bg-overlay", uiColors.backgroundTertiary);
       root.style.setProperty("--background-base", uiColors.background);
       root.style.setProperty("--background-stronger", uiColors.backgroundSecondary);
       root.style.setProperty("--background-elevated", uiColors.backgroundTertiary);
       
       // Surfaces
-      root.style.setProperty("--fabric-surface-base", uiColors.backgroundSecondary);
-      root.style.setProperty("--fabric-surface-raised", uiColors.backgroundSecondary);
-      root.style.setProperty("--fabric-surface-hover", uiColors.backgroundTertiary);
-      root.style.setProperty("--fabric-surface-active", uiColors.borderActive);
+      root.style.setProperty("--cortex-surface-base", uiColors.backgroundSecondary);
+      root.style.setProperty("--cortex-surface-raised", uiColors.backgroundSecondary);
+      root.style.setProperty("--cortex-surface-hover", uiColors.backgroundTertiary);
+      root.style.setProperty("--cortex-surface-active", uiColors.borderActive);
       root.style.setProperty("--surface-base", uiColors.backgroundSecondary);
       root.style.setProperty("--surface-raised", uiColors.backgroundSecondary);
       root.style.setProperty("--surface-raised-hover", uiColors.backgroundTertiary);
       root.style.setProperty("--surface-active", uiColors.borderActive);
       
       // Borders
-      root.style.setProperty("--fabric-border-base", uiColors.border);
-      root.style.setProperty("--fabric-border-subtle", uiColors.border);
-      root.style.setProperty("--fabric-border-focus", uiColors.primary);
+      root.style.setProperty("--cortex-border-base", uiColors.border);
+      root.style.setProperty("--cortex-border-subtle", uiColors.border);
+      root.style.setProperty("--cortex-border-focus", uiColors.primary);
       root.style.setProperty("--border-base", uiColors.border);
       root.style.setProperty("--border-weak", uiColors.border);
       root.style.setProperty("--border-subtle", uiColors.border);
       root.style.setProperty("--border-focused", uiColors.primary);
       
       // Text
-      root.style.setProperty("--fabric-text-primary", uiColors.foreground);
-      root.style.setProperty("--fabric-text-secondary", uiColors.foreground);
-      root.style.setProperty("--fabric-text-muted", uiColors.foregroundMuted);
-      root.style.setProperty("--fabric-text-disabled", uiColors.foregroundMuted);
+      root.style.setProperty("--cortex-text-primary", uiColors.foreground);
+      root.style.setProperty("--cortex-text-secondary", uiColors.foreground);
+      root.style.setProperty("--cortex-text-muted", uiColors.foregroundMuted);
+      root.style.setProperty("--cortex-text-disabled", uiColors.foregroundMuted);
       root.style.setProperty("--text-strong", uiColors.foreground);
       root.style.setProperty("--text-base", uiColors.foreground);
       root.style.setProperty("--text-weak", uiColors.foregroundMuted);
       root.style.setProperty("--text-weaker", uiColors.foregroundMuted);
       
       // Accent colors
-      root.style.setProperty("--fabric-accent", uiColors.primary);
-      root.style.setProperty("--fabric-accent-hover", uiColors.primaryHover);
+      root.style.setProperty("--cortex-accent", uiColors.primary);
+      root.style.setProperty("--cortex-accent-hover", uiColors.primaryHover);
       root.style.setProperty("--accent", uiColors.accent);
       
       // Status colors
-      root.style.setProperty("--fabric-success", uiColors.success);
-      root.style.setProperty("--fabric-warning", uiColors.warning);
-      root.style.setProperty("--fabric-error", uiColors.error);
-      root.style.setProperty("--fabric-info", uiColors.info);
+      root.style.setProperty("--cortex-success", uiColors.success);
+      root.style.setProperty("--cortex-warning", uiColors.warning);
+      root.style.setProperty("--cortex-error", uiColors.error);
+      root.style.setProperty("--cortex-info", uiColors.info);
       
       // Editor specific
       root.style.setProperty("--vscode-editor-background", edColors.editorBackground);

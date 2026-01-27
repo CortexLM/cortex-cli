@@ -1,5 +1,5 @@
 /**
- * Test Setup - Global test configuration for Fabric IDE
+ * Test Setup - Global test configuration for Cortex IDE
  * 
  * This file is run before each test file to set up the test environment.
  * It provides:

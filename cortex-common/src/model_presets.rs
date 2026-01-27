@@ -1,6 +1,6 @@
 //! Model presets and provider information.
 
-/// Default model for Fabric (must match API model ID).
+/// Default model for Cortex (must match API model ID).
 pub const DEFAULT_MODEL: &str = "claude-opus-4-5-20251101";
 
 /// Default provider ID.

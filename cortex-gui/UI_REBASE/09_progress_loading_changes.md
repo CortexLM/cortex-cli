@@ -2,7 +2,7 @@
 
 ## Overview
 
-Rebased Fabric Desktop progress/loading components to match VS Code specifications. This update implements pixel-perfect progress indicators with optimized animations and proper accessibility support.
+Rebased Cortex Desktop progress/loading components to match VS Code specifications. This update implements pixel-perfect progress indicators with optimized animations and proper accessibility support.
 
 ---
 
@@ -21,12 +21,12 @@ Complete CSS implementation of VS Code progress animations:
 | Ellipsis animation | 1s, steps(4) | `animation: ellipsis steps(4) 1s infinite` |
 
 **Design Tokens Added:**
-- `--fabric-progress-background`: #0E70C0
-- `--fabric-progress-track`: var(--fabric-surface-raised)
-- `--fabric-spinner-duration`: 1.5s
-- `--fabric-spinner-steps`: 30
-- `--fabric-ellipsis-duration`: 1s
-- `--fabric-ellipsis-steps`: 4
+- `--cortex-progress-background`: #0E70C0
+- `--cortex-progress-track`: var(--cortex-surface-raised)
+- `--cortex-spinner-duration`: 1.5s
+- `--cortex-spinner-steps`: 30
+- `--cortex-ellipsis-duration`: 1s
+- `--cortex-ellipsis-steps`: 4
 
 ---
 
@@ -110,7 +110,7 @@ Added import for progress styles:
 
 ### Progress Bar (Infinite Mode)
 ```css
-@keyframes fabric-progress {
+@keyframes cortex-progress {
   from { transform: translateX(0%) scaleX(1); }
   50%  { transform: translateX(2500%) scaleX(3); }  /* Expand in middle */
   to   { transform: translateX(4900%) scaleX(1); }
@@ -131,7 +131,7 @@ Added import for progress styles:
 
 ### Animated Ellipsis
 ```css
-@keyframes fabric-ellipsis {
+@keyframes cortex-ellipsis {
   0%   { content: ""; }
   25%  { content: "."; }
   50%  { content: ".."; }

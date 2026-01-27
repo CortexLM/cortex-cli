@@ -81,7 +81,7 @@ const LocalHistoryContext = createContext<LocalHistoryContextValue>();
 
 const DEFAULT_SETTINGS: LocalHistorySettings = {
   enabled: true,
-  storagePath: ".fabric/history",
+  storagePath: ".cortex/history",
   maxEntriesPerFile: 50,
   maxTotalSizeMB: 100,
   periodicSaveIntervalMs: 300000, // 5 minutes
@@ -98,7 +98,7 @@ const DEFAULT_SETTINGS: LocalHistorySettings = {
   ],
 };
 
-const STORAGE_KEY = "fabric-local-history-settings";
+const STORAGE_KEY = "cortex-local-history-settings";
 const INDEX_FILE = "index.json";
 const CONTENT_DIR = "content";
 

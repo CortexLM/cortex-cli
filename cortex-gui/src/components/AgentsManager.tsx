@@ -328,7 +328,7 @@ export function AgentsManager(props: AgentsManagerProps) {
                   No agents defined yet.
                 </p>
                 <p class="text-xs" style={{ color: "var(--text-weaker)" }}>
-                  Create an agent to extend Fabric's capabilities.
+                  Create an agent to extend Cortex's capabilities.
                 </p>
               </div>
             </Show>
@@ -506,7 +506,7 @@ export function AgentsManager(props: AgentsManagerProps) {
                     }}
                   >
                     <Icon name="folder" size={14} />
-                    Project (.fabric/agents/)
+                    Project (.cortex/agents/)
                   </button>
                   <button
                     onClick={() => setFormScope("user")}
@@ -518,7 +518,7 @@ export function AgentsManager(props: AgentsManagerProps) {
                     }}
                   >
                     <Icon name="user" size={14} />
-                    User (~/.fabric/agents/)
+                    User (~/.cortex/agents/)
                   </button>
                 </div>
               </div>

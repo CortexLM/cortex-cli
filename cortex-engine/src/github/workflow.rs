@@ -221,7 +221,7 @@ mod tests {
         assert!(workflow.contains("name: Cortex"));
         assert!(workflow.contains("issue_comment:"));
         assert!(workflow.contains("pull_request:"));
-        // Check for API key environment variable (may be CORTEX or FABRIC)
+        // Check for API key environment variable
         assert!(
             workflow.contains("API_KEY") || workflow.contains("CORTEX_API_KEY"),
             "Should contain API key env var"

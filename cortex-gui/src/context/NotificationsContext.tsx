@@ -288,8 +288,8 @@ interface NotificationsContextValue {
 
 const NotificationsContext = createContext<NotificationsContextValue>();
 
-const STORAGE_KEY = "fabric-notifications";
-const SETTINGS_STORAGE_KEY = "fabric-notification-settings";
+const STORAGE_KEY = "cortex-notifications";
+const SETTINGS_STORAGE_KEY = "cortex-notification-settings";
 const MAX_NOTIFICATIONS = 100;
 
 function loadNotifications(): Notification[] {

@@ -172,8 +172,8 @@ export interface QuickAccessContextValue {
 // Storage Keys
 // =============================================================================
 
-const PINNED_ITEMS_KEY = "fabric-pinned-items";
-const HISTORY_KEY_PREFIX = "fabric-quick-access-history-";
+const PINNED_ITEMS_KEY = "cortex-pinned-items";
+const HISTORY_KEY_PREFIX = "cortex-quick-access-history-";
 
 // =============================================================================
 // Fuzzy Matching
