@@ -443,6 +443,10 @@ struct ConfigCommand {
     #[arg(long)]
     json: bool,
 
+    /// Output minified/compact JSON (only valid with --json)
+    #[arg(long, requires = "json")]
+    compact: bool,
+
     /// Edit configuration interactively
     #[arg(long)]
     edit: bool,
@@ -667,6 +671,16 @@ async fn main() -> Result<()> {
 
 async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Result<()> {
     use cortex_common::resolve_model_alias;
+    use std::io::IsTerminal;
+
+    // Check if we're running in a terminal - TUI requires a TTY
+    if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
+        eprintln!("Error: Interactive mode requires a terminal.");
+        eprintln!();
+        eprintln!("Use 'cortex run <prompt>' for non-interactive execution,");
+        eprintln!("or 'cortex --help' for usage information.");
+        std::process::exit(1);
+    }
 
     let mut config = cortex_engine::Config::default();
 
@@ -1179,7 +1193,11 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
             "cwd": config.cwd,
             "fabric_home": config.fabric_home,
         });
-        println!("{}", serde_json::to_string_pretty(&json)?);
+        if config_cli.compact {
+            println!("{}", serde_json::to_string(&json)?);
+        } else {
+            println!("{}", serde_json::to_string_pretty(&json)?);
+        }
     } else if config_cli.edit {
         let config_path = config.fabric_home.join("config.toml");
         let editor = get_default_editor();

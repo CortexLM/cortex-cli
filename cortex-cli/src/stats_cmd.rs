@@ -11,11 +11,32 @@ use clap::Parser;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
+/// Validate that --days is within the allowed range (1-3650).
+/// 3650 days = ~10 years, which is a reasonable upper bound.
+fn validate_days_range(s: &str) -> Result<u32, String> {
+    let days: u32 = s
+        .parse()
+        .map_err(|_| format!("'{}' is not a valid number", s))?;
+
+    if days == 0 {
+        return Err("--days must be at least 1".to_string());
+    }
+
+    if days > 3650 {
+        return Err(format!(
+            "--days cannot exceed 3650 (approximately 10 years). Got: {}",
+            days
+        ));
+    }
+
+    Ok(days)
+}
+
 /// Stats CLI.
 #[derive(Debug, Parser)]
 pub struct StatsCli {
-    /// Number of days to include (default: 30)
-    #[arg(long, short = 'd', default_value = "30")]
+    /// Number of days to include (default: 30, range: 1-3650)
+    #[arg(long, short = 'd', default_value = "30", value_parser = validate_days_range)]
     pub days: u32,
 
     /// Filter by specific provider
@@ -624,5 +645,26 @@ mod tests {
         // Free local model
         let cost = calculate_cost("ollama:llama3", 1_000_000, 1_000_000);
         assert_eq!(cost, 0.0);
+    }
+
+    #[test]
+    fn test_validate_days_range() {
+        // Valid values
+        assert!(validate_days_range("1").is_ok());
+        assert!(validate_days_range("30").is_ok());
+        assert!(validate_days_range("365").is_ok());
+        assert!(validate_days_range("3650").is_ok());
+
+        // Invalid: zero
+        let err = validate_days_range("0").unwrap_err();
+        assert!(err.contains("at least 1"));
+
+        // Invalid: exceeds max
+        let err = validate_days_range("3651").unwrap_err();
+        assert!(err.contains("cannot exceed 3650"));
+
+        // Invalid: not a number
+        let err = validate_days_range("abc").unwrap_err();
+        assert!(err.contains("not a valid number"));
     }
 }
