@@ -82,7 +82,7 @@ fn get_available_models() -> Vec<ModelInfo> {
     vec![
         // Anthropic models
         ModelInfo {
-            id: "claude-sonnet-4-20250514".to_string(),
+            id: "anthropic/claude-sonnet-4-20250514".to_string(),
             name: "Claude Sonnet 4".to_string(),
             provider: "anthropic".to_string(),
             capabilities: ModelCapabilities {
@@ -95,7 +95,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(15.0),
         },
         ModelInfo {
-            id: "claude-opus-4-20250514".to_string(),
+            id: "anthropic/claude-opus-4-20250514".to_string(),
             name: "Claude Opus 4".to_string(),
             provider: "anthropic".to_string(),
             capabilities: ModelCapabilities {
@@ -108,7 +108,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(75.0),
         },
         ModelInfo {
-            id: "claude-3-5-sonnet-20241022".to_string(),
+            id: "anthropic/claude-3-5-sonnet-20241022".to_string(),
             name: "Claude 3.5 Sonnet".to_string(),
             provider: "anthropic".to_string(),
             capabilities: ModelCapabilities {
@@ -121,7 +121,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(15.0),
         },
         ModelInfo {
-            id: "claude-3-5-haiku-20241022".to_string(),
+            id: "anthropic/claude-3-5-haiku-20241022".to_string(),
             name: "Claude 3.5 Haiku".to_string(),
             provider: "anthropic".to_string(),
             capabilities: ModelCapabilities {
@@ -135,7 +135,7 @@ fn get_available_models() -> Vec<ModelInfo> {
         },
         // OpenAI models
         ModelInfo {
-            id: "gpt-4o".to_string(),
+            id: "openai/gpt-4o".to_string(),
             name: "GPT-4o".to_string(),
             provider: "openai".to_string(),
             capabilities: ModelCapabilities {
@@ -148,7 +148,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(10.0),
         },
         ModelInfo {
-            id: "gpt-4o-mini".to_string(),
+            id: "openai/gpt-4o-mini".to_string(),
             name: "GPT-4o Mini".to_string(),
             provider: "openai".to_string(),
             capabilities: ModelCapabilities {
@@ -161,7 +161,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(0.60),
         },
         ModelInfo {
-            id: "o1".to_string(),
+            id: "openai/o1".to_string(),
             name: "O1".to_string(),
             provider: "openai".to_string(),
             capabilities: ModelCapabilities {
@@ -174,7 +174,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(60.0),
         },
         ModelInfo {
-            id: "o1-mini".to_string(),
+            id: "openai/o1-mini".to_string(),
             name: "O1 Mini".to_string(),
             provider: "openai".to_string(),
             capabilities: ModelCapabilities {
@@ -187,7 +187,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(12.0),
         },
         ModelInfo {
-            id: "o3-mini".to_string(),
+            id: "openai/o3-mini".to_string(),
             name: "O3 Mini".to_string(),
             provider: "openai".to_string(),
             capabilities: ModelCapabilities {
@@ -201,7 +201,7 @@ fn get_available_models() -> Vec<ModelInfo> {
         },
         // Google models
         ModelInfo {
-            id: "gemini-2.0-flash".to_string(),
+            id: "google/gemini-2.0-flash".to_string(),
             name: "Gemini 2.0 Flash".to_string(),
             provider: "google".to_string(),
             capabilities: ModelCapabilities {
@@ -214,7 +214,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(0.30),
         },
         ModelInfo {
-            id: "gemini-2.0-flash-thinking".to_string(),
+            id: "google/gemini-2.0-flash-thinking".to_string(),
             name: "Gemini 2.0 Flash Thinking".to_string(),
             provider: "google".to_string(),
             capabilities: ModelCapabilities {
@@ -227,7 +227,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(0.30),
         },
         ModelInfo {
-            id: "gemini-1.5-pro".to_string(),
+            id: "google/gemini-1.5-pro".to_string(),
             name: "Gemini 1.5 Pro".to_string(),
             provider: "google".to_string(),
             capabilities: ModelCapabilities {
@@ -241,7 +241,7 @@ fn get_available_models() -> Vec<ModelInfo> {
         },
         // Groq models
         ModelInfo {
-            id: "llama-3.3-70b-versatile".to_string(),
+            id: "groq/llama-3.3-70b-versatile".to_string(),
             name: "Llama 3.3 70B".to_string(),
             provider: "groq".to_string(),
             capabilities: ModelCapabilities {
@@ -254,7 +254,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(0.79),
         },
         ModelInfo {
-            id: "llama-3.1-8b-instant".to_string(),
+            id: "groq/llama-3.1-8b-instant".to_string(),
             name: "Llama 3.1 8B".to_string(),
             provider: "groq".to_string(),
             capabilities: ModelCapabilities {
@@ -268,7 +268,7 @@ fn get_available_models() -> Vec<ModelInfo> {
         },
         // Mistral models
         ModelInfo {
-            id: "mistral-large-latest".to_string(),
+            id: "mistral/mistral-large-latest".to_string(),
             name: "Mistral Large".to_string(),
             provider: "mistral".to_string(),
             capabilities: ModelCapabilities {
@@ -281,7 +281,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(6.0),
         },
         ModelInfo {
-            id: "codestral-latest".to_string(),
+            id: "mistral/codestral-latest".to_string(),
             name: "Codestral".to_string(),
             provider: "mistral".to_string(),
             capabilities: ModelCapabilities {
@@ -295,7 +295,7 @@ fn get_available_models() -> Vec<ModelInfo> {
         },
         // xAI models
         ModelInfo {
-            id: "grok-2".to_string(),
+            id: "xai/grok-2".to_string(),
             name: "Grok 2".to_string(),
             provider: "xai".to_string(),
             capabilities: ModelCapabilities {
@@ -309,7 +309,7 @@ fn get_available_models() -> Vec<ModelInfo> {
         },
         // DeepSeek models
         ModelInfo {
-            id: "deepseek-chat".to_string(),
+            id: "deepseek/deepseek-chat".to_string(),
             name: "DeepSeek Chat".to_string(),
             provider: "deepseek".to_string(),
             capabilities: ModelCapabilities {
@@ -322,7 +322,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: Some(0.28),
         },
         ModelInfo {
-            id: "deepseek-reasoner".to_string(),
+            id: "deepseek/deepseek-reasoner".to_string(),
             name: "DeepSeek Reasoner".to_string(),
             provider: "deepseek".to_string(),
             capabilities: ModelCapabilities {
@@ -336,7 +336,7 @@ fn get_available_models() -> Vec<ModelInfo> {
         },
         // Local/OSS models (Ollama) - no API cost, run locally
         ModelInfo {
-            id: "qwen2.5-coder:32b".to_string(),
+            id: "ollama/qwen2.5-coder:32b".to_string(),
             name: "Qwen 2.5 Coder 32B".to_string(),
             provider: "ollama".to_string(),
             capabilities: ModelCapabilities {
@@ -349,7 +349,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             output_cost_per_million: None,
         },
         ModelInfo {
-            id: "llama3.3:70b".to_string(),
+            id: "ollama/llama3.3:70b".to_string(),
             name: "Llama 3.3 70B".to_string(),
             provider: "ollama".to_string(),
             capabilities: ModelCapabilities {

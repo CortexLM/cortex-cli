@@ -216,6 +216,10 @@ impl FileWatcher {
 
 impl Default for FileWatcher {
     fn default() -> Self {
-        Self::new("/workspace")
+        Self::new(
+            &std::env::current_dir()
+                .map(|p| p.to_string_lossy().to_string())
+                .unwrap_or_else(|_| ".".to_string()),
+        )
     }
 }
