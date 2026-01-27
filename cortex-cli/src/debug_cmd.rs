@@ -192,7 +192,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
             &output.resolved.provider
         };
         println!("  Provider:    {}", provider_desc);
-        println!("  CWD:         {}", output.resolved.cwd.display());
+        println!("  Working Dir: {}", output.resolved.cwd.display());
         println!("  Cortex Home: {}", output.resolved.cortex_home.display());
         println!();
 

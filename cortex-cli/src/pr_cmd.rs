@@ -1,13 +1,14 @@
-//! Pull Request checkout command.
+//! Pull Request commands.
 //!
 //! Provides commands for working with GitHub pull requests:
 //! - `cortex pr <number>` - Checkout a PR branch locally
+//! - `cortex pr list` - List pull requests in the repository
 //!
 //! SECURITY: All git command arguments are validated and passed as separate
 //! arguments to prevent shell injection attacks.
 
 use anyhow::{Context, Result, bail};
-use clap::Parser;
+use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -56,8 +57,11 @@ fn validate_refspec(refspec: &str) -> Result<()> {
 /// Pull Request CLI.
 #[derive(Debug, Parser)]
 pub struct PrCli {
-    /// PR number to checkout.
-    pub number: u64,
+    #[command(subcommand)]
+    pub command: Option<PrSubcommand>,
+
+    /// PR number to checkout (shorthand for `pr checkout <number>`).
+    pub number: Option<u64>,
 
     /// Path to the repository root (defaults to current directory).
     #[arg(short, long)]
@@ -74,23 +78,77 @@ pub struct PrCli {
     #[arg(short = 'F', long)]
     pub force: bool,
 
-    /// Show PR details without checking out.
+    /// GitHub token for API access (for private repos).
     #[arg(long)]
-    pub info: bool,
+    pub token: Option<String>,
+}
 
-    /// Show PR diff without checking out.
-    #[arg(long)]
-    pub diff: bool,
+/// PR subcommands.
+#[derive(Debug, Subcommand)]
+pub enum PrSubcommand {
+    /// List pull requests in the current repository.
+    #[command(visible_alias = "ls")]
+    List(PrListArgs),
 
-    /// Show PR comments.
-    #[arg(long)]
-    pub comments: bool,
+    /// Checkout a pull request branch.
+    Checkout(PrCheckoutArgs),
+}
 
-    /// Apply AI-suggested changes to working tree.
+/// Arguments for listing PRs.
+#[derive(Debug, Parser)]
+pub struct PrListArgs {
+    /// Filter PRs by state: open, closed, or all.
+    #[arg(long, short = 's', default_value = "open")]
+    pub state: String,
+
+    /// Filter PRs by author username.
+    #[arg(long, short = 'a')]
+    pub author: Option<String>,
+
+    /// Filter PRs by label.
+    #[arg(long, short = 'l')]
+    pub label: Option<String>,
+
+    /// Sort PRs by: created, updated, popularity, long-running.
+    #[arg(long, default_value = "created")]
+    pub sort: String,
+
+    /// Maximum number of PRs to show.
+    #[arg(long, short = 'n', default_value = "30")]
+    pub limit: u32,
+
+    /// Output in JSON format.
     #[arg(long)]
-    pub apply: bool,
+    pub json: bool,
+
+    /// Path to the repository root (defaults to current directory).
+    #[arg(short, long)]
+    pub path: Option<PathBuf>,
 
     /// GitHub token for API access (for private repos).
+    #[arg(long)]
+    pub token: Option<String>,
+}
+
+/// Arguments for checking out a PR.
+#[derive(Debug, Parser)]
+pub struct PrCheckoutArgs {
+    /// PR number to checkout.
+    pub number: u64,
+
+    /// Path to the repository root.
+    #[arg(short, long)]
+    pub path: Option<PathBuf>,
+
+    /// Custom local branch name.
+    #[arg(short, long)]
+    pub branch: Option<String>,
+
+    /// Force checkout.
+    #[arg(short = 'F', long)]
+    pub force: bool,
+
+    /// GitHub token for API access.
     #[arg(long)]
     pub token: Option<String>,
 }
@@ -98,12 +156,150 @@ pub struct PrCli {
 impl PrCli {
     /// Run the PR command.
     pub async fn run(self) -> Result<()> {
-        run_pr_checkout(self).await
+        match self.command {
+            Some(PrSubcommand::List(args)) => run_pr_list(args).await,
+            Some(PrSubcommand::Checkout(args)) => run_pr_checkout_direct(args).await,
+            None => {
+                // Handle legacy usage: `cortex pr <number>`
+                if let Some(number) = self.number {
+                    let args = PrCheckoutArgs {
+                        number,
+                        path: self.path,
+                        branch: self.branch,
+                        force: self.force,
+                        token: self.token,
+                    };
+                    run_pr_checkout_direct(args).await
+                } else {
+                    bail!(
+                        "Usage: cortex pr <number> or cortex pr list\n\nRun 'cortex pr --help' for more information."
+                    )
+                }
+            }
+        }
     }
 }
 
-/// Checkout a pull request branch.
-async fn run_pr_checkout(args: PrCli) -> Result<()> {
+/// List pull requests in the repository.
+async fn run_pr_list(args: PrListArgs) -> Result<()> {
+    use cortex_engine::github::GitHubClient;
+    use serde::Serialize;
+
+    #[derive(Serialize)]
+    struct PrSummary {
+        number: u64,
+        title: String,
+        author: String,
+        state: String,
+        draft: bool,
+        created_at: String,
+        updated_at: String,
+        labels: Vec<String>,
+    }
+
+    let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
+
+    // Change to repo directory
+    std::env::set_current_dir(&repo_path)
+        .with_context(|| format!("Failed to change to directory: {}", repo_path.display()))?;
+
+    // Check if we're in a git repo
+    if !repo_path.join(".git").exists() {
+        bail!("Not a git repository. Run this command from a git repository root.");
+    }
+
+    // Get the remote URL to determine owner/repo
+    let remote_url = get_git_remote_url()?;
+    let (owner, repo) = parse_github_url(&remote_url)
+        .with_context(|| format!("Failed to parse GitHub URL: {}", remote_url))?;
+
+    let repository = format!("{}/{}", owner, repo);
+
+    // Create GitHub client
+    let client = if let Some(ref token) = args.token {
+        GitHubClient::new(token, &repository)?
+    } else {
+        GitHubClient::anonymous(&repository)?
+    };
+
+    // List PRs
+    let prs = client
+        .list_pull_requests(Some(&args.state), args.limit)
+        .await?;
+
+    // Filter by author if specified
+    let prs: Vec<_> = if let Some(ref author) = args.author {
+        prs.into_iter()
+            .filter(|pr| pr.author.to_lowercase() == author.to_lowercase())
+            .collect()
+    } else {
+        prs
+    };
+
+    // Filter by label if specified
+    let prs: Vec<_> = if let Some(ref label) = args.label {
+        prs.into_iter()
+            .filter(|pr| {
+                pr.labels
+                    .iter()
+                    .any(|l| l.to_lowercase() == label.to_lowercase())
+            })
+            .collect()
+    } else {
+        prs
+    };
+
+    if args.json {
+        let summaries: Vec<PrSummary> = prs
+            .iter()
+            .map(|pr| PrSummary {
+                number: pr.number,
+                title: pr.title.clone(),
+                author: pr.author.clone(),
+                state: pr.state.clone(),
+                draft: pr.draft,
+                created_at: pr.created_at.clone(),
+                updated_at: pr.updated_at.clone(),
+                labels: pr.labels.clone(),
+            })
+            .collect();
+        println!("{}", serde_json::to_string_pretty(&summaries)?);
+    } else {
+        println!("Pull Requests for {}", repository);
+        println!("{}", "=".repeat(60));
+        println!();
+
+        if prs.is_empty() {
+            println!("No {} pull requests found.", args.state);
+        } else {
+            for pr in &prs {
+                let draft_indicator = if pr.draft { " [draft]" } else { "" };
+                let state_color = match pr.state.as_str() {
+                    "open" => "\x1b[32m",   // Green
+                    "closed" => "\x1b[31m", // Red
+                    "merged" => "\x1b[35m", // Magenta
+                    _ => "\x1b[0m",
+                };
+                println!(
+                    "#{:<5} {}{:<8}{}\x1b[0m @{:<15}{}",
+                    pr.number,
+                    state_color,
+                    pr.state,
+                    draft_indicator,
+                    pr.author,
+                    &pr.title[..pr.title.len().min(50)]
+                );
+            }
+            println!();
+            println!("Total: {} PRs", prs.len());
+        }
+    }
+
+    Ok(())
+}
+
+/// Checkout a pull request branch directly.
+async fn run_pr_checkout_direct(args: PrCheckoutArgs) -> Result<()> {
     use cortex_engine::github::GitHubClient;
 
     let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
@@ -175,128 +371,6 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
         }
     }
     println!();
-
-    // If --info flag, just show info and exit
-    if args.info {
-        println!("URL: https://github.com/{}/pull/{}", repository, pr_number);
-        return Ok(());
-    }
-
-    // If --diff flag, show diff without checkout
-    if args.diff {
-        println!("Fetching PR diff...");
-        println!();
-
-        // Fetch the PR branch to show diff
-        let branch_name = format!("pr-{}", pr_number);
-        let refspec = format!("pull/{}/head:{}", pr_number, branch_name);
-
-        let fetch_output = Command::new("git")
-            .args(["fetch", "origin", &refspec])
-            .output()
-            .context("Failed to fetch PR")?;
-
-        if !fetch_output.status.success() {
-            let stderr = String::from_utf8_lossy(&fetch_output.stderr);
-            bail!("Failed to fetch PR: {}", stderr);
-        }
-
-        let diff_output = Command::new("git")
-            .args([
-                "diff",
-                &format!("{}...{}", pr_info.base_branch, branch_name),
-            ])
-            .output()
-            .context("Failed to run git diff")?;
-
-        if diff_output.status.success() {
-            let diff_content = String::from_utf8_lossy(&diff_output.stdout);
-            if diff_content.is_empty() {
-                println!("No changes in this PR.");
-            } else {
-                println!("{}", diff_content);
-            }
-        } else {
-            bail!(
-                "Failed to get diff: {}",
-                String::from_utf8_lossy(&diff_output.stderr)
-            );
-        }
-        return Ok(());
-    }
-
-    // If --comments flag, show PR comments
-    if args.comments {
-        println!("Fetching PR comments...");
-        println!();
-
-        // Use gh CLI to get comments if available, otherwise show message
-        let gh_output = Command::new("gh")
-            .args([
-                "pr",
-                "view",
-                &pr_number.to_string(),
-                "--repo",
-                &repository,
-                "--comments",
-            ])
-            .output();
-
-        match gh_output {
-            Ok(output) if output.status.success() => {
-                let comments = String::from_utf8_lossy(&output.stdout);
-                if comments.trim().is_empty() {
-                    println!("No comments on this PR.");
-                } else {
-                    println!("{}", comments);
-                }
-            }
-            _ => {
-                println!("Note: Install GitHub CLI (gh) for full comment viewing.");
-                println!();
-                println!("Alternative: View comments at:");
-                println!("  https://github.com/{}/pull/{}", repository, pr_number);
-            }
-        }
-        return Ok(());
-    }
-
-    // If --apply flag, apply AI suggestions
-    if args.apply {
-        println!("Fetching AI suggestions for PR #{}...", pr_number);
-        println!();
-
-        // Check for changed files to look for suggestions
-        match client.list_pull_request_files(pr_number).await {
-            Ok(files) => {
-                if files.is_empty() {
-                    println!("No files changed in this PR.");
-                } else {
-                    println!("Files changed in PR:");
-                    for file in &files {
-                        println!(
-                            "  {} (+{} -{}) {}",
-                            file.status, file.additions, file.deletions, file.filename
-                        );
-                    }
-                    println!();
-                    println!("Note: Automatic suggestion application is not yet implemented.");
-                    println!("Please review suggestions manually at:");
-                    println!(
-                        "  https://github.com/{}/pull/{}/files",
-                        repository, pr_number
-                    );
-                }
-            }
-            Err(e) => {
-                eprintln!("Warning: Could not fetch file list: {}", e);
-                println!();
-                println!("View suggestions at:");
-                println!("  https://github.com/{}/pull/{}", repository, pr_number);
-            }
-        }
-        return Ok(());
-    }
 
     // Check for uncommitted changes
     if !args.force {

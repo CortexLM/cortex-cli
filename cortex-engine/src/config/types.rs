@@ -114,6 +114,9 @@ pub struct ConfigToml {
     /// Example: `fast = "gpt-4-turbo"`, `coding = "claude-sonnet-4"`
     #[serde(default)]
     pub model_aliases: HashMap<String, String>,
+    /// Session security settings.
+    #[serde(default)]
+    pub session_security: SessionSecurityConfig,
 }
 
 /// Profile configuration - named presets.
@@ -217,6 +220,28 @@ fn default_animations() -> bool {
 pub struct NotificationsConfig {
     #[serde(default)]
     pub enabled: bool,
+}
+
+/// Session security configuration.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct SessionSecurityConfig {
+    /// Enable encryption for session data at rest.
+    /// When enabled, session files are encrypted using a key derived from
+    /// the system keyring or a user-provided password.
+    #[serde(default)]
+    pub encrypt_at_rest: bool,
+
+    /// Key derivation source for session encryption.
+    /// Options:
+    /// - "keyring" (default): Derive key from system keyring
+    /// - "password": Prompt for password on first access
+    /// - "env": Use CORTEX_SESSION_KEY environment variable
+    #[serde(default = "default_encryption_key_source")]
+    pub encryption_key_source: String,
+}
+
+fn default_encryption_key_source() -> String {
+    "keyring".to_string()
 }
 
 /// Model provider information.
