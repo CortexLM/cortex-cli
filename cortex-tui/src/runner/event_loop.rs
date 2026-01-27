@@ -4692,7 +4692,7 @@ impl EventLoop {
         use crate::interactive::builders::{
             LoginFlowState, build_already_logged_in_selector, build_login_selector,
         };
-        use cortex_login::{CredentialsStoreMode, load_auth};
+        use cortex_login::{CredentialsStoreMode, load_auth, logout_with_fallback};
 
         // Get cortex home directory
         let cortex_home = match dirs::home_dir() {
@@ -4709,6 +4709,12 @@ impl EventLoop {
                 let interactive = build_already_logged_in_selector();
                 self.app_state.enter_interactive_mode(interactive);
                 return;
+            } else {
+                // Session is expired - delete the expired token so user won't appear as "logged in"
+                tracing::info!("Detected expired session, removing stale credentials");
+                if let Err(e) = logout_with_fallback(&cortex_home) {
+                    tracing::warn!("Failed to remove expired credentials: {}", e);
+                }
             }
         }
 
