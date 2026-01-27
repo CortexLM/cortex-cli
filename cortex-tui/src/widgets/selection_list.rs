@@ -38,7 +38,7 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::widgets::Widget;
+use ratatui::widgets::{Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget, Widget};
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::ui::text_utils::{MIN_TERMINAL_WIDTH, truncate_with_ellipsis};
@@ -612,24 +612,31 @@ impl SelectionList {
         }
     }
 
-    /// Render scroll indicators.
+    /// Render scrollbar on the right side.
     fn render_scroll_indicators(&self, area: Rect, buf: &mut Buffer) {
-        let visible_height = area.height as usize;
+        // Create scrollbar state
+        // content_length = total filtered items
+        // position = selected index for proper thumb position
+        let total_items = self.filtered_indices.len();
+        let mut scrollbar_state = ScrollbarState::new(total_items).position(self.selected_idx);
 
-        // Up indicator
-        if self.scroll_offset > 0 {
-            let indicator = "^";
-            let x = area.right().saturating_sub(2);
-            buf.set_string(x, area.y, indicator, Style::default().fg(TEXT_DIM));
-        }
+        // Define scrollbar area (right side)
+        let scrollbar_area = Rect {
+            x: area.right().saturating_sub(1),
+            y: area.y,
+            width: 1,
+            height: area.height,
+        };
 
-        // Down indicator
-        if self.scroll_offset + visible_height < self.filtered_indices.len() {
-            let indicator = "v";
-            let x = area.right().saturating_sub(2);
-            let y = area.bottom().saturating_sub(1);
-            buf.set_string(x, y, indicator, Style::default().fg(TEXT_DIM));
-        }
+        // Render scrollbar
+        Scrollbar::new(ScrollbarOrientation::VerticalRight)
+            .begin_symbol(None)
+            .end_symbol(None)
+            .track_symbol(Some("│"))
+            .track_style(Style::default().fg(SURFACE_1))
+            .thumb_symbol("█")
+            .thumb_style(Style::default().fg(TEXT_MUTED))
+            .render(scrollbar_area, buf, &mut scrollbar_state);
     }
 
     /// Render the search bar.
