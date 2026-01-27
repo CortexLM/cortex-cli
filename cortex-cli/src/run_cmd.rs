@@ -796,9 +796,15 @@ impl RunCli {
 
         // Share session if requested
         if self.share {
-            // TODO: Implement session sharing when API is available
-            if self.verbose {
-                eprintln!("Session sharing requested but not yet implemented");
+            use cortex_share::ShareManager;
+            let share_manager = ShareManager::new();
+            match share_manager.share(&session_id).await {
+                Ok(shared) => {
+                    eprintln!("✓ Session shared: {}", shared.url);
+                }
+                Err(e) => {
+                    eprintln!("Warning: Failed to share session: {}", e);
+                }
             }
         }
 

@@ -347,6 +347,11 @@ enum LoginSubcommand {
 struct LogoutCommand {
     #[clap(skip)]
     config_overrides: CliConfigOverrides,
+
+    /// Skip confirmation prompt and log out immediately.
+    /// Useful for scripting and automation.
+    #[arg(short = 'y', long = "yes")]
+    yes: bool,
 }
 
 /// Completion command.
@@ -409,6 +414,17 @@ struct ConfigCommand {
 }
 
 /// Sandbox debug commands.
+///
+/// Run shell commands in a sandboxed environment with restricted permissions.
+///
+/// Available sandbox modes (via CORTEX_SANDBOX_MODE or --sandbox flag):
+///   read-only         - Read-only filesystem access, no write permissions anywhere
+///   workspace-write   - Read access everywhere + write access limited to workspace directory
+///   danger-full-access - Full filesystem access with no restrictions (use with caution)
+///
+/// Examples:
+///   cortex sandbox linux -- ls -la /tmp
+///   cortex sandbox macos -- cat /etc/passwd
 #[derive(Args)]
 struct SandboxArgs {
     #[command(subcommand)]
@@ -564,7 +580,7 @@ async fn main() -> Result<()> {
             Ok(())
         }
         Some(Commands::Logout(logout_cli)) => {
-            run_logout(logout_cli.config_overrides).await;
+            run_logout(logout_cli.config_overrides, logout_cli.yes).await;
             Ok(())
         }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
@@ -672,6 +688,11 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
     use cortex_engine::Session;
     use cortex_protocol::{EventMsg, Op, Submission, UserInput};
     use std::io::Write;
+
+    // Validate prompt is not empty before any other processing (including authentication)
+    if exec_cli.prompt.trim().is_empty() {
+        bail!("Prompt cannot be empty");
+    }
 
     let is_json = exec_cli.format == "json" || exec_cli.format == "jsonl";
 
@@ -855,6 +876,57 @@ fn generate_completions(shell: Shell) {
     let stdout = io::stdout();
     let mut writer = BrokenPipeIgnorer { inner: stdout };
     generate(shell, &mut cmd, "cortex", &mut writer);
+
+    // Print dynamic completion helper for agent names
+    // Users can regenerate completions to get this functionality
+    let agent_completion_note = match shell {
+        Shell::Bash => {
+            r#"
+# Dynamic agent completion for --agent flag
+# Add this to your .bashrc after sourcing completions:
+_cortex_agent_completion() {
+    local agents
+    agents=$(cortex agent list --names-only 2>/dev/null)
+    COMPREPLY=($(compgen -W "$agents" -- "${COMP_WORDS[COMP_CWORD]}"))
+}
+complete -F _cortex_agent_completion cortex run --agent
+"#
+        }
+        Shell::Zsh => {
+            r#"
+# Dynamic agent completion for --agent flag
+# Add this to your .zshrc after sourcing completions:
+_cortex_agents() {
+    local agents
+    agents=(${(f)"$(cortex agent list --names-only 2>/dev/null)"})
+    _describe 'agent' agents
+}
+compdef _cortex_agents cortex run -a --agent
+"#
+        }
+        Shell::Fish => {
+            r#"
+# Dynamic agent completion for --agent flag
+complete -c cortex -n "__fish_seen_subcommand_from run" -l agent -xa "(cortex agent list --names-only 2>/dev/null)"
+"#
+        }
+        Shell::PowerShell => {
+            r#"
+# Dynamic agent completion for --agent flag
+# Add this to your PowerShell profile:
+Register-ArgumentCompleter -CommandName cortex -ParameterName agent -ScriptBlock {
+    param($commandName, $parameterName, $wordToComplete)
+    cortex agent list --names-only 2>$null | Where-Object { $_ -like "$wordToComplete*" }
+}
+"#
+        }
+        _ => "",
+    };
+
+    // Write the agent completion note as a comment
+    if !agent_completion_note.is_empty() {
+        let _ = writer.write_all(agent_completion_note.as_bytes());
+    }
 }
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
@@ -901,7 +973,7 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
                 }
             } else {
                 anyhow::bail!(
-                    "Invalid session ID: {id_str}. Expected full UUID or 8-character prefix."
+                    "Invalid session ID format: {id_str}. Expected full UUID or 8-character prefix."
                 );
             }
         }

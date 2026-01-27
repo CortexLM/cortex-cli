@@ -130,7 +130,7 @@ impl ExportCommand {
                     }
                 } else {
                     bail!(
-                        "Invalid session ID: {session_id}. Expected full UUID or 8-character prefix."
+                        "Invalid session ID format: {session_id}. Expected full UUID or 8-character prefix."
                     );
                 }
             }
