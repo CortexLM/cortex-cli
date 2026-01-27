@@ -1528,6 +1528,7 @@ dependencies = [
  "cortex-mcp-server",
  "cortex-process-hardening",
  "cortex-protocol",
+ "cortex-share",
  "cortex-tui",
  "cortex-update",
  "ctor 0.5.0",

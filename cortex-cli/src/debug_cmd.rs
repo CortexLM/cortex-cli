@@ -1613,6 +1613,14 @@ pub struct WaitArgs {
     #[arg(long, default_value = "http://127.0.0.1:3000")]
     pub server_url: String,
 
+    /// Wait for a TCP port to be available.
+    #[arg(long)]
+    pub port: Option<u16>,
+
+    /// Host to check when using --port (default: 127.0.0.1).
+    #[arg(long, default_value = "127.0.0.1")]
+    pub host: String,
+
     /// Timeout in seconds.
     #[arg(long, default_value = "30")]
     pub timeout: u64,
@@ -1699,8 +1707,37 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
         }
 
         (condition, success, error)
+    } else if let Some(port) = args.port {
+        // Wait for TCP port to be available
+        let condition = format!("port_ready ({}:{})", args.host, port);
+        let mut success = false;
+        let mut error = None;
+
+        let addr = format!("{}:{}", args.host, port);
+
+        while start.elapsed() < timeout {
+            match tokio::net::TcpStream::connect(&addr).await {
+                Ok(_) => {
+                    // Port is open and accepting connections
+                    success = true;
+                    break;
+                }
+                Err(_) => {
+                    tokio::time::sleep(interval).await;
+                }
+            }
+        }
+
+        if !success {
+            error = Some(format!(
+                "Timeout waiting for port {} on {}",
+                port, args.host
+            ));
+        }
+
+        (condition, success, error)
     } else {
-        bail!("No condition specified. Use --lsp-ready or --server-ready");
+        bail!("No condition specified. Use --lsp-ready, --server-ready, or --port");
     };
 
     let waited_ms = start.elapsed().as_millis() as u64;

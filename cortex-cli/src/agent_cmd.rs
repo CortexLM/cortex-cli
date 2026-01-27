@@ -53,6 +53,10 @@ pub struct ListArgs {
     /// Show all agents including hidden ones.
     #[arg(long)]
     pub all: bool,
+
+    /// Output only agent names (one per line) for shell completion.
+    #[arg(long, hide = true)]
+    pub names_only: bool,
 }
 
 /// Arguments for show command.
@@ -700,6 +704,14 @@ async fn run_list(args: ListArgs) -> Result<()> {
         })
         .collect();
 
+    // Output names only for shell completion
+    if args.names_only {
+        for agent in &filtered {
+            println!("{}", agent.name);
+        }
+        return Ok(());
+    }
+
     if args.json {
         let json = serde_json::to_string_pretty(&filtered)?;
         println!("{json}");
@@ -790,6 +802,15 @@ async fn run_show(args: ShowArgs) -> Result<()> {
         .iter()
         .find(|a| a.name == args.name)
         .ok_or_else(|| anyhow::anyhow!("Agent '{}' not found", args.name))?;
+
+    // Warn if the agent is hidden
+    if agent.hidden {
+        eprintln!(
+            "Note: '{}' is a hidden agent (not shown in default listings).",
+            agent.name
+        );
+        eprintln!();
+    }
 
     if args.json {
         let json = serde_json::to_string_pretty(&agent)?;

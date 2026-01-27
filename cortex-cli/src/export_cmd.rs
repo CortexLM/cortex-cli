@@ -149,7 +149,7 @@ impl ExportCommand {
         // Parse conversation ID
         let conversation_id: ConversationId = session_id.parse().map_err(|_| {
             anyhow::anyhow!(
-                "Invalid session ID: {session_id}. Expected full UUID or 8-character prefix."
+                "Invalid session ID format: {session_id}. Expected full UUID or 8-character prefix."
             )
         })?;
 

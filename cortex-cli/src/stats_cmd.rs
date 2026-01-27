@@ -131,6 +131,12 @@ impl StatsCli {
                 println!("{json_output}");
             } else {
                 println!("No sessions found. Start using Cortex to generate statistics!");
+                println!();
+                println!("The stats command will track:");
+                println!("  - Session counts and message totals");
+                println!("  - Token usage (input and output tokens)");
+                println!("  - Estimated costs by provider and model");
+                println!("  - Tool call frequency");
             }
             return Ok(());
         }
