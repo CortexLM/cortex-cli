@@ -60,7 +60,7 @@ ctor = "0.5"
 base64 = { workspace = true }
 
 # For upgrade command (HTTP requests)
-reqwest = { workspace = true, features = ["json"] }
+reqwest = { workspace = true, features = ["json", "cookies"] }
 
 # For upgrade command (archive extraction)
 zip = { workspace = true }

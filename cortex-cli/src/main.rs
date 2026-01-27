@@ -9,7 +9,7 @@
 //! - Debug sandbox commands
 //! - Shell completions
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use clap::builder::styling::{AnsiColor, Effects, Styles};
 use clap::{Args, CommandFactory, Parser, Subcommand};
 use clap_complete::{Shell, generate};
@@ -376,6 +376,11 @@ enum Commands {
     #[command(next_help_heading = CAT_SESSION)]
     Import(ImportCommand),
 
+    /// Delete sessions
+    #[command(display_order = 14)]
+    #[command(next_help_heading = CAT_SESSION)]
+    Delete(DeleteCommand),
+
     // ═══════════════════════════════════════════════════════════════════════════
     // Authentication
     // ═══════════════════════════════════════════════════════════════════════════
@@ -405,7 +410,7 @@ enum Commands {
     /// Run the MCP server (stdio transport)
     #[command(display_order = 32, hide = true)]
     #[command(next_help_heading = CAT_EXTENSION)]
-    McpServer,
+    McpServer(McpServerCommand),
 
     /// Start ACP server for IDE integration (e.g., Zed)
     #[command(display_order = 33)]
@@ -425,8 +430,13 @@ enum Commands {
     #[command(next_help_heading = CAT_CONFIG)]
     Models(ModelsCli),
 
-    /// Inspect feature flags
+    /// List available AI providers and their status
     #[command(display_order = 42)]
+    #[command(next_help_heading = CAT_CONFIG)]
+    Providers(ProvidersCommand),
+
+    /// Inspect feature flags
+    #[command(display_order = 43)]
     #[command(next_help_heading = CAT_CONFIG)]
     Features(FeaturesCommand),
 
@@ -485,6 +495,16 @@ enum Commands {
     #[command(display_order = 71)]
     #[command(next_help_heading = CAT_ADVANCED)]
     Uninstall(UninstallCli),
+
+    /// Backup configuration and sessions
+    #[command(display_order = 72)]
+    #[command(next_help_heading = CAT_ADVANCED)]
+    Backup(BackupCommand),
+
+    /// Restore configuration and sessions from backup
+    #[command(display_order = 73)]
+    #[command(next_help_heading = CAT_ADVANCED)]
+    Restore(RestoreCommand),
 
     /// Debug and diagnostic commands
     #[command(display_order = 99)]
@@ -662,6 +682,34 @@ struct SessionsCommand {
     json: bool,
 }
 
+/// Delete command - delete sessions.
+#[derive(Args)]
+struct DeleteCommand {
+    /// Session ID(s) to delete
+    #[arg(value_name = "SESSION_ID")]
+    session_ids: Vec<String>,
+
+    /// Delete all sessions
+    #[arg(long = "all", conflicts_with = "session_ids")]
+    all: bool,
+
+    /// Delete sessions older than the specified duration (e.g., 7d, 30d, 1w)
+    #[arg(
+        long = "older-than",
+        value_name = "DURATION",
+        conflicts_with = "session_ids"
+    )]
+    older_than: Option<String>,
+
+    /// Skip confirmation prompt
+    #[arg(short = 'y', long = "yes")]
+    yes: bool,
+
+    /// Dry run - show what would be deleted without actually deleting
+    #[arg(long = "dry-run")]
+    dry_run: bool,
+}
+
 /// Config command.
 #[derive(Args)]
 struct ConfigCommand {
@@ -740,6 +788,44 @@ enum FeaturesSubcommand {
     List,
 }
 
+/// Providers command - list AI providers.
+#[derive(Args)]
+struct ProvidersCommand {
+    /// Output in JSON format
+    #[arg(long)]
+    json: bool,
+
+    #[command(subcommand)]
+    action: Option<ProvidersSubcommand>,
+}
+
+/// Providers subcommands.
+#[derive(Subcommand)]
+enum ProvidersSubcommand {
+    /// List all available providers
+    List(ProvidersListArgs),
+}
+
+/// Arguments for providers list.
+#[derive(Args)]
+struct ProvidersListArgs {
+    /// Output in JSON format
+    #[arg(long)]
+    json: bool,
+}
+
+/// MCP server command - runs MCP server.
+#[derive(Args)]
+struct McpServerCommand {
+    /// Port to listen on (for HTTP transport, currently only stdio is supported)
+    #[arg(short, long, default_value = "3000")]
+    port: u16,
+
+    /// Transport type to use
+    #[arg(long = "transport", default_value = "stdio")]
+    transport: String,
+}
+
 /// Serve command - runs HTTP API server.
 #[derive(Args)]
 struct ServeCommand {
@@ -798,6 +884,38 @@ struct ServersCommand {
     /// Output in JSON format
     #[arg(long)]
     json: bool,
+}
+
+/// Backup command - backup configuration and sessions.
+#[derive(Args)]
+struct BackupCommand {
+    /// Output file path for the backup archive
+    #[arg(value_name = "OUTPUT_FILE")]
+    output: Option<PathBuf>,
+
+    /// Include sessions in the backup
+    #[arg(long = "include-sessions", default_value_t = true)]
+    include_sessions: bool,
+
+    /// Include only configuration (no sessions)
+    #[arg(long = "config-only")]
+    config_only: bool,
+}
+
+/// Restore command - restore configuration and sessions from backup.
+#[derive(Args)]
+struct RestoreCommand {
+    /// Path to the backup archive to restore from
+    #[arg(value_name = "BACKUP_FILE")]
+    backup_file: PathBuf,
+
+    /// Skip confirmation prompt
+    #[arg(short = 'y', long = "yes")]
+    yes: bool,
+
+    /// Dry run - show what would be restored without making changes
+    #[arg(long = "dry-run")]
+    dry_run: bool,
 }
 
 /// Apply process hardening measures early in startup.
@@ -987,9 +1105,20 @@ async fn main() -> Result<()> {
         }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
         Some(Commands::Agent(agent_cli)) => agent_cli.run().await,
-        Some(Commands::McpServer) => {
+        Some(Commands::McpServer(mcp_server_cli)) => {
+            // Currently only stdio transport is supported
+            if mcp_server_cli.transport != "stdio" {
+                print_warning(&format!(
+                    "Transport '{}' is not yet implemented. Only 'stdio' is currently supported.",
+                    mcp_server_cli.transport
+                ));
+                print_info(&format!(
+                    "HTTP transport on port {} is planned for a future release.",
+                    mcp_server_cli.port
+                ));
+            }
             bail!(
-                "MCP server mode is not yet implemented. Use 'cortex mcp' for MCP server management."
+                "MCP server mode is not yet fully implemented. Use 'cortex mcp' for MCP server management."
             );
         }
         Some(Commands::Completion(completion_cli)) => {
@@ -1028,14 +1157,18 @@ async fn main() -> Result<()> {
         }
         Some(Commands::Export(export_cli)) => export_cli.run().await,
         Some(Commands::Import(import_cli)) => import_cli.run().await,
+        Some(Commands::Delete(delete_cli)) => run_delete(delete_cli).await,
         Some(Commands::Config(config_cli)) => show_config(config_cli).await,
         Some(Commands::Features(features_cli)) => match features_cli.sub {
             FeaturesSubcommand::List => list_features().await,
         },
         Some(Commands::Serve(serve_cli)) => run_serve(serve_cli).await,
         Some(Commands::Models(models_cli)) => models_cli.run().await,
+        Some(Commands::Providers(providers_cli)) => run_providers(providers_cli).await,
         Some(Commands::Upgrade(upgrade_cli)) => upgrade_cli.run().await,
         Some(Commands::Uninstall(uninstall_cli)) => uninstall_cli.run().await,
+        Some(Commands::Backup(backup_cli)) => run_backup(backup_cli).await,
+        Some(Commands::Restore(restore_cli)) => run_restore(restore_cli).await,
         Some(Commands::Stats(stats_cli)) => stats_cli.run().await,
         Some(Commands::Github(github_cli)) => github_cli.run().await,
         Some(Commands::Pr(pr_cli)) => pr_cli.run().await,
@@ -1538,6 +1671,190 @@ fn filter_sessions_by_date(
         .collect())
 }
 
+/// Parse a duration string like "7d", "30d", "1w" into days.
+fn parse_duration_days(duration: &str) -> Result<u32> {
+    let duration = duration.trim().to_lowercase();
+
+    if duration.is_empty() {
+        bail!("Duration cannot be empty");
+    }
+
+    // Parse number and unit
+    let (num_str, unit) = if duration.ends_with('d') {
+        (&duration[..duration.len() - 1], "d")
+    } else if duration.ends_with('w') {
+        (&duration[..duration.len() - 1], "w")
+    } else if duration.ends_with("days") {
+        (&duration[..duration.len() - 4], "d")
+    } else if duration.ends_with("weeks") {
+        (&duration[..duration.len() - 5], "w")
+    } else {
+        // Assume days if no unit
+        (duration.as_str(), "d")
+    };
+
+    let num: u32 = num_str.parse().map_err(|_| {
+        anyhow::anyhow!(
+            "Invalid duration '{}'. Use format like '7d' or '2w'.",
+            duration
+        )
+    })?;
+
+    match unit {
+        "w" => Ok(num * 7),
+        _ => Ok(num),
+    }
+}
+
+/// Delete sessions based on criteria.
+async fn run_delete(delete_cli: DeleteCommand) -> Result<()> {
+    use std::io::{self, Write};
+
+    let config = cortex_engine::Config::default();
+    let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+
+    if sessions.is_empty() {
+        print_info("No sessions found to delete.");
+        return Ok(());
+    }
+
+    // Determine which sessions to delete
+    let sessions_to_delete: Vec<_> = if delete_cli.all {
+        sessions.clone()
+    } else if let Some(ref older_than) = delete_cli.older_than {
+        let days = parse_duration_days(older_than)?;
+        let cutoff = chrono::Utc::now() - chrono::Duration::days(days as i64);
+
+        sessions
+            .into_iter()
+            .filter(|s| {
+                if let Ok(ts) = chrono::DateTime::parse_from_rfc3339(&s.timestamp) {
+                    ts < cutoff
+                } else {
+                    false
+                }
+            })
+            .collect()
+    } else if !delete_cli.session_ids.is_empty() {
+        // Filter by specific session IDs (support short IDs)
+        sessions
+            .into_iter()
+            .filter(|s| {
+                delete_cli
+                    .session_ids
+                    .iter()
+                    .any(|id| s.id == *id || s.id.starts_with(id))
+            })
+            .collect()
+    } else {
+        print_error("Please specify session IDs, --all, or --older-than.");
+        println!("\nUsage:");
+        println!("  cortex delete <session-id>       Delete a specific session");
+        println!("  cortex delete --all              Delete all sessions");
+        println!("  cortex delete --older-than 7d    Delete sessions older than 7 days");
+        return Ok(());
+    };
+
+    if sessions_to_delete.is_empty() {
+        print_info("No sessions match the specified criteria.");
+        return Ok(());
+    }
+
+    // Show what will be deleted
+    println!("Sessions to delete ({}):", sessions_to_delete.len());
+    println!("{:-<60}", "");
+    for session in &sessions_to_delete {
+        let date = if let Ok(parsed) = chrono::DateTime::parse_from_rfc3339(&session.timestamp) {
+            parsed.format("%Y-%m-%d %H:%M").to_string()
+        } else {
+            session.timestamp.clone()
+        };
+        println!(
+            "  {} | {} | {}",
+            &session.id[..8.min(session.id.len())],
+            date,
+            session.cwd.display()
+        );
+    }
+    println!();
+
+    // Dry run mode
+    if delete_cli.dry_run {
+        print_info(&format!(
+            "[DRY RUN] Would delete {} session(s).",
+            sessions_to_delete.len()
+        ));
+        return Ok(());
+    }
+
+    // Confirm deletion unless --yes is provided
+    if !delete_cli.yes {
+        print!(
+            "Are you sure you want to delete {} session(s)? [y/N] ",
+            sessions_to_delete.len()
+        );
+        io::stdout().flush()?;
+
+        let mut input = String::new();
+        io::stdin().read_line(&mut input)?;
+
+        if !input.trim().eq_ignore_ascii_case("y") && !input.trim().eq_ignore_ascii_case("yes") {
+            print_info("Deletion cancelled.");
+            return Ok(());
+        }
+    }
+
+    // Delete sessions
+    let sessions_dir = config.cortex_home.join("sessions");
+    let mut deleted = 0;
+    let mut errors = 0;
+
+    for session in &sessions_to_delete {
+        let session_dir = sessions_dir.join(&session.id);
+        if session_dir.exists() {
+            match std::fs::remove_dir_all(&session_dir) {
+                Ok(_) => deleted += 1,
+                Err(e) => {
+                    print_warning(&format!(
+                        "Failed to delete session {}: {}",
+                        &session.id[..8],
+                        e
+                    ));
+                    errors += 1;
+                }
+            }
+        } else {
+            // Session file might be a single file instead of directory
+            let session_file = sessions_dir.join(format!("{}.json", &session.id));
+            if session_file.exists() {
+                match std::fs::remove_file(&session_file) {
+                    Ok(_) => deleted += 1,
+                    Err(e) => {
+                        print_warning(&format!(
+                            "Failed to delete session {}: {}",
+                            &session.id[..8],
+                            e
+                        ));
+                        errors += 1;
+                    }
+                }
+            } else {
+                print_warning(&format!("Session {} not found on disk", &session.id[..8]));
+                errors += 1;
+            }
+        }
+    }
+
+    if deleted > 0 {
+        print_success(&format!("Deleted {} session(s).", deleted));
+    }
+    if errors > 0 {
+        print_warning(&format!("Failed to delete {} session(s).", errors));
+    }
+
+    Ok(())
+}
+
 async fn list_sessions(
     show_all: bool,
     days: Option<u32>,
@@ -1969,6 +2286,152 @@ async fn list_features() -> Result<()> {
     Ok(())
 }
 
+/// Provider information for display.
+#[derive(Debug, Clone, serde::Serialize)]
+struct ProviderInfo {
+    name: String,
+    display_name: String,
+    api_type: String,
+    models_count: usize,
+    requires_api_key: bool,
+    env_var: Option<String>,
+}
+
+/// Get all available providers.
+fn get_available_providers() -> Vec<ProviderInfo> {
+    vec![
+        ProviderInfo {
+            name: "anthropic".to_string(),
+            display_name: "Anthropic".to_string(),
+            api_type: "cloud".to_string(),
+            models_count: 4,
+            requires_api_key: true,
+            env_var: Some("ANTHROPIC_API_KEY".to_string()),
+        },
+        ProviderInfo {
+            name: "openai".to_string(),
+            display_name: "OpenAI".to_string(),
+            api_type: "cloud".to_string(),
+            models_count: 5,
+            requires_api_key: true,
+            env_var: Some("OPENAI_API_KEY".to_string()),
+        },
+        ProviderInfo {
+            name: "google".to_string(),
+            display_name: "Google AI".to_string(),
+            api_type: "cloud".to_string(),
+            models_count: 3,
+            requires_api_key: true,
+            env_var: Some("GOOGLE_API_KEY".to_string()),
+        },
+        ProviderInfo {
+            name: "groq".to_string(),
+            display_name: "Groq".to_string(),
+            api_type: "cloud".to_string(),
+            models_count: 2,
+            requires_api_key: true,
+            env_var: Some("GROQ_API_KEY".to_string()),
+        },
+        ProviderInfo {
+            name: "mistral".to_string(),
+            display_name: "Mistral AI".to_string(),
+            api_type: "cloud".to_string(),
+            models_count: 2,
+            requires_api_key: true,
+            env_var: Some("MISTRAL_API_KEY".to_string()),
+        },
+        ProviderInfo {
+            name: "xai".to_string(),
+            display_name: "xAI".to_string(),
+            api_type: "cloud".to_string(),
+            models_count: 1,
+            requires_api_key: true,
+            env_var: Some("XAI_API_KEY".to_string()),
+        },
+        ProviderInfo {
+            name: "deepseek".to_string(),
+            display_name: "DeepSeek".to_string(),
+            api_type: "cloud".to_string(),
+            models_count: 2,
+            requires_api_key: true,
+            env_var: Some("DEEPSEEK_API_KEY".to_string()),
+        },
+        ProviderInfo {
+            name: "ollama".to_string(),
+            display_name: "Ollama".to_string(),
+            api_type: "local".to_string(),
+            models_count: 2,
+            requires_api_key: false,
+            env_var: None,
+        },
+        ProviderInfo {
+            name: "lmstudio".to_string(),
+            display_name: "LM Studio".to_string(),
+            api_type: "local".to_string(),
+            models_count: 0,
+            requires_api_key: false,
+            env_var: None,
+        },
+        ProviderInfo {
+            name: "openrouter".to_string(),
+            display_name: "OpenRouter".to_string(),
+            api_type: "cloud".to_string(),
+            models_count: 0,
+            requires_api_key: true,
+            env_var: Some("OPENROUTER_API_KEY".to_string()),
+        },
+        ProviderInfo {
+            name: "cortex".to_string(),
+            display_name: "Cortex (unified)".to_string(),
+            api_type: "proxy".to_string(),
+            models_count: 0,
+            requires_api_key: true,
+            env_var: Some("CORTEX_API_KEY".to_string()),
+        },
+    ]
+}
+
+/// Run the providers command.
+async fn run_providers(providers_cli: ProvidersCommand) -> Result<()> {
+    let json = providers_cli.json
+        || matches!(
+            providers_cli.action,
+            Some(ProvidersSubcommand::List(ProvidersListArgs { json: true }))
+        );
+    let providers = get_available_providers();
+
+    if json {
+        let output = serde_json::json!({
+            "providers": providers,
+            "total": providers.len(),
+        });
+        println!("{}", serde_json::to_string_pretty(&output)?);
+        return Ok(());
+    }
+
+    println!("Available AI Providers:");
+    println!("{}", "=".repeat(70));
+    println!(
+        "{:<15} {:<20} {:<10} {:<8} {}",
+        "Name", "Display Name", "Type", "Models", "API Key Env Var"
+    );
+    println!("{}", "-".repeat(70));
+
+    for provider in &providers {
+        let env_var = provider.env_var.as_deref().unwrap_or("-");
+        println!(
+            "{:<15} {:<20} {:<10} {:<8} {}",
+            provider.name, provider.display_name, provider.api_type, provider.models_count, env_var
+        );
+    }
+
+    println!();
+    println!("Use 'cortex models <provider>' to list models for a specific provider.");
+    println!("Use 'cortex providers --json' for machine-readable output.");
+
+    Ok(())
+}
+
 /// Check for special IP addresses that may have security implications.
 fn check_special_ip_address(host: &str) {
     // Special handling for 0.0.0.0 - strong security warning
@@ -2236,6 +2699,149 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
             println!();
         }
     }
+
+    Ok(())
+}
+
+/// Create a backup of configuration and sessions.
+async fn run_backup(backup_cli: BackupCommand) -> Result<()> {
+    use flate2::Compression;
+    use flate2::write::GzEncoder;
+    use std::io::Write;
+    use tar::Builder;
+
+    let config = cortex_engine::Config::default();
+    let include_sessions = backup_cli.include_sessions && !backup_cli.config_only;
+
+    // Determine output file path
+    let output_path = backup_cli.output.unwrap_or_else(|| {
+        let timestamp = chrono::Local::now().format("%Y%m%d_%H%M%S");
+        PathBuf::from(format!("cortex_backup_{}.tar.gz", timestamp))
+    });
+
+    print_info(&format!("Creating backup: {}", output_path.display()));
+
+    // Create the tar.gz archive
+    let file = std::fs::File::create(&output_path)
+        .with_context(|| format!("Failed to create backup file: {}", output_path.display()))?;
+    let encoder = GzEncoder::new(file, Compression::default());
+    let mut archive = Builder::new(encoder);
+
+    // Add config directory
+    let config_path = config.cortex_home.join("config.toml");
+    if config_path.exists() {
+        archive
+            .append_path_with_name(&config_path, "config.toml")
+            .with_context(|| "Failed to add config.toml to backup")?;
+        println!("  Added: config.toml");
+    }
+
+    // Add agents directory if it exists
+    let agents_path = config.cortex_home.join("agents");
+    if agents_path.exists() {
+        archive
+            .append_dir_all("agents", &agents_path)
+            .with_context(|| "Failed to add agents directory to backup")?;
+        println!("  Added: agents/");
+    }
+
+    // Add sessions if requested
+    if include_sessions {
+        let sessions_path = config.cortex_home.join("sessions");
+        if sessions_path.exists() {
+            archive
+                .append_dir_all("sessions", &sessions_path)
+                .with_context(|| "Failed to add sessions directory to backup")?;
+            println!("  Added: sessions/");
+        }
+    }
+
+    // Finish the archive
+    let encoder = archive
+        .into_inner()
+        .with_context(|| "Failed to finalize backup archive")?;
+    encoder
+        .finish()
+        .with_context(|| "Failed to compress backup archive")?;
+
+    print_success(&format!("Backup created: {}", output_path.display()));
+
+    // Show backup size
+    if let Ok(metadata) = std::fs::metadata(&output_path) {
+        let size_kb = metadata.len() / 1024;
+        println!("  Size: {} KB", size_kb);
+    }
+
+    Ok(())
+}
+
+/// Restore configuration and sessions from a backup.
+async fn run_restore(restore_cli: RestoreCommand) -> Result<()> {
+    use flate2::read::GzDecoder;
+    use std::io::Read;
+    use tar::Archive;
+
+    let backup_path = &restore_cli.backup_file;
+
+    if !backup_path.exists() {
+        bail!("Backup file not found: {}", backup_path.display());
+    }
+
+    print_info(&format!("Restoring from: {}", backup_path.display()));
+
+    // Open and list archive contents first
+    let file = std::fs::File::open(backup_path)
+        .with_context(|| format!("Failed to open backup file: {}", backup_path.display()))?;
+    let decoder = GzDecoder::new(file);
+    let mut archive = Archive::new(decoder);
+
+    let entries: Vec<_> = archive
+        .entries()
+        .with_context(|| "Failed to read backup archive")?
+        .filter_map(|e| e.ok())
+        .map(|e| e.path().map(|p| p.to_path_buf()).ok())
+        .flatten()
+        .collect();
+
+    println!("Backup contents ({} items):", entries.len());
+    for entry in &entries {
+        println!("  {}", entry.display());
+    }
+    println!();
+
+    if restore_cli.dry_run {
+        print_info("[DRY RUN] No changes made.");
+        return Ok(());
+    }
+
+    // Confirm restore
+    if !restore_cli.yes {
+        use std::io::Write;
+        print!("Restore these items? This may overwrite existing configuration. [y/N] ");
+        std::io::stdout().flush()?;
+
+        let mut input = String::new();
+        std::io::stdin().read_line(&mut input)?;
+
+        if !input.trim().eq_ignore_ascii_case("y") && !input.trim().eq_ignore_ascii_case("yes") {
+            print_info("Restore cancelled.");
+            return Ok(());
+        }
+    }
+
+    // Re-open archive for extraction
+    let config = cortex_engine::Config::default();
+    let file = std::fs::File::open(backup_path)?;
+    let decoder = GzDecoder::new(file);
+    let mut archive = Archive::new(decoder);
+
+    // Extract to cortex home
+    archive
+        .unpack(&config.cortex_home)
+        .with_context(|| "Failed to extract backup archive")?;
+
+    print_success("Backup restored successfully!");
+    println!("  Restored to: {}", config.cortex_home.display());
 
     Ok(())
 }

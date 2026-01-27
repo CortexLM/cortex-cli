@@ -163,8 +163,8 @@ pub struct RunCli {
 
     /// Save the final response to a file.
     /// Parent directory will be created automatically if it doesn't exist.
-    #[arg(short = 'o', long = "output", value_name = "FILE")]
-    pub output: Option<PathBuf>,
+    #[arg(short = 'o', long = "output-file", value_name = "FILE")]
+    pub output_file: Option<PathBuf>,
 
     /// Working directory override.
     #[arg(long = "cwd", value_name = "DIR")]
@@ -174,6 +174,11 @@ pub struct RunCli {
     /// Can be specified multiple times to add multiple directories.
     #[arg(long = "add-dir", value_name = "DIR", action = clap::ArgAction::Append)]
     pub add_dir: Vec<PathBuf>,
+
+    /// URL(s) to fetch and include in the context.
+    /// Content from these URLs will be fetched and included as context.
+    #[arg(long = "url", action = clap::ArgAction::Append, value_name = "URL")]
+    pub urls: Vec<String>,
 
     /// Enable verbose/debug output.
     #[arg(long = "verbose", short = 'v')]
@@ -1145,7 +1150,7 @@ impl RunCli {
         }
 
         // Save to output file if requested
-        if let Some(ref output_path) = self.output {
+        if let Some(ref output_path) = self.output_file {
             // Create parent directories if they don't exist
             if let Some(parent) = output_path.parent() {
                 if !parent.as_os_str().is_empty() && !parent.exists() {

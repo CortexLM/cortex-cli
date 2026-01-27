@@ -1757,7 +1757,9 @@ pub mod commands {
 
     /// Load a devcontainer.json configuration file
     #[tauri::command]
-    pub async fn devcontainer_load_config(config_path: String) -> Result<serde_json::Value, String> {
+    pub async fn devcontainer_load_config(
+        config_path: String,
+    ) -> Result<serde_json::Value, String> {
         tracing::warn!(
             "DevContainer load_config called for '{}' but feature is not implemented",
             config_path

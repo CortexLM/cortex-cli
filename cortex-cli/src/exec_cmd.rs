@@ -327,6 +327,11 @@ pub struct ExecCli {
     #[arg(long = "git-diff", alias = "diff")]
     pub git_diff: bool,
 
+    /// Additional context string to include in the prompt.
+    /// Useful for providing background information or instructions.
+    #[arg(long = "context", value_name = "TEXT")]
+    pub context: Option<String>,
+
     /// Include only files matching these patterns.
     /// Supports glob patterns like "*.py" or "src/**/*.rs".
     #[arg(long = "include", action = clap::ArgAction::Append, value_name = "PATTERN")]
@@ -450,6 +455,16 @@ impl ExecCli {
                     prompt.push('\n');
                 }
                 prompt.push_str(&stdin_content);
+            }
+        }
+
+        // Add additional context if provided (#2071)
+        if let Some(ref context_text) = self.context {
+            if !context_text.is_empty() {
+                context_sections.push(format!(
+                    "--- Additional Context ---\n{}\n--- End Context ---",
+                    context_text
+                ));
             }
         }
 

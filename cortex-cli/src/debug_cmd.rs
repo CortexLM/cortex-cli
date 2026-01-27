@@ -108,7 +108,107 @@ struct ConfigLocations {
     local_config_exists: bool,
 }
 
+/// Known valid providers for validation.
+const VALID_PROVIDERS: &[&str] = &[
+    "anthropic",
+    "openai",
+    "google",
+    "groq",
+    "mistral",
+    "xai",
+    "deepseek",
+    "ollama",
+    "lmstudio",
+    "llamacpp",
+    "vllm",
+    "openrouter",
+    "cortex",
+];
+
+/// Known valid models for validation.
+const VALID_MODELS: &[&str] = &[
+    "claude-sonnet-4-20250514",
+    "claude-opus-4-20250514",
+    "claude-3-5-sonnet-20241022",
+    "claude-3-5-haiku-20241022",
+    "gpt-4o",
+    "gpt-4o-mini",
+    "o1",
+    "o1-mini",
+    "o3-mini",
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-thinking",
+    "gemini-1.5-pro",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+    "mistral-large-latest",
+    "codestral-latest",
+    "grok-2",
+    "deepseek-chat",
+    "deepseek-reasoner",
+    "qwen2.5-coder:32b",
+    "llama3.3:70b",
+];
+
+/// Check if a provider value is valid.
+fn is_valid_provider(provider: &str) -> bool {
+    let provider_lower = provider.to_lowercase();
+    VALID_PROVIDERS.iter().any(|&p| p == provider_lower)
+}
+
+/// Check if a model value is valid or looks like a valid model pattern.
+fn is_valid_model(model: &str) -> bool {
+    // Check against known models
+    if VALID_MODELS.iter().any(|&m| m == model) {
+        return true;
+    }
+    // Allow provider/model format (e.g., "anthropic/claude-sonnet-4-20250514")
+    if model.contains('/') {
+        let parts: Vec<&str> = model.splitn(2, '/').collect();
+        if parts.len() == 2 && is_valid_provider(parts[0]) {
+            return true;
+        }
+    }
+    // Allow Ollama-style local models (contain colon, e.g., "qwen2.5:7b")
+    if model.contains(':') {
+        return true;
+    }
+    false
+}
+
+/// Validate environment variables and print warnings.
+fn validate_env_vars() {
+    // Validate CORTEX_PROVIDER
+    if let Ok(provider) = std::env::var("CORTEX_PROVIDER") {
+        if !is_valid_provider(&provider) {
+            eprintln!(
+                "Warning: CORTEX_PROVIDER='{}' is not a recognized provider.",
+                provider
+            );
+            eprintln!("  Valid providers: {}", VALID_PROVIDERS.join(", "));
+            eprintln!("  This may cause connection failures when making API requests.");
+            eprintln!();
+        }
+    }
+
+    // Validate CORTEX_MODEL
+    if let Ok(model) = std::env::var("CORTEX_MODEL") {
+        if !is_valid_model(&model) {
+            eprintln!(
+                "Warning: CORTEX_MODEL='{}' is not a recognized model.",
+                model
+            );
+            eprintln!("  Use 'cortex models' to see available models.");
+            eprintln!("  This may cause API errors when making requests.");
+            eprintln!();
+        }
+    }
+}
+
 async fn run_config(args: ConfigArgs) -> Result<()> {
+    // Validate environment variables at startup (#2058, #2059)
+    validate_env_vars();
+
     let config = cortex_engine::Config::default();
 
     let global_config = config.cortex_home.join("config.toml");
