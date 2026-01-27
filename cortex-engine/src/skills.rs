@@ -122,7 +122,7 @@ impl Skill {
 pub enum SkillSource {
     /// Personal skill from ~/.cortex/skills/
     Personal,
-    /// Project skill from .cortex/skills/
+    /// Project skill from .cortex/skills/, .agents/, or .agent/
     Project,
     /// Plugin-provided skill
     Plugin,
@@ -144,22 +144,39 @@ pub struct SkillRegistry {
     skills: RwLock<HashMap<String, Skill>>,
     /// Personal skills directory (~/.cortex/skills/).
     personal_dir: PathBuf,
-    /// Project skills directory (.cortex/skills/).
-    project_dir: Option<PathBuf>,
+    /// Project skills directories (.agents/, .agent/, .cortex/skills/).
+    project_dirs: Vec<PathBuf>,
     /// Plugin skills directories.
     plugin_dirs: Vec<PathBuf>,
 }
 
 impl SkillRegistry {
     /// Create a new skill registry.
+    ///
+    /// Skills are searched in the following order:
+    /// 1. `.agents/` (project, https://agent.md/ compatible)
+    /// 2. `.agent/` (project, https://agent.md/ compatible)
+    /// 3. `.cortex/skills/` (project, traditional format)
+    /// 4. `~/.cortex/skills/` (personal)
+    /// 5. Plugin directories
     pub fn new(cortex_home: &Path, project_root: Option<&Path>) -> Self {
         let personal_dir = cortex_home.join("skills");
-        let project_dir = project_root.map(|p| p.join(".cortex").join("skills"));
+
+        // Support multiple project skill directories
+        let project_dirs = if let Some(root) = project_root {
+            vec![
+                root.join(".agents"),                // agent.md format
+                root.join(".agent"),                 // agent.md format (singular)
+                root.join(".cortex").join("skills"), // traditional format
+            ]
+        } else {
+            Vec::new()
+        };
 
         Self {
             skills: RwLock::new(HashMap::new()),
             personal_dir,
-            project_dir,
+            project_dirs,
             plugin_dirs: Vec::new(),
         }
     }
@@ -172,26 +189,43 @@ impl SkillRegistry {
     /// Scan and load all available skills.
     pub async fn scan(&self) -> Result<Vec<Skill>> {
         let mut all_skills = Vec::new();
+        let mut seen_names = std::collections::HashSet::new();
+
+        // Scan project skills first (from .agents/, .agent/, .cortex/skills/)
+        // Project skills take precedence
+        for project_dir in &self.project_dirs {
+            if project_dir.exists() {
+                let skills = self.scan_directory(project_dir, SkillSource::Project)?;
+                for skill in skills {
+                    if !seen_names.contains(&skill.metadata.name) {
+                        seen_names.insert(skill.metadata.name.clone());
+                        all_skills.push(skill);
+                    }
+                }
+            }
+        }
 
         // Scan personal skills
         if self.personal_dir.exists() {
             let skills = self.scan_directory(&self.personal_dir, SkillSource::Personal)?;
-            all_skills.extend(skills);
-        }
-
-        // Scan project skills
-        if let Some(ref project_dir) = self.project_dir
-            && project_dir.exists()
-        {
-            let skills = self.scan_directory(project_dir, SkillSource::Project)?;
-            all_skills.extend(skills);
+            for skill in skills {
+                if !seen_names.contains(&skill.metadata.name) {
+                    seen_names.insert(skill.metadata.name.clone());
+                    all_skills.push(skill);
+                }
+            }
         }
 
         // Scan plugin skills
         for plugin_dir in &self.plugin_dirs {
             if plugin_dir.exists() {
                 let skills = self.scan_directory(plugin_dir, SkillSource::Plugin)?;
-                all_skills.extend(skills);
+                for skill in skills {
+                    if !seen_names.contains(&skill.metadata.name) {
+                        seen_names.insert(skill.metadata.name.clone());
+                        all_skills.push(skill);
+                    }
+                }
             }
         }
 

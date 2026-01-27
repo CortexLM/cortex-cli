@@ -1,10 +1,12 @@
 //! Skill tool handler for loading skills.
 //!
 //! This handler allows the agent to load skill files for specialized task guidance.
-//! Skills are discovered from:
-//! - `~/.cortex/skills/` (personal skills)
+//! Skills are discovered from (in priority order):
+//! - Current directory `SKILL.md` files (local)
+//! - `.agents/` (project skills, https://agent.md/ compatible)
+//! - `.agent/` (project skills, https://agent.md/ compatible)
 //! - `.cortex/skills/` (project skills)
-//! - Current directory `SKILL.md` files
+//! - `~/.cortex/skills/` (personal skills)
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -176,26 +178,39 @@ impl std::fmt::Display for SkillSource {
 
 /// Skill loader that discovers and loads skills.
 pub struct SkillLoader {
-    /// Personal skills directory.
+    /// Personal skills directory (~/.cortex/skills/).
     personal_dir: PathBuf,
-    /// Project skills directory.
-    project_dir: Option<PathBuf>,
+    /// Project skills directories (in priority order).
+    /// Supports: .agents/, .agent/, .cortex/skills/
+    project_dirs: Vec<PathBuf>,
     /// Current working directory.
     cwd: PathBuf,
 }
 
 impl SkillLoader {
     /// Create a new skill loader.
+    ///
+    /// Skill search paths (in priority order):
+    /// 1. `./SKILL.md` (local file)
+    /// 2. `.agents/` (project, https://agent.md/ compatible)
+    /// 3. `.agent/` (project, https://agent.md/ compatible)
+    /// 4. `.cortex/skills/` (project, traditional format)
+    /// 5. `~/.cortex/skills/` (personal)
     pub fn new(cwd: PathBuf) -> Self {
         let personal_dir = dirs::home_dir()
             .map(|h| h.join(".cortex").join("skills"))
             .unwrap_or_else(|| PathBuf::from("~/.cortex/skills"));
 
-        let project_dir = Some(cwd.join(".cortex").join("skills"));
+        // Support multiple project skill directories
+        let project_dirs = vec![
+            cwd.join(".agents"),                // https://agent.md/ format
+            cwd.join(".agent"),                 // https://agent.md/ format (singular)
+            cwd.join(".cortex").join("skills"), // Traditional format
+        ];
 
         Self {
             personal_dir,
-            project_dir,
+            project_dirs,
             cwd,
         }
     }
@@ -215,8 +230,8 @@ impl SkillLoader {
             }
         }
 
-        // 2. Check project skills
-        if let Some(ref project_dir) = self.project_dir {
+        // 2. Check project skills (multiple directories: .agents/, .agent/, .cortex/skills/)
+        for project_dir in &self.project_dirs {
             if let Some(skill) = self
                 .find_skill_in_dir(project_dir, name, SkillSource::Project)
                 .await?
@@ -233,14 +248,18 @@ impl SkillLoader {
             return Ok(skill);
         }
 
+        // Build list of searched paths for error message
+        let project_paths: Vec<String> = self
+            .project_dirs
+            .iter()
+            .map(|p| p.display().to_string())
+            .collect();
+
         Err(CortexError::NotFound(format!(
             "Skill not found: {}. Searched in:\n  - {}/SKILL.md (local)\n  - {} (project)\n  - {} (personal)",
             name,
             self.cwd.display(),
-            self.project_dir
-                .as_ref()
-                .map(|p| p.display().to_string())
-                .unwrap_or_default(),
+            project_paths.join(", "),
             self.personal_dir.display()
         )))
     }
@@ -307,20 +326,28 @@ impl SkillLoader {
     /// List all available skills.
     pub async fn list(&self) -> Result<Vec<LoadedSkill>> {
         let mut skills = Vec::new();
+        let mut seen_names = std::collections::HashSet::new();
 
         // Check local SKILL.md
         let local_skill = self.cwd.join("SKILL.md");
         if local_skill.exists() {
             if let Ok(skill) = self.load_skill_file(&local_skill, SkillSource::Local).await {
+                seen_names.insert(skill.definition.name.clone());
                 skills.push(skill);
             }
         }
 
-        // Scan project skills
-        if let Some(ref project_dir) = self.project_dir {
+        // Scan project skills (multiple directories: .agents/, .agent/, .cortex/skills/)
+        for project_dir in &self.project_dirs {
             if let Ok(project_skills) = self.scan_directory(project_dir, SkillSource::Project).await
             {
-                skills.extend(project_skills);
+                for skill in project_skills {
+                    // Skip duplicates (first occurrence wins)
+                    if !seen_names.contains(&skill.definition.name) {
+                        seen_names.insert(skill.definition.name.clone());
+                        skills.push(skill);
+                    }
+                }
             }
         }
 
@@ -329,7 +356,13 @@ impl SkillLoader {
             .scan_directory(&self.personal_dir, SkillSource::Personal)
             .await
         {
-            skills.extend(personal_skills);
+            for skill in personal_skills {
+                // Skip duplicates (project skills take precedence)
+                if !seen_names.contains(&skill.definition.name) {
+                    seen_names.insert(skill.definition.name.clone());
+                    skills.push(skill);
+                }
+            }
         }
 
         Ok(skills)
@@ -509,9 +542,11 @@ impl SkillHandler {
         if skills.is_empty() {
             return Ok(ToolResult::success(
                 "No skills found. Create skills in:\n  \
-                 - ~/.cortex/skills/<skill-name>/SKILL.md (personal)\n  \
+                 - ./SKILL.md (local)\n  \
+                 - .agents/<skill-name>/SKILL.md (project, agent.md format)\n  \
+                 - .agent/<skill-name>/SKILL.md (project, agent.md format)\n  \
                  - .cortex/skills/<skill-name>/SKILL.md (project)\n  \
-                 - ./SKILL.md (local)",
+                 - ~/.cortex/skills/<skill-name>/SKILL.md (personal)",
             ));
         }
 

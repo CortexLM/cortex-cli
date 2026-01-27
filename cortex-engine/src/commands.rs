@@ -575,7 +575,11 @@ impl CommandHandler for SkillsCommand {
 
             if skills.is_empty() {
                 return Ok(CommandResult::success(
-                    "No skills installed.\n\nTo add skills:\n- Personal: ~/.cortex/skills/<skill-name>/SKILL.md\n- Project: .cortex/skills/<skill-name>/SKILL.md",
+                    "No skills installed.\n\nTo add skills:\n\
+                     - .agents/<skill-name>/SKILL.md (project, agent.md format)\n\
+                     - .agent/<skill-name>/SKILL.md (project, agent.md format)\n\
+                     - .cortex/skills/<skill-name>/SKILL.md (project)\n\
+                     - ~/.cortex/skills/<skill-name>/SKILL.md (personal)",
                 ));
             }
 

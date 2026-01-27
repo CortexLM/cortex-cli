@@ -29,18 +29,30 @@ impl CustomAgentLoader {
 
     /// Create a loader with default paths.
     ///
-    /// Default paths:
-    /// 1. `.cortex/agents/` (project-local)
-    /// 2. `~/.config/cortex/agents/` (global)
+    /// Default paths (in priority order):
+    /// 1. `.agents/` (project-local, https://agent.md/ compatible)
+    /// 2. `.agent/` (project-local, https://agent.md/ compatible)
+    /// 3. `.cortex/agents/` (project-local)
+    /// 4. `~/.cortex/agents/` (global personal)
+    /// 5. `~/.config/cortex/agents/` (global config)
     pub fn with_default_paths(project_root: Option<&Path>) -> Self {
         let mut loader = Self::new();
 
-        // Project-local agents
+        // Project-local agents (multiple formats supported)
         if let Some(root) = project_root {
+            // Support https://agent.md/ format (.agents/ and .agent/)
+            loader.search_paths.push(root.join(".agents"));
+            loader.search_paths.push(root.join(".agent"));
+            // Traditional .cortex/agents format
             loader.search_paths.push(root.join(".cortex/agents"));
         }
 
-        // Global agents
+        // Global personal agents from ~/.cortex/agents/
+        if let Some(home) = dirs::home_dir() {
+            loader.search_paths.push(home.join(".cortex/agents"));
+        }
+
+        // Global agents from config directory
         if let Some(config) = dirs::config_dir() {
             loader.search_paths.push(config.join("cortex/agents"));
         }
@@ -244,13 +256,31 @@ pub mod sync {
     }
 
     /// Get default search directories.
+    ///
+    /// Returns paths in priority order:
+    /// 1. `.agents/` (project-local, https://agent.md/ compatible)
+    /// 2. `.agent/` (project-local, https://agent.md/ compatible)
+    /// 3. `.cortex/agents/` (project-local)
+    /// 4. `~/.cortex/agents/` (global personal)
+    /// 5. `~/.config/cortex/agents/` (global config)
     pub fn default_search_dirs(project_root: Option<&Path>) -> Vec<PathBuf> {
         let mut dirs = Vec::new();
 
+        // Project-local agents (multiple formats supported)
         if let Some(root) = project_root {
+            // Support https://agent.md/ format (.agents/ and .agent/)
+            dirs.push(root.join(".agents"));
+            dirs.push(root.join(".agent"));
+            // Traditional .cortex/agents format
             dirs.push(root.join(".cortex/agents"));
         }
 
+        // Global personal agents from ~/.cortex/agents/
+        if let Some(home) = dirs::home_dir() {
+            dirs.push(home.join(".cortex/agents"));
+        }
+
+        // Global agents from config directory
         if let Some(config) = dirs::config_dir() {
             dirs.push(config.join("cortex/agents"));
         }
@@ -305,8 +335,14 @@ No closing delimiter"#;
         let loader = CustomAgentLoader::with_default_paths(Some(temp.path()));
 
         let paths = loader.search_paths();
-        assert!(!paths.is_empty());
-        assert!(paths[0].ends_with(".cortex/agents"));
+        // Should have at least 3 paths: .agents/, .agent/, .cortex/agents/
+        assert!(paths.len() >= 3);
+        // First path should be .agents/ (agent.md format)
+        assert!(paths[0].ends_with(".agents"));
+        // Second path should be .agent/ (agent.md format singular)
+        assert!(paths[1].ends_with(".agent"));
+        // Third path should be .cortex/agents/ (traditional format)
+        assert!(paths[2].ends_with(".cortex/agents"));
     }
 
     #[tokio::test]
