@@ -270,8 +270,11 @@ impl Widget for MentionPopup<'_> {
         // Render scrollbar if needed
         if needs_scrollbar {
             // Create scrollbar state
+            // content_length = total items minus visible items (scrollable range)
+            // position = scroll_offset for proper thumb position reflecting viewport
+            let scrollable_range = total_results.saturating_sub(self.state.max_visible());
             let mut scrollbar_state =
-                ScrollbarState::new(total_results).position(self.state.selected());
+                ScrollbarState::new(scrollable_range).position(self.state.scroll_offset());
 
             // Define scrollbar area (right side of inner area)
             let scrollbar_area = Rect {

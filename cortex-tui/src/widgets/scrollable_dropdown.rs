@@ -357,10 +357,12 @@ impl<'a> ScrollableDropdown<'a> {
         }
 
         // Create scrollbar state
-        // content_length = total items
-        // position = selected item (or scroll_offset for better accuracy)
+        // content_length = total items minus visible items (scrollable range)
+        // position = scroll_offset for proper thumb position reflecting viewport
         let total_items = self.items.len();
-        let mut scrollbar_state = ScrollbarState::new(total_items).position(self.selected);
+        let scrollable_range = total_items.saturating_sub(self.max_visible);
+        let mut scrollbar_state =
+            ScrollbarState::new(scrollable_range).position(self.scroll_offset);
 
         // Define scrollbar area (right side of the inner content area)
         let scrollbar_area = Rect {
