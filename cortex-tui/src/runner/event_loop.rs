@@ -3121,6 +3121,41 @@ impl EventLoop {
                     }
                 }
 
+                // Handle billing events specially
+                if name == "billing" && id == "billing" && success {
+                    if let Some(data_str) = output.strip_prefix("billing:data:") {
+                        use crate::interactive::builders::build_billing_selector;
+
+                        // Parse billing data from the event
+                        if let Some(ref mut flow) = self.app_state.billing_flow {
+                            for part in data_str.split('|') {
+                                if let Some((key, value)) = part.split_once('=') {
+                                    match key {
+                                        "plan" => flow.plan_name = Some(value.to_string()),
+                                        "status" => flow.plan_status = Some(value.to_string()),
+                                        "period_start" => {
+                                            flow.current_period_start = Some(value.to_string())
+                                        }
+                                        "period_end" => {
+                                            flow.current_period_end = Some(value.to_string())
+                                        }
+                                        "tokens" => flow.total_tokens = value.parse().ok(),
+                                        "requests" => flow.total_requests = value.parse().ok(),
+                                        "cost" => flow.total_cost_usd = value.parse().ok(),
+                                        "quota_used" => flow.quota_used = value.parse().ok(),
+                                        "quota_limit" => flow.quota_limit = value.parse().ok(),
+                                        _ => {}
+                                    }
+                                }
+                            }
+                            flow.set_ready();
+                            let interactive = build_billing_selector(flow);
+                            self.app_state.enter_interactive_mode(interactive);
+                        }
+                    }
+                    return;
+                }
+
                 tracing::debug!(
                     "Tool execution completed: {} ({}) in {:?}",
                     name,
@@ -3228,6 +3263,24 @@ impl EventLoop {
                     self.app_state.login_flow = None;
                     self.app_state.exit_interactive_mode();
                     self.app_state.toasts.error(&error_msg);
+                    return;
+                }
+
+                // Handle billing errors specially
+                if name == "billing" && id == "billing" {
+                    use crate::interactive::builders::build_billing_selector;
+
+                    if let Some(ref mut flow) = self.app_state.billing_flow {
+                        if error == "billing:not_logged_in" {
+                            flow.set_not_logged_in();
+                        } else if let Some(msg) = error.strip_prefix("billing:error:") {
+                            flow.set_error(msg.to_string());
+                        } else {
+                            flow.set_error(error.clone());
+                        }
+                        let interactive = build_billing_selector(flow);
+                        self.app_state.enter_interactive_mode(interactive);
+                    }
                     return;
                 }
 
@@ -5372,15 +5425,27 @@ impl EventLoop {
         }
     }
 
-    /// Handles the /account command - displays account information.
+    /// Handles the /account command - displays account information with loading state.
+    /// Non-blocking: shows interactive panel immediately, loads data in background.
     async fn handle_auth_account(&mut self) {
+        use crate::interactive::builders::{AccountFlowState, build_account_selector};
         use cortex_login::{AuthMode, CredentialsStoreMode, load_auth};
 
-        // Get cortex home directory
+        // Show loading panel immediately
+        let flow_state = AccountFlowState::loading();
+        self.app_state.account_flow = Some(flow_state);
+        let interactive = build_account_selector(self.app_state.account_flow.as_ref().unwrap());
+        self.app_state.enter_interactive_mode(interactive);
+
+        // Load account data (this is fast, no HTTP needed)
         let cortex_home = match dirs::home_dir() {
             Some(home) => home.join(".cortex"),
             None => {
-                self.add_system_message("Error: Could not determine home directory.");
+                if let Some(ref mut flow) = self.app_state.account_flow {
+                    flow.set_error("Could not determine home directory".to_string());
+                    let interactive = build_account_selector(flow);
+                    self.app_state.enter_interactive_mode(interactive);
+                }
                 return;
             }
         };
@@ -5389,125 +5454,159 @@ impl EventLoop {
         let auth = match load_auth(&cortex_home, CredentialsStoreMode::default()) {
             Ok(Some(auth)) => auth,
             Ok(None) => {
-                self.add_system_message(
-                    "Not logged in.\n\n\
-                     Use /login to authenticate with your Cortex account.",
-                );
+                if let Some(ref mut flow) = self.app_state.account_flow {
+                    flow.set_not_logged_in();
+                    let interactive = build_account_selector(flow);
+                    self.app_state.enter_interactive_mode(interactive);
+                }
                 return;
             }
             Err(e) => {
-                self.add_system_message(&format!("Error loading credentials: {}", e));
+                if let Some(ref mut flow) = self.app_state.account_flow {
+                    flow.set_error(format!("Error loading credentials: {}", e));
+                    let interactive = build_account_selector(flow);
+                    self.app_state.enter_interactive_mode(interactive);
+                }
                 return;
             }
         };
 
         // Check if expired
         if auth.is_expired() {
-            self.add_system_message(
-                "Session expired.\n\n\
-                 Use /login to re-authenticate.",
-            );
+            if let Some(ref mut flow) = self.app_state.account_flow {
+                flow.set_error("Session expired. Use /login to re-authenticate.".to_string());
+                let interactive = build_account_selector(flow);
+                self.app_state.enter_interactive_mode(interactive);
+            }
             return;
         }
 
-        // Build account info display
-        let mut output = String::from("Account Information:\n\n");
-
-        // Auth mode
-        let mode_str = match auth.mode {
-            AuthMode::ApiKey => "API Key",
-            AuthMode::OAuth => "OAuth",
+        // Build account info
+        let auth_method = match auth.mode {
+            AuthMode::ApiKey => "API Key".to_string(),
+            AuthMode::OAuth => "OAuth".to_string(),
         };
-        output.push_str(&format!("  Auth Method: {}\n", mode_str));
 
-        // Expiration
-        if let Some(expires_at) = auth.expires_at {
-            let expires = chrono::DateTime::from_timestamp(expires_at, 0)
+        let expires_at = auth.expires_at.and_then(|ts| {
+            chrono::DateTime::from_timestamp(ts, 0)
                 .map(|dt| dt.format("%Y-%m-%d %H:%M UTC").to_string())
-                .unwrap_or_else(|| "unknown".to_string());
-            output.push_str(&format!("  Expires: {}\n", expires));
-        } else {
-            output.push_str("  Expires: never\n");
+        });
+
+        let account_id = auth.account_id.clone();
+
+        // Update flow state with data
+        if let Some(ref mut flow) = self.app_state.account_flow {
+            flow.set_account_data(auth_method, expires_at, account_id);
+            let interactive = build_account_selector(flow);
+            self.app_state.enter_interactive_mode(interactive);
         }
-
-        // Account ID if available
-        if let Some(ref account_id) = auth.account_id {
-            output.push_str(&format!("  Account ID: {}\n", account_id));
-        }
-
-        // Status
-        output.push_str("  Status: Active\n");
-
-        output.push_str("\nUse /logout to sign out.");
-
-        self.add_system_message(&output);
     }
 
     // ========================================================================
     // BILLING HANDLERS
     // ========================================================================
 
-    /// Handles the /billing command - displays billing status, plan, and credits.
+    /// Handles the /billing command - displays billing status with loading state.
+    /// Non-blocking: shows interactive panel immediately, loads data in background.
     async fn handle_billing_status(&mut self) {
-        use cortex_engine::billing_client::{BillingClient, format_billing_status};
+        use crate::interactive::builders::{BillingFlowState, build_billing_selector};
 
-        // Create billing client
-        let client = match BillingClient::new() {
-            Ok(c) => c,
-            Err(e) => {
-                self.add_system_message(&format!("Error initializing billing client: {}", e));
-                return;
+        // Show loading panel immediately
+        let flow_state = BillingFlowState::loading();
+        self.app_state.billing_flow = Some(flow_state);
+        let interactive = build_billing_selector(self.app_state.billing_flow.as_ref().unwrap());
+        self.app_state.enter_interactive_mode(interactive);
+
+        // Start async task to fetch billing data
+        let tx = self.tool_event_tx.clone();
+        tokio::spawn(async move {
+            use cortex_engine::billing_client::BillingClient;
+
+            // Create billing client
+            let client = match BillingClient::new() {
+                Ok(c) => c,
+                Err(e) => {
+                    let _ = tx
+                        .send(crate::events::ToolEvent::Failed {
+                            id: "billing".to_string(),
+                            name: "billing".to_string(),
+                            error: format!("billing:error:{}", e),
+                            duration: std::time::Duration::from_secs(0),
+                        })
+                        .await;
+                    return;
+                }
+            };
+
+            // Fetch subscription info
+            let subscription = match client.get_subscription().await {
+                Ok(sub) => sub,
+                Err(e) => {
+                    let error_msg = if e.to_string().contains("Not authenticated")
+                        || e.to_string().contains("Authentication failed")
+                    {
+                        "billing:not_logged_in".to_string()
+                    } else if e.to_string().contains("not found") {
+                        "billing:error:No subscription found. You may be on a free plan."
+                            .to_string()
+                    } else {
+                        format!("billing:error:{}", e)
+                    };
+                    let _ = tx
+                        .send(crate::events::ToolEvent::Failed {
+                            id: "billing".to_string(),
+                            name: "billing".to_string(),
+                            error: error_msg,
+                            duration: std::time::Duration::from_secs(0),
+                        })
+                        .await;
+                    return;
+                }
+            };
+
+            // Fetch usage summary
+            let usage = client.get_usage(None).await.ok();
+
+            // Format dates
+            let period_start = subscription
+                .current_period_start
+                .format("%Y-%m-%d")
+                .to_string();
+            let period_end = subscription
+                .current_period_end
+                .format("%Y-%m-%d")
+                .to_string();
+
+            // Build billing data message
+            let mut data = format!(
+                "billing:data:plan={}|status={}|period_start={}|period_end={}",
+                subscription.plan.name, subscription.status, period_start, period_end
+            );
+
+            if let Some(ref usage) = usage {
+                data.push_str(&format!(
+                    "|tokens={}|requests={}|cost={}",
+                    usage.total_tokens, usage.total_requests, usage.total_cost_usd
+                ));
+                if let Some(ref quota) = usage.quota {
+                    data.push_str(&format!(
+                        "|quota_used={}|quota_limit={}",
+                        quota.tokens_used,
+                        quota.monthly_tokens.unwrap_or(0)
+                    ));
+                }
             }
-        };
 
-        // Fetch subscription info
-        let subscription = match client.get_subscription().await {
-            Ok(sub) => sub,
-            Err(e) => {
-                let error_msg = if e.to_string().contains("Not authenticated")
-                    || e.to_string().contains("Authentication failed")
-                {
-                    "Not authenticated. Use /login to sign in first.".to_string()
-                } else if e.to_string().contains("not found") {
-                    "No subscription found. You may be on a free plan.".to_string()
-                } else {
-                    format!("Error fetching subscription: {}", e)
-                };
-                self.add_system_message(&error_msg);
-                return;
-            }
-        };
-
-        // Fetch usage summary
-        let usage = match client.get_usage(None).await {
-            Ok(u) => u,
-            Err(e) => {
-                // Show subscription info even if usage fails
-                let mut output = format_billing_status(
-                    &subscription,
-                    &cortex_engine::billing_client::UsageSummary {
-                        org_id: uuid::Uuid::nil(),
-                        period_start: subscription.current_period_start,
-                        period_end: subscription.current_period_end,
-                        total_tokens: 0,
-                        input_tokens: 0,
-                        output_tokens: 0,
-                        total_requests: 0,
-                        successful_requests: 0,
-                        total_cost_usd: 0.0,
-                        by_model: vec![],
-                        quota: None,
-                    },
-                );
-                output.push_str(&format!("\n\nWarning: Could not fetch usage: {}", e));
-                self.add_system_message(&output);
-                return;
-            }
-        };
-
-        // Format and display
-        let output = format_billing_status(&subscription, &usage);
-        self.add_system_message(&output);
+            let _ = tx
+                .send(crate::events::ToolEvent::Completed {
+                    id: "billing".to_string(),
+                    name: "billing".to_string(),
+                    output: data,
+                    success: true,
+                    duration: std::time::Duration::from_secs(0),
+                })
+                .await;
+        });
     }
 
     /// Handles the /usage command - displays detailed usage breakdown by model.
@@ -6849,6 +6948,77 @@ impl EventLoop {
                         return false;
                     }
                     _ => return true, // Separator, stay open
+                }
+            }
+            InteractiveAction::AccountAction => {
+                use crate::interactive::builders::build_account_selector;
+
+                match item_id.as_str() {
+                    "login" => {
+                        self.app_state.account_flow = None;
+                        self.start_login_flow().await;
+                        return true;
+                    }
+                    "logout" => {
+                        self.handle_auth_logout();
+                        self.app_state.account_flow = None;
+                        self.app_state.toasts.success("Logged out");
+                        return false;
+                    }
+                    "retry" => {
+                        self.handle_auth_account().await;
+                        return true;
+                    }
+                    "cancel" => {
+                        self.app_state.account_flow = None;
+                        return false;
+                    }
+                    _ => {
+                        // Info items clicked - stay open
+                        if let Some(ref flow) = self.app_state.account_flow {
+                            let interactive = build_account_selector(flow);
+                            self.app_state.enter_interactive_mode(interactive);
+                        }
+                        return true;
+                    }
+                }
+            }
+            InteractiveAction::BillingAction => {
+                use crate::interactive::builders::build_billing_selector;
+
+                match item_id.as_str() {
+                    "login" => {
+                        self.app_state.billing_flow = None;
+                        self.start_login_flow().await;
+                        return true;
+                    }
+                    "refresh" | "retry" => {
+                        self.handle_billing_status().await;
+                        return true;
+                    }
+                    "manage" => {
+                        // Open billing portal in browser
+                        let _ = open_browser_url("https://cortex.foundation/billing");
+                        self.app_state.toasts.info("Opening billing portal...");
+                        // Stay open
+                        if let Some(ref flow) = self.app_state.billing_flow {
+                            let interactive = build_billing_selector(flow);
+                            self.app_state.enter_interactive_mode(interactive);
+                        }
+                        return true;
+                    }
+                    "cancel" => {
+                        self.app_state.billing_flow = None;
+                        return false;
+                    }
+                    _ => {
+                        // Info items clicked - stay open
+                        if let Some(ref flow) = self.app_state.billing_flow {
+                            let interactive = build_billing_selector(flow);
+                            self.app_state.enter_interactive_mode(interactive);
+                        }
+                        return true;
+                    }
                 }
             }
         }

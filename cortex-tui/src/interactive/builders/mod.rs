@@ -2,8 +2,10 @@
 //!
 //! Each builder creates an `InteractiveState` configured for a specific command.
 
+pub mod account;
 pub mod agents;
 pub mod approval;
+pub mod billing;
 pub mod export;
 pub mod files;
 pub mod login;
@@ -17,12 +19,14 @@ pub mod settings;
 pub mod temperature;
 pub mod theme;
 
+pub use account::{AccountFlowState, AccountStatus, build_account_selector};
 pub use agents::{
     AgentCategory, AgentCreationMethod, AgentDisplayInfo, AgentLocation, NewAgentConfig,
     PermissionPreset, build_agent_confirm_selector, build_agent_location_selector,
     build_agent_method_selector, build_agents_selector, build_permission_selector,
 };
 pub use approval::{build_approval_selector, build_log_level_selector};
+pub use billing::{BillingFlowState, BillingStatus, build_billing_selector};
 pub use export::build_export_selector;
 pub use files::{build_context_list, build_context_remove, build_file_browser};
 pub use login::{
