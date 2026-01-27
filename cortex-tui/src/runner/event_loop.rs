@@ -1938,8 +1938,16 @@ impl EventLoop {
                 self.app_state.terminal_size = (width, height);
                 // Update TUI capture dimensions for proper debugging output
                 self.tui_capture.update_dimensions(width, height);
-                // Clear terminal to prevent visual artifacts from previous layout
+
+                // Issue #2327: Terminal resize during code block streaming
+                // Clear terminal completely to prevent rendering corruption from previous layout.
+                // This includes clearing any partially rendered code blocks that need re-wrapping.
                 terminal.clear()?;
+
+                // Reset any cached line wrap calculations by forcing content reflow
+                // This ensures code blocks are properly re-wrapped for the new terminal width
+                self.app_state.invalidate_content_layout();
+
                 // Force a full re-render with new dimensions
                 self.render(terminal)?;
             }

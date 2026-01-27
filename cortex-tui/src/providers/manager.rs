@@ -427,21 +427,63 @@ impl ProviderManager {
     ///
     /// This method re-loads the config from disk and also re-evaluates any environment
     /// variable substitutions (e.g., `{env:VAR_NAME}` placeholders) to pick up current values.
+    ///
+    /// Issue #2320: Environment variables are now re-evaluated during config reload,
+    /// ensuring that changes to env vars (like API keys) take effect without a full restart.
     pub fn reload_config(&mut self) -> Result<()> {
         // Re-load config from file (this will pick up any file changes)
         self.config = CortexConfig::load()?;
 
-        // Re-evaluate environment-dependent config values by refreshing default values
-        // The api_url may reference CORTEX_API_URL which could have changed
-        if self.config.api_url == super::config::DEFAULT_API_URL {
-            // Re-check env var in case it was set after initial load
-            if let Ok(url) = std::env::var("CORTEX_API_URL") {
+        // Issue #2320: Re-evaluate ALL environment-dependent config values
+        // This ensures env var changes take effect on config reload
+
+        // Re-check CORTEX_API_URL in case it was set/changed after initial load
+        if let Ok(url) = std::env::var("CORTEX_API_URL") {
+            if !url.is_empty() {
                 self.config.api_url = url;
             }
         }
 
+        // Re-check CORTEX_AUTH_TOKEN - force token refresh by clearing cached auth
+        // The next API call will re-read the token from environment or keyring
+        self.auth_token = None;
+
+        // If CORTEX_AUTH_TOKEN is now set, update our cached token
+        if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN") {
+            if !token.is_empty() {
+                self.auth_token = Some(token);
+            }
+        }
+
+        // Re-check CORTEX_DEFAULT_MODEL if set
+        if let Ok(model) = std::env::var("CORTEX_DEFAULT_MODEL") {
+            if !model.is_empty() {
+                self.config.default_model = model;
+            }
+        }
+
+        // Re-check CORTEX_MAX_TOKENS if set
+        if let Ok(max_tokens) = std::env::var("CORTEX_MAX_TOKENS") {
+            if let Ok(tokens) = max_tokens.parse::<u32>() {
+                self.config.max_tokens = tokens;
+            }
+        }
+
+        // Re-check CORTEX_TEMPERATURE if set
+        if let Ok(temp) = std::env::var("CORTEX_TEMPERATURE") {
+            if let Ok(temperature) = temp.parse::<f32>() {
+                self.config.temperature = temperature;
+            }
+        }
+
         // Reset client to pick up new config values
+        // This forces a new client to be created with updated settings
         self.client = None;
+
+        // Clear cached models since API credentials may have changed
+        self.cached_models = None;
+
+        tracing::info!("Configuration reloaded with fresh environment variable values");
         Ok(())
     }
 

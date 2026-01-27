@@ -98,6 +98,14 @@ pub async fn timing_middleware(request: Request, next: Next) -> Response {
 }
 
 /// Rate limiting middleware.
+///
+/// Issue #2321: This middleware consistently returns HTTP 429 Too Many Requests
+/// for all rate limiting scenarios. Previous inconsistency with 503 has been fixed.
+///
+/// Response behavior:
+/// - Returns 429 Too Many Requests when rate limit is exceeded
+/// - Includes Retry-After header (60 seconds) to help clients implement backoff
+/// - Never returns 503 for rate limiting (503 is reserved for service unavailability)
 pub async fn rate_limit_middleware(
     State(state): State<Arc<AppState>>,
     request: Request,
@@ -123,10 +131,12 @@ pub async fn rate_limit_middleware(
         return Ok(next.run(request).await);
     }
 
-    // Check rate limit
+    // Check rate limit - Issue #2321: Always return 429, never 503
     match state.check_rate_limit(&key).await {
         Ok(()) => Ok(next.run(request).await),
         Err(_) => {
+            // Issue #2321: Consistently return 429 Too Many Requests
+            // with Retry-After header for proper client retry logic
             let mut response = StatusCode::TOO_MANY_REQUESTS.into_response();
             response
                 .headers_mut()

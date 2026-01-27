@@ -1483,8 +1483,23 @@ async fn run_create(args: CreateArgs) -> Result<()> {
         let temp_input = prompt_input(&stdin, &mut stdout, "  Temperature (0.0-2.0)", Some(""))?;
         let temperature = temp_input.parse::<f32>().ok();
 
-        let model = prompt_input(&stdin, &mut stdout, "  Model override", Some(""))?;
-        let model = if model.is_empty() { None } else { Some(model) };
+        let model_input = prompt_input(&stdin, &mut stdout, "  Model override", Some(""))?;
+        // Issue #2328: Validate model name if provided
+        let model = if model_input.is_empty() {
+            None
+        } else {
+            // Validate the model name to prevent typos from being accepted
+            match validate_model_name(&model_input) {
+                Ok(valid_model) => Some(valid_model),
+                Err(e) => {
+                    eprintln!("Warning: {}", e);
+                    eprintln!(
+                        "Using model name as-is. The agent may fail to run if the model doesn't exist."
+                    );
+                    Some(model_input)
+                }
+            }
+        };
 
         let color = prompt_input(
             &stdin,

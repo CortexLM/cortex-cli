@@ -263,8 +263,8 @@ pub struct RateLimitConfig {
     /// Rate limit by user.
     #[serde(default)]
     pub by_user: bool,
-    /// Trust proxy headers (X-Real-IP, X-Forwarded-For) for client IP detection.
-    /// Enable this when running behind a reverse proxy.
+    /// Trust proxy headers (X-Forwarded-For, X-Real-IP) for client IP detection.
+    /// Enable this when running behind a reverse proxy (nginx, traefik, etc.).
     #[serde(default)]
     pub trust_proxy: bool,
     /// Exempt paths from rate limiting.
