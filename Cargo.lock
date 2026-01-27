@@ -1489,6 +1489,7 @@ dependencies = [
  "cortex-app-server",
  "cortex-commands",
  "cortex-common",
+ "cortex-compact",
  "cortex-engine",
  "cortex-exec",
  "cortex-login",
@@ -1581,8 +1582,10 @@ dependencies = [
 name = "cortex-compact"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 1.0.69",
  "tokio",
  "tracing",
