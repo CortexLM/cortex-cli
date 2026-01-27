@@ -1,4 +1,4 @@
-import { createSignal, createMemo, For, Show, JSX, batch, onMount, onCleanup } from "solid-js";
+import { createSignal, createMemo, For, Show, JSX } from "solid-js";
 import { Icon } from "@/components/ui/Icon";
 import { Button, IconButton, Input, Text, Badge } from "@/components/ui";
 import { tokens } from '@/design-system/tokens';
@@ -6,8 +6,6 @@ import {
   CoverageBar,
   CoverageBadge,
   CoverageRing,
-  CoverageStats,
-  CoverageChange,
   MiniCoverageBar,
   CoverageThresholds,
   DEFAULT_THRESHOLDS,
@@ -136,14 +134,16 @@ export function CoverageView(props: CoverageViewProps) {
   const [sortColumn, setSortColumn] = createSignal<SortColumn>("name");
   const [sortDirection, setSortDirection] = createSignal<SortDirection>("asc");
   const [filter, setFilter] = createSignal<CoverageFilter>({});
-  const [expandedFolders, setExpandedFolders] = createSignal<Set<string>>(new Set());
+  // Tree view state - prepared for future tree mode implementation
+  const [_expandedFolders, _setExpandedFolders] = createSignal<Set<string>>(new Set());
   const [showFilters, setShowFilters] = createSignal(false);
+  // View mode - used by CoverageFilters component
   const [viewMode, setViewMode] = createSignal<"flat" | "tree">("flat");
 
   const thresholds = () => props.thresholds || DEFAULT_THRESHOLDS;
 
-  // Group files by folder for tree view
-  const fileTree = createMemo(() => {
+  // Group files by folder for tree view - prepared for future tree mode
+  const _fileTree = createMemo(() => {
     const files = props.report?.files || [];
     const tree: Map<string, FileCoverage[]> = new Map();
     
@@ -244,9 +244,9 @@ export function CoverageView(props: CoverageViewProps) {
     }
   };
 
-  // Toggle folder expansion in tree view
-  const toggleFolder = (folder: string) => {
-    setExpandedFolders(prev => {
+  // Toggle folder expansion in tree view - prepared for future tree mode
+  const _toggleFolder = (folder: string) => {
+    _setExpandedFolders(prev => {
       const next = new Set(prev);
       if (next.has(folder)) {
         next.delete(folder);
@@ -262,11 +262,11 @@ export function CoverageView(props: CoverageViewProps) {
     setFilter({});
   };
 
-  // Get coverage trend indicator
-  const getTrendIndicator = (current: number, previous?: number) => {
+  // Get coverage trend indicator - prepared for future trend display
+  const _getTrendIndicator = (current: number, previous?: number) => {
     if (previous === undefined) return null;
     const diff = current - previous;
-if (Math.abs(diff) < 0.01) return { icon: "minus", color: "var(--text-weak)" };
+    if (Math.abs(diff) < 0.01) return { icon: "minus", color: "var(--text-weak)" };
     if (diff > 0) return { icon: "arrow-trend-up", color: "var(--success)" };
     return { icon: "arrow-trend-down", color: "var(--error)" };
   };
@@ -603,7 +603,7 @@ function CoverageFilters(props: CoverageFiltersProps) {
               icon={<Icon name="xmark" />}
               onClick={() => props.setFilter(f => ({ ...f, searchQuery: undefined }))}
               variant="ghost"
-              size="xs"
+              size="sm"
               title="Clear search"
             />
           </Show>
@@ -618,7 +618,7 @@ function CoverageFilters(props: CoverageFiltersProps) {
           <Icon name="filter" style={{ width: "14px", height: "14px" }} />
           <Text size="sm">Filters</Text>
           <Show when={hasActiveFilters()}>
-            <Badge variant="accent" size="xs">!</Badge>
+            <Badge variant="primary" size="sm">!</Badge>
           </Show>
         </Button>
 

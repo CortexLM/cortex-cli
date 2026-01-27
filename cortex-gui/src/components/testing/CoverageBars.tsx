@@ -1,4 +1,4 @@
-import { createSignal, createMemo, Show, splitProps, mergeProps, JSX, onMount, onCleanup } from "solid-js";
+import { createSignal, createMemo, Show, splitProps, mergeProps, JSX, onMount } from "solid-js";
 import { tokens } from '@/design-system/tokens';
 
 /**
@@ -123,7 +123,8 @@ export function CoverageBar(props: CoverageBarProps) {
     "class",
   ]);
 
-  const [isHovered, setIsHovered] = createSignal(false);
+  // Hover state for future interactive features (e.g., detailed tooltips)
+  const [_isHovered, setIsHovered] = createSignal(false);
   const [isAnimated, setIsAnimated] = createSignal(false);
 
   // Clamp percentage to 0-100
@@ -131,7 +132,8 @@ export function CoverageBar(props: CoverageBarProps) {
   
   const status = createMemo(() => getCoverageStatus(clampedPercentage(), local.thresholds));
   const color = createMemo(() => getCoverageColor(status()));
-  const bgColor = createMemo(() => getCoverageBackgroundColor(status()));
+  // Background color available for future styling enhancements
+  const _bgColor = createMemo(() => getCoverageBackgroundColor(status()));
 
   // Trigger animation on mount
   onMount(() => {
@@ -492,8 +494,8 @@ export function CoverageRing(props: CoverageRingProps) {
           stroke={color()}
           stroke-width={merged.strokeWidth}
           stroke-linecap="round"
-          stroke-dasharray={circumference()}
-          stroke-dashoffset={offset()}
+          stroke-dasharray={String(circumference())}
+          stroke-dashoffset={String(offset())}
           style={{
             transition: merged.animated ? "stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1)" : "none",
           }}
@@ -549,7 +551,6 @@ export function CoverageChange(props: CoverageChangeProps) {
 
   const change = createMemo(() => merged.current - merged.previous);
   const isPositive = createMemo(() => change() > 0);
-  const isNegative = createMemo(() => change() < 0);
   const isNeutral = createMemo(() => Math.abs(change()) < 0.01);
 
   const changeColor = createMemo(() => {

@@ -10,7 +10,7 @@
 
 import { createEffect, onCleanup, createMemo } from "solid-js";
 import * as monaco from "monaco-editor";
-import { useTesting, LineCoverageData, LineCoverageStatus } from "@/context/TestingContext";
+import { useTesting, LineCoverageData } from "@/context/TestingContext";
 
 export interface TestCoverageOverlayProps {
   editor: monaco.editor.IStandaloneCodeEditor;
@@ -183,8 +183,8 @@ export function TestCoverageOverlay(props: TestCoverageOverlayProps) {
       // Check if this file was updated
       if (files.some(f => f.replace(/\\/g, "/") === normalizedPath || 
                          f.replace(/\\/g, "/").endsWith(normalizedPath.split("/").pop() || ""))) {
-        // Force re-render by accessing state
-        const _ = testing.getCoverageForFile(props.filePath);
+        // Force re-render by accessing state (void expression to indicate intentional discard)
+        void testing.getCoverageForFile(props.filePath);
       }
     };
 

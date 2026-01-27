@@ -8,10 +8,9 @@
  * - Diff view for assertion failures
  */
 
-import { createSignal, createEffect, createMemo, For, Show, onCleanup } from "solid-js";
+import { createSignal, createEffect, createMemo, For, Show } from "solid-js";
 import { Icon } from "@/components/ui/Icon";
 import { useTesting, TestRunResult, TestStatus } from "@/context/TestingContext";
-import { tokens } from "@/design-system/tokens";
 
 export interface TestOutputPanelProps {
   onGoToFile?: (filePath: string, line?: number, column?: number) => void;
@@ -350,7 +349,8 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
 
   // Auto-scroll to bottom on new output
   createEffect(() => {
-    const _ = testing.state.output.length;
+    // Access output.length to create dependency for reactivity
+    void testing.state.output.length;
     if (autoScroll() && outputContainerRef) {
       outputContainerRef.scrollTop = outputContainerRef.scrollHeight;
     }
@@ -380,8 +380,8 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
         failed: run.failedTests,
         skipped: run.skippedTests,
       },
-      results: Array.from(run.results.entries()).map(([testId, result]) => ({
-        testId,
+      results: Array.from(run.results.entries()).map(([id, result]) => ({
+        id,
         ...result,
       })),
       output: testing.state.output,

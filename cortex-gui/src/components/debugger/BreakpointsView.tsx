@@ -1,4 +1,4 @@
-import { Show, For, createSignal, createMemo } from "solid-js";
+import { Show, For, createSignal } from "solid-js";
 import { useDebug, Breakpoint, DataBreakpoint, DataBreakpointAccessType, ExceptionBreakpoint, BreakpointGroup, createBreakpointId } from "@/context/DebugContext";
 import { useEditor } from "@/context/EditorContext";
 import { Icon } from "../ui/Icon";
