@@ -10,21 +10,18 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
     // Add global actions first (separated from servers)
     items.push(
         InteractiveItem::new("__add__", "Add MCP Server")
-            .with_icon('+')
             .with_description("Configure a new server (stdio, HTTP, or from registry)")
             .with_shortcut('a'),
     );
 
     items.push(
         InteractiveItem::new("__tools__", "View All Tools")
-            .with_icon('T')
             .with_description("List tools from all running servers")
             .with_shortcut('t'),
     );
 
     items.push(
         InteractiveItem::new("__reload__", "Reload All Servers")
-            .with_icon('R')
             .with_description("Restart all MCP servers")
             .with_shortcut('r'),
     );
@@ -38,18 +35,17 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
 
     // Add server entries
     for server in servers {
-        let (icon, status_text) = match server.status {
-            McpStatus::Running => ('*', "running"),
-            McpStatus::Starting => ('~', "starting"),
-            McpStatus::Stopped => ('-', "stopped"),
-            McpStatus::Error => ('!', "error"),
+        let status_text = match server.status {
+            McpStatus::Running => "running",
+            McpStatus::Starting => "starting",
+            McpStatus::Stopped => "stopped",
+            McpStatus::Error => "error",
         };
 
         let description = format!("{} - {} tools", status_text, server.tool_count);
 
-        let mut item = InteractiveItem::new(&server.name, &server.name)
-            .with_icon(icon)
-            .with_description(description);
+        let mut item =
+            InteractiveItem::new(&server.name, &server.name).with_description(description);
 
         if server.requires_auth {
             item = item.with_metadata("requires_auth".to_string());
@@ -84,43 +80,22 @@ pub fn build_mcp_server_actions(server: &McpServerInfo) -> InteractiveState {
 
     match server.status {
         McpStatus::Running | McpStatus::Starting => {
-            items.push(
-                InteractiveItem::new("stop", "Stop Server")
-                    .with_icon('x')
-                    .with_shortcut('s'),
-            );
-            items.push(
-                InteractiveItem::new("restart", "Restart Server")
-                    .with_icon('R')
-                    .with_shortcut('r'),
-            );
+            items.push(InteractiveItem::new("stop", "Stop Server").with_shortcut('s'));
+            items.push(InteractiveItem::new("restart", "Restart Server").with_shortcut('r'));
         }
         McpStatus::Stopped | McpStatus::Error => {
-            items.push(
-                InteractiveItem::new("start", "Start Server")
-                    .with_icon('>')
-                    .with_shortcut('s'),
-            );
+            items.push(InteractiveItem::new("start", "Start Server").with_shortcut('s'));
         }
     }
 
     if server.requires_auth {
-        items.push(
-            InteractiveItem::new("auth", "Configure Authentication")
-                .with_icon('K')
-                .with_shortcut('a'),
-        );
+        items.push(InteractiveItem::new("auth", "Configure Authentication").with_shortcut('a'));
     }
 
-    items.push(
-        InteractiveItem::new("logs", "View Logs")
-            .with_icon('L')
-            .with_shortcut('l'),
-    );
+    items.push(InteractiveItem::new("logs", "View Logs").with_shortcut('l'));
 
     items.push(
         InteractiveItem::new("remove", "Remove Server")
-            .with_icon('X')
             .with_shortcut('d')
             .with_description("Remove this server from configuration"),
     );

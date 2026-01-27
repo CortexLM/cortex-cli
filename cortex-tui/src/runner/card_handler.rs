@@ -162,6 +162,23 @@ impl CardHandler {
         self.card_stack.push(Box::new(card));
     }
 
+    /// Opens the MCP servers card directly in Add Server mode.
+    ///
+    /// # Arguments
+    ///
+    /// * `servers` - List of MCP servers (for reference)
+    ///
+    /// # Example
+    ///
+    /// ```rust,ignore
+    /// let servers = vec![McpServerInfo::new("filesystem").with_status(McpStatus::Running)];
+    /// handler.open_mcp_add_mode(servers);
+    /// ```
+    pub fn open_mcp_add_mode(&mut self, servers: Vec<McpServerInfo>) {
+        let card = McpCard::new_add_mode(servers);
+        self.card_stack.push(Box::new(card));
+    }
+
     /// Opens the help card.
     ///
     /// # Example

@@ -226,6 +226,29 @@ impl McpCard {
         }
     }
 
+    /// Creates a new MCP card directly in AddServer mode.
+    pub fn new_add_mode(servers: Vec<McpServerInfo>) -> Self {
+        let items: Vec<SelectionItem> = servers
+            .iter()
+            .map(|server| {
+                let status_text = server.format_status_description();
+                SelectionItem::new(&server.name)
+                    .with_description(status_text)
+                    .with_current(server.status == McpStatus::Running)
+            })
+            .collect();
+
+        let list = SelectionList::new(items).with_max_visible(10);
+
+        Self {
+            servers,
+            list,
+            mode: McpCardMode::AddServer {
+                name: String::new(),
+            },
+        }
+    }
+
     /// Gets the currently selected server name.
     fn selected_server_name(&self) -> Option<&str> {
         self.list
