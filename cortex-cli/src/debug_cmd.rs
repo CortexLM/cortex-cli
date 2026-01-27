@@ -149,13 +149,9 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         ];
         for var in cortex_vars {
             if let Ok(val) = std::env::var(var) {
-                // Mask API keys
-                let display_val = if var.contains("API_KEY") || var.contains("SECRET") {
-                    if val.len() > 8 {
-                        format!("{}...{}", &val[..4], &val[val.len() - 4..])
-                    } else {
-                        "***".to_string()
-                    }
+                // Mask sensitive values (API keys, secrets, tokens, passwords, credentials)
+                let display_val = if is_sensitive_var_name(var) {
+                    redact_sensitive_value(&val)
                 } else {
                     val
                 };
@@ -2043,6 +2039,40 @@ impl DebugCli {
     }
 }
 
+/// Patterns that indicate a variable contains sensitive data.
+const SENSITIVE_PATTERNS: &[&str] = &[
+    "API_KEY",
+    "SECRET",
+    "TOKEN",
+    "PASSWORD",
+    "CREDENTIAL",
+    "PRIVATE",
+    "AUTH",
+    "ACCESS_KEY",
+    "BEARER",
+    "SESSION",
+];
+
+/// Check if an environment variable name indicates sensitive data.
+fn is_sensitive_var_name(name: &str) -> bool {
+    let name_upper = name.to_uppercase();
+    SENSITIVE_PATTERNS
+        .iter()
+        .any(|pattern| name_upper.contains(pattern))
+}
+
+/// Redact a sensitive value, showing only first and last few characters.
+fn redact_sensitive_value(value: &str) -> String {
+    if value.is_empty() {
+        return "[EMPTY]".to_string();
+    }
+    if value.len() <= 8 {
+        return "[REDACTED]".to_string();
+    }
+    // Show first 4 and last 4 characters
+    format!("{}...{}", &value[..4], &value[value.len() - 4..])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2061,5 +2091,39 @@ mod tests {
         assert_eq!(format_size(1024), "1.00 KB");
         assert_eq!(format_size(1048576), "1.00 MB");
         assert_eq!(format_size(1073741824), "1.00 GB");
+    }
+
+    #[test]
+    fn test_is_sensitive_var_name() {
+        // Should match sensitive patterns
+        assert!(is_sensitive_var_name("OPENAI_API_KEY"));
+        assert!(is_sensitive_var_name("DATABASE_PASSWORD"));
+        assert!(is_sensitive_var_name("AWS_SECRET_ACCESS_KEY"));
+        assert!(is_sensitive_var_name("AUTH_TOKEN"));
+        assert!(is_sensitive_var_name("GITHUB_TOKEN"));
+        assert!(is_sensitive_var_name("PRIVATE_KEY"));
+        assert!(is_sensitive_var_name("CREDENTIAL_FILE"));
+        assert!(is_sensitive_var_name("BEARER_TOKEN"));
+
+        // Should not match non-sensitive patterns
+        assert!(!is_sensitive_var_name("PATH"));
+        assert!(!is_sensitive_var_name("HOME"));
+        assert!(!is_sensitive_var_name("USER"));
+        assert!(!is_sensitive_var_name("EDITOR"));
+        assert!(!is_sensitive_var_name("SHELL"));
+    }
+
+    #[test]
+    fn test_redact_sensitive_value() {
+        // Empty value
+        assert_eq!(redact_sensitive_value(""), "[EMPTY]");
+
+        // Short value (8 or fewer chars)
+        assert_eq!(redact_sensitive_value("short"), "[REDACTED]");
+        assert_eq!(redact_sensitive_value("12345678"), "[REDACTED]");
+
+        // Longer value shows first/last 4 chars
+        assert_eq!(redact_sensitive_value("sk-abc123xyz789"), "sk-a...9789");
+        assert_eq!(redact_sensitive_value("supersecretpassword"), "supe...word");
     }
 }

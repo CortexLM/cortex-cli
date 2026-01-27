@@ -15,6 +15,11 @@ pub struct CompletionRequest {
     /// Temperature for sampling.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub temperature: Option<f32>,
+    /// Random seed for reproducibility.
+    /// When set, the same seed with identical inputs should produce deterministic outputs.
+    /// Note: This is applied to all model calls including tool invocations.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seed: Option<u64>,
     /// Tools available for the model.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tools: Vec<ToolDefinition>,
@@ -30,6 +35,7 @@ impl Default for CompletionRequest {
             model: String::new(),
             max_tokens: None,
             temperature: None,
+            seed: None,
             tools: vec![],
             stream: true,
         }

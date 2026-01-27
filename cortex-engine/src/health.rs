@@ -244,6 +244,8 @@ impl HealthReport {
 pub struct HealthChecker {
     /// Registered checks.
     checks: RwLock<Vec<Arc<dyn HealthCheck>>>,
+    /// Deep checks (only run when deep=true).
+    deep_checks: RwLock<Vec<Arc<dyn HealthCheck>>>,
     /// Timeout.
     timeout: Duration,
     /// Cache.
@@ -257,6 +259,7 @@ impl HealthChecker {
     pub fn new() -> Self {
         Self {
             checks: RwLock::new(Vec::new()),
+            deep_checks: RwLock::new(Vec::new()),
             timeout: Duration::from_secs(30),
             cache: RwLock::new(None),
             cache_ttl: Duration::from_secs(5),
@@ -280,11 +283,24 @@ impl HealthChecker {
         self.checks.write().await.push(check);
     }
 
+    /// Register a deep check (only run when deep=true).
+    pub async fn register_deep(&self, check: Arc<dyn HealthCheck>) {
+        self.deep_checks.write().await.push(check);
+    }
+
     /// Run all checks.
     pub async fn check(&self) -> HealthReport {
-        // Check cache
-        if let Some(cached) = self.get_cached().await {
-            return cached;
+        self.check_with_options(false).await
+    }
+
+    /// Run checks with options.
+    /// When `deep` is true, also runs deep checks that test actual dependencies.
+    pub async fn check_with_options(&self, deep: bool) -> HealthReport {
+        // Check cache (only for non-deep checks)
+        if !deep {
+            if let Some(cached) = self.get_cached().await {
+                return cached;
+            }
         }
 
         let start = Instant::now();
@@ -296,10 +312,21 @@ impl HealthChecker {
             results.push(result);
         }
 
+        // Run deep checks if requested
+        if deep {
+            let deep_checks = self.deep_checks.read().await;
+            for check in deep_checks.iter() {
+                let result = check.check().await;
+                results.push(result);
+            }
+        }
+
         let report = HealthReport::new(results, start.elapsed());
 
-        // Cache result
-        self.cache_report(&report).await;
+        // Cache result (only for non-deep checks)
+        if !deep {
+            self.cache_report(&report).await;
+        }
 
         report
     }
@@ -530,6 +557,89 @@ fn timestamp_now() -> u64 {
         .duration_since(std::time::SystemTime::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0)
+}
+
+/// API connectivity health check.
+/// Verifies that the API endpoint is reachable and responding.
+pub struct ApiConnectivityCheck {
+    name: String,
+    api_url: String,
+    timeout: Duration,
+}
+
+impl ApiConnectivityCheck {
+    /// Create a new API connectivity check.
+    pub fn new(name: impl Into<String>, api_url: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            api_url: api_url.into(),
+            timeout: Duration::from_secs(10),
+        }
+    }
+
+    /// Set timeout.
+    pub fn timeout(mut self, timeout: Duration) -> Self {
+        self.timeout = timeout;
+        self
+    }
+}
+
+#[async_trait::async_trait]
+impl HealthCheck for ApiConnectivityCheck {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    async fn check(&self) -> HealthCheckResult {
+        let start = Instant::now();
+
+        let client = match create_client_with_timeout(self.timeout) {
+            Ok(c) => c,
+            Err(e) => {
+                return HealthCheckResult::unhealthy(
+                    &self.name,
+                    format!("Failed to create client: {e}"),
+                    start.elapsed(),
+                );
+            }
+        };
+
+        // Try to reach the API endpoint
+        match client.get(&self.api_url).send().await {
+            Ok(response) => {
+                let duration = start.elapsed();
+                let status = response.status();
+
+                // Any response (including 401 Unauthorized) means the API is reachable
+                if status.is_success() || status.is_client_error() {
+                    HealthCheckResult::healthy(&self.name, duration)
+                        .with_detail("status_code", status.as_u16())
+                        .with_detail("api_url", self.api_url.clone())
+                } else if status.is_server_error() {
+                    HealthCheckResult::degraded(
+                        &self.name,
+                        format!("API returned server error: HTTP {status}"),
+                        duration,
+                    )
+                    .with_detail("status_code", status.as_u16())
+                } else {
+                    HealthCheckResult::healthy(&self.name, duration)
+                        .with_detail("status_code", status.as_u16())
+                }
+            }
+            Err(e) => {
+                let duration = start.elapsed();
+                let message = if e.is_timeout() {
+                    "API request timed out".to_string()
+                } else if e.is_connect() {
+                    "Failed to connect to API".to_string()
+                } else {
+                    format!("API connectivity error: {e}")
+                };
+                HealthCheckResult::unhealthy(&self.name, message, duration)
+            }
+        }
+    }
 }
 
 #[cfg(test)]
