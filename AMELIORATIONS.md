@@ -24,6 +24,8 @@ Ce document analyse les fonctionnalités des concurrents (Droid/Factory.ai, Clau
 9. [Tableau Comparatif Mis à Jour](#9-tableau-comparatif-mis-à-jour)
 10. [Nouvelles Priorisations](#10-nouvelles-priorisations)
 11. [Résumé des Gaps Critiques](#11-résumé-des-gaps-critiques)
+...
+41. [Fonctionnalités Actuelles de Cortex-CLI](#41-fonctionnalités-actuelles-de-cortex-cli-mise-à-jour-2026-01-27)
 
 ---
 
@@ -33,17 +35,17 @@ Ce document analyse les fonctionnalités des concurrents (Droid/Factory.ai, Clau
 
 | Fonctionnalité | Claude Code | Droid | OpenCode | Codex | Cortex-CLI |
 |----------------|:-----------:|:-----:|:--------:|:-----:|:----------:|
-| **Subagents/Multi-Agent** | ✅ | ✅ | ❌ | ✅ | ❌ |
+| **Subagents/Multi-Agent** | ✅ | ✅ | ❌ | ✅ | ⚠️ cortex-agents |
 | **Background Agents (Async)** | ✅ | ✅ | ❌ | ❌ | ❌ |
 | **Chrome/Browser Integration** | ✅ | ❌ | ❌ | ❌ | ❌ |
-| **Custom Slash Commands** | ✅ | ✅ | ✅ | ❌ | ❌ |
-| **Plan Mode (Read-only)** | ✅ | ✅ | ✅ | ✅ | ❌ |
-| **Undo/Redo Commands** | ✅ | ❌ | ✅ | ✅ | ⚠️ Ghost |
-| **Session Sharing/Teleport** | ✅ | ❌ | ✅ | ❌ | ❌ |
-| **IDE Integrations** | ✅ | ✅ | ✅ | ✅ | ⚠️ ACP |
+| **Custom Slash Commands** | ✅ | ✅ | ✅ | ❌ | ✅ /commands |
+| **Plan Mode (Read-only)** | ✅ | ✅ | ✅ | ✅ | ⚠️ Partiel |
+| **Undo/Redo Commands** | ✅ | ❌ | ✅ | ✅ | ✅ /undo /redo |
+| **Session Sharing/Teleport** | ✅ | ❌ | ✅ | ❌ | ✅ cortex-share |
+| **IDE Integrations** | ✅ | ✅ | ✅ | ✅ | ✅ ACP |
 | **Spec Mode** | ❌ | ✅ | ❌ | ❌ | ❌ |
 | **Question Tool** | ❌ | ❌ | ✅ | ❌ | ❌ |
-| **LSP Integration** | ❌ | ❌ | ✅ | ❌ | ⚠️ Partiel |
+| **LSP Integration** | ❌ | ❌ | ✅ | ❌ | ✅ cortex-lsp |
 
 ---
 
@@ -256,13 +258,13 @@ model_reasoning_summary = "concise"
 
 ---
 
-### 3.2 Custom Slash Commands 🔴 CRITIQUE
+### 3.2 Custom Slash Commands ✅ IMPLÉMENTÉ
 
 **Description:** Commandes personnalisées définies en Markdown ou scripts exécutables.
 
 **Localisation:**
-- Projet: `<repo>/.factory/commands/`
-- Personnel: `~/.factory/commands/`
+- Projet: `<repo>/.cortex/commands/`
+- Personnel: `~/.cortex/commands/`
 
 **Format Markdown:**
 ```markdown
@@ -290,17 +292,17 @@ npm install && npm run lint
 - `R` - Recharger les commandes
 - `I` - Importer depuis `.claude` ou `.agents`
 
-**Statut Cortex-CLI:** ❌ Non implémenté
+**Statut Cortex-CLI:** ✅ Implémenté via `cortex-commands`
 
 ---
 
-### 3.3 Custom Droids (Subagents) 🔴 CRITIQUE
+### 3.3 Custom Droids (Subagents) ⚠️ PARTIEL
 
 **Description:** Subagents réutilisables définis en Markdown.
 
 **Localisation:**
-- Projet: `<repo>/.factory/droids/`
-- Personnel: `~/.factory/droids/`
+- Projet: `<repo>/.cortex/agents/`
+- Personnel: `~/.cortex/agents/`
 
 **Format:**
 ```markdown
@@ -561,7 +563,7 @@ You are the team's senior reviewer...
 
 (Ces fonctionnalités ont déjà été documentées dans RECOMMANDATIONS.MD, voici un résumé des plus importantes)
 
-### 5.1 Network Proxy Avancé 🔴 CRITIQUE
+### 5.1 Network Proxy Avancé ✅ IMPLÉMENTÉ
 
 **Description:** Proxy réseau avec politiques de sécurité.
 
@@ -570,11 +572,11 @@ You are the team's senior reviewer...
 - Modes réseau (Full, Limited, Disabled)
 - DNS rebinding protection
 
-**Statut Cortex-CLI:** ❌ Non implémenté
+**Statut Cortex-CLI:** ✅ Implémenté via `cortex-network-proxy`
 
 ---
 
-### 5.2 Shell Snapshot System 🟠 IMPORTANT
+### 5.2 Shell Snapshot System ✅ IMPLÉMENTÉ
 
 **Description:** Capture de l'état du shell pour restauration rapide.
 
@@ -582,11 +584,11 @@ You are the team's senior reviewer...
 - Évite le rechargement de .bashrc/.zshrc
 - Performance améliorée
 
-**Statut Cortex-CLI:** ❌ Non implémenté
+**Statut Cortex-CLI:** ✅ Implémenté via `cortex-shell-snapshot`
 
 ---
 
-### 5.3 TUI Backtracking 🟠 IMPORTANT
+### 5.3 TUI Backtracking ✅ IMPLÉMENTÉ
 
 **Description:** Navigation dans l'historique de conversation avec undo granulaire.
 
@@ -595,7 +597,7 @@ You are the team's senior reviewer...
 - ←/→ → Naviguer dans les messages
 - Enter → Confirmer le rollback
 
-**Statut Cortex-CLI:** ❌ Non implémenté
+**Statut Cortex-CLI:** ✅ Implémenté via `cortex-tui/backtrack.rs`
 
 ---
 
@@ -691,13 +693,13 @@ You are the team's senior reviewer...
 |---------|:----------:|:-----------:|:-----:|:--------:|:-----:|
 | Subagents | ❌ | ✅ | ✅ | ❌ | ✅ |
 | Background agents | ❌ | ✅ | ✅ | ❌ | ❌ |
-| Custom slash commands | ❌ | ✅ | ✅ | ✅ | ❌ |
+| Custom slash commands | ❌ | ✅ | ✅ | ✅ | ✅ |
 | Plan mode | ❌ | ✅ | ✅ | ✅ | ✅ |
 | Undo/redo | ⚠️ | ✅ | ❌ | ✅ | ✅ |
-| Session sharing | ❌ | ✅ | ❌ | ✅ | ❌ |
+| Session sharing | ❌ | ✅ | ❌ | ✅ | ✅ |
 | Browser integration | ❌ | ✅ | ❌ | ❌ | ❌ |
 | Question tool | ❌ | ❌ | ❌ | ✅ | ❌ |
-| LSP advanced | ⚠️ | ❌ | ❌ | ✅ | ❌ |
+| LSP advanced | ⚠️ | ❌ | ❌ | ✅ | ✅ |
 | Spec mode | ❌ | ❌ | ✅ | ❌ | ❌ |
 | Network proxy | ❌ | ❌ | ❌ | ❌ | ✅ |
 | Shell snapshot | ❌ | ❌ | ❌ | ❌ | ✅ |
@@ -5049,5 +5051,123 @@ droid exec -r high "complex debugging task"
 
 ---
 
-*Mise à jour effectuée le 2026-01-27 (Session 7)*
+## 41. Fonctionnalités Actuelles de Cortex-CLI (Mise à jour 2026-01-27)
+
+Cette section résume les fonctionnalités déjà implémentées dans Cortex-CLI et les crates correspondants.
+
+### 41.1 Fonctionnalités Implémentées ✅
+
+| Catégorie | Fonctionnalité | Crate/Module |
+|-----------|---------------|--------------|
+| **Sécurité** | Network Proxy avec SSRF protection | `cortex-network-proxy` |
+| **Sécurité** | Sandbox modes (Linux, macOS, Windows) | `cortex-sandbox`, `cortex-linux-sandbox`, `cortex-windows-sandbox` |
+| **Shell** | Shell Snapshot System | `cortex-shell-snapshot` |
+| **TUI** | Backtracking/Undo/Redo | `cortex-tui/backtrack.rs`, `/undo`, `/redo` |
+| **TUI** | Session Fork | `/fork` |
+| **TUI** | Session Rewind | `/rewind` |
+| **TUI** | Favorite Sessions | `/favorite`, `/unfavorite` |
+| **Session** | Session Sharing | `cortex-share` |
+| **Session** | Session Export/Import | `cortex-cli/export_cmd.rs`, `import_cmd.rs` |
+| **Agents** | Custom Agents | `cortex-agents`, `/agents` |
+| **Commands** | Custom Slash Commands | `cortex-commands`, `/commands` |
+| **Code** | Code Review | `cortex-review` |
+| **Code** | LSP Integration | `cortex-lsp` |
+| **Code** | Ghost/Checkpoint System | `cortex-ghost` |
+| **Code** | Patch Application | `cortex-apply-patch` |
+| **Hooks** | Hook System (multiple events) | `cortex-hooks` |
+| **Hooks** | Prompt-based Hooks (LLM) | `cortex-hooks/prompt_hook.rs` |
+| **MCP** | MCP Client | `cortex-mcp-client` |
+| **MCP** | MCP Server | `cortex-mcp-server` |
+| **Models** | Local Models (Ollama) | `cortex-ollama` |
+| **Models** | LM Studio Support | `cortex-lmstudio` |
+| **IDE** | ACP Server (Agent Client Protocol) | `cortex-cli/acp_cmd.rs` |
+| **Server** | HTTP API Server | `cortex-app-server` |
+| **Execution** | Exec Policy | `cortex-execpolicy` |
+| **Execution** | Autonomy Levels | `cortex-engine/autonomy.rs` |
+| **Utils** | Rate Limits Tracking | `cortex-ratelimits` |
+| **Utils** | Compaction | `cortex-compact` |
+| **Utils** | GitHub Integration | `cortex-cli/github_cmd.rs` |
+| **Utils** | PR Checkout | `cortex-cli/pr_cmd.rs` |
+| **Utils** | Web Scraping | `cortex-cli/scrape_cmd.rs` |
+| **Utils** | Stats/Usage | `cortex-cli/stats_cmd.rs` |
+| **Plugins** | Plugin System | `cortex-plugins` |
+| **Feedback** | Feedback System | `cortex-feedback` |
+| **GUI** | Desktop GUI | `cortex-gui` |
+
+### 41.2 Commandes TUI Disponibles
+
+Cortex-CLI dispose de plus de 50 commandes slash intégrées organisées par catégorie:
+
+**Général:** `/help`, `/quit`, `/version`, `/upgrade`, `/settings`, `/reload-config`, `/copy`, `/theme`, `/compact`, `/palette`, `/init`, `/commands`, `/agents`, `/share`
+
+**Auth:** `/login`, `/logout`, `/account`
+
+**Billing:** `/billing`, `/usage`, `/refresh`
+
+**Session:** `/session`, `/clear`, `/new`, `/resume`, `/sessions`, `/fork`, `/rename`, `/favorite`, `/unfavorite`, `/export`, `/timeline`, `/rewind`, `/undo`, `/redo`, `/delete`
+
+**Navigation:** `/diff`, `/transcript`, `/history`, `/scroll`, `/goto`
+
+**Files:** `/add`, `/remove`, `/search`, `/ls`, `/mention`, `/images`, `/tree`, `/context`
+
+**Model:** `/model`, `/models`, `/approval`, `/sandbox`, `/auto`, `/temperature`, `/tokens`
+
+**MCP:** `/mcp`
+
+**Debug:** `/debug`, `/status`, `/config`, `/logs`, `/dump`, `/metrics`
+
+### 41.3 Crates Principaux
+
+| Crate | Description |
+|-------|-------------|
+| `cortex-cli` | Point d'entrée CLI principal |
+| `cortex-tui` | Interface Terminal User |
+| `cortex-engine` | Moteur d'exécution principal |
+| `cortex-core` | Widgets et composants TUI de base |
+| `cortex-protocol` | Types et protocoles partagés |
+| `cortex-common` | Utilitaires communs |
+| `cortex-storage` | Gestion du stockage de sessions |
+| `cortex-resume` | Reprise de sessions |
+| `cortex-agents` | Système d'agents |
+| `cortex-commands` | Commandes personnalisées |
+| `cortex-hooks` | Système de hooks |
+| `cortex-plugins` | Système de plugins |
+| `cortex-mcp-client` | Client MCP |
+| `cortex-mcp-server` | Serveur MCP |
+| `cortex-mcp-types` | Types MCP |
+| `cortex-lsp` | Intégration LSP |
+| `cortex-review` | Code review |
+| `cortex-share` | Partage de sessions |
+| `cortex-compact` | Compaction de contexte |
+| `cortex-ghost` | Système de checkpoints |
+| `cortex-snapshot` | Snapshots de fichiers |
+| `cortex-network-proxy` | Proxy réseau sécurisé |
+| `cortex-shell-snapshot` | Snapshot d'état shell |
+| `cortex-sandbox` | Sandboxing multi-plateforme |
+| `cortex-linux-sandbox` | Sandbox Linux (Landlock+seccomp) |
+| `cortex-windows-sandbox` | Sandbox Windows |
+| `cortex-execpolicy` | Politiques d'exécution |
+| `cortex-apply-patch` | Application de patches |
+| `cortex-batch` | Opérations batch |
+| `cortex-collab` | Mode collaboration |
+| `cortex-ollama` | Support Ollama |
+| `cortex-lmstudio` | Support LM Studio |
+| `cortex-login` | Authentification |
+| `cortex-update` | Mises à jour |
+| `cortex-app-server` | Serveur HTTP API |
+| `cortex-otel` | OpenTelemetry |
+| `cortex-ratelimits` | Rate limiting |
+| `cortex-feedback` | Feedback utilisateur |
+| `cortex-experimental` | Fonctionnalités expérimentales |
+| `cortex-migrations` | Migrations de données |
+| `cortex-process-hardening` | Hardening de processus |
+| `cortex-file-search` | Recherche de fichiers |
+| `cortex-gui` | Interface graphique Tauri |
+| `cortex-tui-capture` | Capture d'écran TUI |
+| `cortex-keyring-store` | Stockage de clés |
+| `cortex-exec` | Exécution headless |
+
+---
+
+*Mise à jour effectuée le 2026-01-27 (Session 8 - Vérification Cortex-CLI)*
 *Sources consultées: code.claude.com/docs, docs.factory.ai, opencode.ai, developers.openai.com/codex, GitHub releases*
