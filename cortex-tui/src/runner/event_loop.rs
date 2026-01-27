@@ -6009,8 +6009,8 @@ impl EventLoop {
         values: std::collections::HashMap<String, String>,
     ) {
         match action_id {
-            "mcp-add" => {
-                // Add new MCP server from inline form
+            "mcp-add" | "mcp-add-stdio" => {
+                // Add new stdio MCP server from inline form
                 let name = values.get("name").cloned().unwrap_or_default();
                 let command = values.get("command").cloned().unwrap_or_default();
                 let args_str = values.get("args").cloned().unwrap_or_default();
@@ -6040,14 +6040,48 @@ impl EventLoop {
                 self.app_state.mcp_servers.push(server_info);
                 self.app_state
                     .toasts
-                    .success(&format!("Added MCP server: {}", name));
+                    .success(&format!("Added stdio MCP server: {}", name));
 
                 // TODO: Actually register with MCP integration
                 tracing::info!(
-                    "Added MCP server: {} (command: {}, args: {:?})",
+                    "Added stdio MCP server: {} (command: {}, args: {:?})",
                     name,
                     command,
                     args
+                );
+            }
+            "mcp-add-http" => {
+                // Add new HTTP MCP server from inline form
+                let name = values.get("name").cloned().unwrap_or_default();
+                let url = values.get("url").cloned().unwrap_or_default();
+                let api_key = values.get("api_key").cloned().unwrap_or_default();
+
+                if name.is_empty() || url.is_empty() {
+                    self.app_state.toasts.error("Name and URL are required");
+                    return;
+                }
+
+                // Create new server info
+                let server_info = crate::modal::mcp_manager::McpServerInfo {
+                    name: name.clone(),
+                    status: crate::modal::mcp_manager::McpStatus::Stopped,
+                    tool_count: 0,
+                    error: None,
+                    requires_auth: !api_key.is_empty(),
+                };
+
+                // Add to app state
+                self.app_state.mcp_servers.push(server_info);
+                self.app_state
+                    .toasts
+                    .success(&format!("Added HTTP MCP server: {}", name));
+
+                // TODO: Actually register with MCP integration (store URL and API key)
+                tracing::info!(
+                    "Added HTTP MCP server: {} (url: {}, has_api_key: {})",
+                    name,
+                    url,
+                    !api_key.is_empty()
                 );
             }
             _ => {
@@ -6210,13 +6244,11 @@ impl EventLoop {
                 // Handle MCP server selection
                 match item_id.as_str() {
                     "__add__" => {
-                        // Open inline form for adding MCP server (stays in same panel)
-                        if let Some(state) = self.app_state.input_mode.interactive_mut() {
-                            let form =
-                                crate::interactive::builders::mcp::build_mcp_add_server_form();
-                            state.open_form(form);
-                        }
-                        return true; // Stay in interactive mode with form
+                        // Step 1: Show source selector (Custom vs Registry)
+                        let source_selector =
+                            crate::interactive::builders::mcp::build_mcp_source_selector();
+                        self.app_state.enter_interactive_mode(source_selector);
+                        return true; // Stay in interactive mode
                     }
                     "__tools__" => {
                         // Show all MCP tools
@@ -6577,6 +6609,57 @@ impl EventLoop {
                             }
                             _ => {}
                         }
+                    }
+                    "mcp-source" => {
+                        // Step 1 result: Custom vs Registry
+                        match item_id.as_str() {
+                            "custom" => {
+                                // Step 2: Show transport selector (stdio vs HTTP)
+                                let transport_selector =
+                                    crate::interactive::builders::mcp::build_mcp_transport_selector(
+                                    );
+                                self.app_state.enter_interactive_mode(transport_selector);
+                                return true;
+                            }
+                            "registry" => {
+                                // Show registry browser (placeholder for now)
+                                let registry_browser =
+                                    crate::interactive::builders::mcp::build_mcp_registry_browser();
+                                self.app_state.enter_interactive_mode(registry_browser);
+                                return true;
+                            }
+                            _ => {}
+                        }
+                    }
+                    "mcp-transport" => {
+                        // Step 2 result: stdio vs HTTP
+                        match item_id.as_str() {
+                            "stdio" => {
+                                // Show stdio form
+                                if let Some(state) = self.app_state.input_mode.interactive_mut() {
+                                    let form =
+                                        crate::interactive::builders::mcp::build_mcp_stdio_form();
+                                    state.open_form(form);
+                                }
+                                return true;
+                            }
+                            "http" => {
+                                // Show HTTP form
+                                if let Some(state) = self.app_state.input_mode.interactive_mut() {
+                                    let form =
+                                        crate::interactive::builders::mcp::build_mcp_http_form();
+                                    state.open_form(form);
+                                }
+                                return true;
+                            }
+                            _ => {}
+                        }
+                    }
+                    "mcp-registry" => {
+                        // Registry browser - nothing selectable for now
+                        self.app_state
+                            .toasts
+                            .info("Registry integration coming soon");
                     }
                     _ if custom_action.starts_with("mcp:") => {
                         // Handle MCP server actions - format: "mcp:<server_name>"

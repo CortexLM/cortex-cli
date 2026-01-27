@@ -76,10 +76,55 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
         ])
 }
 
-/// Build an inline form for adding a new MCP server.
-/// This form is displayed within the MCP panel, not as a separate modal.
-pub fn build_mcp_add_server_form() -> InlineFormState {
-    InlineFormState::new("Add MCP Server", "mcp-add")
+/// Build a selector for choosing MCP server source (Custom or Registry).
+/// This is the first step when adding an MCP server.
+pub fn build_mcp_source_selector() -> InteractiveState {
+    let items = vec![
+        InteractiveItem::new("custom", "Custom Server")
+            .with_description("Configure a server with command/URL manually")
+            .with_shortcut('c'),
+        InteractiveItem::new("registry", "From Registry")
+            .with_description("Browse and install from MCP server registry")
+            .with_shortcut('r'),
+    ];
+
+    InteractiveState::new(
+        "Add MCP Server",
+        items,
+        InteractiveAction::Custom("mcp-source".to_string()),
+    )
+    .with_hints(vec![
+        ("Enter".to_string(), "select".to_string()),
+        ("Esc".to_string(), "back".to_string()),
+    ])
+}
+
+/// Build a selector for choosing MCP transport type (stdio or HTTP).
+/// This is shown after selecting "Custom Server".
+pub fn build_mcp_transport_selector() -> InteractiveState {
+    let items = vec![
+        InteractiveItem::new("stdio", "stdio (Local Process)")
+            .with_description("Run a local command (npx, uvx, binary)")
+            .with_shortcut('s'),
+        InteractiveItem::new("http", "HTTP (Remote Server)")
+            .with_description("Connect to a remote MCP server via HTTP/SSE")
+            .with_shortcut('h'),
+    ];
+
+    InteractiveState::new(
+        "Transport Type",
+        items,
+        InteractiveAction::Custom("mcp-transport".to_string()),
+    )
+    .with_hints(vec![
+        ("Enter".to_string(), "select".to_string()),
+        ("Esc".to_string(), "back".to_string()),
+    ])
+}
+
+/// Build an inline form for adding a stdio MCP server.
+pub fn build_mcp_stdio_form() -> InlineFormState {
+    InlineFormState::new("Add stdio Server", "mcp-add-stdio")
         .with_field(
             InlineFormField::new("name", "Name")
                 .required()
@@ -91,6 +136,45 @@ pub fn build_mcp_add_server_form() -> InlineFormState {
                 .with_placeholder("npx, uvx, or path/to/binary"),
         )
         .with_field(InlineFormField::new("args", "Args").with_placeholder("arg1 arg2 ..."))
+}
+
+/// Build an inline form for adding an HTTP MCP server.
+pub fn build_mcp_http_form() -> InlineFormState {
+    InlineFormState::new("Add HTTP Server", "mcp-add-http")
+        .with_field(
+            InlineFormField::new("name", "Name")
+                .required()
+                .with_placeholder("server-name"),
+        )
+        .with_field(
+            InlineFormField::new("url", "URL")
+                .required()
+                .with_placeholder("https://api.example.com/mcp"),
+        )
+        .with_field(InlineFormField::new("api_key", "API Key").with_placeholder("optional"))
+}
+
+/// Build a selector for browsing MCP registry (placeholder).
+pub fn build_mcp_registry_browser() -> InteractiveState {
+    // TODO: Fetch real registry data
+    let items = vec![
+        InteractiveItem::new("__coming_soon__", "Registry Coming Soon")
+            .with_description("MCP registry integration is under development")
+            .with_disabled(true),
+    ];
+
+    InteractiveState::new(
+        "MCP Registry",
+        items,
+        InteractiveAction::Custom("mcp-registry".to_string()),
+    )
+    .with_hints(vec![("Esc".to_string(), "back".to_string())])
+}
+
+/// Build an inline form for adding a new MCP server (legacy - kept for compatibility).
+/// This form is displayed within the MCP panel, not as a separate modal.
+pub fn build_mcp_add_server_form() -> InlineFormState {
+    build_mcp_stdio_form()
 }
 
 /// Build an interactive state for MCP server actions (for a specific server).

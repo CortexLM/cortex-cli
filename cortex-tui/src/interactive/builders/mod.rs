@@ -28,7 +28,10 @@ pub use files::{build_context_list, build_context_remove, build_file_browser};
 pub use login::{
     LoginFlowState, LoginStatus, build_already_logged_in_selector, build_login_selector,
 };
-pub use mcp::{build_mcp_add_server_form, build_mcp_selector};
+pub use mcp::{
+    build_mcp_add_server_form, build_mcp_http_form, build_mcp_registry_browser, build_mcp_selector,
+    build_mcp_source_selector, build_mcp_stdio_form, build_mcp_transport_selector,
+};
 pub use model::build_model_selector;
 // pub use provider::build_provider_selector; // REMOVED (single Cortex provider)
 pub use resume_picker::build_resume_picker;
