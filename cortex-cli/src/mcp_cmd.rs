@@ -534,7 +534,7 @@ async fn run_list(args: ListArgs) -> Result<()> {
             .get("_cached_tools_count")
             .and_then(|v| v.as_integer())
             .map(|n| n.to_string())
-            .unwrap_or_else(|| "-".to_string());
+            .unwrap_or_else(|| "unknown".to_string());
 
         // Determine transport type and auth status
         let (transport_info, auth_status) = if let Some(transport) = server.get("transport") {
@@ -1291,13 +1291,15 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         "name": name,
         "enabled": enabled,
         "transport_type": transport_type,
-        "connection": null,
+        "connection": {
+            "success": serde_json::Value::Null,
+            "error": serde_json::Value::Null
+        },
         "capabilities": null,
         "tools": [],
         "resources": [],
         "prompts": [],
         "auth_status": null,
-        "errors": [],
     });
 
     let mut errors: Vec<String> = Vec::new();
@@ -1367,7 +1369,9 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
 
             match test_stdio_connection(&name, cmd, &args, timeout).await {
                 Ok(info) => {
-                    debug_result["connection"] = serde_json::json!("success");
+                    debug_result["connection"] = serde_json::json!({
+                        "success": true
+                    });
                     debug_result["capabilities"] = info.capabilities.clone();
                     debug_result["tools"] = info.tools.clone();
                     debug_result["resources"] = info.resources.clone();
@@ -1420,8 +1424,12 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                     }
                 }
                 Err(e) => {
-                    debug_result["connection"] = serde_json::json!("failed");
-                    errors.push(format!("Connection failed: {}", e));
+                    let error_msg = format!("Connection failed: {}", e);
+                    debug_result["connection"] = serde_json::json!({
+                        "success": false,
+                        "error": error_msg.clone()
+                    });
+                    errors.push(error_msg);
 
                     if !json {
                         println!("  ✗ Connection failed: {e}");
@@ -1446,7 +1454,9 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
 
             match test_http_connection(&name, url, timeout).await {
                 Ok(info) => {
-                    debug_result["connection"] = serde_json::json!("success");
+                    debug_result["connection"] = serde_json::json!({
+                        "success": true
+                    });
                     debug_result["capabilities"] = info.capabilities.clone();
                     debug_result["tools"] = info.tools.clone();
                     debug_result["resources"] = info.resources.clone();
@@ -1499,8 +1509,12 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                     }
                 }
                 Err(e) => {
-                    debug_result["connection"] = serde_json::json!("failed");
-                    errors.push(format!("Connection failed: {}", e));
+                    let error_msg = format!("Connection failed: {}", e);
+                    debug_result["connection"] = serde_json::json!({
+                        "success": false,
+                        "error": error_msg.clone()
+                    });
+                    errors.push(error_msg);
 
                     if !json {
                         println!("  ✗ Connection failed: {e}");
@@ -1537,7 +1551,10 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         }
     }
 
-    debug_result["errors"] = serde_json::json!(errors);
+    // Only include errors field if there are errors
+    if !errors.is_empty() {
+        debug_result["errors"] = serde_json::json!(errors);
+    }
 
     if json {
         let output = serde_json::to_string_pretty(&debug_result)?;

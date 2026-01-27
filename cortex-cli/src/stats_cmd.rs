@@ -65,8 +65,11 @@ pub struct UsageStats {
     pub output_tokens: u64,
     pub total_tokens: u64,
     pub estimated_cost_usd: f64,
+    #[serde(skip_serializing_if = "HashMap::is_empty")]
     pub by_provider: HashMap<String, ProviderStats>,
+    #[serde(skip_serializing_if = "HashMap::is_empty")]
     pub by_model: HashMap<String, ModelStats>,
+    #[serde(skip_serializing_if = "HashMap::is_empty")]
     pub tool_usage: HashMap<String, u64>,
     pub date_range: DateRange,
 }

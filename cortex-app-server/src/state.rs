@@ -71,7 +71,11 @@ impl AppState {
             rate_limiters: RwLock::new(HashMap::new()),
             metrics: RwLock::new(MetricsState::default()),
             start_time: Instant::now(),
-            file_watcher: FileWatcher::new("/workspace"),
+            file_watcher: FileWatcher::new(
+                &std::env::current_dir()
+                    .map(|p| p.to_string_lossy().to_string())
+                    .unwrap_or_else(|_| ".".to_string()),
+            ),
             broadcast_tx,
             _terminal_task: Some(terminal_task),
             share_manager: ShareManager::new(),

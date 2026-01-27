@@ -415,9 +415,7 @@ struct FileDebugOutput {
     metadata: Option<FileMetadata>,
     #[serde(skip_serializing_if = "Option::is_none")]
     mime_type: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     encoding: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     is_binary: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
@@ -735,9 +733,7 @@ struct LspServerInfo {
     language: String,
     command: String,
     installed: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
     version: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     path: Option<PathBuf>,
 }
 

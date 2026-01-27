@@ -215,7 +215,7 @@ impl ScrapeCommand {
             OutputFormat::Markdown => {
                 html_to_markdown(&content_html, self.no_images, self.no_links)
             }
-            OutputFormat::Text => html_to_text(&content_html),
+            OutputFormat::Text => html_to_text(&content_html, self.no_images, self.no_links),
             OutputFormat::Html => clean_html(&content_html, self.no_images, self.no_links),
         };
 
@@ -686,9 +686,20 @@ fn process_node_to_markdown(
     }
 }
 
-/// Convert HTML to plain text.
-fn html_to_text(html: &str) -> String {
-    let cleaned = remove_unwanted_elements(html);
+/// Convert HTML to plain text with optional link and image removal.
+fn html_to_text(html: &str, no_images: bool, no_links: bool) -> String {
+    let mut cleaned = remove_unwanted_elements(html);
+
+    // Remove images if requested (they're not visible in text anyway, but remove alt text references)
+    if no_images {
+        cleaned = remove_tags(&cleaned, "img");
+    }
+
+    // Remove links if requested (but keep their text content)
+    if no_links {
+        cleaned = unwrap_tags(&cleaned, "a");
+    }
+
     let document = Html::parse_fragment(&cleaned);
 
     let mut output = String::new();
@@ -977,7 +988,7 @@ mod tests {
     #[test]
     fn test_html_to_text() {
         let html = "<h1>Title</h1><p>Hello <strong>world</strong>!</p>";
-        let text = html_to_text(html);
+        let text = html_to_text(html, false, false);
         assert!(text.contains("Title"));
         // The exact whitespace may vary depending on parser, just check key content
         assert!(text.contains("Hello") && text.contains("world"));
