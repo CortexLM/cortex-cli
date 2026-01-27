@@ -36,6 +36,7 @@ cortex-app-server = { workspace = true }
 cortex-update = { workspace = true }
 cortex-mcp-server = { workspace = true }
 cortex-share = { path = "../cortex-share" }
+cortex-snapshot = { workspace = true }
 
 clap = { workspace = true }
 clap_complete = { workspace = true }

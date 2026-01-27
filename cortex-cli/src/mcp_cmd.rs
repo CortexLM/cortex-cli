@@ -233,6 +233,12 @@ fn validate_env_var_value(value: &str) -> Result<()> {
 }
 
 /// Validates command arguments for stdio transport.
+/// Check if a string looks like a URL (http:// or https://).
+fn looks_like_url(s: &str) -> bool {
+    let lower = s.to_lowercase();
+    lower.starts_with("http://") || lower.starts_with("https://")
+}
+
 fn validate_command_args(args: &[String]) -> Result<()> {
     if args.is_empty() {
         bail!("Command cannot be empty");
@@ -244,6 +250,23 @@ fn validate_command_args(args: &[String]) -> Result<()> {
             MAX_COMMAND_ARGS
         );
     }
+
+    // Check if the first argument (command) looks like a URL - common mistake (#2044, #2046)
+    if let Some(first_arg) = args.first() {
+        if looks_like_url(first_arg) {
+            bail!(
+                "Remote MCP URLs are not supported for stdio transport.\n\n\
+                 The command '{}' looks like a URL. For remote MCP servers, use:\n\
+                 \x20 cortex mcp add <name> --url {}\n\n\
+                 For local stdio servers, provide a command to execute:\n\
+                 \x20 cortex mcp add <name> -- npx @example/server\n\
+                 \x20 cortex mcp add <name> -- python -m my_server",
+                first_arg,
+                first_arg
+            );
+        }
+    }
+
     for (i, arg) in args.iter().enumerate() {
         if arg.len() > MAX_COMMAND_ARG_LENGTH {
             bail!(
@@ -375,7 +398,7 @@ pub struct AddArgs {
 #[command(
     group(
         ArgGroup::new("transport")
-            .args(["command", "url"])
+            .args(["command", "url", "sse"])
             .required(true)
             .multiple(false)
     )
@@ -386,6 +409,9 @@ pub struct AddMcpTransportArgs {
 
     #[command(flatten)]
     pub streamable_http: Option<AddMcpStreamableHttpArgs>,
+
+    #[command(flatten)]
+    pub sse_transport: Option<AddMcpSseArgs>,
 }
 
 /// Stdio transport arguments.
@@ -416,6 +442,23 @@ pub struct AddMcpStreamableHttpArgs {
         requires = "url"
     )]
     pub bearer_token_env_var: Option<String>,
+}
+
+/// SSE (Server-Sent Events) transport arguments.
+#[derive(Debug, clap::Args)]
+pub struct AddMcpSseArgs {
+    /// URL for an SSE (Server-Sent Events) MCP server.
+    /// Use this for MCP servers that communicate via SSE transport.
+    #[arg(long = "sse", value_name = "URL")]
+    pub sse_url: Option<String>,
+
+    /// Optional environment variable to read for a bearer token.
+    #[arg(
+        long = "sse-bearer-token-env-var",
+        value_name = "ENV_VAR",
+        requires = "sse"
+    )]
+    pub sse_bearer_token_env_var: Option<String>,
 }
 
 /// Arguments for remove command.
@@ -984,7 +1027,49 @@ url = "{url_escaped}"
 
             (toml, success_msg)
         }
-        _ => bail!("exactly one of --command or --url must be provided"),
+        AddMcpTransportArgs {
+            sse_transport:
+                Some(AddMcpSseArgs {
+                    sse_url: Some(url),
+                    sse_bearer_token_env_var,
+                }),
+            ..
+        } => {
+            // Validate URL format and safety
+            validate_url(&url)?;
+
+            // Validate bearer token env var if provided
+            if let Some(ref token_var) = sse_bearer_token_env_var {
+                validate_bearer_token_env_var(token_var)?;
+            }
+
+            // Escape URL for TOML
+            let url_escaped = url.replace('\\', "\\\\").replace('"', "\\\"");
+
+            let mut toml = format!(
+                r#"
+[mcp_servers.{name}]
+enabled = true
+[mcp_servers.{name}.transport]
+type = "sse"
+url = "{url_escaped}"
+"#
+            );
+
+            if let Some(ref token_var) = sse_bearer_token_env_var {
+                toml.push_str(&format!("bearer_token_env_var = \"{token_var}\"\n"));
+            }
+
+            // Build success message but defer printing until config write succeeds
+            let mut success_msg = format!("✓ Added SSE MCP server '{name}'\n");
+            success_msg.push_str(&format!("  URL: {url}\n"));
+            if let Some(ref token_var) = sse_bearer_token_env_var {
+                success_msg.push_str(&format!("  Bearer Token Env Var: {token_var}\n"));
+            }
+
+            (toml, success_msg)
+        }
+        _ => bail!("exactly one of --command, --url, or --sse must be provided"),
     };
 
     // Append to config

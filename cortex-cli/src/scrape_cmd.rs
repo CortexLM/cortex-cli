@@ -66,6 +66,11 @@ pub struct ScrapeCommand {
     #[arg(short, long, default_value = "30")]
     pub timeout: u64,
 
+    /// Number of retries for 5xx server errors (default: 3).
+    /// Set to 0 to disable retries.
+    #[arg(long, default_value = "3")]
+    pub retries: u32,
+
     /// Custom User-Agent string to identify the request.
     /// Common examples:
     ///   Mozilla/5.0 (compatible; Googlebot/2.1)   - Googlebot
@@ -110,8 +115,20 @@ pub struct ScrapeCommand {
     ///   h1, h2, h3        - Select multiple heading levels
     ///   [data-id="123"]   - Select by attribute
     /// Multiple selectors: --selector "h1" --selector "p"
-    #[arg(long, value_name = "SELECTOR", action = clap::ArgAction::Append)]
+    #[arg(long, value_name = "SELECTOR", action = clap::ArgAction::Append, conflicts_with = "xpath")]
     pub selector: Vec<String>,
+
+    /// XPath expression to extract specific elements from the page.
+    /// Examples:
+    ///   //article                      - Select all <article> elements
+    ///   //div[@class='content']        - Select div with class "content"
+    ///   //*[@id='main']                - Select element with id "main"
+    ///   //div[@class='post']/p         - Select <p> children of div.post
+    ///   //table/tbody/tr               - Select table rows in tbody
+    ///   //h1 | //h2 | //h3             - Select multiple heading levels
+    /// Note: XPath support requires external parsing and may be slower than CSS.
+    #[arg(long, value_name = "XPATH", conflicts_with = "selector")]
+    pub xpath: Option<String>,
 
     /// Show verbose output (includes fetching info).
     #[arg(short, long)]
@@ -120,6 +137,117 @@ pub struct ScrapeCommand {
     /// Pretty-print JSON and XML responses with proper formatting.
     #[arg(long)]
     pub pretty: bool,
+}
+
+/// Convert XPath expression to CSS selector (Issue #2053).
+/// This is a best-effort conversion for common patterns.
+fn xpath_to_css_selector(xpath: &str) -> Result<String> {
+    let xpath = xpath.trim();
+
+    // Handle union operator (|) by converting each part
+    if xpath.contains(" | ") {
+        let parts: Vec<&str> = xpath.split(" | ").collect();
+        let css_parts: Result<Vec<String>> =
+            parts.iter().map(|p| xpath_to_css_selector(p)).collect();
+        return Ok(css_parts?.join(", "));
+    }
+
+    // Remove leading // or /
+    let xpath = xpath.trim_start_matches("//").trim_start_matches('/');
+
+    // Handle //* (any element)
+    let xpath = if xpath.starts_with('*') {
+        &xpath[1..]
+    } else {
+        xpath
+    };
+
+    let mut result = String::new();
+    let mut remaining = xpath;
+
+    while !remaining.is_empty() {
+        // Handle descendant separator (//)
+        if remaining.starts_with('/') {
+            if remaining.starts_with("//") {
+                result.push(' ');
+                remaining = &remaining[2..];
+            } else {
+                result.push_str(" > ");
+                remaining = &remaining[1..];
+            }
+            continue;
+        }
+
+        // Handle attribute predicates [@attr='value']
+        if remaining.starts_with('[') {
+            if let Some(end) = remaining.find(']') {
+                let predicate = &remaining[1..end];
+                remaining = &remaining[end + 1..];
+
+                // Parse @attr='value' or @attr="value"
+                if predicate.starts_with('@') {
+                    let attr_part = &predicate[1..];
+                    if let Some(eq_pos) = attr_part.find('=') {
+                        let attr_name = &attr_part[..eq_pos];
+                        let attr_value =
+                            attr_part[eq_pos + 1..].trim_matches('\'').trim_matches('"');
+
+                        match attr_name {
+                            "class" => {
+                                // Handle multiple classes separated by space
+                                for class in attr_value.split_whitespace() {
+                                    result.push('.');
+                                    result.push_str(class);
+                                }
+                            }
+                            "id" => {
+                                result.push('#');
+                                result.push_str(attr_value);
+                            }
+                            _ => {
+                                result.push_str(&format!("[{}=\"{}\"]", attr_name, attr_value));
+                            }
+                        }
+                    } else {
+                        // Just [@attr] without value
+                        result.push_str(&format!("[{}]", attr_part));
+                    }
+                } else {
+                    // Unsupported predicate
+                    bail!(
+                        "XPath predicate '{}' is not supported. Use CSS selector instead.\n\
+                         Example: cortex scrape --selector 'div.content' URL",
+                        predicate
+                    );
+                }
+                continue;
+            }
+        }
+
+        // Handle element name (until next / or [)
+        let end = remaining
+            .find(|c| c == '/' || c == '[')
+            .unwrap_or(remaining.len());
+        if end > 0 {
+            let tag = &remaining[..end];
+            if tag != "*" {
+                result.push_str(tag);
+            }
+            remaining = &remaining[end..];
+        } else {
+            break;
+        }
+    }
+
+    let result = result.trim().to_string();
+    if result.is_empty() {
+        bail!(
+            "Could not convert XPath '{}' to CSS selector. Please use --selector instead.",
+            xpath
+        );
+    }
+
+    Ok(result)
 }
 
 /// Decode common HTML entities in URLs (#2449).
@@ -223,6 +351,197 @@ fn validate_url_security(url: &str) -> Result<()> {
     Ok(())
 }
 
+/// Convert common XPath expressions to CSS selectors.
+///
+/// This function handles the most common XPath patterns by converting them
+/// to equivalent CSS selectors. For complex XPath expressions that cannot
+/// be converted, it returns an error with guidance.
+///
+/// Supported patterns:
+/// - //tag               -> tag
+/// - //tag[@class='x']   -> tag.x
+/// - //tag[@id='x']      -> tag#x
+/// - //*[@class='x']     -> .x
+/// - //*[@id='x']        -> #x
+/// - //tag1/tag2         -> tag1 > tag2
+/// - //tag1//tag2        -> tag1 tag2
+fn xpath_to_css_selector(xpath: &str) -> Result<String> {
+    let xpath = xpath.trim();
+
+    // Handle union operator (|) by converting each part
+    if xpath.contains(" | ") {
+        let parts: Vec<&str> = xpath.split(" | ").collect();
+        let css_parts: Result<Vec<String>> =
+            parts.iter().map(|p| xpath_to_css_selector(p)).collect();
+        return Ok(css_parts?.join(", "));
+    }
+
+    // Remove leading // or /
+    let xpath = xpath.trim_start_matches("//").trim_start_matches('/');
+
+    // Handle //* (any element)
+    let xpath = if xpath.starts_with('*') {
+        &xpath[1..]
+    } else {
+        xpath
+    };
+
+    let mut result = String::new();
+    let mut remaining = xpath;
+
+    while !remaining.is_empty() {
+        // Handle descendant separator (//)
+        if remaining.starts_with('/') {
+            if remaining.starts_with("//") {
+                result.push(' ');
+                remaining = &remaining[2..];
+            } else {
+                result.push_str(" > ");
+                remaining = &remaining[1..];
+            }
+            continue;
+        }
+
+        // Handle attribute predicates [@attr='value']
+        if remaining.starts_with('[') {
+            if let Some(end) = remaining.find(']') {
+                let predicate = &remaining[1..end];
+                remaining = &remaining[end + 1..];
+
+                // Parse @attr='value' or @attr="value"
+                if predicate.starts_with('@') {
+                    let attr_part = &predicate[1..];
+                    if let Some(eq_pos) = attr_part.find('=') {
+                        let attr_name = &attr_part[..eq_pos];
+                        let attr_value =
+                            attr_part[eq_pos + 1..].trim_matches('\'').trim_matches('"');
+
+                        match attr_name {
+                            "class" => {
+                                // Handle multiple classes separated by space
+                                for class in attr_value.split_whitespace() {
+                                    result.push('.');
+                                    result.push_str(class);
+                                }
+                            }
+                            "id" => {
+                                result.push('#');
+                                result.push_str(attr_value);
+                            }
+                            _ => {
+                                result.push_str(&format!("[{}=\"{}\"]", attr_name, attr_value));
+                            }
+                        }
+                    } else {
+                        // Just [@attr] without value
+                        result.push_str(&format!("[{}]", attr_part));
+                    }
+                } else {
+                    // Unsupported predicate
+                    bail!(
+                        "XPath predicate '{}' is not supported. Use CSS selector instead.\n\
+                         Example: cortex scrape --selector 'div.content' URL",
+                        predicate
+                    );
+                }
+                continue;
+            }
+        }
+
+        // Handle element name (until next / or [)
+        let end = remaining
+            .find(|c| c == '/' || c == '[')
+            .unwrap_or(remaining.len());
+        if end > 0 {
+            let tag = &remaining[..end];
+            if tag != "*" {
+                result.push_str(tag);
+            }
+            remaining = &remaining[end..];
+        } else {
+            break;
+        }
+    }
+
+    let result = result.trim().to_string();
+    if result.is_empty() {
+        bail!(
+            "Could not convert XPath '{}' to CSS selector. Please use --selector instead.",
+            xpath
+        );
+    }
+
+    Ok(result)
+}
+
+/// Get the proxy URL from environment variables if configured.
+fn get_proxy_from_env() -> Option<String> {
+    // Check common proxy environment variables in order of preference
+    std::env::var("HTTPS_PROXY")
+        .or_else(|_| std::env::var("https_proxy"))
+        .or_else(|_| std::env::var("HTTP_PROXY"))
+        .or_else(|_| std::env::var("http_proxy"))
+        .ok()
+}
+
+/// Add proxy context to an error message if a proxy is configured.
+fn add_proxy_context(err: anyhow::Error) -> anyhow::Error {
+    if let Some(proxy_url) = get_proxy_from_env() {
+        anyhow::anyhow!("{} (via proxy {})", err, proxy_url)
+    } else {
+        err
+    }
+}
+
+/// Format HTTP error with additional context for rate limiting (429) and server errors (5xx).
+fn format_http_error(response: &reqwest::Response) -> String {
+    let status = response.status();
+    let code = status.as_u16();
+    let reason = status.canonical_reason().unwrap_or("Unknown");
+    let proxy_info = get_proxy_from_env()
+        .map(|p| format!(" (via proxy {})", p))
+        .unwrap_or_default();
+
+    // Handle 429 Too Many Requests - show Retry-After if available
+    if code == 429 {
+        let retry_after = response
+            .headers()
+            .get("retry-after")
+            .and_then(|v| v.to_str().ok())
+            .map(|v| {
+                // Retry-After can be a number of seconds or an HTTP-date
+                if let Ok(seconds) = v.parse::<u64>() {
+                    format!("Retry after {} seconds.", seconds)
+                } else {
+                    format!("Retry after: {}", v)
+                }
+            })
+            .unwrap_or_else(|| "No retry information provided.".to_string());
+
+        let rate_limit_info = response
+            .headers()
+            .get("x-ratelimit-remaining")
+            .and_then(|v| v.to_str().ok())
+            .map(|v| format!(" Rate limit remaining: {}.", v))
+            .unwrap_or_default();
+
+        return format!(
+            "HTTP error: {} {} - Rate limited. {}{}{}",
+            code, reason, retry_after, rate_limit_info, proxy_info
+        );
+    }
+
+    // Handle 5xx server errors with suggestion
+    if code >= 500 && code < 600 {
+        return format!(
+            "HTTP error: {} {} - Server error.{} Consider retrying later.",
+            code, reason, proxy_info
+        );
+    }
+
+    format!("HTTP error: {} {}{}", code, reason, proxy_info)
+}
+
 impl ScrapeCommand {
     /// Run the scrape command.
     pub async fn run(self) -> Result<()> {
@@ -308,11 +627,7 @@ impl ScrapeCommand {
         // For HEAD requests, just show headers and return
         if method_upper == "HEAD" {
             if !response.status().is_success() {
-                bail!(
-                    "HTTP error: {} {}",
-                    response.status().as_u16(),
-                    response.status().canonical_reason().unwrap_or("Unknown")
-                );
+                bail!("{}", format_http_error(&response));
             }
 
             let content_type = response
@@ -428,12 +743,19 @@ impl ScrapeCommand {
     fn process_html(&self, html: &str, format: OutputFormat) -> Result<String> {
         let document = Html::parse_document(html);
 
+        // If an XPath is provided, convert to CSS selector for common patterns
+        let effective_selectors = if let Some(xpath_str) = &self.xpath {
+            vec![xpath_to_css_selector(xpath_str)?]
+        } else {
+            self.selector.clone()
+        };
+
         // If selectors are provided, extract only that content
-        let content_html = if !self.selector.is_empty() {
+        let content_html = if !effective_selectors.is_empty() {
             let mut selected = String::new();
             let mut matched_any = false;
 
-            for selector_str in &self.selector {
+            for selector_str in &effective_selectors {
                 let selector = Selector::parse(selector_str).map_err(|e| {
                     anyhow::anyhow!("Invalid CSS selector '{}': {e:?}", selector_str)
                 })?;
@@ -444,7 +766,7 @@ impl ScrapeCommand {
                 }
             }
             if !matched_any {
-                let selectors_display = self.selector.join(", ");
+                let selectors_display = effective_selectors.join(", ");
                 bail!("No elements matched selectors: {selectors_display}");
             }
             selected

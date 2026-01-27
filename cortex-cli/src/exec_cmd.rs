@@ -371,6 +371,12 @@ pub struct ExecCli {
     /// Must be greater than n if n is specified.
     #[arg(long = "best-of")]
     pub best_of: Option<u32>,
+
+    /// JSON schema for structured output.
+    /// Can be inline JSON (e.g., '{"type":"object","properties":{...}}')
+    /// or a path to a JSON schema file.
+    #[arg(long = "output-schema", value_name = "SCHEMA")]
+    pub output_schema: Option<String>,
 }
 
 impl ExecCli {
@@ -682,7 +688,7 @@ impl ExecCli {
             };
 
             if !resolved_path.exists() {
-                bail!("Image file not found: {}", image_path.display());
+                bail!("File not found: {}", image_path.display());
             }
 
             let image_bytes = tokio::fs::read(&resolved_path)
