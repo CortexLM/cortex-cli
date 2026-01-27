@@ -607,6 +607,13 @@ pub struct AppState {
     pub analytics_enabled: bool,
     /// Current operation mode (Build/Plan/Spec)
     pub operation_mode: OperationMode,
+    // Agent creation state
+    /// Agent creation location (project or global)
+    pub agent_creation_location: Option<crate::interactive::builders::AgentLocation>,
+    /// Agent creation method mode ("ai" or "manual_name")
+    pub agent_creation_mode: Option<String>,
+    /// Agent creation configuration in progress
+    pub agent_creation_config: Option<crate::interactive::builders::NewAgentConfig>,
 }
 
 impl AppState {
@@ -687,6 +694,10 @@ impl AppState {
             telemetry_enabled: false,
             analytics_enabled: false,
             operation_mode: OperationMode::default(),
+            // Agent creation state
+            agent_creation_location: None,
+            agent_creation_mode: None,
+            agent_creation_config: None,
         }
     }
 

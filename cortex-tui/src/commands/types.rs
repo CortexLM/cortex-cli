@@ -154,6 +154,8 @@ pub enum ModalType {
     Login,
     /// Upgrade modal for self-update
     Upgrade,
+    /// Agents manager modal for listing and creating agents
+    Agents,
 }
 
 impl ModalType {
@@ -178,6 +180,7 @@ impl ModalType {
             ModalType::McpManager => "MCP Servers",
             ModalType::Login => "Login",
             ModalType::Upgrade => "Upgrade",
+            ModalType::Agents => "Agents",
         }
     }
 }
