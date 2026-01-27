@@ -162,6 +162,59 @@ interface ShellProfile {
   args?: string[];
 }
 
+/**
+ * Safely format duration from start and end timestamps
+ * Handles undefined/null values gracefully for robust Tauri integration
+ * @param startTime - Start timestamp (ms)
+ * @param endTime - End timestamp (ms)
+ * @returns Formatted duration string or null if times are invalid
+ */
+function formatCommandDuration(startTime: number | undefined, endTime: number | undefined): string | null {
+  if (startTime === undefined || endTime === undefined) return null;
+  if (startTime <= 0 || endTime <= 0) return null;
+  
+  const duration = endTime - startTime;
+  if (duration < 0) return null;
+  
+  if (duration < 1000) {
+    return `${duration}ms`;
+  } else if (duration < 60000) {
+    return `${(duration / 1000).toFixed(1)}s`;
+  } else {
+    const minutes = Math.floor(duration / 60000);
+    const seconds = ((duration % 60000) / 1000).toFixed(0);
+    return `${minutes}m ${seconds}s`;
+  }
+}
+
+/**
+ * Check if a terminal instance is in a valid state for writing
+ * Provides defensive checks to prevent crashes when terminal is closing
+ * @param terminal - XTerm terminal instance  
+ * @param terminalId - Terminal ID for debug logging
+ * @returns true if terminal is valid for writing
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function isTerminalWritable(terminal: XTerm | null | undefined, terminalId: string): boolean {
+  try {
+    if (!terminal) {
+      console.debug(`[Terminal] Terminal ${terminalId} is null`);
+      return false;
+    }
+    if (!terminal.element) {
+      console.debug(`[Terminal] Terminal ${terminalId} element is null`);
+      return false;
+    }
+    if (terminal.element.classList.contains('disposed')) {
+      console.debug(`[Terminal] Terminal ${terminalId} has disposed class`);
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Get shell type from shell path/name
 function getShellType(shell: string): ShellType {
   const shellLower = shell.toLowerCase();
@@ -1388,6 +1441,7 @@ export function TerminalPanel() {
 
     /**
      * Format tooltip text for command marker
+     * Uses formatCommandDuration helper for safe duration handling with undefined metadata
      */
     const formatCommandTooltip = (marker: CommandMarker): string => {
       const lines: string[] = [];
@@ -1402,17 +1456,10 @@ export function TerminalPanel() {
         lines.push(`Exit Code: ${marker.exitCode}`);
       }
       
-      if (marker.startTime && marker.endTime) {
-        const duration = marker.endTime - marker.startTime;
-        if (duration < 1000) {
-          lines.push(`Duration: ${duration}ms`);
-        } else if (duration < 60000) {
-          lines.push(`Duration: ${(duration / 1000).toFixed(1)}s`);
-        } else {
-          const minutes = Math.floor(duration / 60000);
-          const seconds = ((duration % 60000) / 1000).toFixed(0);
-          lines.push(`Duration: ${minutes}m ${seconds}s`);
-        }
+      // Use helper function for safe duration formatting (handles undefined metadata from Tauri)
+      const durationStr = formatCommandDuration(marker.startTime, marker.endTime);
+      if (durationStr) {
+        lines.push(`Duration: ${durationStr}`);
       } else if (marker.startTime && marker.status === 'running') {
         lines.push('Running...');
       }
@@ -1513,12 +1560,8 @@ export function TerminalPanel() {
             
             // Announce command completion to screen reader
             if (ts.screenReaderAnnounce) {
-              const duration = marker.endTime - (marker.startTime || marker.endTime);
-              const durationStr = duration < 1000 
-                ? `${duration}ms` 
-                : duration < 60000 
-                  ? `${(duration / 1000).toFixed(1)}s`
-                  : `${Math.floor(duration / 60000)}m ${((duration % 60000) / 1000).toFixed(0)}s`;
+              // Use helper for safe duration formatting (handles undefined metadata from Tauri)
+              const durationStr = formatCommandDuration(marker.startTime, marker.endTime) ?? "unknown time";
               const commandName = marker.command ? `"${marker.command}"` : "Command";
               const statusMsg = marker.status === 'success' 
                 ? `${commandName} completed successfully in ${durationStr}`
