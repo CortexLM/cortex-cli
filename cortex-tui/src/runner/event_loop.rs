@@ -341,8 +341,8 @@ impl EventLoop {
         // Initial render
         self.render(terminal)?;
 
-        // Check token expiration and warn user if expiring soon
-        if let Ok(Some(auth)) = cortex_login::load_from_keyring() {
+        // Check token expiration and handle accordingly
+        let session_expired = if let Ok(Some(auth)) = cortex_login::load_from_keyring() {
             if auth.expires_soon(86400) {
                 // 24 hours
                 if let Some(remaining) = auth.time_until_expiry() {
@@ -352,13 +352,27 @@ impl EventLoop {
                             "Session expires in {} hours. Run /login to refresh.",
                             hours
                         ));
+                        false
                     } else {
-                        self.app_state
-                            .toasts
-                            .warning("Session expired. Run /login to authenticate.");
+                        // Session already expired - will trigger login flow
+                        true
                     }
+                } else {
+                    false
                 }
+            } else {
+                false
             }
+        } else {
+            false
+        };
+
+        // If session is expired, automatically redirect to login page
+        if session_expired {
+            self.app_state
+                .toasts
+                .warning("Session expired. Redirecting to login...");
+            self.start_login_flow().await;
         }
 
         // Main event loop: poll BOTH FrameEngine events AND streaming events
