@@ -917,6 +917,8 @@ struct LspServerInfo {
     installed: bool,
     version: Option<String>,
     path: Option<PathBuf>,
+    /// Source of the server definition: "builtin" or "config".
+    source: String,
 }
 
 /// LSP debug output.
@@ -939,7 +941,7 @@ struct LspConnectionTest {
 }
 
 async fn run_lsp(args: LspArgs) -> Result<()> {
-    // Known LSP servers
+    // Known LSP servers (builtin)
     let known_servers = vec![
         ("rust-analyzer", "Rust", "rust-analyzer"),
         (
@@ -966,6 +968,7 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
 
     let mut servers = Vec::new();
 
+    // Add builtin servers
     for (name, language, command) in known_servers {
         let (installed, path, version) = check_command_installed(command).await;
         servers.push(LspServerInfo {
@@ -975,7 +978,108 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
             installed,
             version,
             path,
+            source: "builtin".to_string(),
         });
+    }
+
+    // Load custom LSP servers from config (#3043)
+    // Check for lsp.servers section in config.toml
+    let cortex_home = get_cortex_home();
+    let config_path = cortex_home.join("config.toml");
+    if config_path.exists() {
+        if let Ok(content) = std::fs::read_to_string(&config_path) {
+            if let Ok(config_toml) = content.parse::<toml::Table>() {
+                if let Some(toml::Value::Table(lsp)) = config_toml.get("lsp") {
+                    if let Some(toml::Value::Table(custom_servers)) = lsp.get("servers") {
+                        for (name, value) in custom_servers {
+                            // Support both simple string format and table format:
+                            // [lsp.servers]
+                            // my-lsp = "/path/to/my-lsp"
+                            // my-lsp-2 = { command = "/path/to/my-lsp", language = "MyLang" }
+                            let (command, language) = match value {
+                                toml::Value::String(cmd) => (cmd.clone(), "Custom".to_string()),
+                                toml::Value::Table(t) => {
+                                    let cmd = t
+                                        .get("command")
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or(name)
+                                        .to_string();
+                                    let lang = t
+                                        .get("language")
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or("Custom")
+                                        .to_string();
+                                    (cmd, lang)
+                                }
+                                _ => continue,
+                            };
+
+                            let (installed, path, version) =
+                                check_command_installed(&command).await;
+                            servers.push(LspServerInfo {
+                                name: name.clone(),
+                                language,
+                                command,
+                                installed,
+                                version,
+                                path,
+                                source: "config".to_string(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Also check project config
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let project_config_path = cwd.join(".cortex").join("config.toml");
+    if project_config_path.exists() {
+        if let Ok(content) = std::fs::read_to_string(&project_config_path) {
+            if let Ok(config_toml) = content.parse::<toml::Table>() {
+                if let Some(toml::Value::Table(lsp)) = config_toml.get("lsp") {
+                    if let Some(toml::Value::Table(custom_servers)) = lsp.get("servers") {
+                        for (name, value) in custom_servers {
+                            // Skip if already defined
+                            if servers.iter().any(|s| s.name == *name) {
+                                continue;
+                            }
+
+                            let (command, language) = match value {
+                                toml::Value::String(cmd) => (cmd.clone(), "Custom".to_string()),
+                                toml::Value::Table(t) => {
+                                    let cmd = t
+                                        .get("command")
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or(name)
+                                        .to_string();
+                                    let lang = t
+                                        .get("language")
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or("Custom")
+                                        .to_string();
+                                    (cmd, lang)
+                                }
+                                _ => continue,
+                            };
+
+                            let (installed, path, version) =
+                                check_command_installed(&command).await;
+                            servers.push(LspServerInfo {
+                                name: name.clone(),
+                                language,
+                                command,
+                                installed,
+                                version,
+                                path,
+                                source: "project-config".to_string(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // Filter if specific server requested
@@ -1010,9 +1114,12 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
         println!("{}", serde_json::to_string_pretty(&output)?);
     } else {
         println!("LSP Servers");
-        println!("{}", "=".repeat(60));
-        println!("{:<30} {:<15} {:<10}", "Server", "Language", "Status");
-        println!("{}", "-".repeat(60));
+        println!("{}", "=".repeat(70));
+        println!(
+            "{:<25} {:<15} {:<12} {:<10}",
+            "Server", "Language", "Status", "Source"
+        );
+        println!("{}", "-".repeat(70));
 
         for server in &output.servers {
             let status = if server.installed {
@@ -1020,7 +1127,10 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
             } else {
                 "not found"
             };
-            println!("{:<30} {:<15} {:<10}", server.name, server.language, status);
+            println!(
+                "{:<25} {:<15} {:<12} {:<10}",
+                server.name, server.language, status, server.source
+            );
             if let Some(ref path) = server.path {
                 println!("    Path: {}", path.display());
             }
@@ -1041,6 +1151,14 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
                 println!("  Error: {}", error);
             }
         }
+
+        // Print help for adding custom servers (#3043)
+        println!();
+        println!("To add custom LSP servers, add to config.toml:");
+        println!("  [lsp.servers]");
+        println!("  my-lsp = \"/path/to/my-lsp\"");
+        println!("  # Or with more options:");
+        println!("  my-lsp = {{ command = \"/path/to/my-lsp\", language = \"MyLang\" }}");
     }
 
     Ok(())
