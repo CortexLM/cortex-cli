@@ -342,13 +342,13 @@ export function LightBulbWidget(props: LightBulbWidgetProps) {
     );
     
     // Add Ctrl+. keyboard shortcut
-    const commandId = editor.addCommand(
+    // addCommand returns a string (command ID) or null, not IDisposable
+    // We can't dispose of it directly, but it will be cleaned up when editor is disposed
+    editor.addCommand(
       monaco.KeyMod.CtrlCmd | monaco.KeyCode.Period,
       triggerCodeActions,
       "editorTextFocus"
     );
-    // addCommand returns a string (command ID) or null, not IDisposable
-    // We can't dispose of it directly, but it will be cleaned up when editor is disposed
     
     // Initial update
     updateLightBulb();

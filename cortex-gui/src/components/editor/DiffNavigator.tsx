@@ -8,8 +8,8 @@
  * - Keyboard shortcuts support
  */
 
-import { createSignal, createEffect, onMount, onCleanup, Show, For, type JSX } from "solid-js";
-import { IconButton, Text, Badge } from "@/components/ui";
+import { createSignal, onMount, onCleanup, Show, For, type JSX } from "solid-js";
+import { IconButton, Text } from "@/components/ui";
 import { Icon } from "../ui/Icon";
 
 // ============================================================================
@@ -55,8 +55,6 @@ export function DiffNavigator(props: DiffNavigatorProps) {
   const hasChanges = () => props.changes.length > 0;
   const hasPrevious = () => props.currentIndex > 0;
   const hasNext = () => props.currentIndex < props.changes.length - 1;
-  
-  const currentChange = () => props.changes[props.currentIndex];
   
   const goToPrevious = () => {
     if (hasPrevious() && !props.disabled) {

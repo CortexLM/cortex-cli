@@ -152,15 +152,6 @@ export function BookmarksGutter(props: BookmarksGutterProps) {
     }
   };
 
-  /**
-   * Find if a line has a bookmark
-   */
-  const hasBookmarkAtLine = (line: number): boolean => {
-    if (!props.filePath) return false;
-    const fileBookmarks = getBookmarksForFile(props.filePath);
-    return fileBookmarks.some((b) => b.line === line);
-  };
-
   // Update decorations when bookmarks or file changes
   createEffect(() => {
     // Access bookmarks() to trigger reactivity

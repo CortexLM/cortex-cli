@@ -13,8 +13,7 @@
  * - Consistent theming with Ayu Dark style
  */
 
-import { createSignal, createEffect, onMount, onCleanup, Show, For, createMemo } from "solid-js";
-import type { SignatureInformation, ParameterHintsState } from "@/types/editor";
+import { createSignal, createEffect, onMount, onCleanup, Show, createMemo } from "solid-js";
 import type { SignatureHelp, Position } from "@/context/LSPContext";
 import type * as Monaco from "monaco-editor";
 import { SafeHTML } from "../ui/SafeHTML";

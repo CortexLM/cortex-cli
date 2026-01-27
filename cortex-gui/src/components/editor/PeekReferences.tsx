@@ -644,11 +644,11 @@ export function PeekReferences(props: PeekReferencesProps) {
       hide();
     };
 
-    window.addEventListener("peek-references:show", handleShowPeekReferences as EventListener);
+    window.addEventListener("peek-references:show", handleShowPeekReferences as unknown as EventListener);
     window.addEventListener("peek-references:hide", handleHidePeekReferences);
 
     onCleanup(() => {
-      window.removeEventListener("peek-references:show", handleShowPeekReferences as EventListener);
+      window.removeEventListener("peek-references:show", handleShowPeekReferences as unknown as EventListener);
       window.removeEventListener("peek-references:hide", handleHidePeekReferences);
     });
   });
