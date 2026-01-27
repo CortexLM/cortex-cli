@@ -39,7 +39,7 @@ use cortex_common::CliConfigOverrides;
 /// Log verbosity level for CLI output.
 ///
 /// Controls the amount of logging detail shown. Can also be set via
-/// the FABRIC_LOG_LEVEL environment variable.
+/// the CORTEX_LOG_LEVEL environment variable.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
 pub enum LogLevel {
     /// Only show errors
@@ -176,7 +176,7 @@ struct InteractiveArgs {
     images: Vec<PathBuf>,
 
     /// Set log verbosity level (error, warn, info, debug, trace)
-    /// Can also be set via FABRIC_LOG_LEVEL environment variable
+    /// Can also be set via CORTEX_LOG_LEVEL environment variable
     #[arg(long = "log-level", short = 'L', value_enum, default_value = "info")]
     log_level: LogLevel,
 
@@ -211,8 +211,10 @@ enum Commands {
     /// Manage agents (list, create, show)
     Agent(AgentCli),
 
-    /// Run the MCP server (stdio transport)
-    McpServer,
+    /// Run the MCP server.
+    /// Exposes Cortex tools via the Model Context Protocol for integration
+    /// with other AI applications and IDEs.
+    McpServer(McpServerCommand),
 
     /// Generate shell completion scripts
     Completion(CompletionCommand),
@@ -350,6 +352,11 @@ enum LoginSubcommand {
 struct LogoutCommand {
     #[clap(skip)]
     config_overrides: CliConfigOverrides,
+
+    /// Skip confirmation prompt and log out immediately.
+    /// Useful for scripting and automation.
+    #[arg(short = 'y', long = "yes")]
+    yes: bool,
 }
 
 /// Completion command.
@@ -366,6 +373,28 @@ struct ManCommand {
     /// Output directory for man page (defaults to stdout if not specified)
     #[arg(short, long, value_name = "DIR")]
     output: Option<PathBuf>,
+}
+
+/// MCP Server command.
+#[derive(Args)]
+struct McpServerCommand {
+    /// Transport to use for MCP communication.
+    /// - stdio: Standard input/output (default, used by Claude Desktop, VS Code, etc.)
+    /// - http: HTTP JSON-RPC server (for web clients)
+    #[arg(long, default_value = "stdio")]
+    transport: String,
+
+    /// Port for HTTP transport (ignored for stdio).
+    #[arg(long, default_value_t = 3001)]
+    port: u16,
+
+    /// Host to bind for HTTP transport (ignored for stdio).
+    #[arg(long, default_value = "127.0.0.1")]
+    host: String,
+
+    /// Server name advertised to MCP clients.
+    #[arg(long, default_value = "cortex-mcp-server")]
+    name: String,
 }
 
 /// Resume command.
@@ -509,12 +538,15 @@ async fn main() -> Result<()> {
     // Initialize logging only for non-TUI commands
     // TUI mode has its own file-based logging to avoid stdout pollution
     if cli.command.is_some() {
-        // Determine log level with precedence: --debug flag > --log-level > FABRIC_LOG_LEVEL env > default (info)
+        // Determine log level with precedence: --debug flag > --log-level > CORTEX_LOG_LEVEL env > default (info)
+        // Note: FABRIC_LOG_LEVEL is still supported for backward compatibility
         let log_level = if cli.interactive.debug {
             // Deprecated --debug flag takes precedence for backward compatibility
             LogLevel::Debug
-        } else if let Ok(env_level) = std::env::var("FABRIC_LOG_LEVEL") {
-            // Check environment variable
+        } else if let Ok(env_level) =
+            std::env::var("CORTEX_LOG_LEVEL").or_else(|_| std::env::var("FABRIC_LOG_LEVEL"))
+        {
+            // Check environment variable (CORTEX_LOG_LEVEL preferred, FABRIC_LOG_LEVEL for compat)
             LogLevel::from_str_loose(&env_level).unwrap_or(cli.interactive.log_level)
         } else {
             cli.interactive.log_level
@@ -578,16 +610,12 @@ async fn main() -> Result<()> {
             Ok(())
         }
         Some(Commands::Logout(logout_cli)) => {
-            run_logout(logout_cli.config_overrides).await;
+            run_logout(logout_cli.config_overrides, logout_cli.yes).await;
             Ok(())
         }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
         Some(Commands::Agent(agent_cli)) => agent_cli.run().await,
-        Some(Commands::McpServer) => {
-            bail!(
-                "MCP server mode is not yet implemented. Use 'cortex mcp' for MCP server management."
-            );
-        }
+        Some(Commands::McpServer(mcp_server_cli)) => run_mcp_server(mcp_server_cli).await,
         Some(Commands::Completion(completion_cli)) => {
             generate_completions(completion_cli.shell);
             Ok(())
@@ -1331,6 +1359,58 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     }
 
     result.map_err(Into::into)
+}
+
+/// Run the MCP server with the specified configuration.
+async fn run_mcp_server(mcp_server_cli: McpServerCommand) -> Result<()> {
+    use cortex_mcp_server::McpServerBuilder;
+
+    eprintln!("Starting Cortex MCP server...");
+    eprintln!("  Transport: {}", mcp_server_cli.transport);
+    eprintln!("  Name: {}", mcp_server_cli.name);
+
+    // Build the MCP server
+    let version = env!("CARGO_PKG_VERSION");
+    let server = McpServerBuilder::new(&mcp_server_cli.name, version).build()?;
+
+    match mcp_server_cli.transport.to_lowercase().as_str() {
+        "stdio" => {
+            eprintln!("  Mode: stdio (reading from stdin, writing to stdout)");
+            eprintln!();
+            // Run stdio transport
+            server.run_stdio().await?;
+        }
+        "http" => {
+            // HTTP transport requires the "http" feature in cortex-mcp-server
+            #[cfg(feature = "mcp-http")]
+            {
+                let addr: std::net::SocketAddr =
+                    format!("{}:{}", mcp_server_cli.host, mcp_server_cli.port)
+                        .parse()
+                        .context("Invalid host:port address")?;
+                eprintln!("  Listening: http://{}", addr);
+                eprintln!();
+                // Run HTTP transport
+                server.run_http(addr).await?;
+            }
+            #[cfg(not(feature = "mcp-http"))]
+            {
+                bail!(
+                    "HTTP transport is not available. The MCP server was built without HTTP support.\n\
+                     Use --transport stdio (default) for stdio transport, which is compatible with\n\
+                     Claude Desktop, VS Code MCP extensions, and other MCP clients."
+                );
+            }
+        }
+        other => {
+            bail!(
+                "Unknown transport '{}'. Supported transports: stdio, http",
+                other
+            );
+        }
+    }
+
+    Ok(())
 }
 
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {

@@ -128,20 +128,28 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
 
     let environment = if args.env {
         let mut env_vars = HashMap::new();
-        let fabric_vars = [
+        // Cortex environment variables (CORTEX_ prefix is preferred, FABRIC_ supported for compat)
+        let cortex_vars = [
+            "CORTEX_HOME",
+            "CORTEX_MODEL",
+            "CORTEX_PROVIDER",
+            "CORTEX_API_KEY",
+            "CORTEX_DEBUG",
+            "CORTEX_LOG_LEVEL",
+            "CORTEX_AUTH_TOKEN",
+            "CORTEX_API_URL",
+            // Legacy FABRIC_ variables (backward compatibility)
             "FABRIC_HOME",
             "FABRIC_MODEL",
             "FABRIC_PROVIDER",
-            "CORTEX_API_KEY",
             "FABRIC_DEBUG",
             "FABRIC_LOG_LEVEL",
-            "CORTEX_AUTH_TOKEN",
-            "CORTEX_API_URL",
+            // Standard environment variables
             "EDITOR",
             "VISUAL",
             "SHELL",
         ];
-        for var in fabric_vars {
+        for var in cortex_vars {
             if let Ok(val) = std::env::var(var) {
                 // Mask API keys
                 let display_val = if var.contains("API_KEY") || var.contains("SECRET") {

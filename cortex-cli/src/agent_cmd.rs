@@ -839,7 +839,9 @@ async fn run_show(args: ShowArgs) -> Result<()> {
     }
 
     if let Some(ref color) = agent.color {
-        println!("Color: {color}");
+        // Display color with preview (colored block using ANSI escape codes)
+        let color_preview = format_color_preview(color);
+        println!("Color: {color} {color_preview}");
     }
 
     if !agent.tags.is_empty() {
@@ -1511,6 +1513,30 @@ Provide architectural recommendations with:
 - Trade-offs and alternatives considered
 - Implementation roadmap
 "#;
+
+/// Format a hex color as an ANSI-colored preview block.
+///
+/// Converts a hex color like "#FF5733" to an ANSI escape sequence that
+/// displays a colored block (using true color if supported).
+fn format_color_preview(hex_color: &str) -> String {
+    // Parse hex color (strip leading # if present)
+    let hex = hex_color.trim_start_matches('#');
+
+    // Only process valid 6-character hex colors
+    if hex.len() != 6 {
+        return String::new();
+    }
+
+    // Parse RGB components
+    let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(128);
+    let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(128);
+    let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(128);
+
+    // Create ANSI true color (24-bit) escape sequence for background
+    // Format: \x1b[48;2;R;G;Bm (background color)
+    // Use 2 space characters as the "block" with reset at end
+    format!("\x1b[48;2;{};{};{}m  \x1b[0m", r, g, b)
+}
 
 #[cfg(test)]
 mod tests {
