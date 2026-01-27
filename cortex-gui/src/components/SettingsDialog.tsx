@@ -6,7 +6,7 @@ import { useVim } from "@/context/VimContext";
 import { useLLM } from "@/context/LLMContext";
 import { useSupermaven } from "@/context/SupermavenContext";
 import { useFormatter, type FormatterType } from "@/context/FormatterContext";
-import { useSettings, type SettingsScope, type SettingSource, type CortexSettings, type ExplorerSortOrder } from "@/context/SettingsContext";
+import { useSettings, type SettingsScope, type SettingSource, type CortexSettings, type ExplorerSortOrder, DEFAULT_SETTINGS } from "@/context/SettingsContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useMultiRepo } from "@/context/MultiRepoContext";
 import { KeymapProvider } from "@/context/KeymapContext";
@@ -15,6 +15,38 @@ import { CopilotSettingsPanel, CopilotSignInModal } from "@/components/ai/Copilo
 import { ExtensionsPanel } from "@/components/extensions";
 import { Button as UIButton, IconButton, Input, Card, Text, Badge } from "@/components/ui";
 import type { LLMProviderType } from "@/utils/llm";
+
+/**
+ * Safe accessor for explorer settings with fallback defaults.
+ * Prevents "Cannot read properties of undefined" errors when settings are corrupted or missing.
+ */
+function safeExplorerSettings(settings: CortexSettings | null | undefined) {
+  const explorer = settings?.explorer ?? DEFAULT_SETTINGS.explorer;
+  return {
+    sortOrder: explorer?.sortOrder ?? DEFAULT_SETTINGS.explorer.sortOrder,
+  };
+}
+
+/**
+ * Safe accessor for files settings with fallback defaults.
+ */
+function safeFilesSettings(settings: CortexSettings | null | undefined) {
+  const files = settings?.files ?? DEFAULT_SETTINGS.files;
+  return {
+    confirmDragAndDrop: files?.confirmDragAndDrop ?? DEFAULT_SETTINGS.files.confirmDragAndDrop,
+  };
+}
+
+/**
+ * Safe accessor for theme settings with fallback defaults.
+ */
+function safeThemeSettings(settings: CortexSettings | null | undefined) {
+  const theme = settings?.theme ?? DEFAULT_SETTINGS.theme;
+  return {
+    theme: theme?.theme ?? DEFAULT_SETTINGS.theme.theme,
+    wrapTabs: theme?.wrapTabs ?? DEFAULT_SETTINGS.theme.wrapTabs,
+  };
+}
 
 /** Map tree item IDs to settings sections for modified count */
 const TREE_ID_TO_SECTION: Record<string, keyof CortexSettings | null> = {
@@ -949,7 +981,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       <For each={themes}>
                         {(t) => {
                           const hasOverride = () => settings.hasWorkspaceOverride("theme", "theme");
-                          const isSelected = () => settings.effectiveSettings().theme.theme === t.value;
+                          const isSelected = () => safeThemeSettings(settings.effectiveSettings()).theme === t.value;
                           
                           return (
                             <div style={{ position: "relative" }}>
@@ -1006,9 +1038,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     <Text as="h3" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Editor Tabs</Text>
                     <div style={{ position: "relative" }}>
                       <OptionCard
-                        selected={settings.effectiveSettings().theme.wrapTabs}
+                        selected={safeThemeSettings(settings.effectiveSettings()).wrapTabs}
                         onSelect={async () => {
-                          const currentValue = settings.effectiveSettings().theme.wrapTabs;
+                          const currentValue = safeThemeSettings(settings.effectiveSettings()).wrapTabs;
                           if (settingsScope() === "workspace") {
                             await settings.setWorkspaceSetting("theme", "wrapTabs", !currentValue);
                           } else {
@@ -1090,7 +1122,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       description="Choose how files and folders are sorted in the explorer"
                     >
                       <Select
-                        value={settings.effectiveSettings().explorer?.sortOrder ?? "default"}
+                        value={safeExplorerSettings(settings.effectiveSettings()).sortOrder}
                         onChange={async (value) => {
                           if (settingsScope() === "workspace") {
                             await settings.setWorkspaceSetting("explorer", "sortOrder", value as ExplorerSortOrder);
@@ -1126,9 +1158,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 <div>
                   <Text as="h3" size="sm" weight="medium" style={{ "margin-bottom": "12px", color: "var(--jb-text-body-color)" }}>Drag and Drop</Text>
                     <OptionCard
-                      selected={settings.effectiveSettings().files?.confirmDragAndDrop ?? true}
+                      selected={safeFilesSettings(settings.effectiveSettings()).confirmDragAndDrop}
                       onSelect={async () => {
-                        const currentValue = settings.effectiveSettings().files?.confirmDragAndDrop ?? true;
+                        const currentValue = safeFilesSettings(settings.effectiveSettings()).confirmDragAndDrop;
                         if (settingsScope() === "workspace") {
                           await settings.setWorkspaceSetting("files", "confirmDragAndDrop", !currentValue);
                         } else {
