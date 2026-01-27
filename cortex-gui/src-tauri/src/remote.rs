@@ -1690,4 +1690,106 @@ pub mod commands {
         // TODO: Implement actual tunnel close
         Ok(())
     }
+
+    // ============================================================================
+    // DevContainer Commands (Stub Implementations)
+    // ============================================================================
+    //
+    // These commands are called by the frontend but DevContainer support is not
+    // yet fully implemented. They return informative errors to prevent silent
+    // failures and inform users about the feature status.
+
+    /// Connect to a running dev container
+    #[tauri::command]
+    pub async fn devcontainer_connect(container_id: String) -> Result<(), String> {
+        tracing::warn!(
+            "DevContainer connect called for container '{}' but feature is not implemented",
+            container_id
+        );
+        Err("DevContainer support is not yet implemented. This feature is planned for a future release.".to_string())
+    }
+
+    /// Start a dev container
+    #[tauri::command]
+    pub async fn devcontainer_start(container_id: String) -> Result<(), String> {
+        tracing::warn!(
+            "DevContainer start called for container '{}' but feature is not implemented",
+            container_id
+        );
+        Err("DevContainer support is not yet implemented. This feature is planned for a future release.".to_string())
+    }
+
+    /// Stop a running dev container
+    #[tauri::command]
+    pub async fn devcontainer_stop(container_id: String) -> Result<(), String> {
+        tracing::warn!(
+            "DevContainer stop called for container '{}' but feature is not implemented",
+            container_id
+        );
+        Err("DevContainer support is not yet implemented. This feature is planned for a future release.".to_string())
+    }
+
+    /// Remove a dev container
+    #[tauri::command]
+    pub async fn devcontainer_remove(container_id: String) -> Result<(), String> {
+        tracing::warn!(
+            "DevContainer remove called for container '{}' but feature is not implemented",
+            container_id
+        );
+        Err("DevContainer support is not yet implemented. This feature is planned for a future release.".to_string())
+    }
+
+    /// Build a dev container from configuration
+    #[tauri::command]
+    pub async fn devcontainer_build(
+        workspace_path: String,
+        config_path: Option<String>,
+        build_id: String,
+    ) -> Result<serde_json::Value, String> {
+        tracing::warn!(
+            "DevContainer build called for workspace '{}' (build_id: {}) but feature is not implemented",
+            workspace_path,
+            build_id
+        );
+        let _ = config_path; // Suppress unused warning
+        Err("DevContainer support is not yet implemented. This feature is planned for a future release.".to_string())
+    }
+
+    /// Load a devcontainer.json configuration file
+    #[tauri::command]
+    pub async fn devcontainer_load_config(config_path: String) -> Result<serde_json::Value, String> {
+        tracing::warn!(
+            "DevContainer load_config called for '{}' but feature is not implemented",
+            config_path
+        );
+        Err("DevContainer support is not yet implemented. This feature is planned for a future release.".to_string())
+    }
+
+    /// Save a devcontainer.json configuration file
+    #[tauri::command]
+    pub async fn devcontainer_save_config(
+        config: serde_json::Value,
+        workspace_path: String,
+    ) -> Result<(), String> {
+        tracing::warn!(
+            "DevContainer save_config called for workspace '{}' but feature is not implemented",
+            workspace_path
+        );
+        let _ = config; // Suppress unused warning
+        Err("DevContainer support is not yet implemented. This feature is planned for a future release.".to_string())
+    }
+
+    /// List available dev container features
+    #[tauri::command]
+    pub async fn devcontainer_list_features() -> Result<Vec<serde_json::Value>, String> {
+        tracing::warn!("DevContainer list_features called but feature is not implemented");
+        Err("DevContainer support is not yet implemented. This feature is planned for a future release.".to_string())
+    }
+
+    /// List available dev container templates
+    #[tauri::command]
+    pub async fn devcontainer_list_templates() -> Result<Vec<serde_json::Value>, String> {
+        tracing::warn!("DevContainer list_templates called but feature is not implemented");
+        Err("DevContainer support is not yet implemented. This feature is planned for a future release.".to_string())
+    }
 }
