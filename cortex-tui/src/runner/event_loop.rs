@@ -651,6 +651,7 @@ impl EventLoop {
                     model: model.clone(),
                     max_tokens: Some(8192),
                     temperature: Some(0.7),
+                    seed: None,
                     tools: tools.clone(),
                     stream: true,
                 };
@@ -812,7 +813,8 @@ impl EventLoop {
                                 model: model.clone(),
                                 max_tokens: Some(2048),
                                 temperature: Some(0.3), // Lower temperature for more focused summary
-                                tools: vec![],          // No tools for summary - just text
+                                seed: None,
+                                tools: vec![], // No tools for summary - just text
                                 stream: true,
                             };
 
@@ -1276,6 +1278,7 @@ impl EventLoop {
                 model,
                 max_tokens: Some(max_tokens),
                 temperature: Some(temperature),
+                seed: None,
                 tools,
                 stream: true,
             };
@@ -2854,6 +2857,7 @@ impl EventLoop {
                 model,
                 max_tokens: Some(max_tokens),
                 temperature: Some(temperature),
+                seed: None,
                 tools,
                 stream: true,
             };

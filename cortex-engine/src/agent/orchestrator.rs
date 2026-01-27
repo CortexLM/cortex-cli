@@ -349,6 +349,7 @@ impl Orchestrator {
             tools,
             max_tokens: Some(self.config.max_output_tokens),
             temperature: self.config.temperature,
+            seed: None,
             stream: self.config.streaming,
         };
 

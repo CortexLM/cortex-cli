@@ -366,6 +366,7 @@ impl ProviderManager {
             model: self.current_model.clone(),
             max_tokens: Some(self.config.max_tokens),
             temperature: Some(self.config.temperature),
+            seed: None,
             tools: vec![],
             stream: true,
         };
@@ -388,6 +389,7 @@ impl ProviderManager {
             model: self.current_model.clone(),
             max_tokens: Some(self.config.max_tokens),
             temperature: Some(self.config.temperature),
+            seed: None,
             tools,
             stream: true,
         };
@@ -406,6 +408,7 @@ impl ProviderManager {
             model: self.current_model.clone(),
             max_tokens: Some(self.config.max_tokens),
             temperature: Some(self.config.temperature),
+            seed: None,
             tools: vec![],
             stream: false,
         };

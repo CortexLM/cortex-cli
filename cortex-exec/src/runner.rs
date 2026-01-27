@@ -482,6 +482,7 @@ impl ExecRunner {
             model: client.model().to_string(),
             max_tokens: Some(4096),
             temperature: Some(0.7),
+            seed: None,
             tools: tools.to_vec(),
             stream: self.options.streaming,
         };
