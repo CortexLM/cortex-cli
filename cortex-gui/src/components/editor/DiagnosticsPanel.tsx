@@ -536,7 +536,7 @@ items.push({
           style={{
             left: `${menuPosition().x}px`,
             top: `${menuPosition().y}px`,
-            background: tokens.colors.surface.raised,
+            background: tokens.colors.surface.elevated,
             border: `1px solid ${tokens.colors.border.default}`,
             "border-radius": tokens.radius.md,
             "box-shadow": "var(--jb-shadow-popup)",
@@ -845,7 +845,7 @@ function ExportMenu(props: ExportMenuProps) {
             right: "0",
             top: "100%",
             "margin-top": tokens.spacing.sm,
-            background: tokens.colors.surface.raised,
+            background: tokens.colors.surface.elevated,
             border: `1px solid ${tokens.colors.border.default}`,
             "border-radius": tokens.radius.md,
             "box-shadow": "var(--jb-shadow-popup)",
@@ -2025,7 +2025,7 @@ export function DiagnosticsPanel(props: DiagnosticsPanelProps) {
         <div
           class="absolute bottom-4 right-4 px-3 py-2 rounded shadow-lg"
           style={{
-            background: tokens.colors.surface.raised,
+            background: tokens.colors.surface.elevated,
             border: `1px solid ${tokens.colors.border.default}`,
             "border-radius": tokens.radius.md,
           }}

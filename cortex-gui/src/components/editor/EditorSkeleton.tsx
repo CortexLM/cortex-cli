@@ -6,7 +6,7 @@
  */
 
 import { For, Show, type JSX } from "solid-js";
-import { Card, Text, LoadingSpinner } from "@/components/ui";
+import { Text, LoadingSpinner } from "@/components/ui";
 
 interface EditorSkeletonProps {
   /** Number of skeleton lines to show (default: 20) */

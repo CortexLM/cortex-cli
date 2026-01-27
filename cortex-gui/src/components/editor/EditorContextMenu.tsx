@@ -5,15 +5,12 @@
  * Polished Zed-like design with smooth animations and keyboard navigation.
  */
 
-import { Show, For, createSignal, createEffect, onCleanup, type JSX } from "solid-js";
+import { Show, For, createSignal, createEffect, onCleanup } from "solid-js";
 import { Portal } from "solid-js/web";
 import { Icon } from "../ui/Icon";
 import { useGitHosting } from "@/context/GitHostingContext";
 import { useDebug } from "@/context/DebugContext";
-import { showReferencesPanel } from "../ReferencesPanel";
-import { showPeekReferences } from "./PeekReferences";
 import type { LineSelection } from "@/utils/git/types";
-import { ListItem, Text, Divider, EmptyState } from "@/components/ui";
 
 // IMenuStyles interface - VS Code's 12 color properties for menus
 interface IContextMenuStyles {

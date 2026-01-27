@@ -15,7 +15,7 @@
  * - BookmarksContext for bookmark marks
  */
 
-import { createEffect, onCleanup, createSignal, createMemo } from "solid-js";
+import { createEffect, onCleanup, createSignal } from "solid-js";
 import { useDiagnostics } from "@/context/DiagnosticsContext";
 import type * as Monaco from "monaco-editor";
 
@@ -544,7 +544,7 @@ export function MinimapDecorations(props: MinimapDecorationsProps) {
  */
 export function useMinimapDecorations(
   editor: () => Monaco.editor.IStandaloneCodeEditor | null,
-  monaco: () => typeof Monaco | null
+  _monaco: () => typeof Monaco | null
 ) {
   const [decorationIds, setDecorationIds] = createSignal<string[]>([]);
   

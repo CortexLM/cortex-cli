@@ -28,7 +28,7 @@ import {
   onCleanup,
   For,
   Show,
-  type JSX,
+
   type Accessor,
 } from "solid-js";
 import { Icon } from "../ui/Icon";
@@ -562,15 +562,15 @@ function FileHeader(props: {
   readOnly?: boolean;
   onToggle: () => void;
   onOpenFile?: () => void;
-  onStageFile?: () => void;
-  onUnstageFile?: () => void;
-  onRevertFile?: () => void;
+  onStageFile?: () => void | Promise<void>;
+  onUnstageFile?: () => void | Promise<void>;
+  onRevertFile?: () => void | Promise<void>;
   focused?: boolean;
 }) {
   const [isHovered, setIsHovered] = createSignal(false);
   const [actionLoading, setActionLoading] = createSignal<string | null>(null);
 
-  const handleAction = async (action: () => Promise<void> | undefined, name: string) => {
+  const handleAction = async (action: () => void | Promise<void>, name: string) => {
     if (!action) return;
     setActionLoading(name);
     try {
@@ -595,7 +595,7 @@ function FileHeader(props: {
         cursor: "pointer",
         "user-select": "none",
         "border-bottom": `1px solid ${tokens.colors.border.divider}`,
-        transition: `background ${tokens.motion.duration.fast}`,
+        transition: `background ${tokens.transitions.fast}`,
       }}
       onClick={props.onToggle}
       onMouseEnter={() => setIsHovered(true)}
@@ -829,7 +829,8 @@ function InlineDiffEditor(props: {
 }) {
   let containerRef: HTMLDivElement | undefined;
   let diffEditorInstance: Monaco.editor.IStandaloneDiffEditor | null = null;
-  let diffNavigator: Monaco.editor.IDiffNavigator | null = null;
+  // Track current change index for navigation (since Monaco's DiffNavigator is deprecated)
+  let currentChangeIndex = 0;
   const monacoManager = MonacoManager.getInstance();
 
   onMount(async () => {
@@ -899,16 +900,40 @@ function InlineDiffEditor(props: {
         modified: modifiedModel,
       });
 
-      // Create diff navigator for change navigation
-      diffNavigator = monaco.editor.createDiffNavigator(diffEditorInstance, {
-        followsCaret: true,
-        ignoreCharChanges: true,
-      });
+      // Helper function to navigate to a specific change
+      const goToChange = (index: number) => {
+        if (!diffEditorInstance) return;
+        const changes = diffEditorInstance.getLineChanges();
+        if (!changes || changes.length === 0) return;
+        
+        // Clamp index to valid range
+        currentChangeIndex = Math.max(0, Math.min(index, changes.length - 1));
+        const change = changes[currentChangeIndex];
+        
+        // Reveal the change in the modified editor
+        const modifiedEditor = diffEditorInstance.getModifiedEditor();
+        if (modifiedEditor && change) {
+          modifiedEditor.revealLineInCenter(change.modifiedStartLineNumber);
+          modifiedEditor.setPosition({ lineNumber: change.modifiedStartLineNumber, column: 1 });
+        }
+      };
 
       // Expose navigation methods
       props.onEditorReady?.({
-        goToNextChange: () => diffNavigator?.next(),
-        goToPreviousChange: () => diffNavigator?.previous(),
+        goToNextChange: () => {
+          const changes = diffEditorInstance?.getLineChanges();
+          if (changes && changes.length > 0) {
+            currentChangeIndex = (currentChangeIndex + 1) % changes.length;
+            goToChange(currentChangeIndex);
+          }
+        },
+        goToPreviousChange: () => {
+          const changes = diffEditorInstance?.getLineChanges();
+          if (changes && changes.length > 0) {
+            currentChangeIndex = (currentChangeIndex - 1 + changes.length) % changes.length;
+            goToChange(currentChangeIndex);
+          }
+        },
         getChangesCount: () => {
           const changes = diffEditorInstance?.getLineChanges();
           return changes?.length ?? 0;
@@ -922,10 +947,6 @@ function InlineDiffEditor(props: {
   });
 
   onCleanup(() => {
-    if (diffNavigator) {
-      diffNavigator.dispose();
-      diffNavigator = null;
-    }
     if (diffEditorInstance) {
       const model = diffEditorInstance.getModel();
       if (model) {

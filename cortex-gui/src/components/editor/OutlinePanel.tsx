@@ -254,7 +254,7 @@ function VirtualizedSymbolItem(props: VirtualizedSymbolItemProps) {
           size="xs"
           truncate
           style={{ "max-width": "80px" }}
-          title={symbol().detail}
+
         >
           {symbol().detail}
         </Text>
@@ -410,7 +410,6 @@ function SymbolTypeFilterDropdown(props: SymbolTypeFilterDropdownProps) {
             const config = symbolTypeFilterConfig[type];
             const isEnabled = () => outline.isSymbolTypeEnabled(type);
             const count = () => outline.state.symbolTypeCounts[type] || 0;
-            const Icon = symbolTypeIcons[type];
 
             return (
               <ListItem
@@ -870,7 +869,7 @@ const filteredSymbols = () => sortSymbols(outline.getFilteredSymbols(), sortOrde
             onClick={handleRefresh}
             tooltip="Refresh"
           >
-            <Icon name="rotate" size={14} spin={outline.state.loading} />
+            <Icon name="rotate" size={14} style={{ animation: outline.state.loading ? "spin 1s linear infinite" : "none" }} />
           </IconButton>
           <Show when={props.onClose}>
             <IconButton
@@ -922,9 +921,11 @@ const filteredSymbols = () => sortSymbols(outline.getFilteredSymbols(), sortOrde
           "flex-shrink": "0",
         }}
       >
-        <Text variant="muted" truncate title={activeFileName()}>
-          {activeFileName()}
-        </Text>
+        <span title={activeFileName()}>
+          <Text variant="muted" truncate>
+            {activeFileName()}
+          </Text>
+        </span>
         <QuickFilterButtons />
       </div>
 
@@ -951,7 +952,7 @@ const filteredSymbols = () => sortSymbols(outline.getFilteredSymbols(), sortOrde
         <Show when={outline.state.error && !outline.state.loading}>
           <EmptyState
             title="Error"
-            description={outline.state.error}
+            description={outline.state.error ?? undefined}
             style={{ padding: "16px" }}
           />
         </Show>
