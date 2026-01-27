@@ -10,7 +10,7 @@ use std::time::Duration;
 use flume::RecvTimeoutError;
 use mdns_sd::{ServiceDaemon, ServiceEvent, ServiceInfo as MdnsServiceInfo};
 
-use super::{SERVICE_TYPE_SHORT, txt_keys};
+use super::txt_keys;
 use crate::error::{CortexError, Result};
 
 /// A discovered Cortex service.
@@ -121,12 +121,23 @@ impl MdnsBrowser {
 
     /// Browse for Cortex services on the network.
     pub async fn browse(&self) -> Result<Vec<DiscoveredService>> {
-        let service_type = format!("{}.", SERVICE_TYPE_SHORT);
+        // Use full service type with ".local." suffix as required by mDNS specification
+        let service_type = super::SERVICE_TYPE;
 
         let receiver = self
             .daemon
-            .browse(&service_type)
-            .map_err(|e| CortexError::MdnsError(format!("Failed to start mDNS browse: {e}")))?;
+            .browse(service_type)
+            .map_err(|e| {
+                // Provide a more user-friendly error message for common mDNS issues
+                let msg = e.to_string();
+                if msg.contains("must end with") {
+                    CortexError::MdnsError(
+                        "mDNS service discovery is not available. This may be due to network configuration or firewall settings.".to_string()
+                    )
+                } else {
+                    CortexError::MdnsError(format!("Failed to start mDNS browse: {e}"))
+                }
+            })?;
 
         let mut services = Vec::new();
         let deadline = std::time::Instant::now() + self.timeout;
@@ -173,12 +184,23 @@ impl MdnsBrowser {
 
     /// Browse for a specific duration and return all found services.
     pub async fn browse_for(&self, duration: Duration) -> Result<Vec<DiscoveredService>> {
-        let service_type = format!("{}.", SERVICE_TYPE_SHORT);
+        // Use full service type with ".local." suffix as required by mDNS specification
+        let service_type = super::SERVICE_TYPE;
 
         let receiver = self
             .daemon
-            .browse(&service_type)
-            .map_err(|e| CortexError::MdnsError(format!("Failed to start mDNS browse: {e}")))?;
+            .browse(service_type)
+            .map_err(|e| {
+                // Provide a more user-friendly error message for common mDNS issues
+                let msg = e.to_string();
+                if msg.contains("must end with") {
+                    CortexError::MdnsError(
+                        "mDNS service discovery is not available. This may be due to network configuration or firewall settings.".to_string()
+                    )
+                } else {
+                    CortexError::MdnsError(format!("Failed to start mDNS browse: {e}"))
+                }
+            })?;
 
         let mut services = Vec::new();
         let deadline = std::time::Instant::now() + duration;

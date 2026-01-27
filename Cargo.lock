@@ -1526,6 +1526,7 @@ dependencies = [
  "clap_complete",
  "clap_mangen",
  "cortex-app-server",
+ "cortex-commands",
  "cortex-common",
  "cortex-engine",
  "cortex-exec",

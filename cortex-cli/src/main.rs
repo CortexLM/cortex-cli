@@ -218,6 +218,10 @@ struct InteractiveArgs {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Initialize AGENTS.md in the current directory.
+    /// Creates a project-specific configuration file for AI agents.
+    Init(InitCommand),
+
     /// Run Cortex non-interactively with advanced options
     #[command(visible_alias = "r")]
     Run(RunCli),
@@ -362,6 +366,25 @@ struct CompletionCommand {
     /// Shell to generate completions for
     #[arg(value_enum, default_value_t = Shell::Bash)]
     shell: Shell,
+
+    /// Install completions to your shell configuration file.
+    /// This will append an eval command to your shell's rc file
+    /// (e.g., ~/.bashrc, ~/.zshrc) to enable tab completion.
+    #[arg(long = "install")]
+    install: bool,
+}
+
+/// Init command - initialize AGENTS.md.
+#[derive(Args)]
+struct InitCommand {
+    /// Force overwrite if AGENTS.md already exists.
+    #[arg(short = 'f', long = "force")]
+    force: bool,
+
+    /// Accept defaults without prompting (non-interactive mode).
+    /// Useful for scripting and automation.
+    #[arg(short = 'y', long = "yes")]
+    yes: bool,
 }
 
 /// Resume command.
@@ -561,6 +584,7 @@ async fn main() -> Result<()> {
             };
             run_tui(initial_prompt, &cli.interactive).await
         }
+        Some(Commands::Init(init_cli)) => run_init(init_cli).await,
         Some(Commands::Run(run_cli)) => run_cli.run().await,
         Some(Commands::Exec(exec_cli)) => exec_cli.run().await,
         Some(Commands::Login(login_cli)) => {
@@ -604,8 +628,12 @@ async fn main() -> Result<()> {
             );
         }
         Some(Commands::Completion(completion_cli)) => {
-            generate_completions(completion_cli.shell);
-            Ok(())
+            if completion_cli.install {
+                install_completions(completion_cli.shell)
+            } else {
+                generate_completions(completion_cli.shell);
+                Ok(())
+            }
         }
         Some(Commands::Sandbox(sandbox_args)) => match sandbox_args.cmd {
             SandboxCommand::Macos(cmd) => {
@@ -740,6 +768,133 @@ fn generate_completions(shell: Shell) {
     let stdout = io::stdout();
     let mut writer = BrokenPipeIgnorer { inner: stdout };
     generate(shell, &mut cmd, "cortex", &mut writer);
+}
+
+/// Install shell completions to the user's shell configuration file.
+fn install_completions(shell: Shell) -> Result<()> {
+    use std::fs::OpenOptions;
+    use std::io::Write;
+
+    let home =
+        dirs::home_dir().ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
+
+    let (rc_file, eval_cmd) = match shell {
+        Shell::Bash => (home.join(".bashrc"), r#"eval "$(cortex completion bash)""#),
+        Shell::Zsh => (home.join(".zshrc"), r#"eval "$(cortex completion zsh)""#),
+        Shell::Fish => {
+            // Fish uses a different approach - write completion file directly
+            let fish_dir = home.join(".config/fish/completions");
+            std::fs::create_dir_all(&fish_dir)?;
+            let fish_file = fish_dir.join("cortex.fish");
+
+            let mut cmd = Cli::command();
+            let mut output = Vec::new();
+            generate(shell, &mut cmd, "cortex", &mut output);
+            std::fs::write(&fish_file, output)?;
+
+            println!("Completions installed to: {}", fish_file.display());
+            println!(
+                "Restart your shell or run 'source {}' to activate.",
+                fish_file.display()
+            );
+            return Ok(());
+        }
+        Shell::PowerShell => {
+            // PowerShell uses profile
+            let profile_dir = if cfg!(windows) {
+                home.join("Documents/PowerShell")
+            } else {
+                home.join(".config/powershell")
+            };
+            std::fs::create_dir_all(&profile_dir)?;
+
+            (
+                profile_dir.join("Microsoft.PowerShell_profile.ps1"),
+                "cortex completion powershell | Out-String | Invoke-Expression",
+            )
+        }
+        Shell::Elvish => {
+            // Elvish uses lib directory
+            let elvish_dir = home.join(".elvish/lib");
+            std::fs::create_dir_all(&elvish_dir)?;
+            let elvish_file = elvish_dir.join("cortex.elv");
+
+            let mut cmd = Cli::command();
+            let mut output = Vec::new();
+            generate(shell, &mut cmd, "cortex", &mut output);
+            std::fs::write(&elvish_file, output)?;
+
+            println!("Completions installed to: {}", elvish_file.display());
+            println!("Add 'use cortex' to your rc.elv to activate.");
+            return Ok(());
+        }
+        _ => {
+            bail!(
+                "Shell {:?} is not supported for automatic installation. Use 'cortex completion {:?}' to generate the script manually.",
+                shell,
+                shell
+            );
+        }
+    };
+
+    // Check if already installed
+    if rc_file.exists() {
+        let content = std::fs::read_to_string(&rc_file)?;
+        if content.contains("cortex completion") {
+            println!("Completions already installed in {}", rc_file.display());
+            println!("If completions aren't working, restart your shell.");
+            return Ok(());
+        }
+    }
+
+    // Append the eval command to the rc file
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&rc_file)?;
+
+    writeln!(file)?;
+    writeln!(file, "# Cortex CLI completions")?;
+    writeln!(file, "{}", eval_cmd)?;
+
+    println!("Completions installed to: {}", rc_file.display());
+    println!(
+        "Restart your shell or run 'source {}' to activate.",
+        rc_file.display()
+    );
+
+    Ok(())
+}
+
+/// Run the init command to create AGENTS.md.
+async fn run_init(init_cli: InitCommand) -> Result<()> {
+    use cortex_commands::builtin::InitCommand as InitCmd;
+    use std::io::IsTerminal;
+
+    let cwd = std::env::current_dir()?;
+
+    // Check if we're in a TTY and --yes wasn't provided
+    let is_tty = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
+
+    // If not TTY and --yes not provided, fail gracefully instead of crashing
+    if !is_tty && !init_cli.yes {
+        bail!(
+            "Non-interactive mode detected but --yes flag not provided.\n\
+             Use 'cortex init --yes' to run non-interactively with default settings."
+        );
+    }
+
+    let cmd = InitCmd::new().force(init_cli.force);
+
+    match cmd.execute(&cwd) {
+        Ok(result) => {
+            println!("{}", result.message());
+            Ok(())
+        }
+        Err(e) => {
+            bail!("Failed to initialize: {}", e);
+        }
+    }
 }
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {

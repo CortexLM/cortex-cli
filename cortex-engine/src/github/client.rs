@@ -334,6 +334,96 @@ impl GitHubClient {
 
         Ok(review.id)
     }
+
+    /// Submit a batched pull request review with multiple comments.
+    ///
+    /// This method creates a single review with multiple comments attached,
+    /// which is more efficient than posting comments individually and
+    /// results in a single notification to the PR author.
+    ///
+    /// # Arguments
+    /// * `pr_number` - The pull request number
+    /// * `body` - The overall review comment body
+    /// * `event` - The review event (Approve, RequestChanges, Comment)
+    /// * `comments` - List of inline comments to attach to the review
+    ///
+    /// # Returns
+    /// The ID of the created review
+    pub async fn submit_batched_review(
+        &self,
+        pr_number: u64,
+        body: &str,
+        event: ReviewEvent,
+        comments: Vec<ReviewComment>,
+    ) -> Result<u64> {
+        let token = self
+            .token
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("Authentication required to submit reviews"))?;
+
+        let url = format!(
+            "{}/repos/{}/{}/pulls/{}/reviews",
+            self.base_url, self.owner, self.repo, pr_number
+        );
+
+        let event_str = match event {
+            ReviewEvent::Approve => "APPROVE",
+            ReviewEvent::RequestChanges => "REQUEST_CHANGES",
+            ReviewEvent::Comment => "COMMENT",
+        };
+
+        // Convert comments to GitHub API format
+        let api_comments: Vec<serde_json::Value> = comments
+            .into_iter()
+            .map(|c| {
+                serde_json::json!({
+                    "path": c.path,
+                    "line": c.line,
+                    "body": c.body,
+                    "side": c.side.unwrap_or_else(|| "RIGHT".to_string())
+                })
+            })
+            .collect();
+
+        let response = self
+            .client
+            .post(&url)
+            .bearer_auth(token)
+            .json(&serde_json::json!({
+                "body": body,
+                "event": event_str,
+                "comments": api_comments
+            }))
+            .send()
+            .await
+            .context("Failed to submit batched review")?;
+
+        if !response.status().is_success() {
+            let status = response.status();
+            let body = response.text().await.unwrap_or_default();
+            bail!("GitHub API error ({}): {}", status, body);
+        }
+
+        let review: GitHubReview = response
+            .json()
+            .await
+            .context("Failed to parse review response")?;
+
+        Ok(review.id)
+    }
+}
+
+/// A comment to be included in a batched review.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReviewComment {
+    /// The relative path of the file to comment on.
+    pub path: String,
+    /// The line number in the diff to comment on.
+    pub line: u32,
+    /// The comment body.
+    pub body: String,
+    /// The side of the diff to comment on (LEFT or RIGHT). Defaults to RIGHT.
+    pub side: Option<String>,
 }
 
 /// Parse repository string (owner/repo) into components.
