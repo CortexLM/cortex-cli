@@ -7,6 +7,28 @@ use cortex_engine::{config::find_cortex_home, create_default_client};
 use std::io::{self, BufRead, Write};
 
 // ============================================================================
+// Safe Print Utilities (Issue #1989 - Handle broken pipe gracefully)
+// ============================================================================
+
+/// Safely prints to stdout, ignoring broken pipe errors.
+/// This prevents crashes when output is piped to commands like `head` that close early.
+macro_rules! safe_println {
+    () => {
+        let _ = writeln!(std::io::stdout());
+    };
+    ($($arg:tt)*) => {
+        let _ = writeln!(std::io::stdout(), $($arg)*);
+    };
+}
+
+/// Safely prints to stdout without newline, ignoring broken pipe errors.
+macro_rules! safe_print {
+    ($($arg:tt)*) => {
+        let _ = write!(std::io::stdout(), $($arg)*);
+    };
+}
+
+// ============================================================================
 // Input Validation Constants and Utilities
 // ============================================================================
 
@@ -1397,14 +1419,15 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
 
     let mut errors: Vec<String> = Vec::new();
 
+    // Use safe_println! to avoid SIGPIPE crashes when output is piped (Issue #1989)
     if !json {
-        println!("Debugging MCP Server: {name}");
-        println!("{}", "=".repeat(50));
-        println!("Checked at: {} (fresh)", check_timestamp);
-        println!();
-        println!("Configuration:");
-        println!("  Enabled: {enabled}");
-        println!("  Transport: {transport_type}");
+        safe_println!("Debugging MCP Server: {name}");
+        safe_println!("{}", "=".repeat(50));
+        safe_println!("Checked at: {} (fresh)", check_timestamp);
+        safe_println!();
+        safe_println!("Configuration:");
+        safe_println!("  Enabled: {enabled}");
+        safe_println!("  Transport: {transport_type}");
     }
 
     // Transport-specific info
@@ -1429,9 +1452,9 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
             debug_result["args"] = serde_json::json!(args);
 
             if !json {
-                println!("  Command: {cmd}");
+                safe_println!("  Command: {cmd}");
                 if !args.is_empty() {
-                    println!("  Args: {args}");
+                    safe_println!("  Args: {args}");
                 }
             }
 
@@ -1445,20 +1468,20 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
             debug_result["command_exists"] = serde_json::json!(cmd_exists);
 
             if !json {
-                println!();
-                println!("Command Check:");
+                safe_println!();
+                safe_println!("Command Check:");
                 if cmd_exists {
-                    println!("  ✓ Command '{cmd}' found in PATH");
+                    safe_println!("  ✓ Command '{cmd}' found in PATH");
                 } else {
-                    println!("  ✗ Command '{cmd}' not found in PATH");
+                    safe_println!("  ✗ Command '{cmd}' not found in PATH");
                     errors.push(format!("Command '{}' not found in PATH", cmd));
                 }
             }
 
             // Try to connect and get capabilities
             if !json {
-                println!();
-                println!("Connection Test:");
+                safe_println!();
+                safe_println!("Connection Test:");
             }
 
             match test_stdio_connection(&name, cmd, &args, timeout).await {
@@ -1472,18 +1495,18 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                     debug_result["prompts"] = info.prompts.clone();
 
                     if !json {
-                        println!("  ✓ Connected successfully");
-                        println!();
-                        println!("Server Capabilities:");
+                        safe_println!("  ✓ Connected successfully");
+                        safe_println!();
+                        safe_println!("Server Capabilities:");
                         if let Some(caps) = info.capabilities.as_object() {
                             for (key, value) in caps {
-                                println!("  • {key}: {value}");
+                                safe_println!("  • {key}: {value}");
                             }
                         } else {
-                            println!("  (none reported)");
+                            safe_println!("  (none reported)");
                         }
-                        println!();
-                        println!(
+                        safe_println!();
+                        safe_println!(
                             "Available Tools: {}",
                             info.tools.as_array().map(|a| a.len()).unwrap_or(0)
                         );
@@ -1499,18 +1522,18 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                                     } else {
                                         desc.to_string()
                                     };
-                                    println!("  • {name}: {desc_short}");
+                                    safe_println!("  • {name}: {desc_short}");
                                 }
                             }
                             if tools.len() > 10 {
-                                println!("  ... and {} more", tools.len() - 10);
+                                safe_println!("  ... and {} more", tools.len() - 10);
                             }
                         }
-                        println!();
+                        safe_println!();
                         let resources_count =
                             info.resources.as_array().map(|a| a.len()).unwrap_or(0);
                         let prompts_count = info.prompts.as_array().map(|a| a.len()).unwrap_or(0);
-                        println!(
+                        safe_println!(
                             "Available Resources: {}{}",
                             resources_count,
                             if resources_count == 0 {
@@ -1519,7 +1542,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                                 ""
                             }
                         );
-                        println!(
+                        safe_println!(
                             "Available Prompts: {}{}",
                             prompts_count,
                             if prompts_count == 0 {
@@ -1539,7 +1562,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                     errors.push(error_msg);
 
                     if !json {
-                        println!("  ✗ Connection failed: {e}");
+                        safe_println!("  ✗ Connection failed: {e}");
                     }
                 }
             }
@@ -1550,13 +1573,13 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
             debug_result["url"] = serde_json::json!(url);
 
             if !json {
-                println!("  URL: {url}");
+                safe_println!("  URL: {url}");
             }
 
             // Test HTTP connection
             if !json {
-                println!();
-                println!("Connection Test:");
+                safe_println!();
+                safe_println!("Connection Test:");
             }
 
             match test_http_connection(&name, url, timeout).await {
@@ -1570,18 +1593,18 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                     debug_result["prompts"] = info.prompts.clone();
 
                     if !json {
-                        println!("  ✓ Connected successfully");
-                        println!();
-                        println!("Server Capabilities:");
+                        safe_println!("  ✓ Connected successfully");
+                        safe_println!();
+                        safe_println!("Server Capabilities:");
                         if let Some(caps) = info.capabilities.as_object() {
                             for (key, value) in caps {
-                                println!("  • {key}: {value}");
+                                safe_println!("  • {key}: {value}");
                             }
                         } else {
-                            println!("  (none reported)");
+                            safe_println!("  (none reported)");
                         }
-                        println!();
-                        println!(
+                        safe_println!();
+                        safe_println!(
                             "Available Tools: {}",
                             info.tools.as_array().map(|a| a.len()).unwrap_or(0)
                         );
@@ -1597,18 +1620,18 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                                     } else {
                                         desc.to_string()
                                     };
-                                    println!("  • {name}: {desc_short}");
+                                    safe_println!("  • {name}: {desc_short}");
                                 }
                             }
                             if tools.len() > 10 {
-                                println!("  ... and {} more", tools.len() - 10);
+                                safe_println!("  ... and {} more", tools.len() - 10);
                             }
                         }
-                        println!();
+                        safe_println!();
                         let resources_count =
                             info.resources.as_array().map(|a| a.len()).unwrap_or(0);
                         let prompts_count = info.prompts.as_array().map(|a| a.len()).unwrap_or(0);
-                        println!(
+                        safe_println!(
                             "Available Resources: {}{}",
                             resources_count,
                             if resources_count == 0 {
@@ -1617,7 +1640,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                                 ""
                             }
                         );
-                        println!(
+                        safe_println!(
                             "Available Prompts: {}{}",
                             prompts_count,
                             if prompts_count == 0 {
@@ -1637,7 +1660,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                     errors.push(error_msg);
 
                     if !json {
-                        println!("  ✗ Connection failed: {e}");
+                        safe_println!("  ✗ Connection failed: {e}");
                     }
                 }
             }
@@ -1645,8 +1668,8 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
             // Check OAuth status
             if test_auth {
                 if !json {
-                    println!();
-                    println!("OAuth Status:");
+                    safe_println!();
+                    safe_println!("OAuth Status:");
                 }
 
                 let auth_status = get_auth_status_for_display(&name, url)
@@ -1655,10 +1678,10 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                 debug_result["auth_status"] = serde_json::json!(auth_status);
 
                 if !json {
-                    println!("  {auth_status}");
+                    safe_println!("  {auth_status}");
 
                     if auth_status == "Not Authenticated" {
-                        println!("\n  Use 'cortex mcp auth {name}' to authenticate.");
+                        safe_println!("\n  Use 'cortex mcp auth {name}' to authenticate.");
                     }
                 }
             }
@@ -1666,7 +1689,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         _ => {
             errors.push(format!("Unknown transport type: {}", transport_type));
             if !json {
-                println!("  ✗ Unknown transport type: {transport_type}");
+                safe_println!("  ✗ Unknown transport type: {transport_type}");
             }
         }
     }
@@ -1678,12 +1701,12 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
 
     if json {
         let output = serde_json::to_string_pretty(&debug_result)?;
-        println!("{output}");
+        safe_println!("{output}");
     } else if !errors.is_empty() {
-        println!();
-        println!("Errors:");
+        safe_println!();
+        safe_println!("Errors:");
         for err in &errors {
-            println!("  ✗ {err}");
+            safe_println!("  ✗ {err}");
         }
     }
 
