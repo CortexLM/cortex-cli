@@ -13,7 +13,7 @@
 import { createSignal, createEffect, onMount, onCleanup, Show, For, createMemo, type JSX } from "solid-js";
 import type * as Monaco from "monaco-editor";
 import { MonacoManager } from "@/utils/monacoManager";
-import { Button, IconButton, Text, Badge, ListItem, EmptyState } from "@/components/ui";
+import { Button, IconButton, Text, Badge, EmptyState } from "@/components/ui";
 import { DiffNavigator, type DiffChange } from "./DiffNavigator";
 import { EditorSkeleton } from "./EditorSkeleton";
 import { Icon } from "../ui/Icon";
@@ -466,7 +466,7 @@ export function MultiFileDiffEditor(props: MultiFileDiffEditorProps) {
             <Text size="sm" style={{ "font-weight": "500" }}>
               {props.title || "Changed Files"}
             </Text>
-            <Badge variant="muted">{props.files.length}</Badge>
+            <Badge variant="default">{props.files.length}</Badge>
           </div>
           
           <div style={fileListStyle}>
@@ -549,9 +549,9 @@ export function MultiFileDiffEditor(props: MultiFileDiffEditorProps) {
         icon={<Icon name="chevron-up" />}
         size="sm"
         variant="ghost"
-        onClick={goToPrevious}
-        disabled={!hasPrevious() || props.disabled}
-        title="Previous Change (Alt+Up or F7)"
+        onClick={goToPreviousFile}
+        disabled={selectedIndex() === 0}
+        title="Previous File (Ctrl+Alt+PageUp)"
       />
             <Show when={currentFile()}>
               <Text size="sm" style={{ "font-weight": "500" }}>

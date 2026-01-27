@@ -845,6 +845,7 @@ export function TabBar(props: TabBarProps) {
   };
   
   // Available for future use: Close all tabs including pinned
+  // @ts-expect-error Reserved for future use
   const _handleCloseAllIncludingPinned = () => {
     editor.closeAllFiles(true);
   };
