@@ -21,6 +21,35 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 static CLEANUP_REGISTERED: AtomicBool = AtomicBool::new(false);
+static PANIC_HOOK_INSTALLED: AtomicBool = AtomicBool::new(false);
+
+/// Install a panic hook that suggests RUST_BACKTRACE for debugging.
+///
+/// This helps users provide useful bug reports by suggesting how to
+/// get a full stack trace. The hook is only installed once.
+pub fn install_panic_hook() {
+    // Only install once
+    if PANIC_HOOK_INSTALLED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+
+    let original_hook = std::panic::take_hook();
+
+    std::panic::set_hook(Box::new(move |panic_info| {
+        // Restore terminal state first
+        restore_terminal();
+
+        // Call original hook (prints the panic message)
+        original_hook(panic_info);
+
+        // Print helpful debugging information if RUST_BACKTRACE is not set
+        if std::env::var("RUST_BACKTRACE").is_err() {
+            eprintln!();
+            eprintln!("\x1b[1;33mTip:\x1b[0m For a full backtrace, run with RUST_BACKTRACE=1");
+            eprintln!("     For bug reports, please include the full output.");
+        }
+    }));
+}
 
 /// Install a Ctrl+C handler that restores the terminal before exiting.
 /// This ensures the cursor is visible and terminal state is restored

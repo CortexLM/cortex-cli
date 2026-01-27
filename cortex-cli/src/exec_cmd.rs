@@ -286,6 +286,55 @@ pub struct ExecCli {
     /// Verbose output (show tool calls, reasoning).
     #[arg(short = 'v', long = "verbose")]
     pub verbose: bool,
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // LLM Generation Parameters
+    // ═══════════════════════════════════════════════════════════════════════════
+    /// Temperature for generation (0.0-2.0).
+    /// Higher values make output more random, lower values more deterministic.
+    #[arg(short = 't', long = "temperature")]
+    pub temperature: Option<f32>,
+
+    /// Top-p (nucleus sampling) value (0.0-1.0).
+    /// Consider tokens with top_p probability mass.
+    #[arg(long = "top-p")]
+    pub top_p: Option<f32>,
+
+    /// Maximum tokens to generate in the response.
+    #[arg(long = "max-tokens")]
+    pub max_tokens: Option<u32>,
+
+    /// Frequency penalty (-2.0 to 2.0).
+    /// Positive values penalize tokens based on their frequency in the text so far,
+    /// decreasing the likelihood of repeating the same content verbatim.
+    #[arg(long = "frequency-penalty")]
+    pub frequency_penalty: Option<f32>,
+
+    /// Presence penalty (-2.0 to 2.0).
+    /// Positive values penalize new tokens based on whether they appear in the text so far,
+    /// increasing the likelihood of talking about new topics.
+    #[arg(long = "presence-penalty")]
+    pub presence_penalty: Option<f32>,
+
+    /// Stop sequences (can be specified multiple times).
+    /// Generation will stop when any of these sequences is encountered.
+    #[arg(long = "stop", action = clap::ArgAction::Append)]
+    pub stop_sequences: Vec<String>,
+
+    /// Request log probabilities for output tokens.
+    /// Returns the log probabilities of the most likely tokens (up to 5).
+    #[arg(long = "logprobs")]
+    pub logprobs: Option<u8>,
+
+    /// Number of completions to generate.
+    /// Returns multiple independent completions for the same prompt.
+    #[arg(short = 'n', long = "n")]
+    pub num_completions: Option<u32>,
+
+    /// Generate best_of completions and return the best one.
+    /// Must be greater than n if n is specified.
+    #[arg(long = "best-of")]
+    pub best_of: Option<u32>,
 }
 
 impl ExecCli {

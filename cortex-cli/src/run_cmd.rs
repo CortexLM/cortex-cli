@@ -151,6 +151,45 @@ pub struct RunCli {
     /// Timeout in seconds (0 for no timeout).
     #[arg(long = "timeout", default_value_t = 0)]
     pub timeout: u64,
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // LLM Generation Parameters
+    // ═══════════════════════════════════════════════════════════════════════════
+    /// Maximum tokens to generate in the response.
+    #[arg(long = "max-tokens")]
+    pub max_tokens: Option<u32>,
+
+    /// Frequency penalty (-2.0 to 2.0).
+    /// Positive values penalize tokens based on their frequency in the text so far,
+    /// decreasing the likelihood of repeating the same content verbatim.
+    #[arg(long = "frequency-penalty")]
+    pub frequency_penalty: Option<f32>,
+
+    /// Presence penalty (-2.0 to 2.0).
+    /// Positive values penalize new tokens based on whether they appear in the text so far,
+    /// increasing the likelihood of talking about new topics.
+    #[arg(long = "presence-penalty")]
+    pub presence_penalty: Option<f32>,
+
+    /// Stop sequences (can be specified multiple times).
+    /// Generation will stop when any of these sequences is encountered.
+    #[arg(long = "stop", action = clap::ArgAction::Append)]
+    pub stop_sequences: Vec<String>,
+
+    /// Request log probabilities for output tokens.
+    /// Returns the log probabilities of the most likely tokens (up to 5).
+    #[arg(long = "logprobs")]
+    pub logprobs: Option<u8>,
+
+    /// Number of completions to generate.
+    /// Returns multiple independent completions for the same prompt.
+    #[arg(long = "n")]
+    pub num_completions: Option<u32>,
+
+    /// Generate best_of completions and return the best one.
+    /// Must be greater than n if n is specified.
+    #[arg(long = "best-of")]
+    pub best_of: Option<u32>,
 }
 
 /// Tool display information for formatted output.

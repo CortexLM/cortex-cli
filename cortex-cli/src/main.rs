@@ -676,6 +676,9 @@ async fn main() -> Result<()> {
     // Install Ctrl+C handler to restore terminal state before exiting
     cortex_cli::install_cleanup_handler();
 
+    // Install panic hook that suggests RUST_BACKTRACE for debugging
+    cortex_cli::install_panic_hook();
+
     let cli = Cli::parse();
 
     // Initialize logging only for non-TUI commands
@@ -808,6 +811,31 @@ async fn main() -> Result<()> {
 
 async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Result<()> {
     use cortex_common::resolve_model_alias;
+    use std::io::IsTerminal;
+
+    // Check if stdin is a TTY before enabling TUI mode
+    // If stdin is piped, we cannot use raw mode safely
+    if !io::stdin().is_terminal() {
+        // When stdin is piped, fall back to run mode instead of TUI
+        // This prevents terminal raw mode corruption
+        bail!(
+            "Interactive TUI requires a terminal (stdin is not a TTY).\n\
+             For piped input, use 'cortex run' or 'cortex exec' instead:\n\
+             \n\
+             Examples:\n\
+             \x20 echo \"your prompt\" | cortex run\n\
+             \x20 cat prompt.txt | cortex exec\n\
+             \x20 cortex run \"your prompt\""
+        );
+    }
+
+    // Check if stdout is a TTY
+    if !io::stdout().is_terminal() {
+        bail!(
+            "Interactive TUI requires a terminal (stdout is not a TTY).\n\
+             For non-interactive output, use 'cortex run' or 'cortex exec' instead."
+        );
+    }
 
     let mut config = cortex_engine::Config::default();
 

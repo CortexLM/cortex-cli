@@ -111,8 +111,10 @@ impl ScrapeCommand {
             create_client_builder().redirect(reqwest::redirect::Policy::limited(10));
 
         // Override timeout if specified (0 means no timeout)
+        // Apply timeout to both connection phase and overall request
         if self.timeout > 0 {
-            client_builder = client_builder.timeout(Duration::from_secs(self.timeout));
+            let timeout = Duration::from_secs(self.timeout);
+            client_builder = client_builder.timeout(timeout).connect_timeout(timeout); // Ensure TCP connection respects timeout too
         }
 
         // Override user agent if specified
