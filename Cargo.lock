@@ -1489,6 +1489,7 @@ dependencies = [
  "cortex-app-server",
  "cortex-commands",
  "cortex-common",
+ "cortex-compact",
  "cortex-engine",
  "cortex-exec",
  "cortex-login",
@@ -1546,6 +1547,7 @@ dependencies = [
 name = "cortex-commands"
 version = "0.0.5"
 dependencies = [
+ "chrono",
  "dirs 6.0.0",
  "regex-lite",
  "serde",
@@ -1581,8 +1583,10 @@ dependencies = [
 name = "cortex-compact"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 1.0.69",
  "tokio",
  "tracing",
@@ -1603,6 +1607,8 @@ dependencies = [
  "opentui-text",
  "pulldown-cmark",
  "ratatui",
+ "serde",
+ "serde_json",
  "tokio",
  "tokio-test",
  "tracing",
@@ -2196,39 +2202,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "cortex-slack"
+name = "cortex-skills"
 version = "0.0.5"
 dependencies = [
  "anyhow",
- "async-trait",
- "axum 0.8.8",
- "base64 0.22.1",
  "chrono",
- "cortex-agents",
- "cortex-common",
- "cortex-keyring-store",
- "futures",
- "hex",
- "hmac",
- "hyper 1.8.1",
- "reqwest 0.12.28",
- "secrecy 0.10.3",
+ "dashmap 6.1.0",
+ "dirs 6.0.0",
+ "glob",
+ "notify",
  "serde",
  "serde_json",
- "sha2",
  "tempfile",
  "thiserror 2.0.18",
  "tokio",
- "tokio-stream",
- "tokio-test",
- "tokio-tungstenite 0.24.0",
- "tower 0.5.3",
- "tower-http 0.6.8",
+ "toml 0.8.2",
  "tracing",
- "url",
- "urlencoding",
- "uuid",
- "wiremock",
 ]
 
 [[package]]
@@ -9934,9 +9923,7 @@ checksum = "edc5f74e248dc973e0dbb7b74c7e0d6fcc301c694ff50049504004ef4d0cdcd9"
 dependencies = [
  "futures-util",
  "log",
- "native-tls",
  "tokio",
- "tokio-native-tls",
  "tungstenite 0.24.0",
 ]
 
@@ -10150,7 +10137,6 @@ checksum = "ebe5ef63511595f1344e2d5cfa636d973292adc0eec1f0ad45fae9f0851ab1d4"
 dependencies = [
  "futures-core",
  "futures-util",
- "hdrhistogram",
  "indexmap 2.13.0",
  "pin-project-lite",
  "slab",
@@ -10190,22 +10176,16 @@ version = "0.6.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4e6559d53cc268e5031cd8429d05415bc4cb4aefc4aa5d6cc35fbf5b924a1f8"
 dependencies = [
- "async-compression",
  "bitflags 2.10.0",
  "bytes",
- "futures-core",
  "futures-util",
  "http 1.4.0",
  "http-body 1.0.1",
  "iri-string",
  "pin-project-lite",
- "tokio",
- "tokio-util",
  "tower 0.5.3",
  "tower-layer",
  "tower-service",
- "tracing",
- "uuid",
 ]
 
 [[package]]
@@ -10487,7 +10467,6 @@ dependencies = [
  "http 1.4.0",
  "httparse",
  "log",
- "native-tls",
  "rand 0.8.5",
  "sha1",
  "thiserror 1.0.69",

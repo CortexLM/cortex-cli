@@ -17,10 +17,31 @@
 //! ];
 //! let dag = hydrator.hydrate_from_specs(&tasks)?;
 //! ```
+//!
+//! # Session Restoration
+//!
+//! The module also provides session restoration for resuming work:
+//!
+//! ```rust,ignore
+//! use cortex_agents::task::hydration::{SessionHydrator, StaleTaskChecker};
+//! use cortex_agents::task::persistence::DagStore;
+//!
+//! let store = DagStore::new("/path/to/store");
+//! let hydrator = SessionHydrator::new(store);
+//!
+//! // Restore a previous session, resetting in-progress tasks
+//! let dag = hydrator.restore_session("old-session", "new-session").await?;
+//!
+//! // Check for stale tasks (files modified since completion)
+//! let stale = StaleTaskChecker::check_stale_tasks(&dag).await;
+//! ```
 
 use super::dag::{DagError, DagResult, Task, TaskDag, TaskId, TaskStatus};
+use super::persistence::{DagStore, PersistenceError};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::path::Path;
+use thiserror::Error;
 
 /// A task specification for hydration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -305,6 +326,314 @@ impl DagBuilder {
     /// Build the DAG with custom hydrator settings.
     pub fn build_with(self, hydrator: &DagHydrator) -> DagResult<TaskDag> {
         hydrator.hydrate_from_specs(&self.specs)
+    }
+}
+
+/// Errors for session hydration.
+#[derive(Debug, Error)]
+pub enum SessionHydrationError {
+    /// Persistence error.
+    #[error("Persistence error: {0}")]
+    Persistence(#[from] PersistenceError),
+
+    /// DAG error.
+    #[error("DAG error: {0}")]
+    Dag(#[from] DagError),
+
+    /// Session not found.
+    #[error("Session not found: {0}")]
+    SessionNotFound(String),
+
+    /// IO error.
+    #[error("IO error: {0}")]
+    Io(#[from] std::io::Error),
+}
+
+/// Result type for session hydration.
+pub type SessionHydrationResult<T> = std::result::Result<T, SessionHydrationError>;
+
+/// Hydrator for restoring DAG state from previous sessions.
+///
+/// This handles session continuity, including:
+/// - Restoring DAG state from storage
+/// - Resetting in-progress tasks to pending (since they weren't completed)
+/// - Optionally checking for stale tasks
+///
+/// # Example
+///
+/// ```rust,ignore
+/// use cortex_agents::task::hydration::SessionHydrator;
+/// use cortex_agents::task::persistence::DagStore;
+///
+/// let store = DagStore::new("/path/to/store");
+/// let hydrator = SessionHydrator::new(store);
+///
+/// // Restore previous session
+/// let dag = hydrator.restore_session("old-session", "new-session").await?;
+/// ```
+pub struct SessionHydrator {
+    /// Storage backend.
+    store: DagStore,
+    /// Whether to reset running tasks to pending.
+    reset_running: bool,
+    /// Whether to check for stale tasks.
+    check_stale: bool,
+    /// Base path for stale task checking.
+    workspace_path: Option<std::path::PathBuf>,
+}
+
+impl SessionHydrator {
+    /// Create a new session hydrator.
+    pub fn new(store: DagStore) -> Self {
+        Self {
+            store,
+            reset_running: true,
+            check_stale: false,
+            workspace_path: None,
+        }
+    }
+
+    /// Set whether to reset running tasks to pending.
+    pub fn with_reset_running(mut self, reset: bool) -> Self {
+        self.reset_running = reset;
+        self
+    }
+
+    /// Enable stale task checking.
+    pub fn with_stale_check(mut self, workspace_path: impl Into<std::path::PathBuf>) -> Self {
+        self.check_stale = true;
+        self.workspace_path = Some(workspace_path.into());
+        self
+    }
+
+    /// Restore a DAG from a previous session.
+    ///
+    /// This loads the DAG, resets in-progress tasks to pending,
+    /// and optionally saves it with a new session ID.
+    pub async fn restore_session(
+        &self,
+        old_session_id: &str,
+        new_session_id: Option<&str>,
+    ) -> SessionHydrationResult<TaskDag> {
+        // Load the existing DAG
+        let mut dag = self.store.load(old_session_id).await.map_err(|e| match e {
+            PersistenceError::NotFound(id) => SessionHydrationError::SessionNotFound(id),
+            other => SessionHydrationError::Persistence(other),
+        })?;
+
+        // Reset running tasks to pending
+        if self.reset_running {
+            self.reset_running_tasks(&mut dag);
+        }
+
+        // Check for stale tasks if enabled
+        if self.check_stale {
+            if let Some(ref workspace) = self.workspace_path {
+                let stale =
+                    StaleTaskChecker::check_stale_tasks_with_workspace(&dag, workspace).await;
+                for task_id in stale {
+                    self.mark_stale(&mut dag, task_id);
+                }
+            }
+        }
+
+        // Save with new session ID if provided
+        if let Some(new_id) = new_session_id {
+            self.store.save(new_id, &dag).await?;
+        }
+
+        Ok(dag)
+    }
+
+    /// Reset all running tasks to pending.
+    fn reset_running_tasks(&self, dag: &mut TaskDag) {
+        let running_ids: Vec<TaskId> = dag
+            .all_tasks()
+            .filter(|t| t.status == TaskStatus::Running)
+            .filter_map(|t| t.id)
+            .collect();
+
+        for id in running_ids {
+            if let Some(task) = dag.get_task_mut(id) {
+                task.status = TaskStatus::Ready;
+                task.agent_id = None;
+            }
+        }
+    }
+
+    /// Mark a task as stale by resetting it to pending.
+    fn mark_stale(&self, dag: &mut TaskDag, task_id: TaskId) {
+        if let Some(task) = dag.get_task_mut(task_id) {
+            if task.status == TaskStatus::Completed {
+                task.status = TaskStatus::Ready;
+                task.result = None;
+                task.metadata
+                    .insert("was_stale".to_string(), serde_json::json!(true));
+            }
+        }
+    }
+
+    /// List available sessions.
+    pub async fn list_sessions(&self) -> SessionHydrationResult<Vec<String>> {
+        Ok(self.store.list().await?)
+    }
+
+    /// Check if a session exists.
+    pub fn session_exists(&self, session_id: &str) -> bool {
+        self.store.exists(session_id)
+    }
+}
+
+/// Information about a stale task.
+#[derive(Debug, Clone)]
+pub struct StaleTaskInfo {
+    /// Task ID.
+    pub task_id: TaskId,
+    /// Task name.
+    pub task_name: String,
+    /// Files that were modified.
+    pub modified_files: Vec<String>,
+}
+
+/// Checker for detecting stale tasks.
+///
+/// A task is considered stale if:
+/// - It was completed, but
+/// - One of its affected files has been modified since completion
+///
+/// This is useful for detecting when external changes have invalidated
+/// previous work and tasks need to be re-run.
+pub struct StaleTaskChecker;
+
+impl StaleTaskChecker {
+    /// Check for stale tasks in a DAG.
+    ///
+    /// Returns a list of task IDs that are potentially stale.
+    /// This uses the affected_files metadata to check file modification times.
+    pub async fn check_stale_tasks(dag: &TaskDag) -> Vec<TaskId> {
+        Self::check_stale_tasks_with_workspace(dag, Path::new(".")).await
+    }
+
+    /// Check for stale tasks with a specific workspace path.
+    pub async fn check_stale_tasks_with_workspace(dag: &TaskDag, workspace: &Path) -> Vec<TaskId> {
+        let mut stale = Vec::new();
+
+        for task in dag.all_tasks() {
+            // Only check completed tasks
+            if task.status != TaskStatus::Completed {
+                continue;
+            }
+
+            let task_id = match task.id {
+                Some(id) => id,
+                None => continue,
+            };
+
+            // Get completion time from metadata if available
+            let completion_time = task
+                .metadata
+                .get("completed_at")
+                .and_then(|v| v.as_str())
+                .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+                .map(|dt| dt.with_timezone(&chrono::Utc));
+
+            // Check each affected file
+            for file in &task.affected_files {
+                let file_path = workspace.join(file);
+
+                if let Ok(metadata) = tokio::fs::metadata(&file_path).await {
+                    if let Ok(modified) = metadata.modified() {
+                        // If we have a completion time, compare
+                        if let Some(completed) = completion_time {
+                            let modified_time: chrono::DateTime<chrono::Utc> = modified.into();
+                            if modified_time > completed {
+                                stale.push(task_id);
+                                break;
+                            }
+                        } else {
+                            // No completion time, can't determine staleness
+                            // For now, assume not stale
+                        }
+                    }
+                }
+            }
+        }
+
+        stale
+    }
+
+    /// Get detailed information about stale tasks.
+    pub async fn get_stale_task_info(dag: &TaskDag, workspace: &Path) -> Vec<StaleTaskInfo> {
+        let mut results = Vec::new();
+
+        for task in dag.all_tasks() {
+            if task.status != TaskStatus::Completed {
+                continue;
+            }
+
+            let task_id = match task.id {
+                Some(id) => id,
+                None => continue,
+            };
+
+            let completion_time = task
+                .metadata
+                .get("completed_at")
+                .and_then(|v| v.as_str())
+                .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+                .map(|dt| dt.with_timezone(&chrono::Utc));
+
+            let mut modified_files = Vec::new();
+
+            for file in &task.affected_files {
+                let file_path = workspace.join(file);
+
+                if let Ok(metadata) = tokio::fs::metadata(&file_path).await {
+                    if let Ok(modified) = metadata.modified() {
+                        if let Some(completed) = completion_time {
+                            let modified_time: chrono::DateTime<chrono::Utc> = modified.into();
+                            if modified_time > completed {
+                                modified_files.push(file.clone());
+                            }
+                        }
+                    }
+                }
+            }
+
+            if !modified_files.is_empty() {
+                results.push(StaleTaskInfo {
+                    task_id,
+                    task_name: task.name.clone(),
+                    modified_files,
+                });
+            }
+        }
+
+        results
+    }
+}
+
+/// Configuration for session restoration behavior.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SessionRestoreConfig {
+    /// Whether to reset running tasks to pending.
+    pub reset_running: bool,
+    /// Whether to check for stale tasks.
+    pub check_stale: bool,
+    /// Whether to invalidate stale tasks.
+    pub invalidate_stale: bool,
+    /// Maximum age of a session to consider for restoration (seconds).
+    pub max_session_age: Option<u64>,
+}
+
+impl Default for SessionRestoreConfig {
+    fn default() -> Self {
+        Self {
+            reset_running: true,
+            check_stale: true,
+            invalidate_stale: false,
+            max_session_age: Some(86400), // 24 hours
+        }
     }
 }
 

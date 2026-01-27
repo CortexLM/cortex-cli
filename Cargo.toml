@@ -66,6 +66,7 @@ members = [
     "cortex-migrations",
     "cortex-experimental",
     "cortex-commands",
+    "cortex-skills",
     
     # CLI - Features (Phase 3 - Codex-inspired)
     "cortex-collab",
@@ -221,6 +222,7 @@ cortex-linux-sandbox = { path = "cortex-linux-sandbox" }
 cortex-windows-sandbox = { path = "cortex-windows-sandbox" }
 cortex-lmstudio = { path = "cortex-lmstudio" }
 cortex-ollama = { path = "cortex-ollama" }
+cortex-skills = { path = "cortex-skills" }
 
 # Phase 3 - Codex-inspired crates
 cortex-collab = { path = "cortex-collab" }
