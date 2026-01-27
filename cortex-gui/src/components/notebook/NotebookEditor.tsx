@@ -2402,7 +2402,7 @@ export function NotebookEditor(props: NotebookEditorProps) {
   };
 
   // Search navigation and replacement handlers
-  const navigateToCell = (cellId: string, position?: { line: number; column: number }) => {
+  const navigateToCell = (cellId: string, _position?: { line: number; column: number }) => {
     setActiveCellId(cellId);
     
     // Scroll the cell into view

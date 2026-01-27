@@ -246,7 +246,7 @@ export function Notification(props: NotificationProps) {
               }}
             >
               <For each={props.notification.actions}>
-                {(action, index) => (
+                {(action) => (
                   <button
                     style={{
                       width: "fit-content",
