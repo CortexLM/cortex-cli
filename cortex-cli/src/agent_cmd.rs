@@ -1013,6 +1013,46 @@ async fn run_create(args: CreateArgs) -> Result<()> {
         bail!("Agent name must contain only alphanumeric characters, hyphens, and underscores");
     }
 
+    // Check for reserved command names that would conflict with cortex CLI commands
+    let reserved_names = [
+        "help",
+        "version",
+        "run",
+        "exec",
+        "login",
+        "logout",
+        "mcp",
+        "agent",
+        "resume",
+        "sessions",
+        "export",
+        "import",
+        "config",
+        "serve",
+        "models",
+        "upgrade",
+        "uninstall",
+        "stats",
+        "github",
+        "pr",
+        "scrape",
+        "acp",
+        "debug",
+        "servers",
+        "sandbox",
+        "completion",
+        "features",
+    ];
+    let name_lower = name.to_lowercase();
+    if reserved_names.contains(&name_lower.as_str()) {
+        bail!(
+            "Error: '{}' is a reserved command name and cannot be used as an agent name.\n\
+            Reserved names: {}",
+            name,
+            reserved_names.join(", ")
+        );
+    }
+
     // Get description
     let description = if let Some(ref d) = args.description {
         d.clone()

@@ -659,6 +659,11 @@ async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Resu
 
     // Apply model override if specified, resolving alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
     if let Some(ref model) = args.model {
+        if model.trim().is_empty() {
+            bail!(
+                "Error: Model name cannot be empty. Please provide a valid model name (e.g., 'gpt-4', 'claude-sonnet-4-20250514')."
+            );
+        }
         config.model = resolve_model_alias(model).to_string();
     }
 

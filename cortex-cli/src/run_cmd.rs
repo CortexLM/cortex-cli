@@ -21,14 +21,41 @@
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, ValueEnum};
+use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::fs::Metadata;
 use std::io::{self, BufRead, IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 use std::time::Duration;
 
 /// Maximum file size for attachments (10MB)
 const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
+
+/// Regex patterns to match and strip thinking/reasoning tags from model output.
+/// Matches common patterns like <thinking>...</thinking>, <reasoning>...</reasoning>, etc.
+/// Uses lazy initialization to compile the regexes only once.
+static THINKING_TAG_REGEXES: LazyLock<Vec<Regex>> = LazyLock::new(|| {
+    vec![
+        Regex::new(r"(?s)<thinking>.*?</thinking>").expect("Invalid thinking tag regex"),
+        Regex::new(r"(?s)<reasoning>.*?</reasoning>").expect("Invalid reasoning tag regex"),
+        Regex::new(r"(?s)<thought>.*?</thought>").expect("Invalid thought tag regex"),
+        Regex::new(r"(?s)<internal_monologue>.*?</internal_monologue>")
+            .expect("Invalid internal_monologue tag regex"),
+    ]
+});
+
+/// Strip thinking/reasoning tags from model output.
+///
+/// This filters out internal chain-of-thought reasoning that some models
+/// include in their output wrapped in tags like <thinking>...</thinking>.
+fn strip_thinking_tags(text: &str) -> String {
+    let mut result = text.to_string();
+    for regex in THINKING_TAG_REGEXES.iter() {
+        result = regex.replace_all(&result, "").to_string();
+    }
+    result.trim().to_string()
+}
 
 use cortex_common::resolve_model_alias;
 use cortex_engine::rollout::get_rollout_path;
@@ -139,6 +166,11 @@ pub struct RunCli {
     /// Copy the final AI response to the system clipboard.
     #[arg(short = 'C', long = "copy")]
     pub copy: bool,
+
+    /// Show internal thinking/reasoning tags in output.
+    /// By default, tags like <thinking>...</thinking> are filtered out.
+    #[arg(long = "show-thinking", default_value_t = false)]
+    pub show_thinking: bool,
 
     /// Working directory override.
     #[arg(long = "cwd", value_name = "DIR")]
@@ -479,6 +511,11 @@ impl RunCli {
 
         // Resolve model alias if provided (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
         if let Some(ref model) = self.model {
+            if model.trim().is_empty() {
+                bail!(
+                    "Error: Model name cannot be empty. Please provide a valid model name (e.g., 'gpt-4', 'claude-sonnet-4-20250514')."
+                );
+            }
             config.model = resolve_model_alias(model).to_string();
         }
 
@@ -746,17 +783,33 @@ impl RunCli {
             );
         }
 
+        // Filter thinking tags from output unless --show-thinking is set
+        let display_message = if self.show_thinking {
+            final_message.clone()
+        } else {
+            strip_thinking_tags(&final_message)
+        };
+
         // Final output handling
         if self.stream && streaming_started {
-            println!();
+            // For streaming mode, we already printed content but may need to clean up
+            // Note: Thinking tags might span multiple deltas, so we print a cleaned version
+            // if the streamed content contained thinking tags
+            if !self.show_thinking && display_message != final_message {
+                // Clear line and reprint cleaned message
+                println!();
+                println!("{}", display_message);
+            } else {
+                println!();
+            }
             if is_terminal {
                 println!();
             }
-        } else if !self.stream && !is_json && !final_message.is_empty() {
+        } else if !self.stream && !is_json && !display_message.is_empty() {
             if is_terminal {
                 println!();
             }
-            println!("{}", final_message);
+            println!("{}", display_message);
             if is_terminal {
                 println!();
             }
@@ -767,7 +820,7 @@ impl RunCli {
             let result = serde_json::json!({
                 "type": "result",
                 "session_id": session_id,
-                "message": final_message,
+                "message": display_message,
                 "events": event_count,
                 "success": !error_occurred,
             });
@@ -775,8 +828,8 @@ impl RunCli {
         }
 
         // Copy to clipboard if requested
-        if self.copy && !final_message.is_empty() {
-            if copy_to_clipboard(&final_message).is_ok() {
+        if self.copy && !display_message.is_empty() {
+            if copy_to_clipboard(&display_message).is_ok() {
                 if is_terminal {
                     println!(
                         "{}~{} Response copied to clipboard",
@@ -1164,5 +1217,46 @@ mod tests {
                 cmd
             );
         }
+    }
+
+    #[test]
+    fn test_strip_thinking_tags() {
+        // Test basic thinking tag removal
+        let input = "<thinking>Let me think about this...</thinking>The answer is 42.";
+        assert_eq!(strip_thinking_tags(input), "The answer is 42.");
+
+        // Test reasoning tag removal
+        let input = "<reasoning>Step 1: analyze\nStep 2: solve</reasoning>Result: success";
+        assert_eq!(strip_thinking_tags(input), "Result: success");
+
+        // Test multiline thinking tags
+        let input =
+            "<thinking>\nLet me break this down:\n- Point 1\n- Point 2\n</thinking>\nFinal answer.";
+        assert_eq!(strip_thinking_tags(input), "Final answer.");
+
+        // Test no tags - should return unchanged
+        let input = "Just a normal response.";
+        assert_eq!(strip_thinking_tags(input), "Just a normal response.");
+
+        // Test multiple thinking tags
+        let input =
+            "<thinking>First thought</thinking>Middle<thinking>Second thought</thinking>End";
+        assert_eq!(strip_thinking_tags(input), "MiddleEnd");
+
+        // Test thought tag
+        let input = "<thought>Internal monologue</thought>Output";
+        assert_eq!(strip_thinking_tags(input), "Output");
+
+        // Test internal_monologue tag
+        let input = "<internal_monologue>Hidden reasoning</internal_monologue>Visible response";
+        assert_eq!(strip_thinking_tags(input), "Visible response");
+
+        // Test empty input
+        let input = "";
+        assert_eq!(strip_thinking_tags(input), "");
+
+        // Test only thinking tags
+        let input = "<thinking>Only thinking content</thinking>";
+        assert_eq!(strip_thinking_tags(input), "");
     }
 }

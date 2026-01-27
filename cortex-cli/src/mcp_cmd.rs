@@ -768,10 +768,41 @@ async fn run_add(args: AddArgs) -> Result<()> {
             }
 
             let mut command_parts = stdio.command.into_iter();
-            let command_bin = command_parts
+            let command_bin_raw = command_parts
                 .next()
                 .ok_or_else(|| anyhow::anyhow!("command is required"))?;
-            let command_args: Vec<String> = command_parts.collect();
+
+            // Expand tilde in command path (e.g., ~/script.sh -> /home/user/script.sh)
+            let command_bin = if command_bin_raw.starts_with("~/") {
+                if let Some(home) = dirs::home_dir() {
+                    home.join(&command_bin_raw[2..])
+                        .to_string_lossy()
+                        .to_string()
+                } else {
+                    tracing::warn!(
+                        "Could not expand ~ in command path (home directory not found): {}",
+                        command_bin_raw
+                    );
+                    command_bin_raw
+                }
+            } else {
+                command_bin_raw
+            };
+
+            // Also expand tilde in command arguments
+            let command_args: Vec<String> = command_parts
+                .map(|arg| {
+                    if arg.starts_with("~/") {
+                        if let Some(home) = dirs::home_dir() {
+                            home.join(&arg[2..]).to_string_lossy().to_string()
+                        } else {
+                            arg
+                        }
+                    } else {
+                        arg
+                    }
+                })
+                .collect();
 
             // Sanitize command_bin for TOML (escape special characters)
             let command_bin_escaped = command_bin.replace('\\', "\\\\").replace('"', "\\\"");
@@ -1597,7 +1628,37 @@ async fn test_stdio_connection(
         .stdout
         .take()
         .ok_or_else(|| anyhow::anyhow!("Failed to get stdout"))?;
-    let mut reader = BufReader::new(stdout);
+    let stderr = child
+        .stderr
+        .take()
+        .ok_or_else(|| anyhow::anyhow!("Failed to get stderr"))?;
+    let mut stdout_reader = BufReader::new(stdout);
+    let mut stderr_reader = BufReader::new(stderr);
+
+    // Spawn a task to collect stderr output for debugging
+    let stderr_handle = tokio::spawn(async move {
+        let mut stderr_output = String::new();
+        let mut line = String::new();
+        // Read stderr with a short timeout for each line
+        while let Ok(Ok(n)) = timeout(
+            Duration::from_millis(100),
+            stderr_reader.read_line(&mut line),
+        )
+        .await
+        {
+            if n == 0 {
+                break;
+            }
+            stderr_output.push_str(&line);
+            line.clear();
+            // Limit stderr collection to prevent memory issues
+            if stderr_output.len() > 4096 {
+                stderr_output.push_str("\n... (stderr truncated)");
+                break;
+            }
+        }
+        stderr_output
+    });
 
     // Send initialize request
     let init_request = serde_json::json!({
@@ -1622,14 +1683,49 @@ async fn test_stdio_connection(
     let mut response_line = String::new();
     let read_result = timeout(
         Duration::from_secs(timeout_secs),
-        reader.read_line(&mut response_line),
+        stdout_reader.read_line(&mut response_line),
     )
-    .await
-    .map_err(|_| anyhow::anyhow!("Connection timed out after {} seconds", timeout_secs))?
-    .with_context(|| "Failed to read response")?;
+    .await;
+
+    // Check for timeout and include stderr output in error message
+    let read_result = match read_result {
+        Ok(result) => result,
+        Err(_) => {
+            // Timeout occurred - collect stderr for debugging
+            let stderr_output = stderr_handle.await.unwrap_or_default();
+            let _ = child.kill().await;
+            if stderr_output.is_empty() {
+                bail!(
+                    "Connection timed out after {} seconds waiting for server initialization.\n\
+                    The server may be hanging during startup.",
+                    timeout_secs
+                );
+            } else {
+                bail!(
+                    "Connection timed out after {} seconds.\n\
+                    Server stderr output:\n{}",
+                    timeout_secs,
+                    stderr_output.trim()
+                );
+            }
+        }
+    };
+
+    let read_result = read_result.with_context(|| "Failed to read response")?;
 
     if read_result == 0 {
-        bail!("Server closed connection without response");
+        // Server closed without response - check stderr for errors
+        let stderr_output = stderr_handle.await.unwrap_or_default();
+        let _ = child.kill().await;
+        if stderr_output.is_empty() {
+            bail!("Server closed connection without response");
+        } else {
+            bail!(
+                "Server closed connection without response.\n\
+                Server stderr output:\n{}",
+                stderr_output.trim()
+            );
+        }
     }
 
     let response: serde_json::Value =
@@ -1662,7 +1758,11 @@ async fn test_stdio_connection(
     stdin.flush().await?;
 
     let mut tools_line = String::new();
-    let _ = timeout(Duration::from_secs(5), reader.read_line(&mut tools_line)).await;
+    let _ = timeout(
+        Duration::from_secs(5),
+        stdout_reader.read_line(&mut tools_line),
+    )
+    .await;
     let tools = if !tools_line.is_empty() {
         serde_json::from_str::<serde_json::Value>(&tools_line)
             .ok()
@@ -1686,7 +1786,7 @@ async fn test_stdio_connection(
     let mut resources_line = String::new();
     let _ = timeout(
         Duration::from_secs(5),
-        reader.read_line(&mut resources_line),
+        stdout_reader.read_line(&mut resources_line),
     )
     .await;
     let resources = if !resources_line.is_empty() {
@@ -1710,7 +1810,11 @@ async fn test_stdio_connection(
     stdin.flush().await?;
 
     let mut prompts_line = String::new();
-    let _ = timeout(Duration::from_secs(5), reader.read_line(&mut prompts_line)).await;
+    let _ = timeout(
+        Duration::from_secs(5),
+        stdout_reader.read_line(&mut prompts_line),
+    )
+    .await;
     let prompts = if !prompts_line.is_empty() {
         serde_json::from_str::<serde_json::Value>(&prompts_line)
             .ok()

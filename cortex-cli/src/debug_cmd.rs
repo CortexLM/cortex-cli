@@ -432,11 +432,20 @@ struct FileMetadata {
     is_symlink: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     symlink_target: Option<String>,
+    /// Whether the symlink target exists (only for symlinks)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    symlink_target_exists: Option<bool>,
+    /// Whether this is a symlink loop (circular symlink reference)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    is_symlink_loop: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     modified: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     created: Option<String>,
     readonly: bool,
+    /// Whether this is a special file (e.g., /dev/fd for process substitution)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    is_special_path: Option<bool>,
 }
 
 async fn run_file(args: FileArgs) -> Result<()> {
@@ -446,11 +455,32 @@ async fn run_file(args: FileArgs) -> Result<()> {
         std::env::current_dir()?.join(&args.path)
     };
 
-    let exists = path.exists();
+    // Check for special paths like /dev/fd (process substitution)
+    let path_str = path.to_string_lossy();
+    let is_special_path = path_str.starts_with("/dev/fd/")
+        || path_str.starts_with("/proc/")
+        || path_str.starts_with("/dev/null")
+        || path_str.starts_with("/dev/zero")
+        || path_str.starts_with("/dev/random")
+        || path_str.starts_with("/dev/urandom");
 
-    let (metadata, error) = if exists {
-        match std::fs::metadata(&path) {
+    // Use symlink_metadata to check if the symlink itself exists
+    // (not following to the target)
+    let symlink_meta = std::fs::symlink_metadata(&path);
+    let symlink_exists = symlink_meta.is_ok();
+
+    // Check if the target exists (follows symlinks)
+    let target_exists = path.exists();
+
+    // Determine exists based on whether the path itself exists
+    // For symlinks, the symlink exists even if target doesn't
+    let exists = symlink_exists;
+
+    let (metadata, error) = if symlink_exists {
+        match symlink_meta {
             Ok(meta) => {
+                let is_symlink = meta.file_type().is_symlink();
+
                 let modified = meta
                     .modified()
                     .ok()
@@ -460,13 +490,39 @@ async fn run_file(args: FileArgs) -> Result<()> {
                     .ok()
                     .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339());
 
-                // Get symlink target if applicable
-                let symlink_target = if meta.file_type().is_symlink() {
-                    std::fs::read_link(&path)
+                // Get symlink target and check for loops
+                let (symlink_target, symlink_target_exists, is_symlink_loop) = if is_symlink {
+                    let target = std::fs::read_link(&path)
                         .ok()
-                        .map(|p| p.to_string_lossy().to_string())
+                        .map(|p| p.to_string_lossy().to_string());
+
+                    // Check for symlink loops by trying to canonicalize
+                    let is_loop = match std::fs::canonicalize(&path) {
+                        Ok(_) => false,
+                        Err(e) => {
+                            // Error code 40 is ELOOP on Linux (too many symlink levels)
+                            e.raw_os_error() == Some(40)
+                                || e.to_string().to_lowercase().contains("loop")
+                                || e.to_string().to_lowercase().contains("too many levels")
+                        }
+                    };
+
+                    (target, Some(target_exists), Some(is_loop))
                 } else {
-                    None
+                    (None, None, None)
+                };
+
+                // For symlinks, get the target's file type info (if target exists)
+                let (is_file, is_dir) = if is_symlink && target_exists {
+                    match std::fs::metadata(&path) {
+                        Ok(target_meta) => (target_meta.is_file(), target_meta.is_dir()),
+                        Err(_) => (false, false),
+                    }
+                } else if is_symlink {
+                    // Symlink exists but target doesn't
+                    (false, false)
+                } else {
+                    (meta.is_file(), meta.is_dir())
                 };
 
                 // Check if the current user can actually write to the file
@@ -476,13 +532,16 @@ async fn run_file(args: FileArgs) -> Result<()> {
                 (
                     Some(FileMetadata {
                         size: meta.len(),
-                        is_file: meta.is_file(),
-                        is_dir: meta.is_dir(),
-                        is_symlink: meta.file_type().is_symlink(),
+                        is_file,
+                        is_dir,
+                        is_symlink,
                         symlink_target,
+                        symlink_target_exists,
+                        is_symlink_loop,
                         modified,
                         created,
                         readonly,
+                        is_special_path: if is_special_path { Some(true) } else { None },
                     }),
                     None,
                 )
@@ -545,6 +604,31 @@ async fn run_file(args: FileArgs) -> Result<()> {
                 }
             );
             println!("  Readonly: {}", meta.readonly);
+
+            // Show symlink-specific information
+            if meta.is_symlink {
+                if let Some(ref target) = meta.symlink_target {
+                    println!("  Symlink Target: {}", target);
+                }
+                if let Some(target_exists) = meta.symlink_target_exists {
+                    if !target_exists {
+                        println!("  Target Exists: false (BROKEN SYMLINK)");
+                    } else {
+                        println!("  Target Exists: true");
+                    }
+                }
+                if let Some(is_loop) = meta.is_symlink_loop {
+                    if is_loop {
+                        println!("  Symlink Loop: true (CIRCULAR REFERENCE DETECTED)");
+                    }
+                }
+            }
+
+            // Show special path warning
+            if meta.is_special_path == Some(true) {
+                println!("  Special Path: true (e.g., /dev/fd from process substitution)");
+            }
+
             if let Some(ref modified) = meta.modified {
                 println!("  Modified: {}", modified);
             }

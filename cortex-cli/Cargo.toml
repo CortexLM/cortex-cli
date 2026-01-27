@@ -64,6 +64,9 @@ tar = "0.4"
 # For scrape command (HTML parsing)
 scraper = "0.22"
 
+# For thinking tag filtering regex
+regex = { workspace = true }
+
 # For mDNS service discovery
 hostname = { workspace = true }
 
