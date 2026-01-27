@@ -14,6 +14,7 @@
 
 #![deny(clippy::print_stdout, clippy::print_stderr)]
 
+pub mod admin;
 pub mod api;
 pub mod auth;
 pub mod config;
@@ -23,9 +24,11 @@ pub mod handlers;
 pub mod mdns;
 pub mod middleware;
 pub mod session_manager;
+pub mod share;
 pub mod state;
 pub mod storage;
 pub mod streaming;
+pub mod tasks;
 pub mod terminal_streaming;
 pub mod tools;
 pub mod websocket;
@@ -116,7 +119,9 @@ where
 pub fn create_router(state: AppState) -> Router {
     let api_routes = api::routes()
         .merge(websocket::routes())
-        .merge(streaming::routes());
+        .merge(streaming::routes())
+        .merge(share::routes())
+        .merge(admin::routes());
 
     Router::new()
         .nest("/api/v1", api_routes)

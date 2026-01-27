@@ -64,6 +64,10 @@ pub enum AppError {
     /// Feature not implemented.
     #[error("Not implemented: {0}")]
     NotImplemented(String),
+
+    /// Resource gone (expired).
+    #[error("Gone: {0}")]
+    Gone(String),
 }
 
 impl AppError {
@@ -84,6 +88,7 @@ impl AppError {
             Self::BadRequest(_) => StatusCode::BAD_REQUEST,
             Self::Unavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
             Self::NotImplemented(_) => StatusCode::NOT_IMPLEMENTED,
+            Self::Gone(_) => StatusCode::GONE,
         }
     }
 
@@ -104,6 +109,7 @@ impl AppError {
             Self::BadRequest(_) => "bad_request",
             Self::Unavailable(_) => "service_unavailable",
             Self::NotImplemented(_) => "not_implemented",
+            Self::Gone(_) => "gone",
         }
     }
 }
