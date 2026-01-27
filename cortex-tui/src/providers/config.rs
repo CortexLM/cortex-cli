@@ -280,8 +280,12 @@ impl CortexConfig {
     }
 
     /// Gets the API key/token (for compatibility).
+    ///
+    /// Uses the centralized auth module to check:
+    /// 1. CORTEX_AUTH_TOKEN environment variable
+    /// 2. System keyring (via cortex_login)
     pub fn get_api_key(&self, _provider_id: &str) -> Option<String> {
-        std::env::var("CORTEX_AUTH_TOKEN").ok()
+        cortex_engine::auth_token::get_auth_token(None).ok()
     }
 
     /// Gets the base URL (for compatibility).
@@ -291,7 +295,7 @@ impl CortexConfig {
 
     /// Lists available providers (for compatibility - always returns Cortex if authenticated).
     pub fn available_providers(&self) -> Vec<&'static ProviderInfo> {
-        if std::env::var("CORTEX_AUTH_TOKEN").is_ok() {
+        if cortex_engine::auth_token::is_authenticated(None) {
             PROVIDERS.iter().collect()
         } else {
             vec![]
@@ -300,7 +304,7 @@ impl CortexConfig {
 
     /// Checks if a provider is available (for compatibility).
     pub fn is_provider_available(&self, _provider_id: &str) -> bool {
-        std::env::var("CORTEX_AUTH_TOKEN").is_ok()
+        cortex_engine::auth_token::is_authenticated(None)
     }
 
     /// Saves the last used model.
