@@ -49,13 +49,13 @@ impl HealthStatus {
         }
     }
 
-    /// Get status emoji.
+    /// Get status symbol (text-based, no emoji).
     pub fn emoji(&self) -> &'static str {
         match self {
-            Self::Healthy => "✓",
-            Self::Degraded => "⚠",
-            Self::Unhealthy => "✗",
-            Self::Unknown => "?",
+            Self::Healthy => "[OK]",
+            Self::Degraded => "[WARN]",
+            Self::Unhealthy => "[ERROR]",
+            Self::Unknown => "[?]",
         }
     }
 }

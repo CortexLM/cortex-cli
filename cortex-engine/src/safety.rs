@@ -352,10 +352,10 @@ pub fn requires_approval(analysis: &SafetyAnalysis, policy: &AskForApproval) -> 
 /// Format a safety analysis for display.
 pub fn format_analysis(analysis: &SafetyAnalysis) -> String {
     let risk_indicator = match analysis.risk_level {
-        RiskLevel::Safe => "✓ Safe",
-        RiskLevel::Medium => "⚠ Medium Risk",
-        RiskLevel::High => "⚠ High Risk",
-        RiskLevel::Critical => "⛔ Critical Risk",
+        RiskLevel::Safe => "[OK] Safe",
+        RiskLevel::Medium => "[WARN] Medium Risk",
+        RiskLevel::High => "[WARN] High Risk",
+        RiskLevel::Critical => "[CRITICAL] Critical Risk",
     };
 
     let mut output = format!("{}: {}", risk_indicator, analysis.reason);

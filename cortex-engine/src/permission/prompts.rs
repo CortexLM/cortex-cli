@@ -145,8 +145,8 @@ impl PermissionPrompt {
         let mut output = String::new();
 
         // Header
-        output.push_str(&format!("🔐 Permission Request\n"));
-        output.push_str(&format!("─────────────────────\n"));
+        output.push_str("Permission Request\n");
+        output.push_str("─────────────────────\n");
 
         // Tool and action
         output.push_str(&format!("Tool: {}\n", self.tool));
@@ -154,10 +154,10 @@ impl PermissionPrompt {
 
         // Risk level with color hint
         let risk_str = match self.context.risk_level {
-            RiskLevel::Low => "Low ✓",
-            RiskLevel::Medium => "Medium ⚠",
-            RiskLevel::High => "High ⚠⚠",
-            RiskLevel::Critical => "Critical ⛔",
+            RiskLevel::Low => "Low",
+            RiskLevel::Medium => "Medium",
+            RiskLevel::High => "High",
+            RiskLevel::Critical => "Critical",
         };
         output.push_str(&format!("Risk: {}\n", risk_str));
 

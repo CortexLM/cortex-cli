@@ -186,7 +186,7 @@ impl CommandsCommand {
         }
 
         if result.has_global_commands {
-            output.push_str("🌐 Global Commands:\n");
+            output.push_str("Global Commands:\n");
             for cmd in result.commands.iter().filter(|c| !c.is_project_local) {
                 output.push_str(&format!("  /{:<16} {}\n", cmd.name, cmd.description));
             }

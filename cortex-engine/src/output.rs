@@ -576,7 +576,7 @@ impl ResultFormatter {
     /// Format a success result.
     pub fn success(&self, message: &str) -> String {
         if self.show_success {
-            format!("✓ {message}")
+            format!("[OK] {message}")
         } else {
             String::new()
         }
@@ -585,7 +585,7 @@ impl ResultFormatter {
     /// Format an error result.
     pub fn error(&self, message: &str) -> String {
         if self.show_errors {
-            format!("✗ {message}")
+            format!("[ERROR] {message}")
         } else {
             String::new()
         }
@@ -593,12 +593,12 @@ impl ResultFormatter {
 
     /// Format a warning.
     pub fn warning(&self, message: &str) -> String {
-        format!("⚠ {message}")
+        format!("[WARN] {message}")
     }
 
     /// Format info.
     pub fn info(&self, message: &str) -> String {
-        format!("ℹ {message}")
+        format!("[INFO] {message}")
     }
 }
 
@@ -672,9 +672,9 @@ mod tests {
     fn test_result_formatter() {
         let formatter = ResultFormatter::new();
 
-        assert!(formatter.success("Done").contains("✓"));
-        assert!(formatter.error("Failed").contains("✗"));
-        assert!(formatter.warning("Warn").contains("⚠"));
+        assert!(formatter.success("Done").contains("[OK]"));
+        assert!(formatter.error("Failed").contains("[ERROR]"));
+        assert!(formatter.warning("Warn").contains("[WARN]"));
     }
 
     #[test]

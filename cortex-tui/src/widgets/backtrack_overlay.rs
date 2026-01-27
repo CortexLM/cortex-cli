@@ -98,9 +98,9 @@ impl<'a> BacktrackOverlay<'a> {
     /// Get the role icon/prefix.
     fn role_icon(role: MessageRole) -> &'static str {
         match role {
-            MessageRole::User => "👤",
-            MessageRole::Assistant => "🤖",
-            MessageRole::System => "⚙️",
+            MessageRole::User => "[User]",
+            MessageRole::Assistant => "[AI]",
+            MessageRole::System => "[System]",
         }
     }
 
@@ -338,9 +338,9 @@ mod tests {
 
     #[test]
     fn test_role_icon() {
-        assert_eq!(BacktrackOverlay::role_icon(MessageRole::User), "👤");
-        assert_eq!(BacktrackOverlay::role_icon(MessageRole::Assistant), "🤖");
-        assert_eq!(BacktrackOverlay::role_icon(MessageRole::System), "⚙️");
+        assert_eq!(BacktrackOverlay::role_icon(MessageRole::User), "[User]");
+        assert_eq!(BacktrackOverlay::role_icon(MessageRole::Assistant), "[AI]");
+        assert_eq!(BacktrackOverlay::role_icon(MessageRole::System), "[System]");
     }
 
     #[test]
