@@ -186,6 +186,8 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     validate_refspec(&refspec)?;
 
     println!("Fetching PR #{}...", pr_number);
+    print!("  ⏳ Downloading PR data from origin...");
+    std::io::Write::flush(&mut std::io::stdout()).ok();
 
     // SECURITY: Arguments are passed as separate array elements, not interpolated into a string
     let fetch_output = Command::new("git")
@@ -193,13 +195,16 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
         .output()
         .context("Failed to fetch PR")?;
 
+    println!(" done");
+
     if !fetch_output.status.success() {
         let stderr = String::from_utf8_lossy(&fetch_output.stderr);
         bail!("Failed to fetch PR: {}", stderr);
     }
 
     // Checkout the branch
-    println!("Checking out branch '{}'...", branch_name);
+    print!("  ⏳ Checking out branch '{}'...", branch_name);
+    std::io::Write::flush(&mut std::io::stdout()).ok();
 
     let checkout_args = if args.force {
         vec!["checkout", "-f", &branch_name]
@@ -212,12 +217,16 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
         .output()
         .context("Failed to checkout PR branch")?;
 
+    if checkout_output.status.success() {
+        println!(" done");
+    }
+
     if !checkout_output.status.success() {
         let stderr = String::from_utf8_lossy(&checkout_output.stderr);
 
         // If branch already exists, try to reset it
         if stderr.contains("already exists") {
-            println!("   Branch exists, updating...");
+            println!(" branch exists, updating...");
 
             // Delete and re-fetch
             let _ = Command::new("git")

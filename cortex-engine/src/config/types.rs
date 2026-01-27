@@ -109,6 +109,11 @@ pub struct ConfigToml {
     /// Small model for lightweight tasks (e.g., "openai/gpt-4o-mini").
     /// Auto-detected if not specified.
     pub small_model: Option<String>,
+    /// User-defined model aliases.
+    /// Maps short alias names to full model identifiers.
+    /// Example: `fast = "gpt-4-turbo"`, `coding = "claude-sonnet-4"`
+    #[serde(default)]
+    pub model_aliases: HashMap<String, String>,
 }
 
 /// Profile configuration - named presets.

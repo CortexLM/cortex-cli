@@ -407,6 +407,33 @@ impl CortexTerminal {
         self.terminal.set_cursor_position((x, y))?;
         Ok(())
     }
+
+    /// Clear the screen and scrollback buffer.
+    ///
+    /// This method clears both the visible screen and the terminal's scrollback
+    /// history buffer. This is more thorough than a simple clear() and ensures
+    /// that previous content is not accessible by scrolling up (important for
+    /// security and privacy, especially in terminal multiplexers like tmux).
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the clear operation fails.
+    pub fn clear_with_scrollback(&mut self) -> Result<()> {
+        use crossterm::terminal::{Clear, ClearType};
+
+        // Clear the visible screen first
+        self.terminal.clear()?;
+
+        // Clear the scrollback buffer using ClearType::Purge
+        // This sends the appropriate escape sequence (\x1b[3J) to clear
+        // the scrollback history in terminal emulators that support it
+        execute!(io::stdout(), Clear(ClearType::Purge))?;
+
+        // Also reset cursor to top-left position for consistent behavior
+        execute!(io::stdout(), crossterm::cursor::MoveTo(0, 0))?;
+
+        Ok(())
+    }
 }
 
 /// Initialize the terminal with the given options.
