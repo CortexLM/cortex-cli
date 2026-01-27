@@ -5,6 +5,7 @@
 
 use anyhow::Result;
 use clap::Parser;
+use cortex_common::resolve_model_alias;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
@@ -53,7 +54,8 @@ impl AcpCli {
         }
 
         if let Some(model) = &self.model {
-            config.model = model.clone();
+            // Resolve model alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+            config.model = resolve_model_alias(model).to_string();
         }
 
         // Decide transport mode
