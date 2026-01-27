@@ -1887,6 +1887,8 @@ dependencies = [
 name = "cortex-hooks"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
+ "dirs 5.0.1",
  "glob",
  "lazy_static",
  "serde",
