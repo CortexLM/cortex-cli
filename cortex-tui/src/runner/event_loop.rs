@@ -3264,7 +3264,7 @@ impl EventLoop {
                         "Warning: Usage limit reached: {}\n\n\
                          If you've added a payment method or upgraded your plan:\n\
                          -> Run /refresh to update your billing status\n\n\
-                         To manage your billing, visit: https://cortex.foundation/billing",
+                         To manage your billing, visit: https://app.cortex.foundation/billing",
                         e
                     ));
                     self.app_state
@@ -6384,7 +6384,7 @@ impl EventLoop {
                                 "Billing status refreshed!\n\n\
                                  Plan: {}\n\
                                  Status: Active (free tier)\n\n\
-                                 To add a payment method, visit: https://cortex.foundation/billing\n\
+                                 To add a payment method, visit: https://app.cortex.foundation/billing\n\
                                  Then run /refresh again.",
                                 plan_name
                             ));
@@ -6394,7 +6394,7 @@ impl EventLoop {
                         self.app_state.toasts.warning("Payment past due");
                         self.add_system_message(
                             "Warning: Your subscription payment is past due.\n\n\
-                             Please update your payment method at: https://cortex.foundation/billing\n\
+                             Please update your payment method at: https://app.cortex.foundation/billing\n\
                              Then run /refresh to resume."
                         );
                     }
@@ -6402,7 +6402,7 @@ impl EventLoop {
                         self.app_state.toasts.error("Subscription canceled");
                         self.add_system_message(
                             "Error: Your subscription has been canceled.\n\n\
-                             To resubscribe, visit: https://cortex.foundation/billing",
+                             To resubscribe, visit: https://app.cortex.foundation/billing",
                         );
                     }
                     _ => {
@@ -6410,7 +6410,7 @@ impl EventLoop {
                         self.add_system_message(&format!(
                             "Billing status: {}\n\n\
                              If you need to update your payment method, visit:\n\
-                             https://cortex.foundation/billing",
+                             https://app.cortex.foundation/billing",
                             status
                         ));
                     }
@@ -6428,13 +6428,13 @@ impl EventLoop {
                 } else if error_str.contains("not found") {
                     self.add_system_message(
                         "No subscription found. You may be on the free plan.\n\n\
-                         To upgrade, visit: https://cortex.foundation/billing\n\
+                         To upgrade, visit: https://app.cortex.foundation/billing\n\
                          Then run /refresh to update your status.",
                     );
                 } else {
                     self.add_system_message(&format!(
                         "Error refreshing billing status: {}\n\n\
-                         Please try again or visit https://cortex.foundation/billing",
+                         Please try again or visit https://app.cortex.foundation/billing",
                         e
                     ));
                 }
@@ -7830,7 +7830,7 @@ impl EventLoop {
                     }
                     "manage" => {
                         // Open billing portal in browser
-                        let _ = open_browser_url("https://cortex.foundation/billing");
+                        let _ = open_browser_url("https://app.cortex.foundation/billing");
                         self.app_state.toasts.info("Opening billing portal...");
                         // Stay open
                         if let Some(ref flow) = self.app_state.billing_flow {
