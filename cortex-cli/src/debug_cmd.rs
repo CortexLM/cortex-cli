@@ -179,7 +179,13 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         println!("Resolved Configuration");
         println!("{}", "=".repeat(50));
         println!("  Model:       {}", output.resolved.model);
-        println!("  Provider:    {}", output.resolved.provider);
+        // Clarify that 'cortex' provider means requests go through Cortex backend
+        let provider_desc = if output.resolved.provider == "cortex" {
+            "cortex (routes to model's underlying provider)"
+        } else {
+            &output.resolved.provider
+        };
+        println!("  Provider:    {}", provider_desc);
         println!("  CWD:         {}", output.resolved.cwd.display());
         println!("  Cortex Home: {}", output.resolved.cortex_home.display());
         println!();
@@ -219,6 +225,10 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
                 }
             }
         }
+
+        // Show hints about available options
+        println!();
+        println!("Tip: Use --json for machine-readable output, --env for environment variables.");
     }
 
     // Handle --diff flag: compare local and global configs
@@ -1425,6 +1435,15 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
         println!("  Count:     {}", output.snapshot_count);
         println!("  Total Size: {}", format_size(output.total_size_bytes));
 
+        // Provide guidance when snapshots directory doesn't exist
+        if !output.snapshots_dir_exists {
+            println!();
+            println!("Note: Snapshots are created automatically during sessions when the agent");
+            println!(
+                "      makes changes to your workspace. Start a new session to create snapshots."
+            );
+        }
+
         if let Some(ref snapshots) = output.session_snapshots {
             println!();
             println!("Session Snapshots");
@@ -1749,8 +1768,17 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
         println!("Wait Result");
         println!("{}", "=".repeat(40));
         println!("  Condition: {}", result.condition);
-        println!("  Success:   {}", result.success);
-        println!("  Waited:    {}ms", result.waited_ms);
+        println!(
+            "  Success:   {} ({})",
+            result.success,
+            if result.success {
+                format!("{} is ready", result.condition)
+            } else {
+                "condition not met".to_string()
+            }
+        );
+        // Display waited time in seconds (consistent with --timeout which is in seconds)
+        println!("  Waited:    {:.2}s", result.waited_ms as f64 / 1000.0);
         if let Some(ref err) = result.error {
             println!("  Error:     {}", err);
         }
