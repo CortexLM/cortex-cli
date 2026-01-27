@@ -880,7 +880,8 @@ url = "{url_escaped}"
 
     // Now that config was successfully written, print the success message
     print!("{success_msg}");
-    println!("\nUse 'cortex mcp debug {name}' to test the connection.");
+    println!("\nUse 'cortex mcp get {name}' to view the configuration.");
+    println!("Use 'cortex mcp debug {name}' to test the connection.");
 
     Ok(())
 }
@@ -1409,13 +1410,26 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                             }
                         }
                         println!();
+                        let resources_count =
+                            info.resources.as_array().map(|a| a.len()).unwrap_or(0);
+                        let prompts_count = info.prompts.as_array().map(|a| a.len()).unwrap_or(0);
                         println!(
-                            "Available Resources: {}",
-                            info.resources.as_array().map(|a| a.len()).unwrap_or(0)
+                            "Available Resources: {}{}",
+                            resources_count,
+                            if resources_count == 0 {
+                                " (server does not expose any resources)"
+                            } else {
+                                ""
+                            }
                         );
                         println!(
-                            "Available Prompts: {}",
-                            info.prompts.as_array().map(|a| a.len()).unwrap_or(0)
+                            "Available Prompts: {}{}",
+                            prompts_count,
+                            if prompts_count == 0 {
+                                " (server does not expose any prompts)"
+                            } else {
+                                ""
+                            }
                         );
                     }
                 }
@@ -1488,13 +1502,26 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
                             }
                         }
                         println!();
+                        let resources_count =
+                            info.resources.as_array().map(|a| a.len()).unwrap_or(0);
+                        let prompts_count = info.prompts.as_array().map(|a| a.len()).unwrap_or(0);
                         println!(
-                            "Available Resources: {}",
-                            info.resources.as_array().map(|a| a.len()).unwrap_or(0)
+                            "Available Resources: {}{}",
+                            resources_count,
+                            if resources_count == 0 {
+                                " (server does not expose any resources)"
+                            } else {
+                                ""
+                            }
                         );
                         println!(
-                            "Available Prompts: {}",
-                            info.prompts.as_array().map(|a| a.len()).unwrap_or(0)
+                            "Available Prompts: {}{}",
+                            prompts_count,
+                            if prompts_count == 0 {
+                                " (server does not expose any prompts)"
+                            } else {
+                                ""
+                            }
                         );
                     }
                 }

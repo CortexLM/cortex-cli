@@ -42,13 +42,18 @@ pub struct SessionMetaEntry {
 }
 
 /// Read a rollout file.
+///
+/// If corrupted entries are found, they are skipped but a warning is logged
+/// indicating the number of entries that could not be parsed.
 pub fn read_rollout(path: &Path) -> Result<Vec<RolloutEntry>> {
     let file = File::open(path)?;
     let reader = BufReader::new(file);
     let mut entries = Vec::new();
+    let mut corrupted_count = 0;
+    let mut first_corruption_line = None;
 
-    for line in reader.lines() {
-        let line = line?;
+    for (line_num, line_result) in reader.lines().enumerate() {
+        let line = line_result?;
         if line.trim().is_empty() {
             continue;
         }
@@ -56,9 +61,34 @@ pub fn read_rollout(path: &Path) -> Result<Vec<RolloutEntry>> {
         match serde_json::from_str::<RolloutEntry>(&line) {
             Ok(entry) => entries.push(entry),
             Err(e) => {
-                tracing::warn!("Failed to parse rollout entry: {}", e);
-                continue;
+                corrupted_count += 1;
+                if first_corruption_line.is_none() {
+                    first_corruption_line = Some((line_num + 1, e.to_string()));
+                }
+                tracing::warn!(
+                    "Failed to parse rollout entry at line {}: {}",
+                    line_num + 1,
+                    e
+                );
             }
+        }
+    }
+
+    // Warn if corruption was detected
+    if corrupted_count > 0 {
+        if let Some((line_num, error_msg)) = first_corruption_line {
+            tracing::warn!(
+                "Session file may be corrupted: {} entries could not be parsed. \
+                 First error at line {}: {}. Some messages may be missing.",
+                corrupted_count,
+                line_num,
+                error_msg
+            );
+            eprintln!(
+                "Warning: Session file appears to be corrupted ({} entries skipped). \
+                 Some conversation history may be missing.",
+                corrupted_count
+            );
         }
     }
 

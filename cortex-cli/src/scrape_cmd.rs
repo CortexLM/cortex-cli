@@ -67,6 +67,7 @@ pub struct ScrapeCommand {
     pub user_agent: Option<String>,
 
     /// Custom headers (format: "Header-Name: value").
+    /// Can be specified multiple times: -H "Cookie: x" -H "Auth: y"
     #[arg(long = "header", short = 'H', value_name = "HEADER")]
     pub headers: Vec<String>,
 
