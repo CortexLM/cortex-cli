@@ -1,5 +1,5 @@
 /**
- * DebugHoverWidget - Debug Hover Tooltip for Fabric IDE
+ * DebugHoverWidget - Debug Hover Tooltip for Cortex IDE
  *
  * Displays evaluated expression values during debugging when hovering over code.
  * Features:

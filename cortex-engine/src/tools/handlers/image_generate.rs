@@ -195,8 +195,8 @@ impl ImageGenerateHandler {
             }
         }
 
-        // Try FABRIC_OPENAI_API_KEY
-        if let Ok(key) = std::env::var("FABRIC_OPENAI_API_KEY") {
+        // Try CORTEX_OPENAI_API_KEY
+        if let Ok(key) = std::env::var("CORTEX_OPENAI_API_KEY") {
             if !key.is_empty() {
                 return Some(key);
             }

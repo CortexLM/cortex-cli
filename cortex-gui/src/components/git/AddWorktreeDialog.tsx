@@ -205,7 +205,7 @@ export function AddWorktreeDialog(props: AddWorktreeDialogProps) {
           border: `1px solid ${isSelected() ? tokens.colors.border.focus : tokens.colors.border.default}`,
           "border-radius": tokens.radius.md,
           cursor: "pointer",
-          transition: "all var(--fabric-transition-fast)",
+          transition: "all var(--cortex-transition-fast)",
         }}
         onMouseEnter={(e) => {
           if (!isSelected()) {
@@ -416,7 +416,7 @@ export function AddWorktreeDialog(props: AddWorktreeDialogProps) {
                             gap: tokens.spacing.md,
                             padding: `${tokens.spacing.sm} ${tokens.spacing.md}`,
                             cursor: "pointer",
-                            transition: "background var(--fabric-transition-fast)",
+                            transition: "background var(--cortex-transition-fast)",
                           }}
                           onMouseEnter={(e) => (e.currentTarget.style.background = tokens.colors.interactive.hover)}
                           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
@@ -458,7 +458,7 @@ export function AddWorktreeDialog(props: AddWorktreeDialogProps) {
                             gap: tokens.spacing.md,
                             padding: `${tokens.spacing.sm} ${tokens.spacing.md}`,
                             cursor: "pointer",
-                            transition: "background var(--fabric-transition-fast)",
+                            transition: "background var(--cortex-transition-fast)",
                           }}
                           onMouseEnter={(e) => (e.currentTarget.style.background = tokens.colors.interactive.hover)}
                           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}

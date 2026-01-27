@@ -213,7 +213,7 @@ export function ProfileManager() {
     background: isActive ? "var(--jb-surface-alt)" : "transparent",
     border: isActive ? "1px solid var(--jb-accent)" : "1px solid transparent",
     cursor: "pointer",
-    transition: "all var(--fabric-transition-fast)",
+    transition: "all var(--cortex-transition-fast)",
   });
 
   const iconContainerStyle: JSX.CSSProperties = {

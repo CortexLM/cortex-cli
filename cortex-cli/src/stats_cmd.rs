@@ -109,8 +109,8 @@ struct ModelPricing {
 impl StatsCli {
     /// Run the stats command.
     pub async fn run(self) -> Result<()> {
-        let fabric_home = get_fabric_home();
-        let sessions_dir = fabric_home.join("sessions");
+        let cortex_home = get_cortex_home();
+        let sessions_dir = cortex_home.join("sessions");
 
         if !sessions_dir.exists() {
             if self.json {
@@ -148,8 +148,8 @@ impl StatsCli {
     }
 }
 
-/// Get the fabric home directory.
-fn get_fabric_home() -> PathBuf {
+/// Get the cortex home directory.
+fn get_cortex_home() -> PathBuf {
     dirs::home_dir()
         .map(|h| h.join(".cortex"))
         .unwrap_or_else(|| PathBuf::from(".cortex"))

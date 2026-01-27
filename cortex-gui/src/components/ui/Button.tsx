@@ -34,7 +34,7 @@ export function Button(props: ButtonProps) {
     "border-radius": "var(--jb-radius-sm)",
     cursor: local.disabled || local.loading ? "not-allowed" : "pointer",
     opacity: local.disabled ? "0.5" : "1",
-    transition: "filter var(--fabric-transition-fast), background var(--fabric-transition-fast)",
+    transition: "filter var(--cortex-transition-fast), background var(--cortex-transition-fast)",
     "white-space": "nowrap",
     "flex-shrink": "0",
   };

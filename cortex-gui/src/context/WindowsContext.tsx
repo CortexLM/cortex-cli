@@ -273,7 +273,7 @@ export function WindowsProvider(props: ParentProps) {
     }
     
     // Broadcast to other windows via Tauri events
-    emit("fabric:window-event", event).catch((e) => {
+    emit("cortex:window-event", event).catch((e) => {
       console.error("[Windows] Failed to emit event:", e);
     });
   };
@@ -285,7 +285,7 @@ export function WindowsProvider(props: ParentProps) {
   const openWindow = async (options: AuxiliaryWindowOptions): Promise<AuxiliaryWindow | null> => {
     if (!isMainWindow) {
       // Auxiliary windows should request the main window to create new windows
-      await emit("fabric:window-open-request", options);
+      await emit("cortex:window-open-request", options);
       return null;
     }
 
@@ -582,12 +582,12 @@ export function WindowsProvider(props: ParentProps) {
     const windowRecord = state.windows.find((w) => w.id === id);
     
     if (windowRecord) {
-      await emit(`fabric:window-sync:${windowRecord.label}`, data);
+      await emit(`cortex:window-sync:${windowRecord.label}`, data);
     }
   };
 
   const broadcastToWindows = async (data: WindowContentSync): Promise<void> => {
-    await emit("fabric:window-broadcast", data);
+    await emit("cortex:window-broadcast", data);
   };
 
   const requestMerge = async (windowId: string, targetGroupId?: string): Promise<void> => {
@@ -740,7 +740,7 @@ export function WindowsProvider(props: ParentProps) {
   if (isMainWindow) {
     useTauriListeners([
       {
-        event: "fabric:window-event",
+        event: "cortex:window-event",
         handler: (payload: WindowEvent) => {
           for (const subscriber of eventSubscribers) {
             try {
@@ -752,13 +752,13 @@ export function WindowsProvider(props: ParentProps) {
         },
       },
       {
-        event: "fabric:window-open-request",
+        event: "cortex:window-open-request",
         handler: async (payload: AuxiliaryWindowOptions) => {
           await openWindow(payload);
         },
       },
       {
-        event: "fabric:window-merge-request",
+        event: "cortex:window-merge-request",
         handler: (payload: MergeWindowRequest) => {
           emitWindowEvent("window:merge-request", payload.windowId, payload);
         },

@@ -78,7 +78,7 @@ const overlayStyle: JSX.CSSProperties = {
   "align-items": "center",
   "justify-content": "center",
   background: "var(--jb-overlay-backdrop)",
-  "z-index": "var(--fabric-z-highest)",
+  "z-index": "var(--cortex-z-highest)",
 };
 
 const dialogStyle: JSX.CSSProperties = {
@@ -121,7 +121,7 @@ const closeButtonStyle: JSX.CSSProperties = {
   "border-radius": "var(--jb-radius-sm)",
   color: "var(--jb-text-muted-color)",
   cursor: "pointer",
-  transition: "background var(--fabric-transition-fast)",
+  transition: "background var(--cortex-transition-fast)",
 };
 
 const bodyStyle: JSX.CSSProperties = {
@@ -367,7 +367,7 @@ export function ConfigureDefaultEditorDialog(
                               : "1px solid transparent",
                             "border-radius": "var(--jb-radius-md)",
                             cursor: "pointer",
-                            transition: "all var(--fabric-transition-fast)",
+                            transition: "all var(--cortex-transition-fast)",
                             "text-align": "left",
                             width: "100%",
                           }}
@@ -399,7 +399,7 @@ export function ConfigureDefaultEditorDialog(
                               "align-items": "center",
                               "justify-content": "center",
                               "flex-shrink": "0",
-                              transition: "all var(--fabric-transition-fast)",
+                              transition: "all var(--cortex-transition-fast)",
                             }}
                           >
                             <Show when={isSelected()}>

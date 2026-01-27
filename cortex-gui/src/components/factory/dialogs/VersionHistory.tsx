@@ -134,11 +134,11 @@ function ChangeBadge(props: ChangeBadgeProps) {
   const config = () => {
     switch (props.change.type) {
       case "added":
-        return { label: "+", color: "var(--fabric-success)", bg: "rgba(89, 168, 105, 0.15)" };
+        return { label: "+", color: "var(--cortex-success)", bg: "rgba(89, 168, 105, 0.15)" };
       case "removed":
-        return { label: "-", color: "var(--fabric-error)", bg: "rgba(247, 84, 100, 0.15)" };
+        return { label: "-", color: "var(--cortex-error)", bg: "rgba(247, 84, 100, 0.15)" };
       case "modified":
-        return { label: "~", color: "var(--fabric-warning)", bg: "rgba(233, 170, 70, 0.15)" };
+        return { label: "~", color: "var(--cortex-warning)", bg: "rgba(233, 170, 70, 0.15)" };
     }
   };
 
@@ -201,7 +201,7 @@ function VersionRow(props: VersionRowProps) {
     "border-radius": "var(--jb-radius-md)",
     padding: "10px 12px",
     cursor: "pointer",
-    transition: "all var(--fabric-transition-fast)",
+    transition: "all var(--cortex-transition-fast)",
     "margin-bottom": "4px",
   });
 
@@ -230,7 +230,7 @@ function VersionRow(props: VersionRowProps) {
       : props.version.isAutoSave
         ? "var(--jb-text-muted-color)"
         : props.version.isTagged
-          ? "var(--fabric-warning)"
+          ? "var(--cortex-warning)"
           : "var(--jb-text-body-color)",
     "flex-shrink": "0",
   });

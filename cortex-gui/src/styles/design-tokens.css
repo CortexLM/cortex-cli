@@ -383,7 +383,7 @@
   --jb-scrollbar-thumb: var(--scrollbar-thumb);
   --jb-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
   
-  /* Fabric aliases */
+  /* Cortex aliases */
   --cortex-transition-fast: var(--transition-fast);
   --cortex-transition-normal: var(--transition-normal);
   --cortex-transition-slow: var(--transition-slow);
@@ -395,7 +395,7 @@
   --cortex-error: var(--state-error);
   --cortex-info: var(--state-info);
   
-  /* Fabric text aliases - CRITICAL for text colors */
+  /* Cortex text aliases - CRITICAL for text colors */
   --cortex-text-primary: var(--text-primary);
   --cortex-text-secondary: var(--text-secondary);
   --cortex-text-muted: var(--text-muted);
@@ -403,7 +403,7 @@
   --cortex-text-placeholder: var(--text-placeholder);
   --cortex-text-link: var(--accent-primary);
   
-  /* Fabric surface aliases */
+  /* Cortex surface aliases */
   --cortex-bg-base: var(--surface-base);
   --cortex-bg-elevated: var(--surface-elevated);
   --cortex-surface-base: var(--surface-base);
@@ -411,13 +411,13 @@
   --cortex-surface-hover: var(--surface-hover);
   --cortex-active-selection: var(--surface-active);
   
-  /* Fabric border aliases */
+  /* Cortex border aliases */
   --cortex-border-base: var(--border-default);
   --cortex-border-subtle: var(--border-default);
   --cortex-border-focus: var(--border-focus);
   --cortex-focus-color: var(--border-focus);
   
-  /* Fabric spacing aliases */
+  /* Cortex spacing aliases */
   --cortex-space-2: 2px;
   --cortex-space-4: 4px;
   --cortex-space-6: 6px;
@@ -436,12 +436,12 @@
   --cortex-space-xl: 20px;
   --cortex-space-panel-header-x: 12px;
   
-  /* Fabric radius aliases */
+  /* Cortex radius aliases */
   --cortex-radius-sm: var(--radius-sm);
   --cortex-radius-md: var(--radius-md);
   --cortex-radius-lg: var(--radius-lg);
   
-  /* Fabric height aliases */
+  /* Cortex height aliases */
   --cortex-height-button-sm: var(--height-button-sm);
   --cortex-height-button-md: var(--height-button-md);
   --cortex-height-button-lg: var(--height-button-lg);
@@ -450,12 +450,12 @@
   --cortex-height-statusbar: var(--height-statusbar);
   --cortex-height-command-center: 32px;
   
-  /* Fabric width aliases */
+  /* Cortex width aliases */
   --cortex-width-activitybar: var(--width-activitybar);
   --cortex-width-command-center: 500px;
   --cortex-width-command-center-max: 600px;
   
-  /* Fabric z-index aliases */
+  /* Cortex z-index aliases */
   --cortex-z-menubar: 2500;
   --cortex-z-titlebar: 2500;
   --cortex-z-command-center: 2000;
@@ -463,11 +463,11 @@
   --cortex-z-notifications: 1000;
   --cortex-z-drop-target: 10000;
   
-  /* Fabric font aliases */
+  /* Cortex font aliases */
   --cortex-font-code: var(--font-mono);
   --cortex-font-ui: var(--font-ui);
   
-  /* Fabric syntax colors */
+  /* Cortex syntax colors */
   --cortex-syntax-red: var(--state-error);
   --cortex-syntax-green: var(--state-success);
   --cortex-syntax-yellow: var(--state-warning);

@@ -4,8 +4,8 @@
 //! Each skill consists of a SKILL.md file with YAML frontmatter and Markdown instructions.
 //!
 //! Skills can be stored in:
-//! - Personal skills: ~/.fabric/skills/
-//! - Project skills: .fabric/skills/
+//! - Personal skills: ~/.cortex/skills/
+//! - Project skills: .cortex/skills/
 //! - Plugin skills: bundled with installed plugins
 //!
 //! Skills are model-invoked - the agent autonomously decides when to use them
@@ -120,9 +120,9 @@ impl Skill {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SkillSource {
-    /// Personal skill from ~/.fabric/skills/
+    /// Personal skill from ~/.cortex/skills/
     Personal,
-    /// Project skill from .fabric/skills/
+    /// Project skill from .cortex/skills/
     Project,
     /// Plugin-provided skill
     Plugin,
@@ -142,9 +142,9 @@ impl std::fmt::Display for SkillSource {
 pub struct SkillRegistry {
     /// Loaded skills by name.
     skills: RwLock<HashMap<String, Skill>>,
-    /// Personal skills directory (~/.fabric/skills/).
+    /// Personal skills directory (~/.cortex/skills/).
     personal_dir: PathBuf,
-    /// Project skills directory (.fabric/skills/).
+    /// Project skills directory (.cortex/skills/).
     project_dir: Option<PathBuf>,
     /// Plugin skills directories.
     plugin_dirs: Vec<PathBuf>,
@@ -152,9 +152,9 @@ pub struct SkillRegistry {
 
 impl SkillRegistry {
     /// Create a new skill registry.
-    pub fn new(fabric_home: &Path, project_root: Option<&Path>) -> Self {
-        let personal_dir = fabric_home.join("skills");
-        let project_dir = project_root.map(|p| p.join(".fabric").join("skills"));
+    pub fn new(cortex_home: &Path, project_root: Option<&Path>) -> Self {
+        let personal_dir = cortex_home.join("skills");
+        let project_dir = project_root.map(|p| p.join(".cortex").join("skills"));
 
         Self {
             skills: RwLock::new(HashMap::new()),

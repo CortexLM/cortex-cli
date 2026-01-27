@@ -841,7 +841,7 @@ function InlineDiffEditor(props: {
 
       // Create the diff editor
       diffEditorInstance = monaco.editor.createDiffEditor(containerRef, {
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         automaticLayout: true,
         renderSideBySide: true,
         enableSplitViewResizing: true,

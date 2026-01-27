@@ -217,7 +217,7 @@ export function MessageView(props: MessageViewProps) {
               color: isUser() ? palette.textTitle : palette.accent,
             }}
           >
-            {isUser() ? "You" : isAssistant() ? "Fabric" : "System"}
+            {isUser() ? "You" : isAssistant() ? "Cortex" : "System"}
           </Text>
           <Text variant="muted" style={{ color: palette.textMuted }}>
             {formatTime(props.message.timestamp)}

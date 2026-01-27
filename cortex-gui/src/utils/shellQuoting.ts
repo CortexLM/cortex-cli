@@ -1,5 +1,5 @@
 /**
- * Shell Quoting Utilities for Fabric IDE
+ * Shell Quoting Utilities for Cortex IDE
  * Handles proper escaping of shell arguments across different shells
  */
 

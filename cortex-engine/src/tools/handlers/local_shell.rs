@@ -1,6 +1,6 @@
 //! Local shell tool handler.
 //!
-//! NOTE: Fabric uses DangerFullAccess by default - no sandbox restrictions.
+//! NOTE: Cortex uses DangerFullAccess by default - no sandbox restrictions.
 //! Commands are executed directly without Landlock/seccomp filtering.
 //!
 //! SECURITY: This module uses the exec/runner module which provides:

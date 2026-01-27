@@ -37,7 +37,7 @@ const OpenEditorItem: Component<{
                 width: "8px",
                 height: "8px",
                 "border-radius": "50%",
-                background: "var(--fabric-primary)",
+                background: "var(--cortex-primary)",
                 "flex-shrink": "0",
               }}
             />

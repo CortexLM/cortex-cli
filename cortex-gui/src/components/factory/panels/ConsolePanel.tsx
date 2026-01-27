@@ -125,7 +125,7 @@ function LogEntryItem(props: LogEntryItemProps) {
     padding: "6px 12px",
     background: isHovered() ? "var(--jb-surface-hover)" : "transparent",
     "border-left": `3px solid ${levelStyle.color}`,
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
     cursor: props.entry.details ? "pointer" : "default",
   });
 
@@ -192,7 +192,7 @@ function LogEntryItem(props: LogEntryItemProps) {
     "border-radius": "var(--jb-radius-sm)",
     color: "var(--jb-icon-color-default)",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   return (
@@ -220,7 +220,7 @@ function LogEntryItem(props: LogEntryItemProps) {
               fill="currentColor"
               style={{
                 transform: props.expanded ? "rotate(180deg)" : "rotate(0deg)",
-                transition: "transform var(--fabric-transition-fast)",
+                transition: "transform var(--cortex-transition-fast)",
                 color: "var(--jb-icon-color-default)",
               }}
             >
@@ -405,7 +405,7 @@ export function ConsolePanel(props: ConsolePanelProps) {
     "border-radius": "var(--jb-radius-sm)",
     color: "var(--jb-icon-color-default)",
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   return (

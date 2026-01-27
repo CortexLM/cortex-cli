@@ -1,5 +1,5 @@
 /**
- * Keybinding Resolver for Fabric IDE
+ * Keybinding Resolver for Cortex IDE
  * Parses and evaluates keybindings with when clauses
  */
 

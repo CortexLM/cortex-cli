@@ -135,7 +135,7 @@ export function DiffEditor(props: DiffEditorProps) {
       
       // Create the diff editor
       diffEditorInstance = monaco.editor.createDiffEditor(containerRef, {
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         automaticLayout: true,
         
         // Diff-specific options

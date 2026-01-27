@@ -311,7 +311,7 @@ export const AuxiliaryWindow: Component<AuxiliaryWindowProps> = (props) => {
   const handleClose = async (): Promise<void> => {
     try {
       // Emit close event for the main window to handle cleanup
-      await emit("fabric:window-close-request", {
+      await emit("cortex:window-close-request", {
         windowId: windowInfo.windowId,
         contentId: windowInfo.contentId,
         windowType: windowInfo.windowType,
@@ -327,7 +327,7 @@ export const AuxiliaryWindow: Component<AuxiliaryWindowProps> = (props) => {
     if (windowInfo.contentId && windowInfo.windowType) {
       props.onMergeRequest?.(windowInfo.contentId, windowInfo.windowType);
       
-      await emit("fabric:window-merge-request", {
+      await emit("cortex:window-merge-request", {
         windowId: windowInfo.windowId,
         contentId: windowInfo.contentId,
         windowType: windowInfo.windowType,
@@ -367,7 +367,7 @@ export const AuxiliaryWindow: Component<AuxiliaryWindowProps> = (props) => {
     // Listen for window-specific sync events
     if (windowInfo.windowLabel) {
       const unlistenSync = await listen<WindowContentSync>(
-        `fabric:window-sync:${windowInfo.windowLabel}`,
+        `cortex:window-sync:${windowInfo.windowLabel}`,
         (event) => {
           setSyncedData({
             data: event.payload.data,
@@ -382,7 +382,7 @@ export const AuxiliaryWindow: Component<AuxiliaryWindowProps> = (props) => {
 
     // Listen for broadcast events
     const unlistenBroadcast = await listen<WindowContentSync>(
-      "fabric:window-broadcast",
+      "cortex:window-broadcast",
       (event) => {
         // Only process if the content matches
         if (event.payload.contentId === windowInfo.contentId) {
@@ -399,7 +399,7 @@ export const AuxiliaryWindow: Component<AuxiliaryWindowProps> = (props) => {
 
     // Listen for global window events
     const unlistenWindowEvents = await listen<WindowEvent>(
-      "fabric:window-event",
+      "cortex:window-event",
       (event) => {
         if (event.payload.windowId === windowInfo.windowId) {
           handleWindowEvent(event.payload);
@@ -445,7 +445,7 @@ export const AuxiliaryWindow: Component<AuxiliaryWindowProps> = (props) => {
       await setupSyncListeners();
 
       // Notify main window that we're ready
-      await emit("fabric:window-ready", {
+      await emit("cortex:window-ready", {
         windowId: windowInfo.windowId,
         contentId: windowInfo.contentId,
         windowType: windowInfo.windowType,
@@ -610,7 +610,7 @@ export function useSyncedState<T>(options: UseSyncedStateOptions<T>): [
     syncTimeout = setTimeout(() => {
       setIsSyncing(true);
       
-      emit("fabric:state-sync", {
+      emit("cortex:state-sync", {
         windowId: windowInfo.windowId,
         contentId: windowInfo.contentId,
         syncKey: options.syncKey,
@@ -637,7 +637,7 @@ export function useSyncedState<T>(options: UseSyncedStateOptions<T>): [
       syncKey: string;
       value: T;
       windowId: string;
-    }>("fabric:state-sync-incoming", (event) => {
+    }>("cortex:state-sync-incoming", (event) => {
       if (
         event.payload.syncKey === options.syncKey &&
         event.payload.windowId !== windowInfo.windowId
@@ -669,7 +669,7 @@ export interface TabDetachConfig {
 }
 
 export async function detachTabToWindow(config: TabDetachConfig): Promise<void> {
-  await emit("fabric:window-open-request", {
+  await emit("cortex:window-open-request", {
     type: config.type,
     contentId: config.contentId,
     title: config.title,

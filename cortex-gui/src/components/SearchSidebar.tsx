@@ -101,7 +101,7 @@ function highlightMatch(text: string, start: number, end: number): JSX.Element {
       <span style={{ color: tokens.colors.text.primary }}>{text.slice(0, safeStart)}</span>
       <span 
         style={{ 
-          background: "var(--fabric-search-match)",
+          background: "var(--cortex-search-match)",
           "border-radius": tokens.radius.sm,
           color: tokens.colors.text.primary,
           "font-weight": "500",
@@ -953,7 +953,7 @@ export function SearchSidebar() {
     height: `${ITEM_HEIGHT}px`,
     "font-weight": "600",
     background: isExpanded ? tokens.colors.interactive.selected : "transparent",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   });
 
   const matchRowStyle: JSX.CSSProperties = {
@@ -967,7 +967,7 @@ export function SearchSidebar() {
     border: "none",
     height: `${ITEM_HEIGHT}px`,
     "font-size": "var(--jb-text-muted-size)",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   const contextRowStyle: JSX.CSSProperties = {
@@ -987,7 +987,7 @@ export function SearchSidebar() {
     background: "transparent",
     "font-size": "var(--jb-text-muted-size)",
     color: tokens.colors.text.primary,
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   const treeNodeStyle = (depth: number, isExpanded: boolean): JSX.CSSProperties => ({
@@ -1002,7 +1002,7 @@ export function SearchSidebar() {
     border: "none",
     height: `${ITEM_HEIGHT}px`,
     background: isExpanded ? tokens.colors.interactive.selected : "transparent",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   });
 
   const lineNumberStyle: JSX.CSSProperties = {
@@ -1239,7 +1239,7 @@ export function SearchSidebar() {
                     background: filterSuggestionIndex() === index() 
                       ? tokens.colors.interactive.selected 
                       : "transparent",
-                    transition: "background var(--fabric-transition-fast)",
+                    transition: "background var(--cortex-transition-fast)",
                   }}
                   onMouseEnter={() => setFilterSuggestionIndex(index())}
                   onClick={() => insertFilterSuggestion(suggestion.filter)}
@@ -1556,7 +1556,7 @@ export function SearchSidebar() {
                             background: "transparent",
                             cursor: "pointer",
                             color: tokens.colors.text.muted,
-                            transition: "opacity var(--fabric-transition-fast)",
+                            transition: "opacity var(--cortex-transition-fast)",
                           }}
                           onClick={async (e) => {
                             e.stopPropagation();

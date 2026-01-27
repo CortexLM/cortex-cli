@@ -26,10 +26,10 @@ const STORAGE_KEYS = {
 } as const;
 
 const QUICK_LINKS = {
-  documentation: "https://docs.fabric.dev/getting-started",
-  shortcuts: "fabric://settings/keybindings",
-  themes: "fabric://settings/themes",
-  extensions: "fabric://settings/extensions",
+  documentation: "https://docs.cortex.dev/getting-started",
+  shortcuts: "cortex://settings/keybindings",
+  themes: "cortex://settings/themes",
+  extensions: "cortex://settings/extensions",
 };
 
 // ============================================================================
@@ -119,13 +119,13 @@ function getProjectInitials(name: string): string {
 function getProjectColor(name: string): string {
   // Use CSS variable references for semantic colors
   const colors = [
-    "var(--fabric-syntax-red)",      // Red
-    "var(--fabric-syntax-yellow)",   // Yellow
-    "var(--fabric-syntax-green)",    // Green
-    "var(--fabric-syntax-blue)",     // Blue
-    "var(--fabric-syntax-purple)",   // Purple
-    "var(--fabric-syntax-cyan)",     // Cyan
-    "var(--fabric-syntax-keyword)",  // Orange
+    "var(--cortex-syntax-red)",      // Red
+    "var(--cortex-syntax-yellow)",   // Yellow
+    "var(--cortex-syntax-green)",    // Green
+    "var(--cortex-syntax-blue)",     // Blue
+    "var(--cortex-syntax-purple)",   // Purple
+    "var(--cortex-syntax-cyan)",     // Cyan
+    "var(--cortex-syntax-keyword)",  // Orange
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
@@ -138,7 +138,7 @@ function getProjectColor(name: string): string {
 // Logo Component
 // ============================================================================
 
-function FabricLogo() {
+function CortexLogo() {
   return (
     <div class="flex items-center gap-3">
       <div
@@ -146,8 +146,8 @@ function FabricLogo() {
         style={{
           width: "56px",
           height: "56px",
-          background: "linear-gradient(135deg, var(--fabric-primary) 0%, var(--fabric-syntax-purple) 100%)",
-          "box-shadow": "0 4px 24px var(--fabric-accent-muted)",
+          background: "linear-gradient(135deg, var(--cortex-primary) 0%, var(--cortex-syntax-purple) 100%)",
+          "box-shadow": "0 4px 24px var(--cortex-accent-muted)",
         }}
       >
         <svg
@@ -187,7 +187,7 @@ function FabricLogo() {
           weight="semibold"
           style={{ "font-size": "var(--jb-text-header-size)" }}
         >
-          Fabric
+          Cortex
         </Text>
         <Text variant="muted" size="sm" style={{ "margin-top": "-2px" }}>
           AI-Native Code Editor
@@ -237,7 +237,7 @@ function QuickActionButton(props: QuickActionProps) {
         <Icon
           name={props.icon}
           class="w-4 h-4"
-          style={{ color: "var(--fabric-primary)" }}
+          style={{ color: "var(--cortex-primary)" }}
         />
       </div>
       <div class="flex-1 text-left min-w-0">
@@ -282,9 +282,9 @@ function GettingStartedLink(props: GettingStartedLinkProps) {
   const handleClick = () => {
     if (props.onClick) {
       props.onClick();
-    } else if (props.href.startsWith("fabric://")) {
-      const action = props.href.replace("fabric://", "");
-      window.dispatchEvent(new CustomEvent("fabric:navigate", { detail: { action } }));
+    } else if (props.href.startsWith("cortex://")) {
+      const action = props.href.replace("cortex://", "");
+      window.dispatchEvent(new CustomEvent("cortex:navigate", { detail: { action } }));
     } else if (props.external) {
       window.open(props.href, "_blank", "noopener,noreferrer");
     }
@@ -304,7 +304,7 @@ function GettingStartedLink(props: GettingStartedLinkProps) {
         color: "var(--jb-text-body-color)",
       }}
     >
-      <Icon name={props.icon} class="w-4 h-4 shrink-0" style={{ color: "var(--fabric-primary)" }} />
+      <Icon name={props.icon} class="w-4 h-4 shrink-0" style={{ color: "var(--cortex-primary)" }} />
       <Text size="sm" style={{ flex: "1" }}>{props.label}</Text>
       <Show when={props.external}>
         <Icon name="arrow-up-right-from-square" class="w-3 h-3 shrink-0" style={{ opacity: "0.5", color: "var(--jb-text-muted-color)" }} />
@@ -349,14 +349,14 @@ function WelcomeWalkthroughCard(props: WelcomeWalkthroughCardProps) {
           width: "36px",
           height: "36px",
           background: isCompleted()
-            ? "color-mix(in srgb, var(--fabric-success) 15%, transparent)"
+            ? "color-mix(in srgb, var(--cortex-success) 15%, transparent)"
             : "var(--jb-app-root)",
         }}
       >
         <Show when={isCompleted()} fallback={
-          <Icon name={props.walkthrough.icon} class="w-4 h-4" style={{ color: "var(--fabric-primary)" }} />
+          <Icon name={props.walkthrough.icon} class="w-4 h-4" style={{ color: "var(--cortex-primary)" }} />
         }>
-          <Icon name="check" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />
+          <Icon name="check" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
         </Show>
       </div>
 
@@ -398,7 +398,7 @@ function WelcomeWalkthroughCard(props: WelcomeWalkthroughCardProps) {
         <Icon
           name="play"
           class="w-4 h-4 shrink-0"
-          style={{ color: "var(--fabric-primary)" }}
+          style={{ color: "var(--cortex-primary)" }}
         />
       </Show>
     </Card>
@@ -457,7 +457,7 @@ function ProjectCard(props: ProjectCardProps) {
             <Icon
               name="star"
               class="w-3.5 h-3.5"
-              style={{ color: "var(--fabric-primary)" }}
+              style={{ color: "var(--cortex-primary)" }}
             />
           </div>
         </Show>
@@ -475,7 +475,7 @@ function ProjectCard(props: ProjectCardProps) {
               title={props.project.pinned ? "Unpin" : "Pin"}
               style={{
                 padding: "6px",
-                color: props.project.pinned ? "var(--fabric-primary)" : "var(--jb-text-muted-color)",
+                color: props.project.pinned ? "var(--cortex-primary)" : "var(--jb-text-muted-color)",
                 background: "var(--jb-panel)",
               }}
             >
@@ -571,7 +571,7 @@ function ProjectListItem(props: ProjectListItemProps) {
             <Icon
               name="star"
               class="w-3 h-3 shrink-0"
-              style={{ color: "var(--fabric-primary)" }}
+              style={{ color: "var(--cortex-primary)" }}
             />
           </Show>
         </div>
@@ -603,7 +603,7 @@ function ProjectListItem(props: ProjectListItemProps) {
           title={props.project.pinned ? "Unpin" : "Pin"}
           style={{
             padding: "6px",
-            color: props.project.pinned ? "var(--fabric-primary)" : "var(--jb-text-muted-color)",
+            color: props.project.pinned ? "var(--cortex-primary)" : "var(--jb-text-muted-color)",
           }}
         >
           <Icon name="star" class="w-4 h-4" />
@@ -817,7 +817,7 @@ export function WelcomePage(props: WelcomePageProps) {
         >
           {/* Header */}
           <div class="flex items-start justify-between mb-10">
-            <FabricLogo />
+            <CortexLogo />
             <div class="flex items-center gap-2">
               {/* Show on startup toggle */}
               <label
@@ -830,7 +830,7 @@ export function WelcomePage(props: WelcomePageProps) {
                   onChange={(e) => updateSetting("showOnStartup", e.currentTarget.checked)}
                   class="w-3.5 h-3.5 rounded"
                   style={{
-                    "accent-color": "var(--fabric-primary)",
+                    "accent-color": "var(--cortex-primary)",
                     background: "var(--jb-app-root)",
                     border: "1px solid var(--jb-border-default)",
                   }}
@@ -1002,11 +1002,11 @@ export function WelcomePage(props: WelcomePageProps) {
                 <Text variant="muted" size="xs" as="p">Cortex Desktop v1.0.0</Text>
                 <Text variant="muted" size="xs" as="p" style={{ "margin-top": "4px" }}>
                   <a
-                    href="https://fabric.dev/changelog"
+                    href="https://cortex.dev/changelog"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="hover:underline"
-                    style={{ color: "var(--fabric-primary)" }}
+                    style={{ color: "var(--cortex-primary)" }}
                   >
                     View Changelog
                   </a>
@@ -1021,7 +1021,7 @@ export function WelcomePage(props: WelcomePageProps) {
                 <section>
                   <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-2">
-                      <Icon name="layer-group" class="w-4 h-4" style={{ color: "var(--fabric-primary)" }} />
+                      <Icon name="layer-group" class="w-4 h-4" style={{ color: "var(--cortex-primary)" }} />
                       <Text variant="header">
                         Recent Workspaces
                       </Text>
@@ -1061,7 +1061,7 @@ export function WelcomePage(props: WelcomePageProps) {
                           <Show when={ws.isWorkspaceFile || ws.folderCount > 1} fallback={
                             <Icon name="folder" class="w-4 h-4 shrink-0" style={{ color: "var(--jb-text-muted-color)" }} />
                           }>
-                            <Icon name="layer-group" class="w-4 h-4 shrink-0" style={{ color: "var(--fabric-primary)" }} />
+                            <Icon name="layer-group" class="w-4 h-4 shrink-0" style={{ color: "var(--cortex-primary)" }} />
                           </Show>
                           <div class="flex-1 min-w-0 text-left">
                             <div class="flex items-center gap-2">
@@ -1203,7 +1203,7 @@ export function WelcomePage(props: WelcomePageProps) {
                         <Button
                           variant="ghost"
                           onClick={handleOpenRecentProjects}
-                          style={{ color: "var(--fabric-primary)" }}
+                          style={{ color: "var(--cortex-primary)" }}
                         >
                           View all {sortedProjects().length} projects →
                         </Button>

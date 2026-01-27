@@ -453,7 +453,7 @@ export function SnippetsPanel() {
               color: "var(--text-weak)",
             }}
           >
-            <span>Snippets stored in: {snippets.state.userSnippetsDir || "~/.fabric/snippets/"}</span>
+            <span>Snippets stored in: {snippets.state.userSnippetsDir || "~/.cortex/snippets/"}</span>
             <span>Type prefix + Tab to expand</span>
           </div>
         </div>

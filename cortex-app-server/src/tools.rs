@@ -1,4 +1,4 @@
-//! Tool execution module - connects to fabric-core tools.
+//! Tool execution module - connects to cortex-core tools.
 
 use std::path::PathBuf;
 use std::process::Stdio;
@@ -572,7 +572,7 @@ impl ToolExecutor {
             None => return ToolResult::error("url is required"),
         };
 
-        // Comprehensive SSRF protection using fabric-core security module
+        // Comprehensive SSRF protection using cortex-core security module
         use cortex_engine::security::ssrf::{DEFAULT_MAX_RESPONSE_SIZE, SsrfProtection};
 
         let ssrf_protection = SsrfProtection::new();
@@ -701,7 +701,7 @@ impl ToolExecutor {
 
         // Write patch to temp file
         let temp_path =
-            std::env::temp_dir().join(format!("fabric-patch-{}.diff", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("cortex-patch-{}.diff", uuid::Uuid::new_v4()));
 
         if let Err(e) = tokio::fs::write(&temp_path, patch).await {
             return ToolResult::error(format!("Failed to write patch: {e}"));

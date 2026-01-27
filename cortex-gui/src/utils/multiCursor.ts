@@ -1,5 +1,5 @@
 /**
- * Multi-Cursor Utilities for Fabric IDE
+ * Multi-Cursor Utilities for Cortex IDE
  * Add cursor, select all occurrences, column selection
  */
 

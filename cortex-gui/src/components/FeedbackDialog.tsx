@@ -23,10 +23,10 @@ interface FeedbackForm {
   screenshots: File[];
 }
 
-const GITHUB_REPO_URL = "https://github.com/fabric-ai/fabric";
+const GITHUB_REPO_URL = "https://github.com/cortex-ai/cortex";
 const GITHUB_BUG_REPORT_URL = `${GITHUB_REPO_URL}/issues/new?template=bug_report.yml`;
 const GITHUB_FEATURE_REQUEST_URL = `${GITHUB_REPO_URL}/discussions/new?category=ideas`;
-const SUPPORT_EMAIL = "support@fabric.ai";
+const SUPPORT_EMAIL = "support@cortex.ai";
 
 export function FeedbackDialog(props: FeedbackDialogProps) {
   const toast = useToast();
@@ -252,7 +252,7 @@ export function FeedbackDialog(props: FeedbackDialogProps) {
     setIsSubmitting(true);
     
     try {
-      const subject = encodeURIComponent(`[Fabric Feedback] ${f.title}`);
+      const subject = encodeURIComponent(`[Cortex Feedback] ${f.title}`);
       const body = encodeURIComponent(buildEmailBody());
       const mailtoUrl = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
       
@@ -349,7 +349,7 @@ export function FeedbackDialog(props: FeedbackDialogProps) {
       case "feature":
         return "Describe the feature you'd like to see. Explain the problem it would solve and how you envision it working.";
       case "general":
-        return "Share your thoughts, questions, or suggestions about Fabric.";
+        return "Share your thoughts, questions, or suggestions about Cortex.";
     }
   };
   
@@ -594,7 +594,7 @@ export function FeedbackDialog(props: FeedbackDialogProps) {
             <div class="flex items-center">
               <div class="text-xs text-foreground-muted">
                 <Show when={form().type === "bug"}>
-                  Bug reports help us improve Fabric
+                  Bug reports help us improve Cortex
                 </Show>
                 <Show when={form().type === "feature"}>
                   Feature requests are reviewed by our team

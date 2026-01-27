@@ -19,8 +19,8 @@ pub const SESSIONS_SUBDIR: &str = "sessions";
 pub const ARCHIVED_SESSIONS_SUBDIR: &str = "archived";
 
 /// Get the rollout file path for a conversation.
-pub fn get_rollout_path(fabric_home: &PathBuf, conversation_id: &ConversationId) -> PathBuf {
-    fabric_home
+pub fn get_rollout_path(cortex_home: &PathBuf, conversation_id: &ConversationId) -> PathBuf {
+    cortex_home
         .join(SESSIONS_SUBDIR)
         .join(format!("{conversation_id}.jsonl"))
 }

@@ -184,7 +184,7 @@ function CollapsibleSection(props: SectionHeaderProps) {
             fill="currentColor"
             style={{
               transform: collapsed() ? "rotate(-90deg)" : "rotate(0deg)",
-              transition: "transform var(--fabric-transition-fast)",
+              transition: "transform var(--cortex-transition-fast)",
               color: "var(--jb-icon-color-default)",
             }}
           >
@@ -277,7 +277,7 @@ function AgentConfig(props: AgentConfigProps) {
             placeholder="Select model..."
           />
           <Show when={getError("model")}>
-            <span style={{ color: "var(--fabric-error)", "font-size": "11px", "margin-top": "4px", display: "block" }}>
+            <span style={{ color: "var(--cortex-error)", "font-size": "11px", "margin-top": "4px", display: "block" }}>
               {getError("model")}
             </span>
           </Show>
@@ -327,7 +327,7 @@ function AgentConfig(props: AgentConfigProps) {
           </For>
         </div>
         <Show when={getError("tools")}>
-          <span style={{ color: "var(--fabric-error)", "font-size": "11px", "margin-top": "8px", display: "block" }}>
+          <span style={{ color: "var(--cortex-error)", "font-size": "11px", "margin-top": "8px", display: "block" }}>
             {getError("tools")}
           </span>
         </Show>
@@ -980,9 +980,9 @@ export function Inspector(props: InspectorProps) {
               background: "transparent",
               border: "none",
               "border-radius": "var(--jb-radius-sm)",
-              color: "var(--fabric-error)",
+              color: "var(--cortex-error)",
               cursor: "pointer",
-              transition: "background var(--fabric-transition-fast)",
+              transition: "background var(--cortex-transition-fast)",
             }}
             onClick={handleDelete}
             title="Delete node"

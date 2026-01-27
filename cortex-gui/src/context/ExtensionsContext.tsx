@@ -111,7 +111,7 @@ export interface ExtensionManifest {
 }
 
 export interface EngineRequirements {
-  fabric?: string;
+  cortex?: string;
 }
 
 export interface ExtensionContributes {
@@ -399,8 +399,8 @@ const ExtensionsContext = createContext<ExtensionsContextValue>();
 // Constants
 // ============================================================================
 
-const UPDATE_SETTINGS_STORAGE_KEY = "fabric-extension-update-settings";
-const LAST_CHECKED_STORAGE_KEY = "fabric-extension-last-checked";
+const UPDATE_SETTINGS_STORAGE_KEY = "cortex-extension-update-settings";
+const LAST_CHECKED_STORAGE_KEY = "cortex-extension-last-checked";
 
 const DEFAULT_UPDATE_SETTINGS: ExtensionUpdateSettings = {
   autoUpdate: false,

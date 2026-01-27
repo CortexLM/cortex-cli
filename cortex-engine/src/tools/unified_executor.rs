@@ -121,10 +121,10 @@ impl ExecutorConfig {
     ///
     /// Looks for:
     /// - `CORTEX_AUTH_TOKEN`
-    /// - `FABRIC_PROVIDER` (defaults to "cortex")
-    /// - `FABRIC_MODEL` (defaults to claude-sonnet)
+    /// - `CORTEX_PROVIDER` (defaults to "cortex")
+    /// - `CORTEX_MODEL` (defaults to claude-sonnet)
     pub fn from_env() -> Result<Self> {
-        let provider = std::env::var("FABRIC_PROVIDER").unwrap_or_else(|_| "cortex".to_string());
+        let provider = std::env::var("CORTEX_PROVIDER").unwrap_or_else(|_| "cortex".to_string());
 
         let api_key = std::env::var("CORTEX_AUTH_TOKEN").map_err(|_| {
             CortexError::Config(format!(
@@ -133,7 +133,7 @@ impl ExecutorConfig {
             ))
         })?;
 
-        let model_id = std::env::var("FABRIC_MODEL")
+        let model_id = std::env::var("CORTEX_MODEL")
             .unwrap_or_else(|_| "anthropic/claude-sonnet-4-20250514".to_string());
 
         Ok(Self::new(provider, model_id, api_key))

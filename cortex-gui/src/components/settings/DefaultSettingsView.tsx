@@ -53,7 +53,7 @@ export function DefaultSettingsView(props: DefaultSettingsViewProps) {
       monacoRef = await manager.ensureLoaded();
 
       // Create model with JSON language
-      const modelUri = monacoRef.Uri.parse("fabric-default-settings");
+      const modelUri = monacoRef.Uri.parse("cortex-default-settings");
       modelRef = monacoRef.editor.createModel(
         defaultSettingsJson(),
         "json",
@@ -63,7 +63,7 @@ export function DefaultSettingsView(props: DefaultSettingsViewProps) {
       // Create editor in read-only mode
       editorRef = monacoRef.editor.create(containerRef, {
         model: modelRef,
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         language: "json",
         automaticLayout: true,
         fontSize: 13,

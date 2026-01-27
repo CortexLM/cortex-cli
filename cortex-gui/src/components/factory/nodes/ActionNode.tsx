@@ -397,7 +397,7 @@ export function ActionNode(props: ActionNodeProps) {
               "font-size": "10px",
             }}
           >
-            <span style={{ color: "var(--fabric-success)" }}>Completed</span>
+            <span style={{ color: "var(--cortex-success)" }}>Completed</span>
             <span style={{ color: "var(--jb-text-muted-color)" }}>
               {formatDuration(props.duration)}
             </span>
@@ -417,7 +417,7 @@ export function ActionNode(props: ActionNodeProps) {
             <span style={{ color: "var(--jb-text-muted-color)" }}>Exit:</span>
             <span
               style={{
-                color: props.exitCode === 0 ? "var(--fabric-success)" : "var(--fabric-error)",
+                color: props.exitCode === 0 ? "var(--cortex-success)" : "var(--cortex-error)",
                 "font-family": "var(--jb-font-mono)",
               }}
             >
@@ -437,7 +437,7 @@ export function ActionNode(props: ActionNodeProps) {
               background: "rgba(247, 84, 100, 0.15)",
               "border-radius": "var(--jb-radius-sm)",
               "font-size": "10px",
-              color: "var(--fabric-error)",
+              color: "var(--cortex-error)",
             }}
           >
             <span>Failed</span>

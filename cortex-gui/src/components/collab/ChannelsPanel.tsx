@@ -362,7 +362,7 @@ function InvitationItem(props: InvitationItemProps) {
           variant="primary"
           size="sm"
           onClick={() => respondToInvitation(props.invitation.id, true)}
-          style={{ flex: "1", background: "var(--fabric-success)" }}
+          style={{ flex: "1", background: "var(--cortex-success)" }}
         >
           Accept
         </Button>
@@ -449,8 +449,8 @@ function ChannelContextMenu(props: ChannelContextMenuProps) {
         onMouseEnter={(e) => e.currentTarget.style.background = "var(--jb-surface-hover)"}
         onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
       >
-        <Icon name="right-from-bracket" class="w-4 h-4" style={{ color: "var(--fabric-warning)" }} />
-        <Text size="sm" style={{ color: "var(--fabric-warning)" }}>Leave Channel</Text>
+        <Icon name="right-from-bracket" class="w-4 h-4" style={{ color: "var(--cortex-warning)" }} />
+        <Text size="sm" style={{ color: "var(--cortex-warning)" }}>Leave Channel</Text>
       </button>
       <Show when={isCreator()}>
         <button
@@ -463,8 +463,8 @@ function ChannelContextMenu(props: ChannelContextMenuProps) {
           onMouseEnter={(e) => e.currentTarget.style.background = "var(--jb-surface-hover)"}
           onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
         >
-          <Icon name="trash" class="w-4 h-4" style={{ color: "var(--fabric-error)" }} />
-          <Text size="sm" style={{ color: "var(--fabric-error)" }}>Delete Channel</Text>
+          <Icon name="trash" class="w-4 h-4" style={{ color: "var(--cortex-error)" }} />
+          <Text size="sm" style={{ color: "var(--cortex-error)" }}>Delete Channel</Text>
         </button>
       </Show>
     </Card>
@@ -821,7 +821,7 @@ function ChatView() {
             </Text>
           </Show>
           <Show when={state.editingMessage}>
-            <Icon name="pen" class="w-4 h-4" style={{ color: "var(--fabric-warning)" }} />
+            <Icon name="pen" class="w-4 h-4" style={{ color: "var(--cortex-warning)" }} />
             <Text variant="muted" size="xs" truncate style={{ flex: "1" }}>
               Editing message
             </Text>
@@ -974,7 +974,7 @@ function MessageItem(props: MessageItemProps) {
                 <Text variant="muted" size="xs">(edited)</Text>
               </Show>
 <Show when={props.message.isPinned}>
-                <Icon name="star" class="w-3 h-3" style={{ color: "var(--fabric-warning)" }} />
+                <Icon name="star" class="w-3 h-3" style={{ color: "var(--cortex-warning)" }} />
               </Show>
             </div>
           </Show>
@@ -1038,7 +1038,7 @@ function MessageItem(props: MessageItemProps) {
               <Icon name="pen" class="w-3.5 h-3.5" />
             </IconButton>
             <IconButton size="sm" onClick={props.onDelete} tooltip="Delete">
-              <Icon name="trash" class="w-3.5 h-3.5" style={{ color: "var(--fabric-error)" }} />
+              <Icon name="trash" class="w-3.5 h-3.5" style={{ color: "var(--cortex-error)" }} />
             </IconButton>
           </Show>
         </Card>
@@ -1181,7 +1181,7 @@ function NotesView() {
                   setActiveNoteId(null);
                 }}
               >
-                <Icon name="trash" class="w-4 h-4" style={{ color: "var(--fabric-error)" }} />
+                <Icon name="trash" class="w-4 h-4" style={{ color: "var(--cortex-error)" }} />
               </IconButton>
             </Show>
           </div>
@@ -1330,7 +1330,7 @@ function MembersView() {
                     onClick={() => removeMember(state.activeChannelId!, member.id)}
                     tooltip="Remove member"
                   >
-                    <Icon name="xmark" class="w-4 h-4" style={{ color: "var(--fabric-error)" }} />
+                    <Icon name="xmark" class="w-4 h-4" style={{ color: "var(--cortex-error)" }} />
                   </IconButton>
                 </div>
               </Show>
@@ -1489,7 +1489,7 @@ function CreateChannelDialog(props: CreateChannelDialogProps) {
             <Card 
               variant="outlined" 
               padding="sm"
-              style={{ background: "rgba(247, 84, 100, 0.1)", "border-color": "var(--fabric-error)" }}
+              style={{ background: "rgba(247, 84, 100, 0.1)", "border-color": "var(--cortex-error)" }}
             >
               <Text color="error" size="sm">{error()}</Text>
             </Card>
@@ -1583,7 +1583,7 @@ function JoinChannelDialog(props: JoinChannelDialogProps) {
             <Card 
               variant="outlined" 
               padding="sm"
-              style={{ background: "rgba(247, 84, 100, 0.1)", "border-color": "var(--fabric-error)" }}
+              style={{ background: "rgba(247, 84, 100, 0.1)", "border-color": "var(--cortex-error)" }}
             >
               <Text color="error" size="sm">{error()}</Text>
             </Card>
@@ -1602,7 +1602,7 @@ function JoinChannelDialog(props: JoinChannelDialogProps) {
               onClick={handleJoin}
               disabled={isJoining()}
               loading={isJoining()}
-              style={{ flex: "1", background: "var(--fabric-success)" }}
+              style={{ flex: "1", background: "var(--cortex-success)" }}
             >
               {isJoining() ? "Joining..." : "Join Channel"}
             </Button>

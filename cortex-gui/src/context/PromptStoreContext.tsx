@@ -100,8 +100,8 @@ interface PromptStoreContextValue {
 
 const PromptStoreContext = createContext<PromptStoreContextValue>();
 
-const PROMPTS_STORAGE_KEY = "fabric-prompt-store";
-const CATEGORIES_STORAGE_KEY = "fabric-prompt-categories";
+const PROMPTS_STORAGE_KEY = "cortex-prompt-store";
+const CATEGORIES_STORAGE_KEY = "cortex-prompt-categories";
 
 // ============================================================================
 // Default Categories
@@ -727,7 +727,7 @@ export function PromptStoreProvider(props: ParentProps) {
 
     const a = document.createElement("a");
     a.href = url;
-    a.download = `fabric-prompts-${new Date().toISOString().split("T")[0]}.json`;
+    a.download = `cortex-prompts-${new Date().toISOString().split("T")[0]}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

@@ -84,10 +84,10 @@ export interface TestResult {
 // =============================================================================
 
 const RISK_LEVELS: { value: RiskLevel; label: string; color: string }[] = [
-  { value: "low", label: "Low", color: "var(--fabric-success)" },
-  { value: "medium", label: "Medium", color: "var(--fabric-warning)" },
+  { value: "low", label: "Low", color: "var(--cortex-success)" },
+  { value: "medium", label: "Medium", color: "var(--cortex-warning)" },
   { value: "high", label: "High", color: "#FF6B35" },
-  { value: "critical", label: "Critical", color: "var(--fabric-error)" },
+  { value: "critical", label: "Critical", color: "var(--cortex-error)" },
 ];
 
 const RULE_ACTIONS: { value: RuleAction; label: string; description: string }[] = [
@@ -218,7 +218,7 @@ function RuleItem(props: RuleItemProps) {
     border: "1px solid var(--jb-border-divider)",
     "margin-bottom": "8px",
     opacity: props.rule.enabled ? "1" : "0.6",
-    transition: "background var(--fabric-transition-fast), opacity var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast), opacity var(--cortex-transition-fast)",
   });
 
   const orderStyle: JSX.CSSProperties = {
@@ -373,7 +373,7 @@ function RuleItem(props: RuleItemProps) {
         </button>
         <button
           type="button"
-          style={{ ...actionButtonStyle, color: "var(--fabric-error)" }}
+          style={{ ...actionButtonStyle, color: "var(--cortex-error)" }}
           onClick={props.onDelete}
           title="Delete rule"
         >
@@ -710,10 +710,10 @@ function TestPanel(props: TestPanelProps) {
           border: `1px solid ${
             testResult()!.matched 
               ? testResult()!.action === "allow" 
-                ? "var(--fabric-success)" 
+                ? "var(--cortex-success)" 
                 : testResult()!.action === "deny" 
-                  ? "var(--fabric-error)"
-                  : "var(--fabric-warning)"
+                  ? "var(--cortex-error)"
+                  : "var(--cortex-warning)"
               : "var(--jb-border-default)"
           }`,
         }}>
@@ -877,7 +877,7 @@ function PresetLibraryDialog(props: PresetLibraryDialogProps) {
                   <div style={{ 
                     "margin-top": "4px",
                     "font-size": "11px",
-                    color: "var(--fabric-warning)",
+                    color: "var(--cortex-warning)",
                   }}>
                     Already imported
                   </div>

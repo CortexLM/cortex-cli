@@ -1,7 +1,7 @@
 /**
- * Localization (l10n) API for Fabric IDE Extensions
+ * Localization (l10n) API for Cortex IDE Extensions
  *
- * Provides the fabric.l10n namespace for extensions to implement
+ * Provides the cortex.l10n namespace for extensions to implement
  * localization and internationalization support.
  *
  * Features:
@@ -88,23 +88,23 @@ export interface L10nBundleRaw {
 // ============================================================================
 
 /**
- * The l10n API exposed to extensions via fabric.l10n namespace.
+ * The l10n API exposed to extensions via cortex.l10n namespace.
  *
  * Provides localization capabilities following VS Code's l10n API pattern.
  *
  * @example
  * ```typescript
  * // Simple translation
- * const greeting = fabric.l10n.t("Hello World");
+ * const greeting = cortex.l10n.t("Hello World");
  *
  * // With positional arguments
- * const message = fabric.l10n.t("Hello {0}, welcome to {1}!", userName, appName);
+ * const message = cortex.l10n.t("Hello {0}, welcome to {1}!", userName, appName);
  *
  * // With named arguments
- * const status = fabric.l10n.t("You have {count} new messages", { count: 5 });
+ * const status = cortex.l10n.t("You have {count} new messages", { count: 5 });
  *
  * // Using message object
- * const complex = fabric.l10n.t({
+ * const complex = cortex.l10n.t({
  *   message: "File {name} saved successfully",
  *   args: { name: "document.txt" },
  *   comment: "Shown when a file is saved"
@@ -137,8 +137,8 @@ export interface L10nApi {
    * @returns The translated and formatted message.
    *
    * @example
-   * fabric.l10n.t("Hello {0}!", "World") // "Hello World!"
-   * fabric.l10n.t("Item {0} of {1}", 1, 10) // "Item 1 of 10"
+   * cortex.l10n.t("Hello {0}!", "World") // "Hello World!"
+   * cortex.l10n.t("Item {0} of {1}", 1, 10) // "Item 1 of 10"
    */
   t(message: string, ...args: (string | number | boolean)[]): string;
 
@@ -150,8 +150,8 @@ export interface L10nApi {
    * @returns The translated and formatted message.
    *
    * @example
-   * fabric.l10n.t("Hello {name}!", { name: "World" }) // "Hello World!"
-   * fabric.l10n.t("{count} items selected", { count: 5 }) // "5 items selected"
+   * cortex.l10n.t("Hello {name}!", { name: "World" }) // "Hello World!"
+   * cortex.l10n.t("{count} items selected", { count: 5 }) // "5 items selected"
    */
   t(message: string, args: Record<string, string | number | boolean>): string;
 
@@ -162,7 +162,7 @@ export interface L10nApi {
    * @returns The translated and formatted message.
    *
    * @example
-   * fabric.l10n.t({
+   * cortex.l10n.t({
    *   message: "Save {filename}?",
    *   args: { filename: "document.txt" },
    *   comment: "Confirmation dialog title"

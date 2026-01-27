@@ -24,11 +24,11 @@ const ICON_NAME_MAP: Record<NotificationVariant, string> = {
   warning: "triangle-exclamation",
 };
 
-// JetBrains/Fabric severity icon colors
+// JetBrains/Cortex severity icon colors
 const ICON_COLORS: Record<NotificationVariant, string> = {
-  error_alert: "var(--fabric-error)",
-  warning: "var(--fabric-warning)",
-  success: "var(--fabric-success)",
+  error_alert: "var(--cortex-error)",
+  warning: "var(--cortex-warning)",
+  success: "var(--cortex-success)",
   update_available: "var(--jb-border-focus)",
   collaboration_invite: "#8b5cf6",
   mention: "#06b6d4",
@@ -263,7 +263,7 @@ export function Notification(props: NotificationProps) {
                         action.variant === "primary"
                           ? "var(--jb-border-focus)"
                           : action.variant === "danger"
-                          ? "var(--fabric-error)"
+                          ? "var(--cortex-error)"
                           : "var(--jb-hover-bg)",
                       color:
                         action.variant === "primary" || action.variant === "danger"

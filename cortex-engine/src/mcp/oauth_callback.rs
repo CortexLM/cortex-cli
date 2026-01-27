@@ -258,7 +258,7 @@ impl OAuthCallbackServer {
         let body = r#"<!DOCTYPE html>
 <html>
 <head>
-    <title>Fabric - OAuth Success</title>
+    <title>Cortex - OAuth Success</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
@@ -296,7 +296,7 @@ impl OAuthCallbackServer {
     <div class="container">
         <div class="success-icon">✓</div>
         <h1>Authentication Successful!</h1>
-        <p>You can close this window and return to Fabric.</p>
+        <p>You can close this window and return to Cortex.</p>
     </div>
 </body>
 </html>"#;
@@ -324,7 +324,7 @@ impl OAuthCallbackServer {
             r#"<!DOCTYPE html>
 <html>
 <head>
-    <title>Fabric - OAuth Error</title>
+    <title>Cortex - OAuth Error</title>
     <style>
         body {{
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;

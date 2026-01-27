@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document summarizes the changes made to rebase Fabric Desktop editor contribution features to match VS Code specifications.
+This document summarizes the changes made to rebase Cortex Desktop editor contribution features to match VS Code specifications.
 
 **Source Analysis:** `C:\Users\mathi\Documents\orion\vscode\UI_ANALYSIS\20_editor_contrib_features.md`
 

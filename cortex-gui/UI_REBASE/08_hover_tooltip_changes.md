@@ -1,7 +1,7 @@
 # Hover/Tooltip Components Rebase Summary
 
 ## Overview
-Rebased Fabric Desktop tooltip/hover components to match VS Code specifications documented in `UI_ANALYSIS/08_hover_tooltip_components.md`.
+Rebased Cortex Desktop tooltip/hover components to match VS Code specifications documented in `UI_ANALYSIS/08_hover_tooltip_components.md`.
 
 ## Files Created
 
@@ -117,15 +117,15 @@ const tooltip = createTooltip({
 The tooltip respects these CSS variables for theming:
 
 ```css
---fabric-tooltip-background    /* Main background */
---fabric-tooltip-foreground    /* Text color */
---fabric-tooltip-border        /* Border color */
---fabric-tooltip-shadow        /* Box shadow color */
---fabric-tooltip-link          /* Link color */
---fabric-tooltip-link-active   /* Link hover/active color */
---fabric-tooltip-code-bg       /* Inline code background */
---fabric-tooltip-statusbar-bg  /* Actions row background */
---fabric-tooltip-focus-border  /* Focus outline color */
+--cortex-tooltip-background    /* Main background */
+--cortex-tooltip-foreground    /* Text color */
+--cortex-tooltip-border        /* Border color */
+--cortex-tooltip-shadow        /* Box shadow color */
+--cortex-tooltip-link          /* Link color */
+--cortex-tooltip-link-active   /* Link hover/active color */
+--cortex-tooltip-code-bg       /* Inline code background */
+--cortex-tooltip-statusbar-bg  /* Actions row background */
+--cortex-tooltip-focus-border  /* Focus outline color */
 ```
 
 ## Deviations from VS Code

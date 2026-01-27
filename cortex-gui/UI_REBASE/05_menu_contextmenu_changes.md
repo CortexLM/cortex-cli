@@ -1,7 +1,7 @@
 # Menu & Context Menu Components - UI Rebase Summary
 
 ## Overview
-Rebased Fabric Desktop menu components to match VS Code specifications from `05_menu_contextmenu_components.md`.
+Rebased Cortex Desktop menu components to match VS Code specifications from `05_menu_contextmenu_components.md`.
 
 ## Files Modified
 

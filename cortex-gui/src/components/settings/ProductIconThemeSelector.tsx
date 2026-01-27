@@ -243,13 +243,13 @@ function LivePreviewPanel() {
         <Text variant="header" size="xs">Status Bar</Text>
         <Card variant="outlined" padding="sm" style={{ display: "flex", "align-items": "center", gap: "16px" }}>
           <div style={{ display: "flex", "align-items": "center", gap: "6px" }}>
-            <span style={{ "font-size": "15px", color: "var(--fabric-error)", "font-family": theme().fontFamily }}>
+            <span style={{ "font-size": "15px", color: "var(--cortex-error)", "font-family": theme().fontFamily }}>
               {getProductIcon("statusbar-error").fontCharacter}
             </span>
             <Text size="sm">2</Text>
           </div>
           <div style={{ display: "flex", "align-items": "center", gap: "6px" }}>
-            <span style={{ "font-size": "15px", color: "var(--fabric-warning)", "font-family": theme().fontFamily }}>
+            <span style={{ "font-size": "15px", color: "var(--cortex-warning)", "font-family": theme().fontFamily }}>
               {getProductIcon("statusbar-warning").fontCharacter}
             </span>
             <Text size="sm">5</Text>

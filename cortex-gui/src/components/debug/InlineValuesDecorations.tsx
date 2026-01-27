@@ -82,8 +82,8 @@ export interface UseInlineValuesReturn {
 /**
  * CSS class name for inline value decorations
  */
-const INLINE_VALUE_CLASS = "fabric-inline-value";
-const INLINE_VALUE_CLASS_TYPE = "fabric-inline-value-type";
+const INLINE_VALUE_CLASS = "cortex-inline-value";
+const INLINE_VALUE_CLASS_TYPE = "cortex-inline-value-type";
 
 /**
  * Get additional CSS styles for inline values
@@ -145,7 +145,7 @@ function getAdditionalStyles(): string {
  * Inject inline value styles into the document
  */
 function injectStyles(): void {
-  const styleId = "fabric-inline-values-decorations-styles";
+  const styleId = "cortex-inline-values-decorations-styles";
   
   if (document.getElementById(styleId)) {
     return;

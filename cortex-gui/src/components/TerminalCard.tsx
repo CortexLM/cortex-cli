@@ -36,7 +36,7 @@ export function TerminalCard(props: TerminalCardProps) {
     gap: tokens.spacing.lg,
     padding: `${tokens.spacing.md} ${tokens.spacing.lg}`,
     cursor: "pointer",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   const iconContainerStyle: JSX.CSSProperties = {

@@ -116,11 +116,11 @@ function StatusIndicator(props: StatusIndicatorProps) {
       case "running":
         return "var(--jb-border-focus)";
       case "success":
-        return "var(--fabric-success)";
+        return "var(--cortex-success)";
       case "error":
-        return "var(--fabric-error)";
+        return "var(--cortex-error)";
       case "warning":
-        return "var(--fabric-warning)";
+        return "var(--cortex-warning)";
       default:
         return "transparent";
     }
@@ -171,7 +171,7 @@ function ResizeHandle(props: ResizeHandleProps) {
         height: "12px",
         cursor: "se-resize",
         opacity: "0.5",
-        transition: "opacity var(--fabric-transition-fast)",
+        transition: "opacity var(--cortex-transition-fast)",
       }}
       onMouseDown={(e) => {
         e.stopPropagation();
@@ -209,7 +209,7 @@ function DragHandle(props: DragHandleProps) {
         display: "flex",
         "align-items": "center",
         opacity: "0.5",
-        transition: "opacity var(--fabric-transition-fast)",
+        transition: "opacity var(--cortex-transition-fast)",
       }}
       onMouseDown={(e) => {
         e.stopPropagation();
@@ -258,7 +258,7 @@ function ValidationIndicator(props: ValidationIndicatorProps) {
           >
             <span
               style={{
-                color: error.severity === "error" ? "var(--fabric-error)" : "var(--fabric-warning)",
+                color: error.severity === "error" ? "var(--cortex-error)" : "var(--cortex-warning)",
                 "flex-shrink": "0",
               }}
             >
@@ -291,7 +291,7 @@ function ValidationIndicator(props: ValidationIndicatorProps) {
           }}
         >
           <Show when={errorCount() > 0}>
-            <span style={{ color: "var(--fabric-error)" }}>
+            <span style={{ color: "var(--cortex-error)" }}>
               {errorCount()} error{errorCount() !== 1 ? "s" : ""}
             </span>
           </Show>
@@ -299,7 +299,7 @@ function ValidationIndicator(props: ValidationIndicatorProps) {
             <span style={{ color: "var(--jb-text-muted-color)" }}>|</span>
           </Show>
           <Show when={warningCount() > 0}>
-            <span style={{ color: "var(--fabric-warning)" }}>
+            <span style={{ color: "var(--cortex-warning)" }}>
               {warningCount()} warning{warningCount() !== 1 ? "s" : ""}
             </span>
           </Show>
@@ -464,7 +464,7 @@ export function BaseNodeContainer(props: BaseNodeContainerProps) {
       : "var(--jb-shadow-popup)",
     transition: isDragging() || isResizing()
       ? "none"
-      : "box-shadow var(--fabric-transition-fast), border-color var(--fabric-transition-fast)",
+      : "box-shadow var(--cortex-transition-fast), border-color var(--cortex-transition-fast)",
     opacity: local.disabled ? "0.5" : "1",
     cursor: local.disabled ? "not-allowed" : "default",
     "user-select": "none",

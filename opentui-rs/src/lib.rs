@@ -1,6 +1,6 @@
 //! OpenTUI-RS: A high-performance terminal UI framework for Rust
 //!
-//! > **⚠️ DEPRECATED**: This crate is deprecated. The Fabric CLI has migrated to
+//! > **⚠️ DEPRECATED**: This crate is deprecated. The Cortex CLI has migrated to
 //! > [`cortex-tui`](../cortex_tui) which uses `ratatui` + `crossterm` directly for
 //! > a simpler, more maintainable architecture. This crate will be removed in a
 //! > future release.

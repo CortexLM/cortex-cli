@@ -139,7 +139,7 @@ export function ProfileSwitcher(props: ProfileSwitcherProps) {
     "justify-content": "center",
     "padding-top": "15vh",
     background: "var(--jb-overlay-backdrop)",
-    "z-index": "var(--fabric-z-highest)",
+    "z-index": "var(--cortex-z-highest)",
   };
 
   const panelStyle: JSX.CSSProperties = {

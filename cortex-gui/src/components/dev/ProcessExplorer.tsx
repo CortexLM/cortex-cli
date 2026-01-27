@@ -784,13 +784,13 @@ export function ProcessExplorer(props: ProcessExplorerProps) {
     const baseProcesses: Omit<ProcessInfo, "cpuPercent" | "memoryBytes" | "memoryPercent">[] = [
       {
         pid: 1000,
-        name: "fabric-desktop",
+        name: "cortex-desktop",
         type: "main",
         status: "running",
         startTime: now - 3600000,
-        command: "fabric-desktop --no-sandbox",
+        command: "cortex-desktop --no-sandbox",
         details: {
-          workingDirectory: "/Applications/Fabric.app/Contents/MacOS",
+          workingDirectory: "/Applications/Cortex.app/Contents/MacOS",
           threads: 12,
           openFiles: 156,
           networkConnections: 3,
@@ -798,7 +798,7 @@ export function ProcessExplorer(props: ProcessExplorerProps) {
       },
       {
         pid: 1001,
-        name: "fabric-renderer",
+        name: "cortex-renderer",
         type: "renderer",
         status: "running",
         startTime: now - 3600000,
@@ -864,7 +864,7 @@ export function ProcessExplorer(props: ProcessExplorerProps) {
         startTime: now - 600000,
         parentPid: 1000,
         command: "/bin/zsh",
-        details: { workingDirectory: "/Users/dev/projects/fabric", threads: 1, openFiles: 12 },
+        details: { workingDirectory: "/Users/dev/projects/cortex", threads: 1, openFiles: 12 },
       },
       {
         pid: 1008,

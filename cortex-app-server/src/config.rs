@@ -114,7 +114,7 @@ impl ServerConfig {
     pub fn from_env() -> anyhow::Result<Self> {
         let mut config = Self::default();
 
-        if let Ok(addr) = std::env::var("FABRIC_LISTEN_ADDR") {
+        if let Ok(addr) = std::env::var("CORTEX_LISTEN_ADDR") {
             config.listen_addr = addr;
         }
 
@@ -122,7 +122,7 @@ impl ServerConfig {
             config.auth.api_keys.push(key);
         }
 
-        if let Ok(secret) = std::env::var("FABRIC_JWT_SECRET") {
+        if let Ok(secret) = std::env::var("CORTEX_JWT_SECRET") {
             config.auth.jwt_secret = Some(secret);
         }
 
@@ -135,11 +135,11 @@ impl ServerConfig {
         }
 
         // mDNS configuration from environment
-        if let Ok(mdns_enabled) = std::env::var("FABRIC_MDNS_ENABLED") {
+        if let Ok(mdns_enabled) = std::env::var("CORTEX_MDNS_ENABLED") {
             config.mdns.enabled = mdns_enabled.parse().unwrap_or(false);
         }
 
-        if let Ok(mdns_name) = std::env::var("FABRIC_MDNS_SERVICE_NAME") {
+        if let Ok(mdns_name) = std::env::var("CORTEX_MDNS_SERVICE_NAME") {
             config.mdns.service_name = Some(mdns_name);
         }
 

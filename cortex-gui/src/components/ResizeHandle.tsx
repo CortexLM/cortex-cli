@@ -188,7 +188,7 @@ export function ResizeHandle(props: ResizeHandleProps) {
     background: (showHoverIndicator() || isDragging()) && !props.disabled
       ? "var(--jb-border-focus)"
       : "transparent",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
     "pointer-events": "none",
   });
 

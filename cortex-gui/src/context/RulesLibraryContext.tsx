@@ -138,7 +138,7 @@ interface RulesLibraryContextValue {
 
 const RulesLibraryContext = createContext<RulesLibraryContextValue>();
 
-const RULES_STORAGE_KEY = "fabric-rules-library";
+const RULES_STORAGE_KEY = "cortex-rules-library";
 
 // ============================================================================
 // Utility Functions

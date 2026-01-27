@@ -2,7 +2,7 @@
 
 ## Overview
 
-Rebased Fabric Desktop input components to match VS Code Monaco specifications from the analysis document.
+Rebased Cortex Desktop input components to match VS Code Monaco specifications from the analysis document.
 
 ## Files Created
 
@@ -10,15 +10,15 @@ Rebased Fabric Desktop input components to match VS Code Monaco specifications f
 Complete CSS implementation of VS Code input component styles including:
 
 #### CSS Variables Added
-- `--fabric-input-background`, `--fabric-input-foreground`, `--fabric-input-border`
-- `--fabric-input-validation-info-*` (border, background, foreground)
-- `--fabric-input-validation-warning-*` (border, background, foreground)
-- `--fabric-input-validation-error-*` (border, background, foreground)
-- `--fabric-input-option-*` (hover, active states)
-- `--fabric-radio-*` (active, inactive states)
-- `--fabric-select-*` (background, border, list styles)
-- `--fabric-list-*` (focus, hover states)
-- `--fabric-checkbox-*` (background, border, foreground)
+- `--cortex-input-background`, `--cortex-input-foreground`, `--cortex-input-border`
+- `--cortex-input-validation-info-*` (border, background, foreground)
+- `--cortex-input-validation-warning-*` (border, background, foreground)
+- `--cortex-input-validation-error-*` (border, background, foreground)
+- `--cortex-input-option-*` (hover, active states)
+- `--cortex-radio-*` (active, inactive states)
+- `--cortex-select-*` (background, border, list styles)
+- `--cortex-list-*` (focus, hover states)
+- `--cortex-checkbox-*` (background, border, foreground)
 
 #### Style Classes Implemented
 | Component | Classes | VS Code Spec Compliance |

@@ -110,9 +110,9 @@ const getIconName = () => {
   // Get icon color based on variant
   const getIconColor = () => {
     switch (props.variant) {
-      case "error": return "var(--fabric-error)";
-      case "warning": return "var(--fabric-warning)";
-      case "success": return "var(--fabric-success)";
+      case "error": return "var(--cortex-error)";
+      case "warning": return "var(--cortex-warning)";
+      case "success": return "var(--cortex-success)";
       case "info": return "var(--jb-border-focus)";
     }
   };

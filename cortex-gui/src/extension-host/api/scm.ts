@@ -1,7 +1,7 @@
 /**
  * Source Control Management (SCM) API
  *
- * Provides the fabric.scm API for extensions to register and manage
+ * Provides the cortex.scm API for extensions to register and manage
  * source control providers. This follows the VS Code SCM API pattern.
  */
 

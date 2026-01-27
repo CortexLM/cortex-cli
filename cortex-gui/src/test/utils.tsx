@@ -1,5 +1,5 @@
 /**
- * Test Utilities - SolidJS testing helpers for Fabric IDE
+ * Test Utilities - SolidJS testing helpers for Cortex IDE
  * 
  * Provides utilities for rendering and testing SolidJS components:
  * - render: Render component with optional providers

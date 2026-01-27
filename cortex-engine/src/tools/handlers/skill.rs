@@ -2,8 +2,8 @@
 //!
 //! This handler allows the agent to load skill files for specialized task guidance.
 //! Skills are discovered from:
-//! - `~/.fabric/skills/` (personal skills)
-//! - `.fabric/skills/` (project skills)
+//! - `~/.cortex/skills/` (personal skills)
+//! - `.cortex/skills/` (project skills)
 //! - Current directory `SKILL.md` files
 
 use std::collections::HashMap;
@@ -156,9 +156,9 @@ impl LoadedSkill {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SkillSource {
-    /// Personal skill from ~/.fabric/skills/
+    /// Personal skill from ~/.cortex/skills/
     Personal,
-    /// Project skill from .fabric/skills/
+    /// Project skill from .cortex/skills/
     Project,
     /// Current directory SKILL.md
     Local,
@@ -188,10 +188,10 @@ impl SkillLoader {
     /// Create a new skill loader.
     pub fn new(cwd: PathBuf) -> Self {
         let personal_dir = dirs::home_dir()
-            .map(|h| h.join(".fabric").join("skills"))
-            .unwrap_or_else(|| PathBuf::from("~/.fabric/skills"));
+            .map(|h| h.join(".cortex").join("skills"))
+            .unwrap_or_else(|| PathBuf::from("~/.cortex/skills"));
 
-        let project_dir = Some(cwd.join(".fabric").join("skills"));
+        let project_dir = Some(cwd.join(".cortex").join("skills"));
 
         Self {
             personal_dir,
@@ -509,8 +509,8 @@ impl SkillHandler {
         if skills.is_empty() {
             return Ok(ToolResult::success(
                 "No skills found. Create skills in:\n  \
-                 - ~/.fabric/skills/<skill-name>/SKILL.md (personal)\n  \
-                 - .fabric/skills/<skill-name>/SKILL.md (project)\n  \
+                 - ~/.cortex/skills/<skill-name>/SKILL.md (personal)\n  \
+                 - .cortex/skills/<skill-name>/SKILL.md (project)\n  \
                  - ./SKILL.md (local)",
             ));
         }

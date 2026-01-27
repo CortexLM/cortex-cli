@@ -216,8 +216,8 @@ function DefaultFallback(props: DefaultFallbackProps) {
       "flex-direction": "column",
       "align-items": "center",
       "justify-content": "center",
-      background: "var(--vscode-editor-background, var(--fabric-bg-base, #0a0a0a))",
-      color: "var(--vscode-editor-foreground, var(--fabric-text-base, #e0e0e0))",
+      background: "var(--vscode-editor-background, var(--cortex-bg-base, #0a0a0a))",
+      color: "var(--vscode-editor-foreground, var(--cortex-text-base, #e0e0e0))",
     };
 
     switch (props.variant) {

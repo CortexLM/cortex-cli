@@ -7,13 +7,13 @@ import { API_BASE_URL, updateApiBaseUrl } from "../utils/config";
 import { getWindowLabel } from "@/utils/windowStorage";
 import { getProjectPath } from "../utils/workspace";
 import { showWarningNotification } from "@/utils/notifications";
-import type { FabricEvent } from "../types/events";
-import { fabricLogger, createLogger } from "../utils/logger";
+import type { CortexEvent } from "../types/events";
+import { cortexLogger, createLogger } from "../utils/logger";
 
 const sdkLogger = createLogger("SDK");
 
 // ============================================================================
-// Types matching fabric-protocol/Tauri IPC
+// Types matching cortex-protocol/Tauri IPC
 // ============================================================================
 
 export interface ToolCall {
@@ -216,8 +216,8 @@ export function SDKProvider(props: ParentProps) {
     return undefined;
   };
 
-  const processMessage = (data: FabricEvent) => {
-    fabricLogger.debug("Event:", data.type, data);
+  const processMessage = (data: CortexEvent) => {
+    cortexLogger.debug("Event:", data.type, data);
     switch (data.type) {
       case "joined_session":
         const newSession: Session = {
@@ -260,11 +260,11 @@ export function SDKProvider(props: ParentProps) {
         // Handle user messages from backend (e.g., design system submission)
         // NOTE: Don't add user messages here - they're already added in sendMessage()
         // This was causing duplicate message display
-        fabricLogger.debug("message_received (ignored to avoid duplicate):", data);
+        cortexLogger.debug("message_received (ignored to avoid duplicate):", data);
         break;
 
       case "task_started":
-        fabricLogger.debug("task_started - creating new assistant message");
+        cortexLogger.debug("task_started - creating new assistant message");
         batch(() => {
           setState("isStreaming", true);
           setState("reasoning", "");
@@ -312,10 +312,10 @@ export function SDKProvider(props: ParentProps) {
         break;
 
       case "tool_call_begin":
-        fabricLogger.debug("tool_call_begin - currentMessageId:", currentMessageId, "tool:", data.tool_name);
+        cortexLogger.debug("tool_call_begin - currentMessageId:", currentMessageId, "tool:", data.tool_name);
         setState(produce((s) => {
           const msg = s.messages.find(m => m.id === currentMessageId);
-          fabricLogger.debug("Adding tool to message:", msg?.id);
+          cortexLogger.debug("Adding tool to message:", msg?.id);
           if (msg) {
             msg.parts.push({
               type: "tool",
@@ -327,7 +327,7 @@ export function SDKProvider(props: ParentProps) {
               }
             });
           } else {
-            fabricLogger.warn("No message found for tool_call_begin! Creating one.");
+            cortexLogger.warn("No message found for tool_call_begin! Creating one.");
             // Create a message if none exists
             currentMessageId = crypto.randomUUID();
             s.messages.push({
@@ -367,13 +367,13 @@ export function SDKProvider(props: ParentProps) {
         break;
 
       case "tool_call_end":
-        fabricLogger.debug("tool_call_end - currentMessageId:", currentMessageId, "data:", data);
+        cortexLogger.debug("tool_call_end - currentMessageId:", currentMessageId, "data:", data);
         setState(produce((s) => {
           const msg = s.messages.find(m => m.id === currentMessageId);
-          fabricLogger.debug("Found message:", msg?.id, "parts:", msg?.parts.length);
+          cortexLogger.debug("Found message:", msg?.id, "parts:", msg?.parts.length);
           if (msg) {
             const tool = findToolInMessage(msg, data.call_id as string);
-            fabricLogger.debug("Found tool:", tool?.name, tool?.id);
+            cortexLogger.debug("Found tool:", tool?.name, tool?.id);
             if (tool) {
               tool.status = (data.success as boolean) ? "completed" : "error";
               if (data.output) {
@@ -422,11 +422,11 @@ export function SDKProvider(props: ParentProps) {
         break;
 
       case "warning":
-        fabricLogger.warn(data.message);
+        cortexLogger.warn(data.message);
         break;
 
       case "error":
-        fabricLogger.error("Error:", data.code, data.message);
+        cortexLogger.error("Error:", data.code, data.message);
         batch(() => {
           setState("isStreaming", false);
           setState("error", data.message || "An error occurred");
@@ -439,19 +439,19 @@ export function SDKProvider(props: ParentProps) {
 
       // Terminal events - handled by TerminalsContext via custom events
       case "terminal_created":
-        window.dispatchEvent(new CustomEvent("fabric:terminal_created", { detail: data }));
+        window.dispatchEvent(new CustomEvent("cortex:terminal_created", { detail: data }));
         break;
 
       case "terminal_output":
-        window.dispatchEvent(new CustomEvent("fabric:terminal_output", { detail: data }));
+        window.dispatchEvent(new CustomEvent("cortex:terminal_output", { detail: data }));
         break;
 
       case "terminal_status":
-        window.dispatchEvent(new CustomEvent("fabric:terminal_status", { detail: data }));
+        window.dispatchEvent(new CustomEvent("cortex:terminal_status", { detail: data }));
         break;
 
       case "terminal_list":
-        window.dispatchEvent(new CustomEvent("fabric:terminal_list", { detail: data }));
+        window.dispatchEvent(new CustomEvent("cortex:terminal_list", { detail: data }));
         break;
     }
   };
@@ -459,7 +459,7 @@ export function SDKProvider(props: ParentProps) {
   const connect = async () => {
     if (state.connected || state.isConnecting) return;
     
-    fabricLogger.debug("Initializing SDK via Direct IPC");
+    cortexLogger.debug("Initializing SDK via Direct IPC");
     setState("isConnecting", true);
     
     /** Stored session data from Tauri backend */
@@ -485,7 +485,7 @@ export function SDKProvider(props: ParentProps) {
       setState("sessions", sessions);
       setState("connected", true);
     } catch (e) {
-      fabricLogger.error("Failed to initialize session list:", e);
+      cortexLogger.error("Failed to initialize session list:", e);
       throw e;
     } finally {
       setState("isConnecting", false);
@@ -543,9 +543,9 @@ export function SDKProvider(props: ParentProps) {
         }));
       });
       
-      fabricLogger.debug("Created new session:", newSession.id);
+      cortexLogger.debug("Created new session:", newSession.id);
     } catch (e) {
-      fabricLogger.error("Failed to create session:", e);
+      cortexLogger.error("Failed to create session:", e);
       setState("error", `Failed to create session: ${e}`);
       throw e;
     }
@@ -589,7 +589,7 @@ export function SDKProvider(props: ParentProps) {
         }));
       }
     } catch (e) {
-      fabricLogger.error("Failed to send message:", e);
+      cortexLogger.error("Failed to send message:", e);
       setState("error", `Failed to send message: ${e}`);
       setState("isStreaming", false);
       throw e;
@@ -603,7 +603,7 @@ export function SDKProvider(props: ParentProps) {
           sessionId: state.currentSession.id,
         });
       } catch (e) {
-        fabricLogger.warn("Failed to destroy session:", e);
+        cortexLogger.warn("Failed to destroy session:", e);
       }
     }
     // Batch state resets to avoid multiple re-renders
@@ -619,7 +619,7 @@ export function SDKProvider(props: ParentProps) {
   const loadSession = async (sessionId: string) => {
     const session = state.sessions.find(s => s.id === sessionId);
     if (!session) {
-      fabricLogger.warn("Session not found:", sessionId);
+      cortexLogger.warn("Session not found:", sessionId);
       return;
     }
     
@@ -633,7 +633,7 @@ export function SDKProvider(props: ParentProps) {
       setState("currentSession", session);
     });
     
-    fabricLogger.debug("Loading session:", sessionId);
+    cortexLogger.debug("Loading session:", sessionId);
     
     // Fetch message history and status from Tauri backend
     try {
@@ -675,9 +675,9 @@ export function SDKProvider(props: ParentProps) {
         }
       });
       
-      fabricLogger.debug("Loaded session with", messages.length, "messages");
+      cortexLogger.debug("Loaded session with", messages.length, "messages");
     } catch (e) {
-      fabricLogger.error("Failed to load session details:", e);
+      cortexLogger.error("Failed to load session details:", e);
       setState("error", `Failed to load session: ${e}`);
       // Keep messages empty on error
     }
@@ -688,7 +688,7 @@ export function SDKProvider(props: ParentProps) {
     try {
       await invoke("cortex_delete_session", { sessionId });
     } catch (e) {
-      fabricLogger.error("Failed to delete session:", e);
+      cortexLogger.error("Failed to delete session:", e);
     }
     setState(produce((s) => {
       s.sessions = s.sessions.filter(sess => sess.id !== sessionId);
@@ -710,7 +710,7 @@ export function SDKProvider(props: ParentProps) {
       });
       setState("pendingApproval", null);
     } catch (e) {
-      fabricLogger.error("Failed to approve:", e);
+      cortexLogger.error("Failed to approve:", e);
     }
   };
 
@@ -724,7 +724,7 @@ export function SDKProvider(props: ParentProps) {
         config,
       });
     } catch (e) {
-      fabricLogger.error("Failed to submit design system:", e);
+      cortexLogger.error("Failed to submit design system:", e);
     }
   };
 
@@ -737,7 +737,7 @@ export function SDKProvider(props: ParentProps) {
       });
       setState("isStreaming", false);
     } catch (e) {
-      fabricLogger.error("Failed to interrupt:", e);
+      cortexLogger.error("Failed to interrupt:", e);
     }
   };
 
@@ -750,7 +750,7 @@ export function SDKProvider(props: ParentProps) {
         });
         setState("currentSession", "cwd", cwd);
       } catch (err) {
-        fabricLogger.error("Failed to update CWD:", err);
+        cortexLogger.error("Failed to update CWD:", err);
       }
     }
   };
@@ -779,8 +779,8 @@ export function SDKProvider(props: ParentProps) {
     }
   });
 
-  // Listen for Tauri fabric events
-  useTauriListen<FabricEvent>("fabric-event", (payload) => {
+  // Listen for Tauri cortex events
+  useTauriListen<CortexEvent>("cortex-event", (payload) => {
     processMessage(payload);
   });
 
@@ -792,12 +792,12 @@ export function SDKProvider(props: ParentProps) {
     clearErrorHandler = () => {
       setState("error", null);
     };
-    window.addEventListener("fabric:clear-error", clearErrorHandler);
+    window.addEventListener("cortex:clear-error", clearErrorHandler);
   });
   
   onCleanup(() => {
     if (clearErrorHandler) {
-      window.removeEventListener("fabric:clear-error", clearErrorHandler);
+      window.removeEventListener("cortex:clear-error", clearErrorHandler);
     }
   });
 

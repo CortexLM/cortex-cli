@@ -1,5 +1,5 @@
 #![allow(warnings, clippy::all)]
-//! Fabric Login - Authentication module for Cortex CLI.
+//! Cortex Login - Authentication module for Cortex CLI.
 //!
 //! Provides various authentication methods:
 //! - API key authentication
@@ -26,7 +26,7 @@ use std::time::Duration;
 use zeroize::Zeroize;
 
 /// Client ID for OAuth authentication.
-pub const CLIENT_ID: &str = "fabric-cli";
+pub const CLIENT_ID: &str = "cortex-cli";
 
 /// Default OAuth issuer URL.
 pub const DEFAULT_ISSUER: &str = "https://auth.cortex.foundation";
@@ -35,12 +35,12 @@ pub const DEFAULT_ISSUER: &str = "https://auth.cortex.foundation";
 pub const API_KEY_ENV_VAR: &str = "CORTEX_API_KEY";
 
 /// Service name for keyring storage.
-pub const KEYRING_SERVICE: &str = "fabric-cli";
+pub const KEYRING_SERVICE: &str = "cortex-cli";
 
 /// New service name for keyring storage
 pub const KEYRING_SERVICE_NEW: &str = "cortex-cli";
 /// Legacy service name (for migration)
-pub const KEYRING_SERVICE_LEGACY: &str = "fabric-cli";
+pub const KEYRING_SERVICE_LEGACY: &str = "cortex-cli";
 
 /// Account name for keyring storage.
 pub const KEYRING_ACCOUNT: &str = "auth";
@@ -250,50 +250,50 @@ pub enum CredentialsStoreMode {
 }
 
 /// Load authentication data from storage.
-pub fn load_auth(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<Option<SecureAuthData>> {
+pub fn load_auth(cortex_home: &Path, mode: CredentialsStoreMode) -> Result<Option<SecureAuthData>> {
     match mode {
         CredentialsStoreMode::Keyring => load_from_keyring(),
-        CredentialsStoreMode::EncryptedFile => load_from_encrypted_file(fabric_home),
-        CredentialsStoreMode::File => load_from_file_legacy(fabric_home),
+        CredentialsStoreMode::EncryptedFile => load_from_encrypted_file(cortex_home),
+        CredentialsStoreMode::File => load_from_file_legacy(cortex_home),
     }
 }
 
 /// Save authentication data to storage.
 pub fn save_auth(
-    fabric_home: &Path,
+    cortex_home: &Path,
     data: &SecureAuthData,
     mode: CredentialsStoreMode,
 ) -> Result<()> {
     match mode {
         CredentialsStoreMode::Keyring => save_to_keyring(data),
-        CredentialsStoreMode::EncryptedFile => save_to_encrypted_file(fabric_home, data),
-        CredentialsStoreMode::File => save_to_file_legacy(fabric_home, data),
+        CredentialsStoreMode::EncryptedFile => save_to_encrypted_file(cortex_home, data),
+        CredentialsStoreMode::File => save_to_file_legacy(cortex_home, data),
     }
 }
 
 /// Delete authentication data from storage.
-pub fn delete_auth(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
+pub fn delete_auth(cortex_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
     match mode {
         CredentialsStoreMode::Keyring => delete_from_keyring(),
-        CredentialsStoreMode::EncryptedFile => delete_from_encrypted_file(fabric_home),
-        CredentialsStoreMode::File => delete_from_file_legacy(fabric_home),
+        CredentialsStoreMode::EncryptedFile => delete_from_encrypted_file(cortex_home),
+        CredentialsStoreMode::File => delete_from_file_legacy(cortex_home),
     }
 }
 
 /// Login with API key (stores securely).
 pub fn login_with_api_key(
-    fabric_home: &Path,
+    cortex_home: &Path,
     api_key: &str,
     mode: CredentialsStoreMode,
 ) -> Result<()> {
     let data = SecureAuthData::with_api_key(api_key.to_string());
-    save_auth(fabric_home, &data, mode)?;
+    save_auth(cortex_home, &data, mode)?;
     Ok(())
 }
 
 /// Logout and remove stored credentials.
-pub fn logout(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
-    delete_auth(fabric_home, mode)
+pub fn logout(cortex_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
+    delete_auth(cortex_home, mode)
 }
 
 /// Save authentication data with automatic fallback.
@@ -301,7 +301,7 @@ pub fn logout(fabric_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
 /// Tries keyring first, falls back to encrypted file if keyring fails.
 /// Returns the storage mode that was actually used.
 pub fn save_auth_with_fallback(
-    fabric_home: &Path,
+    cortex_home: &Path,
     data: &SecureAuthData,
 ) -> Result<CredentialsStoreMode> {
     // Try keyring first
@@ -319,10 +319,10 @@ pub fn save_auth_with_fallback(
     }
 
     // Fallback to encrypted file
-    match save_to_encrypted_file(fabric_home, data) {
+    match save_to_encrypted_file(cortex_home, data) {
         Ok(()) => {
             tracing::info!(
-                path = %fabric_home.display(),
+                path = %cortex_home.display(),
                 "Credentials saved to encrypted file (keyring unavailable)"
             );
             return Ok(CredentialsStoreMode::EncryptedFile);
@@ -342,14 +342,14 @@ pub fn save_auth_with_fallback(
          3. On headless systems: Ensure {} directory is writable\n\
          \n\
          For CI/CD environments, use: export CORTEX_API_KEY=your-api-key",
-        fabric_home.display()
+        cortex_home.display()
     ))
 }
 
 /// Load authentication data with automatic fallback.
 ///
 /// Tries keyring first, then encrypted file, then legacy file.
-pub fn load_auth_with_fallback(fabric_home: &Path) -> Result<Option<SecureAuthData>> {
+pub fn load_auth_with_fallback(cortex_home: &Path) -> Result<Option<SecureAuthData>> {
     // Try keyring first (both new and legacy service names)
     match load_from_keyring() {
         Ok(Some(auth)) => {
@@ -365,7 +365,7 @@ pub fn load_auth_with_fallback(fabric_home: &Path) -> Result<Option<SecureAuthDa
     }
 
     // Try encrypted file
-    match load_from_encrypted_file(fabric_home) {
+    match load_from_encrypted_file(cortex_home) {
         Ok(Some(auth)) => {
             tracing::debug!("Loaded credentials from encrypted file");
             return Ok(Some(auth));
@@ -377,7 +377,7 @@ pub fn load_auth_with_fallback(fabric_home: &Path) -> Result<Option<SecureAuthDa
     }
 
     // Try legacy file (for migration)
-    match load_from_file_legacy(fabric_home) {
+    match load_from_file_legacy(cortex_home) {
         Ok(Some(auth)) => {
             tracing::info!(
                 "Found legacy credentials, consider re-logging to migrate to secure storage"
@@ -571,12 +571,12 @@ fn get_encryption_key() -> Result<[u8; KEY_SIZE]> {
     get_machine_derived_key()
 }
 
-fn encrypted_auth_path(fabric_home: &Path) -> std::path::PathBuf {
-    fabric_home.join(ENCRYPTED_AUTH_FILE)
+fn encrypted_auth_path(cortex_home: &Path) -> std::path::PathBuf {
+    cortex_home.join(ENCRYPTED_AUTH_FILE)
 }
 
-fn load_from_encrypted_file(fabric_home: &Path) -> Result<Option<SecureAuthData>> {
-    let path = encrypted_auth_path(fabric_home);
+fn load_from_encrypted_file(cortex_home: &Path) -> Result<Option<SecureAuthData>> {
+    let path = encrypted_auth_path(cortex_home);
 
     if !path.exists() {
         return Ok(None);
@@ -624,8 +624,8 @@ fn load_from_encrypted_file(fabric_home: &Path) -> Result<Option<SecureAuthData>
     }))
 }
 
-fn save_to_encrypted_file(fabric_home: &Path, data: &SecureAuthData) -> Result<()> {
-    let path = encrypted_auth_path(fabric_home);
+fn save_to_encrypted_file(cortex_home: &Path, data: &SecureAuthData) -> Result<()> {
+    let path = encrypted_auth_path(cortex_home);
 
     // Create directory if needed
     if let Some(parent) = path.parent() {
@@ -684,8 +684,8 @@ fn save_to_encrypted_file(fabric_home: &Path, data: &SecureAuthData) -> Result<(
     Ok(())
 }
 
-fn delete_from_encrypted_file(fabric_home: &Path) -> Result<bool> {
-    let path = encrypted_auth_path(fabric_home);
+fn delete_from_encrypted_file(cortex_home: &Path) -> Result<bool> {
+    let path = encrypted_auth_path(cortex_home);
 
     if !path.exists() {
         return Ok(false);
@@ -723,12 +723,12 @@ struct StoredSecureAuth {
 
 // === Legacy file storage (deprecated) ===
 
-fn auth_file_path(fabric_home: &Path) -> std::path::PathBuf {
-    fabric_home.join("auth.json")
+fn auth_file_path(cortex_home: &Path) -> std::path::PathBuf {
+    cortex_home.join("auth.json")
 }
 
-fn load_from_file_legacy(fabric_home: &Path) -> Result<Option<SecureAuthData>> {
-    let path = auth_file_path(fabric_home);
+fn load_from_file_legacy(cortex_home: &Path) -> Result<Option<SecureAuthData>> {
+    let path = auth_file_path(cortex_home);
 
     if !path.exists() {
         return Ok(None);
@@ -754,10 +754,10 @@ fn load_from_file_legacy(fabric_home: &Path) -> Result<Option<SecureAuthData>> {
     }))
 }
 
-fn save_to_file_legacy(fabric_home: &Path, data: &SecureAuthData) -> Result<()> {
+fn save_to_file_legacy(cortex_home: &Path, data: &SecureAuthData) -> Result<()> {
     tracing::warn!("Saving to legacy unencrypted auth.json - this is deprecated");
 
-    let path = auth_file_path(fabric_home);
+    let path = auth_file_path(cortex_home);
 
     // Create directory if needed
     if let Some(parent) = path.parent() {
@@ -791,8 +791,8 @@ fn save_to_file_legacy(fabric_home: &Path, data: &SecureAuthData) -> Result<()> 
     Ok(())
 }
 
-fn delete_from_file_legacy(fabric_home: &Path) -> Result<bool> {
-    let path = auth_file_path(fabric_home);
+fn delete_from_file_legacy(cortex_home: &Path) -> Result<bool> {
+    let path = auth_file_path(cortex_home);
 
     if !path.exists() {
         return Ok(false);
@@ -849,14 +849,14 @@ pub fn safe_format_key(key: &str) -> String {
 }
 
 /// Migrate from legacy storage to secure storage.
-pub fn migrate_to_secure_storage(fabric_home: &Path) -> Result<bool> {
+pub fn migrate_to_secure_storage(cortex_home: &Path) -> Result<bool> {
     // Try to load from legacy file
-    if let Ok(Some(data)) = load_from_file_legacy(fabric_home) {
+    if let Ok(Some(data)) = load_from_file_legacy(cortex_home) {
         // Save to keyring (primary secure storage)
         save_to_keyring(&data)?;
 
         // Delete legacy file (secure deletion)
-        let legacy_path = auth_file_path(fabric_home);
+        let legacy_path = auth_file_path(cortex_home);
         if legacy_path.exists() {
             // Overwrite with random data
             if let Ok(metadata) = std::fs::metadata(&legacy_path) {
@@ -961,10 +961,10 @@ pub fn get_auth_token() -> Option<String> {
         }
     }
 
-    // Get default fabric home for fallback loading
-    let fabric_home = dirs::home_dir()?.join(".cortex");
+    // Get default cortex home for fallback loading
+    let cortex_home = dirs::home_dir()?.join(".cortex");
 
-    let auth = match load_auth_with_fallback(&fabric_home) {
+    let auth = match load_auth_with_fallback(&cortex_home) {
         Ok(Some(auth)) => {
             tracing::debug!(
                 mode = ?auth.mode,

@@ -1,7 +1,7 @@
 //! Run command for non-interactive Cortex CLI execution.
 //!
 //! Provides a comprehensive run command similar to OpenCode's run functionality:
-//! - `fabric run [message..]` - Execute with a message prompt
+//! - `cortex run [message..]` - Execute with a message prompt
 //! - `--command` - Execute a predefined command
 //! - `--continue/-c` - Continue the last session
 //! - `--session/-s` - Specify session ID to continue
@@ -453,7 +453,7 @@ impl RunCli {
             eprintln!("Attachments: {}", attachments.len());
         }
 
-        // TODO: Implement full server attachment when fabric SDK client is available
+        // TODO: Implement full server attachment when cortex SDK client is available
         // For now, fall back to local execution with a warning
         eprintln!("Warning: Server attachment not yet fully implemented, running locally");
         self.run_local(message, attachments, session_mode).await
@@ -490,7 +490,7 @@ impl RunCli {
         // Initialize custom command registry if not already initialized
         let project_root = self.cwd.clone().or_else(|| std::env::current_dir().ok());
         let _custom_registry = cortex_engine::init_custom_command_registry(
-            &config.fabric_home,
+            &config.cortex_home,
             project_root.as_deref(),
         );
         if let Err(e) = _custom_registry.scan().await {
@@ -502,7 +502,7 @@ impl RunCli {
         // Handle session resumption if needed
         let session_id = match session_mode {
             SessionMode::ContinueLast => {
-                let sessions = cortex_engine::list_sessions(&config.fabric_home)?;
+                let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
                 if sessions.is_empty() {
                     bail!("No sessions found to continue");
                 }
@@ -516,7 +516,7 @@ impl RunCli {
             }
             SessionMode::Continue(id) => {
                 // Validate that the session exists before continuing
-                let conversation_id = resolve_session_id(&id, &config.fabric_home)?;
+                let conversation_id = resolve_session_id(&id, &config.cortex_home)?;
                 let validated_id = conversation_id.to_string();
                 if self.verbose {
                     eprintln!("Continuing session: {validated_id}");
@@ -827,7 +827,7 @@ enum SessionMode {
 
 /// Resolve and validate a session ID, supporting both full UUID and 8-char short IDs.
 /// Returns the full ConversationId if the session exists.
-fn resolve_session_id(session_id: &str, fabric_home: &PathBuf) -> Result<ConversationId> {
+fn resolve_session_id(session_id: &str, cortex_home: &PathBuf) -> Result<ConversationId> {
     // Validate session ID format - must contain only alphanumeric, hyphens, and underscores
     if !session_id
         .chars()
@@ -845,7 +845,7 @@ fn resolve_session_id(session_id: &str, fabric_home: &PathBuf) -> Result<Convers
             // If parsing failed, check if it's a short ID (8 chars)
             if session_id.len() == 8 {
                 // Try to find a session with matching prefix
-                let sessions = list_sessions(fabric_home)?;
+                let sessions = list_sessions(cortex_home)?;
                 let matching: Vec<_> = sessions
                     .iter()
                     .filter(|s| s.id.starts_with(session_id))
@@ -875,7 +875,7 @@ fn resolve_session_id(session_id: &str, fabric_home: &PathBuf) -> Result<Convers
     };
 
     // Verify the session exists by checking if the rollout file exists
-    let rollout_path = get_rollout_path(fabric_home, &conversation_id);
+    let rollout_path = get_rollout_path(cortex_home, &conversation_id);
     if !rollout_path.exists() {
         bail!(
             "Session not found: '{}'. The session may have been deleted. Use 'cortex sessions' to list available sessions.",

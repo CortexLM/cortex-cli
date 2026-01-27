@@ -1,5 +1,5 @@
 /* ============================================================================
-   FABRIC DESKTOP - VS CODE LIST/TREE COMPONENTS
+   CORTEX DESKTOP - VS CODE LIST/TREE COMPONENTS
    Based on VS Code source analysis from:
    src/vs/base/browser/ui/list, src/vs/base/browser/ui/tree
    ============================================================================ */
@@ -373,7 +373,7 @@
 }
 
 /* ============================================================================
-   FABRIC DESKTOP SPECIFIC TREE OVERRIDES
+   CORTEX DESKTOP SPECIFIC TREE OVERRIDES
    ============================================================================ */
 
 /* File tree item with VS Code selection states */

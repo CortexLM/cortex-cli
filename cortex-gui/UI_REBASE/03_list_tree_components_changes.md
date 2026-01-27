@@ -1,7 +1,7 @@
 # List/Tree Components Rebase - Changes Summary
 
 ## Overview
-Rebased Fabric Desktop list/tree components to match VS Code specifications from the analysis document `vscode/UI_ANALYSIS/03_list_tree_components.md`.
+Rebased Cortex Desktop list/tree components to match VS Code specifications from the analysis document `vscode/UI_ANALYSIS/03_list_tree_components.md`.
 
 ## Files Modified
 

@@ -2,7 +2,7 @@
 
 **Date**: 2025-12-26
 **Source Spec**: `vscode/UI_ANALYSIS/19_settings_preferences_ui.md`
-**Target**: Fabric Desktop Settings UI
+**Target**: Cortex Desktop Settings UI
 
 ---
 

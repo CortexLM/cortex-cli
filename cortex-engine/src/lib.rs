@@ -8,7 +8,7 @@
 //! - Configuration loading and management
 //!
 //! NOTE: This crate should NOT contain any UI/TUI code.
-//! Terminal rendering belongs in fabric-tui.
+//! Terminal rendering belongs in cortex-tui.
 
 #![deny(clippy::print_stdout, clippy::print_stderr)]
 #![allow(
@@ -224,9 +224,9 @@ pub mod workspace;
 // Background terminal management (different from TUI terminal)
 pub mod terminal;
 
-// REMOVED: These belong in fabric-tui or fabric-cli
-// pub mod tui_terminal;   // UI code - moved to fabric-tui
-// pub mod cli_utils;  // CLI code - moved to fabric-cli
+// REMOVED: These belong in cortex-tui or cortex-cli
+// pub mod tui_terminal;   // UI code - moved to cortex-tui
+// pub mod cli_utils;  // CLI code - moved to cortex-cli
 
 // Re-exports
 pub use agent::CortexAgent;
@@ -294,7 +294,7 @@ pub use snapshot::SnapshotService;
 // Share re-exports
 pub use share_service::ShareService;
 
-// REMOVED: Terminal re-exports (moved to fabric-tui)
+// REMOVED: Terminal re-exports (moved to cortex-tui)
 // pub use terminal::{TerminalCapabilities, Style, Spinner, ProgressBar};
 
 // Test module

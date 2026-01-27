@@ -1,7 +1,7 @@
 # Notifications System Rebase Summary
 
 ## Overview
-Rebased Fabric Desktop notifications to match VS Code specifications as defined in `UI_ANALYSIS/13_notifications_system.md`.
+Rebased Cortex Desktop notifications to match VS Code specifications as defined in `UI_ANALYSIS/13_notifications_system.md`.
 
 ---
 

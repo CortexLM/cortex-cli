@@ -188,7 +188,7 @@ let messages = extract_messages(&entries);
 
 ```rust
 // Dans lib.rs ou un module utils
-pub fn resolve_session_id(id: &str, fabric_home: &Path) -> Result<ConversationId> {
+pub fn resolve_session_id(id: &str, cortex_home: &Path) -> Result<ConversationId> {
     // Implémentation unifiée
 }
 ```

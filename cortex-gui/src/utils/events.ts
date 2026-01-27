@@ -299,23 +299,23 @@ export const EVENTS = {
   },
 
   // -------------------------------------------------------------------------
-  // Fabric Events
+  // Cortex Events
   // -------------------------------------------------------------------------
-  FABRIC: {
-    CLEAR_ERROR: 'fabric:clear-error',
-    NAVIGATE: 'fabric:navigate',
-    FILE_SAVED: 'fabric:file_saved',
-    TERMINAL_CREATED: 'fabric:terminal_created',
-    TERMINAL_OUTPUT: 'fabric:terminal_output',
-    TERMINAL_STATUS: 'fabric:terminal_status',
-    TERMINAL_LIST: 'fabric:terminal_list',
-    WINDOW_OPEN_REQUEST: 'fabric:window-open-request',
-    WINDOW_CLOSE_REQUEST: 'fabric:window-close-request',
-    WINDOW_MERGE_REQUEST: 'fabric:window-merge-request',
-    WINDOW_READY: 'fabric:window-ready',
-    WINDOW_EVENT: 'fabric:window-event',
-    WINDOW_BROADCAST: 'fabric:window-broadcast',
-    STATE_SYNC: 'fabric:state-sync',
+  CORTEX: {
+    CLEAR_ERROR: 'cortex:clear-error',
+    NAVIGATE: 'cortex:navigate',
+    FILE_SAVED: 'cortex:file_saved',
+    TERMINAL_CREATED: 'cortex:terminal_created',
+    TERMINAL_OUTPUT: 'cortex:terminal_output',
+    TERMINAL_STATUS: 'cortex:terminal_status',
+    TERMINAL_LIST: 'cortex:terminal_list',
+    WINDOW_OPEN_REQUEST: 'cortex:window-open-request',
+    WINDOW_CLOSE_REQUEST: 'cortex:window-close-request',
+    WINDOW_MERGE_REQUEST: 'cortex:window-merge-request',
+    WINDOW_READY: 'cortex:window-ready',
+    WINDOW_EVENT: 'cortex:window-event',
+    WINDOW_BROADCAST: 'cortex:window-broadcast',
+    STATE_SYNC: 'cortex:state-sync',
   },
 
   // -------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 //! Cortex TUI Widgets
 //!
-//! Fabric-specific UI components built on cortex-core widgets.
+//! Cortex-specific UI components built on cortex-core widgets.
 //!
 //! ## Available Widgets
 //!

@@ -433,7 +433,7 @@ export function PeekWidget(props: PeekWidgetProps) {
         language: currentState.locations[0] 
           ? getLanguageFromUri(currentState.locations[0].uri, props.monaco) 
           : "plaintext",
-        theme: "fabric-dark",
+        theme: "cortex-dark",
         readOnly: true,
         minimap: { enabled: false },
         lineNumbers: "on",

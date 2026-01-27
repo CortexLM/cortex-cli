@@ -1240,11 +1240,11 @@ function MessageInput(props: MessageInputProps) {
     e.stopPropagation();
     setIsDragging(false);
 
-    // 1. Try specialized Fabric paths first (from FileExplorer)
-    const fabricData = e.dataTransfer?.getData("application/x-fabric-paths");
-    if (fabricData) {
+    // 1. Try specialized Cortex paths first (from FileExplorer)
+    const cortexData = e.dataTransfer?.getData("application/x-cortex-paths");
+    if (cortexData) {
       try {
-        const parsed = JSON.parse(fabricData);
+        const parsed = JSON.parse(cortexData);
         if (Array.isArray(parsed)) {
           for (const path of parsed) {
             if (typeof path === "string") {
@@ -1733,10 +1733,10 @@ export function AgentPanel() {
     );
 
     try {
-      // Use SDK to send message via fabric-core (Tauri IPC)
+      // Use SDK to send message via cortex-core (Tauri IPC)
       await sdk.sendMessage(content);
       
-      // The SDK handles streaming via Tauri events (fabric-event)
+      // The SDK handles streaming via Tauri events (cortex-event)
       // We'll sync with SDK state for the response
       // Note: The actual response comes through SDK's message stream
       

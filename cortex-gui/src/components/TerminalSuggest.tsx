@@ -761,7 +761,7 @@ export function TerminalSuggest(props: TerminalSuggestProps) {
     <Show when={props.visible && suggestions().length > 0}>
       <div
         ref={containerRef}
-        class="rounded-lg border shadow-xl overflow-hidden terminal-hover-target fabric-terminal-suggest"
+        class="rounded-lg border shadow-xl overflow-hidden terminal-hover-target cortex-terminal-suggest"
         style={{
           ...dropdownStyle(),
           background: "var(--vscode-inlineChat-background, var(--surface-raised))",

@@ -202,7 +202,7 @@ const DEFAULT_CUSTOMIZATIONS: SemanticTokenCustomizations = {
 // Storage
 // ============================================================================
 
-const STORAGE_KEY = "fabric-semantic-token-customizations";
+const STORAGE_KEY = "cortex-semantic-token-customizations";
 
 function loadCustomizationsFromStorage(): ThemeSemanticTokenCustomizations {
   try {

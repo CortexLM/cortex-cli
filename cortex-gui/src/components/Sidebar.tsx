@@ -183,7 +183,7 @@ export function Sidebar() {
       {/* Logo/Brand Header */}
       <div style={brandContainerStyle}>
         <div style={logoStyle}>F</div>
-        <Text weight="semibold" size="md">Fabric</Text>
+        <Text weight="semibold" size="md">Cortex</Text>
       </div>
 
       <SidebarContent>
@@ -293,7 +293,7 @@ export function Sidebar() {
           <div style={activityContainerStyle}>
             <div style={activityHeaderStyle}>
               <Icon name="wave-pulse" style={{ width: "14px", height: "14px", animation: "pulse 2s infinite" }} />
-              <span>Fabric is thinking...</span>
+              <span>Cortex is thinking...</span>
             </div>
             <Show when={state.reasoning}>
               <div style={activityReasoningStyle}>

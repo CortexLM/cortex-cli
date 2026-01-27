@@ -116,7 +116,7 @@ const handleSubmit = async () => {
     if (folders.length === 0) {
       // Fire event to show project selection modal
       window.dispatchEvent(
-        new CustomEvent("fabric:need-project", {
+        new CustomEvent("cortex:need-project", {
           detail: { content: val, attachments: attachments() },
         })
       );
@@ -334,10 +334,10 @@ const handleSubmit = async () => {
         e.preventDefault();
         setIsDragging(false);
         
-        const fabricData = e.dataTransfer?.getData("application/x-fabric-paths");
-        if (fabricData) {
+        const cortexData = e.dataTransfer?.getData("application/x-cortex-paths");
+        if (cortexData) {
           try {
-            const parsed = JSON.parse(fabricData);
+            const parsed = JSON.parse(cortexData);
             if (Array.isArray(parsed)) {
               for (const path of parsed) {
                 if (typeof path === 'string') await processFile(path);

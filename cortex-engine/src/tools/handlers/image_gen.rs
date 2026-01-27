@@ -303,13 +303,13 @@ impl ImageGenTool {
     pub fn new() -> Self {
         Self {
             openai_key: std::env::var("OPENAI_API_KEY")
-                .or_else(|_| std::env::var("FABRIC_OPENAI_API_KEY"))
+                .or_else(|_| std::env::var("CORTEX_OPENAI_API_KEY"))
                 .ok(),
             stability_key: std::env::var("STABILITY_API_KEY")
-                .or_else(|_| std::env::var("FABRIC_STABILITY_API_KEY"))
+                .or_else(|_| std::env::var("CORTEX_STABILITY_API_KEY"))
                 .ok(),
             replicate_key: std::env::var("REPLICATE_API_TOKEN")
-                .or_else(|_| std::env::var("FABRIC_REPLICATE_API_TOKEN"))
+                .or_else(|_| std::env::var("CORTEX_REPLICATE_API_TOKEN"))
                 .ok(),
             client: create_client_with_timeout(Duration::from_secs(300)).expect("HTTP client"),
         }
@@ -1002,7 +1002,7 @@ impl ImageEditTool {
     pub fn new() -> Self {
         Self {
             openai_key: std::env::var("OPENAI_API_KEY")
-                .or_else(|_| std::env::var("FABRIC_OPENAI_API_KEY"))
+                .or_else(|_| std::env::var("CORTEX_OPENAI_API_KEY"))
                 .ok(),
             client: create_client_with_timeout(Duration::from_secs(300)).expect("HTTP client"),
         }

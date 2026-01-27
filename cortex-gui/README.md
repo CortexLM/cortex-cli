@@ -1,6 +1,6 @@
-# Fabric Desktop
+# Cortex Desktop
 
-A modern desktop GUI for the Fabric AI coding agent, built with Tauri, SolidJS, and TailwindCSS.
+A modern desktop GUI for the Cortex AI coding agent, built with Tauri, SolidJS, and TailwindCSS.
 
 ## Features
 
@@ -62,26 +62,26 @@ desktop/
 
 ## Architecture
 
-The desktop app communicates with the Fabric CLI via a sidecar process:
+The desktop app communicates with the Cortex CLI via a sidecar process:
 
 1. **Tauri Backend** (Rust): Manages the sidecar process, handles IPC commands
-2. **Fabric CLI** (Sidecar): Runs as a background server, provides WebSocket API
+2. **Cortex CLI** (Sidecar): Runs as a background server, provides WebSocket API
 3. **Frontend** (SolidJS): Connects to the server via WebSocket for real-time communication
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    Fabric Desktop                        │
+│                    Cortex Desktop                        │
 ├─────────────────┬───────────────────────────────────────┤
 │  SolidJS UI     │         Tauri Backend (Rust)          │
 │  ┌───────────┐  │  ┌─────────────────────────────────┐  │
 │  │ Components │  │  │     Sidecar Management         │  │
-│  │ + Contexts │◄─┼──┤     (spawn/kill fabric-cli)    │  │
+│  │ + Contexts │◄─┼──┤     (spawn/kill cortex-cli)    │  │
 │  └─────┬─────┘  │  └─────────────────────────────────┘  │
 │        │        │                                       │
 │        │ WebSocket                                      │
 │        ▼        │                                       │
 │  ┌───────────┐  │  ┌─────────────────────────────────┐  │
-│  │  SDK      │──┼──┤     fabric-cli (sidecar)        │  │
+│  │  SDK      │──┼──┤     cortex-cli (sidecar)        │  │
 │  │  Context  │  │  │     HTTP/WS Server              │  │
 │  └───────────┘  │  └─────────────────────────────────┘  │
 └─────────────────┴───────────────────────────────────────┘

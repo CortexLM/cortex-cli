@@ -2,7 +2,7 @@
  * Views Contribution System
  *
  * Provides a complete system for extensions to contribute views and view containers
- * to the Fabric IDE sidebar. This mirrors VS Code's view contribution model.
+ * to the Cortex IDE sidebar. This mirrors VS Code's view contribution model.
  *
  * Features:
  * - Register view containers (sidebar panels)

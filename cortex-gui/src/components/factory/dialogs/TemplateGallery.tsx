@@ -172,7 +172,7 @@ function TemplateCard(props: TemplateCardProps) {
     "border-radius": "var(--jb-radius-lg)",
     padding: "12px",
     cursor: "pointer",
-    transition: "all var(--fabric-transition-fast)",
+    transition: "all var(--cortex-transition-fast)",
   });
 
   const iconContainerStyle = (): JSX.CSSProperties => ({
@@ -341,7 +341,7 @@ function CategoryFilter(props: CategoryFilterProps) {
                 "font-size": "11px",
                 "font-weight": "500",
                 cursor: "pointer",
-                transition: "all var(--fabric-transition-fast)",
+                transition: "all var(--cortex-transition-fast)",
               }}
               onClick={() => props.onToggleCategory(category)}
             >

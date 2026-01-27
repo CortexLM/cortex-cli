@@ -1,7 +1,7 @@
 /**
- * Comments API for Fabric IDE Extensions
+ * Comments API for Cortex IDE Extensions
  *
- * Provides the fabric.comments API for extensions to create and manage
+ * Provides the cortex.comments API for extensions to create and manage
  * comment threads in the editor, similar to VS Code's comments API.
  */
 

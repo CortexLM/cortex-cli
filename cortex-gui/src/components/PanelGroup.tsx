@@ -649,7 +649,7 @@ export function SplitPanel(props: SplitPanelProps) {
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
     width: isVertical() ? "4px" : "100%",
     height: isVertical() ? "100%" : "4px",
     background: isDragging() ? "var(--jb-border-focus)" : "var(--jb-border-divider)",

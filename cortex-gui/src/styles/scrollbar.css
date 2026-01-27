@@ -11,7 +11,7 @@
    4. Scroll Shadow Effects
    5. Sash (Resize Handle) Styles
    6. Split View / Grid View Styles
-   7. Fabric Desktop Resize Handle
+   7. Cortex Desktop Resize Handle
    8. Accessibility (Reduced Motion)
    
    Prefix: --cortex-scrollbar-* for scrollbar tokens
@@ -429,7 +429,7 @@
 }
 
 /* =============================================================================
-   8. FABRIC DESKTOP RESIZE HANDLE COMPONENT
+   8. CORTEX DESKTOP RESIZE HANDLE COMPONENT
    ============================================================================= */
 
 .resize-handle {

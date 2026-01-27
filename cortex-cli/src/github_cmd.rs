@@ -1,9 +1,9 @@
 //! GitHub integration commands.
 //!
 //! Provides commands for GitHub Actions integration:
-//! - `fabric github install` - Install GitHub Actions workflow
-//! - `fabric github run` - Run GitHub agent in Actions context
-//! - `fabric github status` - Check installation status
+//! - `cortex github install` - Install GitHub Actions workflow
+//! - `cortex github run` - Run GitHub agent in Actions context
+//! - `cortex github status` - Check installation status
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
@@ -19,7 +19,7 @@ pub struct GitHubCli {
 /// GitHub subcommands.
 #[derive(Debug, clap::Subcommand)]
 pub enum GitHubSubcommand {
-    /// Install GitHub Actions workflow for Fabric CI/CD automation.
+    /// Install GitHub Actions workflow for Cortex CI/CD automation.
     Install(InstallArgs),
 
     /// Run GitHub agent in Actions context.
@@ -178,7 +178,7 @@ async fn run_install(args: InstallArgs) -> Result<()> {
     println!();
     println!("  2. Commit and push the workflow file:");
     println!("     git add .github/workflows/{}.yml", args.workflow_name);
-    println!("     git commit -m \"Add Fabric CI/CD automation\"");
+    println!("     git commit -m \"Add Cortex CI/CD automation\"");
     println!("     git push");
     println!();
     println!("Features enabled:");
@@ -219,7 +219,7 @@ async fn run_github_agent(args: RunArgs) -> Result<()> {
     let event = parse_event(&args.event, &event_content)
         .with_context(|| format!("Failed to parse {} event", args.event))?;
 
-    println!("🤖 Fabric GitHub Agent");
+    println!("🤖 Cortex GitHub Agent");
     println!("{}", "=".repeat(40));
     println!("Repository: {}", repository);
     println!("Event type: {}", args.event);
@@ -321,23 +321,23 @@ async fn handle_issue_comment(
         return Ok(());
     }
 
-    // Check if comment mentions fabric or starts with /fabric
-    let is_fabric_mention = comment.body.contains("@fabric")
-        || comment.body.starts_with("/fabric")
-        || comment.body.to_lowercase().contains("fabric help");
+    // Check if comment mentions cortex or starts with /cortex
+    let is_cortex_mention = comment.body.contains("@cortex")
+        || comment.body.starts_with("/cortex")
+        || comment.body.to_lowercase().contains("cortex help");
 
-    if !is_fabric_mention {
-        println!("   Skipping: no Fabric mention detected");
+    if !is_cortex_mention {
+        println!("   Skipping: no Cortex mention detected");
         return Ok(());
     }
 
-    println!("   🤖 Fabric command detected!");
+    println!("   🤖 Cortex command detected!");
 
     // Initialize GitHub client
     let client = GitHubClient::new(token, repository)?;
 
     // Parse the command from the comment
-    let command = parse_fabric_command(&comment.body);
+    let command = parse_cortex_command(&comment.body);
 
     // Add reaction to show we're processing
     client.add_reaction(comment.comment_id, "eyes").await?;
@@ -354,7 +354,7 @@ async fn handle_issue_comment(
         }
         "fix" => "Analyzing and suggesting fixes... (not yet implemented)".to_string(),
         _ => format!(
-            "Unknown command: `{}`\n\nUse `/fabric help` to see available commands.",
+            "Unknown command: `{}`\n\nUse `/cortex help` to see available commands.",
             command
         ),
     };
@@ -399,9 +399,9 @@ async fn handle_pull_request(
 
         let welcome_message = format!(
             "👋 Thanks for opening this PR, @{}!\n\n\
-            I'm Fabric, your AI coding assistant. I can help with:\n\
-            - `/fabric review` - Get a code review\n\
-            - `/fabric help` - See all available commands\n\n\
+            I'm Cortex, your AI coding assistant. I can help with:\n\
+            - `/cortex review` - Get a code review\n\
+            - `/cortex help` - See all available commands\n\n\
             I'll analyze this PR automatically when ready.",
             pr.author
         );
@@ -455,19 +455,19 @@ async fn handle_issue(
 
     let client = GitHubClient::new(token, repository)?;
 
-    // Check if issue mentions fabric
-    let is_fabric_related = issue.title.to_lowercase().contains("Cortex")
+    // Check if issue mentions cortex
+    let is_cortex_related = issue.title.to_lowercase().contains("Cortex")
         || issue.body.to_lowercase().contains("Cortex")
         || issue
             .labels
             .iter()
             .any(|l| l.to_lowercase().contains("Cortex"));
 
-    if is_fabric_related {
+    if is_cortex_related {
         let greeting = format!(
             "👋 Thanks for opening this issue, @{}!\n\n\
-            I'm Fabric, your AI coding assistant. I'll analyze this issue and provide suggestions.\n\n\
-            In the meantime, you can use `/fabric help` to see what I can do.",
+            I'm Cortex, your AI coding assistant. I'll analyze this issue and provide suggestions.\n\n\
+            In the meantime, you can use `/cortex help` to see what I can do.",
             issue.author
         );
 
@@ -477,12 +477,12 @@ async fn handle_issue(
     Ok(())
 }
 
-/// Parse a fabric command from comment text.
-fn parse_fabric_command(text: &str) -> String {
-    // Look for /fabric <command> pattern
-    if let Some(pos) = text.find("/fabric") {
-        let after_fabric = &text[pos + 7..];
-        let command = after_fabric
+/// Parse a cortex command from comment text.
+fn parse_cortex_command(text: &str) -> String {
+    // Look for /cortex <command> pattern
+    if let Some(pos) = text.find("/cortex") {
+        let after_cortex = &text[pos + 7..];
+        let command = after_cortex
             .trim()
             .split_whitespace()
             .next()
@@ -490,10 +490,10 @@ fn parse_fabric_command(text: &str) -> String {
         return command.to_string();
     }
 
-    // Look for @fabric <command> pattern
-    if let Some(pos) = text.find("@fabric") {
-        let after_fabric = &text[pos + 7..];
-        let command = after_fabric
+    // Look for @cortex <command> pattern
+    if let Some(pos) = text.find("@cortex") {
+        let after_cortex = &text[pos + 7..];
+        let command = after_cortex
             .trim()
             .split_whitespace()
             .next()
@@ -504,22 +504,22 @@ fn parse_fabric_command(text: &str) -> String {
     "help".to_string()
 }
 
-/// Get help message for Fabric commands.
+/// Get help message for Cortex commands.
 fn get_help_message() -> String {
-    r#"## 🤖 Fabric Commands
+    r#"## 🤖 Cortex Commands
 
 | Command | Description |
 |---------|-------------|
-| `/fabric help` | Show this help message |
-| `/fabric review` | Request a code review (PRs only) |
-| `/fabric fix` | Suggest fixes for issues |
-| `/fabric explain` | Explain the code changes |
-| `/fabric test` | Suggest tests for changes |
+| `/cortex help` | Show this help message |
+| `/cortex review` | Request a code review (PRs only) |
+| `/cortex fix` | Suggest fixes for issues |
+| `/cortex explain` | Explain the code changes |
+| `/cortex test` | Suggest tests for changes |
 
 ### Tips
-- Mention `@fabric` anywhere in your comment to get my attention
+- Mention `@cortex` anywhere in your comment to get my attention
 - I automatically review new pull requests when configured
-- Use labels like `fabric:review` to trigger specific actions
+- Use labels like `cortex:review` to trigger specific actions
 
 [Learn more](https://docs.cortex.foundation/github)"#
         .to_string()
@@ -625,19 +625,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_parse_fabric_command() {
-        assert_eq!(parse_fabric_command("/fabric help"), "help");
-        assert_eq!(parse_fabric_command("/fabric review"), "review");
-        assert_eq!(parse_fabric_command("@fabric fix"), "fix");
-        assert_eq!(parse_fabric_command("Please @fabric help me"), "help");
-        assert_eq!(parse_fabric_command("No command here"), "help");
+    fn test_parse_cortex_command() {
+        assert_eq!(parse_cortex_command("/cortex help"), "help");
+        assert_eq!(parse_cortex_command("/cortex review"), "review");
+        assert_eq!(parse_cortex_command("@cortex fix"), "fix");
+        assert_eq!(parse_cortex_command("Please @cortex help me"), "help");
+        assert_eq!(parse_cortex_command("No command here"), "help");
     }
 
     #[test]
     fn test_get_help_message() {
         let help = get_help_message();
-        assert!(help.contains("/fabric help"));
-        assert!(help.contains("/fabric review"));
+        assert!(help.contains("/cortex help"));
+        assert!(help.contains("/cortex review"));
     }
 
     #[tokio::test]

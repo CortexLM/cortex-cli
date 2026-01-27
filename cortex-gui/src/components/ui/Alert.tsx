@@ -137,7 +137,7 @@ export function Alert(props: AlertProps) {
     color: "var(--text-muted)",
     cursor: "pointer",
     "flex-shrink": "0",
-    transition: "background var(--fabric-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   });
 
   return (

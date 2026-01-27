@@ -116,7 +116,7 @@ export function QuestionsCard(props: QuestionsCardProps) {
             <Icon name="chevron-right" class="w-3 h-3" />
           </Show>
         </div>
-        <Text size="sm" style={{ color: "var(--fabric-warning)", "font-family": "var(--jb-font-mono, monospace)" }}>
+        <Text size="sm" style={{ color: "var(--cortex-warning)", "font-family": "var(--jb-font-mono, monospace)" }}>
           {props.data.title}
         </Text>
         <Show when={submitted()}>
@@ -143,7 +143,7 @@ export function QuestionsCard(props: QuestionsCardProps) {
                 <Text size="sm" style={{ display: "block", "margin-bottom": "6px" }}>
                   {question.question}
                   <Show when={question.required}>
-                    <span style={{ color: "var(--fabric-error)", "margin-left": "2px" }}>*</span>
+                    <span style={{ color: "var(--cortex-error)", "margin-left": "2px" }}>*</span>
                   </Show>
                 </Text>
 

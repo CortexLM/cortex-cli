@@ -31,8 +31,8 @@ fn check_duplicate_config_overrides(config_overrides: &CliConfigOverrides) {
     }
 }
 
-/// Get the fabric home directory using unified directory management.
-fn get_fabric_home() -> PathBuf {
+/// Get the cortex home directory using unified directory management.
+fn get_cortex_home() -> PathBuf {
     get_cortex_home().unwrap_or_else(|| {
         dirs::home_dir()
             .map(|h| h.join(".cortex"))
@@ -43,13 +43,13 @@ fn get_fabric_home() -> PathBuf {
 /// Run login with API key.
 pub async fn run_login_with_api_key(config_overrides: CliConfigOverrides, api_key: String) -> ! {
     check_duplicate_config_overrides(&config_overrides);
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
     // Create secure auth data
     let data = SecureAuthData::with_api_key(api_key);
 
     // Use save_auth_with_fallback for automatic keyring -> encrypted file fallback
-    match save_auth_with_fallback(&fabric_home, &data) {
+    match save_auth_with_fallback(&cortex_home, &data) {
         Ok(mode) => {
             match mode {
                 CredentialsStoreMode::Keyring => {
@@ -79,10 +79,10 @@ pub async fn run_login_with_device_code(
     client_id: Option<String>,
 ) -> ! {
     check_duplicate_config_overrides(&config_overrides);
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
     let mut opts = cortex_login::device_code_auth::DeviceCodeOptions::new(
-        fabric_home,
+        cortex_home,
         client_id.unwrap_or_else(|| cortex_login::CLIENT_ID.to_string()),
     );
 
@@ -105,10 +105,10 @@ pub async fn run_login_with_device_code(
 /// Run login status check.
 pub async fn run_login_status(config_overrides: CliConfigOverrides) -> ! {
     check_duplicate_config_overrides(&config_overrides);
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
     // Use load_auth_with_fallback for automatic keyring -> encrypted file -> legacy fallback
-    match load_auth_with_fallback(&fabric_home) {
+    match load_auth_with_fallback(&cortex_home) {
         Ok(Some(auth)) => match auth.mode {
             AuthMode::ApiKey => {
                 if let Some(key) = auth.get_token() {
@@ -145,10 +145,10 @@ pub async fn run_login_status(config_overrides: CliConfigOverrides) -> ! {
 /// * `skip_confirmation` - If true, skip the confirmation prompt (--yes flag)
 pub async fn run_logout(config_overrides: CliConfigOverrides, skip_confirmation: bool) -> ! {
     check_duplicate_config_overrides(&config_overrides);
-    let fabric_home = get_fabric_home();
+    let cortex_home = get_cortex_home();
 
     // Check if user is logged in first
-    match load_auth_with_fallback(&fabric_home) {
+    match load_auth_with_fallback(&cortex_home) {
         Ok(Some(_)) => {
             // User is logged in, ask for confirmation if terminal is interactive
             // unless --yes flag is passed
@@ -178,7 +178,7 @@ pub async fn run_logout(config_overrides: CliConfigOverrides, skip_confirmation:
         }
     }
 
-    match logout(&fabric_home, CredentialsStoreMode::default()) {
+    match logout(&cortex_home, CredentialsStoreMode::default()) {
         Ok(true) => {
             eprintln!("Successfully logged out");
             std::process::exit(0);
@@ -201,7 +201,7 @@ pub fn read_api_key_from_stdin() -> String {
     if stdin.is_terminal() {
         eprintln!(
             "--with-api-key expects the API key on stdin. Try piping it, e.g. \
-            `printenv OPENAI_API_KEY | fabric login --with-api-key`."
+            `printenv OPENAI_API_KEY | cortex login --with-api-key`."
         );
         std::process::exit(1);
     }

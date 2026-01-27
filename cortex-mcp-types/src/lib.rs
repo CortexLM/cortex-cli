@@ -1,4 +1,4 @@
-//! Fabric MCP Types - Model Context Protocol type definitions.
+//! Cortex MCP Types - Model Context Protocol type definitions.
 //!
 //! This crate provides comprehensive type definitions for the Model Context Protocol (MCP),
 //! enabling AI applications to connect with data sources and tools through a standardized interface.

@@ -307,7 +307,7 @@ export function DesignSystemCard(props: { tool: ToolCall }) {
                     <Badge size="sm">★</Badge>
                   </Show>
                   <Show when={pickerProps.value === font.name}>
-                    <Icon name="check" class="w-3.5 h-3.5" style={{ color: "var(--fabric-success)" }} />
+                    <Icon name="check" class="w-3.5 h-3.5" style={{ color: "var(--cortex-success)" }} />
                   </Show>
                 </div>
               </button>
@@ -758,7 +758,7 @@ export function DesignSystemCard(props: { tool: ToolCall }) {
             when={!submitted()}
             fallback={
               <div class="flex items-center gap-2">
-                <Icon name="check" class="w-4 h-4" style={{ color: "var(--fabric-success)" }} />
+                <Icon name="check" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
                 <Text variant="muted" size="sm">Applied</Text>
               </div>
             }

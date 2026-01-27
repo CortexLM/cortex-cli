@@ -252,7 +252,7 @@ export function PlanCard(props: PlanCardProps) {
                     <div class="px-4 py-3 border-b" style={{ "border-color": "var(--jb-border-default)" }}>
                       {/* Agent Header */}
                       <div class="flex items-center gap-2 mb-2">
-                        <Icon name={iconName} class="w-4 h-4" style={{ color: analysis.risk_level === "critical" || analysis.risk_level === "high" ? "var(--fabric-error)" : analysis.risk_level === "medium" ? "var(--fabric-warning)" : "var(--fabric-success)" }} />
+                        <Icon name={iconName} class="w-4 h-4" style={{ color: analysis.risk_level === "critical" || analysis.risk_level === "high" ? "var(--cortex-error)" : analysis.risk_level === "medium" ? "var(--cortex-warning)" : "var(--cortex-success)" }} />
                         <Text size="sm" weight="medium">{analysis.agent}</Text>
                         <Text variant="muted" size="xs">({analysis.role})</Text>
                         <Show when={analysis.risk_level}>
@@ -291,8 +291,8 @@ export function PlanCard(props: PlanCardProps) {
                           <For each={analysis.recommendations}>
                             {(r) => (
                               <div class="flex items-start gap-1 pl-3 py-0.5">
-                                <Text size="xs" style={{ color: "var(--fabric-success)" }}>✓</Text>
-                                <Text size="xs" style={{ color: "var(--fabric-success)" }}>{r}</Text>
+                                <Text size="xs" style={{ color: "var(--cortex-success)" }}>✓</Text>
+                                <Text size="xs" style={{ color: "var(--cortex-success)" }}>{r}</Text>
                               </div>
                             )}
                           </For>
@@ -334,7 +334,7 @@ export function PlanCard(props: PlanCardProps) {
                 size="sm"
                 onClick={handleApprove}
                 icon={<Icon name="check" class="w-3.5 h-3.5" />}
-                style={{ background: "var(--fabric-success)" }}
+                style={{ background: "var(--cortex-success)" }}
               >
                 Approve & Execute
               </Button>

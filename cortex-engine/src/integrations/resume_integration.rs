@@ -1,6 +1,6 @@
-//! Session resume integration for fabric-core.
+//! Session resume integration for cortex-core.
 //!
-//! Connects fabric-resume to provide session persistence and resume.
+//! Connects cortex-resume to provide session persistence and resume.
 
 use cortex_resume::{ResumePicker, SessionMeta, SessionStore, SessionSummary};
 use std::path::PathBuf;

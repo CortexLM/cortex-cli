@@ -217,7 +217,7 @@
   width: 320px;
 }
 
-/* Fabric-specific select styling with VS Code dimensions */
+/* Cortex-specific select styling with VS Code dimensions */
 .settings-inline-select {
   height: 26px;
   min-width: 100px;
@@ -253,7 +253,7 @@
   min-width: 200px;
 }
 
-/* Fabric-specific input styling with VS Code dimensions */
+/* Cortex-specific input styling with VS Code dimensions */
 .settings-inline-input {
   height: 26px;
   width: 420px;

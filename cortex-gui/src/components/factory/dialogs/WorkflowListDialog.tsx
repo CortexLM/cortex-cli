@@ -133,7 +133,7 @@ function ViewToggle(props: ViewToggleProps) {
     "border-radius": "var(--jb-radius-sm)",
     color: active ? "var(--jb-text-body-color)" : "var(--jb-text-muted-color)",
     cursor: "pointer",
-    transition: "all var(--fabric-transition-fast)",
+    transition: "all var(--cortex-transition-fast)",
   });
 
   return (
@@ -198,7 +198,7 @@ function WorkflowCard(props: WorkflowCardProps) {
     "border-radius": "var(--jb-radius-lg)",
     overflow: "hidden",
     cursor: "pointer",
-    transition: "all var(--fabric-transition-fast)",
+    transition: "all var(--cortex-transition-fast)",
   });
 
   const thumbnailStyle: JSX.CSSProperties = {
@@ -363,7 +363,7 @@ function WorkflowRow(props: WorkflowRowProps) {
       : "1px solid transparent",
     "border-radius": "var(--jb-radius-md)",
     cursor: "pointer",
-    transition: "all var(--fabric-transition-fast)",
+    transition: "all var(--cortex-transition-fast)",
   });
 
   const iconStyle: JSX.CSSProperties = {
@@ -680,7 +680,7 @@ export function WorkflowListDialog(props: WorkflowListDialogProps) {
                     cursor: "pointer",
                     "font-size": "12px",
                     color: "var(--jb-text-body-color)",
-                    transition: "all var(--fabric-transition-fast)",
+                    transition: "all var(--cortex-transition-fast)",
                   }}
                   onClick={() => handleSelect(workflow.id)}
                   onMouseEnter={(e) => {
