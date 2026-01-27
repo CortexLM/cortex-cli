@@ -119,6 +119,9 @@ pub enum ClickZoneId {
     /// Tool output area
     ToolOutput,
 
+    /// Scrollbar track area (for click and drag scrolling)
+    Scrollbar,
+
     /// Custom zone with numeric ID for extensibility
     Custom(u32),
 }
