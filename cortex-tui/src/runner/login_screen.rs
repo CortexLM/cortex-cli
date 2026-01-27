@@ -19,7 +19,7 @@ use ratatui::widgets::{Clear, Paragraph};
 use tokio::sync::mpsc;
 
 use cortex_core::widgets::Brain;
-use cortex_login::{CredentialsStoreMode, SecureAuthData, save_auth};
+use cortex_login::{SecureAuthData, save_auth_with_fallback};
 
 use crate::selection::TextSelection;
 use crate::ui::text_utils::{MIN_TERMINAL_WIDTH, adaptive_hints, truncate_with_ellipsis};
@@ -865,8 +865,11 @@ async fn poll_for_token_async(
                     Some(expires_at),
                 );
 
-                match save_auth(&cortex_home, &auth_data, CredentialsStoreMode::default()) {
-                    Ok(()) => {
+                // Use save_auth_with_fallback for automatic keyring -> encrypted file fallback
+                // This handles Windows Credential Manager limitations gracefully
+                match save_auth_with_fallback(&cortex_home, &auth_data) {
+                    Ok(mode) => {
+                        tracing::info!("Auth credentials saved using {:?} storage", mode);
                         let _ = tx.send(AsyncMessage::TokenReceived).await;
                         return;
                     }
