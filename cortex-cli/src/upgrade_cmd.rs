@@ -43,6 +43,11 @@ pub struct UpgradeCli {
     #[arg(long, default_value = "stable")]
     pub channel: String,
 
+    /// Include prerelease versions (shorthand for --channel beta).
+    /// When specified, allows installing beta/prerelease versions.
+    #[arg(long, conflicts_with = "channel")]
+    pub pre: bool,
+
     /// Use custom software distribution URL
     #[arg(long, hide = true)]
     pub url: Option<String>,
@@ -59,17 +64,21 @@ impl UpgradeCli {
             self.url.as_deref().unwrap_or(SOFTWARE_URL)
         );
 
-        // Parse channel
-        let channel = match self.channel.as_str() {
-            "stable" => ReleaseChannel::Stable,
-            "beta" => ReleaseChannel::Beta,
-            "nightly" => ReleaseChannel::Nightly,
-            _ => {
-                eprintln!(
-                    "Invalid channel: {}. Use: stable, beta, or nightly",
-                    self.channel
-                );
-                return Ok(());
+        // Parse channel (--pre is shorthand for --channel beta)
+        let channel = if self.pre {
+            ReleaseChannel::Beta
+        } else {
+            match self.channel.as_str() {
+                "stable" => ReleaseChannel::Stable,
+                "beta" => ReleaseChannel::Beta,
+                "nightly" => ReleaseChannel::Nightly,
+                _ => {
+                    eprintln!(
+                        "Invalid channel: {}. Use: stable, beta, or nightly",
+                        self.channel
+                    );
+                    return Ok(());
+                }
             }
         };
 

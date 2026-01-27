@@ -19,11 +19,11 @@ use std::path::{Path, PathBuf};
 #[derive(Debug, Parser)]
 pub struct UninstallCli {
     /// Keep configuration files (config.toml, etc.)
-    #[arg(long, short = 'c')]
+    #[arg(long, short = 'c', conflicts_with = "purge")]
     pub keep_config: bool,
 
     /// Keep session data and history
-    #[arg(long, short = 'd')]
+    #[arg(long, short = 'd', conflicts_with = "purge")]
     pub keep_data: bool,
 
     /// Show what would be deleted without actually deleting
@@ -41,6 +41,11 @@ pub struct UninstallCli {
     /// Create backup before uninstalling
     #[arg(long)]
     pub backup: bool,
+
+    /// Complete removal: delete everything including config and data.
+    /// This is equivalent to not using --keep-config or --keep-data.
+    #[arg(long, short = 'p')]
+    pub purge: bool,
 }
 
 /// Installation detection result.
@@ -97,11 +102,12 @@ impl UninstallCli {
         let all_items = collect_removal_items()?;
 
         // Filter items based on flags
+        // --purge removes everything (equivalent to neither --keep-config nor --keep-data)
         let items_to_remove: Vec<RemovalItem> = all_items
             .into_iter()
             .filter(|item| match item.category {
-                RemovalCategory::Config => !self.keep_config,
-                RemovalCategory::Data => !self.keep_data,
+                RemovalCategory::Config => self.purge || !self.keep_config,
+                RemovalCategory::Data => self.purge || !self.keep_data,
                 _ => true,
             })
             .filter(|item| item.path.exists())

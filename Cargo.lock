@@ -1551,6 +1551,7 @@ dependencies = [
  "toml 0.8.2",
  "tracing",
  "tracing-subscriber",
+ "url",
  "uuid",
  "which",
  "zip 2.4.2",

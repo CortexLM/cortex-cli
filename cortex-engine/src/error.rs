@@ -227,8 +227,62 @@ impl CortexError {
     pub fn is_auth_error(&self) -> bool {
         matches!(
             self,
-            Self::Auth(_) | Self::ApiKeyNotFound { .. } | Self::TokenExpired
+            Self::Auth(_)
+                | Self::ApiKeyNotFound { .. }
+                | Self::TokenExpired
+                | Self::AuthenticationError { .. }
         )
+    }
+
+    /// Check if this error is due to an invalid or expired API key.
+    /// Returns true for errors that indicate the user should re-authenticate.
+    pub fn is_invalid_api_key(&self) -> bool {
+        match self {
+            Self::Auth(msg) => {
+                let lower = msg.to_lowercase();
+                lower.contains("invalid")
+                    || lower.contains("expired")
+                    || lower.contains("revoked")
+                    || lower.contains("unauthorized")
+                    || lower.contains("401")
+            }
+            Self::TokenExpired => true,
+            Self::AuthenticationError { message } => {
+                let lower = message.to_lowercase();
+                lower.contains("invalid")
+                    || lower.contains("expired")
+                    || lower.contains("revoked")
+                    || lower.contains("401")
+            }
+            Self::BackendError { message } => {
+                let lower = message.to_lowercase();
+                (lower.contains("401") || lower.contains("unauthorized"))
+                    && (lower.contains("api") || lower.contains("key") || lower.contains("token"))
+            }
+            _ => false,
+        }
+    }
+
+    /// Get a user-friendly error message with guidance for resolution.
+    /// Provides actionable instructions when authentication fails.
+    pub fn user_friendly_message(&self) -> String {
+        if self.is_invalid_api_key() {
+            format!(
+                "{}\n\nYour API key may be invalid, expired, or revoked.\n\
+                 To fix this, try one of the following:\n\
+                 - Run 'cortex login' to authenticate with a new key\n\
+                 - Set a valid API key via CORTEX_AUTH_TOKEN environment variable\n\
+                 - Check your API key in the provider's dashboard",
+                self
+            )
+        } else if self.is_auth_error() {
+            format!(
+                "{}\n\nAuthentication required. Run 'cortex login' to authenticate.",
+                self
+            )
+        } else {
+            self.to_string()
+        }
     }
 }
 
