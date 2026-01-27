@@ -121,6 +121,101 @@ impl ServerConfig {
         Ok(config)
     }
 
+    /// Watch a config file for changes, supporting atomic replacement (#2171).
+    ///
+    /// Configuration management tools (Ansible, Puppet, Chef) often replace files
+    /// atomically using a temp-file-plus-rename strategy. Standard file watchers
+    /// track the original inode and miss these changes.
+    ///
+    /// This function watches the parent directory and detects when the config file
+    /// is created/renamed, which properly handles atomic replacements.
+    ///
+    /// Returns a receiver that yields the new config whenever the file changes.
+    #[cfg(feature = "config-watcher")]
+    pub fn watch(
+        path: impl AsRef<std::path::Path>,
+    ) -> anyhow::Result<tokio::sync::mpsc::Receiver<Self>> {
+        use notify::{Config, RecommendedWatcher, RecursiveMode, Watcher};
+        use std::sync::mpsc::channel;
+
+        let path = path.as_ref().to_path_buf();
+        let file_name = path
+            .file_name()
+            .ok_or_else(|| anyhow::anyhow!("Config path has no filename"))?
+            .to_string_lossy()
+            .to_string();
+
+        // Watch the parent directory to catch atomic replacements
+        let parent_dir = path
+            .parent()
+            .ok_or_else(|| anyhow::anyhow!("Config path has no parent directory"))?
+            .to_path_buf();
+
+        let (tx, rx) = tokio::sync::mpsc::channel(16);
+        let (notify_tx, notify_rx) = channel();
+
+        let mut watcher = RecommendedWatcher::new(notify_tx, Config::default())?;
+
+        // Watch the parent directory, not the file itself
+        // This ensures we catch atomic renames (temp file -> config file)
+        watcher.watch(&parent_dir, RecursiveMode::NonRecursive)?;
+
+        let config_path = path.clone();
+        let config_file_name = file_name.clone();
+
+        std::thread::Builder::new()
+            .name("config-watcher".to_string())
+            .spawn(move || {
+                let _watcher = watcher; // Keep watcher alive
+
+                loop {
+                    match notify_rx.recv() {
+                        Ok(Ok(event)) => {
+                            // Check if the event involves our config file
+                            let involves_config = event.paths.iter().any(|p| {
+                                p.file_name()
+                                    .map(|n| n.to_string_lossy() == config_file_name)
+                                    .unwrap_or(false)
+                            });
+
+                            if involves_config {
+                                // Small delay to ensure atomic rename is complete
+                                std::thread::sleep(std::time::Duration::from_millis(50));
+
+                                // Try to reload the config
+                                match Self::load(&config_path) {
+                                    Ok(config) => {
+                                        tracing::info!(
+                                            "Config file changed (atomic replacement detected), reloading"
+                                        );
+                                        if tx.blocking_send(config).is_err() {
+                                            tracing::debug!("Config watcher channel closed");
+                                            break;
+                                        }
+                                    }
+                                    Err(e) => {
+                                        tracing::warn!(
+                                            "Failed to reload config after change: {}",
+                                            e
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                        Ok(Err(e)) => {
+                            tracing::warn!("Config watcher error: {}", e);
+                        }
+                        Err(_) => {
+                            tracing::debug!("Config watcher notify channel closed");
+                            break;
+                        }
+                    }
+                }
+            })?;
+
+        Ok(rx)
+    }
+
     /// Load from environment variables.
     pub fn from_env() -> anyhow::Result<Self> {
         let mut config = Self::default();
@@ -266,6 +361,10 @@ pub struct RateLimitConfig {
     /// Exempt paths from rate limiting.
     #[serde(default)]
     pub exempt_paths: Vec<String>,
+    /// Trust proxy headers for client IP detection.
+    /// When enabled, checks X-Forwarded-For and X-Real-IP headers.
+    #[serde(default)]
+    pub trust_proxy: bool,
 }
 
 fn default_rpm() -> u32 {
@@ -286,6 +385,7 @@ impl Default for RateLimitConfig {
             by_api_key: false,
             by_user: false,
             exempt_paths: vec!["/health".to_string()],
+            trust_proxy: false,
         }
     }
 }

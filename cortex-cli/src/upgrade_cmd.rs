@@ -6,7 +6,7 @@
 use anyhow::{Context, Result};
 use clap::Parser;
 use cortex_engine::create_default_client;
-use std::io::{Write, stdout};
+use std::io::{self, IsTerminal, Write, stdout};
 
 use cortex_update::{
     ReleaseChannel, SOFTWARE_URL, UpdateConfig, UpdateInfo, UpdateManager, UpdateOutcome,
@@ -53,16 +53,48 @@ pub struct UpgradeCli {
     pub url: Option<String>,
 }
 
+/// Safe println that handles BrokenPipe gracefully (#2093).
+/// Returns false if pipe is broken, true otherwise.
+fn safe_println(msg: &str) -> bool {
+    if writeln!(io::stdout(), "{}", msg).is_err() {
+        return false;
+    }
+    if io::stdout().flush().is_err() {
+        return false;
+    }
+    true
+}
+
+/// Safe print (no newline) that handles BrokenPipe gracefully.
+fn safe_print(msg: &str) -> bool {
+    if write!(io::stdout(), "{}", msg).is_err() {
+        return false;
+    }
+    if io::stdout().flush().is_err() {
+        return false;
+    }
+    true
+}
+
 impl UpgradeCli {
     /// Run the upgrade command.
     pub async fn run(self) -> Result<()> {
-        println!("Cortex CLI Upgrade");
-        println!("{}", "=".repeat(40));
-        println!("Current version: v{}", CLI_VERSION);
-        println!(
+        // Handle piped output gracefully (#2093)
+        if !safe_println("Cortex CLI Upgrade") {
+            return Ok(());
+        }
+        if !safe_println(&"=".repeat(40)) {
+            return Ok(());
+        }
+        if !safe_println(&format!("Current version: v{}", CLI_VERSION)) {
+            return Ok(());
+        }
+        if !safe_println(&format!(
             "Update server: {}",
             self.url.as_deref().unwrap_or(SOFTWARE_URL)
-        );
+        )) {
+            return Ok(());
+        }
 
         // Parse channel (--pre is shorthand for --channel beta)
         let channel = if self.pre {
@@ -108,10 +140,20 @@ impl UpgradeCli {
             match manager.check_update_forced().await {
                 Ok(Some(info)) => Some(info),
                 Ok(None) => {
-                    println!(
-                        "\n✓ You are already on the latest version (v{})",
-                        CLI_VERSION
-                    );
+                    // For non-stable channels, provide more helpful message (#2091)
+                    if channel != ReleaseChannel::Stable {
+                        println!(
+                            "\n✓ No {} versions available at this time (current: v{})",
+                            self.channel, CLI_VERSION
+                        );
+                        println!("  The {} channel may not have releases yet.", self.channel);
+                        println!("  Check back later or use --channel stable for stable releases.");
+                    } else {
+                        println!(
+                            "\n✓ You are already on the latest version (v{})",
+                            CLI_VERSION
+                        );
+                    }
                     return Ok(());
                 }
                 Err(e) => {

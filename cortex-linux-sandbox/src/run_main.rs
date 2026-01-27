@@ -179,6 +179,80 @@ fn set_no_new_privs() -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Check if a process was killed by OOM killer (#2172).
+/// Returns true if the process was OOM-killed, along with memory usage info if available.
+fn check_oom_killed(pid: Option<u32>) -> (bool, Option<String>) {
+    // Method 1: Check cgroup oom_kill events (cgroup v2)
+    if let Some(pid) = pid {
+        // Try to read oom_kill_count from the cgroup
+        if let Ok(cgroup_path) = std::fs::read_to_string(format!("/proc/{}/cgroup", pid)) {
+            for line in cgroup_path.lines() {
+                if let Some(path) = line.split("::").nth(1) {
+                    let oom_path = format!("/sys/fs/cgroup{}/memory.events", path);
+                    if let Ok(events) = std::fs::read_to_string(&oom_path) {
+                        if let Some(oom_line) = events.lines().find(|l| l.starts_with("oom_kill")) {
+                            if let Some(count_str) = oom_line.split_whitespace().nth(1) {
+                                if let Ok(count) = count_str.parse::<u64>() {
+                                    if count > 0 {
+                                        // Try to get memory info
+                                        let mem_info = std::fs::read_to_string(format!(
+                                            "/sys/fs/cgroup{}/memory.current",
+                                            path
+                                        ))
+                                        .ok()
+                                        .and_then(|s| s.trim().parse::<u64>().ok())
+                                        .map(|bytes| {
+                                            format!("{:.1} MB used", bytes as f64 / 1024.0 / 1024.0)
+                                        });
+
+                                        return (true, mem_info);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Method 2: Check dmesg for OOM messages (requires appropriate permissions)
+    // This is a fallback and may not work in all environments
+
+    (false, None)
+}
+
+/// Report exit status with OOM detection (#2172).
+fn report_exit_status(exit_code: i32, pid: Option<u32>) {
+    if exit_code == 137 {
+        // SIGKILL (128 + 9)
+        let (is_oom, mem_info) = check_oom_killed(pid);
+        if is_oom {
+            eprintln!("Sandbox process was killed by OOM killer (out of memory)");
+            if let Some(info) = mem_info {
+                eprintln!("Memory usage at time of kill: {}", info);
+            }
+            eprintln!("Hint: Increase the sandbox memory limit or reduce memory usage.");
+            eprintln!("Exit code: 137 (OOM)");
+        } else {
+            eprintln!("Sandbox process exited with code 137 (SIGKILL)");
+            eprintln!("Possible causes: OOM kill, timeout, or manual termination.");
+        }
+    } else if exit_code == 139 {
+        // SIGSEGV (128 + 11)
+        eprintln!("Sandbox process exited with code 139 (SIGSEGV - segmentation fault)");
+    } else if exit_code == 143 {
+        // SIGTERM (128 + 15)
+        eprintln!("Sandbox process exited with code 143 (SIGTERM - terminated)");
+    } else if exit_code > 128 {
+        let signal = exit_code - 128;
+        eprintln!(
+            "Sandbox process exited with code {} (signal {})",
+            exit_code, signal
+        );
+    }
+}
+
 /// Execute the command using execvp.
 fn exec_command(command: &[String]) -> ! {
     let c_command = match CString::new(command[0].as_str()) {

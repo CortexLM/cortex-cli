@@ -190,12 +190,48 @@ impl ExportCommand {
             serde_json::to_string(&export)?
         };
 
-        // Write to output
+        // Write to output with proper fsync to detect network filesystem issues (#2169)
         match self.output {
             Some(path) => {
-                std::fs::write(&path, &json)
+                use std::io::Write;
+
+                // Create file and write content
+                let mut file = std::fs::File::create(&path)
+                    .with_context(|| format!("Failed to create file: {}", path.display()))?;
+
+                file.write_all(json.as_bytes())
                     .with_context(|| format!("Failed to write to: {}", path.display()))?;
-                eprintln!("Exported session to: {}", path.display());
+
+                // Explicitly sync to disk to detect network filesystem write failures
+                // This ensures the data is actually flushed to the network share
+                file.sync_all()
+                    .with_context(|| format!(
+                        "Failed to sync file to disk: {}. The file may be incomplete or corrupted. \
+                         This can happen with network filesystems during temporary connectivity issues.",
+                        path.display()
+                    ))?;
+
+                // Verify the written file size matches expected size
+                let written_size = std::fs::metadata(&path)
+                    .with_context(|| format!("Failed to verify written file: {}", path.display()))?
+                    .len();
+                let expected_size = json.len() as u64;
+
+                if written_size != expected_size {
+                    bail!(
+                        "File verification failed: expected {} bytes but wrote {} bytes to {}. \
+                         The export may be incomplete due to filesystem issues.",
+                        expected_size,
+                        written_size,
+                        path.display()
+                    );
+                }
+
+                eprintln!(
+                    "Exported session to: {} ({} bytes)",
+                    path.display(),
+                    written_size
+                );
             }
             None => {
                 println!("{json}");

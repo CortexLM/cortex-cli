@@ -395,8 +395,19 @@ impl ScrapeCommand {
                 }
             }
             None => {
-                print!("{output}");
-                std::io::stdout().flush()?;
+                // Handle BrokenPipe gracefully when output is piped (#2095)
+                use std::io::ErrorKind;
+                if let Err(e) = write!(std::io::stdout(), "{output}") {
+                    if e.kind() != ErrorKind::BrokenPipe {
+                        return Err(e.into());
+                    }
+                    return Ok(());
+                }
+                if let Err(e) = std::io::stdout().flush() {
+                    if e.kind() != ErrorKind::BrokenPipe {
+                        return Err(e.into());
+                    }
+                }
             }
         }
 

@@ -1637,6 +1637,10 @@ impl Session {
 }
 
 /// List available sessions.
+///
+/// This function gracefully handles corrupted session files (#2173).
+/// If a session file cannot be parsed, it's skipped with a warning logged,
+/// rather than failing the entire list operation.
 pub fn list_sessions(cortex_home: &PathBuf) -> Result<Vec<SessionInfo>> {
     let sessions_dir = cortex_home.join(SESSIONS_SUBDIR);
 
@@ -1645,29 +1649,82 @@ pub fn list_sessions(cortex_home: &PathBuf) -> Result<Vec<SessionInfo>> {
     }
 
     let mut sessions = Vec::new();
+    let mut corrupted_count = 0;
 
-    for entry in std::fs::read_dir(&sessions_dir)? {
-        let entry = entry?;
+    // Use filter_map to gracefully skip entries that fail to read (#2173)
+    let entries = match std::fs::read_dir(&sessions_dir) {
+        Ok(iter) => iter,
+        Err(e) => {
+            warn!("Failed to read sessions directory: {}", e);
+            return Ok(Vec::new());
+        }
+    };
+
+    for entry in entries {
+        // Skip entries we can't read (permission errors, etc.)
+        let entry = match entry {
+            Ok(e) => e,
+            Err(e) => {
+                warn!("Failed to read directory entry: {}", e);
+                corrupted_count += 1;
+                continue;
+            }
+        };
+
         let path = entry.path();
 
-        if path.extension().is_some_and(|e| e == "jsonl")
-            && let Ok(entries) = read_rollout(&path)
-            && let Some(meta) = get_session_meta(&entries)
-        {
-            let cwd = PathBuf::from(&meta.cwd);
-            let git_branch = get_git_branch_for_dir(&cwd);
-            sessions.push(SessionInfo {
-                id: meta.id.clone(),
-                timestamp: meta.timestamp.clone(),
-                model: meta.model.clone(),
-                cwd,
-                message_count: entries
-                    .iter()
-                    .filter(|e| matches!(e.item, RolloutItem::EventMsg(EventMsg::UserMessage(_))))
-                    .count(),
-                git_branch,
-            });
+        // Only process .jsonl files
+        if !path.extension().is_some_and(|e| e == "jsonl") {
+            continue;
         }
+
+        // Try to parse the session file, skip if corrupted (#2173)
+        match read_rollout(&path) {
+            Ok(entries) => {
+                if let Some(meta) = get_session_meta(&entries) {
+                    let cwd = PathBuf::from(&meta.cwd);
+                    let git_branch = get_git_branch_for_dir(&cwd);
+                    sessions.push(SessionInfo {
+                        id: meta.id.clone(),
+                        timestamp: meta.timestamp.clone(),
+                        model: meta.model.clone(),
+                        cwd,
+                        message_count: entries
+                            .iter()
+                            .filter(|e| {
+                                matches!(e.item, RolloutItem::EventMsg(EventMsg::UserMessage(_)))
+                            })
+                            .count(),
+                        git_branch,
+                    });
+                } else {
+                    // File exists but has no valid metadata
+                    warn!(
+                        "Session file has no valid metadata, skipping: {}",
+                        path.display()
+                    );
+                    corrupted_count += 1;
+                }
+            }
+            Err(e) => {
+                // Log the corrupted file but continue with other sessions (#2173)
+                warn!(
+                    "Failed to parse session file (corrupted?), skipping: {} - {}",
+                    path.display(),
+                    e
+                );
+                corrupted_count += 1;
+            }
+        }
+    }
+
+    // Report corrupted files count if any were found
+    if corrupted_count > 0 {
+        info!(
+            "Skipped {} corrupted or unreadable session file(s). Valid sessions: {}",
+            corrupted_count,
+            sessions.len()
+        );
     }
 
     // Sort by timestamp (newest first)

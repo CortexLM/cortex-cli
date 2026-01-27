@@ -807,6 +807,75 @@ fn pre_main_hardening() {
     cortex_process_hardening::pre_main_hardening();
 }
 
+/// Validate LC_ALL and LANG environment variables (#2090).
+/// Warns if an invalid locale is set which could cause encoding issues.
+fn validate_locale_env() {
+    // Common valid locale patterns
+    fn is_valid_locale(locale: &str) -> bool {
+        if locale.is_empty() || locale == "C" || locale == "POSIX" {
+            return true;
+        }
+        // Valid locales typically match patterns like:
+        // - en_US.UTF-8
+        // - en_US.utf8
+        // - en_US
+        // - C.UTF-8
+        // - POSIX
+        let valid_patterns = [
+            // language_territory.encoding format
+            |s: &str| {
+                let parts: Vec<&str> = s.split('.').collect();
+                if parts.is_empty() || parts.len() > 2 {
+                    return false;
+                }
+                let lang_part = parts[0];
+                // Check for language_TERRITORY or just language format
+                if lang_part.contains('_') {
+                    let lang_parts: Vec<&str> = lang_part.split('_').collect();
+                    lang_parts.len() == 2
+                        && lang_parts[0].len() >= 2
+                        && lang_parts[0].chars().all(|c| c.is_ascii_lowercase())
+                        && lang_parts[1].len() >= 2
+                        && lang_parts[1]
+                            .chars()
+                            .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+                } else {
+                    // Just language code
+                    lang_part.len() >= 2 && lang_part.chars().all(|c| c.is_ascii_lowercase())
+                }
+            },
+        ];
+
+        valid_patterns.iter().any(|check| check(s))
+    }
+
+    // Check LC_ALL first (takes precedence)
+    if let Ok(lc_all) = std::env::var("LC_ALL") {
+        if !lc_all.is_empty() && !is_valid_locale(&lc_all) {
+            eprintln!(
+                "Warning: Invalid LC_ALL value '{}'. This may cause encoding issues.",
+                lc_all
+            );
+            eprintln!("Hint: Use a valid locale like 'en_US.UTF-8' or 'C.UTF-8', or unset LC_ALL.");
+        }
+    }
+
+    // Check LANG if LC_ALL is not set
+    if std::env::var("LC_ALL").is_err() {
+        if let Ok(lang) = std::env::var("LANG") {
+            if !lang.is_empty() && !is_valid_locale(&lang) {
+                eprintln!(
+                    "Warning: Invalid LANG value '{}'. This may cause encoding issues.",
+                    lang
+                );
+                eprintln!(
+                    "Hint: Use a valid locale like 'en_US.UTF-8' or 'C.UTF-8', or unset LANG."
+                );
+            }
+        }
+    }
+}
+
 /// Guard that ensures debug log file is properly flushed when dropped.
 struct DebugLogGuard {
     _guard: tracing_appender::non_blocking::WorkerGuard,
@@ -870,6 +939,9 @@ async fn main() -> Result<()> {
 
     // Install panic hook that suggests RUST_BACKTRACE for debugging
     cortex_cli::install_panic_hook();
+
+    // Validate LC_ALL environment variable if set (#2090)
+    validate_locale_env();
 
     let cli = Cli::parse();
 
