@@ -37,6 +37,120 @@ impl InputMode {
     }
 }
 
+/// A form field for inline configuration.
+#[derive(Debug, Clone)]
+pub struct InlineFormField {
+    /// Field name/key.
+    pub name: String,
+    /// Display label.
+    pub label: String,
+    /// Current value.
+    pub value: String,
+    /// Placeholder text.
+    pub placeholder: String,
+    /// Whether this field is required.
+    pub required: bool,
+}
+
+impl InlineFormField {
+    /// Create a new form field.
+    pub fn new(name: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            label: label.into(),
+            value: String::new(),
+            placeholder: String::new(),
+            required: false,
+        }
+    }
+
+    /// Set placeholder text.
+    pub fn with_placeholder(mut self, placeholder: impl Into<String>) -> Self {
+        self.placeholder = placeholder.into();
+        self
+    }
+
+    /// Mark as required.
+    pub fn required(mut self) -> Self {
+        self.required = true;
+        self
+    }
+}
+
+/// Inline form state for configuration within the interactive panel.
+#[derive(Debug, Clone)]
+pub struct InlineFormState {
+    /// Form title.
+    pub title: String,
+    /// Form fields.
+    pub fields: Vec<InlineFormField>,
+    /// Currently focused field index.
+    pub focused_field: usize,
+    /// Action identifier (e.g., "mcp-add").
+    pub action_id: String,
+}
+
+impl InlineFormState {
+    /// Create a new inline form.
+    pub fn new(title: impl Into<String>, action_id: impl Into<String>) -> Self {
+        Self {
+            title: title.into(),
+            fields: Vec::new(),
+            focused_field: 0,
+            action_id: action_id.into(),
+        }
+    }
+
+    /// Add a field to the form.
+    pub fn with_field(mut self, field: InlineFormField) -> Self {
+        self.fields.push(field);
+        self
+    }
+
+    /// Get the currently focused field.
+    pub fn focused(&self) -> Option<&InlineFormField> {
+        self.fields.get(self.focused_field)
+    }
+
+    /// Get the currently focused field mutably.
+    pub fn focused_mut(&mut self) -> Option<&mut InlineFormField> {
+        self.fields.get_mut(self.focused_field)
+    }
+
+    /// Move focus to the next field.
+    pub fn focus_next(&mut self) {
+        if !self.fields.is_empty() {
+            self.focused_field = (self.focused_field + 1) % self.fields.len();
+        }
+    }
+
+    /// Move focus to the previous field.
+    pub fn focus_prev(&mut self) {
+        if !self.fields.is_empty() {
+            if self.focused_field == 0 {
+                self.focused_field = self.fields.len() - 1;
+            } else {
+                self.focused_field -= 1;
+            }
+        }
+    }
+
+    /// Check if the form is valid (all required fields filled).
+    pub fn is_valid(&self) -> bool {
+        self.fields
+            .iter()
+            .all(|f| !f.required || !f.value.is_empty())
+    }
+
+    /// Get field value by name.
+    pub fn get_value(&self, name: &str) -> Option<&str> {
+        self.fields
+            .iter()
+            .find(|f| f.name == name)
+            .map(|f| f.value.as_str())
+    }
+}
+
 /// State for interactive selection mode.
 #[derive(Debug, Clone)]
 pub struct InteractiveState {
@@ -64,6 +178,8 @@ pub struct InteractiveState {
     pub scroll_offset: usize,
     /// Custom key hints (key, label) pairs.
     pub hints: Option<Vec<(String, String)>>,
+    /// Inline form state (for configuration within the panel).
+    pub inline_form: Option<InlineFormState>,
 }
 
 impl InteractiveState {
@@ -87,7 +203,33 @@ impl InteractiveState {
             max_visible: 10,
             scroll_offset: 0,
             hints: None,
+            inline_form: None,
         }
+    }
+
+    /// Check if inline form is active.
+    pub fn is_form_active(&self) -> bool {
+        self.inline_form.is_some()
+    }
+
+    /// Get the inline form state.
+    pub fn form(&self) -> Option<&InlineFormState> {
+        self.inline_form.as_ref()
+    }
+
+    /// Get the inline form state mutably.
+    pub fn form_mut(&mut self) -> Option<&mut InlineFormState> {
+        self.inline_form.as_mut()
+    }
+
+    /// Open an inline form.
+    pub fn open_form(&mut self, form: InlineFormState) {
+        self.inline_form = Some(form);
+    }
+
+    /// Close the inline form and return to list mode.
+    pub fn close_form(&mut self) {
+        self.inline_form = None;
     }
 
     /// Enable search/filtering.
@@ -402,6 +544,11 @@ pub enum InteractiveResult {
         action: InteractiveAction,
         item_id: String,
         item_ids: Vec<String>, // For multi-select
+    },
+    /// User submitted an inline form.
+    FormSubmitted {
+        action_id: String,
+        values: std::collections::HashMap<String, String>,
     },
     /// User cancelled.
     Cancelled,

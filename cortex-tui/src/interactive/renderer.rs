@@ -1,10 +1,7 @@
 //! Renderer for interactive selection in the input area.
 
-use super::state::{InteractiveItem, InteractiveState};
-use crate::ui::consts::border;
-use cortex_core::style::{
-    BORDER, CYAN_PRIMARY, SUCCESS, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING,
-};
+use super::state::{InlineFormState, InteractiveItem, InteractiveState};
+use cortex_core::style::{CYAN_PRIMARY, SUCCESS, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Layout, Rect},
@@ -39,6 +36,16 @@ impl<'a> InteractiveWidget<'a> {
 
     /// Calculate the required height for this widget.
     pub fn required_height(&self) -> u16 {
+        // If inline form is active, calculate form height
+        if let Some(ref form) = self.state.inline_form {
+            let fields_count = form.fields.len() as u16;
+            let header_height = 1; // Title
+            let hints_height = 1;
+            let border_height = 2;
+            // Each field takes 2 lines (label + input)
+            return (fields_count * 2) + header_height + hints_height + border_height;
+        }
+
         let items_count = self
             .state
             .filtered_indices
@@ -57,6 +64,12 @@ impl<'a> Widget for InteractiveWidget<'a> {
     fn render(self, area: Rect, buf: &mut Buffer) {
         // Clear the area first
         Clear.render(area, buf);
+
+        // If inline form is active, render the form instead
+        if let Some(ref form) = self.state.inline_form {
+            self.render_form(form, area, buf);
+            return;
+        }
 
         // Draw border with rounded corners
         let block = Block::default()
@@ -277,6 +290,154 @@ impl<'a> InteractiveWidget<'a> {
         hints.push(("Esc", "cancel"));
 
         // Dark green color for hints
+        let dark_green = Color::Rgb(0, 100, 0);
+
+        let mut spans = Vec::new();
+        for (i, (key, action)) in hints.iter().enumerate() {
+            if i > 0 {
+                spans.push(Span::styled("  ", Style::default()));
+            }
+            spans.push(Span::styled(
+                format!("[{}]", key),
+                Style::default().fg(dark_green),
+            ));
+            spans.push(Span::styled(
+                format!(" {}", action),
+                Style::default().fg(dark_green),
+            ));
+        }
+
+        let hints_line = Line::from(spans);
+        Paragraph::new(hints_line).render(area, buf);
+    }
+
+    /// Render inline form for configuration within the panel.
+    fn render_form(&self, form: &InlineFormState, area: Rect, buf: &mut Buffer) {
+        // Draw border with form title
+        let block = Block::default()
+            .borders(Borders::ALL)
+            .border_set(ROUNDED_BORDER)
+            .border_style(Style::default().fg(CYAN_PRIMARY))
+            .title(Span::styled(
+                format!(" {} ", form.title),
+                Style::default()
+                    .fg(CYAN_PRIMARY)
+                    .add_modifier(Modifier::BOLD),
+            ));
+
+        let inner = block.inner(area);
+        block.render(area, buf);
+
+        if inner.height < 3 {
+            return;
+        }
+
+        // Calculate field layout: each field takes 1 line (label: value)
+        let fields_count = form.fields.len();
+        let mut constraints: Vec<Constraint> =
+            form.fields.iter().map(|_| Constraint::Length(1)).collect();
+        constraints.push(Constraint::Min(0)); // Spacer
+        constraints.push(Constraint::Length(1)); // Hints
+
+        let chunks = Layout::vertical(constraints).split(inner);
+
+        // Render each field
+        for (i, field) in form.fields.iter().enumerate() {
+            if i >= chunks.len().saturating_sub(2) {
+                break;
+            }
+            let field_area = chunks[i];
+            let is_focused = i == form.focused_field;
+
+            self.render_form_field(field_area, buf, field, is_focused);
+        }
+
+        // Render form hints
+        let hints_area = chunks[fields_count + 1];
+        self.render_form_hints(hints_area, buf);
+    }
+
+    /// Render a single form field.
+    fn render_form_field(
+        &self,
+        area: Rect,
+        buf: &mut Buffer,
+        field: &super::state::InlineFormField,
+        is_focused: bool,
+    ) {
+        let x = area.x + 1;
+
+        // Label
+        let label_style = if is_focused {
+            Style::default()
+                .fg(CYAN_PRIMARY)
+                .add_modifier(Modifier::BOLD)
+        } else {
+            Style::default().fg(TEXT_DIM)
+        };
+
+        let required_marker = if field.required { "*" } else { "" };
+        let label = format!("{}{}:", field.label, required_marker);
+        buf.set_string(x, area.y, &label, label_style);
+
+        // Value or placeholder
+        let value_x = x + label.len() as u16 + 1;
+        let remaining_width = area.width.saturating_sub(value_x - area.x + 1);
+
+        if field.value.is_empty() && !is_focused {
+            // Show placeholder
+            let placeholder = if field.placeholder.len() > remaining_width as usize {
+                format!("{}...", &field.placeholder[..remaining_width as usize - 3])
+            } else {
+                field.placeholder.clone()
+            };
+            buf.set_string(
+                value_x,
+                area.y,
+                &placeholder,
+                Style::default().fg(TEXT_MUTED),
+            );
+        } else {
+            // Show value with cursor if focused
+            let display_value = if field.value.len() > remaining_width as usize - 1 {
+                format!(
+                    "...{}",
+                    &field.value[field.value.len() - (remaining_width as usize - 4)..]
+                )
+            } else {
+                field.value.clone()
+            };
+
+            let value_style = if is_focused {
+                Style::default().fg(TEXT).bg(SURFACE_1)
+            } else {
+                Style::default().fg(TEXT)
+            };
+
+            // Draw input background if focused
+            if is_focused {
+                for xi in value_x..(value_x + remaining_width) {
+                    buf[(xi, area.y)].set_bg(SURFACE_1);
+                }
+            }
+
+            buf.set_string(value_x, area.y, &display_value, value_style);
+
+            // Draw cursor
+            if is_focused {
+                let cursor_x = value_x + display_value.len() as u16;
+                if cursor_x < area.x + area.width - 1 {
+                    buf[(cursor_x, area.y)].set_char('_');
+                    buf[(cursor_x, area.y)].set_fg(CYAN_PRIMARY);
+                }
+            }
+        }
+    }
+
+    /// Render hints for the form.
+    fn render_form_hints(&self, area: Rect, buf: &mut Buffer) {
+        let hints = vec![("Tab", "next"), ("Enter", "submit"), ("Esc", "cancel")];
+
         let dark_green = Color::Rgb(0, 100, 0);
 
         let mut spans = Vec::new();
