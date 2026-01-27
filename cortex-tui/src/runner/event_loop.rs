@@ -343,18 +343,29 @@ impl EventLoop {
 
         // Check token expiration and handle accordingly
         let session_expired = if let Ok(Some(auth)) = cortex_login::load_from_keyring() {
-            if auth.expires_soon(86400) {
-                // 24 hours
+            if auth.is_expired() {
+                // Session is already expired
+                true
+            } else if auth.expires_soon(86400) {
+                // Session expires within 24 hours but is still valid
                 if let Some(remaining) = auth.time_until_expiry() {
-                    let hours = remaining / 3600;
-                    if hours > 0 {
-                        self.app_state.toasts.warning(&format!(
-                            "Session expires in {} hours. Run /login to refresh.",
-                            hours
-                        ));
-                        false
+                    if remaining > 0 {
+                        let hours = remaining / 3600;
+                        let minutes = (remaining % 3600) / 60;
+                        if hours > 0 {
+                            self.app_state.toasts.warning(&format!(
+                                "Session expires in {} hours. Run /login to refresh.",
+                                hours
+                            ));
+                        } else if minutes > 0 {
+                            self.app_state.toasts.warning(&format!(
+                                "Session expires in {} minutes. Run /login to refresh.",
+                                minutes
+                            ));
+                        }
+                        false // Session still valid
                     } else {
-                        // Session already expired - will trigger login flow
+                        // remaining <= 0 means expired
                         true
                     }
                 } else {
