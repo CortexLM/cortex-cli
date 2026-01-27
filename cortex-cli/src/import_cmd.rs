@@ -372,7 +372,7 @@ fn validate_no_circular_references(messages: &[ExportMessage]) -> Result<()> {
 /// Returns a clear error message if invalid data is found.
 fn validate_export_messages(messages: &[ExportMessage]) -> Result<()> {
     use base64::Engine;
-    
+
     for (idx, message) in messages.iter().enumerate() {
         // Check for base64-encoded image data in content
         // Common pattern: "data:image/png;base64,..." or "data:image/jpeg;base64,..."

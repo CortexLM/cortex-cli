@@ -1334,6 +1334,13 @@ enum SessionMode {
 /// Resolve and validate a session ID, supporting both full UUID and 8-char short IDs.
 /// Returns the full ConversationId if the session exists.
 fn resolve_session_id(session_id: &str, cortex_home: &PathBuf) -> Result<ConversationId> {
+    // Check for empty session ID first (#2843)
+    if session_id.is_empty() {
+        bail!(
+            "Session ID cannot be empty. Use 'cortex sessions' to list available sessions, or 'cortex run -c' to continue the last session."
+        );
+    }
+
     // Validate session ID format - must contain only alphanumeric, hyphens, and underscores
     if !session_id
         .chars()
