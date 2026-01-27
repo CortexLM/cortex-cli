@@ -1,0 +1,43 @@
+[package]
+name = "cortex-collab"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Multi-agent collaboration system for Cortex CLI"
+
+[lib]
+name = "cortex_collab"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+# Async runtime
+tokio = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Error handling
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+
+# Async traits
+async-trait = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+# Utilities
+uuid = { workspace = true }
+
+# Channels
+tokio-stream = { workspace = true }
+
+# Internal crates
+cortex-agents = { workspace = true }
+
+[dev-dependencies]
+tokio-test = { workspace = true }

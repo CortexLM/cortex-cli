@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum FeatureStage {
+    /// Still under development, not for external use.
+    UnderDevelopment,
     /// Experimental - may change or be removed.
     Experimental,
     /// Beta - mostly stable but not guaranteed.
@@ -14,15 +16,43 @@ pub enum FeatureStage {
     Stable,
     /// Deprecated - will be removed.
     Deprecated,
+    /// Removed but kept for compatibility.
+    Removed,
 }
 
 impl std::fmt::Display for FeatureStage {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::UnderDevelopment => write!(f, "Under Development"),
             Self::Experimental => write!(f, "Experimental"),
             Self::Beta => write!(f, "Beta"),
             Self::Stable => write!(f, "Stable"),
             Self::Deprecated => write!(f, "Deprecated"),
+            Self::Removed => write!(f, "Removed"),
+        }
+    }
+}
+
+impl FeatureStage {
+    /// Check if the feature is available for user access.
+    pub fn is_available(&self) -> bool {
+        !matches!(self, Self::UnderDevelopment | Self::Removed)
+    }
+
+    /// Check if the feature should show in the experimental menu.
+    pub fn show_in_menu(&self) -> bool {
+        matches!(self, Self::Experimental | Self::Beta)
+    }
+
+    /// Get a short description.
+    pub fn description(&self) -> &str {
+        match self {
+            Self::UnderDevelopment => "Not ready for use",
+            Self::Experimental => "May change or be removed",
+            Self::Beta => "Mostly stable, not guaranteed",
+            Self::Stable => "Ready for production use",
+            Self::Deprecated => "Will be removed in future",
+            Self::Removed => "No longer available",
         }
     }
 }

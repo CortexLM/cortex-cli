@@ -66,6 +66,11 @@ members = [
     "cortex-experimental",
     "cortex-commands",
     
+    # CLI - Features (Phase 3 - Codex-inspired)
+    "cortex-collab",
+    "cortex-network-proxy",
+    "cortex-shell-snapshot",
+    
     # CLI - LM Studio Integration
     "cortex-lmstudio",
     
@@ -208,6 +213,11 @@ cortex-windows-sandbox = { path = "cortex-windows-sandbox" }
 cortex-lmstudio = { path = "cortex-lmstudio" }
 cortex-ollama = { path = "cortex-ollama" }
 
+# Phase 3 - Codex-inspired crates
+cortex-collab = { path = "cortex-collab" }
+cortex-network-proxy = { path = "cortex-network-proxy" }
+cortex-shell-snapshot = { path = "cortex-shell-snapshot" }
+
 # OpenTUI crates
 opentui = { path = "opentui-rs" }
 opentui-core = { path = "opentui-rs/crates/opentui-core" }
@@ -307,6 +317,11 @@ hostname = "0.4"
 
 # CLI - PTY
 portable-pty = "0.9"
+
+# CLI - HTTP Server (for network proxy)
+hyper = { version = "1.6", features = ["server", "http1"] }
+hyper-util = "0.1"
+http-body-util = "0.1"
 
 # CLI - Keyring
 keyring = { version = "3", default-features = false }
