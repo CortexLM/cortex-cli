@@ -463,6 +463,10 @@ async fn run_file(args: FileArgs) -> Result<()> {
         std::env::current_dir()?.join(&args.path)
     };
 
+    // Normalize path to remove "." and ".." components (#2911)
+    // This prevents displaying paths like "C:\Users\Leo\." when user runs "cortex debug file ."
+    let path = normalize_path(&path);
+
     let exists = path.exists();
 
     // Detect special file types using stat() BEFORE attempting any reads
@@ -855,6 +859,44 @@ fn detect_encoding_and_binary(path: &PathBuf) -> (Option<String>, Option<bool>) 
     let is_binary = Some(has_null);
 
     (encoding, is_binary)
+}
+
+/// Normalize a path by removing "." and ".." components.
+/// This is similar to std::fs::canonicalize but doesn't require the path to exist
+/// and doesn't resolve symlinks.
+fn normalize_path(path: &std::path::Path) -> PathBuf {
+    use std::path::Component;
+
+    let mut components = Vec::new();
+
+    for component in path.components() {
+        match component {
+            Component::CurDir => {
+                // Skip "." components
+            }
+            Component::ParentDir => {
+                // Go up one directory if possible
+                if !components.is_empty()
+                    && !matches!(components.last(), Some(Component::ParentDir))
+                {
+                    components.pop();
+                } else {
+                    components.push(component);
+                }
+            }
+            _ => {
+                components.push(component);
+            }
+        }
+    }
+
+    // Reconstruct the path
+    if components.is_empty() {
+        // If all components were removed (e.g., for "."), return the current directory
+        PathBuf::from(".")
+    } else {
+        components.iter().collect()
+    }
 }
 
 /// Format file size in human-readable format.

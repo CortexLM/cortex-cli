@@ -23,6 +23,8 @@ pub enum OutputFormat {
     Text,
     /// Cleaned HTML.
     Html,
+    /// JSON with structured metadata.
+    Json,
 }
 
 impl std::str::FromStr for OutputFormat {
@@ -33,7 +35,8 @@ impl std::str::FromStr for OutputFormat {
             "markdown" | "md" => Ok(Self::Markdown),
             "text" | "txt" | "plain" => Ok(Self::Text),
             "html" => Ok(Self::Html),
-            _ => bail!("Invalid format: {s}. Use markdown, text, or html"),
+            "json" => Ok(Self::Json),
+            _ => bail!("Invalid format: {s}. Use markdown, text, html, or json"),
         }
     }
 }
@@ -432,9 +435,158 @@ impl ScrapeCommand {
             }
             OutputFormat::Text => html_to_text(&content_html),
             OutputFormat::Html => clean_html(&content_html, self.no_images, self.no_links),
+            OutputFormat::Json => {
+                // Extract structured metadata from the HTML
+                let metadata = extract_page_metadata(&document, &self.url);
+                serde_json::to_string_pretty(&metadata)
+                    .map_err(|e| anyhow::anyhow!("Failed to serialize JSON: {e}"))?
+            }
         };
 
         Ok(output)
+    }
+}
+
+/// Metadata extracted from a web page for JSON output format (#2919).
+#[derive(Debug, serde::Serialize)]
+struct PageMetadata {
+    /// The original URL that was scraped.
+    url: String,
+    /// Page title from <title> tag.
+    title: Option<String>,
+    /// Page description from meta description tag.
+    description: Option<String>,
+    /// The main text content in markdown format.
+    content: String,
+    /// Links found on the page.
+    links: Vec<LinkInfo>,
+    /// Images found on the page.
+    images: Vec<ImageInfo>,
+    /// Additional metadata from meta tags.
+    metadata: serde_json::Value,
+}
+
+/// Information about a link on the page.
+#[derive(Debug, serde::Serialize)]
+struct LinkInfo {
+    /// Link URL (href attribute).
+    href: String,
+    /// Link text content.
+    text: String,
+}
+
+/// Information about an image on the page.
+#[derive(Debug, serde::Serialize)]
+struct ImageInfo {
+    /// Image URL (src attribute).
+    src: String,
+    /// Alt text.
+    alt: Option<String>,
+}
+
+/// Extract structured metadata from HTML for JSON output.
+fn extract_page_metadata(document: &Html, url: &str) -> PageMetadata {
+    // Extract title
+    let title = Selector::parse("title")
+        .ok()
+        .and_then(|sel| document.select(&sel).next())
+        .map(|el| el.text().collect::<String>().trim().to_string());
+
+    // Extract meta description
+    let description = Selector::parse("meta[name='description']")
+        .ok()
+        .and_then(|sel| document.select(&sel).next())
+        .and_then(|el| el.value().attr("content"))
+        .map(|s| s.to_string());
+
+    // Extract main content as markdown
+    let content_html = extract_main_content(document);
+    let content = html_to_markdown(&content_html, false, false);
+
+    // Extract links
+    let links = Selector::parse("a[href]")
+        .ok()
+        .map(|sel| {
+            document
+                .select(&sel)
+                .filter_map(|el| {
+                    el.value().attr("href").map(|href| LinkInfo {
+                        href: decode_html_entities(href).to_string(),
+                        text: el.text().collect::<String>().trim().to_string(),
+                    })
+                })
+                .filter(|link| !link.href.is_empty() && !link.href.starts_with('#'))
+                .collect()
+        })
+        .unwrap_or_default();
+
+    // Extract images
+    let images = Selector::parse("img[src]")
+        .ok()
+        .map(|sel| {
+            document
+                .select(&sel)
+                .filter_map(|el| {
+                    el.value().attr("src").map(|src| ImageInfo {
+                        src: src.to_string(),
+                        alt: el.value().attr("alt").map(|s| s.to_string()),
+                    })
+                })
+                .filter(|img| !img.src.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+
+    // Extract other metadata
+    let mut meta_map = serde_json::Map::new();
+
+    // Common meta tags
+    let meta_tags = [
+        ("og:title", "og_title"),
+        ("og:description", "og_description"),
+        ("og:image", "og_image"),
+        ("og:type", "og_type"),
+        ("twitter:card", "twitter_card"),
+        ("twitter:title", "twitter_title"),
+        ("author", "author"),
+        ("keywords", "keywords"),
+        ("robots", "robots"),
+    ];
+
+    for (name, key) in meta_tags {
+        if let Some(value) =
+            Selector::parse(&format!("meta[name='{}'], meta[property='{}']", name, name))
+                .ok()
+                .and_then(|sel| document.select(&sel).next())
+                .and_then(|el| el.value().attr("content"))
+        {
+            meta_map.insert(
+                key.to_string(),
+                serde_json::Value::String(value.to_string()),
+            );
+        }
+    }
+
+    // Extract canonical URL if present
+    if let Some(canonical) = Selector::parse("link[rel='canonical']")
+        .ok()
+        .and_then(|sel| document.select(&sel).next())
+        .and_then(|el| el.value().attr("href"))
+    {
+        meta_map.insert(
+            "canonical".to_string(),
+            serde_json::Value::String(canonical.to_string()),
+        );
+    }
+
+    PageMetadata {
+        url: url.to_string(),
+        title,
+        description,
+        content,
+        links,
+        images,
+        metadata: serde_json::Value::Object(meta_map),
     }
 }
 

@@ -42,7 +42,11 @@ fn get_cortex_home() -> PathBuf {
 }
 
 /// Run login with API key.
-pub async fn run_login_with_api_key(config_overrides: CliConfigOverrides, api_key: String) -> ! {
+pub async fn run_login_with_api_key(
+    config_overrides: CliConfigOverrides,
+    api_key: String,
+    quiet: bool,
+) -> ! {
     check_duplicate_config_overrides(&config_overrides);
     let cortex_home = get_cortex_home();
 
@@ -52,16 +56,22 @@ pub async fn run_login_with_api_key(config_overrides: CliConfigOverrides, api_ke
     // Use save_auth_with_fallback for automatic keyring -> encrypted file fallback
     match save_auth_with_fallback(&cortex_home, &data) {
         Ok(mode) => {
-            match mode {
-                CredentialsStoreMode::Keyring => {
-                    print_success("Logged in successfully. Credentials stored in system keyring.");
-                }
-                CredentialsStoreMode::EncryptedFile => {
-                    print_success("Logged in successfully. Credentials stored in encrypted file.");
-                    print_dim("System keyring unavailable, using encrypted file storage.");
-                }
-                CredentialsStoreMode::File => {
-                    print_success("Logged in successfully (legacy storage).");
+            if !quiet {
+                match mode {
+                    CredentialsStoreMode::Keyring => {
+                        print_success(
+                            "Logged in successfully. Credentials stored in system keyring.",
+                        );
+                    }
+                    CredentialsStoreMode::EncryptedFile => {
+                        print_success(
+                            "Logged in successfully. Credentials stored in encrypted file.",
+                        );
+                        print_dim("System keyring unavailable, using encrypted file storage.");
+                    }
+                    CredentialsStoreMode::File => {
+                        print_success("Logged in successfully (legacy storage).");
+                    }
                 }
             }
             std::process::exit(0);
@@ -202,7 +212,7 @@ pub async fn run_logout(config_overrides: CliConfigOverrides, skip_confirmation:
 }
 
 /// Read API key from stdin.
-pub fn read_api_key_from_stdin() -> String {
+pub fn read_api_key_from_stdin(quiet: bool) -> String {
     let mut stdin = std::io::stdin();
 
     if stdin.is_terminal() {
@@ -213,7 +223,9 @@ pub fn read_api_key_from_stdin() -> String {
         std::process::exit(1);
     }
 
-    print_info("Reading API key from stdin...");
+    if !quiet {
+        print_info("Reading API key from stdin...");
+    }
 
     let mut buffer = String::new();
     if let Err(err) = stdin.read_to_string(&mut buffer) {

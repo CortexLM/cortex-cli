@@ -536,6 +536,12 @@ struct LoginCommand {
     #[arg(long = "sso")]
     use_sso: bool,
 
+    /// Quiet mode - suppress all output on success.
+    /// Only errors will be printed. Exit code 0 indicates success.
+    /// Useful for scripting and CI/CD automation.
+    #[arg(short = 'q', long = "quiet")]
+    quiet: bool,
+
     /// Override the OAuth issuer base URL (advanced)
     #[arg(long = "experimental_issuer", value_name = "URL", hide = true)]
     issuer_base_url: Option<String>,
@@ -939,12 +945,15 @@ async fn main() -> Result<()> {
                     run_login_status(login_cli.config_overrides).await;
                 }
                 None => {
+                    let quiet = login_cli.quiet;
                     if let Some(token) = login_cli.token {
                         // Direct token authentication for CI/CD
-                        run_login_with_api_key(login_cli.config_overrides, token).await;
+                        run_login_with_api_key(login_cli.config_overrides, token, quiet).await;
                     } else if login_cli.use_sso {
                         // Enterprise SSO authentication (uses device code flow with SSO issuer)
-                        eprintln!("Starting enterprise SSO authentication...");
+                        if !quiet {
+                            eprintln!("Starting enterprise SSO authentication...");
+                        }
                         run_login_with_device_code(
                             login_cli.config_overrides,
                             login_cli.issuer_base_url,
@@ -959,8 +968,8 @@ async fn main() -> Result<()> {
                         )
                         .await;
                     } else if login_cli.with_api_key {
-                        let api_key = read_api_key_from_stdin();
-                        run_login_with_api_key(login_cli.config_overrides, api_key).await;
+                        let api_key = read_api_key_from_stdin(quiet);
+                        run_login_with_api_key(login_cli.config_overrides, api_key, quiet).await;
                     } else {
                         // Default: try device code auth
                         run_login_with_device_code(

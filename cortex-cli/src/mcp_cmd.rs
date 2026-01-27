@@ -206,6 +206,69 @@ fn validate_env_var_name(name: &str) -> Result<()> {
     Ok(())
 }
 
+/// Sensitive environment variable names that could enable security exploits.
+/// These variables control how programs load code or find executables.
+const SENSITIVE_ENV_VAR_NAMES: &[&str] = &[
+    "PATH",
+    "LD_PRELOAD",
+    "LD_LIBRARY_PATH",
+    "DYLD_INSERT_LIBRARIES",
+    "DYLD_LIBRARY_PATH",
+    "PYTHONPATH",
+    "NODE_PATH",
+    "RUBYLIB",
+    "PERL5LIB",
+    "CLASSPATH",
+];
+
+/// Patterns in environment variable values that might indicate command injection attempts.
+const DANGEROUS_VALUE_PATTERNS: &[&str] = &[
+    ";",         // Command separator
+    "&&",        // Command chaining
+    "||",        // Command chaining
+    "|",         // Pipe
+    "`",         // Command substitution
+    "$(",        // Command substitution
+    "$((",       // Arithmetic expansion
+    "\n",        // Newline (potential injection)
+    "\r",        // Carriage return
+    "cmd /c",    // Windows command execution
+    "cmd.exe",   // Windows command execution
+    "/bin/sh",   // Shell execution
+    "/bin/bash", // Shell execution
+];
+
+/// Check if an environment variable value contains potentially dangerous patterns
+/// and return a warning message if so.
+fn check_dangerous_env_value(name: &str, value: &str) -> Option<String> {
+    let name_upper = name.to_uppercase();
+    let value_lower = value.to_lowercase();
+
+    // Check if this is a sensitive variable name
+    let is_sensitive_name = SENSITIVE_ENV_VAR_NAMES.iter().any(|s| name_upper == *s);
+
+    // Check for dangerous patterns in the value
+    let dangerous_pattern = DANGEROUS_VALUE_PATTERNS
+        .iter()
+        .find(|p| value_lower.contains(&p.to_lowercase()) || value.contains(*p));
+
+    if is_sensitive_name {
+        Some(format!(
+            "Warning: Setting '{}' is a security-sensitive environment variable. \
+            Modifying it could affect how MCP servers load code or find executables.",
+            name
+        ))
+    } else if let Some(pattern) = dangerous_pattern {
+        Some(format!(
+            "Warning: Environment variable '{}' contains potentially dangerous pattern '{}'. \
+            This could enable command injection if the MCP server uses this value unsafely.",
+            name, pattern
+        ))
+    } else {
+        None
+    }
+}
+
 /// Validates environment variable value.
 fn validate_env_var_value(value: &str) -> Result<()> {
     if value.len() > MAX_ENV_VAR_VALUE_LENGTH {
@@ -343,6 +406,11 @@ pub struct AddArgs {
     /// Overwrite existing server configuration if it exists.
     #[arg(long, short = 'f')]
     pub force: bool,
+
+    /// Preview what would be added without making changes.
+    /// Shows the configuration that would be written to config.toml.
+    #[arg(long)]
+    pub dry_run: bool,
 
     #[command(flatten)]
     pub transport_args: AddMcpTransportArgs,
@@ -741,6 +809,7 @@ async fn run_add(args: AddArgs) -> Result<()> {
     let AddArgs {
         name,
         force,
+        dry_run,
         transport_args,
     } = args;
 
@@ -827,9 +896,18 @@ async fn run_add(args: AddArgs) -> Result<()> {
                     MAX_ENV_VARS
                 );
             }
+            let mut security_warnings = Vec::new();
             for (key, value) in &stdio.env {
                 validate_env_var_name(key)?;
                 validate_env_var_value(value)?;
+                // Check for potentially dangerous environment variable values
+                if let Some(warning) = check_dangerous_env_value(key, value) {
+                    security_warnings.push(warning);
+                }
+            }
+            // Print security warnings before proceeding
+            for warning in &security_warnings {
+                eprintln!("⚠️  {}", warning);
             }
 
             let mut command_parts = stdio.command.into_iter();
@@ -961,6 +1039,19 @@ url = "{url_escaped}"
         }
         _ => bail!("exactly one of --command or --url must be provided"),
     };
+
+    // Handle dry-run mode (#2921)
+    if dry_run {
+        println!("Dry-run mode - no changes will be made\n");
+        println!(
+            "Would add the following configuration to {}:\n",
+            config_path.display()
+        );
+        println!("{}", transport_toml.trim());
+        println!();
+        print!("[Preview] {}", success_msg);
+        return Ok(());
+    }
 
     // Append to config
     config_content.push_str(&transport_toml);
@@ -1740,14 +1831,32 @@ async fn test_stdio_connection(
         _args.split_whitespace().collect()
     };
 
-    // Spawn the process
+    // Spawn the process with full error chain (#2927)
     let mut child = Command::new(command)
         .args(&args_vec)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .with_context(|| format!("Failed to spawn command: {}", command))?;
+        .map_err(|e| {
+            // Include the full error chain including OS error code
+            let mut error_msg = format!("Failed to spawn command: {}", command);
+            error_msg.push_str(&format!("\n  Reason: {}", e));
+            if let Some(os_error) = e.raw_os_error() {
+                error_msg.push_str(&format!(" (OS error code: {})", os_error));
+            }
+            // Provide helpful hints based on error kind
+            match e.kind() {
+                std::io::ErrorKind::NotFound => {
+                    error_msg.push_str("\n  Hint: The command was not found in PATH. Check that the executable exists and is installed.");
+                }
+                std::io::ErrorKind::PermissionDenied => {
+                    error_msg.push_str("\n  Hint: Permission denied. Check that the file is executable and you have permission to run it.");
+                }
+                _ => {}
+            }
+            anyhow::anyhow!(error_msg)
+        })?;
 
     let mut stdin = child
         .stdin

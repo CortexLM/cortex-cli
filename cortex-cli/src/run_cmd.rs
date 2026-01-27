@@ -633,25 +633,36 @@ impl RunCli {
     /// Run attached to a remote server.
     async fn run_attached(
         &self,
-        _server_url: &str,
-        message: &str,
-        attachments: &[FileAttachment],
-        session_mode: SessionMode,
+        server_url: &str,
+        _message: &str,
+        _attachments: &[FileAttachment],
+        _session_mode: SessionMode,
     ) -> Result<()> {
-        // For now, we'll implement a basic HTTP client approach
-        // In a full implementation, this would use a proper SDK client
-
-        if self.verbose {
-            eprintln!("Attaching to server: {_server_url}");
-            eprintln!("Session mode: {session_mode:?}");
-            eprintln!("Message length: {} chars", message.len());
-            eprintln!("Attachments: {}", attachments.len());
+        // Validate URL format
+        if !server_url.starts_with("http://") && !server_url.starts_with("https://") {
+            bail!(
+                "Invalid server URL: '{}'. URL must start with http:// or https://",
+                server_url
+            );
         }
 
-        // TODO: Implement full server attachment when cortex SDK client is available
-        // For now, fall back to local execution with a warning
-        print_warning("Server attachment not yet fully implemented. Running locally instead.");
-        self.run_local(message, attachments, session_mode).await
+        if self.verbose {
+            eprintln!("Attempting to attach to server: {}", server_url);
+        }
+
+        // The --attach flag requires a working server connection.
+        // Since server attachment is not yet implemented, we fail with a clear error
+        // instead of silently falling back to local execution (#2913).
+        bail!(
+            "Cannot attach to server at '{}': Server attachment is not yet implemented.\n\n\
+            The --attach flag is reserved for connecting to a running Cortex server, \
+            which is a feature currently under development.\n\n\
+            To run locally without server attachment, remove the --attach flag:\n\
+            \x20 cortex run \"your message here\"\n\n\
+            If you need to run against a specific server, this feature will be available \
+            in a future release.",
+            server_url
+        );
     }
 
     /// Determine if streaming output is enabled.

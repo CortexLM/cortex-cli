@@ -82,6 +82,18 @@ pub struct ListModelsArgs {
     /// Show full model IDs without truncation (Issue #1991)
     #[arg(long)]
     pub full: bool,
+
+    /// Filter to models with vision capability (#2924)
+    #[arg(long)]
+    pub vision: bool,
+
+    /// Filter to models with tool use capability (#2924)
+    #[arg(long)]
+    pub tools: bool,
+
+    /// Filter to models with JSON mode capability (#2924)
+    #[arg(long)]
+    pub json_mode: bool,
 }
 
 /// Model information for display.
@@ -124,12 +136,26 @@ impl ModelsCli {
                     args.offset,
                     &args.sort,
                     args.full,
+                    args.vision,
+                    args.tools,
+                    args.json_mode,
                 )
                 .await
             }
             None => {
                 // Default: list models with optional provider filter (no pagination)
-                run_list(self.provider, self.json, None, 0, "id", false).await
+                run_list(
+                    self.provider,
+                    self.json,
+                    None,
+                    0,
+                    "id",
+                    false,
+                    false,
+                    false,
+                    false,
+                )
+                .await
             }
         }
     }
@@ -450,6 +476,9 @@ async fn run_list(
     offset: usize,
     sort_by: &str,
     show_full: bool,
+    filter_vision: bool,
+    filter_tools: bool,
+    filter_json_mode: bool,
 ) -> Result<()> {
     let mut models = get_available_models();
 
@@ -471,7 +500,7 @@ async fn run_list(
     }
 
     // Filter by provider if specified
-    let filtered: Vec<_> = if let Some(ref provider) = provider_filter {
+    let mut filtered: Vec<_> = if let Some(ref provider) = provider_filter {
         let provider_lower = provider.to_lowercase();
         models
             .into_iter()
@@ -480,6 +509,17 @@ async fn run_list(
     } else {
         models
     };
+
+    // Filter by capabilities (#2924)
+    if filter_vision {
+        filtered.retain(|m| m.capabilities.vision);
+    }
+    if filter_tools {
+        filtered.retain(|m| m.capabilities.tools);
+    }
+    if filter_json_mode {
+        filtered.retain(|m| m.capabilities.json_mode);
+    }
 
     let total_count = filtered.len();
 
