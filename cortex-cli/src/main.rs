@@ -59,6 +59,7 @@ use cortex_cli::agent_cmd::AgentCli;
 use cortex_cli::alias_cmd::AliasCli;
 use cortex_cli::cache_cmd::CacheCli;
 use cortex_cli::compact_cmd::CompactCli;
+use cortex_cli::dag_cmd::DagCli;
 use cortex_cli::debug_cmd::DebugCli;
 use cortex_cli::exec_cmd::ExecCli;
 use cortex_cli::export_cmd::ExportCommand;
@@ -563,6 +564,11 @@ enum Commands {
     /// Manage workspace/project settings
     #[command(visible_alias = "project")]
     Workspace(WorkspaceCli),
+
+    /// Execute and manage task DAGs (dependency graphs)
+    #[command(visible_alias = "tasks", display_order = 55)]
+    #[command(next_help_heading = CAT_UTILITIES)]
+    Dag(DagCli),
 }
 
 // Note: ExecCommand has been replaced by the comprehensive ExecCli from exec_cmd module.
@@ -1277,6 +1283,7 @@ async fn main() -> Result<()> {
         Some(Commands::Logs(logs_cli)) => logs_cli.run().await,
         Some(Commands::Shell(shell_cli)) => shell_cli.run().await,
         Some(Commands::Workspace(workspace_cli)) => workspace_cli.run().await,
+        Some(Commands::Dag(dag_cli)) => cortex_cli::dag_cmd::run(dag_cli).await,
     }
 }
 

@@ -248,6 +248,7 @@ pub mod alias_cmd;
 pub mod cache_cmd;
 pub mod compact_cmd;
 pub mod completion_setup;
+pub mod dag_cmd;
 pub mod debug_cmd;
 pub mod debug_sandbox;
 pub mod exec_cmd;
