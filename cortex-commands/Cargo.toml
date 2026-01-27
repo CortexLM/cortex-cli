@@ -18,7 +18,7 @@ serde = { workspace = true }
 serde_yaml = "0.9"
 
 # Async
-tokio = { workspace = true, features = ["fs", "io-util"] }
+tokio = { workspace = true, features = ["fs", "io-util", "sync"] }
 
 # Error handling
 thiserror = { workspace = true }
@@ -27,6 +27,7 @@ thiserror = { workspace = true }
 dirs = { workspace = true }
 tracing = { workspace = true }
 regex-lite = { workspace = true }
+walkdir = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
