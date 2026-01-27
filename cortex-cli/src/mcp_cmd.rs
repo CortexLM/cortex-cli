@@ -503,7 +503,14 @@ async fn run_list(args: ListArgs) -> Result<()> {
     let servers = get_mcp_servers()?;
 
     if args.json {
-        let json = serde_json::to_string_pretty(&servers)?;
+        // Sort servers by name for consistent JSON output
+        let mut sorted_servers: Vec<_> = servers.iter().collect();
+        sorted_servers.sort_by(|a, b| a.0.cmp(b.0));
+        let sorted_map: toml::map::Map<String, toml::Value> = sorted_servers
+            .into_iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        let json = serde_json::to_string_pretty(&sorted_map)?;
         println!("{json}");
         return Ok(());
     }
@@ -522,7 +529,11 @@ async fn run_list(args: ListArgs) -> Result<()> {
     );
     println!("{}", "-".repeat(90));
 
-    for (name, server) in &servers {
+    // Sort servers alphabetically by name for deterministic output
+    let mut sorted_servers: Vec<_> = servers.iter().collect();
+    sorted_servers.sort_by(|a, b| a.0.cmp(b.0));
+
+    for (name, server) in sorted_servers {
         let enabled = server
             .get("enabled")
             .and_then(toml::Value::as_bool)

@@ -37,6 +37,31 @@ impl std::str::FromStr for OutputFormat {
     }
 }
 
+/// Image resolution selection for srcset handling.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ImageResolution {
+    /// Get the smallest image variant (default browser behavior).
+    Smallest,
+    /// Get the highest resolution image available.
+    #[default]
+    Highest,
+    /// Get all image variants.
+    All,
+}
+
+impl std::str::FromStr for ImageResolution {
+    type Err = anyhow::Error;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s.to_lowercase().as_str() {
+            "smallest" | "small" | "low" => Ok(Self::Smallest),
+            "highest" | "high" | "large" | "best" => Ok(Self::Highest),
+            "all" => Ok(Self::All),
+            _ => bail!("Invalid image resolution: {s}. Use smallest, highest, or all"),
+        }
+    }
+}
+
 /// Scrape web content and convert to clean formats.
 #[derive(Debug, Parser)]
 pub struct ScrapeCommand {
@@ -90,6 +115,14 @@ pub struct ScrapeCommand {
     ///   [data-id="123"]   - Select by attribute
     #[arg(long, value_name = "SELECTOR")]
     pub selector: Option<String>,
+
+    /// Image resolution selection for srcset attributes.
+    /// Options: smallest, highest (default), all
+    /// - smallest: Get the lowest resolution variant
+    /// - highest: Get the highest resolution variant (best for AI vision)
+    /// - all: Include all variants
+    #[arg(long, default_value = "highest", value_name = "RESOLUTION")]
+    pub image_resolution: String,
 
     /// Show verbose output (includes fetching info).
     #[arg(short, long)]
@@ -255,6 +288,62 @@ fn parse_headers(headers: &[String]) -> Result<HashMap<String, String>> {
         result.insert(name, value);
     }
     Ok(result)
+}
+
+/// Parse srcset attribute and extract image URL based on resolution preference.
+/// srcset format: "small.jpg 480w, medium.jpg 800w, large.jpg 1200w"
+fn select_image_from_srcset(srcset: &str, resolution: ImageResolution) -> Vec<String> {
+    if srcset.trim().is_empty() {
+        return Vec::new();
+    }
+
+    // Parse srcset entries
+    let mut entries: Vec<(String, u32)> = Vec::new();
+
+    for entry in srcset.split(',') {
+        let parts: Vec<&str> = entry.trim().split_whitespace().collect();
+        if !parts.is_empty() {
+            let url = parts[0].to_string();
+            // Parse width descriptor (e.g., "800w") or pixel density (e.g., "2x")
+            let width = if parts.len() > 1 {
+                let descriptor = parts[1];
+                if descriptor.ends_with('w') {
+                    descriptor.trim_end_matches('w').parse::<u32>().unwrap_or(0)
+                } else if descriptor.ends_with('x') {
+                    // Convert pixel density to approximate width
+                    let density = descriptor
+                        .trim_end_matches('x')
+                        .parse::<f32>()
+                        .unwrap_or(1.0);
+                    (density * 1000.0) as u32
+                } else {
+                    0
+                }
+            } else {
+                0
+            };
+            entries.push((url, width));
+        }
+    }
+
+    if entries.is_empty() {
+        return Vec::new();
+    }
+
+    // Sort by width
+    entries.sort_by(|a, b| a.1.cmp(&b.1));
+
+    match resolution {
+        ImageResolution::Smallest => entries
+            .first()
+            .map(|(url, _)| vec![url.clone()])
+            .unwrap_or_default(),
+        ImageResolution::Highest => entries
+            .last()
+            .map(|(url, _)| vec![url.clone()])
+            .unwrap_or_default(),
+        ImageResolution::All => entries.into_iter().map(|(url, _)| url).collect(),
+    }
 }
 
 /// Extract main content from HTML, skipping navigation, footers, ads, etc.
