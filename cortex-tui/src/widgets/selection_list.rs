@@ -615,10 +615,13 @@ impl SelectionList {
     /// Render scrollbar on the right side.
     fn render_scroll_indicators(&self, area: Rect, buf: &mut Buffer) {
         // Create scrollbar state
-        // content_length = total filtered items
-        // position = selected index for proper thumb position
+        // content_length = total filtered items minus visible items (scrollable range)
+        // position = scroll_offset for proper thumb position reflecting viewport
         let total_items = self.filtered_indices.len();
-        let mut scrollbar_state = ScrollbarState::new(total_items).position(self.selected_idx);
+        let visible_height = area.height as usize;
+        let scrollable_range = total_items.saturating_sub(visible_height);
+        let mut scrollbar_state =
+            ScrollbarState::new(scrollable_range).position(self.scroll_offset);
 
         // Define scrollbar area (right side)
         let scrollbar_area = Rect {

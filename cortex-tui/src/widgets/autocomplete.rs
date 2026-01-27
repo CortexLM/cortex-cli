@@ -279,11 +279,12 @@ impl Widget for AutocompletePopup<'_> {
         // Render scrollbar if needed
         if needs_scrollbar {
             // Create scrollbar state
-            // content_length = total items
-            // position = selected item for proper thumb position
+            // content_length = total items minus visible items (scrollable range)
+            // position = scroll_offset for proper thumb position reflecting viewport
             let total_items = self.state.items.len();
+            let scrollable_range = total_items.saturating_sub(self.state.max_visible);
             let mut scrollbar_state =
-                ScrollbarState::new(total_items).position(self.state.selected);
+                ScrollbarState::new(scrollable_range).position(self.state.scroll_offset);
 
             // Define scrollbar area (right side of the inner content area)
             let scrollbar_area = Rect {

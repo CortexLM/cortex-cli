@@ -291,6 +291,11 @@ impl FileMentionState {
         self.scroll_offset
     }
 
+    /// Returns the maximum visible items.
+    pub fn max_visible(&self) -> usize {
+        self.max_visible
+    }
+
     /// Returns whether there are more items above.
     pub fn has_more_above(&self) -> bool {
         self.scroll_offset > 0
