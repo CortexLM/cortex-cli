@@ -262,9 +262,7 @@ pub fn maybe_prompt_completion_setup() {
     println!();
     println!("Welcome to Cortex CLI!");
     println!();
-    println!(
-        "Would you like to enable tab completion for your shell ({shell_str})?",
-    );
+    println!("Would you like to enable tab completion for your shell ({shell_str})?",);
     println!("This will allow you to press TAB to complete commands and options.");
     println!();
     print!("Enable tab completion? [y/N] ");
