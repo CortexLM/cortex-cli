@@ -1872,3 +1872,610 @@ codex cloud exec --env ENV_ID --attempts 3 "task"
 
 *Mise à jour effectuée le 2026-01-27 (Session 2)*
 *Sources consultées: code.claude.com/docs, docs.factory.ai, opencode.ai/docs, developers.openai.com/codex*
+
+---
+
+## 16. Nouvelles Découvertes - Mise à jour 2026-01-27 (Session 3)
+
+Cette section contient les fonctionnalités supplémentaires découvertes lors de l'analyse approfondie des concurrents (troisième session d'analyse).
+
+### 16.1 Claude Code - Fonctionnalités Additionnelles (Session 3)
+
+#### 16.1.1 Async Messaging for Background Agents 🔴 CRITIQUE
+
+**Description:** Les subagents peuvent notifier l'agent principal de manière asynchrone (introduit en v2.0.64).
+
+**Fonctionnement:**
+- Les agents en arrière-plan peuvent envoyer des notifications
+- L'agent principal est alerté quand un subagent a besoin d'attention
+- Coordination implicite entre agents parallèles
+
+**Cas d'usage:**
+- Monitoring de logs en continu
+- Attente de builds longues
+- Processus de validation asynchrones
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.1.2 Context Window Auto-Compaction 🟠 IMPORTANT
+
+**Description:** Compaction automatique du contexte à 64-75% d'utilisation (au lieu de 90%+).
+
+**Avantages:**
+- "Completion buffer" pour le raisonnement
+- Moins d'interruptions pendant les opérations
+- Meilleure qualité de raisonnement
+
+**Commande manuelle:** `/compact [prompt]` pour compresser avec un résumé personnalisé.
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-compact` mais pas d'auto-compaction intelligent
+
+---
+
+#### 16.1.3 /tasks Command for Background Management 🟠 IMPORTANT
+
+**Description:** Commande dédiée pour voir le statut des agents en arrière-plan.
+
+**Affichage:**
+- Liste des agents actifs
+- Progrès de chaque agent
+- Utilisation des ressources (tokens, temps)
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.1.4 Routing Decision Framework for Subagents 🟠 IMPORTANT
+
+**Description:** Framework explicite de décision pour le dispatch des tâches.
+
+**Modes de dispatch:**
+| Mode | Condition | Risque |
+|------|-----------|--------|
+| Parallel | 3+ tâches non-liées, pas d'état partagé | Merge conflicts |
+| Sequential | Dépendances entre tâches, fichiers partagés | Temps perdu |
+| Background | Recherche/analyse, pas de modifications | Oubli des résultats |
+
+**Configuration via CLAUDE.md:**
+```markdown
+## Routing Rules
+- Parallel when: 3+ unrelated tasks with no shared state
+- Sequential when: Tasks have dependencies or share files
+- Background when: Research tasks that don't modify files
+```
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.1.5 --disable-slash-commands Flag 🟡 UTILE
+
+**Description:** Désactiver toutes les skills et slash commands pour une session.
+
+```bash
+claude --disable-slash-commands
+```
+
+**Usage:** Environnements restreints ou débogage.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.1.6 --fork-session Flag 🟡 UTILE
+
+**Description:** Créer un nouveau session ID lors de la reprise d'une session.
+
+```bash
+claude --resume abc123 --fork-session
+```
+
+**Usage:** Expérimenter sans modifier l'historique de la session originale.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.1.7 --ide Auto-Connect Flag 🟡 UTILE
+
+**Description:** Connexion automatique à l'IDE si exactement un IDE valide est disponible.
+
+```bash
+claude --ide
+```
+
+**Statut Cortex-CLI:** ⚠️ Partiel (connexion manuelle possible)
+
+---
+
+#### 16.1.8 --include-partial-messages Flag 🟡 UTILE
+
+**Description:** Inclure les événements de streaming partiels dans la sortie.
+
+```bash
+claude -p --output-format stream-json --include-partial-messages "query"
+```
+
+**Usage:** Debugging avancé et intégration fine.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.1.9 --no-session-persistence Flag 🟡 UTILE
+
+**Description:** Désactiver la persistence des sessions (pas de sauvegarde sur disque).
+
+```bash
+claude -p --no-session-persistence "query"
+```
+
+**Usage:** Sessions éphémères, CI/CD, environnements sensibles.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.1.10 --strict-mcp-config Flag 🟡 UTILE
+
+**Description:** Utiliser uniquement les serveurs MCP du fichier config spécifié.
+
+```bash
+claude --strict-mcp-config --mcp-config ./mcp.json
+```
+
+**Usage:** Isolation des serveurs MCP, environnements contrôlés.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 16.2 Droid (Factory.ai) - Fonctionnalités Additionnelles (Session 3)
+
+#### 16.2.1 /compress Command 🟠 IMPORTANT
+
+**Description:** Compresser la session et migrer vers une nouvelle avec un résumé.
+
+```bash
+/compress [prompt]
+```
+
+**Fonctionnement:**
+- Crée un résumé de la conversation
+- Démarre une nouvelle session avec le contexte compressé
+- Préserve les informations essentielles
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-compact` mais pas `/compress`
+
+---
+
+#### 16.2.2 /favorite Command 🟡 UTILE
+
+**Description:** Marquer la session actuelle comme favorite.
+
+```bash
+/favorite
+```
+
+**Usage:** Retrouver facilement les sessions importantes.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.2.3 /terminal-setup Command 🟡 UTILE
+
+**Description:** Configurer les keybindings du terminal pour Shift+Enter.
+
+```bash
+/terminal-setup
+```
+
+**Usage:** Améliorer l'expérience de saisie multi-ligne.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.2.4 Stream Formats Avancés 🟠 IMPORTANT
+
+**Description:** Multiples formats de sortie pour l'intégration.
+
+**Formats supportés:**
+| Format | Description |
+|--------|-------------|
+| `text` | Texte brut (défaut) |
+| `json` | JSON structuré |
+| `stream-json` | JSON streamé ligne par ligne |
+| `stream-jsonrpc` | JSON-RPC pour multi-turn |
+
+**Input format:** `--input-format stream-jsonrpc` pour conversations multi-turn.
+
+**Statut Cortex-CLI:** ⚠️ Partiel (json et text, pas stream-jsonrpc)
+
+---
+
+#### 16.2.5 --spec-model et --spec-reasoning-effort 🟠 IMPORTANT
+
+**Description:** Configurer un modèle différent pour le mode spécification.
+
+```bash
+droid exec --use-spec --spec-model claude-sonnet-4-5-20250929 --spec-reasoning-effort high
+```
+
+**Usage:** Utiliser un modèle plus puissant pour la planification.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.2.6 Linear Integration 🔴 CRITIQUE
+
+**Description:** Intégration native avec Linear pour la gestion de tickets.
+
+**Fonctionnalités:**
+- Mention `@Factory` dans les commentaires
+- Assignation de tickets à des Droids
+- Updates en temps réel du progrès
+- Création automatique de PRs
+
+**Workflow:**
+1. Assigner un ticket à Factory
+2. Un Droid est provisionné avec contexte complet
+3. Le Droid code, teste et crée une PR
+4. Review automatique du code
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.2.7 MCP Registry Browser 🟡 UTILE
+
+**Description:** Browser interactif pour 40+ serveurs MCP pré-configurés.
+
+**Accès:** `/mcp` → "Add from Registry"
+
+**Serveurs disponibles:**
+- Linear, Sentry, Notion, Stripe, Vercel
+- GitHub, GitLab, Jira
+- Et 30+ autres
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.2.8 Cloud Session Sync 🟠 IMPORTANT
+
+**Description:** Synchronisation des sessions entre devices.
+
+**Configuration:** Via `/settings` → Cloud Session Sync
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 16.3 OpenCode - Fonctionnalités Additionnelles (Session 3)
+
+#### 16.3.1 /init Command avec AGENTS.md Auto-génération 🔴 CRITIQUE
+
+**Description:** Analyse le projet et génère automatiquement AGENTS.md.
+
+```bash
+/init
+```
+
+**Contenu généré:**
+- Structure du projet
+- Patterns de code détectés
+- Commandes de build/test
+- Conventions découvertes
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.3.2 Multiple AGENTS.md Support 🟠 IMPORTANT
+
+**Description:** Support de fichiers AGENTS.md à plusieurs niveaux.
+
+**Hiérarchie:**
+1. `~/.config/opencode/AGENTS.md` - Règles globales personnelles
+2. `<project>/AGENTS.md` - Règles du projet
+3. `<project>/.opencode/AGENTS.md` - Règles locales
+
+**Précédence:** Les fichiers plus spécifiques ont priorité.
+
+**Statut Cortex-CLI:** ⚠️ Partiel (support CLAUDE.md mais pas multiple)
+
+---
+
+#### 16.3.3 Compatibilité Claude Code 🟡 UTILE
+
+**Description:** Compatible avec les fichiers CLAUDE.md et .claude/.
+
+**Détection automatique:**
+- AGENTS.md (OpenCode natif)
+- CLAUDE.md (Claude Code)
+- .agents/AGENTS.md
+- .claude/CLAUDE.md
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 16.3.4 /connect Command 🟡 UTILE
+
+**Description:** Connecter des providers de modèles via la commande.
+
+```bash
+/connect
+```
+
+**Processus:**
+1. Sélectionner le provider
+2. Entrer les API keys
+3. Configuration automatique
+
+**Statut Cortex-CLI:** ⚠️ Partiel via config manuelle
+
+---
+
+#### 16.3.5 /models Command 🟡 UTILE
+
+**Description:** Voir les modèles disponibles du provider connecté.
+
+```bash
+/models
+```
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `/model`
+
+---
+
+#### 16.3.6 OpenCode Zen Models 🟠 IMPORTANT
+
+**Description:** Ensemble de modèles optimisés et validés pour les coding agents.
+
+**Caractéristiques:**
+- Benchmarkés spécifiquement pour le coding
+- Performance vérifiée
+- Recommandés pour des résultats cohérents
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 16.4 OpenAI Codex - Fonctionnalités Additionnelles (Session 3)
+
+#### 16.4.1 Sandbox Modes Avancés 🔴 CRITIQUE
+
+**Description:** Modes de sandbox granulaires pour le filesystem et le réseau.
+
+**Modes disponibles:**
+| Mode | Description |
+|------|-------------|
+| `read-only` | Lecture seule, pas d'écriture |
+| `workspace-write` | Écriture dans le repo courant et /tmp |
+| `danger-full-access` | Écriture n'importe où (⚠️ dangereux) |
+
+**Flags:**
+```bash
+codex --sandbox read-only
+codex --sandbox workspace-write
+codex --full-auto  # Force workspace-write + skip approvals
+```
+
+**Network Policy:**
+- Désactivation du réseau par défaut dans sandbox
+- Protection SSRF intégrée
+- DNS rebinding protection
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-sandbox` mais pas tous les modes
+
+---
+
+#### 16.4.2 MicroVM Isolation 🔴 CRITIQUE
+
+**Description:** Isolation via microVMs pour l'exécution cloud.
+
+**Caractéristiques:**
+- Chaque session dans sa propre microVM
+- Isolation complète du host
+- Ressources dédiées
+- Cleanup automatique après session
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 16.4.3 CVE-2025-59532 Security Patch 🔴 CRITIQUE
+
+**Description:** Protection contre la vulnérabilité de bypass du sandbox.
+
+**Problème résolu:**
+- Bug dans la logique de configuration des chemins
+- Model-generated cwd traité comme writable root
+- Permettait des écritures arbitraires hors du workspace
+
+**Solution (v0.39.0+):**
+- Sandbox boundary basé sur le répertoire de démarrage de l'utilisateur
+- Validation stricte des chemins
+
+**Statut Cortex-CLI:** ⚠️ À vérifier (audit de sécurité nécessaire)
+
+---
+
+#### 16.4.4 --dangerously-bypass-approvals-and-sandbox Flag 🟡 UTILE
+
+**Description:** Désactive complètement les approbations et le sandboxing.
+
+```bash
+codex --dangerously-bypass-approvals-and-sandbox
+```
+
+**⚠️ Usage:** Uniquement dans des environnements avec sandbox externe (Docker, etc.).
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `--skip-permissions`
+
+---
+
+#### 16.4.5 GPT-5-Codex-Mini Model 🟠 IMPORTANT
+
+**Description:** Modèle optimisé pour le coding via Codex CLI.
+
+**Caractéristiques:**
+- Plus léger que GPT-5-Codex
+- Optimisé pour les tâches de code
+- Accessible uniquement via Codex CLI
+
+**Statut Cortex-CLI:** N/A (modèle propriétaire OpenAI)
+
+---
+
+#### 16.4.6 Agent Loop Architecture 🟠 IMPORTANT
+
+**Description:** Architecture documentée du "agent loop" pour l'extensibilité.
+
+**Composants:**
+1. User Input → Prompt
+2. Model Inference → Response/Tool Call
+3. Tool Execution → Result
+4. Loop ou Final Output
+
+**Avantages:**
+- Base pour Codex CLI, Codex Cloud, VS Code Extension
+- Protocole extensible ("wire protocol")
+- Support multi-langages (JS, Python, Rust)
+
+**Statut Cortex-CLI:** ⚠️ Architecture similaire mais pas documentée publiquement
+
+---
+
+---
+
+## 17. Tableau Comparatif Mis à Jour (Session 3)
+
+### 17.1 Nouvelles Fonctionnalités Découvertes (Session 3)
+
+| Fonctionnalité | Claude Code | Droid | OpenCode | Codex | Cortex-CLI |
+|----------------|:-----------:|:-----:|:--------:|:-----:|:----------:|
+| **Async Agent Messaging** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Auto-Compaction Intelligent** | ✅ | ✅ | ❌ | ❌ | ⚠️ |
+| **/tasks Background Manager** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Routing Decision Framework** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Linear Integration** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **MCP Registry Browser** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Cloud Session Sync** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Stream-JSONRPC Format** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **/init Auto-AGENTS.md** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **Multiple AGENTS.md** | ❌ | ❌ | ✅ | ❌ | ⚠️ |
+| **Zen Optimized Models** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **Sandbox Modes Avancés** | ❌ | ❌ | ❌ | ✅ | ⚠️ |
+| **MicroVM Isolation** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **SSRF/DNS Protection** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Agent Loop Architecture** | ❌ | ❌ | ❌ | ✅ | ⚠️ |
+| **Spec Model Override** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Favorite Sessions** | ❌ | ✅ | ❌ | ❌ | ❌ |
+
+---
+
+## 18. Nouvelles Priorisations (Session 3)
+
+### 🔴 Priorité 1 Additionnelle (Session 3)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Async Agent Messaging | Claude Code | Élevé | Très élevé |
+| Linear Integration | Droid | Moyen | Élevé |
+| MicroVM Isolation | Codex | Très élevé | Élevé |
+| /init Auto-AGENTS.md | OpenCode | Moyen | Élevé |
+| SSRF/DNS Protection | Codex | Moyen | Élevé |
+
+### 🟠 Priorité 2 Additionnelle (Session 3)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Auto-Compaction Intelligent | Claude Code, Droid | Moyen | Moyen |
+| /tasks Background Manager | Claude Code | Moyen | Moyen |
+| Cloud Session Sync | Droid | Moyen | Moyen |
+| Multiple AGENTS.md | OpenCode | Bas | Moyen |
+| Sandbox Modes Avancés | Codex | Moyen | Moyen |
+| Spec Model Override | Droid | Bas | Moyen |
+
+### 🟡 Priorité 3 Additionnelle (Session 3)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| --disable-slash-commands | Claude Code | Bas | Bas |
+| --fork-session | Claude Code | Bas | Bas |
+| --no-session-persistence | Claude Code | Bas | Bas |
+| /favorite Sessions | Droid | Bas | Bas |
+| /terminal-setup | Droid | Bas | Bas |
+| MCP Registry Browser | Droid | Moyen | Bas |
+| /connect Command | OpenCode | Bas | Bas |
+
+---
+
+## 19. Résumé des Gaps Critiques (Session 3)
+
+### Fonctionnalités Manquantes les Plus Importantes (Session 3)
+
+1. **Async Agent Messaging** - Communication asynchrone entre agents parallèles
+2. **Linear Integration** - Intégration native avec la gestion de projets
+3. **MicroVM Isolation** - Isolation de niveau production pour l'exécution cloud
+4. **/init Auto-AGENTS.md** - Génération automatique de configuration projet
+5. **SSRF/DNS Protection** - Sécurité réseau avancée pour le sandboxing
+
+### Patterns Émergents
+
+1. **Orchestration Asynchrone** - Claude Code et Droid investissent massivement dans les agents parallèles avec communication async
+2. **Intégrations Projet Management** - Droid se différencie avec Linear, Jira, Notion
+3. **Sécurité Sandbox** - Codex a l'approche la plus avancée avec microVMs et protection SSRF
+4. **Auto-Configuration** - OpenCode excelle avec /init et génération automatique
+
+### Recommandations Immédiates (Session 3)
+
+1. **Sécurité:** Audit du sandbox actuel et implémentation de protection SSRF
+2. **DX:** Ajouter `/init` pour la génération automatique de configuration
+3. **Intégrations:** Explorer l'intégration Linear/Jira pour enterprise
+4. **Async:** Concevoir l'architecture pour les agents asynchrones
+5. **Cloud:** Évaluer les options d'isolation microVM pour future offre cloud
+
+---
+
+## 20. Statistiques Comparatives Globales
+
+### 20.1 Fonctionnalités par Concurrent
+
+| Concurrent | Fonctionnalités Uniques | Total Features |
+|------------|------------------------|----------------|
+| Claude Code | 18 | 45+ |
+| Droid | 22 | 50+ |
+| OpenCode | 12 | 35+ |
+| Codex | 16 | 40+ |
+| **Cortex-CLI** | **0** | **25-30** |
+
+### 20.2 Gaps par Catégorie
+
+| Catégorie | Gaps Critiques | Gaps Importants | Gaps Utiles |
+|-----------|----------------|-----------------|-------------|
+| Multi-Agent/Subagents | 5 | 8 | 4 |
+| Sécurité/Sandbox | 4 | 3 | 2 |
+| UX/TUI | 2 | 6 | 12 |
+| Intégrations | 4 | 5 | 6 |
+| Configuration | 2 | 4 | 8 |
+
+### 20.3 Effort Estimé Total
+
+| Priorité | Nombre de Features | Effort Total Estimé |
+|----------|-------------------|---------------------|
+| 🔴 Critique | 18 | 6-9 mois développeur |
+| 🟠 Important | 24 | 4-6 mois développeur |
+| 🟡 Utile | 35+ | 3-4 mois développeur |
+
+---
+
+*Mise à jour effectuée le 2026-01-27 (Session 3)*
+*Sources consultées: code.claude.com/docs, docs.factory.ai, opencode.ai/docs, developers.openai.com/codex, web searches*
