@@ -85,6 +85,7 @@ mod exporter;
 pub mod integration;
 mod mock_terminal;
 mod recorder;
+pub mod screenshot_generator;
 mod types;
 
 pub use capture::{BufferSnapshot, FrameCapture, SnapshotCell};
@@ -93,6 +94,10 @@ pub use exporter::{MarkdownExporter, ReportSection};
 pub use integration::{CaptureManager, ExportResult, QuickCapture};
 pub use mock_terminal::{MockBackend, MockTerminal};
 pub use recorder::{SessionRecorder, SessionReport, SessionStats};
+pub use screenshot_generator::{
+    GeneratorConfig, GeneratorResult, ScreenshotGenerator, ScreenshotScenario,
+    generate_all_screenshots, generate_screenshots_to,
+};
 pub use types::{ActionType, CaptureError, CaptureResult, CapturedFrame, TuiAction, TuiEvent};
 
 /// Cortex TUI Capture version
