@@ -28,6 +28,9 @@ export type { FigmaFileExplorerProps } from "./FigmaFileExplorer";
 export { FigmaCodeEditor, default as FigmaCodeEditorDefault } from "./FigmaCodeEditor";
 export type { FigmaCodeEditorProps, EditorTab } from "./FigmaCodeEditor";
 
+export { FigmaEditorTabs, default as FigmaEditorTabsDefault } from "./FigmaEditorTabs";
+export type { FigmaEditorTabsProps, EditorTab as FigmaEditorTab } from "./FigmaEditorTabs";
+
 export { FigmaChatPanel, default as FigmaChatPanelDefault } from "./FigmaChatPanel";
 export type {
   FigmaChatPanelProps,

@@ -287,7 +287,8 @@ export function EditorProvider(props: ParentProps) {
       const content = await invoke<string>("fs_read_file", { path });
       console.debug(`[EditorContext] fs_read_file: ${(performance.now() - readStart).toFixed(1)}ms (${(content.length / 1024).toFixed(1)}KB)`);
       
-      const name = path.split("/").pop() || path.split("\\").pop() || path;
+      // Extract filename from path (handles both / and \ separators)
+      const name = path.split(/[/\\]/).pop() || path;
       const id = `file-${generateId()}`;
 
       const newFile: OpenFile = {
@@ -619,7 +620,8 @@ export function EditorProvider(props: ParentProps) {
     setState("isOpening", true);
     try {
       const content = await invoke<string>("fs_read_file", { path });
-      const name = path.split("/").pop() || path.split("\\").pop() || path;
+      // Extract filename from path (handles both / and \ separators)
+      const name = path.split(/[/\\]/).pop() || path;
       
       // If there's an existing preview tab, replace its content instead of closing/reopening
       // This prevents the "flash" effect in the Open Editors list

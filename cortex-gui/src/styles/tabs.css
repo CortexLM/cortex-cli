@@ -14,20 +14,20 @@
   --tab-sizing-current-width: 120px;
   --last-tab-margin-right: 0px;
   
-  /* Tab Colors - JetBrains New UI Style
-     Active tab = same color as editor (fusion effect)
-     Inactive tabs = transparent/darker, no borders */
-  --tab-active-background: var(--jb-canvas);
-  --tab-unfocused-active-background: var(--jb-canvas);
+  /* Tab Colors - Figma Design System
+     Active tab = #1A1A1A (merges with editor)
+     Inactive tabs = transparent on #0D0D0D tab bar background */
+  --tab-active-background: var(--figma-bg-secondary, #1A1A1A);
+  --tab-unfocused-active-background: var(--figma-bg-secondary, #1A1A1A);
   --tab-inactive-background: transparent;
   --tab-unfocused-inactive-background: transparent;
-  --tab-hover-background: var(--jb-surface-hover);
-  --tab-active-foreground: var(--jb-text-body-color);
-  --tab-unfocused-active-foreground: var(--jb-text-muted-color);
-  --tab-inactive-foreground: var(--jb-text-muted-color);
-  --tab-unfocused-inactive-foreground: var(--jb-text-muted-color);
-  --tab-selected-background: var(--jb-canvas);
-  --tab-selected-foreground: var(--jb-text-body-color);
+  --tab-hover-background: rgba(255, 255, 255, 0.05);
+  --tab-active-foreground: var(--figma-text-primary, #FFFFFF);
+  --tab-unfocused-active-foreground: var(--figma-text-muted, #808080);
+  --tab-inactive-foreground: var(--figma-text-muted, #808080);
+  --tab-unfocused-inactive-foreground: var(--figma-text-muted, #808080);
+  --tab-selected-background: var(--figma-bg-secondary, #1A1A1A);
+  --tab-selected-foreground: var(--figma-text-primary, #FFFFFF);
   
   /* Tab Borders - JetBrains New UI: NO visible borders on tabs
      Active tab has rounded top corners, flat bottom to merge with editor */
@@ -53,7 +53,7 @@
   display: flex;
   align-items: flex-end; /* Align tabs to bottom for fusion effect */
   height: var(--editor-group-tab-height);
-  padding: 0 var(--jb-floating-panel-gap, 4px);
+  padding: 0; /* No padding - tabs fill full width */
   scrollbar-width: none; /* Firefox */
   overflow: hidden;
   background-color: var(--jb-panel);
@@ -167,15 +167,45 @@
   contain: layout style;
 }
 
-/* Active Tab - RustRover style: flat, no shadow, subtle highlight */
+/* Active Tab - Figma design: NO border, merges with editor */
 .tab.active {
   height: var(--editor-group-tab-height);
-  background-color: var(--tab-active-background) !important;
-  color: var(--tab-active-foreground);
+  background-color: var(--figma-bg-secondary, #1A1A1A) !important;
+  color: var(--figma-text-primary, #FFFFFF);
   border-radius: 0;
   border: none;
-  border-bottom: 2px solid var(--jb-border-focus); /* RustRover-style bottom indicator */
   z-index: 10;
+}
+
+/* Inactive Tab - Figma design: subtle border */
+.tab:not(.active) {
+  background-color: #131217;
+  color: rgba(255, 255, 255, 0.8);
+  /* Only top and bottom borders by default */
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  border-left: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.15); /* Right border for separation */
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+/* Tab before active: rounded right side, no right border (merges with active) */
+.tab.before-active {
+  border-top-right-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+  border-right: none !important;
+}
+
+/* Tab after active: left border to separate from active tab */
+.tab.after-active {
+  border-radius: 0 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Last inactive tab: no right border (edge of card) */
+.tab:not(.active).last-tab:not(.before-active) {
+  border-right: none !important;
 }
 
 /* ============================================================================
@@ -285,15 +315,14 @@
   margin-right: 1px; /* Tiny gap instead of border */
 }
 
-/* Active tab has no borders */
+/* Active tab - Figma border style applied above */
 .tab.active {
-  border: none;
   margin: 0;
 }
 
 /* No border manipulation needed */
 .tab.inactive + .tab.active {
-  /* No borders to manage */
+  /* Borders managed by Figma styles */
 }
 
 /* ============================================================================
@@ -379,7 +408,8 @@
   margin-top: auto;
   margin-bottom: auto;
   line-height: var(--editor-group-tab-height);
-  overflow: hidden;
+  overflow: visible;
+  min-width: 0;
 }
 
 .tab .tab-label a,
@@ -578,11 +608,7 @@
   display: none; /* No bottom border - merge with editor */
 }
 
-/* JetBrains New UI: NO border-top indicator on active tab
-   The active tab is distinguished by its background color matching the editor */
-.tab.active {
-  border-top: none;
-}
+/* Figma design: tabs have subtle border, no special border-top indicator */
 
 /* Dirty Border Top - Small colored indicator for unsaved changes */
 .tab.dirty-border-top > .tab-border-top-container {

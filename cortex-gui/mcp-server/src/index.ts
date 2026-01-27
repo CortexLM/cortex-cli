@@ -380,26 +380,17 @@ function registerTools() {
 
 // Main entry point
 async function main() {
-  try {
-    // Connect to Cortex Desktop socket server
-    console.error("[MCP Server] Connecting to Cortex Desktop...");
-    await socketClient.connect();
-    console.error("[MCP Server] Connected to Cortex Desktop");
+  // Register all tools FIRST (before connecting transport)
+  registerTools();
 
-    // Register all tools
-    registerTools();
+  // Create and connect stdio transport
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
 
-    // Start the MCP server with stdio transport
-    const transport = new StdioServerTransport();
-    await server.connect(transport);
-    console.error("[MCP Server] Cortex Desktop MCP Server running on stdio");
-  } catch (error) {
-    console.error("[MCP Server] Fatal error:", error);
-    process.exit(1);
-  }
+  // Connect to Cortex Desktop socket in background (don't block MCP initialization)
+  socketClient.connect().catch(() => {
+    // Silent fail - Cortex Desktop may not be running
+  });
 }
 
-main().catch((error) => {
-  console.error("[MCP Server] Fatal error:", error);
-  process.exit(1);
-});
+main();

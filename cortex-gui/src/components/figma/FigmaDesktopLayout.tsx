@@ -24,7 +24,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import FigmaTitleBar from "./FigmaTitleBar";
 import FigmaActivityBar from "./FigmaActivityBar";
 import FigmaChatPanel, { ChatPanelState, ChatMessage } from "./FigmaChatPanel";
-import FigmaStatusBar from "./FigmaStatusBar";
+// FigmaStatusBar removed
 
 // Existing Contexts
 import { useEditor } from "@/context/EditorContext";
@@ -75,7 +75,7 @@ const STORAGE_KEYS = {
 
 function loadLayoutState(): LayoutState {
   return {
-    mode: (localStorage.getItem(STORAGE_KEYS.mode) as ViewMode) || "vibe",
+    mode: (localStorage.getItem(STORAGE_KEYS.mode) as ViewMode) || "ide", // Default to IDE mode with ActivityBar visible
     sidebarTab: (localStorage.getItem(STORAGE_KEYS.sidebarTab) as SidebarTab) || "files",
     sidebarCollapsed: localStorage.getItem(STORAGE_KEYS.sidebarCollapsed) === "true",
     sidebarWidth: parseInt(localStorage.getItem(STORAGE_KEYS.sidebarWidth) || "317", 10),
@@ -123,6 +123,8 @@ function SidebarSkeleton() {
 
 interface FigmaMenuDropdownProps {
   onClose: () => void;
+  activeMenu?: string | null;
+  onMenuChange?: (menu: string | null) => void;
 }
 
 interface MenuItem {
@@ -134,7 +136,16 @@ interface MenuItem {
 }
 
 function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
-  const [activeMenu, setActiveMenu] = createSignal<string | null>(null);
+  // Use external activeMenu if provided, otherwise use local state
+  const [localActiveMenu, setLocalActiveMenu] = createSignal<string | null>(props.activeMenu || null);
+  const activeMenu = () => props.activeMenu !== undefined ? props.activeMenu : localActiveMenu();
+  const setActiveMenu = (menu: string | null) => {
+    if (props.onMenuChange) {
+      props.onMenuChange(menu);
+    } else {
+      setLocalActiveMenu(menu);
+    }
+  };
   
   // Menu structure matching VS Code/IDE layout
   const menus: { label: string; items: MenuItem[] }[] = [
@@ -430,13 +441,37 @@ export function FigmaDesktopLayout(props: ParentProps) {
   const [chatState, setChatState] = createSignal<ChatPanelState>(initialState.chatState);
   const [isResizing, setIsResizing] = createSignal(false);
   
-  // Chat state
-  const [chatMessages, setChatMessages] = createSignal<ChatMessage[]>([]);
+  // Chat state - connected to SDK
   const [chatInput, setChatInput] = createSignal("");
-  const [isChatProcessing, setIsChatProcessing] = createSignal(false);
+  
+  // Derive chat messages from SDK state
+  const chatMessages = createMemo((): ChatMessage[] => {
+    // Use messages from SDK state directly
+    const messages = sdk.state.messages;
+    if (!messages || messages.length === 0) return [];
+    
+    return messages.map((msg) => {
+      // Extract text content from message parts
+      const textContent = msg.parts
+        .filter((part): part is { type: "text"; content: string } => part.type === "text")
+        .map(part => part.content)
+        .join("\n");
+      
+      return {
+        id: msg.id,
+        type: msg.role === "user" ? "user" as const : "agent" as const,
+        content: textContent || "",
+        timestamp: msg.timestamp ? new Date(msg.timestamp) : undefined,
+      };
+    });
+  });
+  
+  // Derive processing state from SDK
+  const isChatProcessing = () => sdk.state.isStreaming;
   
   // Menu state
   const [isMenuOpen, setIsMenuOpen] = createSignal(false);
+  const [activeMenuLabel, setActiveMenuLabel] = createSignal<string | null>(null);
   
   // Tauri window
   let appWindow: Awaited<ReturnType<typeof getCurrentWindow>> | null = null;
@@ -521,18 +556,32 @@ export function FigmaDesktopLayout(props: ParentProps) {
     }
   };
 
-  // Navigation handlers
+  // Navigation handlers (ActivityBar is only visible in IDE mode)
   const handleNavItemClick = (id: string) => {
+    // Handle special actions
+    if (id === "home") {
+      // Switch to Vibe mode
+      setMode("vibe");
+      setChatState("home");
+      return;
+    }
+    
+    if (id === "new") {
+      // Dispatch new file event
+      window.dispatchEvent(new CustomEvent("file:new"));
+      return;
+    }
+
     const tabId = id as SidebarTab;
     
     if (tabId === "factory") {
       // Factory is full-screen mode
-      setMode("ide");
       setSidebarTab("factory");
       setSidebarCollapsed(false);
       return;
     }
 
+    // For sidebar tabs (files, git, debug, extensions, agents, etc.)
     if (sidebarCollapsed()) {
       setSidebarCollapsed(false);
       setSidebarTab(tabId);
@@ -549,23 +598,23 @@ export function FigmaDesktopLayout(props: ParentProps) {
   };
 
   // Chat handlers
-  const handleChatSubmit = (value: string) => {
+  const handleChatSubmit = async (value: string) => {
     if (!value.trim()) return;
     
-    // Add user message
-    setChatMessages(prev => [...prev, {
-      id: crypto.randomUUID(),
-      type: "user" as const,
-      content: value,
-    }]);
-    
-    setChatInput("");
-    setIsChatProcessing(true);
-    
-    // Dispatch to agent system
-    window.dispatchEvent(new CustomEvent("agent:message", {
-      detail: { message: value }
-    }));
+    // Send message via SDK
+    try {
+      await sdk.sendMessage(value);
+      setChatInput("");
+      
+      // Switch to expanded state to show messages
+      if (mode() === "vibe") {
+        // Stay in vibe mode but messages will show
+      } else {
+        setChatState("expanded");
+      }
+    } catch (e) {
+      console.error("[FigmaDesktopLayout] Failed to send message:", e);
+    }
   };
 
   // Styles
@@ -574,7 +623,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "flex-direction": "column",
     width: "100vw",
     height: "100vh",
-    background: "var(--figma-bg-primary, #0D0D0D)",
+    background: "var(--figma-bg-primary, #131217)",
     overflow: "hidden",
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     color: "var(--figma-text-primary, #FFFFFF)",
@@ -594,22 +643,28 @@ export function FigmaDesktopLayout(props: ParentProps) {
   });
 
   // Sidebar as "card" style per Figma design (Rectangle 23503)
-  // Figma: x:60, y:69, 317×882px - 12px gap from ActivityBar (40px wide at x:8)
+  // Figma: x:60, y:69, 317×882px
+  // Gap calculation: x:60 - (ActivityBar x:8 + width:40) = 12px gap
   const sidebarStyle = (): JSX.CSSProperties => ({
     width: sidebarCollapsed() ? "0" : `${sidebarWidth()}px`,
-    height: "calc(100% - 16px)", // Approx 882px in 966-53-28=885px main area
-    margin: "8px 0 8px 12px", // 12px left gap from ActivityBar (Figma: 60 - 48 = 12)
+    height: "calc(100% - 16px)", // Full height minus top/bottom margins
+    "margin-top": "8px",
+    "margin-bottom": "8px",
+    "margin-left": "12px", // 12px gap from ActivityBar
     "flex-shrink": "0",
     overflow: "hidden",
     transition: isResizing() ? "none" : "width 150ms ease, opacity 150ms ease",
     background: "var(--figma-bg-secondary, #1A1A1A)",
-    "border-radius": "var(--figma-radius-lg, 12px)",
-    "border": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    "border-radius": "12px",
+    border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     opacity: sidebarCollapsed() ? "0" : "1",
+    display: "flex",
+    "flex-direction": "column",
   });
 
   // Editor/Content as "card" style per Figma design (Rectangle 23504)
-  // Figma: x:389, y:69, 1146×882px - 12px gap from sidebar
+  // Figma: x:389, y:69, 1146×882px
+  // Gap calculation: x:389 - (Sidebar x:60 + width:317) = 12px gap
   const editorContainerStyle = (): JSX.CSSProperties => ({
     flex: "1",
     display: "flex",
@@ -617,10 +672,13 @@ export function FigmaDesktopLayout(props: ParentProps) {
     overflow: "hidden",
     "min-width": "0",
     height: "calc(100% - 16px)",
-    margin: "8px 8px 8px 12px", // 12px left gap from sidebar
+    "margin-top": "8px",
+    "margin-bottom": "8px",
+    "margin-left": "12px", // 12px gap from sidebar
+    "margin-right": "8px", // 8px from right edge
     background: "var(--figma-bg-secondary, #1A1A1A)",
-    "border-radius": "var(--figma-radius-lg, 12px)",
-    "border": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    "border-radius": "12px",
+    border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
   });
 
   return (
@@ -636,21 +694,21 @@ export function FigmaDesktopLayout(props: ParentProps) {
         onMinimize={handleMinimize}
         onMaximize={handleMaximize}
         onClose={handleClose}
-        onMenuClick={() => setIsMenuOpen(!isMenuOpen())}
+        isMenuOpen={isMenuOpen()}
+        onMenuToggle={() => setIsMenuOpen(!isMenuOpen())}
+        activeMenu={activeMenuLabel()}
+        onMenuSelect={setActiveMenuLabel}
       />
-
-      {/* Figma-styled Menu Dropdown - Shows when hamburger menu is clicked */}
-      <Show when={isMenuOpen()}>
-        <FigmaMenuDropdown onClose={() => setIsMenuOpen(false)} />
-      </Show>
 
       {/* Main Content Area - Activity Bar + Content + StatusBar always visible */}
       <main style={mainStyle()}>
-        {/* Activity Bar - 40px width, ALWAYS visible */}
-        <FigmaActivityBar
-          activeId={mode() === "vibe" ? "home" : (sidebarCollapsed() ? null : sidebarTab())}
-          onItemClick={handleNavItemClick}
-        />
+        {/* Activity Bar - 40px width, only in IDE mode */}
+        <Show when={mode() === "ide"}>
+          <FigmaActivityBar
+            activeId={sidebarCollapsed() ? null : sidebarTab()}
+            onItemClick={handleNavItemClick}
+          />
+        </Show>
 
         {/* Content Area */}
         <div style={contentStyle()}>
@@ -741,39 +799,15 @@ export function FigmaDesktopLayout(props: ParentProps) {
             />
           </Show>
 
-          {/* Main Content: Vibe Chat (Home) or IDE Editor */}
-          <Show
-            when={mode() === "ide"}
-            fallback={
-              // Vibe Mode: Full-screen chat centered
-              <div style={{
-                flex: "1",
-                display: "flex",
-                "flex-direction": "column",
-                overflow: "hidden",
-                position: "relative",
-              }}>
-                <FigmaChatPanel
-                  state="home"
-                  messages={chatMessages()}
-                  inputValue={chatInput()}
-                  onInputChange={setChatInput}
-                  onSubmit={handleChatSubmit}
-                  isProcessing={isChatProcessing()}
-                  modelName="Claude 3.5 Sonnet"
-                />
-              </div>
-            }
-          >
-            {/* IDE Mode: Editor */}
-            <div style={editorContainerStyle()}>
+          {/* Main Content: Editor (always shown) */}
+          <div style={editorContainerStyle()}>
               <Suspense fallback={
                 <div style={{
                   flex: "1",
                   display: "flex",
                   "align-items": "center",
                   "justify-content": "center",
-                  background: "var(--figma-bg-primary, #0D0D0D)",
+                  background: "var(--figma-bg-primary, #131217)",
                 }}>
                   <div style={{
                     width: "32px",
@@ -787,8 +821,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
               }>
                 <EditorPanel />
               </Suspense>
-            </div>
-          </Show>
+          </div>
         </div>
 
         {/* Chat Panel Overlay (IDE mode only, minimized/expanded) */}
@@ -810,12 +843,6 @@ export function FigmaDesktopLayout(props: ParentProps) {
           />
         </Show>
       </main>
-
-      {/* Status Bar - 28px height, ALWAYS visible */}
-      <FigmaStatusBar
-        projectType="docker"
-        projectName={projectName()}
-      />
 
       {/* Route children (dialogs, modals, pages) - only rendered in IDE mode, or always for dialogs */}
       <Show when={mode() === "ide"}>

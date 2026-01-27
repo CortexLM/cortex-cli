@@ -104,7 +104,7 @@ const Layout = lazy(() => import("@/components/figma/FigmaDesktopLayout").then(m
 const MinimalFallback = () => (
   <div style={{ 
     "min-height": "100vh", 
-    background: "#0D0D0D",
+    background: "#131217",
     display: "flex",
     "align-items": "center",
     "justify-content": "center"

@@ -12,7 +12,7 @@
  * - Horizontal Separator: y:53
  */
 
-import { Component, JSX, splitProps, Show, createSignal } from "solid-js";
+import { Component, JSX, splitProps, Show, createSignal, For } from "solid-js";
 import { FigmaIcon, FigmaModeToggle, FigmaThemeToggle, FigmaTooltip } from "./primitives";
 
 export interface FigmaTitleBarProps {
@@ -26,13 +26,87 @@ export interface FigmaTitleBarProps {
   onMinimize?: () => void;
   onMaximize?: () => void;
   onClose?: () => void;
-  onMenuClick?: () => void; // Hamburger menu click
+  isMenuOpen?: boolean; // Menu expanded state (shows inline menu items)
+  onMenuToggle?: () => void; // Toggle menu open/closed
+  activeMenu?: string | null; // Currently active menu (File, Edit, etc.)
+  onMenuSelect?: (menu: string | null) => void; // Select a menu to show dropdown
+  menuItems?: Record<string, MenuItem[]>; // Menu items for each menu
   class?: string;
   style?: JSX.CSSProperties;
 }
 
-// Figma Logo SVG Component
-const FigmaLogo: Component<{ size?: number }> = (props) => {
+// Menu item interface
+interface MenuItem {
+  label: string;
+  shortcut?: string;
+  action?: () => void;
+  separator?: boolean;
+}
+
+// Menu items for inline menu bar
+const MENU_LABELS = ["File", "Edit", "Selection", "View", "Go", "Terminal", "Help"];
+
+// Default menu items
+const DEFAULT_MENUS: Record<string, MenuItem[]> = {
+  File: [
+    { label: "New File", shortcut: "Ctrl+N", action: () => window.dispatchEvent(new CustomEvent("file:new")) },
+    { label: "New Window", shortcut: "Ctrl+Shift+N", action: () => window.dispatchEvent(new CustomEvent("window:new")) },
+    { separator: true, label: "" },
+    { label: "Open File...", shortcut: "Ctrl+O", action: () => window.dispatchEvent(new CustomEvent("file:open")) },
+    { label: "Open Folder...", shortcut: "Ctrl+K Ctrl+O", action: () => window.dispatchEvent(new CustomEvent("folder:open")) },
+    { separator: true, label: "" },
+    { label: "Save", shortcut: "Ctrl+S", action: () => window.dispatchEvent(new CustomEvent("file:save")) },
+    { label: "Save As...", shortcut: "Ctrl+Shift+S", action: () => window.dispatchEvent(new CustomEvent("file:save-as")) },
+    { label: "Save All", shortcut: "Ctrl+K S", action: () => window.dispatchEvent(new CustomEvent("file:save-all")) },
+    { separator: true, label: "" },
+    { label: "Close", shortcut: "Ctrl+W", action: () => window.dispatchEvent(new CustomEvent("file:close")) },
+    { label: "Close Folder", action: () => window.dispatchEvent(new CustomEvent("folder:close")) },
+  ],
+  Edit: [
+    { label: "Undo", shortcut: "Ctrl+Z", action: () => window.dispatchEvent(new CustomEvent("edit:undo")) },
+    { label: "Redo", shortcut: "Ctrl+Shift+Z", action: () => window.dispatchEvent(new CustomEvent("edit:redo")) },
+    { separator: true, label: "" },
+    { label: "Cut", shortcut: "Ctrl+X", action: () => window.dispatchEvent(new CustomEvent("edit:cut")) },
+    { label: "Copy", shortcut: "Ctrl+C", action: () => window.dispatchEvent(new CustomEvent("edit:copy")) },
+    { label: "Paste", shortcut: "Ctrl+V", action: () => window.dispatchEvent(new CustomEvent("edit:paste")) },
+    { separator: true, label: "" },
+    { label: "Find", shortcut: "Ctrl+F", action: () => window.dispatchEvent(new CustomEvent("edit:find")) },
+    { label: "Replace", shortcut: "Ctrl+H", action: () => window.dispatchEvent(new CustomEvent("edit:replace")) },
+  ],
+  Selection: [
+    { label: "Select All", shortcut: "Ctrl+A", action: () => window.dispatchEvent(new CustomEvent("selection:select-all")) },
+    { label: "Expand Selection", shortcut: "Shift+Alt+→", action: () => window.dispatchEvent(new CustomEvent("selection:expand")) },
+    { label: "Shrink Selection", shortcut: "Shift+Alt+←", action: () => window.dispatchEvent(new CustomEvent("selection:shrink")) },
+  ],
+  View: [
+    { label: "Command Palette...", shortcut: "Ctrl+Shift+P", action: () => window.dispatchEvent(new CustomEvent("command-palette:open")) },
+    { label: "Quick Open...", shortcut: "Ctrl+P", action: () => window.dispatchEvent(new CustomEvent("quick-open:show")) },
+    { separator: true, label: "" },
+    { label: "Explorer", shortcut: "Ctrl+Shift+E", action: () => window.dispatchEvent(new CustomEvent("view:explorer")) },
+    { label: "Search", shortcut: "Ctrl+Shift+F", action: () => window.dispatchEvent(new CustomEvent("view:search")) },
+    { label: "Terminal", shortcut: "Ctrl+`", action: () => window.dispatchEvent(new CustomEvent("terminal:toggle")) },
+  ],
+  Go: [
+    { label: "Go to File...", shortcut: "Ctrl+P", action: () => window.dispatchEvent(new CustomEvent("goto:file")) },
+    { label: "Go to Line...", shortcut: "Ctrl+G", action: () => window.dispatchEvent(new CustomEvent("goto:line")) },
+    { separator: true, label: "" },
+    { label: "Go Back", shortcut: "Alt+←", action: () => window.dispatchEvent(new CustomEvent("goto:back")) },
+    { label: "Go Forward", shortcut: "Alt+→", action: () => window.dispatchEvent(new CustomEvent("goto:forward")) },
+  ],
+  Terminal: [
+    { label: "New Terminal", shortcut: "Ctrl+Shift+`", action: () => window.dispatchEvent(new CustomEvent("terminal:new")) },
+    { label: "Split Terminal", action: () => window.dispatchEvent(new CustomEvent("terminal:split")) },
+  ],
+  Help: [
+    { label: "Welcome", action: () => window.dispatchEvent(new CustomEvent("help:welcome")) },
+    { label: "Documentation", action: () => window.dispatchEvent(new CustomEvent("help:docs")) },
+    { separator: true, label: "" },
+    { label: "About", action: () => window.dispatchEvent(new CustomEvent("help:about")) },
+  ],
+};
+
+// Cortex Logo SVG Component
+const CortexLogo: Component<{ size?: number }> = (props) => {
   const size = props.size || 40;
   
   return (
@@ -43,30 +117,14 @@ const FigmaLogo: Component<{ size?: number }> = (props) => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Geometric logo matching the Figma design - lime green */}
-      <g filter="url(#glow)">
-        <path
-          d="M20 8L28 14L28 26L20 32L12 26L12 14L20 8Z"
-          fill="#BFFF00"
-        />
-        <path
-          d="M20 12L25 16L25 24L20 28L15 24L15 16L20 12Z"
-          fill="#0D0D0D"
-        />
-        <path
-          d="M20 16L23 18.5L23 23.5L20 26L17 23.5L17 18.5L20 16Z"
-          fill="#BFFF00"
-        />
-      </g>
-      <defs>
-        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
+      <path d="M22.5293 13.416L26.9454 13.4167L32.0016 22.1533H27.5855L22.5293 13.416Z" fill="#B2FF22"/>
+      <path d="M19.2225 17.5391L21.4295 13.7241L26.4863 22.4613L24.2786 26.2764L19.2225 17.5391Z" fill="#B2FF22"/>
+      <path d="M19.2225 27.3857L21.4316 23.5707L23.6386 27.3843L21.4309 31.1993L19.2225 27.3857Z" fill="#B2FF22"/>
+      <path d="M26.6635 31.997L31.7203 23.2598H27.3049L22.248 31.997H26.6635Z" fill="#B2FF22"/>
+      <path d="M8.00781 17.8477H12.4218L17.4787 26.5849L13.0626 26.5842L8.00781 17.8477Z" fill="#B2FF22"/>
+      <path d="M13.5195 17.5403L15.7272 13.7246L20.7834 22.4619L18.575 26.2769L13.5195 17.5403Z" fill="#B2FF22"/>
+      <path d="M16.3691 12.6178L18.5768 8.80273L20.7853 12.6164L18.5776 16.4314L16.3691 12.6178Z" fill="#B2FF22"/>
+      <path d="M13.3426 8.00195L8.28711 16.7399L12.7011 16.7385L17.758 8.00195H13.3426Z" fill="#B2FF22"/>
     </svg>
   );
 };
@@ -83,13 +141,39 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     "onMinimize",
     "onMaximize",
     "onClose",
-    "onMenuClick",
+    "isMenuOpen",
+    "onMenuToggle",
+    "activeMenu",
+    "onMenuSelect",
+    "menuItems",
     "class",
     "style",
   ]);
+  
+  // Get menu items (use props or defaults)
+  const getMenuItems = (menu: string) => {
+    return local.menuItems?.[menu] || DEFAULT_MENUS[menu] || [];
+  };
+  
+  // Handle menu item click
+  const handleMenuItemClick = (item: MenuItem) => {
+    if (item.action) {
+      item.action();
+    }
+    // Close the menu after action
+    local.onMenuSelect?.(null);
+  };
 
   const [isCloseHovered, setIsCloseHovered] = createSignal(false);
   const [isMenuHovered, setIsMenuHovered] = createSignal(false);
+  
+  // Menu stays open until click outside, hovering another menu switches to it
+  const handleMenuEnter = (label: string) => {
+    // Switch to this menu (or open it if none is open)
+    local.onMenuSelect?.(label);
+  };
+  
+  // Don't close on mouse leave - only close on click outside (backdrop)
 
   // Main container - Full width × 53px (Figma exact)
   const containerStyle = (): JSX.CSSProperties => ({
@@ -97,7 +181,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     "align-items": "center",
     width: "100%",
     height: "53px",
-    background: "var(--figma-bg-primary, #0D0D0D)",
+    background: "var(--figma-bg-primary, #131217)",
     position: "relative",
     "-webkit-app-region": "drag",
     "user-select": "none",
@@ -252,7 +336,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     <header class={local.class} style={containerStyle()} {...others}>
       {/* Logo Container */}
       <div style={logoContainerStyle()}>
-        <FigmaLogo size={40} />
+        <CortexLogo size={40} />
       </div>
 
       {/* Mode Toggle (Vibe/IDE) */}
@@ -263,36 +347,171 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
         />
       </div>
 
-      {/* Hamburger Menu - Click to open dropdown menu */}
-      <FigmaTooltip content="Menu" position="bottom">
-        <button
-          style={hamburgerStyle()}
-          onClick={local.onMenuClick}
-          onMouseEnter={() => setIsMenuHovered(true)}
-          onMouseLeave={() => setIsMenuHovered(false)}
-        >
-          <FigmaIcon name="menu" size={20} color="var(--figma-text-muted, #808080)" />
-        </button>
-      </FigmaTooltip>
+      {/* Menu Area - Shows hamburger OR inline menus */}
+      <Show 
+        when={local.isMenuOpen}
+        fallback={
+          <>
+            {/* Hamburger Menu - Click to expand inline menus */}
+            <FigmaTooltip content="Menu" position="bottom">
+              <button
+                style={hamburgerStyle()}
+                onClick={local.onMenuToggle}
+                onMouseEnter={() => setIsMenuHovered(true)}
+                onMouseLeave={() => setIsMenuHovered(false)}
+              >
+                <FigmaIcon name="menu" size={20} color="var(--figma-text-muted, #808080)" />
+              </button>
+            </FigmaTooltip>
 
-      {/* Breadcrumbs */}
-      <div style={breadcrumbContainerStyle()}>
-        <span style={breadcrumbTextStyle()}>
-          {local.appName || "Webcore App"}
-        </span>
-        <span style={separatorStyle()}>/</span>
-        <span style={breadcrumbTextStyle()}>
-          {local.currentPage || "Home"}
-        </span>
+            {/* Breadcrumbs */}
+            <div style={breadcrumbContainerStyle()}>
+              <span style={breadcrumbTextStyle()}>
+                {local.appName || "Webcore App"}
+              </span>
+              <span style={separatorStyle()}>/</span>
+              <span style={breadcrumbTextStyle()}>
+                {local.currentPage || "Home"}
+              </span>
 
-        {/* Draft Badge */}
-        <Show when={local.isDraft !== false}>
-          <div style={draftBadgeStyle()}>
-            <span style={draftTextStyle()}>Draft</span>
-            <FigmaIcon name="chevron-down" size={16} color="#0D0D0D" />
-          </div>
-        </Show>
-      </div>
+              {/* Draft Badge */}
+              <Show when={local.isDraft !== false}>
+                <div style={draftBadgeStyle()}>
+                  <span style={draftTextStyle()}>Draft</span>
+                  <FigmaIcon name="chevron-down" size={16} color="#0D0D0D" />
+                </div>
+              </Show>
+            </div>
+          </>
+        }
+      >
+        {/* Inline Menu Bar - Replaces hamburger and breadcrumbs */}
+        <div style={{
+          position: "absolute",
+          left: "143px",
+          top: "14px",
+          display: "flex",
+          "align-items": "center",
+          gap: "2px",
+          "-webkit-app-region": "no-drag",
+        }}>
+          {/* Menu Items: File, Edit, Selection, View, Go, Terminal, Help */}
+          <For each={MENU_LABELS}>
+            {(label) => (
+              <div style={{ position: "relative" }}>
+                <button
+                  onMouseEnter={() => handleMenuEnter(label)}
+                  style={{
+                    height: "28px",
+                    padding: "0 12px",
+                    "font-size": "13px",
+                    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+                    "font-weight": "400",
+                    color: local.activeMenu === label 
+                      ? "var(--figma-accent-primary, #BFFF00)" 
+                      : "var(--figma-text-secondary, #A0A0A0)",
+                    background: local.activeMenu === label 
+                      ? "rgba(191, 255, 0, 0.1)" 
+                      : "transparent",
+                    border: "none",
+                    "border-radius": "6px",
+                    cursor: "pointer",
+                    transition: "all 100ms ease",
+                    "white-space": "nowrap",
+                  }}
+                >
+                  {label}
+                </button>
+                
+                {/* Dropdown for this menu - shows on hover */}
+                <Show when={local.activeMenu === label}>
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "100%",
+                      left: "0",
+                      "padding-top": "8px",
+                      "max-width": "280px",
+                      background: "var(--figma-bg-secondary, #1A1A1A)",
+                      "border-radius": "8px",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      padding: "6px 0",
+                      "box-shadow": "0 8px 32px rgba(0,0,0,0.5)",
+                      "z-index": "9999",
+                    }}
+                  >
+                    <For each={getMenuItems(label)}>
+                      {(item) => (
+                        <Show
+                          when={!item.separator}
+                          fallback={
+                            <div style={{ 
+                              height: "1px", 
+                              background: "rgba(255,255,255,0.1)",
+                              margin: "6px 0",
+                            }} />
+                          }
+                        >
+                          <button
+                            onClick={() => handleMenuItemClick(item)}
+                            style={{
+                              width: "100%",
+                              display: "flex",
+                              "align-items": "center",
+                              "justify-content": "space-between",
+                              padding: "6px 12px",
+                              background: "transparent",
+                              border: "none",
+                              cursor: "pointer",
+                              "font-size": "13px",
+                              "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+                              color: "var(--figma-text-secondary, #A0A0A0)",
+                              "text-align": "left",
+                            }}
+                            onMouseEnter={(e) => {
+                              (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
+                              (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, #FFFFFF)";
+                            }}
+                            onMouseLeave={(e) => {
+                              (e.currentTarget as HTMLElement).style.background = "transparent";
+                              (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, #A0A0A0)";
+                            }}
+                          >
+                            <span>{item.label}</span>
+                            <Show when={item.shortcut}>
+                              <span style={{ 
+                                color: "var(--figma-text-muted, #808080)", 
+                                "font-size": "12px",
+                                "margin-left": "24px",
+                              }}>
+                                {item.shortcut}
+                              </span>
+                            </Show>
+                          </button>
+                        </Show>
+                      )}
+                    </For>
+                  </div>
+                </Show>
+              </div>
+            )}
+          </For>
+        </div>
+        
+        {/* Backdrop to close menu when clicking outside */}
+        <div 
+          style={{
+            position: "fixed",
+            top: "53px",
+            left: "0",
+            right: "0",
+            bottom: "0",
+            "z-index": "9000",
+            background: "transparent",
+          }}
+          onClick={() => local.onMenuToggle?.()}
+        />
+      </Show>
 
       {/* Theme Toggle */}
       <div style={themeToggleContainerStyle()}>

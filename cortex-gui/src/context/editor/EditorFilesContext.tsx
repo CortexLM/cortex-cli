@@ -192,7 +192,8 @@ export function EditorFilesProvider(props: ParentProps) {
 
     try {
       const content = await invoke<string>("fs_read_file", { path });
-      const name = path.split("/").pop() || path.split("\\").pop() || path;
+      // Extract filename from path (handles both / and \ separators)
+      const name = path.split(/[/\\]/).pop() || path;
       const id = `file-${generateId()}`;
 
       const newFile: OpenFile = {

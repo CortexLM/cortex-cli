@@ -32,11 +32,12 @@ export interface FigmaActivityBarProps {
   style?: JSX.CSSProperties;
 }
 
-// Default navigation items matching Figma design
+// Default navigation items matching Figma design (12 items)
+// Figma: Sidebar Container at x:8, y:69, 40×481px
 const DEFAULT_ITEMS: ActivityBarItem[] = [
   { id: "home", icon: "home", label: "Home" },
   { id: "new", icon: "plus", label: "New" },
-  { id: "explorer", icon: "folder", label: "Explorer" },
+  { id: "files", icon: "folder", label: "Explorer" },
   { id: "git", icon: "git", label: "Source Control" },
   { id: "debug", icon: "play", label: "Run & Debug" },
   { id: "extensions", icon: "box", label: "Extensions" },
@@ -65,17 +66,20 @@ export const FigmaActivityBar: Component<FigmaActivityBarProps> = (props) => {
   const items = () => local.items || DEFAULT_ITEMS;
 
   // Main container - 40px width with card background (Figma: Sidebar Container)
+  // Figma: x:8, y:69, 40×481px (main nav) + 40×77px (bottom section)
   const containerStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "flex-direction": "column",
     width: "40px",
-    height: "auto", // Auto height based on content
-    "max-height": "calc(100% - 28px)", // Leave space for status bar
+    height: "calc(100% - 16px)", // Full height minus margins
+    "margin-left": "8px", // Figma: x:8
+    "margin-top": "8px", // Gap from titlebar (y:69 - titlebar 58 = 11, rounded to 8)
+    "margin-bottom": "8px",
     background: "var(--figma-bg-secondary, #1A1A1A)", // Card background per Figma
     "border-radius": "12px", // Rounded card corners
+    border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     padding: "0",
     "flex-shrink": "0",
-    "margin-top": "8px", // Gap from titlebar
     ...local.style,
   });
 

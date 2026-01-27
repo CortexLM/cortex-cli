@@ -21,7 +21,6 @@ import {
 import { EditorGrid, type EditorGridState, type DropPosition } from "./EditorGrid";
 import { useEditor } from "@/context/EditorContext";
 import { CodeEditor } from "./CodeEditor";
-import { Breadcrumbs } from "./Breadcrumbs";
 import { ImageViewer, isImageFile, SVGPreview, isSVGFile } from "../viewers";
 import { Card, Text } from "@/components/ui";
 import { Icon } from "../ui/Icon";
@@ -188,9 +187,6 @@ function EditorCellRenderer(props: EditorCellRendererProps) {
             "outline-offset": "-2px",
           }}
         >
-          {/* Breadcrumbs */}
-          <Breadcrumbs file={fileAccessor()} groupId={props.cellId} />
-
           {/* Content based on file type */}
           <Show
             when={isSvg()}

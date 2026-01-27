@@ -5932,7 +5932,8 @@ const commandMap: Record<string, string> = {
     <div 
       class="flex-1 flex flex-col overflow-hidden relative transition-all duration-300"
       style={{ 
-        background: "var(--jb-canvas)",
+        // Figma design: Editor background must match active tab for seamless fusion
+        background: "var(--figma-bg-secondary, #1A1A1A)",
         "box-shadow": agentActive() ? "inset 0 0 0 2px #f97316" : "none", // Orange border when agent is active
       }}
       onDragEnter={handleDragEnter}

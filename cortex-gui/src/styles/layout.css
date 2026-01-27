@@ -957,15 +957,13 @@ html:fullscreen .window-resizer {
   border-bottom: none;
 }
 
-/* Active tab - OPAQUE, same as editor for seamless fusion */
+/* Active tab - Figma design: NO border, merges with editor */
 .tab.active {
-  background: var(--jb-canvas) !important;
-  color: var(--jb-text-body-color) !important;
-  /* Rounded top corners, flat bottom - merges with opaque editor */
-  border-radius: var(--jb-tab-active-radius-top, 8px) var(--jb-tab-active-radius-top, 8px) 0 0;
+  background: var(--figma-bg-secondary, #1A1A1A) !important;
+  color: var(--figma-text-primary, #FFFFFF) !important;
+  border-radius: 0;
   border: none !important;
-  /* Elevated card effect */
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: none;
   z-index: 10;
 }
 

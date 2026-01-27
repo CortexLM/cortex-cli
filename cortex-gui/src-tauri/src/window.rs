@@ -308,7 +308,7 @@ pub async fn create_new_window(app: AppHandle, path: Option<String>) -> Result<(
         url.push_str(&format!("&project={}", url_encode(&normalized)));
     }
 
-    let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::App(url.into()))
+    let window = WebviewWindowBuilder::new(&app, label.clone(), WebviewUrl::App(url.into()))
         .title("Cortex")
         .inner_size(1200.0, 800.0)
         .decorations(false) // Custom title bar is used
@@ -319,6 +319,22 @@ pub async fn create_new_window(app: AppHandle, path: Option<String>) -> Result<(
 
     // Apply vibrancy effect for glassmorphism
     apply_window_vibrancy(&window);
+
+    // Fallback: show window after 3 seconds if frontend hasn't signaled ready
+    // This prevents invisible windows if frontend fails to load
+    let window_clone = window.clone();
+    let label_clone = label.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+        // Only show if window is still not visible
+        if let Ok(visible) = window_clone.is_visible() {
+            if !visible {
+                info!("Fallback: showing window {} after timeout", label_clone);
+                let _ = window_clone.show();
+                let _ = window_clone.set_focus();
+            }
+        }
+    });
 
     Ok(())
 }

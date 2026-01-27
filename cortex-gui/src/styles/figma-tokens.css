@@ -103,7 +103,7 @@
      =========================================================================== */
   
   /* ---- BACKGROUND COLORS ---- */
-  --figma-bg-primary: var(--figma-palette-gray-900);         /* #0D0D0D - Window bg */
+  --figma-bg-primary: #131217;                               /* Main app background */
   --figma-bg-secondary: var(--figma-palette-gray-700);       /* #1A1A1A - Panel bg */
   --figma-bg-tertiary: var(--figma-palette-gray-550);        /* #262626 - Inputs, cards */
   --figma-bg-elevated: var(--figma-palette-gray-600);        /* #222222 - Modals, dropdowns */

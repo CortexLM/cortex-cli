@@ -2,7 +2,6 @@ import { Show, createSignal, createMemo, createEffect, onMount, onCleanup, JSX, 
 import { useEditor, SplitDirection, OpenFile, EditorGroup } from "@/context/EditorContext";
 import { CodeEditor } from "./CodeEditor";
 import { TabBar } from "./TabBar";
-import { Breadcrumbs } from "./Breadcrumbs";
 import { ImageViewer, isImageFile, SVGPreview, isSVGFile } from "../viewers";
 import { Icon } from "../ui/Icon";
 import { Card, Text } from "@/components/ui";
@@ -101,7 +100,8 @@ function EditorGroupPanel(props: EditorGroupPanelProps) {
       style={{
         outline: props.isActive ? "2px solid var(--accent)" : "none",
         "outline-offset": "-2px",
-        background: "var(--background-base)",
+        // Figma design: Container background for tab bar area
+        background: "var(--figma-bg-primary, #131217)",
       }}
       onClick={props.onActivate}
       onDragOver={handleDragOver}
@@ -241,8 +241,6 @@ function FileViewer(props: FileViewerProps) {
           when={isNonSvgImage()}
           fallback={
             <div class="flex-1 flex flex-col min-h-0 overflow-hidden">
-              {/* Breadcrumbs navigation - positioned below tabs, above editor */}
-              <Breadcrumbs file={props.file} groupId={props.groupId} />
               <CodeEditor file={props.file} groupId={props.groupId} />
             </div>
           }

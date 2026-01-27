@@ -171,7 +171,7 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
     "justify-content": "center",
     width: "100%",
     height: "100%",
-    background: "var(--figma-bg-primary, #0D0D0D)",
+    background: "var(--figma-bg-primary, #131217)",
     gap: "32px",
     padding: "48px",
     ...props.style,

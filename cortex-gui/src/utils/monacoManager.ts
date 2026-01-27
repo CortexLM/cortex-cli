@@ -349,13 +349,13 @@ class MonacoManager {
         { token: "regexp", foreground: "F97316" },
       ],
       colors: {
-        // Editor core - Same as UI cards for unified look (#18181a)
-        "editor.background": "#18181a",
+        // Editor core - Figma design: #1A1A1A for seamless tab fusion
+        "editor.background": "#1A1A1A",
         "editor.foreground": "#FAFAFA",
         "editorCursor.foreground": "#FAFAFA",
         
-        // Gutter/margin background - same as editor
-        "editorGutter.background": "#18181a",
+        // Gutter/margin background - same as editor for seamless look
+        "editorGutter.background": "#1A1A1A",
         
         // Line numbers - Trae/Cortex muted gray (#52525B)
         "editorLineNumber.foreground": "#52525B",
@@ -420,7 +420,7 @@ class MonacoManager {
         "editorBracketPairGuide.activeBackground6": "#52525B",
         
         // Minimap - same as editor
-        "minimap.background": "#18181a",
+        "minimap.background": "#1A1A1A",
         "minimap.foregroundOpacity": "#000000cc",
         "minimapSlider.background": "#3F3F4650",
         "minimapSlider.hoverBackground": "#3F3F4680",
@@ -438,12 +438,12 @@ class MonacoManager {
         "editorHint.foreground": "#6366F1",
         
         // Inlay hints
-        "editorInlayHint.background": "#18181a80",
+        "editorInlayHint.background": "#1A1A1A80",
         "editorInlayHint.foreground": "#52525B",
         "editorInlayHint.typeForeground": "#52525B",
-        "editorInlayHint.typeBackground": "#18181a80",
+        "editorInlayHint.typeBackground": "#1A1A1A80",
         "editorInlayHint.parameterForeground": "#52525B",
-        "editorInlayHint.parameterBackground": "#18181a80",
+        "editorInlayHint.parameterBackground": "#1A1A1A80",
         
         // Linked editing
         "editor.linkedEditingBackground": "#6366F120",

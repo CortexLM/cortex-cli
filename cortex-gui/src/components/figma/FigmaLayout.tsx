@@ -31,7 +31,7 @@ import FigmaActivityBar from "./FigmaActivityBar";
 import FigmaFileExplorer from "./FigmaFileExplorer";
 import FigmaCodeEditor from "./FigmaCodeEditor";
 import FigmaChatPanel, { ChatPanelState, ChatMessage } from "./FigmaChatPanel";
-import FigmaStatusBar from "./FigmaStatusBar";
+// FigmaStatusBar removed
 import { TreeItemData } from "./primitives";
 
 export interface FigmaLayoutProps {
@@ -163,7 +163,7 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
     "flex-direction": "column",
     width: "100vw",
     height: "100vh",
-    background: "var(--figma-bg-primary, #0D0D0D)",
+    background: "var(--figma-bg-primary, #131217)",
     overflow: "hidden",
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     color: "var(--figma-text-primary, #FFFFFF)",
@@ -287,11 +287,6 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
         </Show>
       </main>
 
-      {/* Status Bar */}
-      <FigmaStatusBar
-        projectType={local.projectType}
-        projectName={local.projectName}
-      />
     </div>
   );
 };
