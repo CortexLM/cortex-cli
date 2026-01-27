@@ -16,6 +16,31 @@ pub struct CliConfigOverrides {
     pub raw_overrides: Vec<String>,
 }
 
+/// Known valid configuration keys that can be overridden via -c
+const KNOWN_CONFIG_KEYS: &[&str] = &[
+    "model",
+    "model.default",
+    "model.provider",
+    "model_provider",
+    "provider",
+    "sandbox",
+    "sandbox.mode",
+    "sandbox_mode",
+    "approval",
+    "approval.mode",
+    "approval_mode",
+    "model_context_window",
+    "model_auto_compact_token_limit",
+    "max_tokens",
+    "temperature",
+    "ask_for_approval",
+    "full_auto",
+    "no_sandbox",
+    "writable_root",
+    "instructions",
+    "system_prompt",
+];
+
 impl CliConfigOverrides {
     /// Parse the raw overrides into key-value pairs.
     pub fn parse_overrides(&self) -> Result<Vec<(String, toml::Value)>, String> {
@@ -29,6 +54,14 @@ impl CliConfigOverrides {
             }
             let key = parts[0].trim().to_string();
             let value_str = parts[1].trim();
+
+            // Validate the key is a known configuration option
+            if !Self::is_known_config_key(&key) {
+                return Err(format!(
+                    "Unknown configuration key: '{}'\n\nValid keys include: model, provider, sandbox, approval, temperature, max_tokens\n\nUse 'cortex config' to see current configuration.",
+                    key
+                ));
+            }
 
             // Try to parse as various TOML types
             let value = if value_str.eq_ignore_ascii_case("true") {
@@ -46,6 +79,12 @@ impl CliConfigOverrides {
             result.push((key, value));
         }
         Ok(result)
+    }
+
+    /// Check if a key is a known configuration key.
+    fn is_known_config_key(key: &str) -> bool {
+        let key_lower = key.to_lowercase();
+        KNOWN_CONFIG_KEYS.iter().any(|&k| k == key_lower)
     }
 }
 

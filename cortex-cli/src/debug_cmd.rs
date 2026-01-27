@@ -27,7 +27,7 @@ use cortex_protocol::ConversationId;
 #[derive(Debug, Parser)]
 pub struct DebugCli {
     #[command(subcommand)]
-    pub subcommand: DebugSubcommand,
+    pub subcommand: Option<DebugSubcommand>,
 }
 
 /// Debug subcommands.
@@ -1446,51 +1446,63 @@ async fn run_skill(args: SkillArgs) -> Result<()> {
 
     if let Some(ref path) = skill_path {
         if path.exists() {
-            match std::fs::read_to_string(path) {
-                Ok(content) => {
-                    // Try YAML first, then TOML
-                    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-                    let parse_result: Result<SkillDefinition, String> = match ext {
-                        "yaml" | "yml" => serde_yaml::from_str(&content).map_err(|e| e.to_string()),
-                        "toml" => toml::from_str(&content).map_err(|e| e.to_string()),
-                        _ => {
-                            // Try YAML first, then TOML
-                            serde_yaml::from_str(&content)
-                                .map_err(|e| e.to_string())
-                                .or_else(|_| toml::from_str(&content).map_err(|e| e.to_string()))
-                        }
-                    };
+            // Check if path is a directory - provide helpful error message
+            if path.is_dir() {
+                errors.push(format!(
+                    "Path '{}' is a directory, not a file. Please provide a path to a skill file (e.g., skill.yaml or skill.toml).",
+                    path.display()
+                ));
+            } else {
+                match std::fs::read_to_string(path) {
+                    Ok(content) => {
+                        // Try YAML first, then TOML
+                        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+                        let parse_result: Result<SkillDefinition, String> = match ext {
+                            "yaml" | "yml" => {
+                                serde_yaml::from_str(&content).map_err(|e| e.to_string())
+                            }
+                            "toml" => toml::from_str(&content).map_err(|e| e.to_string()),
+                            _ => {
+                                // Try YAML first, then TOML
+                                serde_yaml::from_str(&content)
+                                    .map_err(|e| e.to_string())
+                                    .or_else(|_| {
+                                        toml::from_str(&content).map_err(|e| e.to_string())
+                                    })
+                            }
+                        };
 
-                    match parse_result {
-                        Ok(def) => {
-                            // Validate the definition
-                            if def.name.is_empty() {
-                                warnings.push("Skill name is empty".to_string());
-                            }
-                            if def.description.is_empty() {
-                                warnings.push("Skill description is empty".to_string());
-                            }
-                            if def.commands.is_empty() {
-                                warnings.push("Skill has no commands".to_string());
-                            }
-                            for cmd in &def.commands {
-                                if cmd.command.is_none() {
-                                    warnings.push(format!(
-                                        "Command '{}' has no command defined",
-                                        cmd.name
-                                    ));
+                        match parse_result {
+                            Ok(def) => {
+                                // Validate the definition
+                                if def.name.is_empty() {
+                                    warnings.push("Skill name is empty".to_string());
                                 }
+                                if def.description.is_empty() {
+                                    warnings.push("Skill description is empty".to_string());
+                                }
+                                if def.commands.is_empty() {
+                                    warnings.push("Skill has no commands".to_string());
+                                }
+                                for cmd in &def.commands {
+                                    if cmd.command.is_none() {
+                                        warnings.push(format!(
+                                            "Command '{}' has no command defined",
+                                            cmd.name
+                                        ));
+                                    }
+                                }
+                                valid = errors.is_empty();
+                                definition = Some(def);
                             }
-                            valid = errors.is_empty();
-                            definition = Some(def);
-                        }
-                        Err(e) => {
-                            errors.push(format!("Parse error: {}", e));
+                            Err(e) => {
+                                errors.push(format!("Parse error: {}", e));
+                            }
                         }
                     }
-                }
-                Err(e) => {
-                    errors.push(format!("Read error: {}", e));
+                    Err(e) => {
+                        errors.push(format!("Read error: {}", e));
+                    }
                 }
             }
         }
@@ -2522,15 +2534,34 @@ impl DebugCli {
     /// Run the debug command.
     pub async fn run(self) -> Result<()> {
         match self.subcommand {
-            DebugSubcommand::Config(args) => run_config(args).await,
-            DebugSubcommand::File(args) => run_file(args).await,
-            DebugSubcommand::Lsp(args) => run_lsp(args).await,
-            DebugSubcommand::Ripgrep(args) => run_ripgrep(args).await,
-            DebugSubcommand::Skill(args) => run_skill(args).await,
-            DebugSubcommand::Snapshot(args) => run_snapshot(args).await,
-            DebugSubcommand::Paths(args) => run_paths(args).await,
-            DebugSubcommand::System(args) => run_system(args).await,
-            DebugSubcommand::Wait(args) => run_wait(args).await,
+            Some(DebugSubcommand::Config(args)) => run_config(args).await,
+            Some(DebugSubcommand::File(args)) => run_file(args).await,
+            Some(DebugSubcommand::Lsp(args)) => run_lsp(args).await,
+            Some(DebugSubcommand::Ripgrep(args)) => run_ripgrep(args).await,
+            Some(DebugSubcommand::Skill(args)) => run_skill(args).await,
+            Some(DebugSubcommand::Snapshot(args)) => run_snapshot(args).await,
+            Some(DebugSubcommand::Paths(args)) => run_paths(args).await,
+            Some(DebugSubcommand::System(args)) => run_system(args).await,
+            Some(DebugSubcommand::Wait(args)) => run_wait(args).await,
+            None => {
+                // Show help when no subcommand is provided
+                println!("Cortex Debug Commands");
+                println!("{}", "=".repeat(50));
+                println!();
+                println!("Available subcommands:");
+                println!("  config    Show resolved configuration and config file locations");
+                println!("  file      Show file metadata, MIME type, and encoding");
+                println!("  lsp       List and test LSP servers");
+                println!("  ripgrep   Check ripgrep availability and test search");
+                println!("  skill     Parse and validate a skill file");
+                println!("  snapshot  Show snapshot status and diffs");
+                println!("  paths     Show all Cortex paths");
+                println!("  system    Show system information for bug reports");
+                println!("  wait      Wait for a condition (useful for scripts)");
+                println!();
+                println!("Run 'cortex debug <subcommand> --help' for more information.");
+                Ok(())
+            }
         }
     }
 }
