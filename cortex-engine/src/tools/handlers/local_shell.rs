@@ -29,6 +29,28 @@ const SHELL_METACHAR_PATTERNS: &[&str] = &[
     "~", "!", "#", "&",
 ];
 
+/// Patterns that indicate bash-specific syntax not supported by dash/sh.
+/// When detected, we prefer bash over /bin/sh to avoid compatibility issues (#2808).
+const BASH_SPECIFIC_PATTERNS: &[&str] = &[
+    "[[",      // Bash conditional expressions
+    "]]",      // Bash conditional expressions (closing)
+    "<(",      // Process substitution
+    ">(",      // Process substitution
+    "${!",     // Indirect expansion
+    "${#",     // String length
+    "**",      // Bash exponentiation (2**10)
+    "source ", // Bash-specific (POSIX uses '.')
+    "shopt",   // Bash-specific shell options
+    "declare", // Bash-specific variable declaration
+    "local ",  // While POSIX has local, some sh don't
+    "typeset", // Bash/ksh specific
+    "+=",      // Append assignment
+    ";&",      // Bash case fall-through
+    ";;&",     // Bash case pattern testing
+    "&>>",     // Bash append redirect both streams
+    "|&",      // Bash pipe both streams
+];
+
 /// Handler for local_shell tool.
 pub struct LocalShellHandler;
 
@@ -81,7 +103,30 @@ impl LocalShellHandler {
             }
             #[cfg(not(target_os = "windows"))]
             {
-                vec!["/bin/sh".to_string(), "-c".to_string(), full_cmd]
+                // Detect if bash-specific syntax is used (#2808)
+                // On Ubuntu and similar systems, /bin/sh is dash which doesn't support
+                // bash-specific features like [[, <(), **, source, etc.
+                let needs_bash = args.command.iter().any(|arg| {
+                    BASH_SPECIFIC_PATTERNS
+                        .iter()
+                        .any(|pattern| arg.contains(pattern))
+                });
+
+                if needs_bash {
+                    // Use bash explicitly for bash-specific syntax
+                    // Try /bin/bash first, fall back to bash in PATH
+                    let bash_path = if std::path::Path::new("/bin/bash").exists() {
+                        "/bin/bash".to_string()
+                    } else if std::path::Path::new("/usr/bin/bash").exists() {
+                        "/usr/bin/bash".to_string()
+                    } else {
+                        "bash".to_string()
+                    };
+                    vec![bash_path, "-c".to_string(), full_cmd]
+                } else {
+                    // Use POSIX sh for simple shell commands
+                    vec!["/bin/sh".to_string(), "-c".to_string(), full_cmd]
+                }
             }
         } else {
             // Direct execution without shell - arguments are passed safely as array

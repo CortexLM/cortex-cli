@@ -2339,6 +2339,14 @@ impl EventLoop {
     /// This method selects the appropriate view based on the current application
     /// state and renders it to the terminal frame.
     fn render(&mut self, terminal: &mut CortexTerminal) -> Result<()> {
+        // Check if scrollback clear was requested (e.g., /clear command) (#2817)
+        if self.app_state.take_pending_scrollback_clear() {
+            // Clear terminal scrollback buffer for privacy
+            if let Err(e) = terminal.clear_scrollback() {
+                tracing::warn!("Failed to clear terminal scrollback: {}", e);
+            }
+        }
+
         // Sync streaming content from stream controller to app state
         // The SessionView reads from app_state.typewriter for streaming display
         if self.app_state.streaming.is_streaming {
@@ -5077,6 +5085,9 @@ impl EventLoop {
             }
             "config:list" => {
                 self.handle_config_list();
+            }
+            "config:reload" => {
+                self.handle_config_reload();
             }
 
             // === CUSTOM COMMANDS ===
@@ -8447,6 +8458,34 @@ impl EventLoop {
         output.push_str(&format!("Undo stack depth: {}\n", self.undo_stack.len()));
 
         self.add_system_message(&output);
+    }
+
+    /// Handles the /reload-config command - reloads configuration from disk (#2806).
+    fn handle_config_reload(&mut self) {
+        use crate::providers::config::CortexConfig;
+
+        match CortexConfig::load() {
+            Ok(config) => {
+                // Update app state with reloaded config values
+                self.app_state.model = config.default_model.clone();
+                self.app_state.provider = config.default_provider.clone();
+                self.app_state.temperature = config.temperature;
+                if config.max_tokens > 0 {
+                    self.app_state.max_tokens = Some(config.max_tokens);
+                }
+
+                // Clear config cache so next load gets fresh values
+                cortex_engine::config::clear_config_cache();
+
+                self.add_system_message(
+                    "Configuration reloaded from disk.\n\n\
+                     Note: Some settings may require a restart to take full effect.",
+                );
+            }
+            Err(e) => {
+                self.add_system_message(&format!("Failed to reload config: {}", e));
+            }
+        }
     }
 
     /// Handles the /cfg command with no args - lists all config.
