@@ -263,7 +263,7 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
     registry.register(CommandDef::new(
         "agents",
         &["subagents"],
-        "List all available custom agents",
+        "List and manage custom agents",
         "/agents",
         CommandCategory::General,
         false,

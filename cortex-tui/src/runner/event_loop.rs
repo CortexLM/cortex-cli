@@ -4256,6 +4256,16 @@ impl EventLoop {
                         self.app_state.toasts.info("Checking for updates...");
                         // TODO: Implement upgrade modal
                     }
+                    ModalType::Agents => {
+                        // Use interactive mode for agents management
+                        let cwd = std::env::current_dir().ok();
+                        let terminal_height = self.app_state.terminal_size.1;
+                        let interactive = crate::interactive::builders::build_agents_selector(
+                            cwd.as_deref(),
+                            Some(terminal_height),
+                        );
+                        self.app_state.enter_interactive_mode(interactive);
+                    }
                     _ => {
                         self.app_state
                             .toasts
@@ -6200,6 +6210,149 @@ impl EventLoop {
                         }
                         _ => {}
                     },
+                    "agents" => {
+                        // Handle agents list actions
+                        match item_id.as_str() {
+                            "__create__" => {
+                                // Open agent location selector
+                                let interactive =
+                                    crate::interactive::builders::build_agent_location_selector();
+                                self.app_state.enter_interactive_mode(interactive);
+                                return true; // Stay in interactive mode
+                            }
+                            id if id.starts_with("builtin:") => {
+                                // Insert @agent mention into input
+                                let agent_name = id.strip_prefix("builtin:").unwrap_or(id);
+                                let mention = format!("@{} ", agent_name);
+                                self.app_state.input.insert_str(&mention);
+                                self.app_state
+                                    .toasts
+                                    .info(&format!("Agent @{} ready to use", agent_name));
+                            }
+                            id if id.starts_with("project:") || id.starts_with("global:") => {
+                                // Insert @agent mention into input
+                                let agent_name = id
+                                    .strip_prefix("project:")
+                                    .or_else(|| id.strip_prefix("global:"))
+                                    .unwrap_or(id);
+                                let mention = format!("@{} ", agent_name);
+                                self.app_state.input.insert_str(&mention);
+                                // Add event to chat for context
+                                self.inject_agent_context_event(agent_name);
+                            }
+                            _ => {}
+                        }
+                    }
+                    "agent_location" => {
+                        // Handle location selection (project or global)
+                        use crate::interactive::builders::{
+                            AgentLocation, build_agent_method_selector,
+                        };
+                        let location = match item_id.as_str() {
+                            "project" => AgentLocation::Project,
+                            "global" => AgentLocation::Global,
+                            _ => return false,
+                        };
+                        // Store location in app_state for later use
+                        self.app_state.agent_creation_location = Some(location);
+                        // Show method selector
+                        let interactive = build_agent_method_selector(location);
+                        self.app_state.enter_interactive_mode(interactive);
+                        return true; // Stay in interactive mode
+                    }
+                    "agent_method" => {
+                        // Handle method selection (AI or manual)
+                        if item_id.starts_with("ai:") {
+                            // AI-assisted creation - prompt for description
+                            self.app_state
+                                .toasts
+                                .info("Describe the agent you want to create in the input box");
+                            // Set mode to await AI agent creation
+                            self.app_state.agent_creation_mode = Some("ai".to_string());
+                            return false; // Exit interactive mode, user types description
+                        } else if item_id.starts_with("manual:") {
+                            // Manual creation - show permission selector
+                            let interactive =
+                                crate::interactive::builders::build_permission_selector(None);
+                            self.app_state.enter_interactive_mode(interactive);
+                            return true;
+                        }
+                    }
+                    "agent_permissions" => {
+                        use crate::interactive::builders::{
+                            AgentLocation, NewAgentConfig, PermissionPreset,
+                            build_agent_confirm_selector,
+                        };
+                        // Handle permission selection
+                        let preset = match item_id.as_str() {
+                            "readonly" => PermissionPreset::ReadOnly,
+                            "standard" => PermissionPreset::Standard,
+                            "full" => PermissionPreset::FullAccess,
+                            "custom" => PermissionPreset::Custom,
+                            _ => return false,
+                        };
+                        // Create a basic config and show confirmation
+                        let location = self
+                            .app_state
+                            .agent_creation_location
+                            .unwrap_or(AgentLocation::Project);
+                        let mut config = NewAgentConfig::new("new-agent", location);
+                        config.permission_preset = Some(preset);
+                        config.description = "Custom agent".to_string();
+                        // Store config for later
+                        self.app_state.agent_creation_config = Some(config.clone());
+                        // Show name input prompt
+                        self.app_state.toasts.info("Enter agent name in input box");
+                        self.app_state.agent_creation_mode = Some("manual_name".to_string());
+                        return false;
+                    }
+                    "agent_confirm" => {
+                        // Handle confirmation actions
+                        match item_id.as_str() {
+                            "confirm" => {
+                                // Save the agent - clone config to avoid borrow issues
+                                if let Some(config) = self.app_state.agent_creation_config.clone() {
+                                    if let Err(e) = self.save_agent_config(&config) {
+                                        self.app_state
+                                            .toasts
+                                            .error(&format!("Failed to save agent: {}", e));
+                                    } else {
+                                        let agent_name = config.name.clone();
+                                        self.app_state
+                                            .toasts
+                                            .success(&format!("Agent @{} created!", agent_name));
+                                        // Inject event into chat
+                                        self.inject_agent_created_event(&agent_name);
+                                    }
+                                }
+                                // Clear creation state
+                                self.app_state.agent_creation_config = None;
+                                self.app_state.agent_creation_location = None;
+                                self.app_state.agent_creation_mode = None;
+                            }
+                            "edit_permissions" => {
+                                // Go back to permission selector
+                                let current_preset = self
+                                    .app_state
+                                    .agent_creation_config
+                                    .as_ref()
+                                    .and_then(|c| c.permission_preset);
+                                let interactive =
+                                    crate::interactive::builders::build_permission_selector(
+                                        current_preset,
+                                    );
+                                self.app_state.enter_interactive_mode(interactive);
+                                return true;
+                            }
+                            "cancel" => {
+                                // Clear creation state
+                                self.app_state.agent_creation_config = None;
+                                self.app_state.agent_creation_location = None;
+                                self.app_state.agent_creation_mode = None;
+                            }
+                            _ => {}
+                        }
+                    }
                     _ => {
                         tracing::debug!("Unhandled custom action: {}", custom_action);
                     }
@@ -7213,6 +7366,63 @@ impl EventLoop {
     fn add_system_message(&mut self, content: &str) {
         let message = cortex_core::widgets::Message::system(content);
         self.app_state.add_message(message);
+    }
+
+    /// Injects an event into the chat when an agent is selected for context.
+    fn inject_agent_context_event(&mut self, agent_name: &str) {
+        let content = format!(
+            "📋 Agent @{} selected. The agent configuration will be used for the next message.",
+            agent_name
+        );
+        self.add_system_message(&content);
+    }
+
+    /// Injects an event into the chat when an agent is created.
+    fn inject_agent_created_event(&mut self, agent_name: &str) {
+        let content = format!(
+            "✨ Agent @{} created successfully!\n\nYou can now use @{} in your messages to invoke this agent.",
+            agent_name, agent_name
+        );
+        self.add_system_message(&content);
+    }
+
+    /// Saves an agent configuration to disk.
+    fn save_agent_config(
+        &self,
+        config: &crate::interactive::builders::NewAgentConfig,
+    ) -> anyhow::Result<()> {
+        use crate::interactive::builders::AgentLocation;
+
+        // Determine directory
+        let dir = match config.location {
+            AgentLocation::Project => std::env::current_dir()?.join(".cortex/agents"),
+            AgentLocation::Global => dirs::config_dir()
+                .ok_or_else(|| anyhow::anyhow!("Could not determine config directory"))?
+                .join("cortex/agents"),
+        };
+
+        // Create directory if it doesn't exist
+        std::fs::create_dir_all(&dir)?;
+
+        // Generate filename from name
+        let filename = format!("{}.toml", config.name);
+        let filepath = dir.join(&filename);
+
+        // Check if file already exists
+        if filepath.exists() {
+            return Err(anyhow::anyhow!(
+                "Agent '{}' already exists at {}",
+                config.name,
+                filepath.display()
+            ));
+        }
+
+        // Write TOML content
+        let content = config.to_toml();
+        std::fs::write(&filepath, content)?;
+
+        tracing::info!("Agent saved to: {}", filepath.display());
+        Ok(())
     }
 
     /// Saves an API key for a provider to the config file.

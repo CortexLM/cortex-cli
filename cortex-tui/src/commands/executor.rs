@@ -81,7 +81,7 @@ impl CommandExecutor {
             "palette" | "cmd" => CommandResult::OpenModal(ModalType::CommandPalette),
             "init" => self.cmd_init(cmd),
             "commands" | "cmds" => CommandResult::Async("commands:list".to_string()),
-            "agents" | "subagents" => CommandResult::Async("agents:list".to_string()),
+            "agents" | "subagents" => CommandResult::OpenModal(ModalType::Agents),
             "copy" | "cp" => CommandResult::Message(
                 "To copy text from Cortex:\n\n\
                  - Hold SHIFT while selecting text with mouse\n\
@@ -1137,7 +1137,7 @@ mod tests {
         let result = executor.execute_str("/agents");
         assert!(matches!(
             result,
-            CommandResult::Async(ref s) if s == "agents:list"
+            CommandResult::OpenModal(ModalType::Agents)
         ));
     }
 
