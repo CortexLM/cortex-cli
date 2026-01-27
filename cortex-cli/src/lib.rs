@@ -16,6 +16,42 @@
 //! - Upgrade management
 //! - Usage statistics
 //! - WSL path handling
+//! - Terminal cleanup for graceful shutdown
+
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static CLEANUP_REGISTERED: AtomicBool = AtomicBool::new(false);
+
+/// Install a Ctrl+C handler that restores the terminal before exiting.
+/// This ensures the cursor is visible and terminal state is restored
+/// even when interrupting a spinner or loading animation.
+pub fn install_cleanup_handler() {
+    // Only install once
+    if CLEANUP_REGISTERED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+
+    let _ = ctrlc::set_handler(move || {
+        // Restore terminal state
+        restore_terminal();
+
+        // Exit with standard interrupt code
+        std::process::exit(130);
+    });
+}
+
+/// Restore terminal state (cursor visibility, etc.).
+/// Called on Ctrl+C or panic to ensure clean terminal state.
+pub fn restore_terminal() {
+    // Show cursor (in case it was hidden by a spinner)
+    eprint!("\x1b[?25h");
+    // Reset colors/styles
+    eprint!("\x1b[0m");
+    // Move to new line (in case we were mid-line)
+    eprintln!();
+    // Flush stderr
+    let _ = std::io::Write::flush(&mut std::io::stderr());
+}
 
 pub mod acp_cmd;
 pub mod agent_cmd;

@@ -9,7 +9,7 @@
 //! - Debug sandbox commands
 //! - Shell completions
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use clap::{Args, CommandFactory, Parser, Subcommand};
 use clap_complete::{Shell, generate};
 use std::io;
@@ -434,9 +434,12 @@ struct ServeCommand {
 
     /// Host address to bind the server to.
     /// Examples:
-    ///   127.0.0.1 - Local only (default, most secure)
-    ///   0.0.0.0   - All interfaces (accessible from network)
+    ///   127.0.0.1  - Local only (default, most secure)
+    ///   0.0.0.0    - All interfaces (accessible from network)
+    ///   ::1        - IPv6 localhost
+    ///   192.168.x.y - Specific network interface
     /// Warning: Binding to 0.0.0.0 exposes the server to the network.
+    /// Invalid values like hostnames or malformed IPs will cause an error.
     #[arg(long, default_value = "127.0.0.1")]
     host: String,
 
@@ -474,6 +477,9 @@ fn pre_main_hardening() {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // Install Ctrl+C handler to restore terminal state before exiting
+    cortex_cli::install_cleanup_handler();
+
     let cli = Cli::parse();
 
     // Initialize logging only for non-TUI commands
@@ -1086,8 +1092,39 @@ fn check_special_ip_address(host: &str) {
     }
 }
 
+/// Validate the host address format.
+fn validate_host_address(host: &str) -> Result<()> {
+    // Try parsing as IPv4
+    if host.parse::<std::net::Ipv4Addr>().is_ok() {
+        return Ok(());
+    }
+    // Try parsing as IPv6
+    if host.parse::<std::net::Ipv6Addr>().is_ok() {
+        return Ok(());
+    }
+    // Try parsing as a socket address (ip:port) and extract just the ip
+    if let Ok(_) = format!("{}:0", host).parse::<std::net::SocketAddr>() {
+        return Ok(());
+    }
+
+    // Provide helpful error message
+    bail!(
+        "Invalid host address: '{}'\n\n\
+        The host must be a valid IP address. Examples:\n\
+          127.0.0.1  - Listen on localhost only (most secure)\n\
+          0.0.0.0    - Listen on all interfaces\n\
+          ::1        - IPv6 localhost\n\
+          192.168.1.100 - Specific network interface\n\n\
+        Note: Hostnames (like 'localhost') are not supported. Use an IP address instead.",
+        host
+    );
+}
+
 async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     use cortex_engine::MdnsService;
+
+    // Validate host address format
+    validate_host_address(&serve_cli.host)?;
 
     // Check for special IP addresses
     check_special_ip_address(&serve_cli.host);
