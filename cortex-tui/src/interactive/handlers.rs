@@ -2,11 +2,17 @@
 
 use super::state::{InteractiveAction, InteractiveResult, InteractiveState};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use std::collections::HashMap;
 
 /// Handle a key event in interactive mode.
 ///
 /// Returns an `InteractiveResult` indicating what action to take.
 pub fn handle_interactive_key(state: &mut InteractiveState, key: KeyEvent) -> InteractiveResult {
+    // If inline form is active, handle form input
+    if state.is_form_active() {
+        return handle_form_key(state, key);
+    }
+
     match key.code {
         // Navigation
         KeyCode::Up | KeyCode::Char('k')
@@ -132,6 +138,72 @@ pub fn handle_interactive_key(state: &mut InteractiveState, key: KeyEvent) -> In
         // Clear search
         KeyCode::Char('u') if key.modifiers == KeyModifiers::CONTROL && state.searchable => {
             state.update_search("");
+            InteractiveResult::Continue
+        }
+
+        _ => InteractiveResult::Continue,
+    }
+}
+
+/// Handle key events when inline form is active.
+fn handle_form_key(state: &mut InteractiveState, key: KeyEvent) -> InteractiveResult {
+    match key.code {
+        // Submit form with Enter
+        KeyCode::Enter => {
+            if let Some(ref form) = state.inline_form {
+                if form.is_valid() {
+                    let action_id = form.action_id.clone();
+                    let values: HashMap<String, String> = form
+                        .fields
+                        .iter()
+                        .map(|f| (f.name.clone(), f.value.clone()))
+                        .collect();
+                    state.close_form();
+                    return InteractiveResult::FormSubmitted { action_id, values };
+                }
+            }
+            InteractiveResult::Continue
+        }
+
+        // Cancel form with Esc
+        KeyCode::Esc => {
+            state.close_form();
+            InteractiveResult::Continue
+        }
+
+        // Navigate fields with Tab
+        KeyCode::Tab => {
+            if let Some(ref mut form) = state.inline_form {
+                form.focus_next();
+            }
+            InteractiveResult::Continue
+        }
+
+        // Navigate fields with Shift+Tab
+        KeyCode::BackTab => {
+            if let Some(ref mut form) = state.inline_form {
+                form.focus_prev();
+            }
+            InteractiveResult::Continue
+        }
+
+        // Type characters into focused field
+        KeyCode::Char(c) => {
+            if let Some(ref mut form) = state.inline_form {
+                if let Some(ref mut field) = form.focused_mut() {
+                    field.value.push(c);
+                }
+            }
+            InteractiveResult::Continue
+        }
+
+        // Backspace
+        KeyCode::Backspace => {
+            if let Some(ref mut form) = state.inline_form {
+                if let Some(ref mut field) = form.focused_mut() {
+                    field.value.pop();
+                }
+            }
             InteractiveResult::Continue
         }
 

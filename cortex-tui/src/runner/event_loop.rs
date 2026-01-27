@@ -1410,6 +1410,14 @@ impl EventLoop {
                                     self.app_state.exit_interactive_mode();
                                 }
                             }
+                            crate::interactive::InteractiveResult::FormSubmitted {
+                                action_id,
+                                values,
+                            } => {
+                                // Handle inline form submission
+                                self.handle_inline_form_submission(&action_id, values);
+                                self.app_state.exit_interactive_mode();
+                            }
                             crate::interactive::InteractiveResult::Cancelled => {
                                 self.app_state.exit_interactive_mode();
                             }
@@ -5994,6 +6002,60 @@ impl EventLoop {
         }
     }
 
+    /// Handles inline form submission from interactive mode (for MCP config, etc.).
+    fn handle_inline_form_submission(
+        &mut self,
+        action_id: &str,
+        values: std::collections::HashMap<String, String>,
+    ) {
+        match action_id {
+            "mcp-add" => {
+                // Add new MCP server from inline form
+                let name = values.get("name").cloned().unwrap_or_default();
+                let command = values.get("command").cloned().unwrap_or_default();
+                let args_str = values.get("args").cloned().unwrap_or_default();
+
+                if name.is_empty() || command.is_empty() {
+                    self.app_state.toasts.error("Name and command are required");
+                    return;
+                }
+
+                // Parse args
+                let args: Vec<String> = if args_str.is_empty() {
+                    Vec::new()
+                } else {
+                    args_str.split_whitespace().map(|s| s.to_string()).collect()
+                };
+
+                // Create new server info
+                let server_info = crate::modal::mcp_manager::McpServerInfo {
+                    name: name.clone(),
+                    status: crate::modal::mcp_manager::McpStatus::Stopped,
+                    tool_count: 0,
+                    error: None,
+                    requires_auth: false,
+                };
+
+                // Add to app state
+                self.app_state.mcp_servers.push(server_info);
+                self.app_state
+                    .toasts
+                    .success(&format!("Added MCP server: {}", name));
+
+                // TODO: Actually register with MCP integration
+                tracing::info!(
+                    "Added MCP server: {} (command: {}, args: {:?})",
+                    name,
+                    command,
+                    args
+                );
+            }
+            _ => {
+                tracing::warn!("Unhandled inline form submission: {}", action_id);
+            }
+        }
+    }
+
     /// Re-opens the settings menu with current state (to stay in menu after toggle)
     fn reopen_settings_menu(&mut self) {
         use crate::interactive::builders::{SettingsSnapshot, build_settings_selector};
@@ -6148,32 +6210,13 @@ impl EventLoop {
                 // Handle MCP server selection
                 match item_id.as_str() {
                     "__add__" => {
-                        // Open the MCP Card in Add Server mode (inline card, not modal popup)
-                        use crate::cards::mcp::{McpServerInfo as CardMcpServerInfo, McpStatus};
-                        let servers: Vec<CardMcpServerInfo> = self
-                            .app_state
-                            .mcp_servers
-                            .iter()
-                            .map(|s| {
-                                let status = match s.status {
-                                    crate::modal::mcp_manager::McpStatus::Running => {
-                                        McpStatus::Running
-                                    }
-                                    crate::modal::mcp_manager::McpStatus::Starting => {
-                                        McpStatus::Starting
-                                    }
-                                    crate::modal::mcp_manager::McpStatus::Stopped => {
-                                        McpStatus::Stopped
-                                    }
-                                    crate::modal::mcp_manager::McpStatus::Error => McpStatus::Error,
-                                };
-                                CardMcpServerInfo::new(&s.name)
-                                    .with_status(status)
-                                    .with_tool_count(s.tool_count)
-                            })
-                            .collect();
-                        self.card_handler.open_mcp_add_mode(servers);
-                        return false;
+                        // Open inline form for adding MCP server (stays in same panel)
+                        if let Some(state) = self.app_state.input_mode.interactive_mut() {
+                            let form =
+                                crate::interactive::builders::mcp::build_mcp_add_server_form();
+                            state.open_form(form);
+                        }
+                        return true; // Stay in interactive mode with form
                     }
                     "__tools__" => {
                         // Show all MCP tools

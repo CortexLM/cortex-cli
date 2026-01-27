@@ -1,6 +1,8 @@
 //! Builder for MCP server selection.
 
-use crate::interactive::state::{InteractiveAction, InteractiveItem, InteractiveState};
+use crate::interactive::state::{
+    InlineFormField, InlineFormState, InteractiveAction, InteractiveItem, InteractiveState,
+};
 use crate::modal::mcp_manager::{McpServerInfo, McpStatus};
 
 /// Build an interactive state for MCP server management.
@@ -72,6 +74,23 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
             ("/".to_string(), "search".to_string()),
             ("Esc".to_string(), "close".to_string()),
         ])
+}
+
+/// Build an inline form for adding a new MCP server.
+/// This form is displayed within the MCP panel, not as a separate modal.
+pub fn build_mcp_add_server_form() -> InlineFormState {
+    InlineFormState::new("Add MCP Server", "mcp-add")
+        .with_field(
+            InlineFormField::new("name", "Name")
+                .required()
+                .with_placeholder("server-name"),
+        )
+        .with_field(
+            InlineFormField::new("command", "Command")
+                .required()
+                .with_placeholder("npx, uvx, or path/to/binary"),
+        )
+        .with_field(InlineFormField::new("args", "Args").with_placeholder("arg1 arg2 ..."))
 }
 
 /// Build an interactive state for MCP server actions (for a specific server).
