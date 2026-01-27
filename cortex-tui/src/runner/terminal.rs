@@ -317,6 +317,36 @@ impl CortexTerminal {
         Ok(())
     }
 
+    /// Clear the terminal screen and scrollback buffer.
+    ///
+    /// This sends the appropriate escape sequences to clear:
+    /// 1. The visible screen (ESC [2J)
+    /// 2. The scrollback buffer (ESC [3J) - clears scrollback history
+    /// 3. Moves cursor to home position (ESC [H)
+    ///
+    /// This is useful for privacy when clearing sensitive content (#2817).
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the clear operation fails.
+    pub fn clear_scrollback(&mut self) -> Result<()> {
+        use crossterm::terminal::{Clear, ClearType};
+
+        // Clear visible screen and scrollback buffer
+        // ESC [3J clears scrollback (supported by most modern terminals)
+        execute!(
+            io::stdout(),
+            Clear(ClearType::All),   // Clear visible screen
+            Clear(ClearType::Purge), // Clear scrollback buffer (ESC [3J)
+            cursor::MoveTo(0, 0)     // Move cursor to home
+        )?;
+
+        // Also clear ratatui's internal buffer
+        self.terminal.clear()?;
+
+        Ok(())
+    }
+
     /// Draw a frame to the terminal.
     ///
     /// This is the main rendering method. The provided closure receives

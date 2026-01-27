@@ -1,6 +1,7 @@
 #![allow(unused_imports)]
 //! Common utilities shared across Cortex CLI crates.
 
+pub mod ansi;
 pub mod approval_presets;
 pub mod config_substitution;
 pub mod dirs;
@@ -13,6 +14,10 @@ pub mod path_utils;
 #[cfg(feature = "cli")]
 pub mod config_override;
 
+pub use ansi::{
+    colors as ansi_colors, maybe_color, maybe_color_stderr, should_colorize,
+    should_colorize_stderr, strip_ansi_codes,
+};
 pub use approval_presets::*;
 pub use config_substitution::{
     ConfigSubstitution, SubstitutionError, SubstitutionParseError, substitute_toml_string,

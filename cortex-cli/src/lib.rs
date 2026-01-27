@@ -18,9 +18,18 @@
 //! - WSL path handling
 //! - Terminal cleanup for graceful shutdown
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::panic;
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
 static CLEANUP_REGISTERED: AtomicBool = AtomicBool::new(false);
+static PANIC_HOOK_INSTALLED: AtomicBool = AtomicBool::new(false);
+
+/// Global flag to track if any background thread has panicked.
+/// This allows the main thread to detect panics and exit with a non-zero code.
+static BACKGROUND_PANIC_OCCURRED: AtomicBool = AtomicBool::new(false);
+
+/// Exit code to use when a background panic was detected (101 is conventional for panics).
+static PANIC_EXIT_CODE: AtomicI32 = AtomicI32::new(101);
 
 /// Install a Ctrl+C handler that restores the terminal before exiting.
 /// This ensures the cursor is visible and terminal state is restored
@@ -31,6 +40,9 @@ pub fn install_cleanup_handler() {
         return;
     }
 
+    // Install panic hook to track background thread panics (#2805)
+    install_panic_hook();
+
     let _ = ctrlc::set_handler(move || {
         // Restore terminal state
         restore_terminal();
@@ -38,6 +50,51 @@ pub fn install_cleanup_handler() {
         // Exit with standard interrupt code
         std::process::exit(130);
     });
+}
+
+/// Install a panic hook that tracks panics in background threads.
+/// This ensures the main thread can detect background panics and exit
+/// with an appropriate error code (#2805).
+fn install_panic_hook() {
+    // Only install once
+    if PANIC_HOOK_INSTALLED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+
+    let original_hook = panic::take_hook();
+
+    panic::set_hook(Box::new(move |panic_info| {
+        // Mark that a panic occurred
+        BACKGROUND_PANIC_OCCURRED.store(true, Ordering::SeqCst);
+
+        // Restore terminal state before printing panic message
+        restore_terminal();
+
+        // Log the panic location for debugging
+        if let Some(location) = panic_info.location() {
+            eprintln!(
+                "Panic in thread '{}' at {}:{}:{}",
+                std::thread::current().name().unwrap_or("<unnamed>"),
+                location.file(),
+                location.line(),
+                location.column()
+            );
+        }
+
+        // Call original hook for standard panic output
+        original_hook(panic_info);
+    }));
+}
+
+/// Check if any background thread has panicked.
+/// Call this before exiting to ensure proper exit code propagation.
+pub fn has_background_panic() -> bool {
+    BACKGROUND_PANIC_OCCURRED.load(Ordering::SeqCst)
+}
+
+/// Get the exit code to use if a background panic occurred.
+pub fn get_panic_exit_code() -> i32 {
+    PANIC_EXIT_CODE.load(Ordering::SeqCst)
 }
 
 /// Restore terminal state (cursor visibility, etc.).
