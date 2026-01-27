@@ -69,6 +69,14 @@ pub struct ServerConfig {
     /// CORS origins (empty = allow all).
     #[serde(default)]
     pub cors_origins: Vec<String>,
+
+    /// Graceful shutdown timeout in seconds.
+    #[serde(default = "default_shutdown_timeout")]
+    pub shutdown_timeout: u64,
+}
+
+fn default_shutdown_timeout() -> u64 {
+    30 // 30 seconds for graceful shutdown
 }
 
 fn default_listen_addr() -> String {
@@ -109,6 +117,7 @@ impl Default for ServerConfig {
             metrics_enabled: true,
             health_enabled: true,
             cors_origins: vec![],
+            shutdown_timeout: default_shutdown_timeout(),
         }
     }
 }
@@ -291,7 +300,6 @@ impl Default for RateLimitConfig {
             by_user: false,
             trust_proxy: false,
             exempt_paths: vec!["/health".to_string()],
-            trust_proxy: false,
         }
     }
 }

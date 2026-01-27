@@ -444,6 +444,13 @@ impl Typewriter {
     pub fn full_text(&self) -> &str {
         &self.text
     }
+
+    /// Resets the animation to the beginning while keeping the text.
+    pub fn reset(&mut self) {
+        self.visible_chars = 0;
+        self.accumulator = 0.0;
+        self.complete = false;
+    }
 }
 
 // ============================================================

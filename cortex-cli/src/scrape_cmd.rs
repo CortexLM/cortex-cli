@@ -139,117 +139,6 @@ pub struct ScrapeCommand {
     pub pretty: bool,
 }
 
-/// Convert XPath expression to CSS selector (Issue #2053).
-/// This is a best-effort conversion for common patterns.
-fn xpath_to_css_selector(xpath: &str) -> Result<String> {
-    let xpath = xpath.trim();
-
-    // Handle union operator (|) by converting each part
-    if xpath.contains(" | ") {
-        let parts: Vec<&str> = xpath.split(" | ").collect();
-        let css_parts: Result<Vec<String>> =
-            parts.iter().map(|p| xpath_to_css_selector(p)).collect();
-        return Ok(css_parts?.join(", "));
-    }
-
-    // Remove leading // or /
-    let xpath = xpath.trim_start_matches("//").trim_start_matches('/');
-
-    // Handle //* (any element)
-    let xpath = if xpath.starts_with('*') {
-        &xpath[1..]
-    } else {
-        xpath
-    };
-
-    let mut result = String::new();
-    let mut remaining = xpath;
-
-    while !remaining.is_empty() {
-        // Handle descendant separator (//)
-        if remaining.starts_with('/') {
-            if remaining.starts_with("//") {
-                result.push(' ');
-                remaining = &remaining[2..];
-            } else {
-                result.push_str(" > ");
-                remaining = &remaining[1..];
-            }
-            continue;
-        }
-
-        // Handle attribute predicates [@attr='value']
-        if remaining.starts_with('[') {
-            if let Some(end) = remaining.find(']') {
-                let predicate = &remaining[1..end];
-                remaining = &remaining[end + 1..];
-
-                // Parse @attr='value' or @attr="value"
-                if predicate.starts_with('@') {
-                    let attr_part = &predicate[1..];
-                    if let Some(eq_pos) = attr_part.find('=') {
-                        let attr_name = &attr_part[..eq_pos];
-                        let attr_value =
-                            attr_part[eq_pos + 1..].trim_matches('\'').trim_matches('"');
-
-                        match attr_name {
-                            "class" => {
-                                // Handle multiple classes separated by space
-                                for class in attr_value.split_whitespace() {
-                                    result.push('.');
-                                    result.push_str(class);
-                                }
-                            }
-                            "id" => {
-                                result.push('#');
-                                result.push_str(attr_value);
-                            }
-                            _ => {
-                                result.push_str(&format!("[{}=\"{}\"]", attr_name, attr_value));
-                            }
-                        }
-                    } else {
-                        // Just [@attr] without value
-                        result.push_str(&format!("[{}]", attr_part));
-                    }
-                } else {
-                    // Unsupported predicate
-                    bail!(
-                        "XPath predicate '{}' is not supported. Use CSS selector instead.\n\
-                         Example: cortex scrape --selector 'div.content' URL",
-                        predicate
-                    );
-                }
-                continue;
-            }
-        }
-
-        // Handle element name (until next / or [)
-        let end = remaining
-            .find(|c| c == '/' || c == '[')
-            .unwrap_or(remaining.len());
-        if end > 0 {
-            let tag = &remaining[..end];
-            if tag != "*" {
-                result.push_str(tag);
-            }
-            remaining = &remaining[end..];
-        } else {
-            break;
-        }
-    }
-
-    let result = result.trim().to_string();
-    if result.is_empty() {
-        bail!(
-            "Could not convert XPath '{}' to CSS selector. Please use --selector instead.",
-            xpath
-        );
-    }
-
-    Ok(result)
-}
-
 /// Decode common HTML entities in URLs (#2449).
 ///
 /// HTML attributes like href often contain encoded entities like `&amp;` for `&`.
@@ -681,7 +570,8 @@ impl ScrapeCommand {
             .headers()
             .get("content-type")
             .and_then(|v| v.to_str().ok())
-            .unwrap_or("text/html");
+            .unwrap_or("text/html")
+            .to_string();
 
         // Capture Content-Length header before consuming response
         let content_length = response

@@ -58,7 +58,11 @@ impl AcpCli {
     pub async fn run(self) -> Result<()> {
         // Validate agent exists early if specified (Issue #1958)
         if let Some(ref agent_name) = self.agent {
-            let registry = cortex_engine::AgentRegistry::new();
+            let cortex_home = dirs::home_dir()
+                .map(|h| h.join(".cortex"))
+                .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
+            let cwd = std::env::current_dir().ok();
+            let registry = cortex_engine::AgentRegistry::new(&cortex_home, cwd.as_deref());
             // Scan for agents in standard locations
             let _ = registry.scan().await;
             if !registry.exists(agent_name).await {
