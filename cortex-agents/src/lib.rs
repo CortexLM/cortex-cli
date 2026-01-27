@@ -46,17 +46,17 @@
 //! let status = control.get_status(id).await;
 //! ```
 //!
-//! # Droid System
+//! # Custom Agent System
 //!
-//! Droids are reusable, configurable subagents defined in Markdown files:
+//! Custom agents are reusable, configurable subagents defined in Markdown files:
 //!
 //! ```rust,ignore
-//! use cortex_agents::droid::{DroidLoader, DroidRegistry};
+//! use cortex_agents::custom::{CustomAgentLoader, CustomAgentRegistry};
 //!
-//! let loader = DroidLoader::with_default_paths(Some(&project_root));
-//! let droids = loader.load_all().await?;
+//! let loader = CustomAgentLoader::with_default_paths(Some(&project_root));
+//! let agents = loader.load_all().await?;
 //!
-//! let registry = DroidRegistry::from_droids(droids);
+//! let registry = CustomAgentRegistry::from_agents(agents);
 //! if let Some(info) = registry.to_agent_info("code-reviewer") {
 //!     // Use the agent info
 //! }
@@ -113,10 +113,9 @@
 //! assert_eq!(decision.mode, DispatchMode::Parallel);
 //! ```
 
-pub mod agent;
 pub mod collab;
 pub mod control;
-pub mod droid;
+pub mod custom;
 pub mod mention;
 pub mod permission;
 pub mod prompt;
@@ -124,6 +123,9 @@ pub mod registry;
 pub mod routing;
 pub mod spec;
 pub mod task;
+
+// Re-export custom module as 'agent' for backward compatibility and simplicity
+mod agent;
 
 pub use agent::{
     create_explore_agent,

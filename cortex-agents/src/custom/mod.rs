@@ -1,9 +1,9 @@
-//! Droid (Subagent) system for Cortex CLI.
+//! Custom Agent (Subagent) system for Cortex CLI.
 //!
-//! Droids are reusable, configurable subagents defined in Markdown files
+//! Custom agents are reusable, configurable subagents defined in Markdown files
 //! with YAML frontmatter. They can be invoked via slash commands or @mentions.
 //!
-//! # Droid File Format
+//! # Custom Agent File Format
 //!
 //! ```markdown
 //! ---
@@ -28,14 +28,14 @@
 //! # Usage
 //!
 //! ```rust,ignore
-//! use cortex_agents::droid::{DroidLoader, DroidRegistry};
+//! use cortex_agents::custom::{CustomAgentLoader, CustomAgentRegistry};
 //!
-//! let loader = DroidLoader::new().with_default_paths(Some(&project_root));
-//! let droids = loader.load_all().await?;
+//! let loader = CustomAgentLoader::new().with_default_paths(Some(&project_root));
+//! let agents = loader.load_all().await?;
 //!
-//! let mut registry = DroidRegistry::new();
-//! for droid in droids {
-//!     registry.register(droid);
+//! let mut registry = CustomAgentRegistry::new();
+//! for agent in agents {
+//!     registry.register(agent);
 //! }
 //!
 //! if let Some(info) = registry.to_agent_info("code-reviewer") {
@@ -47,6 +47,6 @@ pub mod config;
 pub mod loader;
 pub mod registry;
 
-pub use config::{DroidConfig, DroidError, ReasoningEffort, ToolCategory, ToolsConfig};
-pub use loader::DroidLoader;
-pub use registry::DroidRegistry;
+pub use config::{CustomAgentConfig, CustomAgentError, ReasoningEffort, ToolCategory, ToolsConfig};
+pub use loader::CustomAgentLoader;
+pub use registry::CustomAgentRegistry;

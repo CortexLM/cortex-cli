@@ -1,14 +1,14 @@
-//! Built-in /droids command.
+//! Built-in /agents command.
 //!
-//! Lists all available droids (subagents) with their descriptions.
+//! Lists all available custom agents (subagents) with their descriptions.
 
 use std::path::Path;
 
 use thiserror::Error;
 
-/// Errors for the droids command.
+/// Errors for the agents command.
 #[derive(Debug, Error)]
-pub enum DroidsError {
+pub enum AgentsError {
     /// IO error.
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),
@@ -18,23 +18,23 @@ pub enum DroidsError {
     Yaml(#[from] serde_yaml::Error),
 }
 
-/// Result of executing the /droids command.
+/// Result of executing the /agents command.
 #[derive(Debug)]
-pub struct DroidsResult {
-    /// List of droid info.
-    pub droids: Vec<DroidInfo>,
-    /// Whether there are project-local droids.
-    pub has_project_droids: bool,
-    /// Whether there are global droids.
-    pub has_global_droids: bool,
+pub struct AgentsResult {
+    /// List of custom agent info.
+    pub agents: Vec<CustomAgentInfo>,
+    /// Whether there are project-local agents.
+    pub has_project_agents: bool,
+    /// Whether there are global agents.
+    pub has_global_agents: bool,
     /// Built-in agents.
     pub builtin_agents: Vec<BuiltinAgentInfo>,
 }
 
-/// Information about a droid for display.
+/// Information about a custom agent for display.
 #[derive(Debug, Clone)]
-pub struct DroidInfo {
-    /// Droid name.
+pub struct CustomAgentInfo {
+    /// Agent name.
     pub name: String,
     /// Description.
     pub description: String,
@@ -44,7 +44,7 @@ pub struct DroidInfo {
     pub reasoning_effort: String,
     /// Tools configuration.
     pub tools: String,
-    /// Whether it's a project-local droid.
+    /// Whether it's a project-local agent.
     pub is_project_local: bool,
     /// Source path.
     pub source: String,
@@ -61,34 +61,34 @@ pub struct BuiltinAgentInfo {
     pub is_subagent: bool,
 }
 
-/// The /droids built-in command.
+/// The /agents built-in command.
 #[derive(Debug, Default)]
-pub struct DroidsCommand;
+pub struct AgentsCommand;
 
-impl DroidsCommand {
-    /// Create a new /droids command.
+impl AgentsCommand {
+    /// Create a new /agents command.
     pub fn new() -> Self {
         Self
     }
 
     /// Execute the command synchronously.
-    pub fn execute(&self, project_path: Option<&Path>) -> Result<DroidsResult, DroidsError> {
-        let mut droids = Vec::new();
+    pub fn execute(&self, project_path: Option<&Path>) -> Result<AgentsResult, AgentsError> {
+        let mut agents = Vec::new();
         let mut has_project = false;
         let mut has_global = false;
 
         // Search paths
-        let project_dir = project_path.map(|p| p.join(".cortex/droids"));
-        let global_dir = dirs::config_dir().map(|d| d.join("cortex/droids"));
+        let project_dir = project_path.map(|p| p.join(".cortex/agents"));
+        let global_dir = dirs::config_dir().map(|d| d.join("cortex/agents"));
 
         // Load from project directory
         if let Some(ref dir) = project_dir {
             if dir.exists() {
-                if let Ok(project_droids) = self.load_from_dir(dir) {
-                    has_project = !project_droids.is_empty();
-                    for mut droid in project_droids {
-                        droid.is_project_local = true;
-                        droids.push(droid);
+                if let Ok(project_agents) = self.load_from_dir(dir) {
+                    has_project = !project_agents.is_empty();
+                    for mut agent in project_agents {
+                        agent.is_project_local = true;
+                        agents.push(agent);
                     }
                 }
             }
@@ -97,12 +97,12 @@ impl DroidsCommand {
         // Load from global directory
         if let Some(ref dir) = global_dir {
             if dir.exists() {
-                if let Ok(global_droids) = self.load_from_dir(dir) {
-                    for droid in global_droids {
+                if let Ok(global_agents) = self.load_from_dir(dir) {
+                    for agent in global_agents {
                         // Skip if already loaded from project
-                        if !droids.iter().any(|d| d.name == droid.name) {
+                        if !agents.iter().any(|d| d.name == agent.name) {
                             has_global = true;
-                            droids.push(droid);
+                            agents.push(agent);
                         }
                     }
                 }
@@ -128,41 +128,41 @@ impl DroidsCommand {
             },
         ];
 
-        Ok(DroidsResult {
-            droids,
-            has_project_droids: has_project,
-            has_global_droids: has_global,
+        Ok(AgentsResult {
+            agents,
+            has_project_agents: has_project,
+            has_global_agents: has_global,
             builtin_agents,
         })
     }
 
-    /// Load droids from a directory.
-    fn load_from_dir(&self, dir: &Path) -> Result<Vec<DroidInfo>, DroidsError> {
-        let mut droids = Vec::new();
+    /// Load custom agents from a directory.
+    fn load_from_dir(&self, dir: &Path) -> Result<Vec<CustomAgentInfo>, AgentsError> {
+        let mut agents = Vec::new();
 
         for entry in std::fs::read_dir(dir)? {
             let entry = entry?;
             let path = entry.path();
 
             if path.extension().is_some_and(|e| e == "md") {
-                if let Ok(droid) = self.load_droid_info(&path) {
-                    droids.push(droid);
+                if let Ok(agent) = self.load_agent_info(&path) {
+                    agents.push(agent);
                 }
             }
         }
 
-        Ok(droids)
+        Ok(agents)
     }
 
-    /// Load droid info from a file.
-    fn load_droid_info(&self, path: &Path) -> Result<DroidInfo, DroidsError> {
+    /// Load custom agent info from a file.
+    fn load_agent_info(&self, path: &Path) -> Result<CustomAgentInfo, AgentsError> {
         let content = std::fs::read_to_string(path)?;
 
         // Parse frontmatter
         let (name, description, model, reasoning_effort, tools) =
-            self.parse_droid_frontmatter(&content, path)?;
+            self.parse_agent_frontmatter(&content, path)?;
 
-        Ok(DroidInfo {
+        Ok(CustomAgentInfo {
             name,
             description,
             model,
@@ -173,12 +173,12 @@ impl DroidsCommand {
         })
     }
 
-    /// Parse droid frontmatter for display info.
-    fn parse_droid_frontmatter(
+    /// Parse custom agent frontmatter for display info.
+    fn parse_agent_frontmatter(
         &self,
         content: &str,
         path: &Path,
-    ) -> Result<(String, String, String, String, String), DroidsError> {
+    ) -> Result<(String, String, String, String, String), AgentsError> {
         let content = content.trim();
 
         // Default values
@@ -256,7 +256,7 @@ impl DroidsCommand {
     }
 
     /// Format the result for display.
-    pub fn format_result(&self, result: &DroidsResult) -> String {
+    pub fn format_result(&self, result: &AgentsResult) -> String {
         let mut output = String::new();
 
         // Built-in agents
@@ -270,37 +270,37 @@ impl DroidsCommand {
         }
         output.push('\n');
 
-        if result.droids.is_empty() {
-            output.push_str("No custom droids found.\n\n");
-            output.push_str("Create droids in:\n");
-            output.push_str("  - .cortex/droids/  (project-local)\n");
-            output.push_str("  - ~/.config/cortex/droids/  (global)\n");
+        if result.agents.is_empty() {
+            output.push_str("No custom agents found.\n\n");
+            output.push_str("Create agents in:\n");
+            output.push_str("  - .cortex/agents/  (project-local)\n");
+            output.push_str("  - ~/.config/cortex/agents/  (global)\n");
             return output;
         }
 
         output.push_str(&format!(
-            "Found {} custom droid(s):\n\n",
-            result.droids.len()
+            "Found {} custom agent(s):\n\n",
+            result.agents.len()
         ));
 
         // Group by project/global
-        if result.has_project_droids {
-            output.push_str("📁 Project Droids:\n");
-            for droid in result.droids.iter().filter(|d| d.is_project_local) {
+        if result.has_project_agents {
+            output.push_str("📁 Project Agents:\n");
+            for agent in result.agents.iter().filter(|d| d.is_project_local) {
                 output.push_str(&format!(
                     "  @{:<16} {} ({})\n",
-                    droid.name, droid.description, droid.tools
+                    agent.name, agent.description, agent.tools
                 ));
             }
             output.push('\n');
         }
 
-        if result.has_global_droids {
-            output.push_str("🌐 Global Droids:\n");
-            for droid in result.droids.iter().filter(|d| !d.is_project_local) {
+        if result.has_global_agents {
+            output.push_str("🌐 Global Agents:\n");
+            for agent in result.agents.iter().filter(|d| !d.is_project_local) {
                 output.push_str(&format!(
                     "  @{:<16} {} ({})\n",
-                    droid.name, droid.description, droid.tools
+                    agent.name, agent.description, agent.tools
                 ));
             }
         }
@@ -315,51 +315,51 @@ mod tests {
     use tempfile::TempDir;
 
     #[test]
-    fn test_droids_command_new() {
-        let cmd = DroidsCommand::new();
+    fn test_agents_command_new() {
+        let cmd = AgentsCommand::new();
         assert_eq!(std::mem::size_of_val(&cmd), 0);
     }
 
     #[test]
     fn test_format_empty_result() {
-        let cmd = DroidsCommand::new();
-        let result = DroidsResult {
-            droids: vec![],
-            has_project_droids: false,
-            has_global_droids: false,
+        let cmd = AgentsCommand::new();
+        let result = AgentsResult {
+            agents: vec![],
+            has_project_agents: false,
+            has_global_agents: false,
             builtin_agents: vec![],
         };
 
         let output = cmd.format_result(&result);
-        assert!(output.contains("No custom droids found"));
+        assert!(output.contains("No custom agents found"));
     }
 
     #[test]
-    fn test_format_with_droids() {
-        let cmd = DroidsCommand::new();
-        let result = DroidsResult {
-            droids: vec![
-                DroidInfo {
+    fn test_format_with_agents() {
+        let cmd = AgentsCommand::new();
+        let result = AgentsResult {
+            agents: vec![
+                CustomAgentInfo {
                     name: "reviewer".to_string(),
                     description: "Code reviewer".to_string(),
                     model: "gpt-4".to_string(),
                     reasoning_effort: "high".to_string(),
                     tools: "read-only".to_string(),
                     is_project_local: true,
-                    source: "/project/.cortex/droids/reviewer.md".to_string(),
+                    source: "/project/.cortex/agents/reviewer.md".to_string(),
                 },
-                DroidInfo {
+                CustomAgentInfo {
                     name: "helper".to_string(),
                     description: "General helper".to_string(),
                     model: "inherit".to_string(),
                     reasoning_effort: "medium".to_string(),
                     tools: "all".to_string(),
                     is_project_local: false,
-                    source: "~/.config/cortex/droids/helper.md".to_string(),
+                    source: "~/.config/cortex/agents/helper.md".to_string(),
                 },
             ],
-            has_project_droids: true,
-            has_global_droids: true,
+            has_project_agents: true,
+            has_global_agents: true,
             builtin_agents: vec![BuiltinAgentInfo {
                 name: "general".to_string(),
                 description: "General purpose".to_string(),
@@ -368,9 +368,9 @@ mod tests {
         };
 
         let output = cmd.format_result(&result);
-        assert!(output.contains("Found 2 custom droid(s)"));
-        assert!(output.contains("Project Droids"));
-        assert!(output.contains("Global Droids"));
+        assert!(output.contains("Found 2 custom agent(s)"));
+        assert!(output.contains("Project Agents"));
+        assert!(output.contains("Global Agents"));
         assert!(output.contains("@reviewer"));
         assert!(output.contains("@helper"));
         assert!(output.contains("Built-in Agents"));
@@ -378,49 +378,49 @@ mod tests {
     }
 
     #[test]
-    fn test_execute_with_droids() {
+    fn test_execute_with_agents() {
         let temp = TempDir::new().unwrap();
-        let droids_dir = temp.path().join(".cortex/droids");
-        std::fs::create_dir_all(&droids_dir).unwrap();
+        let agents_dir = temp.path().join(".cortex/agents");
+        std::fs::create_dir_all(&agents_dir).unwrap();
 
         std::fs::write(
-            droids_dir.join("test-droid.md"),
+            agents_dir.join("test-agent.md"),
             r#"---
-name: test-droid
-description: A test droid
+name: test-agent
+description: A test agent
 model: gpt-4
 reasoning_effort: high
 tools: read-only
 ---
 
-You are a test droid."#,
+You are a test agent."#,
         )
         .unwrap();
 
-        let cmd = DroidsCommand::new();
+        let cmd = AgentsCommand::new();
         let result = cmd.execute(Some(temp.path())).unwrap();
 
-        assert_eq!(result.droids.len(), 1);
-        assert!(result.has_project_droids);
+        assert_eq!(result.agents.len(), 1);
+        assert!(result.has_project_agents);
 
-        let droid = &result.droids[0];
-        assert_eq!(droid.name, "test-droid");
-        assert_eq!(droid.description, "A test droid");
-        assert_eq!(droid.model, "gpt-4");
-        assert_eq!(droid.reasoning_effort, "high");
-        assert_eq!(droid.tools, "read-only");
+        let agent = &result.agents[0];
+        assert_eq!(agent.name, "test-agent");
+        assert_eq!(agent.description, "A test agent");
+        assert_eq!(agent.model, "gpt-4");
+        assert_eq!(agent.reasoning_effort, "high");
+        assert_eq!(agent.tools, "read-only");
     }
 
     #[test]
-    fn test_parse_droid_frontmatter_no_yaml() {
-        let cmd = DroidsCommand::new();
+    fn test_parse_agent_frontmatter_no_yaml() {
+        let cmd = AgentsCommand::new();
         let content = "Just a prompt without frontmatter.";
-        let path = Path::new("/test/my-droid.md");
+        let path = Path::new("/test/my-agent.md");
 
         let (name, desc, model, effort, tools) =
-            cmd.parse_droid_frontmatter(content, path).unwrap();
+            cmd.parse_agent_frontmatter(content, path).unwrap();
 
-        assert_eq!(name, "my-droid");
+        assert_eq!(name, "my-agent");
         assert!(desc.is_empty());
         assert_eq!(model, "inherit");
         assert_eq!(effort, "medium");

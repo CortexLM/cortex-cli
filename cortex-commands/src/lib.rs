@@ -33,7 +33,7 @@
 //!
 //! - `/init` - Initialize a project with AGENTS.md
 //! - `/commands` - List all available custom commands
-//! - `/droids` - List all available droids (subagents)
+//! - `/agents` - List all available custom agents (subagents)
 //!
 //! ```rust,ignore
 //! use cortex_commands::builtin::{InitCommand, InitResult};

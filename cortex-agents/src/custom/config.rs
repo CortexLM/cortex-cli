@@ -1,11 +1,11 @@
-//! Droid configuration types.
+//! Custom agent configuration types.
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-/// Errors that can occur when working with droids.
+/// Errors that can occur when working with custom agents.
 #[derive(Debug, Error)]
-pub enum DroidError {
+pub enum CustomAgentError {
     /// IO error.
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),
@@ -22,15 +22,15 @@ pub enum DroidError {
     #[error("Invalid configuration: {0}")]
     InvalidConfig(String),
 
-    /// Droid not found.
-    #[error("Droid not found: {0}")]
+    /// Agent not found.
+    #[error("Agent not found: {0}")]
     NotFound(String),
 }
 
-/// Configuration for a Droid.
+/// Configuration for a Custom Agent.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DroidConfig {
-    /// Unique name of the droid.
+pub struct CustomAgentConfig {
+    /// Unique name of the agent.
     #[serde(default)]
     pub name: String,
 
@@ -58,7 +58,7 @@ pub struct DroidConfig {
     #[serde(default)]
     pub temperature: Option<f32>,
 
-    /// Maximum steps for this droid.
+    /// Maximum steps for this agent.
     #[serde(default)]
     pub max_steps: Option<usize>,
 
@@ -66,7 +66,7 @@ pub struct DroidConfig {
     #[serde(default)]
     pub color: Option<String>,
 
-    /// Whether this droid is hidden from listings.
+    /// Whether this agent is hidden from listings.
     #[serde(default)]
     pub hidden: bool,
 }
@@ -75,7 +75,7 @@ fn default_model() -> String {
     "inherit".to_string()
 }
 
-impl Default for DroidConfig {
+impl Default for CustomAgentConfig {
     fn default() -> Self {
         Self {
             name: String::new(),
@@ -92,8 +92,8 @@ impl Default for DroidConfig {
     }
 }
 
-impl DroidConfig {
-    /// Create a new droid config with a name.
+impl CustomAgentConfig {
+    /// Create a new agent config with a name.
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             name: name.into(),
@@ -155,7 +155,7 @@ impl DroidConfig {
         self
     }
 
-    /// Check if this droid inherits the model.
+    /// Check if this agent inherits the model.
     pub fn inherits_model(&self) -> bool {
         self.model == "inherit" || self.model.is_empty()
     }
@@ -348,8 +348,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_droid_config_default() {
-        let config = DroidConfig::default();
+    fn test_agent_config_default() {
+        let config = CustomAgentConfig::default();
 
         assert!(config.name.is_empty());
         assert_eq!(config.model, "inherit");
@@ -358,9 +358,9 @@ mod tests {
     }
 
     #[test]
-    fn test_droid_config_builder() {
-        let config = DroidConfig::new("test-droid")
-            .with_description("A test droid")
+    fn test_agent_config_builder() {
+        let config = CustomAgentConfig::new("test-agent")
+            .with_description("A test agent")
             .with_model("gpt-4")
             .with_reasoning_effort(ReasoningEffort::High)
             .with_tools(ToolsConfig::read_only())
@@ -368,8 +368,8 @@ mod tests {
             .with_max_steps(25)
             .with_color("#ff0000");
 
-        assert_eq!(config.name, "test-droid");
-        assert_eq!(config.description, "A test droid");
+        assert_eq!(config.name, "test-agent");
+        assert_eq!(config.description, "A test agent");
         assert_eq!(config.model, "gpt-4");
         assert_eq!(config.reasoning_effort, ReasoningEffort::High);
         assert!(!config.inherits_model());
@@ -379,16 +379,16 @@ mod tests {
     }
 
     #[test]
-    fn test_droid_config_parsing() {
+    fn test_agent_config_parsing() {
         let yaml = r#"
-name: test-droid
-description: Test droid
+name: test-agent
+description: Test agent
 model: claude-3.5
 tools: read-only
 "#;
-        let config: DroidConfig = serde_yaml::from_str(yaml).unwrap();
+        let config: CustomAgentConfig = serde_yaml::from_str(yaml).unwrap();
 
-        assert_eq!(config.name, "test-droid");
+        assert_eq!(config.name, "test-agent");
         assert_eq!(config.model, "claude-3.5");
         assert!(matches!(
             config.tools,
