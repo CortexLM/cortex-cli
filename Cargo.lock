@@ -1431,6 +1431,8 @@ name = "cortex-agents"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "chrono",
+ "futures",
  "regex",
  "serde",
  "serde_json",
