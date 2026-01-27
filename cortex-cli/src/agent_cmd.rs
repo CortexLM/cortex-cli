@@ -323,7 +323,7 @@ fn get_project_agents_dirs() -> Vec<PathBuf> {
 }
 
 /// Load all agents from various sources.
-fn load_all_agents() -> Result<Vec<AgentInfo>> {
+pub fn load_all_agents() -> Result<Vec<AgentInfo>> {
     let mut agents = Vec::new();
     let mut seen_names = std::collections::HashSet::new();
 
