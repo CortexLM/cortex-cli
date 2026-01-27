@@ -282,10 +282,18 @@ impl ApiClient {
                         message: format!("HTTP {status}: {error_body}"),
                     });
                 }
-                Err(e) if attempt < self.config.max_retries => {
-                    last_error = Some(e);
+                Err(e) if attempt < self.config.max_retries && Self::is_retryable_error(&e) => {
+                    tracing::debug!(
+                        attempt = attempt,
+                        error = %e,
+                        "Retrying request after transient error (possibly HTTP/2 GOAWAY)"
+                    );
+                    last_error = Some(CortexError::ConnectionFailed {
+                        endpoint: url.clone(),
+                        message: e.to_string(),
+                    });
                 }
-                Err(e) => return Err(e),
+                Err(e) => return Err(CortexError::from_reqwest_with_proxy_check(e, &url)),
             }
         }
 
@@ -296,19 +304,20 @@ impl ApiClient {
     }
 
     /// Execute a single request.
+    /// Returns the raw reqwest error for better error handling at the call site.
     async fn execute_request<B: Serialize>(
         &self,
         method: &Method,
         url: &str,
         body: &Option<B>,
-    ) -> Result<Response> {
+    ) -> std::result::Result<Response, reqwest::Error> {
         let mut request = self.client.request(method.clone(), url);
 
         if let Some(body) = body {
             request = request.json(body);
         }
 
-        request.send().await.map_err(std::convert::Into::into)
+        request.send().await
     }
 
     /// Check if status is retryable.
@@ -320,6 +329,19 @@ impl ApiClient {
                 | StatusCode::GATEWAY_TIMEOUT
                 | StatusCode::BAD_GATEWAY
         )
+    }
+
+    /// Check if an error is retryable (including HTTP/2 GOAWAY).
+    fn is_retryable_error(err: &reqwest::Error) -> bool {
+        // Check for HTTP/2 GOAWAY or connection reset errors
+        let err_str = err.to_string().to_lowercase();
+        err_str.contains("goaway")
+            || err_str.contains("stream was reset")
+            || err_str.contains("connection reset")
+            || err_str.contains("connection was reset")
+            || err_str.contains("h2 protocol error")
+            || err.is_connect()
+            || err.is_timeout()
     }
 
     /// Get raw response.

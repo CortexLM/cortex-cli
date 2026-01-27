@@ -185,6 +185,57 @@ impl TermColor {
             TermColor::Default => "\x1b[0m",
         }
     }
+
+    /// Get ANSI code only if colors should be shown (stdout is a TTY and NO_COLOR is not set).
+    fn code_if_tty(&self) -> &'static str {
+        if should_use_colors() {
+            self.ansi_code()
+        } else {
+            ""
+        }
+    }
+}
+
+/// Check if colors should be used in output.
+/// Respects NO_COLOR environment variable and checks if stdout is a TTY.
+fn should_use_colors() -> bool {
+    // Respect NO_COLOR environment variable (https://no-color.org/)
+    if std::env::var("NO_COLOR").is_ok() {
+        return false;
+    }
+
+    // Check if stdout is a terminal
+    io::stdout().is_terminal()
+}
+
+/// Strip ANSI escape codes from a string.
+/// Use this when outputting to non-TTY destinations.
+fn strip_ansi_codes(s: &str) -> String {
+    // Simple regex-free approach: remove ESC [ ... m sequences
+    let mut result = String::with_capacity(s.len());
+    let mut chars = s.chars().peekable();
+
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            // Check for CSI sequence
+            if chars.peek() == Some(&'[') {
+                chars.next(); // consume '['
+                // Skip until we find the terminating character (letter)
+                while let Some(&next) = chars.peek() {
+                    chars.next();
+                    if next.is_ascii_alphabetic() {
+                        break;
+                    }
+                }
+            } else {
+                result.push(c);
+            }
+        } else {
+            result.push(c);
+        }
+    }
+
+    result
 }
 
 /// Get tool display information.

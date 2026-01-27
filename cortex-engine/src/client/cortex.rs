@@ -514,7 +514,7 @@ impl ModelClient for CortexClient {
 
         let resp = req.json(&body).send().await.map_err(|e| {
             tracing::error!(error = %e, "Failed to send request");
-            CortexError::BackendUnavailable(format!("Failed to connect to Cortex: {}", e))
+            CortexError::from_reqwest_with_proxy_check(e, &url)
         })?;
 
         tracing::info!(

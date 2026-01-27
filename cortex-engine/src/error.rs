@@ -37,6 +37,9 @@ pub enum CortexError {
     #[error("Connection failed to {endpoint}: {message}")]
     ConnectionFailed { endpoint: String, message: String },
 
+    #[error("Proxy error: Failed to connect via proxy {proxy}: {message}")]
+    ProxyError { proxy: String, message: String },
+
     #[error("Request timeout")]
     Timeout,
 
@@ -208,6 +211,54 @@ impl CortexError {
     /// Create an mDNS error.
     pub fn mdns(message: impl Into<String>) -> Self {
         Self::MdnsError(message.into())
+    }
+
+    /// Create a proxy error.
+    pub fn proxy_error(proxy: impl Into<String>, message: impl Into<String>) -> Self {
+        Self::ProxyError {
+            proxy: proxy.into(),
+            message: message.into(),
+        }
+    }
+
+    /// Check if this error is proxy-related and enhance the message if so.
+    pub fn from_reqwest_with_proxy_check(e: reqwest::Error, endpoint: &str) -> Self {
+        let err_str = e.to_string();
+
+        // Check for proxy-related errors
+        if let Some(proxy_url) = Self::detect_proxy_in_use() {
+            // Check if the error indicates proxy failure
+            if err_str.contains("Connection refused")
+                || err_str.contains("connection refused")
+                || err_str.contains("502 Bad Gateway")
+                || err_str.contains("503 Service Unavailable")
+                || err_str.contains("proxyconnect")
+                || err_str.contains("proxy")
+            {
+                return Self::ProxyError {
+                    proxy: proxy_url,
+                    message: format!(
+                        "{}. This may be a proxy configuration issue. \
+                         Check your HTTPS_PROXY/HTTP_PROXY settings or try unsetting them.",
+                        err_str
+                    ),
+                };
+            }
+        }
+
+        Self::ConnectionFailed {
+            endpoint: endpoint.to_string(),
+            message: err_str,
+        }
+    }
+
+    /// Detect if a proxy is configured via environment variables.
+    fn detect_proxy_in_use() -> Option<String> {
+        std::env::var("HTTPS_PROXY")
+            .ok()
+            .or_else(|| std::env::var("https_proxy").ok())
+            .or_else(|| std::env::var("HTTP_PROXY").ok())
+            .or_else(|| std::env::var("http_proxy").ok())
     }
 
     /// Check if this error is retriable.

@@ -1432,7 +1432,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         None
     };
 
-    // Run the server
+    // Run the server with user-friendly error handling for common issues
     let result = cortex_app_server::run(config).await;
 
     // Stop mDNS advertising on shutdown
@@ -1442,7 +1442,36 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         }
     }
 
-    result.map_err(Into::into)
+    // Convert errors to user-friendly messages
+    match result {
+        Ok(()) => Ok(()),
+        Err(e) => {
+            let err_str = e.to_string();
+            // Check for address-in-use error (EADDRINUSE is error 98 on Linux, 48 on macOS)
+            if err_str.contains("Address already in use")
+                || err_str.contains("address already in use")
+                || err_str.contains("os error 98")
+                || err_str.contains("os error 48")
+            {
+                bail!(
+                    "Error: Port {} is already in use. Another process may be running on this port.\n\
+                     Hint: Use `lsof -i :{}` or `ss -tlnp | grep {}` to find the process, or try a different port with --port",
+                    serve_cli.port,
+                    serve_cli.port,
+                    serve_cli.port
+                );
+            }
+            // Check for permission denied (trying to bind to privileged port)
+            if err_str.contains("Permission denied") || err_str.contains("os error 13") {
+                bail!(
+                    "Error: Permission denied binding to port {}.\n\
+                     Hint: Ports below 1024 require root/admin privileges. Try a port >= 1024.",
+                    serve_cli.port
+                );
+            }
+            Err(e.into())
+        }
+    }
 }
 
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
