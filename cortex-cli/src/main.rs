@@ -53,6 +53,7 @@ use cortex_cli::pr_cmd::PrCli;
 use cortex_cli::run_cmd::RunCli;
 use cortex_cli::scrape_cmd::ScrapeCommand;
 use cortex_cli::stats_cmd::StatsCli;
+use cortex_cli::styled_output::{print_error, print_info, print_success, print_warning};
 use cortex_cli::uninstall_cmd::UninstallCli;
 use cortex_cli::upgrade_cmd::UpgradeCli;
 use cortex_cli::{LandlockCommand, SeatbeltCommand, WindowsCommand};
@@ -906,10 +907,10 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
         (None, true) | (None, false) => {
             let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
             if sessions.is_empty() {
-                println!("No sessions found to resume.");
+                print_info("No sessions found to resume.");
                 return Ok(());
             }
-            println!("Resuming most recent session...");
+            print_info("Resuming most recent session...");
             sessions[0].id.clone()
         }
     };
@@ -946,7 +947,7 @@ async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
         }
     };
 
-    println!("Resuming session: {conversation_id}");
+    print_success(&format!("Resuming session: {conversation_id}"));
 
     #[cfg(feature = "cortex-tui")]
     {
@@ -1071,7 +1072,7 @@ async fn list_sessions(
         // TODO: Integrate with cortex-storage SessionStorage to filter favorites
         // For now, this is a placeholder - favorites data is stored in cortex-storage
         // and would need to be cross-referenced with the rollout-based sessions.
-        eprintln!("Note: --favorites filter requires session metadata from cortex-storage");
+        print_info("The --favorites filter requires session metadata from cortex-storage.");
     }
 
     if sessions.is_empty() {
@@ -1263,7 +1264,7 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
             .status()?;
 
         if !status.success() {
-            eprintln!("Editor exited with error");
+            print_error("Editor exited with an error.");
         }
     } else {
         println!("Cortex Configuration:");
@@ -1356,7 +1357,7 @@ fn check_special_ip_address(host: &str) {
 
     for (pattern, warning) in special_addresses {
         if host == pattern || host.starts_with(pattern) {
-            eprintln!("Warning: {} - {}", host, warning);
+            print_warning(&format!("{} - {}", host, warning));
             break;
         }
     }
@@ -1404,10 +1405,10 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         ..Default::default()
     };
 
-    println!(
-        "Starting Cortex server on {}:{}",
+    print_info(&format!(
+        "Starting Cortex server on {}:{}...",
         serve_cli.host, serve_cli.port
-    );
+    ));
 
     // Setup mDNS advertising if enabled
     let mut mdns_service = if serve_cli.mdns && !serve_cli.no_mdns {
@@ -1420,11 +1421,14 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
 
         match mdns.advertise(serve_cli.port, &service_name).await {
             Ok(info) => {
-                println!("mDNS: Advertising as '{}' on port {}", info.name, info.port);
+                print_success(&format!(
+                    "mDNS: Advertising as '{}' on port {}",
+                    info.name, info.port
+                ));
                 Some(mdns)
             }
             Err(e) => {
-                eprintln!("Warning: Failed to start mDNS advertising: {e}");
+                print_warning(&format!("Failed to start mDNS advertising: {e}"));
                 None
             }
         }
@@ -1438,7 +1442,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     // Stop mDNS advertising on shutdown
     if let Some(ref mut mdns) = mdns_service {
         if let Err(e) = mdns.stop_advertising().await {
-            eprintln!("Warning: Failed to stop mDNS advertising: {e}");
+            print_warning(&format!("Failed to stop mDNS advertising: {e}"));
         }
     }
 

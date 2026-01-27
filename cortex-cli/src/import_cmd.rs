@@ -6,6 +6,7 @@ use anyhow::{Context, Result, bail};
 use clap::Parser;
 use std::path::PathBuf;
 
+use crate::styled_output::{print_info, print_success, print_warning};
 use cortex_engine::rollout::recorder::{RolloutRecorder, SessionMeta};
 use cortex_engine::rollout::{SESSIONS_SUBDIR, get_rollout_path};
 use cortex_protocol::{
@@ -109,11 +110,13 @@ impl ImportCommand {
         if let Ok(orig_id) = original_id {
             let existing_path = get_rollout_path(&cortex_home, &orig_id);
             if existing_path.exists() && !self.force {
-                eprintln!(
-                    "Warning: Original session {} already exists locally.",
+                print_warning(&format!(
+                    "Original session {} already exists locally.",
                     export.session.id
-                );
-                eprintln!("Creating new session with ID: {new_conversation_id}");
+                ));
+                print_info(&format!(
+                    "Creating new session with ID: {new_conversation_id}"
+                ));
             }
         }
 
@@ -157,7 +160,7 @@ impl ImportCommand {
 
         recorder.flush()?;
 
-        println!("Imported session as: {new_conversation_id}");
+        print_success(&format!("Imported session as: {new_conversation_id}"));
         println!("  Original ID: {}", export.session.id);
         if let Some(title) = &export.session.title {
             println!("  Title: {title}");
@@ -167,7 +170,7 @@ impl ImportCommand {
 
         if self.resume {
             // Launch resume
-            println!("\nResuming session...");
+            print_info("Resuming session...");
             let config = cortex_engine::Config::default();
 
             #[cfg(feature = "cortex-tui")]
@@ -202,11 +205,11 @@ async fn fetch_url(url: &str) -> Result<String> {
                 && !content_type_str.contains("text/plain")
                 && !content_type_str.is_empty()
             {
-                eprintln!(
-                    "Warning: URL returned Content-Type '{}', expected 'application/json'",
+                print_warning(&format!(
+                    "URL returned Content-Type '{}', expected 'application/json'.",
                     content_type_str
-                );
-                eprintln!("The import may fail if the content is not valid JSON.");
+                ));
+                print_info("The import may fail if the content is not valid JSON.");
             }
         }
 
