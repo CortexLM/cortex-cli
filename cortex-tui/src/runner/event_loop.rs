@@ -753,8 +753,37 @@ impl EventLoop {
                     )
                     .collect();
 
+                // Maximum size for tool result output to prevent HTTP 413 Payload Too Large
+                const MAX_TOOL_OUTPUT_SIZE: usize = 32_000; // 32KB per tool result
+
                 for (tc_id, tc_name, tc_args) in &iteration_tool_calls {
                     tracing::info!("Subagent executing tool: {} ({})", tc_name, tc_id);
+
+                    // If this is TodoWrite, parse and send todo updates to UI
+                    if tc_name == "TodoWrite" {
+                        if let Some(todos_arr) = tc_args.get("todos").and_then(|v| v.as_array()) {
+                            let todos: Vec<(String, String)> = todos_arr
+                                .iter()
+                                .filter_map(|t| {
+                                    let content = t.get("content").and_then(|v| v.as_str())?;
+                                    let status = t
+                                        .get("status")
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or("pending");
+                                    Some((content.to_string(), status.to_string()))
+                                })
+                                .collect();
+
+                            if !todos.is_empty() {
+                                let _ = tool_tx
+                                    .send(ToolEvent::TodoUpdated {
+                                        session_id: format!("subagent_{}", id),
+                                        todos,
+                                    })
+                                    .await;
+                            }
+                        }
+                    }
 
                     let result = registry.execute(tc_name, tc_args.clone()).await;
                     match result {
@@ -765,7 +794,20 @@ impl EventLoop {
                                 "failed"
                             };
                             tool_calls_executed.push(format!("{}: {}", tc_name, status));
-                            tool_results.push((tc_id.clone(), tool_result.output));
+
+                            // Truncate large tool outputs to prevent payload too large errors
+                            let output = if tool_result.output.len() > MAX_TOOL_OUTPUT_SIZE {
+                                let truncated = &tool_result.output[..MAX_TOOL_OUTPUT_SIZE];
+                                format!(
+                                    "{}...\n\n[Output truncated: {} bytes total, showing first {} bytes]",
+                                    truncated,
+                                    tool_result.output.len(),
+                                    MAX_TOOL_OUTPUT_SIZE
+                                )
+                            } else {
+                                tool_result.output
+                            };
+                            tool_results.push((tc_id.clone(), output));
                         }
                         Err(e) => {
                             let error_msg = format!("Error executing {}: {}", tc_name, e);
@@ -3383,6 +3425,43 @@ impl EventLoop {
                         self.app_state.streaming.full_reset();
                     }
                 }
+            }
+
+            ToolEvent::TodoUpdated { session_id, todos } => {
+                // Update the subagent's todo list in the UI
+                use crate::app::{SubagentTodoItem, SubagentTodoStatus};
+
+                tracing::debug!(
+                    "Subagent todo list updated: {} ({} items)",
+                    session_id,
+                    todos.len()
+                );
+
+                self.app_state.update_subagent(&session_id, |task| {
+                    task.todos = todos
+                        .iter()
+                        .map(|(content, status)| {
+                            let status = match status.as_str() {
+                                "in_progress" => SubagentTodoStatus::InProgress,
+                                "completed" => SubagentTodoStatus::Completed,
+                                _ => SubagentTodoStatus::Pending,
+                            };
+                            SubagentTodoItem {
+                                content: content.clone(),
+                                status,
+                            }
+                        })
+                        .collect();
+
+                    // Update activity based on in-progress item
+                    if let Some(in_progress) = task
+                        .todos
+                        .iter()
+                        .find(|t| matches!(t.status, SubagentTodoStatus::InProgress))
+                    {
+                        task.current_activity = in_progress.content.clone();
+                    }
+                });
             }
         }
     }
