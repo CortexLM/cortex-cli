@@ -403,18 +403,6 @@ export function AutoUpdateProvider(props: ParentProps) {
     }
   };
 
-  // Check if we should show release notes on first launch after update
-  const checkFirstLaunchAfterUpdate = () => {
-    const currentVersion = state.currentVersion;
-    const lastShown = state.lastShownVersion;
-    
-    // If current version is different from last shown, show release notes
-    if (currentVersion && currentVersion !== "0.0.0" && currentVersion !== lastShown) {
-      fetchReleaseNotes(currentVersion);
-      setState("showingReleaseNotes", true);
-    }
-  };
-
   // Helpers
   const isUpdateAvailable = () => {
     return state.status.type === "UpdateAvailable";

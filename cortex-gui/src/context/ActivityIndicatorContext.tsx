@@ -370,7 +370,7 @@ export const ActivityIndicatorProvider: ParentComponent = (props) => {
   // Event handler references for cleanup
   const handleLspProgress = (e: CustomEvent) => {
     const { serverId, token, title, message, percentage, done } = e.detail;
-    const taskId = `lsp_${serverId}_${token}`;
+    // taskId reserved for future use or logging: `lsp_${serverId}_${token}`
 
     if (done) {
       // Find and complete the task
@@ -403,7 +403,7 @@ export const ActivityIndicatorProvider: ParentComponent = (props) => {
   // Handle Git operation events
   const handleGitOperation = (e: CustomEvent) => {
     const { operation, status, message, error } = e.detail;
-    const taskId = `git_${operation}_${Date.now()}`;
+    // taskId reserved for future use or logging: `git_${operation}_${Date.now()}`
 
     if (status === "start") {
       createTask({
@@ -480,7 +480,7 @@ export const ActivityIndicatorProvider: ParentComponent = (props) => {
   // Handle auto-update events
   const handleAutoUpdateEvent = (e: CustomEvent) => {
     const { status, progress, version, error } = e.detail;
-    const taskId = "auto_update";
+    // taskId reserved for future use or logging: "auto_update"
 
     if (status === "checking") {
       createTask({

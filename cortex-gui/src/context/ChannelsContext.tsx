@@ -1,5 +1,5 @@
 import { createContext, useContext, ParentProps, onCleanup, createEffect, onMount } from "solid-js";
-import { createStore, produce, SetStoreFunction } from "solid-js/store";
+import { createStore, produce } from "solid-js/store";
 import { useCollab } from "./CollabContext";
 
 // ============================================================================

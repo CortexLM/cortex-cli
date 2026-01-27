@@ -5,7 +5,7 @@
  * external context providers like databases, APIs, and documentation sources.
  */
 
-import { createContext, useContext, ParentProps, onMount, onCleanup, createEffect } from "solid-js";
+import { createContext, useContext, ParentProps, onMount, onCleanup } from "solid-js";
 import { createStore } from "solid-js/store";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
