@@ -1,9 +1,12 @@
 use reqwest::header::{ACCEPT, AUTHORIZATION, CONTENT_TYPE, USER_AGENT};
 
+// Use the actual version from the crate
+const APP_USER_AGENT: &str = concat!("cortex-cli/", env!("CARGO_PKG_VERSION"));
+
 #[tokio::main]
 async fn main() {
     let client = reqwest::Client::builder()
-        .user_agent("cortex-cli/0.1.0")
+        .user_agent(APP_USER_AGENT)
         .timeout(std::time::Duration::from_secs(300))
         .tcp_nodelay(true)
         .build()
@@ -37,7 +40,7 @@ async fn main() {
         .post("https://api.cortex.foundation/v1/responses")
         .header(CONTENT_TYPE, "application/json")
         .header(ACCEPT, "text/event-stream")
-        .header(USER_AGENT, "cortex-cli/0.1.0")
+        .header(USER_AGENT, APP_USER_AGENT)
         .header(
             AUTHORIZATION,
             "Bearer ctx_live_sk_x060S3S0g0N0P2o3a1f370Y1y073t2P2q170K093D3b3y160s2D0k2a3I1l2H0o2",

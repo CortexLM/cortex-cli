@@ -197,6 +197,13 @@ pub fn merge_configs(global: ConfigToml, project: Option<ConfigToml>) -> ConfigT
 
         // Model aliases: additive merge (project overrides global for same alias)
         model_aliases: merge_hash_maps(global.model_aliases, project.model_aliases),
+
+        // Session security: project overrides global
+        session_security: if project.session_security.encrypt_at_rest {
+            project.session_security
+        } else {
+            global.session_security
+        },
     }
 }
 

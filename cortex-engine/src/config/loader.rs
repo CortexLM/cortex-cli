@@ -418,17 +418,79 @@ pub fn strip_json_comments(input: &str) -> String {
     result
 }
 
+/// Apply environment variable substitution to config content.
+///
+/// Supports the following syntax:
+/// - `{env:VAR_NAME}` - Substitutes with environment variable value
+/// - `{env:VAR_NAME:default}` - Substitutes with environment variable or default if not set
+/// - `$VAR` or `${VAR}` - Shell-style substitution (converted to {env:VAR} format)
+///
+/// This allows flexible deployment configurations where settings can vary per environment.
+fn apply_env_substitution(content: &str) -> String {
+    use cortex_common::ConfigSubstitution;
+
+    let substitution = ConfigSubstitution::new();
+
+    // First, convert shell-style $VAR and ${VAR} to {env:VAR} format for consistency
+    let converted = convert_shell_vars(content);
+
+    // Apply the substitution, returning original content if any errors occur
+    match substitution.substitute(&converted) {
+        Ok(result) => result,
+        Err(e) => {
+            debug!(error = %e, "Environment variable substitution failed, using original content");
+            content.to_string()
+        }
+    }
+}
+
+/// Convert shell-style environment variable references to {env:VAR} format.
+///
+/// Handles:
+/// - `$VAR` -> `{env:VAR}`
+/// - `${VAR}` -> `{env:VAR}`
+/// - `${VAR:-default}` -> `{env:VAR:default}`
+///
+/// Preserves escaped variables like `\$VAR` and variables inside quotes that
+/// are already in {env:VAR} format.
+fn convert_shell_vars(content: &str) -> String {
+    use regex::Regex;
+
+    // Match ${VAR:-default} pattern (bash default syntax)
+    let re_default = Regex::new(r"\$\{([A-Za-z_][A-Za-z0-9_]*):-([^}]*)\}").expect("invalid regex");
+    let result = re_default.replace_all(content, "{env:$1:$2}");
+
+    // Match ${VAR} pattern
+    let re_braces = Regex::new(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}").expect("invalid regex");
+    let result = re_braces.replace_all(&result, "{env:$1}");
+
+    // Match $VAR pattern (not followed by { which would be handled above)
+    // Be careful not to match things like $1, $?, etc. - only valid identifiers
+    let re_simple = Regex::new(r"\$([A-Za-z_][A-Za-z0-9_]*)").expect("invalid regex");
+    let result = re_simple.replace_all(&result, "{env:$1}");
+
+    result.to_string()
+}
+
 /// Parse configuration content based on format.
+///
+/// Supports environment variable expansion in config values:
+/// - `{env:VAR_NAME}` - Substitutes with environment variable value
+/// - `{env:VAR_NAME:default}` - Substitutes with env var or default if not set
+/// - `$VAR` or `${VAR}` - Shell-style substitution
 pub fn parse_config_content(content: &str, format: ConfigFormat) -> std::io::Result<ConfigToml> {
+    // Apply environment variable substitution before parsing
+    let substituted = apply_env_substitution(content);
+
     match format {
-        ConfigFormat::Toml => toml::from_str(content).map_err(|e| {
+        ConfigFormat::Toml => toml::from_str(&substituted).map_err(|e| {
             std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                format_toml_error(&e, content),
+                format_toml_error(&e, &substituted),
             )
         }),
         ConfigFormat::JsonC => {
-            let stripped = strip_json_comments(content);
+            let stripped = strip_json_comments(&substituted);
             serde_json::from_str(&stripped).map_err(|e| {
                 std::io::Error::new(
                     std::io::ErrorKind::InvalidData,

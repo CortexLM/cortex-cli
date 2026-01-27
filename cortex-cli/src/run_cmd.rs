@@ -147,8 +147,18 @@ pub struct RunCli {
     pub seed: Option<u64>,
 
     /// Send a desktop notification when the task completes.
+    /// Equivalent to --notify-on-success --notify-on-error.
     #[arg(short = 'n', long = "notification")]
     pub notification: bool,
+
+    /// Send a desktop notification only on successful completion.
+    #[arg(long = "notify-on-success")]
+    pub notify_on_success: bool,
+
+    /// Send a desktop notification only when the task fails.
+    /// Useful for background tasks where you only want to be alerted on errors.
+    #[arg(long = "notify-on-error")]
+    pub notify_on_error: bool,
 
     /// Stream output as it arrives (default behavior).
     /// Use --no-stream to buffer and wait for the complete response.
@@ -1093,7 +1103,18 @@ impl RunCli {
                     final_message.push_str(&delta.delta);
                 }
                 EventMsg::ExecCommandBegin(cmd_begin) => {
-                    if !is_json && is_terminal && !self.quiet && !self.no_progress {
+                    // Hide progress indicators when:
+                    // - JSON output mode
+                    // - Not a terminal
+                    // - Quiet mode
+                    // - Progress disabled
+                    // - Streaming disabled (non-streaming mode implies waiting for complete response)
+                    if !is_json
+                        && is_terminal
+                        && !self.quiet
+                        && !self.no_progress
+                        && streaming_enabled
+                    {
                         let display = get_tool_display("bash");
                         let title = cmd_begin.command.join(" ");
                         println!(
@@ -1123,7 +1144,13 @@ impl RunCli {
                     }
                 }
                 EventMsg::McpToolCallBegin(mcp_begin) => {
-                    if !is_json && is_terminal && !self.quiet && !self.no_progress {
+                    // Hide progress indicators in non-streaming mode
+                    if !is_json
+                        && is_terminal
+                        && !self.quiet
+                        && !self.no_progress
+                        && streaming_enabled
+                    {
                         let display = get_tool_display(&mcp_begin.invocation.tool);
                         println!(
                             "{}|{} {:<7} {}{}",
@@ -1284,8 +1311,16 @@ impl RunCli {
         }
 
         // Send desktop notification if requested
-        if self.notification {
-            send_notification(&session_id, !error_occurred)?;
+        // --notification implies both success and error notifications
+        // --notify-on-success sends notification only on success
+        // --notify-on-error sends notification only on error
+        let should_notify_success = self.notification || self.notify_on_success;
+        let should_notify_error = self.notification || self.notify_on_error;
+
+        if error_occurred && should_notify_error {
+            send_notification(&session_id, false)?;
+        } else if !error_occurred && should_notify_success {
+            send_notification(&session_id, true)?;
         }
 
         // Share session if requested
