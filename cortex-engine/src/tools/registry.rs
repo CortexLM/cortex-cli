@@ -843,7 +843,7 @@ impl ToolRegistry {
                 let mut result =
                     format!("Found {} symbol(s) matching '{}':\n\n", lines.len(), query);
                 for line in lines {
-                    result.push_str(&format!("📌 {line}\n"));
+                    result.push_str(&format!("> {line}\n"));
                 }
 
                 Ok(ToolResult::success(result))

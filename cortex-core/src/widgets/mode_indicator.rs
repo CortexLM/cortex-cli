@@ -39,9 +39,9 @@ impl DisplayMode {
     /// Get the indicator emoji/icon.
     pub fn indicator(&self) -> &'static str {
         match self {
-            DisplayMode::Build => "🔨",
-            DisplayMode::Plan => "📋",
-            DisplayMode::Spec => "📝",
+            DisplayMode::Build => "[B]",
+            DisplayMode::Plan => "[P]",
+            DisplayMode::Spec => "[S]",
         }
     }
 

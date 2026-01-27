@@ -144,23 +144,23 @@ impl ProgressEvent {
                 description,
                 ..
             } => {
-                format!("🚀 Spawned {} subagent: {}", agent_type, description)
+                format!("Spawned {} subagent: {}", agent_type, description)
             }
             Self::StatusChanged { new_status, .. } => {
-                format!("📊 Status: {}", new_status)
+                format!("Status: {}", new_status)
             }
             Self::Thinking { turn_number, .. } => {
-                format!("🤔 Thinking (turn {})", turn_number)
+                format!("Thinking (turn {})", turn_number)
             }
             Self::TextOutput { content, .. } => {
                 if content.len() > 100 {
-                    format!("💬 {}...", &content[..100])
+                    format!("{}...", &content[..100])
                 } else {
-                    format!("💬 {}", content)
+                    format!("{}", content)
                 }
             }
             Self::ToolCallStarted { tool_name, .. } => {
-                format!("🔧 Calling: {}", tool_name)
+                format!("Calling: {}", tool_name)
             }
             Self::ToolCallCompleted {
                 tool_name,
@@ -181,7 +181,7 @@ impl ProgressEvent {
             Self::FileModified {
                 path, operation, ..
             } => {
-                format!("📝 {} {}", operation, path)
+                format!("{} {}", operation, path)
             }
             Self::TurnCompleted {
                 turn_number,
@@ -189,7 +189,7 @@ impl ProgressEvent {
                 ..
             } => {
                 format!(
-                    "✅ Turn {} complete ({} tool calls)",
+                    "Turn {} complete ({} tool calls)",
                     turn_number, tool_calls_count
                 )
             }
@@ -200,21 +200,21 @@ impl ProgressEvent {
                 ..
             } => {
                 format!(
-                    "🏁 Completed: {} turns, {} tool calls, {}ms",
+                    "Completed: {} turns, {} tool calls, {}ms",
                     total_turns, total_tool_calls, duration_ms
                 )
             }
             Self::Failed { error, .. } => {
-                format!("❌ Failed: {}", error)
+                format!("Failed: {}", error)
             }
             Self::Cancelled { reason, .. } => {
-                format!("🛑 Cancelled: {}", reason)
+                format!("Cancelled: {}", reason)
             }
             Self::Info { message, .. } => {
-                format!("ℹ️ {}", message)
+                format!("Info: {}", message)
             }
             Self::Warning { message, .. } => {
-                format!("⚠️ {}", message)
+                format!("Warning: {}", message)
             }
         }
     }

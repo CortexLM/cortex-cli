@@ -29,9 +29,9 @@ impl ShareResult {
     pub fn message(&self) -> String {
         match self {
             ShareResult::Created { url, expires } => {
-                format!("🔗 Share URL: {}\nExpires: {}", url, expires)
+                format!("Share URL: {}\nExpires: {}", url, expires)
             }
-            ShareResult::Error(e) => format!("❌ Failed to create share link: {}", e),
+            ShareResult::Error(e) => format!("Error: Failed to create share link: {}", e),
         }
     }
 }

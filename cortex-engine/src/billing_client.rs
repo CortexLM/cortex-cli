@@ -454,7 +454,7 @@ pub fn format_billing_status(subscription: &SubscriptionInfo, usage: &UsageSumma
 
     // Plan info
     lines.push(format!(
-        "📋 Plan: {} (${:.2}/month)",
+        "Plan: {} (${:.2}/month)",
         subscription.plan.name, subscription.plan.price_usd_monthly
     ));
     lines.push(format!(
@@ -472,7 +472,7 @@ pub fn format_billing_status(subscription: &SubscriptionInfo, usage: &UsageSumma
     lines.push(String::new());
 
     // Usage summary
-    lines.push("📊 Current Usage:".to_string());
+    lines.push("Current Usage:".to_string());
     lines.push(format!(
         "   Tokens: {} (in: {}, out: {})",
         format_number(usage.total_tokens),
@@ -489,7 +489,7 @@ pub fn format_billing_status(subscription: &SubscriptionInfo, usage: &UsageSumma
     // Quota info if present
     if let Some(ref quota) = usage.quota {
         lines.push(String::new());
-        lines.push("📈 Quota:".to_string());
+        lines.push("Quota:".to_string());
         if let Some(remaining) = quota.tokens_remaining {
             lines.push(format!(
                 "   Credits remaining: {} tokens ({:.1}% used)",
@@ -512,12 +512,12 @@ pub fn format_usage_breakdown(models: &[ModelUsage], query: &Option<UsageQuery>)
     // Header with date range if specified
     if let Some(q) = query {
         if let (Some(start), Some(end)) = (&q.start_date, &q.end_date) {
-            lines.push(format!("📊 Usage from {} to {}:", start, end));
+            lines.push(format!("Usage from {} to {}:", start, end));
         } else {
-            lines.push("📊 Usage for current billing period:".to_string());
+            lines.push("Usage for current billing period:".to_string());
         }
     } else {
-        lines.push("📊 Usage for current billing period:".to_string());
+        lines.push("Usage for current billing period:".to_string());
     }
     lines.push(String::new());
 
@@ -571,11 +571,11 @@ pub fn format_usage_breakdown(models: &[ModelUsage], query: &Option<UsageQuery>)
 /// Formats subscription status for display.
 fn format_status(status: &str) -> String {
     match status {
-        "active" => "✅ Active".to_string(),
-        "trialing" => "🆓 Trial".to_string(),
-        "past_due" => "⚠️ Past Due".to_string(),
-        "canceled" => "❌ Canceled".to_string(),
-        "incomplete" => "⏳ Incomplete".to_string(),
+        "active" => "Active".to_string(),
+        "trialing" => "Trial".to_string(),
+        "past_due" => "[!] Past Due".to_string(),
+        "canceled" => "[X] Canceled".to_string(),
+        "incomplete" => "[~] Incomplete".to_string(),
         _ => status.to_string(),
     }
 }

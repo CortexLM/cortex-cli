@@ -52,10 +52,10 @@ impl ModeKind {
     /// Get the icon/symbol for this mode.
     pub fn icon(&self) -> &str {
         match self {
-            ModeKind::Plan => "📋",
-            ModeKind::Code => "💻",
-            ModeKind::Pair => "👥",
-            ModeKind::Execute => "⚡",
+            ModeKind::Plan => "[P]",
+            ModeKind::Code => "[C]",
+            ModeKind::Pair => "[2]",
+            ModeKind::Execute => "[E]",
         }
     }
 

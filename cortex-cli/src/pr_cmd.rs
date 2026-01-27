@@ -179,7 +179,7 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     validate_branch_name(&branch_name)?;
     validate_refspec(&refspec)?;
 
-    println!("📥 Fetching PR #{}...", pr_number);
+    println!("Fetching PR #{}...", pr_number);
 
     // SECURITY: Arguments are passed as separate array elements, not interpolated into a string
     let fetch_output = Command::new("git")
@@ -193,7 +193,7 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     }
 
     // Checkout the branch
-    println!("📂 Checking out branch '{}'...", branch_name);
+    println!("Checking out branch '{}'...", branch_name);
 
     let checkout_args = if args.force {
         vec!["checkout", "-f", &branch_name]
@@ -244,7 +244,7 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
 
     println!();
     println!(
-        "✅ Checked out PR #{} to branch '{}' from '{}:{}'",
+        "Checked out PR #{} to branch '{}' from '{}:{}'",
         pr_number, branch_name, pr_info.author, pr_info.head_branch
     );
     println!();

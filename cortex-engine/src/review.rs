@@ -507,10 +507,10 @@ impl Severity {
     /// Get emoji.
     pub fn emoji(&self) -> &'static str {
         match self {
-            Self::Info => "ℹ️",
-            Self::Warning => "⚠️",
-            Self::Error => "❌",
-            Self::Critical => "🚨",
+            Self::Info => "[I]",
+            Self::Warning => "[W]",
+            Self::Error => "[E]",
+            Self::Critical => "[!]",
         }
     }
 }

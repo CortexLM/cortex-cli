@@ -34,7 +34,7 @@ pub fn build_sessions_selector(
                 &session.id
             };
 
-            let icon = if is_current { '▶' } else { '📝' };
+            let icon = if is_current { '>' } else { '-' };
 
             InteractiveItem::new(&session.id, title)
                 .with_icon(icon)
@@ -48,7 +48,7 @@ pub fn build_sessions_selector(
     items.insert(
         0,
         InteractiveItem::new("__new__", "+ New Session")
-            .with_icon('✨')
+            .with_icon('+')
             .with_description("Start a fresh conversation")
             .with_shortcut('n'),
     );

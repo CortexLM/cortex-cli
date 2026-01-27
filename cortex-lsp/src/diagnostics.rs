@@ -31,7 +31,7 @@ impl DiagnosticSeverity {
             DiagnosticSeverity::Error => "✗",
             DiagnosticSeverity::Warning => "⚠",
             DiagnosticSeverity::Information => "ℹ",
-            DiagnosticSeverity::Hint => "💡",
+            DiagnosticSeverity::Hint => "[?]",
         }
     }
 

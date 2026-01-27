@@ -10,21 +10,21 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
     // Add global actions first (separated from servers)
     items.push(
         InteractiveItem::new("__add__", "Add MCP Server")
-            .with_icon('➕')
+            .with_icon('+')
             .with_description("Configure a new server (stdio, HTTP, or from registry)")
             .with_shortcut('a'),
     );
 
     items.push(
         InteractiveItem::new("__tools__", "View All Tools")
-            .with_icon('🔧')
+            .with_icon('T')
             .with_description("List tools from all running servers")
             .with_shortcut('t'),
     );
 
     items.push(
         InteractiveItem::new("__reload__", "Reload All Servers")
-            .with_icon('🔄')
+            .with_icon('R')
             .with_description("Restart all MCP servers")
             .with_shortcut('r'),
     );
@@ -32,17 +32,17 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
     // Add separator if there are servers
     if !servers.is_empty() {
         items.push(
-            InteractiveItem::new("__sep_servers__", "─── Configured Servers ───").as_separator(),
+            InteractiveItem::new("__sep_servers__", "--- Configured Servers ---").as_separator(),
         );
     }
 
     // Add server entries
     for server in servers {
         let (icon, status_text) = match server.status {
-            McpStatus::Running => ('🟢', "running"),
-            McpStatus::Starting => ('🟡', "starting"),
-            McpStatus::Stopped => ('⚫', "stopped"),
-            McpStatus::Error => ('🔴', "error"),
+            McpStatus::Running => ('*', "running"),
+            McpStatus::Starting => ('~', "starting"),
+            McpStatus::Stopped => ('-', "stopped"),
+            McpStatus::Error => ('!', "error"),
         };
 
         let description = format!("{} - {} tools", status_text, server.tool_count);
@@ -71,7 +71,7 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
     InteractiveState::new(title, items, InteractiveAction::McpServerAction)
         .with_search()
         .with_hints(vec![
-            ("↑↓".to_string(), "navigate".to_string()),
+            ("Up/Down".to_string(), "navigate".to_string()),
             ("Enter".to_string(), "select".to_string()),
             ("/".to_string(), "search".to_string()),
             ("Esc".to_string(), "close".to_string()),
@@ -86,19 +86,19 @@ pub fn build_mcp_server_actions(server: &McpServerInfo) -> InteractiveState {
         McpStatus::Running | McpStatus::Starting => {
             items.push(
                 InteractiveItem::new("stop", "Stop Server")
-                    .with_icon('⏹')
+                    .with_icon('x')
                     .with_shortcut('s'),
             );
             items.push(
                 InteractiveItem::new("restart", "Restart Server")
-                    .with_icon('🔄')
+                    .with_icon('R')
                     .with_shortcut('r'),
             );
         }
         McpStatus::Stopped | McpStatus::Error => {
             items.push(
                 InteractiveItem::new("start", "Start Server")
-                    .with_icon('▶')
+                    .with_icon('>')
                     .with_shortcut('s'),
             );
         }
@@ -107,20 +107,20 @@ pub fn build_mcp_server_actions(server: &McpServerInfo) -> InteractiveState {
     if server.requires_auth {
         items.push(
             InteractiveItem::new("auth", "Configure Authentication")
-                .with_icon('🔑')
+                .with_icon('K')
                 .with_shortcut('a'),
         );
     }
 
     items.push(
         InteractiveItem::new("logs", "View Logs")
-            .with_icon('📋')
+            .with_icon('L')
             .with_shortcut('l'),
     );
 
     items.push(
         InteractiveItem::new("remove", "Remove Server")
-            .with_icon('🗑')
+            .with_icon('X')
             .with_shortcut('d')
             .with_description("Remove this server from configuration"),
     );

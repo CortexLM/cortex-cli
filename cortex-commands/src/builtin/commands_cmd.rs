@@ -178,7 +178,7 @@ impl CommandsCommand {
 
         // Group by project/global
         if result.has_project_commands {
-            output.push_str("📁 Project Commands:\n");
+            output.push_str("Project Commands:\n");
             for cmd in result.commands.iter().filter(|c| c.is_project_local) {
                 output.push_str(&format!("  /{:<16} {}\n", cmd.name, cmd.description));
             }

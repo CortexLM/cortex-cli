@@ -194,7 +194,7 @@ impl ModelsModal {
         }
 
         let query = self.list.search_query();
-        let icon = "🔍 ";
+        let icon = "> ";
         let bracket_open = "[";
         let bracket_close = "]";
 

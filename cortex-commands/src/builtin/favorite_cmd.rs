@@ -23,12 +23,12 @@ impl FavoriteResult {
     pub fn message(&self) -> String {
         match self {
             FavoriteResult::Toggled { is_favorite: true } => {
-                "⭐ Session marked as favorite".to_string()
+                "Session marked as favorite".to_string()
             }
             FavoriteResult::Toggled { is_favorite: false } => {
                 "Session removed from favorites".to_string()
             }
-            FavoriteResult::Error(e) => format!("❌ Failed to toggle favorite: {}", e),
+            FavoriteResult::Error(e) => format!("Error: Failed to toggle favorite: {}", e),
         }
     }
 
@@ -45,7 +45,7 @@ mod tests {
     #[test]
     fn test_favorite_result_messages() {
         let added = FavoriteResult::Toggled { is_favorite: true };
-        assert!(added.message().contains("⭐"));
+        assert!(added.message().contains("marked as favorite"));
         assert!(added.is_success());
 
         let removed = FavoriteResult::Toggled { is_favorite: false };
