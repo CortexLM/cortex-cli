@@ -59,6 +59,14 @@ pub enum ToolEvent {
         error: String,
         duration: std::time::Duration,
     },
+    /// Subagent todo list was updated (from TodoWrite tool).
+    /// Used to update the UI's SubagentTaskDisplay with real-time todo progress.
+    TodoUpdated {
+        /// Session ID of the subagent (e.g., "subagent_<tool_call_id>")
+        session_id: String,
+        /// Todo items: (content, status) where status is "pending", "in_progress", or "completed"
+        todos: Vec<(String, String)>,
+    },
 }
 
 /// Events from subagent executions.
