@@ -296,29 +296,44 @@ impl CommandPaletteState {
         self.cursor_pos = self.query.len();
     }
 
-    /// Moves selection up.
+    /// Moves selection up with wrap-around.
     pub fn select_prev(&mut self) {
         let total = self.total_display_count();
-        if total > 0 && self.selected_index > 0 {
+        if total == 0 {
+            return;
+        }
+        if self.selected_index > 0 {
             self.selected_index -= 1;
-
             // Adjust scroll if needed
             if self.selected_index < self.scroll_offset {
                 self.scroll_offset = self.selected_index;
             }
+        } else {
+            // Wrap to last item
+            self.selected_index = total - 1;
+            // Scroll to show last items
+            if total > self.visible_count {
+                self.scroll_offset = total - self.visible_count;
+            }
         }
     }
 
-    /// Moves selection down.
+    /// Moves selection down with wrap-around.
     pub fn select_next(&mut self) {
         let total = self.total_display_count();
-        if total > 0 && self.selected_index < total.saturating_sub(1) {
+        if total == 0 {
+            return;
+        }
+        if self.selected_index < total.saturating_sub(1) {
             self.selected_index += 1;
-
             // Adjust scroll if needed
             if self.selected_index >= self.scroll_offset + self.visible_count {
                 self.scroll_offset = self.selected_index.saturating_sub(self.visible_count - 1);
             }
+        } else {
+            // Wrap to first item
+            self.selected_index = 0;
+            self.scroll_offset = 0;
         }
     }
 

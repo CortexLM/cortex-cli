@@ -141,8 +141,20 @@ pub fn format_bytes(bytes: u64) -> String {
     }
 }
 
-/// Read a file to string.
+/// Read a file to string with normalized line endings.
+///
+/// This function reads the file content and normalizes Windows CRLF line
+/// endings to Unix LF, ensuring consistent handling across platforms.
 pub async fn read_string(path: impl AsRef<Path>) -> Result<String> {
+    let content = fs::read_to_string(path.as_ref()).await?;
+    // Normalize CRLF to LF for consistent cross-platform handling
+    Ok(content.replace("\r\n", "\n").replace('\r', "\n"))
+}
+
+/// Read a file to string without line ending normalization.
+///
+/// Use this when you need to preserve the original line endings.
+pub async fn read_string_raw(path: impl AsRef<Path>) -> Result<String> {
     fs::read_to_string(path.as_ref()).await.map_err(Into::into)
 }
 

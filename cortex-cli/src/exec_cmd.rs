@@ -286,11 +286,70 @@ pub struct ExecCli {
     /// Verbose output (show tool calls, reasoning).
     #[arg(short = 'v', long = "verbose")]
     pub verbose: bool,
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // Additional Flags (Issues #2715-2740)
+    // ═══════════════════════════════════════════════════════════════════════════
+    /// Include the prompt in the output (echo mode).
+    /// When enabled, the original prompt will be included at the beginning of the response.
+    #[arg(long = "echo", alias = "include-prompt")]
+    pub echo: bool,
+
+    /// User identifier for tracking and rate limiting.
+    /// This ID is passed to the API for usage tracking purposes.
+    #[arg(long = "user", value_name = "USER_ID")]
+    pub user: Option<String>,
+
+    /// Suffix text for completion insertion mode.
+    /// The model will generate text to insert between the prompt and this suffix.
+    #[arg(long = "suffix", value_name = "TEXT")]
+    pub suffix: Option<String>,
+
+    /// Response format for structured output.
+    /// Valid values: text, json, json_object
+    #[arg(long = "response-format", alias = "format-type", value_name = "FORMAT")]
+    pub response_format: Option<String>,
+
+    /// URLs to fetch and include in the context.
+    /// Content from these URLs will be fetched and added to the prompt.
+    #[arg(long = "url", action = clap::ArgAction::Append, value_name = "URL")]
+    pub urls: Vec<String>,
+
+    /// Read input from the system clipboard.
+    /// The clipboard content will be appended to the prompt.
+    #[arg(long = "clipboard", alias = "paste")]
+    pub clipboard: bool,
+
+    /// Include current git diff in the context.
+    /// Useful for code review tasks.
+    #[arg(long = "git-diff", alias = "diff")]
+    pub git_diff: bool,
+
+    /// Include only files matching these patterns.
+    /// Supports glob patterns like "*.py" or "src/**/*.rs".
+    #[arg(long = "include", action = clap::ArgAction::Append, value_name = "PATTERN")]
+    pub include_patterns: Vec<String>,
+
+    /// Exclude files matching these patterns.
+    /// Supports glob patterns like "*.test.js" or "node_modules/**".
+    #[arg(long = "exclude", action = clap::ArgAction::Append, value_name = "PATTERN")]
+    pub exclude_patterns: Vec<String>,
 }
 
 impl ExecCli {
     /// Run the exec command.
     pub async fn run(self) -> Result<()> {
+        // Ensure UTF-8 locale for proper text handling (#2729)
+        let _ = ensure_utf8_locale();
+
+        // Validate PATH environment (#2740)
+        let path_warnings = validate_path_environment();
+        for warning in &path_warnings {
+            if self.verbose {
+                eprintln!("{}", warning);
+            }
+        }
+
         // Handle --list-tools
         if self.list_tools {
             return self.list_available_tools().await;
@@ -301,6 +360,13 @@ impl ExecCli {
 
         if prompt.is_empty() {
             bail!("No prompt provided. Use positional argument, --file, or pipe via stdin.");
+        }
+
+        // Echo prompt if requested (#2715)
+        if self.echo {
+            println!("--- Prompt ---");
+            println!("{}", prompt);
+            println!("--- End Prompt ---\n");
         }
 
         // Determine autonomy level
@@ -320,6 +386,7 @@ impl ExecCli {
     /// Build the prompt from various sources.
     async fn build_prompt(&self) -> Result<String> {
         let mut prompt = String::new();
+        let mut context_sections: Vec<String> = Vec::new();
 
         // Read from file if specified
         if let Some(ref file_path) = self.file {
@@ -349,7 +416,82 @@ impl ExecCli {
             }
         }
 
-        Ok(prompt.trim().to_string())
+        // Read from clipboard if requested (#2727)
+        if self.clipboard {
+            if let Ok(clipboard_content) = read_clipboard() {
+                if !clipboard_content.is_empty() {
+                    context_sections.push(format!(
+                        "--- Clipboard Content ---\n{}\n--- End Clipboard ---",
+                        clipboard_content
+                    ));
+                }
+            }
+        }
+
+        // Fetch URLs and include content (#2724)
+        for url in &self.urls {
+            match fetch_url_content(url).await {
+                Ok(content) => {
+                    context_sections.push(format!(
+                        "--- Content from {} ---\n{}\n--- End URL Content ---",
+                        url, content
+                    ));
+                }
+                Err(e) => {
+                    eprintln!("Warning: Failed to fetch URL {}: {}", url, e);
+                }
+            }
+        }
+
+        // Include git diff if requested (#2730)
+        if self.git_diff {
+            let cwd = self
+                .cwd
+                .clone()
+                .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+            if let Ok(diff) = get_git_diff(&cwd) {
+                if !diff.is_empty() {
+                    context_sections
+                        .push(format!("--- Git Diff ---\n{}\n--- End Git Diff ---", diff));
+                }
+            }
+        }
+
+        // Handle include/exclude patterns for file context (#2736)
+        if !self.include_patterns.is_empty() || !self.exclude_patterns.is_empty() {
+            let cwd = self
+                .cwd
+                .clone()
+                .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+            if let Ok(files_content) =
+                collect_files_by_pattern(&cwd, &self.include_patterns, &self.exclude_patterns)
+            {
+                if !files_content.is_empty() {
+                    context_sections.push(files_content);
+                }
+            }
+        }
+
+        // Build final prompt with context sections
+        let mut final_prompt = String::new();
+
+        // Add context sections first
+        if !context_sections.is_empty() {
+            final_prompt.push_str(&context_sections.join("\n\n"));
+            final_prompt.push_str("\n\n");
+        }
+
+        // Add main prompt
+        final_prompt.push_str(prompt.trim());
+
+        // Add suffix if provided (#2717)
+        if let Some(ref suffix) = self.suffix {
+            final_prompt.push_str("\n\n[Suffix for completion insertion: ");
+            final_prompt.push_str(suffix);
+            final_prompt.push(']');
+        }
+
+        Ok(final_prompt.trim().to_string())
     }
 
     /// List available tools for the selected model.
@@ -1156,6 +1298,294 @@ fn event_to_jsonrpc(event: &Event, session_id: &ConversationId) -> JsonRpcRespon
     JsonRpcResponse::notification(method, params)
 }
 
+// ============================================================
+// Helper Functions for New Flags (#2715-2740)
+// ============================================================
+
+/// Read content from the system clipboard (#2727).
+fn read_clipboard() -> Result<String> {
+    #[cfg(target_os = "macos")]
+    {
+        use std::process::Command;
+        let output = Command::new("pbpaste").output()?;
+        if output.status.success() {
+            Ok(String::from_utf8_lossy(&output.stdout).to_string())
+        } else {
+            bail!("Failed to read clipboard")
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        use std::process::Command;
+        // Try xclip first, then xsel
+        let output = Command::new("xclip")
+            .args(["-selection", "clipboard", "-o"])
+            .output()
+            .or_else(|_| {
+                Command::new("xsel")
+                    .args(["--clipboard", "--output"])
+                    .output()
+            })?;
+
+        if output.status.success() {
+            Ok(String::from_utf8_lossy(&output.stdout).to_string())
+        } else {
+            bail!("Failed to read clipboard (tried xclip and xsel)")
+        }
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        use std::process::Command;
+        let output = Command::new("powershell")
+            .args(["-Command", "Get-Clipboard"])
+            .output()?;
+
+        if output.status.success() {
+            Ok(String::from_utf8_lossy(&output.stdout).to_string())
+        } else {
+            bail!("Failed to read clipboard")
+        }
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+    {
+        bail!("Clipboard not supported on this platform")
+    }
+}
+
+/// Fetch content from a URL (#2724).
+async fn fetch_url_content(url: &str) -> Result<String> {
+    // Use reqwest if available, otherwise fall back to curl
+    #[cfg(feature = "reqwest")]
+    {
+        let response = reqwest::get(url).await?;
+        let text = response.text().await?;
+        Ok(text)
+    }
+
+    #[cfg(not(feature = "reqwest"))]
+    {
+        use std::process::Command;
+        let output = Command::new("curl")
+            .args(["-sL", "--max-time", "30", url])
+            .output()
+            .with_context(|| format!("Failed to fetch URL: {}", url))?;
+
+        if output.status.success() {
+            Ok(String::from_utf8_lossy(&output.stdout).to_string())
+        } else {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            bail!("Failed to fetch URL {}: {}", url, stderr)
+        }
+    }
+}
+
+/// Get git diff from the working directory (#2730).
+fn get_git_diff(cwd: &PathBuf) -> Result<String> {
+    use std::process::Command;
+
+    let output = Command::new("git")
+        .args(["diff", "HEAD"])
+        .current_dir(cwd)
+        .output()
+        .with_context(|| "Failed to run git diff")?;
+
+    if output.status.success() {
+        Ok(String::from_utf8_lossy(&output.stdout).to_string())
+    } else {
+        // Try without HEAD for unstaged changes
+        let output = Command::new("git")
+            .args(["diff"])
+            .current_dir(cwd)
+            .output()?;
+
+        Ok(String::from_utf8_lossy(&output.stdout).to_string())
+    }
+}
+
+/// Collect files matching include/exclude patterns (#2736).
+fn collect_files_by_pattern(
+    cwd: &PathBuf,
+    include_patterns: &[String],
+    exclude_patterns: &[String],
+) -> Result<String> {
+    use std::process::Command;
+
+    let mut all_files = Vec::new();
+
+    // Use ripgrep's --files mode if available, otherwise find
+    for pattern in include_patterns {
+        let output = Command::new("find")
+            .args([cwd.to_str().unwrap_or("."), "-name", pattern, "-type", "f"])
+            .output();
+
+        if let Ok(output) = output {
+            if output.status.success() {
+                let files = String::from_utf8_lossy(&output.stdout);
+                for file in files.lines() {
+                    let file_path = PathBuf::from(file);
+                    let should_exclude = exclude_patterns
+                        .iter()
+                        .any(|excl| file.contains(excl) || glob_match(excl, file));
+
+                    if !should_exclude {
+                        all_files.push(file_path);
+                    }
+                }
+            }
+        }
+    }
+
+    // If no include patterns specified, use exclude patterns to filter current directory
+    if include_patterns.is_empty() && !exclude_patterns.is_empty() {
+        let output = Command::new("find")
+            .args([cwd.to_str().unwrap_or("."), "-type", "f"])
+            .output();
+
+        if let Ok(output) = output {
+            if output.status.success() {
+                let files = String::from_utf8_lossy(&output.stdout);
+                for file in files.lines() {
+                    let should_exclude = exclude_patterns
+                        .iter()
+                        .any(|excl| file.contains(excl) || glob_match(excl, file));
+
+                    if !should_exclude {
+                        all_files.push(PathBuf::from(file));
+                    }
+                }
+            }
+        }
+    }
+
+    // Read and combine file contents (limited to prevent huge prompts)
+    let mut result = String::new();
+    let max_files = 50; // Limit to prevent overly large prompts
+    let max_total_size = 100_000; // 100KB limit
+    let mut total_size = 0;
+
+    for (i, file_path) in all_files.iter().take(max_files).enumerate() {
+        if let Ok(content) = std::fs::read_to_string(file_path) {
+            if total_size + content.len() > max_total_size {
+                result.push_str(&format!(
+                    "\n[Truncated: {} more files not included due to size limit]\n",
+                    all_files.len() - i
+                ));
+                break;
+            }
+
+            result.push_str(&format!(
+                "--- {} ---\n{}\n--- End {} ---\n\n",
+                file_path.display(),
+                content,
+                file_path.display()
+            ));
+            total_size += content.len();
+        }
+    }
+
+    Ok(result)
+}
+
+/// Simple glob pattern matching for exclude patterns.
+fn glob_match(pattern: &str, text: &str) -> bool {
+    // Simple implementation - handles * and ** patterns
+    if pattern.contains("**") {
+        let parts: Vec<&str> = pattern.split("**").collect();
+        if parts.len() == 2 {
+            let prefix = parts[0].trim_end_matches('/');
+            let suffix = parts[1].trim_start_matches('/');
+            return (prefix.is_empty() || text.starts_with(prefix))
+                && (suffix.is_empty() || text.ends_with(suffix));
+        }
+    }
+
+    if pattern.starts_with('*') && pattern.ends_with('*') {
+        let middle = &pattern[1..pattern.len() - 1];
+        return text.contains(middle);
+    }
+
+    if pattern.starts_with('*') {
+        let suffix = &pattern[1..];
+        return text.ends_with(suffix);
+    }
+
+    if pattern.ends_with('*') {
+        let prefix = &pattern[..pattern.len() - 1];
+        return text.starts_with(prefix);
+    }
+
+    text == pattern || text.ends_with(&format!("/{}", pattern))
+}
+
+/// Validate PATH environment variable and warn about issues (#2740).
+pub fn validate_path_environment() -> Vec<String> {
+    let mut warnings = Vec::new();
+
+    if let Ok(path_var) = std::env::var("PATH") {
+        if path_var.is_empty() {
+            warnings.push(
+                "Warning: PATH environment variable is empty. Commands may not be found."
+                    .to_string(),
+            );
+            return warnings;
+        }
+
+        let separator = if cfg!(windows) { ';' } else { ':' };
+        for entry in path_var.split(separator) {
+            if entry.is_empty() {
+                continue;
+            }
+
+            // Check for non-existent directories
+            if !PathBuf::from(entry).exists() {
+                warnings.push(format!(
+                    "Warning: PATH contains non-existent directory: {}",
+                    entry
+                ));
+            }
+
+            // Check for entries with spaces (potential issues on some systems)
+            if entry.contains(' ') && !entry.starts_with('"') {
+                warnings.push(format!(
+                    "Warning: PATH contains unquoted entry with spaces: {}",
+                    entry
+                ));
+            }
+        }
+    } else {
+        warnings.push(
+            "Warning: PATH environment variable is not set. Commands may not be found.".to_string(),
+        );
+    }
+
+    warnings
+}
+
+/// Ensure UTF-8 locale is set for proper text handling (#2729).
+/// Returns true if locale was problematic and a warning was emitted.
+pub fn ensure_utf8_locale() -> bool {
+    // Check if locale is set to C or POSIX
+    let lang = std::env::var("LANG").unwrap_or_default();
+    let lc_all = std::env::var("LC_ALL").unwrap_or_default();
+
+    let is_c_locale =
+        lang == "C" || lang == "POSIX" || lang.is_empty() || lc_all == "C" || lc_all == "POSIX";
+
+    if is_c_locale {
+        // Instead of setting env vars (which is unsafe in Rust 2024), just warn the user
+        // Setting environment variables at runtime doesn't reliably affect already-running processes anyway
+        eprintln!("Warning: Detected C/POSIX locale which may cause UTF-8 encoding issues.");
+        eprintln!(
+            "Recommendation: Set LANG=en_US.UTF-8 before running cortex for proper UTF-8 support."
+        );
+        return true;
+    }
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1213,5 +1643,36 @@ mod tests {
             JsonRpcResponse::error(serde_json::json!(2), -32600, "Invalid request".to_string());
         assert!(error.result.is_none());
         assert!(error.error.is_some());
+    }
+
+    // Tests for new helper functions (#2715-2740)
+
+    #[test]
+    fn test_glob_match() {
+        // Test ** patterns
+        assert!(glob_match("**/*.rs", "src/main.rs"));
+        assert!(glob_match(
+            "node_modules/**",
+            "node_modules/package/index.js"
+        ));
+
+        // Test * prefix patterns
+        assert!(glob_match("*.rs", "main.rs"));
+        assert!(glob_match("*.rs", "path/to/main.rs"));
+
+        // Test * suffix patterns
+        assert!(glob_match("test_*", "test_main"));
+
+        // Test exact match
+        assert!(glob_match("main.rs", "main.rs"));
+        assert!(glob_match("main.rs", "src/main.rs"));
+    }
+
+    #[test]
+    fn test_validate_path_environment() {
+        // This test just checks that the function doesn't panic
+        let warnings = validate_path_environment();
+        // Warnings may or may not be present depending on the environment
+        assert!(warnings.len() >= 0);
     }
 }

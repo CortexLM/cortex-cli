@@ -181,20 +181,32 @@ impl ModelPickerState {
         self.filtered_models.get(self.selected)
     }
 
-    /// Move selection up.
+    /// Move selection up with wrap-around.
     pub fn select_prev(&mut self) {
+        if self.filtered_models.is_empty() {
+            return;
+        }
         if self.selected > 0 {
             self.selected -= 1;
-            self.ensure_visible();
+        } else {
+            // Wrap to last item
+            self.selected = self.filtered_models.len() - 1;
         }
+        self.ensure_visible();
     }
 
-    /// Move selection down.
+    /// Move selection down with wrap-around.
     pub fn select_next(&mut self) {
+        if self.filtered_models.is_empty() {
+            return;
+        }
         if self.selected + 1 < self.filtered_models.len() {
             self.selected += 1;
-            self.ensure_visible();
+        } else {
+            // Wrap to first item
+            self.selected = 0;
         }
+        self.ensure_visible();
     }
 
     /// Ensure selected item is visible.
