@@ -405,7 +405,7 @@ fn generate_unified_diff(old_content: &str, new_content: &str) -> String {
 #[derive(Debug, Parser)]
 pub struct FileArgs {
     /// Path to the file to inspect.
-    pub path: PathBuf,
+    pub path: Option<PathBuf>,
 
     /// Output as JSON.
     #[arg(long)]
@@ -456,12 +456,113 @@ struct FileMetadata {
     readonly: bool,
 }
 
+/// Check if a path is within a safe directory (working directory or user home).
+/// Returns an error message if the path is outside allowed directories.
+fn validate_path_security(path: &std::path::Path) -> Result<()> {
+    let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let path_str = path.to_string_lossy();
+
+    // Block access to /proc filesystem - can leak environment variables and secrets
+    if path_str.starts_with("/proc") {
+        bail!(
+            "Access denied: /proc filesystem is blocked for security reasons.\n\
+             The /proc filesystem can expose sensitive runtime information like environment \
+             variables, command line arguments, and process details."
+        );
+    }
+
+    // Block access to /sys filesystem
+    if path_str.starts_with("/sys") {
+        bail!(
+            "Access denied: /sys filesystem is blocked for security reasons.\n\
+             The /sys filesystem can expose sensitive hardware and kernel information."
+        );
+    }
+
+    // Block access to sensitive system files
+    let sensitive_paths = [
+        "/etc/shadow",
+        "/etc/gshadow",
+        "/etc/sudoers",
+        "/etc/ssh/ssh_host",
+        "/root/.ssh",
+        "/root/.gnupg",
+        "/root/.bash_history",
+        "/root/.zsh_history",
+        "/var/lib/postgresql/.pgpass",
+    ];
+
+    for sensitive in sensitive_paths {
+        if path_str.starts_with(sensitive) {
+            bail!(
+                "Access denied: '{}' is a sensitive system file.\n\
+                 For security reasons, debug file cannot access sensitive system paths.",
+                path.display()
+            );
+        }
+    }
+
+    // Get current working directory and user home directory
+    let cwd = std::env::current_dir().ok();
+    let home = dirs::home_dir();
+
+    // Check if path is within allowed directories
+    let is_in_cwd = cwd.as_ref().map(|c| path.starts_with(c)).unwrap_or(false);
+    let is_in_home = home.as_ref().map(|h| path.starts_with(h)).unwrap_or(false);
+
+    // Allow relative paths that stay within cwd
+    if !is_in_cwd && !is_in_home && path.is_absolute() {
+        // Check if it's a system path that should be blocked
+        let is_system_path = path_str.starts_with("/etc/")
+            || path_str.starts_with("/var/")
+            || path_str.starts_with("/root/")
+            || path_str.starts_with("/home/") && !is_in_home;
+
+        if is_system_path {
+            bail!(
+                "Access denied: '{}' is outside the working directory and user home.\n\
+                 For security reasons, debug file can only access files within:\n\
+                 - Current working directory: {}\n\
+                 - User home directory: {}",
+                path.display(),
+                cwd.as_ref()
+                    .map(|p| p.display().to_string())
+                    .unwrap_or_else(|| "(unknown)".to_string()),
+                home.as_ref()
+                    .map(|p| p.display().to_string())
+                    .unwrap_or_else(|| "(unknown)".to_string())
+            );
+        }
+    }
+
+    Ok(())
+}
+
 async fn run_file(args: FileArgs) -> Result<()> {
-    let path = if args.path.is_absolute() {
-        args.path.clone()
-    } else {
-        std::env::current_dir()?.join(&args.path)
+    // Handle missing path argument with JSON-aware error
+    let provided_path = match args.path {
+        Some(p) => p,
+        None => {
+            if args.json {
+                let error_json = serde_json::json!({
+                    "error": "Missing required argument: <PATH>",
+                    "usage": "cortex debug file <PATH> [--json]"
+                });
+                println!("{}", serde_json::to_string_pretty(&error_json)?);
+                return Ok(());
+            }
+            bail!("Missing required argument: <PATH>\n\nUsage: cortex debug file <PATH> [--json]");
+        }
     };
+
+    let path = if provided_path.is_absolute() {
+        provided_path.clone()
+    } else {
+        std::env::current_dir()?.join(&provided_path)
+    };
+
+    // Security check: validate path is within allowed directories
+    validate_path_security(&path)?;
 
     let exists = path.exists();
 

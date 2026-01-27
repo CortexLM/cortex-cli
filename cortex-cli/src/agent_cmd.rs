@@ -1027,13 +1027,25 @@ async fn run_list(args: ListArgs) -> Result<()> {
 async fn run_show(args: ShowArgs) -> Result<()> {
     let agents = load_all_agents()?;
 
-    let agent = agents
-        .iter()
-        .find(|a| a.name == args.name)
-        .ok_or_else(|| anyhow::anyhow!("Agent '{}' not found", args.name))?;
+    let agent = match agents.iter().find(|a| a.name == args.name) {
+        Some(a) => a,
+        None => {
+            // Return JSON error if --json flag is used
+            if args.json {
+                let error_json = serde_json::json!({
+                    "error": format!("Agent '{}' not found", args.name),
+                    "available_agents": agents.iter().map(|a| &a.name).collect::<Vec<_>>()
+                });
+                println!("{}", serde_json::to_string_pretty(&error_json)?);
+                // Return Ok to prevent additional error output
+                return Ok(());
+            }
+            bail!("Agent '{}' not found", args.name);
+        }
+    };
 
-    // Warn if the agent is hidden
-    if agent.hidden {
+    // Warn if the agent is hidden (only in non-JSON mode)
+    if agent.hidden && !args.json {
         eprintln!(
             "Note: '{}' is a hidden agent (not shown in default listings).",
             agent.name

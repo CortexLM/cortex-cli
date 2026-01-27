@@ -199,6 +199,18 @@ fn validate_env_var_value(value: &str) -> Result<()> {
     Ok(())
 }
 
+/// Dangerous shell patterns that could cause resource exhaustion
+const DANGEROUS_SHELL_PATTERNS: &[&str] = &[
+    "while true",
+    "while :",
+    "while 1",
+    "for ((",
+    ":(){", // Fork bomb pattern
+    "yes |",
+    "cat /dev/zero",
+    "cat /dev/urandom",
+];
+
 /// Validates command arguments for stdio transport.
 fn validate_command_args(args: &[String]) -> Result<()> {
     if args.is_empty() {
@@ -211,6 +223,11 @@ fn validate_command_args(args: &[String]) -> Result<()> {
             MAX_COMMAND_ARGS
         );
     }
+
+    // Concatenate all args to check for dangerous patterns
+    let full_command = args.join(" ");
+    let command_lower = full_command.to_lowercase();
+
     for (i, arg) in args.iter().enumerate() {
         if arg.len() > MAX_COMMAND_ARG_LENGTH {
             bail!(
@@ -224,6 +241,43 @@ fn validate_command_args(args: &[String]) -> Result<()> {
             bail!("Command argument {} contains null bytes", i + 1);
         }
     }
+
+    // Check for dangerous shell patterns that could cause resource exhaustion
+    for pattern in DANGEROUS_SHELL_PATTERNS {
+        if command_lower.contains(pattern) {
+            bail!(
+                "Command contains potentially dangerous pattern '{}' which could cause resource exhaustion.\n\
+                 Infinite loops and resource-intensive patterns are not allowed in MCP server commands.\n\
+                 If this is intentional, consider wrapping the command in a script with proper resource limits.",
+                pattern
+            );
+        }
+    }
+
+    // Warn about bash -c with complex commands (common vector for dangerous commands)
+    if (args.first().map(|s| s.as_str()) == Some("bash")
+        || args.first().map(|s| s.as_str()) == Some("sh"))
+        && args.iter().any(|a| a == "-c")
+    {
+        // Check the -c argument for infinite loops
+        if let Some(c_idx) = args.iter().position(|a| a == "-c") {
+            if let Some(script) = args.get(c_idx + 1) {
+                let script_lower = script.to_lowercase();
+                if script_lower.contains("while")
+                    && (script_lower.contains("true")
+                        || script_lower.contains(":")
+                        || script_lower.contains("1;"))
+                {
+                    bail!(
+                        "Shell command appears to contain an infinite loop.\n\
+                         Commands that run indefinitely are not suitable for MCP servers.\n\
+                         MCP server processes should respond to requests and exit gracefully."
+                    );
+                }
+            }
+        }
+    }
+
     Ok(())
 }
 

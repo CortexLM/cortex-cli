@@ -203,6 +203,9 @@ fn validate_url_security(url: &str) -> Result<()> {
     Ok(())
 }
 
+/// Maximum allowed timeout in seconds (1 hour)
+const MAX_TIMEOUT_SECONDS: u64 = 3600;
+
 impl ScrapeCommand {
     /// Run the scrape command.
     pub async fn run(self) -> Result<()> {
@@ -214,15 +217,33 @@ impl ScrapeCommand {
         // Validate URL for security (control characters, etc.) (#2448)
         validate_url_security(&self.url)?;
 
+        // Validate URL scheme - must be http or https
+        let url_lower = self.url.to_lowercase();
+        if !url_lower.starts_with("http://") && !url_lower.starts_with("https://") {
+            bail!(
+                "Unsupported URL scheme. Use http:// or https://\n\
+                 Got: {}",
+                self.url.chars().take(30).collect::<String>()
+            );
+        }
+
+        // Validate timeout is within reasonable bounds
+        if self.timeout > MAX_TIMEOUT_SECONDS {
+            bail!(
+                "Timeout value {} seconds exceeds maximum allowed value of {} seconds (1 hour).\n\
+                 Use a timeout value between 1 and {}.",
+                self.timeout,
+                MAX_TIMEOUT_SECONDS,
+                MAX_TIMEOUT_SECONDS
+            );
+        }
+
         // Parse output format
         let format: OutputFormat = self.format.parse()?;
 
-        // Build HTTP client with redirect policy and cookie store
-        // Cookie store is enabled to persist cookies across redirects, which is
-        // required for auth-gated pages that set cookies then redirect.
-        let mut client_builder = create_client_builder()
-            .redirect(reqwest::redirect::Policy::limited(10))
-            .cookie_store(true);
+        // Build HTTP client with redirect policy
+        let mut client_builder =
+            create_client_builder().redirect(reqwest::redirect::Policy::limited(10));
 
         // Override timeout if specified (0 means no timeout)
         // Apply timeout to both connection phase and overall request
@@ -322,14 +343,85 @@ impl ScrapeCommand {
             .and_then(|v| v.to_str().ok())
             .unwrap_or("text/html");
 
+        // Check Content-Encoding for compressed responses
+        let content_encoding = response
+            .headers()
+            .get("content-encoding")
+            .and_then(|v| v.to_str().ok())
+            .map(|s| s.to_lowercase());
+
         if self.verbose {
             eprintln!("Content-Type: {content_type}");
+            if let Some(ref enc) = content_encoding {
+                eprintln!("Content-Encoding: {enc}");
+            }
         }
 
-        let html = response
-            .text()
+        // Check for non-text content types
+        let is_text_content = content_type.starts_with("text/")
+            || content_type.contains("application/json")
+            || content_type.contains("application/xml")
+            || content_type.contains("application/javascript")
+            || content_type.contains("application/xhtml")
+            || content_type.contains("+xml")
+            || content_type.contains("+json");
+
+        if !is_text_content {
+            bail!(
+                "Content is binary ({}), not text.\n\
+                 The scrape command is designed for text-based content (HTML, JSON, XML).\n\
+                 Binary content types like images, videos, and raw bytes cannot be displayed as text.",
+                content_type
+            );
+        }
+
+        // Get the raw bytes first to check for binary content
+        let bytes = response
+            .bytes()
             .await
             .context("Failed to read response body")?;
+
+        // Check if the response is compressed but we received raw bytes
+        // This can happen if Accept-Encoding was not sent and server sends compressed anyway
+        if let Some(ref enc) = content_encoding {
+            if enc == "gzip" || enc == "deflate" || enc == "br" {
+                bail!(
+                    "Response is compressed with {} encoding but automatic decompression failed.\n\
+                     The server returned compressed data. Try:\n\
+                     - Using curl or wget which handle compression automatically\n\
+                     - Adding --header \"Accept-Encoding: identity\" to request uncompressed content",
+                    enc
+                );
+            }
+        }
+
+        // Check for binary content in the bytes (null bytes or high ratio of non-printable chars)
+        let null_byte_count = bytes.iter().filter(|&&b| b == 0).count();
+        let non_printable_count = bytes
+            .iter()
+            .filter(|&&b| b < 32 && b != b'\n' && b != b'\r' && b != b'\t')
+            .count();
+
+        if null_byte_count > 0 || (bytes.len() > 100 && non_printable_count > bytes.len() / 10) {
+            bail!(
+                "Content appears to be binary data, not text.\n\
+                 Detected {} null bytes and {} non-printable characters in {} bytes.\n\
+                 The scrape command cannot process binary content.",
+                null_byte_count,
+                non_printable_count,
+                bytes.len()
+            );
+        }
+
+        // Convert bytes to string
+        let html = String::from_utf8(bytes.to_vec())
+            .or_else(|_| {
+                // Try to decode as lossy UTF-8 if strict fails
+                Ok::<String, std::string::FromUtf8Error>(
+                    String::from_utf8_lossy(&bytes).to_string(),
+                )
+            })
+            .context("Failed to decode response as text")?;
 
         if self.verbose {
             eprintln!("Received {} bytes", html.len());

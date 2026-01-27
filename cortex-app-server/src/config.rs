@@ -257,6 +257,9 @@ pub struct RateLimitConfig {
     /// Rate limit by IP address.
     #[serde(default = "default_true")]
     pub by_ip: bool,
+    /// Trust proxy headers (X-Real-IP, X-Forwarded-For) for client IP detection.
+    #[serde(default)]
+    pub trust_proxy: bool,
     /// Rate limit by API key.
     #[serde(default)]
     pub by_api_key: bool,
@@ -283,6 +286,7 @@ impl Default for RateLimitConfig {
             requests_per_minute: default_rpm(),
             burst_size: default_burst(),
             by_ip: true,
+            trust_proxy: false,
             by_api_key: false,
             by_user: false,
             exempt_paths: vec!["/health".to_string()],
