@@ -1283,6 +1283,18 @@ async fn run_create(args: CreateArgs) -> Result<()> {
         )?
     };
 
+    // Validate description length (Issue #1981)
+    // Maximum description length: 1000 characters (reasonable for display and storage)
+    const MAX_DESCRIPTION_LENGTH: usize = 1000;
+    if description.len() > MAX_DESCRIPTION_LENGTH {
+        bail!(
+            "Description exceeds maximum length of {} characters ({} provided). \
+            Please use a shorter description.",
+            MAX_DESCRIPTION_LENGTH,
+            description.len()
+        );
+    }
+
     // Get mode
     let mode = if let Some(ref m) = args.mode {
         m.parse::<AgentMode>().map_err(|e| anyhow::anyhow!(e))?

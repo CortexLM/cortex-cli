@@ -38,6 +38,9 @@ impl std::str::FromStr for OutputFormat {
     }
 }
 
+/// Maximum allowed header value length (8KB per HTTP spec recommendations).
+const MAX_HEADER_VALUE_LENGTH: usize = 8192;
+
 /// Scrape web content and convert to clean formats.
 #[derive(Debug, Parser)]
 pub struct ScrapeCommand {
@@ -100,6 +103,10 @@ pub struct ScrapeCommand {
     /// Show verbose output (includes fetching info).
     #[arg(short, long)]
     pub verbose: bool,
+
+    /// Pretty-print JSON and XML responses with proper formatting.
+    #[arg(long)]
+    pub pretty: bool,
 }
 
 /// Decode common HTML entities in URLs (#2449).
@@ -306,7 +313,21 @@ impl ScrapeCommand {
             request = request.header(name.as_str(), value.as_str());
         }
 
-        let response = request.send().await.context("Failed to fetch URL")?;
+        // Send request with improved timeout error message (Issue #1985)
+        let timeout_secs = self.timeout;
+        let response = request.send().await.map_err(|e| {
+            if e.is_timeout() {
+                anyhow::anyhow!(
+                    "Request timed out after {} second{}. Use --timeout to increase the timeout.",
+                    timeout_secs,
+                    if timeout_secs == 1 { "" } else { "s" }
+                )
+            } else if e.is_connect() {
+                anyhow::anyhow!("Failed to connect to URL: {}", e)
+            } else {
+                anyhow::anyhow!("Failed to fetch URL: {}", e)
+            }
+        })?;
 
         if !response.status().is_success() {
             bail!(
@@ -326,17 +347,43 @@ impl ScrapeCommand {
             eprintln!("Content-Type: {content_type}");
         }
 
-        let html = response
+        let body = response
             .text()
             .await
             .context("Failed to read response body")?;
 
         if self.verbose {
-            eprintln!("Received {} bytes", html.len());
+            eprintln!("Received {} bytes", body.len());
         }
 
-        // Parse and convert
-        let output = self.process_html(&html, format)?;
+        // Detect content type and handle JSON/XML specially (Issues #1979, #1980)
+        let content_type_lower = content_type.to_lowercase();
+        let is_json =
+            content_type_lower.contains("application/json") || content_type_lower.contains("+json");
+        let is_xml = content_type_lower.contains("application/xml")
+            || content_type_lower.contains("text/xml")
+            || content_type_lower.contains("+xml");
+
+        let output = if is_json {
+            // Handle JSON response (Issue #1979)
+            if self.pretty {
+                // Pretty-print JSON
+                match serde_json::from_str::<serde_json::Value>(&body) {
+                    Ok(json_value) => {
+                        serde_json::to_string_pretty(&json_value).unwrap_or_else(|_| body.clone())
+                    }
+                    Err(_) => body, // If parsing fails, return raw body
+                }
+            } else {
+                body
+            }
+        } else if is_xml {
+            // Handle XML response (Issue #1980)
+            if self.pretty { format_xml(&body) } else { body }
+        } else {
+            // Parse and convert HTML
+            self.process_html(&body, format)?
+        };
 
         // Write output
         match &self.output {
@@ -392,8 +439,11 @@ impl ScrapeCommand {
 }
 
 /// Parse custom headers from command line arguments.
+/// Validates header length and warns about duplicate headers.
 fn parse_headers(headers: &[String]) -> Result<HashMap<String, String>> {
     let mut result = HashMap::new();
+    let mut duplicates = Vec::new();
+
     for header in headers {
         let parts: Vec<&str> = header.splitn(2, ':').collect();
         if parts.len() != 2 {
@@ -407,8 +457,32 @@ fn parse_headers(headers: &[String]) -> Result<HashMap<String, String>> {
             bail!("Invalid header format - name and value required");
         }
 
+        // Validate header value length (Issue #1987)
+        if value.len() > MAX_HEADER_VALUE_LENGTH {
+            bail!(
+                "Header '{}' value exceeds maximum allowed length of {} bytes. \
+                HTTP servers typically reject headers larger than 8KB.",
+                name,
+                MAX_HEADER_VALUE_LENGTH
+            );
+        }
+
+        // Check for duplicate headers (Issue #1988)
+        if result.contains_key(&name) {
+            duplicates.push(name.clone());
+        }
+
         result.insert(name, value);
     }
+
+    // Warn about duplicate headers
+    if !duplicates.is_empty() {
+        eprintln!(
+            "Warning: Duplicate header(s) detected: {}. Using last value for each.",
+            duplicates.join(", ")
+        );
+    }
+
     Ok(result)
 }
 
@@ -1109,6 +1183,87 @@ fn clean_text_whitespace(text: &str) -> String {
     }
 
     result.trim().to_string()
+}
+
+/// Format XML with proper indentation (Issue #1980).
+/// Simple XML pretty-printer that adds indentation to make XML readable.
+fn format_xml(xml: &str) -> String {
+    let mut result = String::new();
+    let mut indent_level: usize = 0;
+    let mut in_tag = false;
+    let mut current_tag = String::new();
+    let mut is_closing_tag = false;
+    let mut is_self_closing = false;
+    let mut text_content = String::new();
+
+    for c in xml.chars() {
+        match c {
+            '<' => {
+                // Output any accumulated text content
+                let trimmed = text_content.trim();
+                if !trimmed.is_empty() {
+                    result.push_str(trimmed);
+                }
+                text_content.clear();
+
+                in_tag = true;
+                current_tag.clear();
+                is_closing_tag = false;
+                is_self_closing = false;
+            }
+            '>' => {
+                if in_tag {
+                    // Check if this is a closing tag
+                    is_closing_tag = current_tag.starts_with('/');
+                    // Check if self-closing
+                    is_self_closing = current_tag.ends_with('/');
+
+                    // For closing tags, decrease indent first
+                    if is_closing_tag && indent_level > 0 {
+                        indent_level -= 1;
+                    }
+
+                    // Add newline and indent before tag (except for first tag)
+                    if !result.is_empty() {
+                        result.push('\n');
+                        result.push_str(&"  ".repeat(indent_level));
+                    }
+
+                    // Output the tag
+                    result.push('<');
+                    result.push_str(&current_tag);
+                    result.push('>');
+
+                    // For opening tags (not self-closing), increase indent
+                    if !is_closing_tag
+                        && !is_self_closing
+                        && !current_tag.starts_with('?')
+                        && !current_tag.starts_with('!')
+                    {
+                        indent_level += 1;
+                    }
+
+                    in_tag = false;
+                    current_tag.clear();
+                }
+            }
+            _ => {
+                if in_tag {
+                    current_tag.push(c);
+                } else {
+                    text_content.push(c);
+                }
+            }
+        }
+    }
+
+    // Handle any remaining text
+    let trimmed = text_content.trim();
+    if !trimmed.is_empty() {
+        result.push_str(trimmed);
+    }
+
+    result
 }
 
 #[cfg(test)]

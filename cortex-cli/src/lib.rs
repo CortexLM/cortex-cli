@@ -155,6 +155,41 @@ fn install_panic_hook() {
         // Restore terminal state before printing panic message
         restore_terminal();
 
+        // Extract panic message to check for resource limit issues (Issue #1983)
+        let panic_message = if let Some(s) = panic_info.payload().downcast_ref::<&str>() {
+            s.to_string()
+        } else if let Some(s) = panic_info.payload().downcast_ref::<String>() {
+            s.clone()
+        } else {
+            String::new()
+        };
+
+        // Check for common resource limit error patterns
+        let is_resource_limit = panic_message.contains("Resource temporarily unavailable")
+            || panic_message.contains("EAGAIN")
+            || panic_message.contains("Cannot allocate memory")
+            || panic_message.contains("ENOMEM")
+            || panic_message.contains("Too many open files")
+            || panic_message.contains("EMFILE")
+            || panic_message.contains("No space left on device")
+            || panic_message.contains("ENOSPC")
+            || panic_message.contains("cannot spawn")
+            || panic_message.contains("thread 'main' panicked")
+                && panic_message.contains("Os { code: 11");
+
+        if is_resource_limit {
+            eprintln!("\nError: System resource limit reached.");
+            eprintln!("This can happen when:");
+            eprintln!("  - Process limit (ulimit -u) is too low");
+            eprintln!("  - File descriptor limit (ulimit -n) is too low");
+            eprintln!("  - System memory is exhausted");
+            eprintln!("\nTry increasing limits:");
+            eprintln!("  ulimit -u 4096   # Increase process limit");
+            eprintln!("  ulimit -n 4096   # Increase file descriptor limit");
+            eprintln!("\nOr run with fewer concurrent operations.");
+            return;
+        }
+
         // Log the panic location for debugging
         if let Some(location) = panic_info.location() {
             eprintln!(

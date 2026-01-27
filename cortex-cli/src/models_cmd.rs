@@ -28,6 +28,34 @@ pub enum ModelsSubcommand {
     List(ListModelsArgs),
 }
 
+/// Sort order for models list.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ModelSortOrder {
+    /// Sort by model ID (default)
+    #[default]
+    Id,
+    /// Sort by model name
+    Name,
+    /// Sort by provider
+    Provider,
+}
+
+impl std::str::FromStr for ModelSortOrder {
+    type Err = String;
+
+    fn from_str(s: &str) -> std::result::Result<Self, Self::Err> {
+        match s.to_lowercase().as_str() {
+            "id" => Ok(Self::Id),
+            "name" => Ok(Self::Name),
+            "provider" => Ok(Self::Provider),
+            _ => Err(format!(
+                "Invalid sort order '{}'. Use: id, name, or provider",
+                s
+            )),
+        }
+    }
+}
+
 /// Arguments for list command.
 #[derive(Debug, Parser)]
 pub struct ListModelsArgs {
@@ -46,6 +74,14 @@ pub struct ListModelsArgs {
     /// Offset for pagination (skip first N models)
     #[arg(long, default_value_t = 0)]
     pub offset: usize,
+
+    /// Sort order for models (id, name, provider) (Issue #1993)
+    #[arg(long, default_value = "id")]
+    pub sort: String,
+
+    /// Show full model IDs without truncation (Issue #1991)
+    #[arg(long)]
+    pub full: bool,
 }
 
 /// Model information for display.
@@ -81,11 +117,19 @@ impl ModelsCli {
     pub async fn run(self) -> Result<()> {
         match self.subcommand {
             Some(ModelsSubcommand::List(args)) => {
-                run_list(args.provider, args.json, args.limit, args.offset).await
+                run_list(
+                    args.provider,
+                    args.json,
+                    args.limit,
+                    args.offset,
+                    &args.sort,
+                    args.full,
+                )
+                .await
             }
             None => {
                 // Default: list models with optional provider filter (no pagination)
-                run_list(self.provider, self.json, None, 0).await
+                run_list(self.provider, self.json, None, 0, "id", false).await
             }
         }
     }
@@ -404,12 +448,27 @@ async fn run_list(
     json: bool,
     limit: Option<usize>,
     offset: usize,
+    sort_by: &str,
+    show_full: bool,
 ) -> Result<()> {
     let mut models = get_available_models();
 
-    // Sort by (provider, id) for stable pagination - this ensures consistent ordering
-    // across paginated requests, preventing duplicates or missing items
-    models.sort_by(|a, b| a.provider.cmp(&b.provider).then_with(|| a.id.cmp(&b.id)));
+    // Parse sort order (Issue #1993)
+    let sort_order: ModelSortOrder = sort_by.parse().unwrap_or_default();
+
+    // Sort models based on the sort order
+    match sort_order {
+        ModelSortOrder::Id => {
+            models.sort_by(|a, b| a.id.cmp(&b.id));
+        }
+        ModelSortOrder::Name => {
+            models.sort_by(|a, b| a.name.cmp(&b.name));
+        }
+        ModelSortOrder::Provider => {
+            // Sort by provider, then by id for stable ordering
+            models.sort_by(|a, b| a.provider.cmp(&b.provider).then_with(|| a.id.cmp(&b.id)));
+        }
+    }
 
     // Filter by provider if specified
     let filtered: Vec<_> = if let Some(ref provider) = provider_filter {
@@ -474,14 +533,33 @@ async fn run_list(
     println!("Available Models:");
     println!("{}", "=".repeat(80));
 
+    // Determine column width for model ID (Issue #1991)
+    // If --full flag is used, calculate max width; otherwise use 35 chars with truncation
+    let id_col_width = if show_full {
+        // Find the longest model ID
+        paginated
+            .iter()
+            .map(|m| m.id.len())
+            .max()
+            .unwrap_or(35)
+            .max(10) // minimum width
+    } else {
+        35
+    };
+
     for (provider, models) in by_provider {
         println!("\n{} ({} models)", provider, models.len());
         println!("{}", "-".repeat(40));
         println!(
-            "{:<35} {:^6} {:^12} {:^8} {:^6}",
-            "Model ID", "Vision", "Tools", "Stream", "JSON"
+            "{:<width$} {:^6} {:^12} {:^8} {:^6}",
+            "Model ID",
+            "Vision",
+            "Tools",
+            "Stream",
+            "JSON",
+            width = id_col_width
         );
-        println!("{}", "-".repeat(76));
+        println!("{}", "-".repeat(id_col_width + 41));
 
         for model in models {
             let vision = if model.capabilities.vision {
@@ -510,15 +588,32 @@ async fn run_list(
                 "-"
             };
 
+            // Display model ID - truncate if not using --full flag (Issue #1991)
+            let display_id = if show_full {
+                model.id.clone()
+            } else if model.id.len() > 32 {
+                format!("{}...", &model.id[..29])
+            } else {
+                model.id.clone()
+            };
+
             println!(
-                "{:<35} {:^6} {:^12} {:^8} {:^6}",
-                model.id, vision, tools, streaming, json_mode
+                "{:<width$} {:^6} {:^12} {:^8} {:^6}",
+                display_id,
+                vision,
+                tools,
+                streaming,
+                json_mode,
+                width = id_col_width
             );
         }
     }
 
     println!();
     println!("Use `cortex --model <model-id>` to use a specific model.");
+    if !show_full {
+        println!("Use `cortex models list --full` to show full model IDs.");
+    }
 
     Ok(())
 }
