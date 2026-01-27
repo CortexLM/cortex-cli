@@ -2479,3 +2479,612 @@ codex --dangerously-bypass-approvals-and-sandbox
 
 *Mise à jour effectuée le 2026-01-27 (Session 3)*
 *Sources consultées: code.claude.com/docs, docs.factory.ai, opencode.ai/docs, developers.openai.com/codex, web searches*
+
+---
+
+## 21. Nouvelles Découvertes - Mise à jour 2026-01-27 (Session 4)
+
+Cette section contient les fonctionnalités supplémentaires découvertes lors de l'analyse approfondie des concurrents (quatrième session d'analyse).
+
+### 21.1 Claude Code - Fonctionnalités Additionnelles (Session 4)
+
+#### 21.1.1 Task System avec DAG et Dépendances 🔴 CRITIQUE
+
+**Description:** Nouveau système de tâches remplaçant les "Todos" avec gestion avancée des dépendances.
+
+**Fonctionnalités:**
+- Directed Acyclic Graph (DAG) pour gestion des dépendances entre tâches
+- Persistance des tâches sur le filesystem local (pas éphémères)
+- Support de l'exécution parallèle de tâches indépendantes
+- Hydration pattern pour continuité entre sessions
+- Variable `CLAUDE_CODE_ENABLE_TASKS` pour toggle le système
+
+**Avantages:**
+- Meilleure gestion des projets multi-fichiers complexes
+- Continuité garantie lors de sessions longues
+- Coordination entre sessions et subagents
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.1.2 Async Hooks avec `async: true` 🟠 IMPORTANT
+
+**Description:** Les hooks peuvent maintenant s'exécuter en arrière-plan sans bloquer Claude.
+
+**Configuration:**
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "send-notification.sh",
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**Cas d'usage:**
+- Logging sans impact sur performance
+- Notifications asynchrones
+- Side effects non-bloquants
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.1.3 Customizable Keybindings via `/keybindings` 🟠 IMPORTANT
+
+**Description:** Configuration personnalisable des raccourcis clavier.
+
+**Fonctionnalités:**
+- Commande `/keybindings` pour ouvrir le gestionnaire
+- Raccourcis contextuels selon le mode
+- Support de combinaisons complexes (Ctrl+Shift+X)
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.1.4 Skills Auto-Allowed sans Permission 🟡 UTILE
+
+**Description:** Les skills sans permissions additionnelles s'exécutent sans approbation préalable.
+
+**Avantage:** Workflow plus fluide pour les skills read-only.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.1.5 Indexed Arguments Syntax 🟡 UTILE
+
+**Description:** Nouvelle syntaxe pour arguments indexés dans les commandes personnalisées.
+
+**Exemple:** `$1`, `$2`, `$3` pour accéder aux arguments positionnels.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.1.6 Session Forking dans VSCode 🟡 UTILE
+
+**Description:** Fork et rewind de sessions directement depuis l'extension VSCode.
+
+**Avantage:** Expérimentation sans perdre l'historique de la session principale.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.1.7 PR Review Status dans le Footer 🟡 UTILE
+
+**Description:** Indicateur de statut de review PR dans le footer du prompt.
+
+**Affichage:** Visible quand une PR est en cours de review.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.1.8 Arrow Key Navigation en Vim Normal Mode 🟡 UTILE
+
+**Description:** Support des touches fléchées en mode vim normal pour navigation.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.1.9 External Editor Shortcut (Ctrl+G) Amélioré 🟡 UTILE
+
+**Description:** Raccourci amélioré pour ouvrir l'éditeur externe.
+
+- Utilise `$VISUAL` ou `$EDITOR`
+- Retour automatique au prompt après édition
+- Support des prompts longs
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.1.10 Swarms Multi-Agent Orchestration 🔴 CRITIQUE
+
+**Description:** Fonctionnalité "Swarms" pour orchestration de multiples agents en parallèle.
+
+**Architecture:**
+- Manager/Orchestrator coordonne les agents
+- Agents spécialisés par rôle (Architect, Reviewer, Coder, etc.)
+- Git worktree isolation pour éviter les conflits
+- Quality gates avant merge
+
+**Cas d'usage:**
+- Projets complexes avec équipes virtuelles
+- Migrations de codebase large-scale
+- Développement parallèle sur plusieurs features
+
+**Performance:** 3-8x plus rapide que l'exécution séquentielle
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 21.2 Droid (Factory.ai) - Fonctionnalités Additionnelles (Session 4)
+
+#### 21.2.1 Massively Parallel Execution 🔴 CRITIQUE
+
+**Description:** Lancer des centaines d'agents simultanément pour des tâches à grande échelle.
+
+**Cas d'usage:**
+- Migrations across entire codebases
+- Refactors massifs
+- Compliance updates globales
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.2.2 Self-Healing Builds 🔴 CRITIQUE
+
+**Description:** Les agents diagnostiquent et fixent automatiquement les builds échoués.
+
+**Workflow:**
+1. Détection d'échec de build en CI/CD
+2. Diagnostic automatique de la cause
+3. Fix automatique et re-test
+4. PR avec la correction
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.2.3 Structured Output et Observability 🟠 IMPORTANT
+
+**Description:** JSON event streams, logging détaillé et persistence de session pour debugging.
+
+**Formats supportés:**
+- `text` - Texte brut
+- `json` - JSON structuré
+- `stream-json` - JSON streamé
+- `stream-jsonrpc` - JSON-RPC pour multi-turn
+
+**Avantages:**
+- Debugging complet
+- Audit capabilities
+- Intégration CI/CD
+
+**Statut Cortex-CLI:** ⚠️ Partiel (json et text, pas stream-jsonrpc)
+
+---
+
+#### 21.2.4 Fail-Safe Permission Model 🟠 IMPORTANT
+
+**Description:** Flags explicites pour éditions et exécution avec contrôle granulaire.
+
+**Niveaux:**
+- Read-only (défaut) - Reconnaissance seule
+- `--auto low` - Éditions safe
+- `--auto medium` - Development operations
+- `--auto high` - CI/CD et orchestration
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-execpolicy`
+
+---
+
+#### 21.2.5 Context Preservation Across Tools 🟠 IMPORTANT
+
+**Description:** Les Droids maintiennent le contexte entre différents outils et plateformes.
+
+**Intégrations:**
+- Terminal
+- IDEs (VS Code, JetBrains)
+- Slack
+- Jira
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 21.2.6 BYOK (Bring Your Own Key) avec Fallback Local 🟠 IMPORTANT
+
+**Description:** Support de clés API personnelles avec fallback vers modèles locaux (Ollama).
+
+**Configuration:**
+- Clés API multiples providers
+- Fallback automatique si rate limited
+- Support MiniMax, Anthropic, OpenAI, etc.
+
+**Statut Cortex-CLI:** ⚠️ Partiel via cortex-ollama et cortex-lmstudio
+
+---
+
+#### 21.2.7 Dynamic Model Switching 🟡 UTILE
+
+**Description:** Changement de modèle en cours de session via slash commands.
+
+**Usage:** `/model <model-name>` pour switcher.
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `/model`
+
+---
+
+#### 21.2.8 Behavior Tuning via Slash Commands 🟡 UTILE
+
+**Description:** Ajuster le comportement de l'agent en temps réel.
+
+**Commandes:**
+- `/style` - Ajuster le style de réponse
+- `/verbosity` - Niveau de verbosité
+- `/focus` - Focus sur un aspect particulier
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 21.3 OpenCode - Fonctionnalités Additionnelles (Session 4)
+
+#### 21.3.1 650K+ Monthly Users et 80K+ GitHub Stars 🟡 INFO
+
+**Description:** OpenCode est devenu l'un des coding agents les plus populaires en 2026.
+
+**Statut:** Validation de l'approche terminal-first open-source.
+
+---
+
+#### 21.3.2 GitHub Copilot Official Support 🔴 CRITIQUE
+
+**Description:** GitHub a officiellement reconnu OpenCode pour utiliser Copilot en dehors des IDEs traditionnels.
+
+**Avantages:**
+- Utiliser Copilot dans le terminal
+- Pas de risque de suspension de compte
+- Adoption enterprise facilitée
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.3.3 Client/Server Architecture 🟠 IMPORTANT
+
+**Description:** Architecture client/serveur permettant accès distant et mobile.
+
+**Interfaces supportées:**
+- TUI (Terminal)
+- IDE Extensions
+- Web interface
+- Mobile (via server)
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex serve`
+
+---
+
+#### 21.3.4 40+ Built-in LSP Servers 🟠 IMPORTANT
+
+**Description:** Plus de 40 serveurs LSP intégrés pour différents langages.
+
+**Langages supportés:**
+- JavaScript/TypeScript
+- Python
+- Rust
+- Go
+- Java
+- Et 35+ autres
+
+**Avantage:** Real-time error checking et linting sans configuration.
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-lsp`
+
+---
+
+#### 21.3.5 Plan Agent vs Build Agent 🟠 IMPORTANT
+
+**Description:** Deux types d'agents primaires avec permissions différentes.
+
+| Agent | Permissions | Usage |
+|-------|-------------|-------|
+| Build | Full access | Développement actif |
+| Plan | Read-only | Analyse et planification |
+
+**Switch:** Tab key pour basculer entre les modes.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.3.6 Explore Subagent 🟡 UTILE
+
+**Description:** Subagent read-only pour navigation rapide dans le codebase.
+
+**Capacités:**
+- Recherche de fichiers
+- Navigation de code
+- Pas de modifications
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.3.7 General Subagent 🟡 UTILE
+
+**Description:** Subagent polyvalent pour recherches complexes et tâches multi-étapes.
+
+**Capacités:**
+- Full tool access
+- Multi-step tasks
+- File modifications
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.3.8 @ Mention pour Invoke Subagents 🟡 UTILE
+
+**Description:** Invoquer des subagents via `@` mention.
+
+**Exemple:** `@explore find all authentication files`
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 21.4 OpenAI Codex - Fonctionnalités Additionnelles (Session 4)
+
+#### 21.4.1 GPT-5-Codex Model 🔴 CRITIQUE
+
+**Description:** Modèle GPT-5 optimisé pour le software engineering.
+
+**Capacités:**
+- Real-time collaboration
+- Task management across environments
+- Code review avancé
+- Complex project handling
+
+**Disponibilité:** Via Codex CLI, VS Code, et Web
+
+**Statut Cortex-CLI:** N/A (modèle propriétaire OpenAI)
+
+---
+
+#### 21.4.2 ChatGPT Integration sans API Key 🔴 CRITIQUE
+
+**Description:** Les abonnés ChatGPT Plus/Pro peuvent utiliser Codex CLI sans API key séparée.
+
+**Avantage:** Simplification de l'onboarding pour utilisateurs existants.
+
+**Statut Cortex-CLI:** ❌ Non implémenté (pas d'équivalent)
+
+---
+
+#### 21.4.3 SKILL.toml Metadata 🟠 IMPORTANT
+
+**Description:** Définir des métadonnées de skills dans un fichier SKILL.toml.
+
+**Champs:**
+- `name` - Nom de la skill
+- `description` - Description
+- `icon` - Icône pour affichage
+- `version` - Version
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.4.4 Disable Web Search Header 🟡 UTILE
+
+**Description:** Les clients peuvent explicitement désactiver la recherche web via header.
+
+**Usage:** Contrôle granulaire sur les capacités web de l'agent.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.4.5 Real-time Collaboration Tool Events 🟠 IMPORTANT
+
+**Description:** Événements en temps réel pour coordination d'agents en cloud.
+
+**Capacités:**
+- Interruption d'agent en cours
+- Coordination multi-agents
+- Événements de collaboration
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.4.6 Enhanced Agent Controls 🟠 IMPORTANT
+
+**Description:** Contrôles avancés pour gérer les agents en exécution.
+
+**Fonctionnalités:**
+- Interruption avant envoi d'input
+- Pause/Resume d'agents
+- Status monitoring
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 21.4.7 Azure OpenAI Integration 🟠 IMPORTANT
+
+**Description:** Codex disponible via Microsoft Azure Foundry Models.
+
+**Avantages:**
+- Infrastructure Azure sécurisée
+- Conformité enterprise
+- Intégration avec écosystème Microsoft
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 21.4.8 Async Operation depuis Multiple Environments 🟠 IMPORTANT
+
+**Description:** Déclencher Codex depuis terminal, VS Code, ou web de manière asynchrone.
+
+**Capacités:**
+- Open PRs automatiquement
+- Refactor code
+- Write tests
+- Background execution
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-exec`
+
+---
+
+---
+
+## 22. Tableau Comparatif Mis à Jour (Session 4)
+
+### 22.1 Nouvelles Fonctionnalités Découvertes (Session 4)
+
+| Fonctionnalité | Claude Code | Droid | OpenCode | Codex | Cortex-CLI |
+|----------------|:-----------:|:-----:|:--------:|:-----:|:----------:|
+| **Task System avec DAG** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Async Hooks** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Custom Keybindings** | ✅ | ❌ | ✅ | ❌ | ❌ |
+| **Swarms Multi-Agent** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Massively Parallel Exec** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Self-Healing Builds** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **GitHub Copilot Support** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **40+ LSP Servers Built-in** | ❌ | ❌ | ✅ | ❌ | ⚠️ |
+| **Plan/Build Agent Modes** | ✅ | ✅ | ✅ | ✅ | ❌ |
+| **GPT-5-Codex Model** | ❌ | ❌ | ❌ | ✅ | N/A |
+| **ChatGPT Integration** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **SKILL.toml Metadata** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Real-time Collab Events** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Azure Integration** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **BYOK + Local Fallback** | ❌ | ✅ | ✅ | ❌ | ⚠️ |
+| **Client/Server Arch** | ❌ | ❌ | ✅ | ❌ | ⚠️ |
+
+---
+
+## 23. Nouvelles Priorisations (Session 4)
+
+### 🔴 Priorité 1 Additionnelle (Session 4)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Task System avec DAG | Claude Code | Élevé | Très élevé |
+| Swarms Multi-Agent | Claude Code | Très élevé | Très élevé |
+| Massively Parallel Exec | Droid | Élevé | Très élevé |
+| Self-Healing Builds | Droid | Élevé | Élevé |
+| GitHub Copilot Support | OpenCode | Moyen | Élevé |
+
+### 🟠 Priorité 2 Additionnelle (Session 4)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Async Hooks | Claude Code | Bas | Moyen |
+| Custom Keybindings | Claude Code, OpenCode | Moyen | Moyen |
+| Plan/Build Agent Modes | Multiple | Moyen | Moyen |
+| 40+ LSP Servers | OpenCode | Élevé | Moyen |
+| Real-time Collab Events | Codex | Moyen | Moyen |
+| Azure Integration | Codex | Moyen | Moyen |
+| Client/Server Architecture | OpenCode | Élevé | Moyen |
+| BYOK + Local Fallback | Droid, OpenCode | Moyen | Moyen |
+
+### 🟡 Priorité 3 Additionnelle (Session 4)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Skills Auto-Allowed | Claude Code | Bas | Bas |
+| Indexed Arguments Syntax | Claude Code | Bas | Bas |
+| Session Forking VSCode | Claude Code | Moyen | Bas |
+| PR Review Status Footer | Claude Code | Bas | Bas |
+| Explore Subagent | OpenCode | Moyen | Bas |
+| @ Mention Subagents | OpenCode | Bas | Bas |
+| SKILL.toml Metadata | Codex | Bas | Bas |
+| Disable Web Search Header | Codex | Bas | Bas |
+| Behavior Tuning Commands | Droid | Bas | Bas |
+
+---
+
+## 24. Résumé des Gaps Critiques (Session 4)
+
+### Fonctionnalités Manquantes les Plus Importantes (Session 4)
+
+1. **Task System avec DAG** - Gestion avancée des dépendances et persistance des tâches
+2. **Swarms Multi-Agent** - Orchestration de multiples agents pour développement parallèle
+3. **Massively Parallel Execution** - Centaines d'agents simultanés pour migrations
+4. **Self-Healing Builds** - Diagnostic et fix automatiques des builds échoués
+5. **GitHub Copilot Support** - Utilisation officielle de Copilot en terminal
+
+### Patterns Émergents (Session 4)
+
+1. **Scale-Out Architecture** - Les concurrents investissent massivement dans l'exécution parallèle à grande échelle
+2. **DAG-Based Task Management** - Claude Code introduit une gestion de tâches sophistiquée avec dépendances
+3. **Official Platform Partnerships** - GitHub reconnaît officiellement OpenCode, légitimant l'approche terminal
+4. **Async Everything** - Les hooks et opérations deviennent asynchrones pour meilleure performance
+5. **Multi-Model Fallback** - Support de fallback automatique entre providers et modèles locaux
+
+### Recommandations Immédiates (Session 4)
+
+1. **Task Management:** Implémenter un système de tâches avec DAG et persistance
+2. **Parallel Execution:** Concevoir l'architecture pour exécution parallèle d'agents
+3. **Self-Healing:** Ajouter diagnostic et fix automatiques pour builds CI/CD
+4. **Copilot Support:** Explorer le support officiel de GitHub Copilot
+5. **Async Hooks:** Ajouter support `async: true` pour hooks non-bloquants
+
+---
+
+## 25. Statistiques Comparatives Globales Mises à Jour
+
+### 25.1 Fonctionnalités par Concurrent (Session 4)
+
+| Concurrent | Fonctionnalités Uniques | Total Features |
+|------------|------------------------|----------------|
+| Claude Code | 22 | 55+ |
+| Droid | 26 | 60+ |
+| OpenCode | 16 | 45+ |
+| Codex | 20 | 50+ |
+| **Cortex-CLI** | **0** | **25-30** |
+
+### 25.2 Gaps par Catégorie (Session 4)
+
+| Catégorie | Gaps Critiques | Gaps Importants | Gaps Utiles |
+|-----------|----------------|-----------------|-------------|
+| Multi-Agent/Subagents | 7 | 10 | 6 |
+| Sécurité/Sandbox | 5 | 4 | 3 |
+| UX/TUI | 3 | 8 | 15 |
+| Intégrations | 6 | 7 | 8 |
+| Configuration | 3 | 6 | 10 |
+| Task Management | 2 | 3 | 4 |
+
+### 25.3 Effort Estimé Total (Session 4)
+
+| Priorité | Nombre de Features | Effort Total Estimé |
+|----------|-------------------|---------------------|
+| 🔴 Critique | 23 | 9-12 mois développeur |
+| 🟠 Important | 32 | 6-8 mois développeur |
+| 🟡 Utile | 45+ | 4-5 mois développeur |
+
+---
+
+*Mise à jour effectuée le 2026-01-27 (Session 4)*
+*Sources consultées: docs.anthropic.com, docs.factory.ai, opencode.ai, developers.openai.com/codex, GitHub discussions, Medium articles, Hacker News*
