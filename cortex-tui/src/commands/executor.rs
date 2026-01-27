@@ -83,6 +83,7 @@ impl CommandExecutor {
             "init" => self.cmd_init(cmd),
             "commands" | "cmds" => CommandResult::Async("commands:list".to_string()),
             "agents" | "subagents" => CommandResult::OpenModal(ModalType::Agents),
+            "tasks" | "bg" | "background" => CommandResult::OpenModal(ModalType::Tasks),
             "skills" | "sk" => CommandResult::OpenModal(ModalType::Skills),
             "skill" | "invoke" => self.cmd_skill(cmd),
             "skill-reload" | "sr" => CommandResult::Async("skills:reload".to_string()),
