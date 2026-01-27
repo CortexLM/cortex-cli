@@ -21,8 +21,8 @@
 use ratatui::style::{Color, Modifier, Style};
 
 use crate::style::{
-    BORDER, CYAN_PRIMARY, DEEP_CYAN, ELECTRIC_BLUE, HIGHLIGHT, INFO, SKY_BLUE, SUCCESS, SURFACE_0,
-    SURFACE_1, TEXT, TEXT_BRIGHT, TEXT_DIM, TEXT_MUTED,
+    BORDER, CYAN_PRIMARY, DEEP_CYAN, HIGHLIGHT, INFO, SKY_BLUE, SUCCESS, SURFACE_0, SURFACE_1,
+    TEXT, TEXT_BRIGHT, TEXT_DIM, TEXT_MUTED,
 };
 
 /// Comprehensive theme configuration for markdown rendering.
@@ -401,7 +401,7 @@ impl Default for MarkdownTheme {
 
             // Text styles
             bold: Style::default()
-                .fg(ELECTRIC_BLUE)
+                .fg(CYAN_PRIMARY)
                 .add_modifier(Modifier::BOLD),
             italic: Style::default().fg(TEXT).add_modifier(Modifier::ITALIC),
             strikethrough: Style::default()
