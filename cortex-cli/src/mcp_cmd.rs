@@ -631,10 +631,27 @@ async fn run_get(args: GetArgs) -> Result<()> {
         match transport_type {
             "stdio" => {
                 if let Some(cmd) = transport.get("command").and_then(|v| v.as_str()) {
-                    println!("  Command: {cmd}");
+                    // Quote command if it contains spaces
+                    let cmd_display = if cmd.contains(' ') {
+                        format!("\"{}\"", cmd)
+                    } else {
+                        cmd.to_string()
+                    };
+                    println!("  Command: {cmd_display}");
                 }
                 if let Some(args) = transport.get("args").and_then(|v| v.as_array()) {
-                    let args_str: Vec<_> = args.iter().filter_map(|v| v.as_str()).collect();
+                    let args_str: Vec<_> = args
+                        .iter()
+                        .filter_map(|v| v.as_str())
+                        .map(|arg| {
+                            // Quote arguments containing spaces or special characters for copy-paste
+                            if arg.contains(' ') || arg.contains('"') || arg.contains('\'') {
+                                format!("\"{}\"", arg.replace('"', "\\\""))
+                            } else {
+                                arg.to_string()
+                            }
+                        })
+                        .collect();
                     if !args_str.is_empty() {
                         println!("  Args: {}", args_str.join(" "));
                     }

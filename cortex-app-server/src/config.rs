@@ -266,6 +266,12 @@ pub struct RateLimitConfig {
     /// Exempt paths from rate limiting.
     #[serde(default)]
     pub exempt_paths: Vec<String>,
+    /// Trust proxy headers (X-Forwarded-For, X-Real-IP) for client IP detection.
+    /// Enable this when running behind a reverse proxy (nginx, etc.).
+    /// When enabled, the server will use X-Forwarded-For or X-Real-IP headers
+    /// to determine the real client IP for logging and rate limiting.
+    #[serde(default)]
+    pub trust_proxy: bool,
 }
 
 fn default_rpm() -> u32 {
@@ -286,6 +292,7 @@ impl Default for RateLimitConfig {
             by_api_key: false,
             by_user: false,
             exempt_paths: vec!["/health".to_string()],
+            trust_proxy: false,
         }
     }
 }

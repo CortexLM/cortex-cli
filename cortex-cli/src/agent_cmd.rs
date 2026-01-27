@@ -901,7 +901,7 @@ async fn run_list(args: ListArgs) -> Result<()> {
     let agents = load_all_agents()?;
 
     // Filter agents
-    let filtered: Vec<_> = agents
+    let mut filtered: Vec<_> = agents
         .iter()
         .filter(|a| {
             // Filter by visibility
@@ -924,6 +924,14 @@ async fn run_list(args: ListArgs) -> Result<()> {
             true
         })
         .collect();
+
+    // Sort by display_name (if present) or name for user-friendly ordering
+    // This ensures agents are listed in the order users expect (by visible name)
+    filtered.sort_by(|a, b| {
+        let name_a = a.display_name.as_ref().unwrap_or(&a.name);
+        let name_b = b.display_name.as_ref().unwrap_or(&b.name);
+        name_a.to_lowercase().cmp(&name_b.to_lowercase())
+    });
 
     // Output names only for shell completion
     if args.names_only {

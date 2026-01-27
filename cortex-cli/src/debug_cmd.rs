@@ -425,6 +425,9 @@ struct FileDebugOutput {
     is_binary: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
+    /// Warning when the file appears to be actively modified
+    #[serde(skip_serializing_if = "Option::is_none")]
+    active_modification_warning: Option<String>,
 }
 
 /// File metadata.
@@ -513,6 +516,28 @@ async fn run_file(args: FileArgs) -> Result<()> {
         (None, None)
     };
 
+    // Check if the file appears to be actively modified by comparing
+    // metadata from two reads with a small delay
+    let active_modification_warning = if exists && path.is_file() {
+        // Get initial size
+        let initial_size = std::fs::metadata(&path).ok().map(|m| m.len());
+        // Brief delay to detect active writes
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        // Get size again
+        let final_size = std::fs::metadata(&path).ok().map(|m| m.len());
+
+        match (initial_size, final_size) {
+            (Some(s1), Some(s2)) if s1 != s2 => Some(format!(
+                "File appears to be actively modified (size changed from {} to {} bytes during read). \
+                     Content may be inconsistent.",
+                s1, s2
+            )),
+            _ => None,
+        }
+    } else {
+        None
+    };
+
     let output = FileDebugOutput {
         path,
         exists,
@@ -521,6 +546,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
         encoding,
         is_binary,
         error,
+        active_modification_warning,
     };
 
     if args.json {
@@ -575,6 +601,11 @@ async fn run_file(args: FileArgs) -> Result<()> {
         if let Some(ref err) = output.error {
             println!();
             println!("Error: {}", err);
+        }
+
+        if let Some(ref warning) = output.active_modification_warning {
+            println!();
+            println!("Warning: {}", warning);
         }
     }
 

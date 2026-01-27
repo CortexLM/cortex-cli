@@ -68,6 +68,10 @@ pub struct ModelInfo {
 pub struct ModelCapabilities {
     pub vision: bool,
     pub tools: bool,
+    /// Whether the model supports parallel tool calls.
+    /// Some models support tools but not parallel execution.
+    #[serde(default)]
+    pub parallel_tools: bool,
     pub streaming: bool,
     pub json_mode: bool,
 }
@@ -98,6 +102,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -111,6 +116,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -124,6 +130,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -137,6 +144,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -151,6 +159,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -164,6 +173,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -177,6 +187,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: false, // O1 does not support parallel tool calls
                 streaming: true,
                 json_mode: true,
             },
@@ -190,6 +201,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: false, // O1 Mini does not support parallel tool calls
                 streaming: true,
                 json_mode: true,
             },
@@ -203,6 +215,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: false, // O3 Mini does not support parallel tool calls
                 streaming: true,
                 json_mode: true,
             },
@@ -217,6 +230,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -230,6 +244,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -243,6 +258,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -257,6 +273,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -270,6 +287,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -284,6 +302,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -297,6 +316,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -311,6 +331,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: true,
                 tools: true,
+                parallel_tools: true,
                 streaming: true,
                 json_mode: true,
             },
@@ -325,6 +346,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: false, // DeepSeek has limited parallel tool support
                 streaming: true,
                 json_mode: true,
             },
@@ -338,6 +360,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: false, // DeepSeek Reasoner has limited parallel tool support
                 streaming: true,
                 json_mode: true,
             },
@@ -352,6 +375,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: false, // Ollama models typically don't support parallel tools
                 streaming: true,
                 json_mode: true,
             },
@@ -365,6 +389,7 @@ fn get_available_models() -> Vec<ModelInfo> {
             capabilities: ModelCapabilities {
                 vision: false,
                 tools: true,
+                parallel_tools: false, // Ollama models typically don't support parallel tools
                 streaming: true,
                 json_mode: true,
             },
@@ -453,10 +478,10 @@ async fn run_list(
         println!("\n{} ({} models)", provider, models.len());
         println!("{}", "-".repeat(40));
         println!(
-            "{:<35} {:^6} {:^6} {:^8} {:^6}",
+            "{:<35} {:^6} {:^12} {:^8} {:^6}",
             "Model ID", "Vision", "Tools", "Stream", "JSON"
         );
-        println!("{}", "-".repeat(70));
+        println!("{}", "-".repeat(76));
 
         for model in models {
             let vision = if model.capabilities.vision {
@@ -464,7 +489,16 @@ async fn run_list(
             } else {
                 "-"
             };
-            let tools = if model.capabilities.tools { "✓" } else { "-" };
+            // Show tools capability with parallel support indicator
+            let tools = if model.capabilities.tools {
+                if model.capabilities.parallel_tools {
+                    "✓ (parallel)"
+                } else {
+                    "✓ (serial)"
+                }
+            } else {
+                "-"
+            };
             let streaming = if model.capabilities.streaming {
                 "✓"
             } else {
@@ -477,7 +511,7 @@ async fn run_list(
             };
 
             println!(
-                "{:<35} {:^6} {:^6} {:^8} {:^6}",
+                "{:<35} {:^6} {:^12} {:^8} {:^6}",
                 model.id, vision, tools, streaming, json_mode
             );
         }

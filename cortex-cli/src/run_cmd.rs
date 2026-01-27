@@ -295,6 +295,16 @@ impl RunCli {
             if temp < -EPSILON || temp > 2.0 + EPSILON {
                 bail!("Temperature must be between 0.0 and 2.0, got {temp}");
             }
+            // Warn about temperature=0 having inconsistent behavior across providers
+            if temp == 0.0 {
+                eprintln!(
+                    "{}Note:{} temperature=0 behavior varies by provider. Some interpret it as \
+                     'greedy/deterministic' while others treat it as 'use default'. \
+                     Consider using a small value like 0.001 for consistent deterministic output.",
+                    "\x1b[1;33m", // Yellow
+                    "\x1b[0m"     // Reset
+                );
+            }
         }
 
         // Validate top_p if provided using epsilon-based comparison
@@ -810,7 +820,18 @@ impl RunCli {
                             streaming_started = true;
                         }
                         print!("{}", delta.delta);
-                        io::stdout().flush()?;
+                        // Handle BrokenPipe (SIGPIPE) - stop processing if downstream closes
+                        // This prevents wasting API tokens when output is piped to commands
+                        // like `head` that close early
+                        match io::stdout().flush() {
+                            Ok(()) => {}
+                            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => {
+                                // Pipe closed, stop processing to save API tokens
+                                eprintln!("\nPipe closed, stopping generation to save API tokens.");
+                                break;
+                            }
+                            Err(e) => return Err(e.into()),
+                        }
                     }
                     final_message.push_str(&delta.delta);
                 }
@@ -866,11 +887,21 @@ impl RunCli {
                 }
                 EventMsg::Error(e) => {
                     error_occurred = true;
+                    // Print truncation indicator if we were streaming and had partial content
+                    if streaming_started && !final_message.is_empty() && !is_json {
+                        println!();
+                        eprintln!(
+                            "{}⚠️  [RESPONSE TRUNCATED]{}",
+                            TermColor::Yellow.ansi_code(),
+                            TermColor::Default.ansi_code()
+                        );
+                    }
                     if is_json {
                         let err_json = serde_json::json!({
                             "type": "error",
                             "message": e.message,
                             "session_id": session_id,
+                            "response_truncated": streaming_started && !final_message.is_empty(),
                         });
                         eprintln!("{}", serde_json::to_string(&err_json)?);
                     } else {
