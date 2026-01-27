@@ -1,7 +1,7 @@
 //! LM Studio client implementation
 
 use crate::models::{ChatRequest, ChatResponse, Model, ModelsResponse};
-use crate::{LMStudioError, Result, DEFAULT_LMSTUDIO_URL};
+use crate::{DEFAULT_LMSTUDIO_URL, LMStudioError, Result};
 use std::path::Path;
 use std::time::Duration;
 
@@ -126,10 +126,7 @@ impl LMStudioClient {
 
     /// Send a chat completion request
     pub async fn chat_completion(&self, request: &ChatRequest) -> Result<ChatResponse> {
-        let url = format!(
-            "{}/chat/completions",
-            self.base_url.trim_end_matches('/')
-        );
+        let url = format!("{}/chat/completions", self.base_url.trim_end_matches('/'));
 
         let response = self
             .client
@@ -232,7 +229,7 @@ impl LMStudioClient {
         };
 
         let models_dir = Path::new(&home).join(".lmstudio").join("models");
-        
+
         if !models_dir.exists() {
             return Ok(Vec::new());
         }
@@ -251,7 +248,7 @@ impl LMStudioClient {
         for entry in std::fs::read_dir(dir)? {
             let entry = entry?;
             let path = entry.path();
-            
+
             if path.is_dir() {
                 Self::scan_models_dir(&path, models)?;
             } else if let Some(ext) = path.extension() {
@@ -309,7 +306,12 @@ mod tests {
         let client = LMStudioClient::from_host_root(server.uri());
         let result = client.fetch_models().await;
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("Failed to fetch models"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("Failed to fetch models")
+        );
     }
 
     #[tokio::test]
@@ -350,14 +352,17 @@ mod tests {
             "test-model",
             vec![crate::models::ChatMessage::user("Hello!")],
         );
-        let response = client.chat_completion(&request).await.expect("chat completion");
+        let response = client
+            .chat_completion(&request)
+            .await
+            .expect("chat completion");
         assert_eq!(response.content(), Some("Hello! How can I help you?"));
     }
 
     #[test]
     fn test_find_lms() {
         let result = LMStudioClient::find_lms();
-        
+
         // Either found or not found error - both are valid
         match result {
             Ok(_) => {}

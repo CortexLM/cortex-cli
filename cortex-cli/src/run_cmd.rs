@@ -30,6 +30,7 @@ use std::time::Duration;
 /// Maximum file size for attachments (10MB)
 const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 
+use cortex_common::resolve_model_alias;
 use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::{Session, list_sessions};
 use cortex_protocol::{ConversationId, EventMsg, Op, Submission, UserInput};
@@ -476,6 +477,16 @@ impl RunCli {
             config.current_agent = Some(agent_name.clone());
         }
 
+        // Resolve model alias if provided (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+        if let Some(ref model) = self.model {
+            config.model = resolve_model_alias(model).to_string();
+        }
+
+        // Apply temperature override if provided
+        if let Some(temp) = self.temperature {
+            config.temperature = Some(temp);
+        }
+
         // Initialize custom command registry if not already initialized
         let project_root = self.cwd.clone().or_else(|| std::env::current_dir().ok());
         let _custom_registry = cortex_engine::init_custom_command_registry(
@@ -622,24 +633,19 @@ impl RunCli {
 
             event_count += 1;
 
-            // Output JSON event if in JSON mode
+            // Output JSON event if in JSON mode (JSONL format with full event data)
             if is_json {
+                // Serialize the full event using serde, which properly includes all data
+                // and uses the correct type tags from the EventMsg enum's serde attributes
                 let event_json = serde_json::json!({
-                    "type": format!("{:?}", event.msg).split('(').next().unwrap_or("Unknown"),
                     "event_id": event_count,
                     "session_id": session_id,
                     "timestamp": chrono::Utc::now().to_rfc3339(),
+                    "event": event.msg,
                 });
 
-                match self.format {
-                    OutputFormat::Json => {
-                        eprintln!("{}", serde_json::to_string(&event_json)?);
-                    }
-                    OutputFormat::Jsonl => {
-                        eprintln!("{}", serde_json::to_string(&event_json)?);
-                    }
-                    _ => {}
-                }
+                // Output as a single JSON line (JSONL format)
+                println!("{}", serde_json::to_string(&event_json)?);
             }
 
             match &event.msg {

@@ -21,7 +21,9 @@ pub const LMSTUDIO_PROVIDER_ID: &str = "lmstudio";
 /// Error types for LM Studio operations
 #[derive(Debug, thiserror::Error)]
 pub enum LMStudioError {
-    #[error("LM Studio is not responding. Install from https://lmstudio.ai/download and run 'lms server start'.")]
+    #[error(
+        "LM Studio is not responding. Install from https://lmstudio.ai/download and run 'lms server start'."
+    )]
     ConnectionError,
 
     #[error("Server returned error: {0}")]
