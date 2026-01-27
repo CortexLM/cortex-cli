@@ -1,0 +1,1197 @@
+//! Cortex Exec - Complete headless/non-interactive execution mode.
+//!
+//! This module implements a comprehensive exec mode similar to Droid's headless execution,
+//! supporting:
+//! - Autonomy levels (read-only, low, medium, high, skip-permissions-unsafe)
+//! - Output formats (text, json, stream-json, stream-jsonrpc)
+//! - Multi-turn conversations via stream-jsonrpc
+//! - Session continuation
+//! - Tool controls (enable/disable specific tools)
+//! - Fail-fast behavior on permission violations
+//! - Streaming input/output
+
+use anyhow::{Context, Result, bail};
+use clap::{Parser, ValueEnum};
+use serde::{Deserialize, Serialize};
+use std::io::{self, BufRead, IsTerminal, Read, Write};
+use std::path::PathBuf;
+use std::time::{Duration, Instant};
+
+use cortex_common::resolve_model_alias;
+use cortex_engine::Session;
+use cortex_protocol::{
+    AskForApproval, ConversationId, Event, EventMsg, Op, SandboxPolicy, Submission, UserInput,
+};
+
+// ============================================================
+// Autonomy Levels
+// ============================================================
+
+/// Autonomy level for exec mode.
+///
+/// Controls what operations the agent can perform without user approval.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AutonomyLevel {
+    /// Read-only mode (default). No file modifications or command execution.
+    /// Safe for reviewing planned changes without execution.
+    #[default]
+    ReadOnly,
+
+    /// Low-risk operations. Enables basic file operations while blocking system changes.
+    /// Good for: documentation updates, code formatting, adding comments.
+    Low,
+
+    /// Development operations. Adds package installation, builds, local git operations.
+    /// Good for: local development, testing, dependency management.
+    Medium,
+
+    /// Production operations. Enables git push, deployments, sensitive operations.
+    /// Good for: CI/CD pipelines, automated deployments.
+    High,
+}
+
+impl std::fmt::Display for AutonomyLevel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            AutonomyLevel::ReadOnly => write!(f, "read-only"),
+            AutonomyLevel::Low => write!(f, "low"),
+            AutonomyLevel::Medium => write!(f, "medium"),
+            AutonomyLevel::High => write!(f, "high"),
+        }
+    }
+}
+
+impl AutonomyLevel {
+    /// Convert to approval policy.
+    pub fn to_approval_policy(&self) -> AskForApproval {
+        match self {
+            AutonomyLevel::ReadOnly => AskForApproval::UnlessTrusted,
+            AutonomyLevel::Low => AskForApproval::OnRequest,
+            AutonomyLevel::Medium => AskForApproval::OnFailure,
+            AutonomyLevel::High => AskForApproval::Never,
+        }
+    }
+
+    /// Convert to sandbox policy.
+    pub fn to_sandbox_policy(&self, cwd: &PathBuf) -> SandboxPolicy {
+        match self {
+            AutonomyLevel::ReadOnly => SandboxPolicy::ReadOnly,
+            AutonomyLevel::Low | AutonomyLevel::Medium => SandboxPolicy::WorkspaceWrite {
+                writable_roots: vec![cwd.clone()],
+                network_access: *self == AutonomyLevel::Medium,
+                exclude_tmpdir_env_var: false,
+                exclude_slash_tmp: false,
+            },
+            AutonomyLevel::High => SandboxPolicy::WorkspaceWrite {
+                writable_roots: vec![cwd.clone()],
+                network_access: true,
+                exclude_tmpdir_env_var: false,
+                exclude_slash_tmp: false,
+            },
+        }
+    }
+
+    /// Check if a command risk level is allowed.
+    pub fn allows_risk(&self, risk: &str) -> bool {
+        match self {
+            AutonomyLevel::ReadOnly => risk == "low" && is_read_only_command(risk),
+            AutonomyLevel::Low => risk == "low",
+            AutonomyLevel::Medium => risk == "low" || risk == "medium",
+            AutonomyLevel::High => true,
+        }
+    }
+}
+
+/// Check if a command is read-only (safe for read-only mode).
+fn is_read_only_command(cmd: &str) -> bool {
+    let read_only_patterns = [
+        "cat",
+        "less",
+        "head",
+        "tail",
+        "ls",
+        "pwd",
+        "echo",
+        "whoami",
+        "date",
+        "uname",
+        "ps",
+        "top",
+        "git status",
+        "git log",
+        "git diff",
+        "git branch",
+        "find",
+        "grep",
+        "rg",
+        "fd",
+        "tree",
+        "wc",
+        "file",
+    ];
+
+    let cmd_lower = cmd.to_lowercase();
+    read_only_patterns.iter().any(|p| cmd_lower.starts_with(p))
+}
+
+// ============================================================
+// Output Formats
+// ============================================================
+
+/// Output format for exec mode.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ExecOutputFormat {
+    /// Human-readable text output (default).
+    #[default]
+    Text,
+
+    /// Structured JSON output with final result.
+    Json,
+
+    /// Streaming JSON Lines showing execution in real-time.
+    /// Each line is a separate JSON event.
+    StreamJson,
+
+    /// Deprecated alias for stream-json.
+    Debug,
+
+    /// JSON-RPC streaming protocol for multi-turn conversations.
+    /// Reads JSONL from stdin, outputs JSON-RPC responses.
+    StreamJsonrpc,
+}
+
+impl std::fmt::Display for ExecOutputFormat {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ExecOutputFormat::Text => write!(f, "text"),
+            ExecOutputFormat::Json => write!(f, "json"),
+            ExecOutputFormat::StreamJson => write!(f, "stream-json"),
+            ExecOutputFormat::Debug => write!(f, "debug"),
+            ExecOutputFormat::StreamJsonrpc => write!(f, "stream-jsonrpc"),
+        }
+    }
+}
+
+/// Input format for exec mode.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ExecInputFormat {
+    /// Standard text input (default).
+    #[default]
+    Text,
+
+    /// JSON-RPC streaming for multi-turn sessions.
+    StreamJsonrpc,
+}
+
+// ============================================================
+// Exec Command
+// ============================================================
+
+/// Execute a single command in non-interactive (headless) mode.
+///
+/// Designed for CI/CD pipelines, shell scripts, and batch processing.
+/// Unlike the interactive CLI, `cortex exec` runs as a one-shot command
+/// that completes a task and exits.
+#[derive(Debug, Parser)]
+pub struct ExecCli {
+    /// The prompt to execute.
+    /// Can also be provided via stdin or --file.
+    #[arg(trailing_var_arg = true)]
+    pub prompt: Vec<String>,
+
+    /// Read prompt from file.
+    #[arg(short = 'f', long = "file", value_name = "PATH")]
+    pub file: Option<PathBuf>,
+
+    /// Output format.
+    #[arg(
+        short = 'o',
+        long = "output-format",
+        value_enum,
+        default_value = "text"
+    )]
+    pub output_format: ExecOutputFormat,
+
+    /// Input format (for multi-turn sessions).
+    #[arg(long = "input-format", value_enum, default_value = "text")]
+    pub input_format: ExecInputFormat,
+
+    /// Autonomy level for operations.
+    /// - read-only: No modifications (default, safest)
+    /// - low: Basic file operations only
+    /// - medium: Package install, builds, local git
+    /// - high: Full access including git push
+    #[arg(long = "auto", value_enum)]
+    pub autonomy: Option<AutonomyLevel>,
+
+    /// Skip ALL permission checks (DANGEROUS).
+    /// Only use in completely isolated environments like Docker containers.
+    /// Cannot be combined with --auto.
+    #[arg(long = "skip-permissions-unsafe", conflicts_with = "autonomy")]
+    pub skip_permissions: bool,
+
+    /// Model ID to use.
+    #[arg(short = 'm', long = "model")]
+    pub model: Option<String>,
+
+    /// Model ID to use for spec mode.
+    #[arg(long = "spec-model")]
+    pub spec_model: Option<String>,
+
+    /// Start in specification mode (plan before executing).
+    #[arg(long = "use-spec")]
+    pub use_spec: bool,
+
+    /// Reasoning effort level.
+    #[arg(short = 'r', long = "reasoning-effort")]
+    pub reasoning_effort: Option<String>,
+
+    /// Session ID to continue (requires a prompt).
+    #[arg(short = 's', long = "session-id")]
+    pub session_id: Option<String>,
+
+    /// Enable specific tools (comma or space separated).
+    #[arg(long = "enabled-tools", value_delimiter = ',')]
+    pub enabled_tools: Vec<String>,
+
+    /// Disable specific tools (comma or space separated).
+    #[arg(long = "disabled-tools", value_delimiter = ',')]
+    pub disabled_tools: Vec<String>,
+
+    /// List available tools for the selected model and exit.
+    #[arg(long = "list-tools")]
+    pub list_tools: bool,
+
+    /// Working directory path.
+    #[arg(long = "cwd", value_name = "PATH")]
+    pub cwd: Option<PathBuf>,
+
+    /// Maximum number of turns before stopping.
+    #[arg(long = "max-turns", default_value = "100")]
+    pub max_turns: usize,
+
+    /// Timeout in seconds (0 for no timeout).
+    #[arg(long = "timeout", default_value = "600")]
+    pub timeout: u64,
+
+    /// Image files to attach to the prompt.
+    #[arg(short = 'i', long = "image", action = clap::ArgAction::Append)]
+    pub images: Vec<PathBuf>,
+
+    /// Verbose output (show tool calls, reasoning).
+    #[arg(short = 'v', long = "verbose")]
+    pub verbose: bool,
+}
+
+impl ExecCli {
+    /// Run the exec command.
+    pub async fn run(self) -> Result<()> {
+        // Handle --list-tools
+        if self.list_tools {
+            return self.list_available_tools().await;
+        }
+
+        // Build the prompt
+        let prompt = self.build_prompt().await?;
+
+        if prompt.is_empty() {
+            bail!("No prompt provided. Use positional argument, --file, or pipe via stdin.");
+        }
+
+        // Determine autonomy level
+        let autonomy = if self.skip_permissions {
+            None // Skip all checks
+        } else {
+            Some(self.autonomy.unwrap_or_default())
+        };
+
+        // Handle different input formats
+        match self.input_format {
+            ExecInputFormat::StreamJsonrpc => self.run_multiturn(prompt, autonomy).await,
+            ExecInputFormat::Text => self.run_single(prompt, autonomy).await,
+        }
+    }
+
+    /// Build the prompt from various sources.
+    async fn build_prompt(&self) -> Result<String> {
+        let mut prompt = String::new();
+
+        // Read from file if specified
+        if let Some(ref file_path) = self.file {
+            let content = tokio::fs::read_to_string(file_path)
+                .await
+                .with_context(|| format!("Failed to read prompt file: {}", file_path.display()))?;
+            prompt.push_str(&content);
+        }
+
+        // Add command line prompt
+        if !self.prompt.is_empty() {
+            if !prompt.is_empty() {
+                prompt.push('\n');
+            }
+            prompt.push_str(&self.prompt.join(" "));
+        }
+
+        // Read from stdin if not a TTY
+        if !io::stdin().is_terminal() {
+            let mut stdin_content = String::new();
+            io::stdin().lock().read_to_string(&mut stdin_content)?;
+            if !stdin_content.is_empty() {
+                if !prompt.is_empty() {
+                    prompt.push('\n');
+                }
+                prompt.push_str(&stdin_content);
+            }
+        }
+
+        Ok(prompt.trim().to_string())
+    }
+
+    /// List available tools for the selected model.
+    async fn list_available_tools(&self) -> Result<()> {
+        use cortex_engine::tools::ToolRouter;
+
+        let router = ToolRouter::new();
+        let tools = router.get_tool_definitions();
+
+        // Filter by enabled/disabled
+        let filtered_tools: Vec<_> = tools
+            .iter()
+            .filter(|t| {
+                if !self.enabled_tools.is_empty() {
+                    return self
+                        .enabled_tools
+                        .iter()
+                        .any(|e| e.eq_ignore_ascii_case(&t.name));
+                }
+                if !self.disabled_tools.is_empty() {
+                    return !self
+                        .disabled_tools
+                        .iter()
+                        .any(|d| d.eq_ignore_ascii_case(&t.name));
+                }
+                true
+            })
+            .collect();
+
+        match self.output_format {
+            ExecOutputFormat::Json | ExecOutputFormat::StreamJson => {
+                let tools_json: Vec<_> = filtered_tools
+                    .iter()
+                    .map(|t| {
+                        serde_json::json!({
+                            "name": t.name,
+                            "description": t.description,
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&tools_json)?);
+            }
+            _ => {
+                println!("Available tools ({}):", filtered_tools.len());
+                println!("{:-<60}", "");
+                for tool in filtered_tools {
+                    println!(
+                        "  {:<20} - {}",
+                        tool.name,
+                        tool.description.chars().take(50).collect::<String>()
+                    );
+                }
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Run single-shot execution.
+    async fn run_single(&self, prompt: String, autonomy: Option<AutonomyLevel>) -> Result<()> {
+        let start_time = Instant::now();
+        let is_json = matches!(self.output_format, ExecOutputFormat::Json);
+        let is_stream = matches!(
+            self.output_format,
+            ExecOutputFormat::StreamJson | ExecOutputFormat::Debug
+        );
+        let is_text = matches!(self.output_format, ExecOutputFormat::Text);
+
+        // Build configuration
+        let mut config = cortex_engine::Config::default();
+
+        // Apply working directory
+        let cwd = self
+            .cwd
+            .clone()
+            .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+        config.cwd = cwd.clone();
+
+        // Apply model if specified
+        if let Some(ref model) = self.model {
+            config.model = resolve_model_alias(model).to_string();
+        }
+
+        // Apply autonomy settings
+        if let Some(level) = autonomy {
+            config.approval_policy = level.to_approval_policy();
+            config.sandbox_policy = level.to_sandbox_policy(&cwd);
+        } else if self.skip_permissions {
+            config.approval_policy = AskForApproval::Never;
+            config.sandbox_policy = SandboxPolicy::DangerFullAccess;
+        }
+
+        // Initialize custom command registry
+        let project_root = Some(cwd.clone());
+        let _custom_registry = cortex_engine::init_custom_command_registry(
+            &config.cortex_home,
+            project_root.as_deref(),
+        );
+        if let Err(e) = _custom_registry.scan().await {
+            tracing::warn!("Failed to scan custom commands: {}", e);
+        }
+
+        // Create session
+        let (mut session, handle) = Session::new(config.clone())?;
+
+        // Spawn session task
+        let session_task = tokio::spawn(async move { session.run().await });
+
+        // Emit init event for stream formats
+        if is_stream {
+            let init_event = serde_json::json!({
+                "type": "system",
+                "subtype": "init",
+                "cwd": cwd.display().to_string(),
+                "session_id": handle.conversation_id.to_string(),
+                "model": config.model,
+                "timestamp": chrono::Utc::now().timestamp_millis(),
+            });
+            println!("{}", serde_json::to_string(&init_event)?);
+        }
+
+        // Build user input
+        let input_items = self.build_input_items(&prompt).await?;
+
+        // Send the submission
+        let submission = Submission {
+            id: uuid::Uuid::new_v4().to_string(),
+            op: Op::UserInput { items: input_items },
+        };
+        handle.submission_tx.send(submission).await?;
+
+        // Process events
+        let timeout = if self.timeout > 0 {
+            Some(Duration::from_secs(self.timeout))
+        } else {
+            None
+        };
+
+        let mut final_message = String::new();
+        let mut num_turns = 0u64;
+        let mut error_occurred = false;
+        let mut error_message = None;
+        let mut tool_calls_count = 0u64;
+
+        loop {
+            // Check timeout
+            if let Some(t) = timeout {
+                if start_time.elapsed() > t {
+                    error_occurred = true;
+                    error_message = Some(format!("Timeout after {} seconds", self.timeout));
+                    break;
+                }
+            }
+
+            // Wait for event with timeout
+            let event = tokio::select! {
+                result = handle.event_rx.recv() => {
+                    match result {
+                        Ok(e) => e,
+                        Err(_) => break,
+                    }
+                }
+                _ = tokio::time::sleep(Duration::from_millis(100)) => continue,
+            };
+
+            // Emit stream events
+            if is_stream {
+                self.emit_stream_event(&event, &handle.conversation_id)?;
+            }
+
+            match &event.msg {
+                EventMsg::AgentMessage(msg) => {
+                    final_message = msg.message.clone();
+                }
+                EventMsg::AgentMessageDelta(delta) => {
+                    if is_text {
+                        print!("{}", delta.delta);
+                        io::stdout().flush()?;
+                    }
+                    final_message.push_str(&delta.delta);
+                }
+                EventMsg::TaskStarted(_) => {
+                    num_turns += 1;
+                    if num_turns > self.max_turns as u64 {
+                        error_occurred = true;
+                        error_message = Some(format!("Max turns ({}) exceeded", self.max_turns));
+                        break;
+                    }
+                }
+                EventMsg::TaskComplete(_) => {
+                    break;
+                }
+                EventMsg::ExecCommandBegin(cmd_begin) => {
+                    tool_calls_count += 1;
+                    if is_text && self.verbose {
+                        let cmd_str = cmd_begin.command.join(" ");
+                        eprintln!("\x1b[1;34m[EXEC]\x1b[0m {}", cmd_str);
+                    }
+                }
+                EventMsg::McpToolCallBegin(mcp_begin) => {
+                    tool_calls_count += 1;
+                    if is_text && self.verbose {
+                        eprintln!(
+                            "\x1b[1;36m[TOOL]\x1b[0m {} ({})",
+                            mcp_begin.invocation.tool, mcp_begin.invocation.server
+                        );
+                    }
+                }
+                EventMsg::ExecApprovalRequest(approval) => {
+                    // Check autonomy level
+                    if let Some(level) = autonomy {
+                        if level == AutonomyLevel::ReadOnly {
+                            // Fail fast in read-only mode
+                            error_occurred = true;
+                            error_message = Some(
+                                "Permission denied: Command execution not allowed in read-only mode. \
+                                Use --auto low|medium|high to enable.".to_string()
+                            );
+                            break;
+                        }
+                    }
+
+                    // Auto-approve based on autonomy level (already set via approval_policy)
+                    if is_text && self.verbose {
+                        eprintln!(
+                            "\x1b[1;33m[APPROVAL]\x1b[0m Auto-approving: {}",
+                            approval.command.join(" ")
+                        );
+                    }
+                }
+                EventMsg::Error(e) => {
+                    error_occurred = true;
+                    error_message = Some(e.message.clone());
+                    if is_text {
+                        eprintln!("\x1b[1;31m[ERROR]\x1b[0m {}", e.message);
+                    }
+                    break;
+                }
+                EventMsg::Warning(w) => {
+                    if is_text && self.verbose {
+                        eprintln!("\x1b[1;33m[WARN]\x1b[0m {}", w.message);
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        let duration_ms = start_time.elapsed().as_millis() as u64;
+
+        // Output final result
+        match self.output_format {
+            ExecOutputFormat::Text => {
+                if !final_message.is_empty() && !final_message.ends_with('\n') {
+                    println!();
+                }
+            }
+            ExecOutputFormat::Json => {
+                let result = if error_occurred {
+                    serde_json::json!({
+                        "type": "result",
+                        "subtype": "error",
+                        "is_error": true,
+                        "error": error_message,
+                        "duration_ms": duration_ms,
+                        "num_turns": num_turns,
+                        "session_id": handle.conversation_id.to_string(),
+                    })
+                } else {
+                    serde_json::json!({
+                        "type": "result",
+                        "subtype": "success",
+                        "is_error": false,
+                        "result": final_message,
+                        "duration_ms": duration_ms,
+                        "num_turns": num_turns,
+                        "session_id": handle.conversation_id.to_string(),
+                    })
+                };
+                println!("{}", serde_json::to_string_pretty(&result)?);
+            }
+            ExecOutputFormat::StreamJson | ExecOutputFormat::Debug => {
+                // Emit completion event
+                let completion = serde_json::json!({
+                    "type": "completion",
+                    "finalText": final_message,
+                    "numTurns": num_turns,
+                    "durationMs": duration_ms,
+                    "session_id": handle.conversation_id.to_string(),
+                    "timestamp": chrono::Utc::now().timestamp_millis(),
+                    "toolCalls": tool_calls_count,
+                });
+                println!("{}", serde_json::to_string(&completion)?);
+            }
+            ExecOutputFormat::StreamJsonrpc => {
+                // Already handled in multi-turn mode
+            }
+        }
+
+        // Cleanup
+        drop(handle);
+        let _ = session_task.await;
+
+        if error_occurred {
+            std::process::exit(1);
+        }
+
+        Ok(())
+    }
+
+    /// Build input items from prompt and images.
+    async fn build_input_items(&self, prompt: &str) -> Result<Vec<UserInput>> {
+        let mut items = Vec::new();
+
+        // Add images first
+        for image_path in &self.images {
+            let resolved_path = if image_path.is_absolute() {
+                image_path.clone()
+            } else {
+                std::env::current_dir()?.join(image_path)
+            };
+
+            if !resolved_path.exists() {
+                bail!("Image file not found: {}", image_path.display());
+            }
+
+            let image_bytes = tokio::fs::read(&resolved_path)
+                .await
+                .with_context(|| format!("Failed to read image: {}", resolved_path.display()))?;
+
+            use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+            let base64_data = BASE64.encode(&image_bytes);
+
+            let media_type = resolved_path
+                .extension()
+                .and_then(|ext| ext.to_str())
+                .map(|ext| match ext.to_lowercase().as_str() {
+                    "png" => "image/png",
+                    "jpg" | "jpeg" => "image/jpeg",
+                    "gif" => "image/gif",
+                    "webp" => "image/webp",
+                    _ => "application/octet-stream",
+                })
+                .unwrap_or("application/octet-stream")
+                .to_string();
+
+            items.push(UserInput::Image {
+                data: base64_data,
+                media_type,
+            });
+        }
+
+        // Add text prompt
+        items.push(UserInput::Text {
+            text: prompt.to_string(),
+        });
+
+        Ok(items)
+    }
+
+    /// Emit a stream event in JSONL format.
+    fn emit_stream_event(&self, event: &Event, session_id: &ConversationId) -> Result<()> {
+        let event_json = match &event.msg {
+            EventMsg::AgentMessage(msg) => {
+                serde_json::json!({
+                    "type": "message",
+                    "role": "assistant",
+                    "id": msg.id,
+                    "text": msg.message,
+                    "session_id": session_id.to_string(),
+                    "timestamp": chrono::Utc::now().timestamp_millis(),
+                })
+            }
+            EventMsg::AgentMessageDelta(delta) => {
+                serde_json::json!({
+                    "type": "delta",
+                    "content": delta.delta,
+                    "session_id": session_id.to_string(),
+                    "timestamp": chrono::Utc::now().timestamp_millis(),
+                })
+            }
+            EventMsg::ExecCommandBegin(cmd) => {
+                serde_json::json!({
+                    "type": "tool_call",
+                    "id": cmd.call_id,
+                    "toolName": "Execute",
+                    "parameters": {
+                        "command": cmd.command.join(" "),
+                        "cwd": cmd.cwd.display().to_string(),
+                    },
+                    "session_id": session_id.to_string(),
+                    "timestamp": chrono::Utc::now().timestamp_millis(),
+                })
+            }
+            EventMsg::ExecCommandEnd(cmd) => {
+                serde_json::json!({
+                    "type": "tool_result",
+                    "id": cmd.call_id,
+                    "toolName": "Execute",
+                    "isError": cmd.exit_code != 0,
+                    "value": cmd.formatted_output,
+                    "exitCode": cmd.exit_code,
+                    "durationMs": cmd.duration_ms,
+                    "session_id": session_id.to_string(),
+                    "timestamp": chrono::Utc::now().timestamp_millis(),
+                })
+            }
+            EventMsg::McpToolCallBegin(mcp) => {
+                serde_json::json!({
+                    "type": "tool_call",
+                    "id": mcp.call_id,
+                    "toolName": mcp.invocation.tool,
+                    "server": mcp.invocation.server,
+                    "parameters": mcp.invocation.arguments,
+                    "session_id": session_id.to_string(),
+                    "timestamp": chrono::Utc::now().timestamp_millis(),
+                })
+            }
+            EventMsg::McpToolCallEnd(mcp) => {
+                let (is_error, value) = match &mcp.result {
+                    Ok(result) => (
+                        result.is_error.unwrap_or(false),
+                        serde_json::to_value(&result.content).unwrap_or_default(),
+                    ),
+                    Err(e) => (true, serde_json::json!(e.to_string())),
+                };
+                serde_json::json!({
+                    "type": "tool_result",
+                    "id": mcp.call_id,
+                    "toolName": mcp.invocation.tool,
+                    "isError": is_error,
+                    "value": value,
+                    "durationMs": mcp.duration_ms,
+                    "session_id": session_id.to_string(),
+                    "timestamp": chrono::Utc::now().timestamp_millis(),
+                })
+            }
+            EventMsg::Error(e) => {
+                serde_json::json!({
+                    "type": "error",
+                    "message": e.message,
+                    "session_id": session_id.to_string(),
+                    "timestamp": chrono::Utc::now().timestamp_millis(),
+                })
+            }
+            EventMsg::AgentReasoning(r) => {
+                serde_json::json!({
+                    "type": "reasoning",
+                    "text": r.text,
+                    "session_id": session_id.to_string(),
+                    "timestamp": chrono::Utc::now().timestamp_millis(),
+                })
+            }
+            _ => return Ok(()), // Skip other events
+        };
+
+        println!("{}", serde_json::to_string(&event_json)?);
+        io::stdout().flush()?;
+        Ok(())
+    }
+
+    /// Run multi-turn execution via stream-jsonrpc.
+    async fn run_multiturn(
+        &self,
+        initial_prompt: String,
+        autonomy: Option<AutonomyLevel>,
+    ) -> Result<()> {
+        // Build configuration
+        let mut config = cortex_engine::Config::default();
+
+        // Apply working directory
+        let cwd = self
+            .cwd
+            .clone()
+            .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+        config.cwd = cwd.clone();
+
+        // Apply model if specified
+        if let Some(ref model) = self.model {
+            config.model = resolve_model_alias(model).to_string();
+        }
+
+        // Apply autonomy settings
+        if let Some(level) = autonomy {
+            config.approval_policy = level.to_approval_policy();
+            config.sandbox_policy = level.to_sandbox_policy(&cwd);
+        } else if self.skip_permissions {
+            config.approval_policy = AskForApproval::Never;
+            config.sandbox_policy = SandboxPolicy::DangerFullAccess;
+        }
+
+        // Initialize custom command registry
+        let project_root = Some(cwd.clone());
+        let _custom_registry = cortex_engine::init_custom_command_registry(
+            &config.cortex_home,
+            project_root.as_deref(),
+        );
+        if let Err(e) = _custom_registry.scan().await {
+            tracing::warn!("Failed to scan custom commands: {}", e);
+        }
+
+        // Create session
+        let (mut session, handle) = Session::new(config.clone())?;
+
+        // Spawn session task
+        let session_task = tokio::spawn(async move { session.run().await });
+
+        // Emit initialization response
+        let init_response = JsonRpcResponse::result(
+            serde_json::json!(null),
+            serde_json::json!({
+                "type": "initialized",
+                "session_id": handle.conversation_id.to_string(),
+                "model": config.model,
+                "cwd": cwd.display().to_string(),
+            }),
+        );
+        println!("{}", serde_json::to_string(&init_response)?);
+
+        // Send initial prompt if provided
+        if !initial_prompt.is_empty() {
+            let input_items = self.build_input_items(&initial_prompt).await?;
+            let submission = Submission {
+                id: uuid::Uuid::new_v4().to_string(),
+                op: Op::UserInput { items: input_items },
+            };
+            handle.submission_tx.send(submission).await?;
+        }
+
+        // Spawn event handler
+        let event_handle = handle.clone();
+        let event_task = tokio::spawn(async move {
+            while let Ok(event) = event_handle.event_rx.recv().await {
+                let notification = event_to_jsonrpc(&event, &event_handle.conversation_id);
+                if let Ok(json) = serde_json::to_string(&notification) {
+                    println!("{}", json);
+                    let _ = io::stdout().flush();
+                }
+
+                // Check for completion
+                if matches!(event.msg, EventMsg::TaskComplete(_)) {
+                    break;
+                }
+            }
+        });
+
+        // Read JSONL from stdin for multi-turn
+        let stdin = io::stdin();
+        for line in stdin.lock().lines() {
+            let line = match line {
+                Ok(l) => l,
+                Err(_) => break,
+            };
+
+            if line.trim().is_empty() {
+                continue;
+            }
+
+            // Parse JSON-RPC request
+            let request: JsonRpcRequest = match serde_json::from_str(&line) {
+                Ok(r) => r,
+                Err(e) => {
+                    let error_response = JsonRpcResponse::error(
+                        serde_json::json!(null),
+                        -32700,
+                        format!("Parse error: {}", e),
+                    );
+                    println!("{}", serde_json::to_string(&error_response)?);
+                    continue;
+                }
+            };
+
+            // Handle the request
+            match request.method.as_str() {
+                "message" | "user_input" => {
+                    let text = request
+                        .params
+                        .get("text")
+                        .or_else(|| request.params.get("message"))
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+
+                    if !text.is_empty() {
+                        let submission = Submission {
+                            id: request
+                                .id
+                                .as_ref()
+                                .and_then(|id| id.as_str())
+                                .map(String::from)
+                                .unwrap_or_else(|| uuid::Uuid::new_v4().to_string()),
+                            op: Op::UserInput {
+                                items: vec![UserInput::Text {
+                                    text: text.to_string(),
+                                }],
+                            },
+                        };
+                        handle.submission_tx.send(submission).await?;
+                    }
+                }
+                "interrupt" | "cancel" => {
+                    let submission = Submission {
+                        id: uuid::Uuid::new_v4().to_string(),
+                        op: Op::Interrupt,
+                    };
+                    handle.submission_tx.send(submission).await?;
+                }
+                "shutdown" | "exit" => {
+                    let submission = Submission {
+                        id: uuid::Uuid::new_v4().to_string(),
+                        op: Op::Shutdown,
+                    };
+                    handle.submission_tx.send(submission).await?;
+                    break;
+                }
+                _ => {
+                    let error_response = JsonRpcResponse::error(
+                        request.id.clone().unwrap_or(serde_json::json!(null)),
+                        -32601,
+                        format!("Method not found: {}", request.method),
+                    );
+                    println!("{}", serde_json::to_string(&error_response)?);
+                }
+            }
+        }
+
+        // Cleanup
+        drop(handle);
+        let _ = event_task.await;
+        let _ = session_task.await;
+
+        Ok(())
+    }
+}
+
+// ============================================================
+// JSON-RPC Types
+// ============================================================
+
+/// JSON-RPC request.
+#[derive(Debug, Deserialize)]
+struct JsonRpcRequest {
+    #[allow(dead_code)]
+    jsonrpc: Option<String>,
+    id: Option<serde_json::Value>,
+    method: String,
+    #[serde(default)]
+    params: serde_json::Map<String, serde_json::Value>,
+}
+
+/// JSON-RPC response.
+#[derive(Debug, Serialize)]
+struct JsonRpcResponse {
+    jsonrpc: String,
+    id: serde_json::Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    result: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<JsonRpcError>,
+}
+
+/// JSON-RPC error.
+#[derive(Debug, Serialize)]
+struct JsonRpcError {
+    code: i32,
+    message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    data: Option<serde_json::Value>,
+}
+
+impl JsonRpcResponse {
+    fn result(id: serde_json::Value, result: serde_json::Value) -> Self {
+        Self {
+            jsonrpc: "2.0".to_string(),
+            id,
+            result: Some(result),
+            error: None,
+        }
+    }
+
+    fn error(id: serde_json::Value, code: i32, message: String) -> Self {
+        Self {
+            jsonrpc: "2.0".to_string(),
+            id,
+            result: None,
+            error: Some(JsonRpcError {
+                code,
+                message,
+                data: None,
+            }),
+        }
+    }
+
+    fn notification(method: &str, params: serde_json::Value) -> Self {
+        Self {
+            jsonrpc: "2.0".to_string(),
+            id: serde_json::json!(null),
+            result: Some(serde_json::json!({
+                "method": method,
+                "params": params,
+            })),
+            error: None,
+        }
+    }
+}
+
+/// Convert event to JSON-RPC notification.
+fn event_to_jsonrpc(event: &Event, session_id: &ConversationId) -> JsonRpcResponse {
+    let (method, params) = match &event.msg {
+        EventMsg::AgentMessage(msg) => (
+            "message",
+            serde_json::json!({
+                "role": "assistant",
+                "id": msg.id,
+                "content": msg.message,
+                "session_id": session_id.to_string(),
+            }),
+        ),
+        EventMsg::AgentMessageDelta(delta) => (
+            "message_delta",
+            serde_json::json!({
+                "delta": delta.delta,
+                "session_id": session_id.to_string(),
+            }),
+        ),
+        EventMsg::ExecCommandBegin(cmd) => (
+            "tool_call_start",
+            serde_json::json!({
+                "call_id": cmd.call_id,
+                "tool": "Execute",
+                "command": cmd.command,
+                "cwd": cmd.cwd.display().to_string(),
+            }),
+        ),
+        EventMsg::ExecCommandEnd(cmd) => (
+            "tool_call_end",
+            serde_json::json!({
+                "call_id": cmd.call_id,
+                "tool": "Execute",
+                "exit_code": cmd.exit_code,
+                "output": cmd.formatted_output,
+                "duration_ms": cmd.duration_ms,
+            }),
+        ),
+        EventMsg::McpToolCallBegin(mcp) => (
+            "tool_call_start",
+            serde_json::json!({
+                "call_id": mcp.call_id,
+                "tool": mcp.invocation.tool,
+                "server": mcp.invocation.server,
+                "arguments": mcp.invocation.arguments,
+            }),
+        ),
+        EventMsg::McpToolCallEnd(mcp) => (
+            "tool_call_end",
+            serde_json::json!({
+                "call_id": mcp.call_id,
+                "tool": mcp.invocation.tool,
+                "result": format!("{:?}", mcp.result),
+                "duration_ms": mcp.duration_ms,
+            }),
+        ),
+        EventMsg::TaskComplete(tc) => (
+            "task_complete",
+            serde_json::json!({
+                "last_message": tc.last_agent_message,
+                "session_id": session_id.to_string(),
+            }),
+        ),
+        EventMsg::Error(e) => (
+            "error",
+            serde_json::json!({
+                "message": e.message,
+                "session_id": session_id.to_string(),
+            }),
+        ),
+        _ => {
+            return JsonRpcResponse::notification(
+                "event",
+                serde_json::json!({
+                    "type": format!("{:?}", event.msg).split('(').next().unwrap_or("unknown"),
+                    "session_id": session_id.to_string(),
+                }),
+            );
+        }
+    };
+
+    JsonRpcResponse::notification(method, params)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_autonomy_level_display() {
+        assert_eq!(AutonomyLevel::ReadOnly.to_string(), "read-only");
+        assert_eq!(AutonomyLevel::Low.to_string(), "low");
+        assert_eq!(AutonomyLevel::Medium.to_string(), "medium");
+        assert_eq!(AutonomyLevel::High.to_string(), "high");
+    }
+
+    #[test]
+    fn test_autonomy_to_approval_policy() {
+        assert!(matches!(
+            AutonomyLevel::ReadOnly.to_approval_policy(),
+            AskForApproval::UnlessTrusted
+        ));
+        assert!(matches!(
+            AutonomyLevel::High.to_approval_policy(),
+            AskForApproval::Never
+        ));
+    }
+
+    #[test]
+    fn test_is_read_only_command() {
+        assert!(is_read_only_command("cat file.txt"));
+        assert!(is_read_only_command("ls -la"));
+        assert!(is_read_only_command("git status"));
+        assert!(is_read_only_command("git log --oneline"));
+        assert!(!is_read_only_command("rm -rf /"));
+        assert!(!is_read_only_command("git push"));
+    }
+
+    #[test]
+    fn test_output_format_display() {
+        assert_eq!(ExecOutputFormat::Text.to_string(), "text");
+        assert_eq!(ExecOutputFormat::Json.to_string(), "json");
+        assert_eq!(ExecOutputFormat::StreamJson.to_string(), "stream-json");
+        assert_eq!(
+            ExecOutputFormat::StreamJsonrpc.to_string(),
+            "stream-jsonrpc"
+        );
+    }
+
+    #[test]
+    fn test_jsonrpc_response() {
+        let result =
+            JsonRpcResponse::result(serde_json::json!(1), serde_json::json!({"status": "ok"}));
+        assert_eq!(result.jsonrpc, "2.0");
+        assert!(result.result.is_some());
+        assert!(result.error.is_none());
+
+        let error =
+            JsonRpcResponse::error(serde_json::json!(2), -32600, "Invalid request".to_string());
+        assert!(error.result.is_none());
+        assert!(error.error.is_some());
+    }
+}

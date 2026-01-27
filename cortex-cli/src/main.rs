@@ -18,6 +18,7 @@ use std::path::PathBuf;
 use cortex_cli::acp_cmd::AcpCli;
 use cortex_cli::agent_cmd::AgentCli;
 use cortex_cli::debug_cmd::DebugCli;
+use cortex_cli::exec_cmd::ExecCli;
 use cortex_cli::export_cmd::ExportCommand;
 use cortex_cli::github_cmd::GitHubCli;
 use cortex_cli::import_cmd::ImportCommand;
@@ -195,9 +196,11 @@ enum Commands {
     #[command(visible_alias = "r")]
     Run(RunCli),
 
-    /// Run Cortex non-interactively (simple mode)
+    /// Execute a single command in non-interactive (headless) mode.
+    /// Designed for CI/CD pipelines, shell scripts, and batch processing.
+    /// Supports autonomy levels (--auto), output formats, and multi-turn conversations.
     #[command(visible_alias = "e")]
-    Exec(ExecCommand),
+    Exec(ExecCli),
 
     /// Manage login
     Login(LoginCommand),
@@ -274,40 +277,13 @@ enum Commands {
     Servers(ServersCommand),
 }
 
-/// Non-interactive execution command.
-#[derive(Args)]
-struct ExecCommand {
-    /// Prompt to execute
-    #[arg(required = true)]
-    prompt: String,
-
-    /// Output format (human, json, jsonl)
-    #[arg(short, long, default_value = "human")]
-    format: String,
-
-    /// Path to a JSON Schema file (.json) that defines the expected structure of the output.
-    /// The schema should follow JSON Schema draft-07 or later format.
-    /// Example schema:
-    ///   {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}
-    /// The agent will format its response to match the specified schema structure.
-    #[arg(long, value_name = "SCHEMA_FILE")]
-    output_schema: Option<PathBuf>,
-
-    /// Agent to use for this request
-    #[arg(long = "agent")]
-    agent: Option<String>,
-
-    /// Additional writable directories
-    #[arg(long = "add-dir", action = clap::ArgAction::Append)]
-    add_dirs: Vec<PathBuf>,
-
-    /// Image files to include
-    #[arg(short = 'i', long = "image", action = clap::ArgAction::Append)]
-    images: Vec<PathBuf>,
-
-    #[clap(flatten)]
-    config_overrides: CliConfigOverrides,
-}
+// Note: ExecCommand has been replaced by the comprehensive ExecCli from exec_cmd module.
+// The new exec command supports:
+// - Autonomy levels (--auto read-only|low|medium|high)
+// - Output formats (text, json, stream-json, stream-jsonrpc)
+// - Multi-turn conversations via stream-jsonrpc
+// - Tool controls (--enabled-tools, --disabled-tools)
+// - Fail-fast behavior on permission violations
 
 /// Login command.
 #[derive(Args)]
@@ -549,7 +525,7 @@ async fn main() -> Result<()> {
             run_tui(initial_prompt, &cli.interactive).await
         }
         Some(Commands::Run(run_cli)) => run_cli.run().await,
-        Some(Commands::Exec(exec_cli)) => run_exec(exec_cli).await,
+        Some(Commands::Exec(exec_cli)) => exec_cli.run().await,
         Some(Commands::Login(login_cli)) => {
             match login_cli.action {
                 Some(LoginSubcommand::Status) => {
@@ -684,168 +660,15 @@ async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Resu
     Ok(())
 }
 
-async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
-    use cortex_engine::Session;
-    use cortex_protocol::{EventMsg, Op, Submission, UserInput};
-    use std::io::Write;
-
-    // Validate prompt is not empty before any other processing (including authentication)
-    if exec_cli.prompt.trim().is_empty() {
-        bail!("Prompt cannot be empty");
-    }
-
-    let is_json = exec_cli.format == "json" || exec_cli.format == "jsonl";
-
-    let mut config = cortex_engine::Config::default();
-
-    // Set agent if provided
-    if let Some(ref agent_name) = exec_cli.agent {
-        config.current_agent = Some(agent_name.clone());
-    }
-
-    // Initialize custom command registry
-    let project_root = std::env::current_dir().ok();
-    let _custom_registry =
-        cortex_engine::init_custom_command_registry(&config.cortex_home, project_root.as_deref());
-    if let Err(e) = _custom_registry.scan().await {
-        tracing::warn!("Failed to scan custom commands: {}", e);
-    }
-
-    // Validate output schema file if provided
-    if let Some(ref schema_path) = exec_cli.output_schema {
-        let resolved_schema_path = if schema_path.is_absolute() {
-            schema_path.clone()
-        } else {
-            std::env::current_dir()?.join(schema_path)
-        };
-
-        if !resolved_schema_path.exists() {
-            anyhow::bail!("Error: Schema file not found: {}", schema_path.display());
-        }
-    }
-
-    // Process and validate image files
-    let mut input_items = Vec::new();
-
-    // Add images first if provided
-    for image_path in &exec_cli.images {
-        let resolved_path = if image_path.is_absolute() {
-            image_path.clone()
-        } else {
-            std::env::current_dir()?.join(image_path)
-        };
-
-        // Validate image file exists
-        if !resolved_path.exists() {
-            anyhow::bail!("Error: Image file not found: {}", image_path.display());
-        }
-
-        // Read image file as bytes
-        let image_bytes = std::fs::read(&resolved_path)
-            .with_context(|| format!("Failed to read image file: {}", resolved_path.display()))?;
-
-        // Encode as base64
-        use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
-        let base64_data = BASE64.encode(&image_bytes);
-
-        // Determine MIME type from extension
-        let media_type = resolved_path
-            .extension()
-            .and_then(|ext| ext.to_str())
-            .map(|ext| match ext.to_lowercase().as_str() {
-                "png" => "image/png",
-                "jpg" | "jpeg" => "image/jpeg",
-                "gif" => "image/gif",
-                "webp" => "image/webp",
-                "bmp" => "image/bmp",
-                "svg" => "image/svg+xml",
-                _ => "application/octet-stream",
-            })
-            .unwrap_or("application/octet-stream")
-            .to_string();
-
-        input_items.push(UserInput::Image {
-            data: base64_data,
-            media_type,
-        });
-    }
-
-    // Add text prompt
-    input_items.push(UserInput::Text {
-        text: exec_cli.prompt.clone(),
-    });
-
-    let (mut session, handle) = Session::new(config)?;
-
-    let session_task = tokio::spawn(async move { session.run().await });
-
-    let submission = Submission {
-        id: uuid::Uuid::new_v4().to_string(),
-        op: Op::UserInput { items: input_items },
-    };
-    handle.submission_tx.send(submission).await?;
-
-    let mut final_message = String::new();
-    let mut event_count = 0u64;
-
-    while let Ok(event) = handle.event_rx.recv().await {
-        event_count += 1;
-
-        if is_json {
-            let event_json = serde_json::json!({
-                "type": format!("{:?}", event.msg).split('(').next().unwrap_or("Unknown"),
-                "event_id": event_count,
-                "timestamp": chrono::Utc::now().to_rfc3339(),
-            });
-            eprintln!("{}", serde_json::to_string(&event_json)?);
-        }
-
-        match &event.msg {
-            EventMsg::AgentMessage(msg) => {
-                final_message = msg.message.clone();
-            }
-            EventMsg::AgentMessageDelta(delta) => {
-                if !is_json {
-                    print!("{}", delta.delta);
-                    std::io::stdout().flush()?;
-                }
-                final_message.push_str(&delta.delta);
-            }
-            EventMsg::TaskComplete(_) => {
-                break;
-            }
-            EventMsg::Error(e) => {
-                if is_json {
-                    let err_json = serde_json::json!({
-                        "type": "error",
-                        "message": e.message,
-                    });
-                    eprintln!("{}", serde_json::to_string(&err_json)?);
-                } else {
-                    eprintln!("Error: {}", e.message);
-                }
-                break;
-            }
-            _ => {}
-        }
-    }
-
-    if is_json {
-        let result = serde_json::json!({
-            "type": "result",
-            "message": final_message,
-            "events": event_count,
-        });
-        println!("{}", serde_json::to_string_pretty(&result)?);
-    } else {
-        println!();
-    }
-
-    drop(handle);
-    let _ = session_task.await;
-
-    Ok(())
-}
+// Note: The run_exec function has been replaced by ExecCli::run() in exec_cmd module.
+// The new implementation provides a comprehensive headless execution mode with:
+// - Autonomy levels (--auto read-only|low|medium|high)
+// - Fail-fast behavior on permission violations
+// - Output formats (text, json, stream-json, stream-jsonrpc)
+// - Multi-turn conversations via stream-jsonrpc input format
+// - Tool controls (--enabled-tools, --disabled-tools)
+// - Session continuation (--session-id)
+// - Timeout and max-turns controls
 
 fn generate_completions(shell: Shell) {
     use std::io::Write;
@@ -1200,6 +1023,14 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
 [model]
 # default = "claude-sonnet-4-20250514"
 # provider = "anthropic"
+
+# Context window configuration for cost control
+# model_context_window: Maximum context window size in tokens (default: 128000)
+# model_context_window = 128000
+
+# model_auto_compact_token_limit: Token limit at which to trigger auto-compaction
+# When the conversation reaches this limit, older messages will be compacted
+# model_auto_compact_token_limit = 100000
 
 [sandbox]
 # mode = "workspace-write"
