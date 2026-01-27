@@ -1,16 +1,25 @@
 //! Session export command for Cortex CLI.
 //!
 //! Exports a session to a portable JSON format that can be shared or imported.
+//!
+//! Features:
+//! - Export format version field for backward compatibility (Issue #3079)
+//! - Compression option for large exports (Issue #3080)
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
 use serde::{Deserialize, Serialize};
+use std::io::Write;
 use std::path::PathBuf;
 
 use cortex_engine::list_sessions;
 use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::rollout::reader::{RolloutItem, get_session_meta, read_rollout};
 use cortex_protocol::{ConversationId, EventMsg};
+
+/// Current export format version (Issue #3079).
+/// Increment this when making breaking changes to the export format.
+pub const EXPORT_FORMAT_VERSION: u32 = 2;
 
 /// Export format for sessions.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
@@ -42,17 +51,49 @@ pub struct ExportCommand {
     /// Pretty-print the output (for json/yaml)
     #[arg(long, default_value_t = true)]
     pub pretty: bool,
+
+    /// Compress output using gzip (Issue #3080)
+    /// Automatically adds .gz extension to output file if not present.
+    #[arg(long, short = 'z')]
+    pub compress: bool,
+
+    /// Include format version metadata in export (Issue #3079)
+    /// This helps with backward compatibility checking during import.
+    #[arg(long, default_value_t = true)]
+    pub include_version: bool,
 }
 
 /// Portable session export format.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionExport {
-    /// Export format version.
+    /// Export format version (Issue #3079).
+    /// Version history:
+    /// - v1: Initial format
+    /// - v2: Added format_version_info field with detailed version metadata
     pub version: u32,
+    /// Detailed format version information (Issue #3079).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub format_version_info: Option<FormatVersionInfo>,
     /// Session metadata.
     pub session: SessionMetadata,
     /// Conversation messages.
     pub messages: Vec<ExportMessage>,
+}
+
+/// Detailed format version information for backward compatibility (Issue #3079).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FormatVersionInfo {
+    /// Format version number.
+    pub version: u32,
+    /// Minimum compatible version for import.
+    pub min_compatible_version: u32,
+    /// CLI version that created this export.
+    pub cli_version: String,
+    /// Export timestamp (ISO 8601).
+    pub exported_at: String,
+    /// Optional description of format changes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version_notes: Option<String>,
 }
 
 /// Session metadata in export format.
@@ -192,9 +233,23 @@ impl ExportCommand {
             },
         };
 
+        // Build format version info (Issue #3079)
+        let format_version_info = if self.include_version {
+            Some(FormatVersionInfo {
+                version: EXPORT_FORMAT_VERSION,
+                min_compatible_version: 1, // Can import v1 exports
+                cli_version: env!("CARGO_PKG_VERSION").to_string(),
+                exported_at: chrono::Utc::now().to_rfc3339(),
+                version_notes: Some("v2: Added detailed format version metadata".to_string()),
+            })
+        } else {
+            None
+        };
+
         // Build export
         let export = SessionExport {
-            version: 1,
+            version: EXPORT_FORMAT_VERSION,
+            format_version_info,
             session: session_meta,
             messages: messages.clone(),
         };
@@ -225,14 +280,58 @@ impl ExportCommand {
             }
         };
 
-        // Write to output
+        // Write to output (with optional compression - Issue #3080)
         match self.output {
             Some(path) => {
-                std::fs::write(&path, &output_content)
-                    .with_context(|| format!("Failed to write to: {}", path.display()))?;
-                eprintln!("Exported session to: {}", path.display());
+                if self.compress {
+                    // Issue #3080: Compress with gzip
+                    let output_path = if path.extension().map_or(true, |ext| ext != "gz") {
+                        // Add .gz extension if not present
+                        path.with_extension(format!(
+                            "{}.gz",
+                            path.extension().map_or("", |e| e.to_str().unwrap_or(""))
+                        ))
+                    } else {
+                        path.clone()
+                    };
+
+                    let file = std::fs::File::create(&output_path).with_context(|| {
+                        format!("Failed to create file: {}", output_path.display())
+                    })?;
+                    let mut encoder =
+                        flate2::write::GzEncoder::new(file, flate2::Compression::default());
+                    encoder
+                        .write_all(output_content.as_bytes())
+                        .with_context(|| "Failed to write compressed data")?;
+                    encoder
+                        .finish()
+                        .with_context(|| "Failed to finalize compression")?;
+
+                    let original_size = output_content.len();
+                    let compressed_size = std::fs::metadata(&output_path)?.len() as usize;
+                    let ratio = if original_size > 0 {
+                        (1.0 - (compressed_size as f64 / original_size as f64)) * 100.0
+                    } else {
+                        0.0
+                    };
+
+                    eprintln!(
+                        "Exported session to: {} (compressed, {:.1}% smaller)",
+                        output_path.display(),
+                        ratio
+                    );
+                } else {
+                    std::fs::write(&path, &output_content)
+                        .with_context(|| format!("Failed to write to: {}", path.display()))?;
+                    eprintln!("Exported session to: {}", path.display());
+                }
             }
             None => {
+                if self.compress {
+                    eprintln!(
+                        "Warning: Compression is only supported when writing to a file. Use -o/--output."
+                    );
+                }
                 println!("{output_content}");
             }
         }
@@ -383,7 +482,14 @@ mod tests {
     #[test]
     fn test_session_export_serialization() {
         let export = SessionExport {
-            version: 1,
+            version: EXPORT_FORMAT_VERSION,
+            format_version_info: Some(FormatVersionInfo {
+                version: EXPORT_FORMAT_VERSION,
+                min_compatible_version: 1,
+                cli_version: "test".to_string(),
+                exported_at: "2024-01-01T00:00:00Z".to_string(),
+                version_notes: None,
+            }),
             session: SessionMetadata {
                 id: "test-id".to_string(),
                 title: Some("Test Session".to_string()),
