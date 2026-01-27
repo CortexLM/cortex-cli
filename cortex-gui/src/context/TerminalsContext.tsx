@@ -75,6 +75,8 @@ export type {
   MoveToGroupOptions,
   SSHConfig,
   SSHTerminalInfo,
+  SSHTerminalOutput,
+  SSHTerminalStatus,
   TerminalEnvironment,
   TerminalQuickFix,
   TerminalQuickFixAction,

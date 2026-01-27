@@ -28,7 +28,8 @@ import { WebLinksAddon } from "@xterm/addon-web-links";
 import { SearchAddon } from "@xterm/addon-search";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { WebglAddon } from "@xterm/addon-webgl";
-import { ClipboardAddon } from "@xterm/addon-clipboard";
+// ClipboardAddon disabled - package not installed. Using manual clipboard handling instead.
+// import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { Icon } from "../ui/Icon";
 import {
   useTerminals,
@@ -149,8 +150,9 @@ export function RemoteTerminal(props: RemoteTerminalProps) {
       convertEol: false,
       smoothScrollDuration: 0,
       wordSeparator: ts.wordSeparators || " ()[]{}',\"`-''",
-      fastScrollModifier: "alt",
-      fastScrollSensitivity: 5,
+      // fastScrollModifier removed in newer xterm.js versions
+      // fastScrollModifier: "alt",
+      // fastScrollSensitivity: 5,
       cursorInactiveStyle: "none",
       rescaleOverlappingGlyphs: true,
       drawBoldTextInBrightColors: false,
@@ -163,13 +165,14 @@ export function RemoteTerminal(props: RemoteTerminalProps) {
     const webLinksAddon = new WebLinksAddon((_event, uri) => {
       window.open(uri, "_blank");
     });
-    const clipboardAddon = new ClipboardAddon();
+    // ClipboardAddon disabled - using manual clipboard handling
+    // const clipboardAddon = new ClipboardAddon();
 
     terminal.loadAddon(fitAddon);
     terminal.loadAddon(searchAddon);
     terminal.loadAddon(webLinksAddon);
     terminal.loadAddon(unicode11Addon);
-    terminal.loadAddon(clipboardAddon);
+    // terminal.loadAddon(clipboardAddon);
     terminal.unicode.activeVersion = "11";
 
     terminal.open(containerRef);
@@ -226,9 +229,12 @@ export function RemoteTerminal(props: RemoteTerminalProps) {
       }
     });
 
-    // Track focus
-    terminal.onFocus(() => setIsFocused(true));
-    terminal.onBlur(() => setIsFocused(false));
+    // Track focus using textarea element events
+    const textareaEl = terminal.element?.querySelector('.xterm-helper-textarea');
+    if (textareaEl) {
+      textareaEl.addEventListener('focus', () => setIsFocused(true));
+      textareaEl.addEventListener('blur', () => setIsFocused(false));
+    }
 
     // Initial fit
     requestAnimationFrame(() => {
