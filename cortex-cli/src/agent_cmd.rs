@@ -301,35 +301,62 @@ fn get_agents_dir() -> Result<PathBuf> {
     Ok(cortex_home.join("agents"))
 }
 
-/// Get the project agents directory path.
-fn get_project_agents_dir() -> Option<PathBuf> {
-    let cwd = std::env::current_dir().ok()?;
-    let project_dir = cwd.join(".cortex").join("agents");
-    if project_dir.exists() {
-        Some(project_dir)
-    } else {
-        None
-    }
+/// Get all project agents directories.
+///
+/// Returns directories in priority order:
+/// 1. `.agents/` (https://agent.md/ compatible)
+/// 2. `.agent/` (https://agent.md/ compatible)
+/// 3. `.cortex/agents/` (traditional format)
+fn get_project_agents_dirs() -> Vec<PathBuf> {
+    let cwd = match std::env::current_dir() {
+        Ok(p) => p,
+        Err(_) => return Vec::new(),
+    };
+
+    let candidates = [
+        cwd.join(".agents"),                // agent.md format
+        cwd.join(".agent"),                 // agent.md format (singular)
+        cwd.join(".cortex").join("agents"), // traditional format
+    ];
+
+    candidates.into_iter().filter(|p| p.exists()).collect()
 }
 
 /// Load all agents from various sources.
 fn load_all_agents() -> Result<Vec<AgentInfo>> {
     let mut agents = Vec::new();
+    let mut seen_names = std::collections::HashSet::new();
 
-    // Load built-in agents
-    agents.extend(load_builtin_agents());
+    // Load built-in agents first
+    for agent in load_builtin_agents() {
+        seen_names.insert(agent.name.clone());
+        agents.push(agent);
+    }
+
+    // Load project agents from multiple directories (.agents/, .agent/, .cortex/agents/)
+    // Project agents take precedence over personal agents
+    for project_dir in get_project_agents_dirs() {
+        if let Ok(project_agents) = load_agents_from_dir(&project_dir, AgentSource::Project) {
+            for agent in project_agents {
+                if !seen_names.contains(&agent.name) {
+                    seen_names.insert(agent.name.clone());
+                    agents.push(agent);
+                }
+            }
+        }
+    }
 
     // Load personal agents from ~/.cortex/agents/
     let personal_dir = get_agents_dir()?;
     if personal_dir.exists() {
-        let personal_agents = load_agents_from_dir(&personal_dir, AgentSource::Personal)?;
-        agents.extend(personal_agents);
-    }
-
-    // Load project agents from .cortex/agents/
-    if let Some(project_dir) = get_project_agents_dir() {
-        let project_agents = load_agents_from_dir(&project_dir, AgentSource::Project)?;
-        agents.extend(project_agents);
+        if let Ok(personal_agents) = load_agents_from_dir(&personal_dir, AgentSource::Personal) {
+            for agent in personal_agents {
+                if !seen_names.contains(&agent.name) {
+                    seen_names.insert(agent.name.clone());
+                    agents.push(agent);
+                }
+            }
+        }
     }
 
     Ok(agents)
