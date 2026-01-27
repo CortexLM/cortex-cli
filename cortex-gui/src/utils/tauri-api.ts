@@ -1305,17 +1305,17 @@ export async function gitTagCreate(
 
 /** Delete a tag (optionally from remote as well) */
 export async function gitTagDelete(path: string, tagName: string, deleteRemote: boolean = false): Promise<void> {
-  return invoke("git_tag_delete", { path, tagName, deleteRemote });
+  return invoke("git_delete_tag", { path, name: tagName, deleteRemote });
 }
 
 /** Push a specific tag to remote */
 export async function gitTagPush(path: string, tagName: string, remote: string = "origin"): Promise<void> {
-  return invoke("git_tag_push", { path, tagName, remote });
+  return invoke("git_push_tag", { path, name: tagName, remote });
 }
 
 /** Push all tags to remote */
 export async function gitTagPushAll(path: string, remote: string = "origin"): Promise<void> {
-  return invoke("git_tag_push_all", { path, remote });
+  return invoke("git_push_with_tags", { path, remote, branch: "HEAD", followTags: true });
 }
 
 /** Checkout a tag (creates detached HEAD state) */
@@ -1325,7 +1325,8 @@ export async function gitCheckoutTag(path: string, tagName: string): Promise<voi
 
 /** Create a new branch from a tag */
 export async function gitCreateBranchFromTag(path: string, tagName: string, branchName: string): Promise<void> {
-  return invoke("git_create_branch_from_tag", { path, tagName, branchName });
+  // TODO: Backend git_create_branch_from_tag not implemented - need to add to git.rs
+  return invoke("git_branch", { path, name: branchName, startPoint: tagName });
 }
 
 /** Get diff between a tag and current HEAD */
