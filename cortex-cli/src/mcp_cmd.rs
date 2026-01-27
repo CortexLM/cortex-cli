@@ -303,7 +303,14 @@ pub struct GetArgs {
 
 /// Arguments for add command.
 #[derive(Debug, Parser)]
-#[command(override_usage = "cortex mcp add [OPTIONS] <NAME> (--url <URL> | -- <COMMAND>...)")]
+#[command(
+    override_usage = "cortex mcp add [OPTIONS] <NAME> (--url <URL> | -- <COMMAND>...)",
+    after_help = "Note: When adding a stdio server, use '--' before the command to separate it from options.\n\n\
+Examples:\n  \
+cortex mcp add myserver -- npx @example/server\n  \
+cortex mcp add myserver -- python -m my_server\n  \
+cortex mcp add myserver --url https://example.com/mcp"
+)]
 pub struct AddArgs {
     /// Name for the MCP server configuration.
     pub name: String,
@@ -510,10 +517,10 @@ async fn run_list(args: ListArgs) -> Result<()> {
     }
 
     println!(
-        "{:<20} {:<12} {:<8} {:<35}",
-        "Name", "Status", "Tools", "Transport"
+        "{:<20} {:<12} {:<8} {:<18} {:<30}",
+        "Name", "Status", "Tools", "Auth", "Transport"
     );
-    println!("{}", "-".repeat(77));
+    println!("{}", "-".repeat(90));
 
     for (name, server) in &servers {
         let enabled = server
@@ -529,7 +536,8 @@ async fn run_list(args: ListArgs) -> Result<()> {
             .map(|n| n.to_string())
             .unwrap_or_else(|| "-".to_string());
 
-        let transport_info = if let Some(transport) = server.get("transport") {
+        // Determine transport type and auth status
+        let (transport_info, auth_status) = if let Some(transport) = server.get("transport") {
             let transport_type = transport
                 .get("type")
                 .and_then(|v| v.as_str())
@@ -540,24 +548,29 @@ async fn run_list(args: ListArgs) -> Result<()> {
                         .get("command")
                         .and_then(|v| v.as_str())
                         .unwrap_or("?");
-                    format!("stdio: {cmd}")
+                    (format!("stdio: {cmd}"), "N/A".to_string())
                 }
                 "http" => {
                     let url = transport.get("url").and_then(|v| v.as_str()).unwrap_or("?");
+                    // Check OAuth status for HTTP servers
+                    let auth = get_auth_status_for_display(name, url)
+                        .await
+                        .unwrap_or_else(|_| "Unknown".to_string());
                     // Truncate URL if too long
-                    if url.len() > 32 {
-                        format!("http: {}...", &url[..29])
+                    let transport_str = if url.len() > 28 {
+                        format!("http: {}...", &url[..25])
                     } else {
                         format!("http: {url}")
-                    }
+                    };
+                    (transport_str, auth)
                 }
-                _ => transport_type.to_string(),
+                _ => (transport_type.to_string(), "N/A".to_string()),
             }
         } else {
-            "unknown".to_string()
+            ("unknown".to_string(), "N/A".to_string())
         };
 
-        println!("{name:<20} {status:<12} {tools_count:<8} {transport_info:<35}");
+        println!("{name:<20} {status:<12} {tools_count:<8} {auth_status:<18} {transport_info:<30}");
     }
 
     println!("\nTotal: {} server(s)", servers.len());
@@ -733,7 +746,8 @@ async fn run_add(args: AddArgs) -> Result<()> {
     };
 
     // Create MCP server entry
-    let transport_toml = match transport_args {
+    // Returns (toml_content, success_message) - message is deferred until config write succeeds
+    let (transport_toml, success_msg) = match transport_args {
         AddMcpTransportArgs {
             stdio: Some(stdio), ..
         } => {
@@ -798,13 +812,14 @@ command = "{command_bin_escaped}"
                 }
             }
 
-            println!("✓ Added stdio MCP server '{name}'");
-            println!("  Command: {command_bin}");
+            // Build success message but defer printing until config write succeeds
+            let mut success_msg = format!("✓ Added stdio MCP server '{name}'\n");
+            success_msg.push_str(&format!("  Command: {command_bin}\n"));
             if !command_args.is_empty() {
-                println!("  Args: {}", command_args.join(" "));
+                success_msg.push_str(&format!("  Args: {}\n", command_args.join(" ")));
             }
 
-            toml
+            (toml, success_msg)
         }
         AddMcpTransportArgs {
             streamable_http:
@@ -839,13 +854,14 @@ url = "{url_escaped}"
                 toml.push_str(&format!("bearer_token_env_var = \"{token_var}\"\n"));
             }
 
-            println!("✓ Added HTTP MCP server '{name}'");
-            println!("  URL: {url}");
+            // Build success message but defer printing until config write succeeds
+            let mut success_msg = format!("✓ Added HTTP MCP server '{name}'\n");
+            success_msg.push_str(&format!("  URL: {url}\n"));
             if let Some(ref token_var) = bearer_token_env_var {
-                println!("  Bearer Token Env Var: {token_var}");
+                success_msg.push_str(&format!("  Bearer Token Env Var: {token_var}\n"));
             }
 
-            toml
+            (toml, success_msg)
         }
         _ => bail!("exactly one of --command or --url must be provided"),
     };
@@ -858,9 +874,12 @@ url = "{url_escaped}"
         std::fs::create_dir_all(parent)?;
     }
 
+    // Write config file - only print success message after this succeeds
     std::fs::write(&config_path, &config_content)
         .with_context(|| format!("failed to write config: {}", config_path.display()))?;
 
+    // Now that config was successfully written, print the success message
+    print!("{success_msg}");
     println!("\nUse 'cortex mcp debug {name}' to test the connection.");
 
     Ok(())

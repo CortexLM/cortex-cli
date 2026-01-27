@@ -568,6 +568,10 @@ async fn run_status(args: StatusArgs) -> Result<()> {
     if args.json {
         let json = serde_json::to_string_pretty(&status)?;
         println!("{}", json);
+        // Return non-zero exit code if workflow is not installed
+        if !status.workflow_installed {
+            std::process::exit(1);
+        }
         return Ok(());
     }
 
@@ -578,13 +582,13 @@ async fn run_status(args: StatusArgs) -> Result<()> {
     if !status.is_git_repo {
         println!("⚠️  Not a git repository");
         println!("   Run this command from a git repository root.");
-        return Ok(());
+        std::process::exit(1);
     }
 
     if !status.github_dir_exists {
         println!("❌ .github directory not found");
         println!("   Run `cortex github install` to set up GitHub Actions.");
-        return Ok(());
+        std::process::exit(1);
     }
 
     if status.workflow_installed {
@@ -600,6 +604,7 @@ async fn run_status(args: StatusArgs) -> Result<()> {
     } else {
         println!("❌ Cortex workflow not found");
         println!("   Run `cortex github install` to set up GitHub Actions.");
+        std::process::exit(1);
     }
 
     Ok(())

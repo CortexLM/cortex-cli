@@ -47,6 +47,12 @@ pub struct ModelInfo {
     pub name: String,
     pub provider: String,
     pub capabilities: ModelCapabilities,
+    /// Input cost per million tokens (USD). Null for local/free models.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub input_cost_per_million: Option<f64>,
+    /// Output cost per million tokens (USD). Null for local/free models.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub output_cost_per_million: Option<f64>,
 }
 
 /// Model capabilities.
@@ -85,6 +91,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(3.0),
+            output_cost_per_million: Some(15.0),
         },
         ModelInfo {
             id: "claude-opus-4-20250514".to_string(),
@@ -96,6 +104,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(15.0),
+            output_cost_per_million: Some(75.0),
         },
         ModelInfo {
             id: "claude-3-5-sonnet-20241022".to_string(),
@@ -107,6 +117,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(3.0),
+            output_cost_per_million: Some(15.0),
         },
         ModelInfo {
             id: "claude-3-5-haiku-20241022".to_string(),
@@ -118,6 +130,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(0.80),
+            output_cost_per_million: Some(4.0),
         },
         // OpenAI models
         ModelInfo {
@@ -130,6 +144,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(2.50),
+            output_cost_per_million: Some(10.0),
         },
         ModelInfo {
             id: "gpt-4o-mini".to_string(),
@@ -141,6 +157,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(0.15),
+            output_cost_per_million: Some(0.60),
         },
         ModelInfo {
             id: "o1".to_string(),
@@ -152,6 +170,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(15.0),
+            output_cost_per_million: Some(60.0),
         },
         ModelInfo {
             id: "o1-mini".to_string(),
@@ -163,6 +183,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(3.0),
+            output_cost_per_million: Some(12.0),
         },
         ModelInfo {
             id: "o3-mini".to_string(),
@@ -174,6 +196,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(1.10),
+            output_cost_per_million: Some(4.40),
         },
         // Google models
         ModelInfo {
@@ -186,6 +210,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(0.075),
+            output_cost_per_million: Some(0.30),
         },
         ModelInfo {
             id: "gemini-2.0-flash-thinking".to_string(),
@@ -197,6 +223,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(0.075),
+            output_cost_per_million: Some(0.30),
         },
         ModelInfo {
             id: "gemini-1.5-pro".to_string(),
@@ -208,6 +236,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(1.25),
+            output_cost_per_million: Some(5.0),
         },
         // Groq models
         ModelInfo {
@@ -220,6 +250,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(0.59),
+            output_cost_per_million: Some(0.79),
         },
         ModelInfo {
             id: "llama-3.1-8b-instant".to_string(),
@@ -231,6 +263,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(0.05),
+            output_cost_per_million: Some(0.08),
         },
         // Mistral models
         ModelInfo {
@@ -243,6 +277,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(2.0),
+            output_cost_per_million: Some(6.0),
         },
         ModelInfo {
             id: "codestral-latest".to_string(),
@@ -254,6 +290,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(0.20),
+            output_cost_per_million: Some(0.60),
         },
         // xAI models
         ModelInfo {
@@ -266,6 +304,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(2.0),
+            output_cost_per_million: Some(10.0),
         },
         // DeepSeek models
         ModelInfo {
@@ -278,6 +318,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(0.14),
+            output_cost_per_million: Some(0.28),
         },
         ModelInfo {
             id: "deepseek-reasoner".to_string(),
@@ -289,8 +331,10 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: Some(0.55),
+            output_cost_per_million: Some(2.19),
         },
-        // Local/OSS models (Ollama)
+        // Local/OSS models (Ollama) - no API cost, run locally
         ModelInfo {
             id: "qwen2.5-coder:32b".to_string(),
             name: "Qwen 2.5 Coder 32B".to_string(),
@@ -301,6 +345,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: None, // Local model, no API cost
+            output_cost_per_million: None,
         },
         ModelInfo {
             id: "llama3.3:70b".to_string(),
@@ -312,6 +358,8 @@ fn get_available_models() -> Vec<ModelInfo> {
                 streaming: true,
                 json_mode: true,
             },
+            input_cost_per_million: None, // Local model, no API cost
+            output_cost_per_million: None,
         },
     ]
 }
