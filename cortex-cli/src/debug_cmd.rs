@@ -204,7 +204,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
                 if output.locations.local_config_exists {
                     "(exists)"
                 } else {
-                    "(not found)"
+                    "(optional, not configured)"
                 }
             );
         }

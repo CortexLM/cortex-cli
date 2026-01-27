@@ -680,11 +680,21 @@ struct ConfigCommand {
 /// Config subcommands.
 #[derive(Subcommand)]
 enum ConfigSubcommand {
+    /// Get a configuration value
+    Get(ConfigGetArgs),
+
     /// Set a configuration value
     Set(ConfigSetArgs),
 
     /// Unset (remove) a configuration value
     Unset(ConfigUnsetArgs),
+}
+
+/// Arguments for config get.
+#[derive(Args)]
+struct ConfigGetArgs {
+    /// Configuration key to get (e.g., model, provider)
+    key: String,
 }
 
 /// Arguments for config set.
@@ -1747,6 +1757,9 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
         let config_path = config.cortex_home.join("config.toml");
 
         match action {
+            ConfigSubcommand::Get(args) => {
+                return config_get(&config_path, &args.key);
+            }
             ConfigSubcommand::Set(args) => {
                 return config_set(&config_path, &args.key, &args.value);
             }
@@ -1850,6 +1863,52 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
         println!("Use 'cortex config set <key> <value>' to set values");
         println!("Use 'cortex config unset <key>' to remove values");
     }
+    Ok(())
+}
+
+/// Get a configuration value from config.toml.
+fn config_get(config_path: &std::path::Path, key: &str) -> Result<()> {
+    if !config_path.exists() {
+        println!("Config file does not exist: {}", config_path.display());
+        return Ok(());
+    }
+
+    let content = std::fs::read_to_string(config_path)?;
+    let doc: toml_edit::DocumentMut = content.parse().unwrap_or_else(|_| {
+        eprintln!("Warning: Could not parse config file");
+        toml_edit::DocumentMut::new()
+    });
+
+    // Map common keys to their TOML sections
+    let (section, actual_key) = match key {
+        "model" | "default_model" => ("model", "default"),
+        "provider" | "model_provider" => ("model", "provider"),
+        "sandbox" | "sandbox_mode" => ("sandbox", "mode"),
+        "approval" | "approval_mode" => ("approval", "mode"),
+        k if k.contains('.') => {
+            let parts: Vec<&str> = k.splitn(2, '.').collect();
+            (parts[0], parts[1])
+        }
+        _ => ("", key),
+    };
+
+    let value = if section.is_empty() {
+        doc.get(actual_key)
+    } else {
+        doc.get(section).and_then(|t| t.get(actual_key))
+    };
+
+    match value {
+        Some(v) => {
+            // Print raw value for easy scripting
+            let display = v.as_str().unwrap_or(&v.to_string().replace('"', ""));
+            println!("{}", display);
+        }
+        None => {
+            println!("Key '{}' not found in config", key);
+        }
+    }
+
     Ok(())
 }
 

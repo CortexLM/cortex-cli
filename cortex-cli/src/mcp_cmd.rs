@@ -53,8 +53,8 @@ const MAX_COMMAND_ARGS: usize = 100;
 /// Maximum length for a single command argument
 const MAX_COMMAND_ARG_LENGTH: usize = 4096;
 
-/// Allowed URL schemes for MCP HTTP transport
-const ALLOWED_URL_SCHEMES: &[&str] = &["http", "https"];
+/// Allowed URL schemes for MCP HTTP transport (including WebSocket)
+const ALLOWED_URL_SCHEMES: &[&str] = &["http", "https", "ws", "wss"];
 
 /// Dangerous URL patterns that should be blocked
 const BLOCKED_URL_PATTERNS: &[&str] = &[
@@ -87,14 +87,19 @@ const BLOCKED_URL_PATTERNS: &[&str] = &[
     "172.31.", // Private network end
 ];
 
-/// Validates and sanitizes a URL for MCP HTTP transport.
+/// Validates and sanitizes a URL for MCP HTTP/WebSocket transport.
 ///
 /// # Validation Rules:
 /// - Must not exceed maximum length
-/// - Must use allowed schemes (http/https)
-/// - Must not contain dangerous patterns
+/// - Must use allowed schemes (http/https/ws/wss)
+/// - Must not contain dangerous patterns (unless allow_local is true)
 /// - Must be a valid URL format
 fn validate_url(url: &str) -> Result<()> {
+    validate_url_internal(url, false)
+}
+
+/// Validates URL with option to allow local addresses.
+fn validate_url_internal(url: &str, allow_local: bool) -> Result<()> {
     // Check length
     if url.is_empty() {
         bail!("URL cannot be empty");
@@ -113,25 +118,27 @@ fn validate_url(url: &str) -> Result<()> {
 
     let url_lower = url.to_lowercase();
 
-    // Check scheme - must start with http:// or https://
+    // Check scheme - must start with http://, https://, ws://, or wss://
     let has_valid_scheme = ALLOWED_URL_SCHEMES
         .iter()
         .any(|&scheme| url_lower.starts_with(&format!("{}://", scheme)));
     if !has_valid_scheme {
         bail!(
-            "URL must start with http:// or https://. Got: {}",
+            "URL must start with http://, https://, ws://, or wss://. Got: {}",
             url.chars().take(20).collect::<String>()
         );
     }
 
-    // Check for blocked patterns
-    for pattern in BLOCKED_URL_PATTERNS {
-        if url_lower.contains(pattern) {
-            bail!(
-                "URL contains blocked pattern '{}'. For security, local/private network URLs are not allowed by default. \
-                 Use environment variables for local development servers.",
-                pattern
-            );
+    // Check for blocked patterns (skip if allow_local is true)
+    if !allow_local {
+        for pattern in BLOCKED_URL_PATTERNS {
+            if url_lower.contains(pattern) {
+                bail!(
+                    "URL contains blocked pattern '{}'. For security, local/private network URLs are not allowed by default. \
+                     Use --allow-local flag to enable local development servers.",
+                    pattern
+                );
+            }
         }
     }
 
@@ -140,6 +147,10 @@ fn validate_url(url: &str) -> Result<()> {
         &url[8..]
     } else if url_lower.starts_with("http://") {
         &url[7..]
+    } else if url_lower.starts_with("wss://") {
+        &url[6..]
+    } else if url_lower.starts_with("ws://") {
+        &url[5..]
     } else {
         bail!("Invalid URL scheme");
     };
@@ -310,6 +321,10 @@ pub struct ListArgs {
     /// Output the configured servers as JSON.
     #[arg(long)]
     pub json: bool,
+
+    /// Show all servers including disabled ones.
+    #[arg(long)]
+    pub all: bool,
 }
 
 /// Arguments for get command.
@@ -343,6 +358,13 @@ pub struct AddArgs {
     /// Overwrite existing server configuration if it exists.
     #[arg(long, short = 'f')]
     pub force: bool,
+
+    /// Allow localhost and private network URLs (for local development).
+    /// By default, URLs containing localhost, 127.0.0.1, or private network
+    /// addresses are blocked for security. Use this flag to enable local
+    /// development servers.
+    #[arg(long)]
+    pub allow_local: bool,
 
     #[command(flatten)]
     pub transport_args: AddMcpTransportArgs,
@@ -741,6 +763,7 @@ async fn run_add(args: AddArgs) -> Result<()> {
     let AddArgs {
         name,
         force,
+        allow_local,
         transport_args,
     } = args;
 
@@ -925,8 +948,8 @@ command = "{command_bin_escaped}"
                 }),
             ..
         } => {
-            // Validate URL format and safety
-            validate_url(&url)?;
+            // Validate URL format and safety (allow_local bypasses localhost/private network check)
+            validate_url_internal(&url, allow_local)?;
 
             // Validate bearer token env var if provided
             if let Some(ref token_var) = bearer_token_env_var {

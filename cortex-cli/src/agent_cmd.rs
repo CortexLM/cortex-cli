@@ -83,6 +83,10 @@ pub struct ShowArgs {
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
+
+    /// Show how agent would work with a specific model override.
+    #[arg(long)]
+    pub model: Option<String>,
 }
 
 /// Arguments for create command.
@@ -1051,6 +1055,13 @@ async fn run_show(args: ShowArgs) -> Result<()> {
                     serde_json::Value::String("builtin".to_string()),
                 );
             }
+            // Add model override if provided via --model flag
+            if let Some(ref model_override) = args.model {
+                map.insert(
+                    "model_override".to_string(),
+                    serde_json::Value::String(model_override.clone()),
+                );
+            }
         }
         let json = serde_json::to_string_pretty(&json_value)?;
         println!("{json}");
@@ -1090,7 +1101,10 @@ async fn run_show(args: ShowArgs) -> Result<()> {
         }
     );
 
-    if let Some(ref model) = agent.model {
+    // Show model - either from --model override or agent's configured model
+    if let Some(ref model_override) = args.model {
+        println!("Model: {model_override} (override via --model)");
+    } else if let Some(ref model) = agent.model {
         println!("Model: {model}");
     }
 
@@ -1492,9 +1506,14 @@ mode: {mode}
     std::fs::write(&agent_file, &content)
         .with_context(|| format!("Failed to write agent file: {}", agent_file.display()))?;
 
-    println!("\nAgent '{name}' created successfully!");
-    println!("   Location: {}", agent_file.display());
-    println!("\n   Use 'Cortex Agent show {name}' to view details.");
+    // In non-interactive mode, output only the path for scripting
+    if args.non_interactive {
+        println!("{}", agent_file.display());
+    } else {
+        println!("\nAgent '{name}' created successfully!");
+        println!("   Location: {}", agent_file.display());
+        println!("\n   Use 'Cortex Agent show {name}' to view details.");
+    }
 
     Ok(())
 }
