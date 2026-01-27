@@ -438,6 +438,10 @@ impl EventLoop {
         self.running.store(false, Ordering::SeqCst);
         let _ = engine_handle.await;
 
+        // Cleanup: abort all running background tasks to prevent orphaned threads
+        // This ensures clean process termination on shutdown
+        self.cleanup_background_tasks().await;
+
         // Export TUI captures if enabled
         if self.tui_capture.is_enabled() {
             // Take ownership of capture manager for export
@@ -4591,6 +4595,61 @@ impl EventLoop {
             }
             self.stream_controller.reset();
         }
+    }
+
+    /// Cleanup all running background tasks during shutdown.
+    ///
+    /// This ensures that worker threads are properly joined or aborted
+    /// before the process exits, preventing orphaned threads and ensuring
+    /// clean termination.
+    async fn cleanup_background_tasks(&mut self) {
+        use tokio::time::{Duration, timeout};
+
+        tracing::debug!(
+            "Cleaning up background tasks: {} tool tasks, {} subagents, {} streaming",
+            self.running_tool_tasks.len(),
+            self.running_subagents.len(),
+            if self.streaming_task.is_some() { 1 } else { 0 }
+        );
+
+        // Signal cancellation for streaming
+        self.streaming_cancelled.store(true, Ordering::SeqCst);
+
+        // Abort streaming task
+        if let Some(task) = self.streaming_task.take() {
+            task.abort();
+        }
+        self.streaming_rx = None;
+
+        // Abort all running tool tasks with a timeout
+        let tool_tasks: Vec<_> = self.running_tool_tasks.drain().collect();
+        for (id, task) in tool_tasks {
+            tracing::debug!("Aborting tool task: {}", id);
+            task.abort();
+            // Give a brief moment for cleanup
+            let _ = timeout(Duration::from_millis(100), async {
+                let _ = task.await;
+            })
+            .await;
+        }
+
+        // Abort all running subagent tasks
+        let subagent_tasks: Vec<_> = self.running_subagents.drain().collect();
+        for (id, task) in subagent_tasks {
+            tracing::debug!("Aborting subagent task: {}", id);
+            task.abort();
+            let _ = timeout(Duration::from_millis(100), async {
+                let _ = task.await;
+            })
+            .await;
+        }
+
+        // Abort general background tasks
+        for task in self.background_tasks.drain(..) {
+            task.abort();
+        }
+
+        tracing::debug!("Background task cleanup complete");
     }
 
     /// Handles a command result from the CommandExecutor.

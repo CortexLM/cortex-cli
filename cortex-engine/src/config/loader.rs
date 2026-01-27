@@ -33,7 +33,11 @@ pub const CORTEX_CONFIG_DIR_ENV: &str = "CORTEX_CONFIG_DIR";
 /// Checks in order:
 /// 1. `CORTEX_CONFIG_DIR` environment variable
 /// 2. `CORTEX_HOME` environment variable
-/// 3. Default `~/.cortex` directory
+/// 3. Default `~/.cortex` directory (respecting SUDO_USER if running as root)
+///
+/// When running with sudo, this function detects SUDO_USER and uses that
+/// user's home directory instead of /root/.cortex to prevent creating
+/// root-owned config files in the user's home directory.
 pub fn find_cortex_home() -> std::io::Result<PathBuf> {
     // Check CORTEX_CONFIG_DIR environment variable first (new)
     if let Ok(val) = std::env::var(CORTEX_CONFIG_DIR_ENV) {
@@ -53,12 +57,117 @@ pub fn find_cortex_home() -> std::io::Result<PathBuf> {
         }
     }
 
-    // Default to ~/.cortex
-    let mut home = dirs::home_dir().ok_or_else(|| {
+    // Default to ~/.cortex, but respect SUDO_USER if running as root
+    let home = get_effective_home_dir()?;
+    let cortex_home = home.join(".cortex");
+    Ok(cortex_home)
+}
+
+/// Get the effective home directory, respecting SUDO_USER when running as root.
+///
+/// This prevents creating root-owned config files in the user's home directory
+/// when running cortex with sudo.
+fn get_effective_home_dir() -> std::io::Result<PathBuf> {
+    // Check if we're running as root (uid 0 on Unix)
+    #[cfg(unix)]
+    {
+        // Check if effective user is root
+        let is_root = unsafe { libc::geteuid() } == 0;
+
+        if is_root {
+            // Check for SUDO_USER to get the original user's home
+            if let Ok(sudo_user) = std::env::var("SUDO_USER") {
+                if !sudo_user.is_empty() && sudo_user != "root" {
+                    // Try to get the user's home directory from /etc/passwd
+                    if let Some(user_home) = get_user_home_dir(&sudo_user) {
+                        debug!(
+                            user = %sudo_user,
+                            home = %user_home.display(),
+                            "Using SUDO_USER's home directory"
+                        );
+                        return Ok(user_home);
+                    }
+                }
+            }
+
+            // Also check for SUDO_UID
+            if let Ok(sudo_uid) = std::env::var("SUDO_UID") {
+                if let Ok(uid) = sudo_uid.parse::<u32>() {
+                    if uid != 0 {
+                        if let Some(user_home) = get_user_home_dir_by_uid(uid) {
+                            debug!(
+                                uid = uid,
+                                home = %user_home.display(),
+                                "Using SUDO_UID's home directory"
+                            );
+                            return Ok(user_home);
+                        }
+                    }
+                }
+            }
+
+            // Warn if running as root without SUDO_USER
+            debug!("Running as root without SUDO_USER, using root's home directory");
+        }
+    }
+
+    // Fall back to normal home directory detection
+    dirs::home_dir().ok_or_else(|| {
         std::io::Error::new(std::io::ErrorKind::NotFound, "Home directory not found")
-    })?;
-    home.push(".cortex");
-    Ok(home)
+    })
+}
+
+/// Get a user's home directory by username.
+#[cfg(unix)]
+fn get_user_home_dir(username: &str) -> Option<PathBuf> {
+    use std::ffi::CString;
+
+    let username_c = CString::new(username).ok()?;
+    let passwd = unsafe { libc::getpwnam(username_c.as_ptr()) };
+
+    if passwd.is_null() {
+        return None;
+    }
+
+    let home_dir = unsafe {
+        let home = (*passwd).pw_dir;
+        if home.is_null() {
+            return None;
+        }
+        std::ffi::CStr::from_ptr(home).to_str().ok()?.to_string()
+    };
+
+    Some(PathBuf::from(home_dir))
+}
+
+/// Get a user's home directory by UID.
+#[cfg(unix)]
+fn get_user_home_dir_by_uid(uid: u32) -> Option<PathBuf> {
+    let passwd = unsafe { libc::getpwuid(uid) };
+
+    if passwd.is_null() {
+        return None;
+    }
+
+    let home_dir = unsafe {
+        let home = (*passwd).pw_dir;
+        if home.is_null() {
+            return None;
+        }
+        std::ffi::CStr::from_ptr(home).to_str().ok()?.to_string()
+    };
+
+    Some(PathBuf::from(home_dir))
+}
+
+#[cfg(not(unix))]
+fn get_user_home_dir(_username: &str) -> Option<PathBuf> {
+    None
+}
+
+#[cfg(not(unix))]
+fn get_user_home_dir_by_uid(_uid: u32) -> Option<PathBuf> {
+    None
 }
 
 /// Get the config file path, checking CORTEX_CONFIG env var first.

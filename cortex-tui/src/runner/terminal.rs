@@ -629,6 +629,9 @@ pub fn restore_terminal() -> Result<()> {
 /// This function ensures that the terminal is restored to a sane state
 /// even if the application panics. The hook is only installed once,
 /// even if called multiple times.
+///
+/// The hook also prints a helpful message suggesting RUST_BACKTRACE=1
+/// for debugging, making it easier for users to provide useful bug reports.
 fn install_panic_hook() {
     // Only install the hook once
     if PANIC_HOOK_INSTALLED.swap(true, Ordering::SeqCst) {
@@ -641,8 +644,15 @@ fn install_panic_hook() {
         // Attempt to restore terminal
         let _ = restore_terminal();
 
-        // Call original hook
+        // Call original hook (prints the panic message)
         original_hook(panic_info);
+
+        // Print helpful debugging information if RUST_BACKTRACE is not set
+        if std::env::var("RUST_BACKTRACE").is_err() {
+            eprintln!();
+            eprintln!("\x1b[1;33mTip:\x1b[0m For a full backtrace, run with RUST_BACKTRACE=1");
+            eprintln!("     For bug reports, please include the full output.");
+        }
     }));
 }
 
