@@ -157,6 +157,7 @@ export const createMockMonacoEditor = () => ({
   setScrollPosition: vi.fn(),
   getVisibleRanges: vi.fn().mockReturnValue([]),
   getTopForLineNumber: vi.fn().mockReturnValue(0),
+  getScrolledVisiblePosition: vi.fn().mockReturnValue({ left: 100, top: 50, height: 20 }),
   getConfiguration: vi.fn().mockReturnValue({
     fontInfo: { fontSize: 14, lineHeight: 20 },
   }),

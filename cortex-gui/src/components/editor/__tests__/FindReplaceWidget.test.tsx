@@ -11,7 +11,6 @@ import {
   fireEvent, 
   createMockMonaco, 
   createMockMonacoEditor,
-  waitFor,
   nextTick,
 } from "@/test/utils";
 import { FindReplaceWidget, FindReplaceWidgetProps } from "../FindReplaceWidget";
@@ -360,7 +359,6 @@ describe("FindReplaceWidget", () => {
         await nextTick();
         
         // Error styling may be applied
-        const inputStyle = window.getComputedStyle(searchInput);
         // The input may have error styling
         expect(searchInput).toBeTruthy();
       }
