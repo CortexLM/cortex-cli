@@ -177,7 +177,7 @@ function ExtensionCommandRegistrar(): null {
       (ext.manifest?.contributes?.commands || []).map(contrib => ({
         id: contrib.command,
         label: contrib.title,
-        category: contrib.category || ext.manifest.name,
+        category: contrib.category || ext.manifest?.name || 'Unknown',
         action: () => extensions.executeExtensionCommand(contrib.command)
       }))
     );
@@ -201,7 +201,9 @@ function ExtensionNotificationListener(): null {
 
   onMount(async () => {
     unlisten = await listen("extension:notification", (event: any) => {
-      const { type, message } = event.payload;
+      const payload = event?.payload;
+      if (!payload) return;
+      const { type, message } = payload;
       if (type === "info") toast.info(message);
       else if (type === "error") toast.error(message);
     });
