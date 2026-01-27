@@ -479,8 +479,8 @@ export function TerminalStickyScroll(props: TerminalStickyScrollProps): JSX.Elem
     props.scrollToLine(command.lineStart);
   };
 
-  // Expose tracker methods for parent component
-  const getTracker = () => tracker();
+  // Expose tracker methods for parent component (used by TerminalPanel)
+  const _getTracker = () => tracker();
 
   return (
     <Show when={isVisible() && (stickyCommands().length > 0 || runningCommand())}>
@@ -683,14 +683,4 @@ export function useTerminalStickyScrollStandalone(
   };
 }
 
-// ============================================================================
-// Re-export types for external use
-// ============================================================================
-
-export type {
-  TrackedCommand,
-  StickyScrollSettings,
-  TerminalStickyScrollProps,
-  CommandTrackerOptions,
-  CommandTrackerResult,
-};
+// Types are already exported above via export interface declarations

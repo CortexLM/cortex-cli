@@ -2,7 +2,7 @@ import { createSignal, createEffect, Show, onMount, onCleanup, batch, type JSX }
 import { Icon } from "./ui/Icon";
 import type { SearchAddon } from "@xterm/addon-search";
 import type { Terminal as XTerm } from "@xterm/xterm";
-import { IconButton, Input, Button, Text, Card } from "@/components/ui";
+import { IconButton } from "@/components/ui";
 import { tokens } from '@/design-system/tokens';
 
 interface TerminalFindProps {
@@ -568,6 +568,11 @@ export function TerminalFind(props: TerminalFindProps) {
       `}</style>
     </Show>
   );
+}
+
+/** Get the current persisted search query */
+export function getPersistedSearchQuery(): string {
+  return persistedQuery;
 }
 
 export default TerminalFind;
