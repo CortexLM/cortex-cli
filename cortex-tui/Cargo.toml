@@ -21,6 +21,7 @@ cortex-storage = { workspace = true }
 cortex-common = { workspace = true }
 cortex-login = { workspace = true }
 cortex-commands = { workspace = true }
+cortex-agents = { workspace = true }
 
 # TUI framework
 ratatui = { workspace = true }

@@ -280,6 +280,15 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
     ));
 
     registry.register(CommandDef::new(
+        "tasks",
+        &["bg", "background"],
+        "View and manage background tasks/agents",
+        "/tasks",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
         "share",
         &[],
         "Generate a share link for current session",

@@ -113,6 +113,7 @@
 //! assert_eq!(decision.mode, DispatchMode::Parallel);
 //! ```
 
+pub mod background;
 pub mod collab;
 pub mod control;
 pub mod custom;
@@ -174,6 +175,13 @@ pub use task::{
 // Re-export routing types
 pub use routing::{
     can_parallelize, decide_routing, estimate_duration, DispatchMode, RoutingDecision, TaskInfo,
+};
+
+// Re-export background agent types
+pub use background::{
+    AgentConfig, AgentEvent, AgentMailbox, AgentMessage, AgentMessageBroker, AgentResult,
+    AgentStatus, BackgroundAgent, BackgroundAgentManager, BackgroundAgentManagerError,
+    MessageContent, RunningAgentInfo,
 };
 
 use thiserror::Error;
