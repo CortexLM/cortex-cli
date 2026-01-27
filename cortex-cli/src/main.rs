@@ -1084,9 +1084,68 @@ fn generate_completions(shell: Shell) {
     }
 
     let mut cmd = Cli::command();
+
+    // Generate completions to a buffer first
+    let mut buffer = Vec::new();
+    generate(shell, &mut cmd, "cortex", &mut buffer);
+
+    let mut output = String::from_utf8_lossy(&buffer).to_string();
+
+    // For Bash, add helper function to properly escape paths with special characters
+    if matches!(shell, Shell::Bash) {
+        let escape_helper = r#"
+# Helper function to properly escape file paths with special characters
+_cortex_escape_path() {
+    local path="$1"
+    # Escape special characters in paths: spaces, parentheses, brackets, dollar signs
+    printf '%q' "$path"
+}
+
+# Enhanced file completion that handles special characters
+_cortex_complete_files() {
+    local cur="$1"
+    local IFS=$'\n'
+    # Use compgen with proper quoting
+    COMPREPLY=( $(compgen -f -- "$cur" | while read -r f; do printf '%q\n' "$f"; done) )
+}
+"#;
+        // Insert helper after the shebang or at the start
+        if output.starts_with("#!") {
+            if let Some(newline_pos) = output.find('\n') {
+                output.insert_str(newline_pos + 1, escape_helper);
+            }
+        } else {
+            output.insert_str(0, escape_helper);
+        }
+    }
+
+    // For Zsh, add setopt for proper path handling
+    if matches!(shell, Shell::Zsh) {
+        let zsh_helper = r#"
+# Enable extended glob and proper quoting for paths with special characters
+setopt LOCAL_OPTIONS
+setopt NO_GLOB_SUBST
+setopt NO_SH_WORD_SPLIT
+
+# Helper to escape paths
+_cortex_quote_path() {
+    local path="$1"
+    # Use parameter expansion to escape special chars
+    print -r -- "${(q)path}"
+}
+"#;
+        if output.starts_with("#!") || output.starts_with("#compdef") {
+            if let Some(newline_pos) = output.find('\n') {
+                output.insert_str(newline_pos + 1, zsh_helper);
+            }
+        } else {
+            output.insert_str(0, zsh_helper);
+        }
+    }
+
     let stdout = io::stdout();
     let mut writer = BrokenPipeIgnorer { inner: stdout };
-    generate(shell, &mut cmd, "cortex", &mut writer);
+    let _ = writer.write_all(output.as_bytes());
 }
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {

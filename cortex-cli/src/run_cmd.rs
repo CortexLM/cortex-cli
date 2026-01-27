@@ -124,6 +124,12 @@ pub struct RunCli {
     #[arg(long = "top-p")]
     pub top_p: Option<f32>,
 
+    /// Top-k sampling parameter.
+    /// Limits token selection to k most probable tokens.
+    /// Note: Not all providers support combining --top-k with --temperature.
+    #[arg(long = "top-k")]
+    pub top_k: Option<u32>,
+
     /// Random seed for reproducible outputs.
     #[arg(long = "seed")]
     pub seed: Option<u64>,
@@ -283,6 +289,13 @@ impl RunCli {
             }
         }
 
+        // Validate top_k if provided
+        if let Some(top_k) = self.top_k {
+            if top_k == 0 {
+                bail!("top-k must be a positive integer, got {top_k}");
+            }
+        }
+
         // Warn if both temperature and top-p are specified (#2175)
         if self.temperature.is_some() && self.top_p.is_some() {
             eprintln!(
@@ -290,6 +303,14 @@ impl RunCli {
                 Most LLM providers recommend using only one sampling parameter at a time.",
                 TermColor::Yellow.ansi_code(),
                 TermColor::Default.ansi_code()
+            );
+        }
+
+        // Warn about potential parameter compatibility issues
+        if self.temperature.is_some() && self.top_k.is_some() {
+            eprintln!(
+                "Warning: Combining --temperature with --top-k may not be supported by all model providers. \
+                If you encounter API errors, try using only one of these parameters."
             );
         }
 
