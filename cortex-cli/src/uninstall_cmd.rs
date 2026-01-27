@@ -325,6 +325,15 @@ fn collect_removal_items() -> Result<Vec<RemovalItem>> {
     Ok(items)
 }
 
+/// Check if a path is a symlink and get the target if so.
+fn get_symlink_info(path: &Path) -> Option<PathBuf> {
+    if path.is_symlink() {
+        std::fs::read_link(path).ok()
+    } else {
+        None
+    }
+}
+
 /// Collect binary installation locations.
 fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     let mut items = Vec::new();
@@ -332,9 +341,16 @@ fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     // Current executable
     if let Ok(current_exe) = std::env::current_exe() {
         if current_exe.exists() {
+            // Check if the binary is a symlink and provide that info in description
+            let description = if let Some(target) = get_symlink_info(&current_exe) {
+                format!("Current Cortex binary (symlink -> {})", target.display())
+            } else {
+                "Current Cortex binary".to_string()
+            };
+
             items.push(RemovalItem {
                 path: current_exe.clone(),
-                description: "Current Cortex binary".to_string(),
+                description,
                 size: get_file_size(&current_exe),
                 requires_sudo: path_requires_sudo(&current_exe),
                 category: RemovalCategory::Binary,
@@ -343,9 +359,14 @@ fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
             // Check for backup file (cortex.old)
             let backup_path = current_exe.with_extension("old");
             if backup_path.exists() {
+                let backup_desc = if let Some(target) = get_symlink_info(&backup_path) {
+                    format!("Upgrade backup binary (symlink -> {})", target.display())
+                } else {
+                    "Upgrade backup binary".to_string()
+                };
                 items.push(RemovalItem {
                     path: backup_path.clone(),
-                    description: "Upgrade backup binary".to_string(),
+                    description: backup_desc,
                     size: get_file_size(&backup_path),
                     requires_sudo: path_requires_sudo(&backup_path),
                     category: RemovalCategory::Binary,

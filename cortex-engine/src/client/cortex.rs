@@ -507,9 +507,23 @@ impl ModelClient for CortexClient {
             tracing::warn!("No authorization header - request will likely fail with 401");
         }
 
-        // Log the full request body for debugging
+        // Log a summary of the request body (not the full body to avoid verbose logs)
+        let tools_count = body.tools.as_ref().map(|t| t.len()).unwrap_or(0);
+        let messages_count = match &body.input {
+            ResponsesInput::Messages(msgs) => msgs.len(),
+            ResponsesInput::Text(_) => 1,
+        };
+        tracing::info!(
+            model = %body.model,
+            messages = messages_count,
+            tools = tools_count,
+            max_output_tokens = ?body.max_output_tokens,
+            temperature = ?body.temperature,
+            "Request summary"
+        );
+        // Full body JSON is logged at debug level only to avoid verbose logs
         if let Ok(body_json) = serde_json::to_string(&body) {
-            tracing::info!(body = %body_json, "Request body");
+            tracing::debug!(body = %body_json, "Full request body");
         }
 
         let resp = req.json(&body).send().await.map_err(|e| {

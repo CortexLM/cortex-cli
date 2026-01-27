@@ -67,15 +67,18 @@ pub struct RunArgs {
     pub event: String,
 
     /// GitHub token for API access.
-    #[arg(long, short)]
+    /// Can also be set via GITHUB_TOKEN environment variable.
+    #[arg(long, short, env = "GITHUB_TOKEN")]
     pub token: Option<String>,
 
     /// Path to the event payload JSON file.
-    #[arg(long)]
+    /// Can also be set via GITHUB_EVENT_PATH environment variable.
+    #[arg(long, env = "GITHUB_EVENT_PATH")]
     pub event_path: Option<PathBuf>,
 
     /// GitHub repository (owner/repo format).
-    #[arg(long)]
+    /// Can also be set via GITHUB_REPOSITORY environment variable.
+    #[arg(long, env = "GITHUB_REPOSITORY")]
     pub repository: Option<String>,
 
     /// GitHub run ID.
@@ -197,19 +200,21 @@ async fn run_github_agent(args: RunArgs) -> Result<()> {
     use cortex_engine::github::{GitHubEvent, parse_event};
 
     let token = args.token.ok_or_else(|| {
-        anyhow::anyhow!("GitHub token required. Set GITHUB_TOKEN env var or use --token")
+        anyhow::anyhow!(
+            "GitHub token required. Use --token <TOKEN> or set GITHUB_TOKEN environment variable."
+        )
     })?;
 
     let repository = args.repository.ok_or_else(|| {
         anyhow::anyhow!(
-            "GitHub repository required. Set GITHUB_REPOSITORY env var or use --repository"
+            "GitHub repository required. Use --repository <OWNER/REPO> or set GITHUB_REPOSITORY environment variable."
         )
     })?;
 
     // Parse the event payload
     let event_path = args.event_path.ok_or_else(|| {
         anyhow::anyhow!(
-            "Event payload path required. Set GITHUB_EVENT_PATH env var or use --event-path"
+            "Event payload path required. Use --event-path <PATH> or set GITHUB_EVENT_PATH environment variable."
         )
     })?;
 

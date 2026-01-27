@@ -513,7 +513,10 @@ struct LogoutCommand {
 /// Completion command.
 #[derive(Args)]
 struct CompletionCommand {
-    /// Shell to generate completions for
+    /// Shell to generate completions for.
+    /// Supported: bash, elvish, fish, powershell, zsh.
+    /// Note: nushell is not yet supported by the completion generator.
+    /// For nushell, see: https://www.nushell.sh/book/custom_completions.html
     #[arg(value_enum, default_value_t = Shell::Bash)]
     shell: Shell,
 }
@@ -1327,7 +1330,17 @@ async fn list_features() -> Result<()> {
     ];
 
     for (name, stage, enabled) in features {
-        println!("{name:<30} {stage:<12} {enabled:<8}");
+        // Color-code stages for quick visual identification:
+        // - stable: green (safe to use)
+        // - beta: yellow (mostly stable, may change)
+        // - experimental: red (unstable, may break)
+        let colored_stage = match stage {
+            "stable" => format!("\x1b[32m{:<12}\x1b[0m", stage), // Green
+            "beta" => format!("\x1b[33m{:<12}\x1b[0m", stage),   // Yellow
+            "experimental" => format!("\x1b[31m{:<12}\x1b[0m", stage), // Red
+            _ => format!("{:<12}", stage),
+        };
+        println!("{name:<30} {colored_stage} {enabled:<8}");
     }
 
     Ok(())

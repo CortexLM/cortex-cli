@@ -34,20 +34,26 @@ const MAX_COMMAND_ARG_LENGTH: usize = 4096;
 /// Allowed URL schemes for MCP HTTP transport
 const ALLOWED_URL_SCHEMES: &[&str] = &["http", "https"];
 
-/// Dangerous URL patterns that should be blocked
+/// Dangerous URL patterns that should be blocked.
+/// This includes all local/loopback addresses for consistent security policy.
 const BLOCKED_URL_PATTERNS: &[&str] = &[
     "javascript:",
     "data:",
     "file:",
     "ftp:",
-    "localhost", // Require explicit localhost allowance
-    "127.0.0.1",
-    "0.0.0.0",
-    "[::1]",
+    // Loopback addresses - all forms should be blocked consistently
+    "localhost", // DNS name for loopback
+    "127.0.0.1", // IPv4 loopback
+    "127.0.0.0", // IPv4 loopback network start
+    "0.0.0.0",   // Bind-all address
+    "[::1]",     // IPv6 loopback (bracketed)
+    "::1",       // IPv6 loopback (unbracketed, for URL without brackets)
+    // Link-local addresses
     "169.254.", // Link-local
-    "10.",      // Private network
-    "192.168.", // Private network
-    "172.16.",  // Private network start
+    // Private network ranges (RFC 1918)
+    "10.",      // Class A private (10.0.0.0/8)
+    "192.168.", // Class C private (192.168.0.0/16)
+    "172.16.",  // Class B private start (172.16.0.0/12)
     "172.17.",
     "172.18.",
     "172.19.",
@@ -62,7 +68,7 @@ const BLOCKED_URL_PATTERNS: &[&str] = &[
     "172.28.",
     "172.29.",
     "172.30.",
-    "172.31.", // Private network end
+    "172.31.", // Class B private end
 ];
 
 /// Validates and sanitizes a URL for MCP HTTP transport.
@@ -105,10 +111,22 @@ fn validate_url(url: &str) -> Result<()> {
     // Check for blocked patterns
     for pattern in BLOCKED_URL_PATTERNS {
         if url_lower.contains(pattern) {
+            // Provide a helpful message that explains the security policy consistently
+            // for all blocked patterns (localhost, 127.0.0.1, ::1, etc.)
+            let hint = if *pattern == "localhost"
+                || pattern.starts_with("127.")
+                || pattern.contains("::1")
+                || *pattern == "0.0.0.0"
+            {
+                "Loopback/local addresses (localhost, 127.0.0.1, ::1, etc.) are blocked for security."
+            } else {
+                "Private network addresses are blocked for security."
+            };
             bail!(
-                "URL contains blocked pattern '{}'. For security, local/private network URLs are not allowed by default. \
-                 Use environment variables for local development servers.",
-                pattern
+                "URL contains blocked pattern '{}'. {} \
+                 For local development, use stdio transport instead: cortex mcp add <name> -- <command>",
+                pattern,
+                hint
             );
         }
     }

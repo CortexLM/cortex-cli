@@ -113,12 +113,8 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
 
     let repository = format!("{}/{}", owner, repo);
 
-    println!("🔀 Pull Request #{}", pr_number);
-    println!("{}", "=".repeat(40));
-    println!("Repository: {}", repository);
-    println!();
-
-    // Fetch PR metadata from GitHub API
+    // Fetch PR metadata from GitHub API first before printing anything
+    // This ensures we don't show partial output on errors (e.g., 404)
     let client = if let Some(ref token) = args.token {
         GitHubClient::new(token, &repository)?
     } else {
@@ -126,6 +122,12 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     };
 
     let pr_info = client.get_pull_request(pr_number).await?;
+
+    // Only print header after successful API call
+    println!("🔀 Pull Request #{}", pr_number);
+    println!("{}", "=".repeat(40));
+    println!("Repository: {}", repository);
+    println!();
 
     // Display PR info
     println!("Title: {}", pr_info.title);

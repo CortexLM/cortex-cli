@@ -824,28 +824,56 @@ async fn run_list(args: ListArgs) -> Result<()> {
         .filter(|a| matches!(a.mode, AgentMode::Subagent | AgentMode::All))
         .count();
 
-    // Calculate hidden agents count
+    // Calculate hidden agents count - this should always reflect agents hidden due to
+    // the `hidden` attribute, regardless of mode filtering (--primary or --subagents)
+    // This provides consistent messaging about how many agents have hidden=true
     let hidden_count = if !args.all {
-        agents.len() - filtered.len()
+        agents.iter().filter(|a| a.hidden).count()
     } else {
         0
     };
 
+    // Calculate mode-filtered count (agents excluded due to --primary or --subagents flags)
+    let mode_filtered_count = if args.primary || args.subagents {
+        agents
+            .iter()
+            .filter(|a| !a.hidden || args.all) // Only count non-hidden (or all if --all)
+            .filter(|a| {
+                // Count agents that would be shown without mode filter
+                // but are excluded by mode filter
+                if args.primary && !matches!(a.mode, AgentMode::Primary | AgentMode::All) {
+                    true
+                } else if args.subagents && !matches!(a.mode, AgentMode::Subagent | AgentMode::All)
+                {
+                    true
+                } else {
+                    false
+                }
+            })
+            .count()
+    } else {
+        0
+    };
+
+    // Build status message parts
+    let mut parts = vec![format!("{} primary", primary_count)];
+    parts.push(format!("{} subagents", subagent_count));
+
     if hidden_count > 0 {
+        parts.push(format!("{} hidden", hidden_count));
+    }
+    if mode_filtered_count > 0 {
+        parts.push(format!("{} filtered by mode", mode_filtered_count));
+    }
+
+    if hidden_count > 0 || mode_filtered_count > 0 {
         println!(
-            "\nShowing {} agents ({} primary, {} subagents, {} hidden - use --all to show all)",
+            "\nShowing {} agents ({} - use --all to show hidden)",
             filtered.len(),
-            primary_count,
-            subagent_count,
-            hidden_count
+            parts.join(", ")
         );
     } else {
-        println!(
-            "\nTotal: {} agents ({} primary, {} subagents)",
-            filtered.len(),
-            primary_count,
-            subagent_count
-        );
+        println!("\nTotal: {} agents ({})", filtered.len(), parts.join(", "));
     }
     println!("\nUse 'Cortex Agent show <name>' for details.");
 
