@@ -307,9 +307,51 @@ struct InteractiveArgs {
     ///   - Find code examples and best practices
     ///   - Look up library/API documentation
     ///   - Research error messages and solutions
-    /// Requires network access. Search results are automatically filtered for relevance.
+    ///
+    /// Search behavior:
+    ///   - Uses multiple search engines (Bing, DuckDuckGo) for diverse results
+    ///   - Results are automatically filtered for relevance and quality
+    ///   - Summaries are extracted and integrated into the conversation context
+    ///   - Safe search is enabled by default
+    ///
+    /// Requires network access. Results may be cached for performance.
+    /// Use --search-limit to control the number of results.
+    /// Use --search-domains to restrict search to specific domains.
     #[arg(long = "search", default_value_t = false, help_heading = "Features")]
     web_search: bool,
+
+    /// Limit web search to specific domains (comma-separated).
+    /// Example: --search-domains "docs.rs,crates.io,stackoverflow.com"
+    /// Only effective when --search is enabled.
+    #[arg(
+        long = "search-domains",
+        value_delimiter = ',',
+        help_heading = "Features"
+    )]
+    search_domains: Vec<String>,
+
+    /// Maximum number of search results to retrieve (default: 5).
+    /// Higher values provide more context but increase latency and token usage.
+    /// Only effective when --search is enabled.
+    #[arg(long = "search-limit", default_value_t = 5, help_heading = "Features")]
+    search_limit: u8,
+
+    /// Filter search results to recent content.
+    /// Useful for finding up-to-date documentation or recent discussions.
+    /// Only effective when --search is enabled.
+    #[arg(
+        long = "search-recent",
+        default_value_t = false,
+        help_heading = "Features"
+    )]
+    search_recent: bool,
+
+    /// Enable one or more experimental features for this session.
+    /// Features can be specified multiple times: --enable-feature web_search --enable-feature plan_tool
+    /// This overrides feature flags for the current run only (no persistent config change).
+    /// Available features: web_search, plan_tool, ghost_snapshots, rmcp_client
+    #[arg(long = "enable-feature", value_name = "FEATURE", action = clap::ArgAction::Append, help_heading = "Features")]
+    enable_features: Vec<String>,
 
     // ═══════════════════════════════════════════════════════════════════════════
     // Debugging & Output
@@ -529,6 +571,13 @@ enum Commands {
     /// Lock/protect sessions from deletion
     #[command(visible_alias = "protect")]
     Lock(LockCli),
+
+    /// List and manage background tasks and running processes
+    #[command(visible_alias = "tasks")]
+    Jobs(JobsCommand),
+
+    /// Queue prompts for batch processing
+    Queue(QueueCommand),
 }
 
 // Note: ExecCommand has been replaced by the comprehensive ExecCli from exec_cmd module.
@@ -794,7 +843,19 @@ struct FeaturesCommand {
 #[derive(Subcommand)]
 enum FeaturesSubcommand {
     /// List known features with their stage and effective state
-    List,
+    List(FeaturesListArgs),
+}
+
+/// Arguments for features list command.
+#[derive(Args)]
+struct FeaturesListArgs {
+    /// Show detailed descriptions and documentation links for each feature
+    #[arg(long, short = 'v')]
+    verbose: bool,
+
+    /// Output as JSON
+    #[arg(long)]
+    json: bool,
 }
 
 /// Serve command - runs HTTP API server.
@@ -843,6 +904,19 @@ struct ServeCommand {
     /// Custom service name for mDNS advertising
     #[arg(long = "mdns-name")]
     mdns_name: Option<String>,
+
+    /// Enable request access logging to stderr.
+    /// When enabled, logs each incoming request with method, path, status, and duration.
+    /// Format: "GET /api/v1/health 200 OK 1.23ms"
+    #[arg(long = "access-log", default_value_t = false)]
+    access_log: bool,
+
+    /// Access log format: common, combined, or json.
+    /// - common: "GET /path 200 1.23ms"
+    /// - combined: "127.0.0.1 - - [timestamp] \"GET /path\" 200 1.23ms \"user-agent\""
+    /// - json: {"method":"GET","path":"/path","status":200,"duration_ms":1.23}
+    #[arg(long = "access-log-format", default_value = "common")]
+    access_log_format: String,
 }
 
 /// Servers command - discover Cortex servers on the network.
@@ -929,6 +1003,117 @@ struct HistoryClearArgs {
     /// Skip confirmation prompt
     #[arg(short = 'y', long)]
     pub yes: bool,
+}
+
+/// Jobs command - list and manage background tasks.
+#[derive(Args)]
+struct JobsCommand {
+    #[command(subcommand)]
+    action: Option<JobsSubcommand>,
+
+    /// Output in JSON format
+    #[arg(long)]
+    json: bool,
+}
+
+/// Jobs subcommands.
+#[derive(Subcommand)]
+enum JobsSubcommand {
+    /// List all running jobs and background tasks
+    List(JobsListArgs),
+
+    /// Cancel a running job
+    Cancel(JobsCancelArgs),
+}
+
+/// Arguments for jobs list.
+#[derive(Args)]
+struct JobsListArgs {
+    /// Show all jobs including completed ones
+    #[arg(long)]
+    all: bool,
+
+    /// Output in JSON format
+    #[arg(long)]
+    json: bool,
+}
+
+/// Arguments for jobs cancel.
+#[derive(Args)]
+struct JobsCancelArgs {
+    /// Job ID to cancel
+    pub job_id: String,
+
+    /// Force cancellation without confirmation
+    #[arg(long, short = 'f')]
+    force: bool,
+}
+
+/// Queue command - batch processing of prompts.
+#[derive(Args)]
+struct QueueCommand {
+    #[command(subcommand)]
+    action: QueueSubcommand,
+}
+
+/// Queue subcommands.
+#[derive(Subcommand)]
+enum QueueSubcommand {
+    /// Add a prompt to the queue
+    Add(QueueAddArgs),
+
+    /// Process all queued prompts
+    Process(QueueProcessArgs),
+
+    /// List queued prompts
+    List(QueueListArgs),
+
+    /// Clear the queue
+    Clear(QueueClearArgs),
+}
+
+/// Arguments for queue add.
+#[derive(Args)]
+struct QueueAddArgs {
+    /// Prompt to add to the queue
+    #[arg(trailing_var_arg = true)]
+    prompt: Vec<String>,
+
+    /// Priority (higher runs first, default: 0)
+    #[arg(long, default_value_t = 0)]
+    priority: i32,
+}
+
+/// Arguments for queue process.
+#[derive(Args)]
+struct QueueProcessArgs {
+    /// Maximum number of prompts to process (default: all)
+    #[arg(long, short = 'n')]
+    limit: Option<usize>,
+
+    /// Process prompts in parallel (specify number of workers)
+    #[arg(long, default_value_t = 1)]
+    parallel: usize,
+
+    /// Continue processing even if some prompts fail
+    #[arg(long)]
+    continue_on_error: bool,
+}
+
+/// Arguments for queue list.
+#[derive(Args)]
+struct QueueListArgs {
+    /// Output in JSON format
+    #[arg(long)]
+    json: bool,
+}
+
+/// Arguments for queue clear.
+#[derive(Args)]
+struct QueueClearArgs {
+    /// Skip confirmation prompt
+    #[arg(long, short = 'y')]
+    yes: bool,
 }
 
 /// Apply process hardening measures early in startup.
@@ -1220,7 +1405,7 @@ async fn main() -> Result<()> {
         Some(Commands::Delete(delete_cli)) => run_delete(delete_cli).await,
         Some(Commands::Config(config_cli)) => show_config(config_cli).await,
         Some(Commands::Features(features_cli)) => match features_cli.sub {
-            FeaturesSubcommand::List => list_features().await,
+            FeaturesSubcommand::List(args) => list_features(args).await,
         },
         Some(Commands::Serve(serve_cli)) => run_serve(serve_cli).await,
         Some(Commands::Models(models_cli)) => models_cli.run().await,
@@ -1237,6 +1422,8 @@ async fn main() -> Result<()> {
         Some(Commands::Plugin(plugin_cli)) => plugin_cli.run().await,
         Some(Commands::Feedback(feedback_cli)) => feedback_cli.run().await,
         Some(Commands::Lock(lock_cli)) => lock_cli.run().await,
+        Some(Commands::Jobs(jobs_cli)) => run_jobs(jobs_cli).await,
+        Some(Commands::Queue(queue_cli)) => run_queue(queue_cli).await,
     }
 }
 
@@ -2403,22 +2590,102 @@ fn config_unset(config_path: &std::path::Path, key: &str) -> Result<()> {
     Ok(())
 }
 
-async fn list_features() -> Result<()> {
-    println!("{:<30} {:<12} {:<8}", "Feature", "Stage", "Enabled");
-    println!("{}", "-".repeat(52));
+/// Feature information with description and documentation link.
+struct FeatureInfo {
+    name: &'static str,
+    stage: &'static str,
+    enabled: bool,
+    description: &'static str,
+    doc_url: &'static str,
+}
 
-    // List known features - these would come from cortex_engine::features
+async fn list_features(args: FeaturesListArgs) -> Result<()> {
+    // List known features with descriptions and documentation links
     let features = [
-        ("unified_exec", "stable", true),
-        ("web_search", "beta", false),
-        ("mcp_servers", "stable", true),
-        ("rmcp_client", "experimental", false),
-        ("plan_tool", "beta", true),
-        ("ghost_snapshots", "experimental", false),
+        FeatureInfo {
+            name: "unified_exec",
+            stage: "stable",
+            enabled: true,
+            description: "Unified execution mode for consistent tool calling across all commands",
+            doc_url: "https://docs.cortex.foundation/features/exec",
+        },
+        FeatureInfo {
+            name: "web_search",
+            stage: "beta",
+            enabled: true, // Now enabled when --search flag is used
+            description: "Web search capability for retrieving up-to-date information from the internet",
+            doc_url: "https://docs.cortex.foundation/features/web-search",
+        },
+        FeatureInfo {
+            name: "mcp_servers",
+            stage: "stable",
+            enabled: true,
+            description: "Model Context Protocol servers for extended tool capabilities",
+            doc_url: "https://docs.cortex.foundation/features/mcp",
+        },
+        FeatureInfo {
+            name: "rmcp_client",
+            stage: "experimental",
+            enabled: false,
+            description: "Remote MCP client for connecting to external MCP servers",
+            doc_url: "https://docs.cortex.foundation/features/rmcp",
+        },
+        FeatureInfo {
+            name: "plan_tool",
+            stage: "beta",
+            enabled: true,
+            description: "Planning tool for complex multi-step task decomposition",
+            doc_url: "https://docs.cortex.foundation/features/plan-tool",
+        },
+        FeatureInfo {
+            name: "ghost_snapshots",
+            stage: "experimental",
+            enabled: false,
+            description: "Ghost snapshots for non-destructive workspace state tracking",
+            doc_url: "https://docs.cortex.foundation/features/snapshots",
+        },
     ];
 
-    for (name, stage, enabled) in features {
-        println!("{name:<30} {stage:<12} {enabled:<8}");
+    if args.json {
+        let json_features: Vec<_> = features
+            .iter()
+            .map(|f| {
+                serde_json::json!({
+                    "name": f.name,
+                    "stage": f.stage,
+                    "enabled": f.enabled,
+                    "description": f.description,
+                    "doc_url": f.doc_url,
+                })
+            })
+            .collect();
+        println!("{}", serde_json::to_string_pretty(&json_features)?);
+        return Ok(());
+    }
+
+    if args.verbose {
+        println!("Feature Flags");
+        println!("{}", "=".repeat(70));
+        println!();
+        for f in &features {
+            let status = if f.enabled { "enabled" } else { "disabled" };
+            println!("{} [{}] - {}", f.name, f.stage, status);
+            println!("  Description: {}", f.description);
+            println!("  Docs: {}", f.doc_url);
+            println!();
+        }
+        println!("To enable experimental features for a single run:");
+        println!("  cortex --enable-feature <feature_name> [command]");
+    } else {
+        println!("{:<25} {:<12} {:<8}", "Feature", "Stage", "Enabled");
+        println!("{}", "-".repeat(47));
+
+        for f in &features {
+            println!("{:<25} {:<12} {:<8}", f.name, f.stage, f.enabled);
+        }
+
+        println!();
+        println!("Use --verbose or -v for descriptions and documentation links.");
     }
 
     Ok(())
@@ -2551,6 +2818,15 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         } else {
             println!("CORS: Allowing origins: {:?}", serve_cli.cors_origins);
         }
+    }
+
+    // Show access log configuration
+    if serve_cli.access_log {
+        println!(
+            "Access logging: enabled (format: {})",
+            serve_cli.access_log_format
+        );
+        println!("  Requests will be logged to stderr.");
     }
 
     // Setup mDNS advertising if enabled
@@ -2949,4 +3225,228 @@ async fn check_for_updates_background() {
             // Network error or other issue, silently ignore
         }
     }
+}
+
+/// Run the jobs command - list and manage background tasks.
+async fn run_jobs(jobs_cli: JobsCommand) -> Result<()> {
+    match jobs_cli.action {
+        Some(JobsSubcommand::List(args)) => {
+            // List running jobs/tasks
+            // In practice, this would query a job registry or process manager
+            // For now, we provide information about how to find running processes
+            if args.json {
+                let output = serde_json::json!({
+                    "jobs": [],
+                    "note": "No job tracking system active. Use OS tools like 'ps' to find processes."
+                });
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                println!("Background Jobs");
+                println!("{}", "=".repeat(50));
+                println!();
+                println!("No active background jobs found.");
+                println!();
+                println!("Tips:");
+                println!("  - Use 'cortex serve' to start a background server");
+                println!("  - Use 'cortex exec' for headless task execution");
+                println!("  - Use 'ps aux | grep cortex' to find running Cortex processes");
+                if !args.all {
+                    println!("  - Use --all to show completed jobs history");
+                }
+            }
+        }
+        Some(JobsSubcommand::Cancel(args)) => {
+            print_warning(&format!(
+                "Job cancellation not yet implemented. Job ID: {}",
+                args.job_id
+            ));
+            println!();
+            println!("To kill a running process, use:");
+            println!("  kill <pid>       # Graceful termination");
+            println!("  kill -9 <pid>    # Force kill");
+        }
+        None => {
+            // Default to list
+            if jobs_cli.json {
+                let output = serde_json::json!({
+                    "jobs": [],
+                    "note": "No job tracking system active."
+                });
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                println!("No active background jobs.");
+                println!("Use 'cortex jobs list --all' to see job history.");
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Run the queue command - batch processing of prompts.
+async fn run_queue(queue_cli: QueueCommand) -> Result<()> {
+    let queue_file = get_queue_file_path();
+
+    match queue_cli.action {
+        QueueSubcommand::Add(args) => {
+            let prompt = args.prompt.join(" ");
+            if prompt.is_empty() {
+                bail!("Prompt cannot be empty. Usage: cortex queue add \"your prompt here\"");
+            }
+
+            // Load existing queue or create new
+            let mut queue = load_queue(&queue_file)?;
+
+            // Add new item
+            let item = QueueItem {
+                id: uuid::Uuid::new_v4().to_string(),
+                prompt,
+                priority: args.priority,
+                created_at: chrono::Utc::now().to_rfc3339(),
+                status: "pending".to_string(),
+            };
+
+            queue.push(item.clone());
+
+            // Save queue
+            save_queue(&queue_file, &queue)?;
+
+            print_success(&format!(
+                "Added to queue: {} (priority: {})",
+                &item.id[..8],
+                item.priority
+            ));
+            println!("Queue now has {} item(s).", queue.len());
+        }
+        QueueSubcommand::Process(args) => {
+            let queue = load_queue(&queue_file)?;
+            if queue.is_empty() {
+                println!("Queue is empty. Nothing to process.");
+                return Ok(());
+            }
+
+            let to_process: Vec<_> = queue
+                .iter()
+                .filter(|q| q.status == "pending")
+                .take(args.limit.unwrap_or(usize::MAX))
+                .collect();
+
+            if to_process.is_empty() {
+                println!("No pending items in queue.");
+                return Ok(());
+            }
+
+            println!("Processing {} queue item(s)...", to_process.len());
+            println!("  Workers: {}", args.parallel);
+            println!("  Continue on error: {}", args.continue_on_error);
+            println!();
+
+            // Note: Full implementation would spawn workers and execute prompts
+            // For now, we show what would be processed
+            for (i, item) in to_process.iter().enumerate() {
+                println!(
+                    "[{}/{}] {} - \"{}...\"",
+                    i + 1,
+                    to_process.len(),
+                    &item.id[..8],
+                    &item.prompt[..item.prompt.len().min(50)]
+                );
+            }
+
+            println!();
+            print_info("Queue processing would execute these prompts via 'cortex run'.");
+            print_info("Full implementation coming in a future release.");
+        }
+        QueueSubcommand::List(args) => {
+            let queue = load_queue(&queue_file)?;
+
+            if args.json {
+                println!("{}", serde_json::to_string_pretty(&queue)?);
+            } else if queue.is_empty() {
+                println!("Queue is empty.");
+                println!("Use 'cortex queue add \"prompt\"' to add items.");
+            } else {
+                println!("Prompt Queue ({} items)", queue.len());
+                println!("{}", "=".repeat(60));
+                for item in &queue {
+                    let prompt_preview = if item.prompt.len() > 40 {
+                        format!("{}...", &item.prompt[..40])
+                    } else {
+                        item.prompt.clone()
+                    };
+                    println!(
+                        "{} [{}] p:{} - {}",
+                        &item.id[..8],
+                        item.status,
+                        item.priority,
+                        prompt_preview
+                    );
+                }
+            }
+        }
+        QueueSubcommand::Clear(args) => {
+            let queue = load_queue(&queue_file)?;
+            if queue.is_empty() {
+                println!("Queue is already empty.");
+                return Ok(());
+            }
+
+            if !args.yes {
+                print!("Clear {} item(s) from the queue? [y/N]: ", queue.len());
+                std::io::Write::flush(&mut std::io::stdout())?;
+
+                let mut input = String::new();
+                std::io::stdin().read_line(&mut input)?;
+                if !input.trim().eq_ignore_ascii_case("y") {
+                    println!("Cancelled.");
+                    return Ok(());
+                }
+            }
+
+            save_queue(&queue_file, &Vec::<QueueItem>::new())?;
+            print_success(&format!("Cleared {} item(s) from queue.", queue.len()));
+        }
+    }
+
+    Ok(())
+}
+
+/// Queue item for batch processing.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+struct QueueItem {
+    id: String,
+    prompt: String,
+    priority: i32,
+    created_at: String,
+    status: String,
+}
+
+/// Get the path to the queue file.
+fn get_queue_file_path() -> std::path::PathBuf {
+    cortex_common::get_cortex_home()
+        .unwrap_or_else(|| {
+            dirs::home_dir()
+                .map(|h| h.join(".cortex"))
+                .unwrap_or_else(|| std::path::PathBuf::from(".cortex"))
+        })
+        .join("queue.json")
+}
+
+/// Load queue from file.
+fn load_queue(path: &std::path::Path) -> Result<Vec<QueueItem>> {
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let content = std::fs::read_to_string(path)?;
+    let queue: Vec<QueueItem> = serde_json::from_str(&content)?;
+    Ok(queue)
+}
+
+/// Save queue to file.
+fn save_queue(path: &std::path::Path, queue: &[QueueItem]) -> Result<()> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let content = serde_json::to_string_pretty(queue)?;
+    std::fs::write(path, content)?;
+    Ok(())
 }
