@@ -2199,6 +2199,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "cortex-skills"
+version = "0.0.5"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "dashmap 6.1.0",
+ "dirs 6.0.0",
+ "glob",
+ "notify",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "toml 0.8.2",
+ "tracing",
+]
+
+[[package]]
 name = "cortex-snapshot"
 version = "0.1.0"
 dependencies = [
