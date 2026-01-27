@@ -66,11 +66,15 @@ members = [
     "cortex-migrations",
     "cortex-experimental",
     "cortex-commands",
+    "cortex-skills",
     
     # CLI - Features (Phase 3 - Codex-inspired)
     "cortex-collab",
     "cortex-network-proxy",
     "cortex-shell-snapshot",
+    
+    # CLI - Integrations
+    "cortex-slack",
     
     # CLI - LM Studio Integration
     "cortex-lmstudio",
@@ -218,11 +222,15 @@ cortex-linux-sandbox = { path = "cortex-linux-sandbox" }
 cortex-windows-sandbox = { path = "cortex-windows-sandbox" }
 cortex-lmstudio = { path = "cortex-lmstudio" }
 cortex-ollama = { path = "cortex-ollama" }
+cortex-skills = { path = "cortex-skills" }
 
 # Phase 3 - Codex-inspired crates
 cortex-collab = { path = "cortex-collab" }
 cortex-network-proxy = { path = "cortex-network-proxy" }
 cortex-shell-snapshot = { path = "cortex-shell-snapshot" }
+
+# Integrations
+cortex-slack = { path = "cortex-slack" }
 
 # OpenTUI crates
 opentui = { path = "opentui-rs" }

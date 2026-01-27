@@ -31,6 +31,7 @@ pub mod model_picker;
 pub mod scrollable_dropdown;
 pub mod selection_list;
 pub mod status_indicator;
+pub mod task_progress;
 pub mod toast;
 
 // Re-exports
@@ -55,4 +56,8 @@ pub use scrollable_dropdown::{
 };
 pub use selection_list::{SelectionItem, SelectionList, SelectionResult};
 pub use status_indicator::{StatusIndicator, fmt_elapsed_compact};
+pub use task_progress::{
+    CompactProgressIndicator, CurrentTool, ParallelTaskProgressWidget, ProgressCollector,
+    ProgressState, TaskProgress, TaskProgressWidget, TaskStatus, ToolCallSummary,
+};
 pub use toast::{Toast, ToastLevel, ToastManager, ToastPosition, ToastWidget};

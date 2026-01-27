@@ -11,6 +11,38 @@
 //! - `/favorite` - Toggle favorite status of current session
 //! - `/share` - Generate a share link for current session
 //!
+//! # Hierarchy Support
+//!
+//! AGENTS.md files are loaded from multiple locations in order of specificity:
+//!
+//! 1. Global: `~/.config/cortex/AGENTS.md`
+//! 2. Project: `<project>/AGENTS.md`
+//! 3. Local: `<project>/.cortex/AGENTS.md`
+//!
+//! # Orchestration State
+//!
+//! The module provides orchestration state tracking for multi-agent workflows:
+//!
+//! ```rust,ignore
+//! use cortex_commands::builtin::state::{StateManager, AgentState};
+//!
+//! let mut manager = StateManager::new(project_root, "my-project")?;
+//! manager.add_agent(AgentState::new("agent1", "Analysis Agent", 5))?;
+//! manager.start()?;
+//! manager.start_agent("agent1")?;
+//! manager.complete_agent("agent1")?;
+//! ```
+//!
+//! # Atomic File Writing
+//!
+//! All file operations use atomic writes to prevent corruption:
+//!
+//! ```rust,ignore
+//! use cortex_commands::builtin::atomic::atomic_write_str;
+//!
+//! atomic_write_str("config.yaml", "key: value")?;
+//! ```
+//!
 //! # Usage
 //!
 //! ```rust,ignore
@@ -27,10 +59,13 @@
 //! ```
 
 mod agents_cmd;
+pub mod atomic;
 mod commands_cmd;
 mod favorite_cmd;
+pub mod hierarchy;
 mod init;
 mod share_cmd;
+pub mod state;
 mod templates;
 
 pub use agents_cmd::{AgentsCommand, AgentsError, AgentsResult, BuiltinAgentInfo, CustomAgentInfo};

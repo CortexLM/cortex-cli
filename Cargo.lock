@@ -1489,6 +1489,7 @@ dependencies = [
  "cortex-app-server",
  "cortex-commands",
  "cortex-common",
+ "cortex-compact",
  "cortex-engine",
  "cortex-exec",
  "cortex-login",
@@ -1546,6 +1547,7 @@ dependencies = [
 name = "cortex-commands"
 version = "0.0.5"
 dependencies = [
+ "chrono",
  "dirs 6.0.0",
  "regex-lite",
  "serde",
@@ -1581,8 +1583,10 @@ dependencies = [
 name = "cortex-compact"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 1.0.69",
  "tokio",
  "tracing",
@@ -1603,6 +1607,8 @@ dependencies = [
  "opentui-text",
  "pulldown-cmark",
  "ratatui",
+ "serde",
+ "serde_json",
  "tokio",
  "tokio-test",
  "tracing",
@@ -2193,6 +2199,25 @@ dependencies = [
  "tokio-test",
  "tracing",
  "uuid",
+]
+
+[[package]]
+name = "cortex-skills"
+version = "0.0.5"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "dashmap 6.1.0",
+ "dirs 6.0.0",
+ "glob",
+ "notify",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "toml 0.8.2",
+ "tracing",
 ]
 
 [[package]]

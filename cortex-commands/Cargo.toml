@@ -24,6 +24,7 @@ tokio = { workspace = true, features = ["fs", "io-util", "sync"] }
 thiserror = { workspace = true }
 
 # Utilities
+chrono = { workspace = true }
 dirs = { workspace = true }
 tracing = { workspace = true }
 regex-lite = { workspace = true }

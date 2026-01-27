@@ -197,8 +197,11 @@ pub use collab::{
 
 // Re-export task types
 pub use task::{
-    DagBuilder, DagError, DagHydrator, DagResult, DagStore, InMemoryDagStore, PersistenceError,
-    SerializedDag, Task, TaskDag, TaskId, TaskSpec, TaskStatus,
+    execute_dag, DagBuilder, DagError, DagHydrator, DagResult, DagStore, ExecutionProgress,
+    ExecutorConfig, ExecutorError, ExecutorResult, InMemoryDagStore, PersistenceError,
+    SerializedDag, SessionHydrationError, SessionHydrationResult, SessionHydrator,
+    SessionRestoreConfig, StaleTaskChecker, StaleTaskInfo, Task, TaskDag, TaskExecutionResult,
+    TaskExecutor, TaskId, TaskSpec, TaskStatus, TaskStore,
 };
 
 // Re-export routing types
