@@ -34,6 +34,56 @@ impl<'a> InteractiveWidget<'a> {
         Self { state }
     }
 
+    /// Calculate click zones for the interactive list.
+    /// Call this after rendering to populate state.click_zones.
+    pub fn calculate_click_zones(state: &mut InteractiveState, area: Rect) {
+        state.click_zones.clear();
+
+        // If inline form is active, no item click zones
+        if state.is_form_active() {
+            return;
+        }
+
+        // Calculate the items area (same logic as render)
+        let block_inner = Rect::new(
+            area.x + 1,
+            area.y + 1,
+            area.width.saturating_sub(2),
+            area.height.saturating_sub(2),
+        );
+
+        if block_inner.height < 3 {
+            return;
+        }
+
+        // Layout: search (optional) + items + hints
+        let search_height = if state.searchable { 1 } else { 0 };
+        let hints_height = 1;
+        let items_height = block_inner
+            .height
+            .saturating_sub(search_height + hints_height);
+
+        let items_y = block_inner.y + search_height;
+        let items_area = Rect::new(block_inner.x, items_y, block_inner.width, items_height);
+
+        // Register click zones for visible items
+        // We need to collect indices first to avoid borrow conflicts
+        let start = state.scroll_offset;
+        let visible_count = state.filtered_indices.len();
+        let end = (start + items_area.height as usize).min(visible_count);
+
+        for i in 0..(end - start) {
+            let y = items_area.y + i as u16;
+            if y >= items_area.y + items_area.height {
+                break;
+            }
+
+            let filtered_idx = start + i;
+            let item_rect = Rect::new(items_area.x, y, items_area.width, 1);
+            state.click_zones.push((item_rect, filtered_idx));
+        }
+    }
+
     /// Calculate the required height for this widget.
     pub fn required_height(&self) -> u16 {
         // If inline form is active, calculate form height
@@ -153,7 +203,9 @@ impl<'a> InteractiveWidget<'a> {
                 break;
             }
 
-            let is_selected = self.state.selected == start + i;
+            let filtered_idx = start + i;
+            let is_selected = self.state.selected == filtered_idx;
+            let is_hovered = self.state.hovered == Some(filtered_idx);
             let is_checked = self.state.is_checked(*real_idx);
 
             self.render_item(
@@ -161,6 +213,7 @@ impl<'a> InteractiveWidget<'a> {
                 buf,
                 item,
                 is_selected,
+                is_hovered,
                 is_checked,
             );
         }
@@ -191,16 +244,29 @@ impl<'a> InteractiveWidget<'a> {
         buf: &mut Buffer,
         item: &InteractiveItem,
         is_selected: bool,
+        is_hovered: bool,
         is_checked: bool,
     ) {
-        // No background color - keep it transparent
-        let fg = if item.disabled {
-            TEXT_MUTED
+        // Show hover highlight with subtle background
+        let (fg, bg) = if item.disabled {
+            (TEXT_MUTED, Color::Reset)
         } else if is_selected {
-            CYAN_PRIMARY
+            (CYAN_PRIMARY, Color::Reset)
+        } else if is_hovered {
+            // Subtle hover highlight - use dim background
+            (TEXT, Color::Rgb(40, 44, 52))
         } else {
-            TEXT
+            (TEXT, Color::Reset)
         };
+
+        // Apply background for hover effect
+        if is_hovered && !item.disabled && !item.is_separator {
+            for dx in 0..area.width {
+                if let Some(cell) = buf.cell_mut((area.x + dx, area.y)) {
+                    cell.set_bg(bg);
+                }
+            }
+        }
 
         let mut x = area.x + 1;
 

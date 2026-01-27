@@ -1649,7 +1649,7 @@ impl EventLoop {
 
             EngineEvent::Mouse(mouse_event) => {
                 if let Some(action) = self.mouse_handler.handle(mouse_event) {
-                    self.handle_mouse_action(action, terminal)?;
+                    self.handle_mouse_action(action, terminal).await?;
                 }
             }
 
@@ -2291,6 +2291,29 @@ impl EventLoop {
                 let input_area = Rect::new(area.x, input_y, area.width, input_height);
                 self.click_zones
                     .register(ClickZoneId::InputField, input_area);
+
+                // Calculate click zones for interactive mode (if active)
+                if self.app_state.is_interactive_mode() {
+                    if let Some(state) = self.app_state.get_interactive_state_mut() {
+                        // Calculate interactive widget area (same logic as MinimalSessionView)
+                        let items_count = state.filtered_indices.len().min(state.max_visible);
+                        let required_height = (items_count as u16) + 4; // items + border(2) + hints(1) + title(1)
+                        let max_height = (area.height * 85 / 100).max(12);
+                        let widget_height = required_height.min(max_height);
+                        let extra_height = widget_height.saturating_sub(input_height);
+                        let interactive_area = Rect::new(
+                            input_area.x,
+                            input_area.y.saturating_sub(extra_height),
+                            input_area.width,
+                            widget_height,
+                        );
+                        // Calculate and store click zones for the interactive widget
+                        crate::interactive::InteractiveWidget::calculate_click_zones(
+                            state,
+                            interactive_area,
+                        );
+                    }
+                }
             }
         }
     }
@@ -7863,7 +7886,7 @@ impl EventLoop {
     ///
     /// This method uses the click zone registry to determine which UI element
     /// was clicked and performs the appropriate action.
-    fn handle_mouse_action(
+    async fn handle_mouse_action(
         &mut self,
         action: MouseAction,
         terminal: &mut CortexTerminal,
@@ -7882,6 +7905,21 @@ impl EventLoop {
                 // Handle clicks in Questions view
                 if self.app_state.view == AppView::Questions && button == MouseButton::Left {
                     if self.handle_question_click(x, y) {
+                        self.render(terminal)?;
+                        return Ok(());
+                    }
+                }
+
+                // Handle clicks in interactive mode (/settings, /mcp, etc.)
+                if self.app_state.is_interactive_mode() && button == MouseButton::Left {
+                    if let Some((action, item_id, item_ids)) = self.handle_interactive_click(x, y) {
+                        // Selection was made via click - handle it same as keyboard selection
+                        let keep_open = self
+                            .handle_interactive_selection(action, item_id, item_ids)
+                            .await;
+                        if !keep_open {
+                            self.app_state.exit_interactive_mode();
+                        }
                         self.render(terminal)?;
                         return Ok(());
                     }
@@ -8017,6 +8055,17 @@ impl EventLoop {
                     // Re-render if scrollbar hover state changed
                     self.render(terminal)?;
                 }
+                // Handle hover effects for interactive mode (/settings, /mcp, etc.)
+                else if self.app_state.is_interactive_mode() {
+                    if let Some(state) = self.app_state.get_interactive_state_mut() {
+                        // Hit test using stored click zones
+                        let hit_idx = state.hit_test(x, y);
+                        if state.set_hover(hit_idx) {
+                            // Hover state changed, re-render
+                            self.render(terminal)?;
+                        }
+                    }
+                }
             }
         }
 
@@ -8114,6 +8163,59 @@ impl EventLoop {
                 true
             }
             QuestionHit::None => false,
+        }
+    }
+
+    /// Handles mouse click for interactive mode (/settings, /mcp, etc.)
+    /// Returns Some((action, item_id, item_ids)) if a selection was made via click.
+    /// Returns None if click was outside interactive area, on non-selectable item, or only toggled multi-select.
+    fn handle_interactive_click(
+        &mut self,
+        x: u16,
+        y: u16,
+    ) -> Option<(crate::interactive::InteractiveAction, String, Vec<String>)> {
+        // First, get the necessary info from state
+        let Some(state) = self.app_state.get_interactive_state_mut() else {
+            return None;
+        };
+
+        // Hit test using stored click zones
+        let Some(idx) = state.hit_test(x, y) else {
+            return None;
+        };
+
+        // Move selection to clicked item
+        state.selected = idx;
+        state.hovered = Some(idx);
+
+        // Get the selected item to check if it's selectable
+        let item = match state.selected_item() {
+            Some(item) if !item.disabled && !item.is_separator => item,
+            _ => return None, // Click was on the interactive area but not a valid item
+        };
+
+        let is_multi = state.multi_select;
+
+        // Handle multi-select differently - toggle instead of select
+        if is_multi {
+            state.toggle_check();
+            return None; // Toggle doesn't trigger selection
+        }
+
+        // For single-select: simulate Enter key press (use the existing keyboard handler)
+        // Send a synthetic Enter key event
+        use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+        let enter_key = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
+        let result = crate::interactive::handle_interactive_key(state, enter_key);
+
+        // Handle the result - return the selection info for async handling
+        match result {
+            crate::interactive::InteractiveResult::Selected {
+                action,
+                item_id,
+                item_ids,
+            } => Some((action, item_id, item_ids)),
+            _ => None,
         }
     }
 
