@@ -296,6 +296,66 @@ pub fn logout(cortex_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
     delete_auth(cortex_home, mode)
 }
 
+/// Logout and remove stored credentials from all storage locations.
+///
+/// This function clears credentials from all possible storage locations:
+/// - System keyring
+/// - Encrypted file
+/// - Legacy file
+///
+/// This should be used when credentials were saved with `save_auth_with_fallback`,
+/// as the fallback mechanism may have stored credentials in encrypted file
+/// when keyring was unavailable.
+///
+/// Returns true if any credentials were deleted.
+pub fn logout_with_fallback(cortex_home: &Path) -> Result<bool> {
+    let mut deleted = false;
+
+    // Try to delete from keyring
+    match delete_from_keyring() {
+        Ok(true) => {
+            tracing::debug!("Deleted credentials from keyring");
+            deleted = true;
+        }
+        Ok(false) => {
+            tracing::debug!("No credentials in keyring to delete");
+        }
+        Err(e) => {
+            tracing::debug!(error = %e, "Failed to delete from keyring (may not exist)");
+        }
+    }
+
+    // Try to delete from encrypted file
+    match delete_from_encrypted_file(cortex_home) {
+        Ok(true) => {
+            tracing::debug!("Deleted credentials from encrypted file");
+            deleted = true;
+        }
+        Ok(false) => {
+            tracing::debug!("No encrypted credentials file to delete");
+        }
+        Err(e) => {
+            tracing::debug!(error = %e, "Failed to delete encrypted file (may not exist)");
+        }
+    }
+
+    // Try to delete from legacy file
+    match delete_from_file_legacy(cortex_home) {
+        Ok(true) => {
+            tracing::info!("Deleted credentials from legacy file");
+            deleted = true;
+        }
+        Ok(false) => {
+            tracing::debug!("No legacy credentials file to delete");
+        }
+        Err(e) => {
+            tracing::debug!(error = %e, "Failed to delete legacy file (may not exist)");
+        }
+    }
+
+    Ok(deleted)
+}
+
 /// Save authentication data with automatic fallback.
 ///
 /// Tries keyring first, falls back to encrypted file if keyring fails.

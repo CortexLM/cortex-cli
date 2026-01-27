@@ -5110,7 +5110,7 @@ impl EventLoop {
 
     /// Handles the /logout command - clears stored credentials.
     fn handle_auth_logout(&mut self) {
-        use cortex_login::{CredentialsStoreMode, logout};
+        use cortex_login::logout_with_fallback;
 
         // Get cortex home directory
         let cortex_home = match dirs::home_dir() {
@@ -5121,7 +5121,10 @@ impl EventLoop {
             }
         };
 
-        match logout(&cortex_home, CredentialsStoreMode::default()) {
+        // Use logout_with_fallback to clear credentials from all storage locations
+        // (keyring, encrypted file, and legacy file) since save_auth_with_fallback
+        // may have stored them in encrypted file when keyring was unavailable
+        match logout_with_fallback(&cortex_home) {
             Ok(true) => {
                 self.add_system_message("Successfully logged out. Credentials have been removed.");
                 self.app_state.toasts.success("Logged out successfully");

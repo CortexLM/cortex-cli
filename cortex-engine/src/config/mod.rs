@@ -16,7 +16,7 @@ pub use config_discovery::{
     git_root, is_in_git_repo,
 };
 pub use loader::{
-    CONFIG_FILE_JSON, CONFIG_FILE_JSONC, ConfigFormat, CORTEX_CONFIG_DIR_ENV, CORTEX_CONFIG_ENV,
+    CONFIG_FILE_JSON, CONFIG_FILE_JSONC, CORTEX_CONFIG_DIR_ENV, CORTEX_CONFIG_ENV, ConfigFormat,
     find_cortex_home, get_config_path, load_config, load_config_sync, load_merged_config,
     load_merged_config_sync, parse_config_content, strip_json_comments,
 };
