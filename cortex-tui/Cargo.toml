@@ -11,6 +11,9 @@ authors.workspace = true
 # Cortex TUI core (the TUI engine)
 cortex-core = { path = "../cortex-core" }
 
+# TUI capture and debugging (dev/debug feature)
+cortex-tui-capture = { path = "../cortex-tui-capture" }
+
 # Cortex business logic
 cortex-engine = { workspace = true }
 cortex-protocol = { workspace = true }

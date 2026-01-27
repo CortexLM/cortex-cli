@@ -88,6 +88,7 @@ use cortex_engine::tools::handlers::subagent::{
 use cortex_engine::tools::{ExecutorConfig, ToolRegistry, ToolResult, UnifiedToolExecutor};
 
 use crate::agent::build_system_prompt;
+use crate::capture::TuiCapture;
 
 use cortex_core::{EngineEvent, frame_engine::FrameEngine};
 
@@ -221,6 +222,9 @@ pub struct EventLoop {
     /// Undo stack for session message exchanges.
     /// Each entry is a pair of (user_message, assistant_message).
     undo_stack: Vec<Vec<cortex_core::widgets::Message>>,
+
+    /// TUI capture manager for debugging (enabled via CORTEX_TUI_CAPTURE=1).
+    tui_capture: TuiCapture,
 }
 
 /// Pending tool call information.
@@ -239,6 +243,10 @@ impl EventLoop {
     pub fn new(app_state: AppState) -> Self {
         // Create channel for tool execution events
         let (tool_event_tx, tool_event_rx) = mpsc::channel::<ToolEvent>(100);
+
+        // Initialize TUI capture with terminal size from app state
+        let (width, height) = app_state.terminal_size;
+        let tui_capture = TuiCapture::new(width, height);
 
         Self {
             app_state,
@@ -275,6 +283,7 @@ impl EventLoop {
             tool_event_rx: Some(tool_event_rx),
             is_continuation: false,
             undo_stack: Vec::new(),
+            tui_capture,
         }
     }
 
@@ -408,6 +417,15 @@ impl EventLoop {
         // Cleanup: signal engine to stop and wait for it
         self.running.store(false, Ordering::SeqCst);
         let _ = engine_handle.await;
+
+        // Export TUI captures if enabled
+        if self.tui_capture.is_enabled() {
+            // Take ownership of capture manager for export
+            let capture = std::mem::take(&mut self.tui_capture);
+            if let Err(e) = capture.export().await {
+                tracing::warn!("Failed to export TUI capture: {}", e);
+            }
+        }
 
         Ok(())
     }
@@ -2132,6 +2150,40 @@ impl EventLoop {
                 toast_widget.render(area, frame.buffer_mut());
             }
         })?;
+
+        // Capture frame for TUI debugging (if enabled via CORTEX_TUI_CAPTURE=1)
+        if self.tui_capture.is_enabled() {
+            // Track autocomplete state changes
+            let autocomplete_visible = self.app_state.autocomplete.visible;
+            let autocomplete_query = self.app_state.autocomplete.query.clone();
+            self.tui_capture
+                .record_autocomplete(autocomplete_visible, &autocomplete_query);
+
+            // Track modal state changes
+            let modal_open = self.app_state.has_modal() || self.modal_stack.is_active();
+            let modal_name = if self.modal_stack.is_active() {
+                "modal_stack"
+            } else if self.app_state.has_modal() {
+                "legacy_modal"
+            } else {
+                ""
+            };
+            self.tui_capture.record_modal(modal_open, modal_name);
+
+            // Track view changes
+            let current_view = format!("{:?}", self.app_state.view);
+            if current_view != self.tui_capture.current_view {
+                let old_view =
+                    std::mem::replace(&mut self.tui_capture.current_view, current_view.clone());
+                self.tui_capture
+                    .record_view_change(&old_view, &current_view);
+            }
+
+            // Capture the frame buffer using the terminal's current buffer
+            // Note: We access the backend's buffer for capture purposes
+            let buffer = terminal.terminal.current_buffer_mut();
+            self.tui_capture.capture_auto(buffer);
+        }
 
         // Register click zones for mouse interaction after rendering
         // This must happen after draw() since we need to know the actual areas

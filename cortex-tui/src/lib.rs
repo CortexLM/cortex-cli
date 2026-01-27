@@ -111,6 +111,9 @@ pub mod external_editor;
 // Collaboration modes (Plan/Code/Pair/Execute)
 pub mod collaboration_modes;
 
+// TUI capture and debugging (enabled via CORTEX_TUI_CAPTURE=1)
+pub mod capture;
+
 // Re-export main types
 pub use actions::{ActionContext, ActionMapper, KeyAction, KeyBinding};
 pub use app::{
@@ -156,6 +159,9 @@ pub use mentions::{FileMentionState, MentionInsert};
 pub use external_editor::{
     EditorError, get_editor, open_external_editor, open_external_editor_sync,
 };
+
+// TUI capture re-exports
+pub use capture::{TuiCapture, capture_enabled};
 
 // Re-export cortex-core for downstream users
 pub use cortex_engine;
