@@ -1713,6 +1713,15 @@ pub async fn fs_open_with_default(path: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Open a path with the system shell or default application
+/// This is an alias for fs_open_with_default for terminal link compatibility
+#[tauri::command]
+pub async fn shell_open(path: String) -> Result<(), String> {
+    open::that(&path).map_err(|e| format!("Failed to open: {}", e))?;
+    info!("Shell opened: {}", path);
+    Ok(())
+}
+
 #[tauri::command]
 pub fn fs_get_home_dir() -> Result<String, String> {
     dirs::home_dir()

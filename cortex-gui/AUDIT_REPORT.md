@@ -2,17 +2,17 @@
 
 ## Executive Summary
 
-This audit identified several "Action Gaps" in the cortex-gui IDE where UI elements imply functionality that is missing, broken, or unlinked to the backend. The most significant findings were **44 missing backend commands** that were invoked from the frontend but had no corresponding Tauri command handler.
+This audit identified several "Action Gaps" in the cortex-gui IDE where UI elements imply functionality that is missing, broken, or unlinked to the backend. The most significant findings were **29 missing backend commands** that were invoked from the frontend but had no corresponding Tauri command handler.
 
-**Status: FIXED** - This audit has been updated to reflect fixes implemented.
+**Status: PARTIALLY FIXED** - This audit has been updated to reflect fixes implemented in PR #364.
 
 ---
 
 ## 1. Critical Failures: Buttons/Elements with No Backend Implementation
 
-### 1.1 Missing Tauri Command Handlers - FIXED
+### 1.1 Missing Tauri Command Handlers - FIXED (Previous Update)
 
-The following commands have been **implemented** in this update:
+The following commands were **implemented** in a previous update:
 
 | Command | Status | Implementation |
 |---------|--------|----------------|
@@ -33,7 +33,22 @@ The following commands have been **implemented** in this update:
 | `git_remote_remove` | ✅ Fixed | Alias added to `src-tauri/src/git.rs` |
 | `git_remote_rename` | ✅ Fixed | Alias added to `src-tauri/src/git.rs` |
 
-### 1.2 Still Missing (Lower Priority)
+### 1.2 Missing Tauri Command Handlers - FIXED (This Update)
+
+The following commands were **implemented** in this audit update:
+
+| Command | Status | Implementation |
+|---------|--------|----------------|
+| `debug_terminate` | ✅ Fixed | Added in `src-tauri/src/dap/commands.rs` |
+| `debug_disconnect` | ✅ Fixed | Added in `src-tauri/src/dap/commands.rs` |
+| `debug_step_into_target` | ✅ Fixed | Added in `src-tauri/src/dap/commands.rs` |
+| `tasks_run_task` | ✅ Fixed | Added in `src-tauri/src/tasks.rs` (NEW MODULE) |
+| `tasks_list` | ✅ Fixed | Added in `src-tauri/src/tasks.rs` |
+| `tasks_get_config` | ✅ Fixed | Added in `src-tauri/src/tasks.rs` |
+| `shell_open` | ✅ Fixed | Added in `src-tauri/src/fs.rs` |
+| `toggle_devtools` | ✅ Fixed | Added in `src-tauri/src/window.rs` |
+
+### 1.3 Still Missing (Lower Priority)
 
 The following commands are still missing but are lower priority as they relate to features not yet fully implemented:
 
@@ -41,17 +56,12 @@ The following commands are still missing but are lower priority as they relate t
 |---------|--------------|--------|
 | `ai_cancel_stream` | AIContext.tsx:636 | AI streaming cannot be cancelled (commented out) |
 | `apply_workspace_edit` | editor/RenameWidget.tsx | LSP workspace edits (needs LSP integration) |
-| `debug_disconnect` | DebugContext.tsx:2239 | Debug session disconnect |
-| `debug_step_into_target` | DebugContext.tsx:3822 | Step into target debugging |
-| `debug_terminate` | DebugContext.tsx:2234 | Debug termination |
 | `devcontainer_*` | RemoteContext.tsx | DevContainer operations (feature WIP) |
 | `profiles_save` | ProfilesContext.tsx:291 | Profile saving |
 | `remote_forward_port` | RemoteContext.tsx:603 | Port forwarding |
 | `remote_stop_forward` | RemoteContext.tsx:639 | Port forward stop |
 | `rules_save_file` | RulesLibraryContext.tsx:530 | Rules saving |
-| `shell_open` | TerminalLinkProvider.tsx:288 | Shell file opening |
 | `ssh_delete_profile/save_profile` | SSHContext.tsx | SSH profile management |
-| `tasks_run_task` | DebugContext.tsx | Pre/post debug task execution |
 | `testing_stop` | TestingContext.tsx:697 | Test stopping (use `testing_stop_watch`) |
 | `tunnel_close` | RemoteContext.tsx:903 | Tunnel closure |
 | `update_extension` | ExtensionsContext.tsx:858 | Extension update |
@@ -145,10 +155,18 @@ The `MenuBar.tsx` component has comprehensive menu items with proper actions.
 
 ## 5. Files Modified in This Fix
 
+### Previous Update
 1. **`src-tauri/src/search.rs`** (NEW) - Search and replace commands
 2. **`src-tauri/src/notebook.rs`** (NEW) - Notebook kernel commands
 3. **`src-tauri/src/process.rs`** (NEW) - Process management commands
 4. **`src-tauri/src/git.rs`** - Added missing git commands and aliases
+5. **`src-tauri/src/lib.rs`** - Registered all new commands
+
+### This Update (PR #364)
+1. **`src-tauri/src/tasks.rs`** (NEW) - VS Code-style tasks.json runner
+2. **`src-tauri/src/dap/commands.rs`** - Added debug_terminate, debug_disconnect, debug_step_into_target
+3. **`src-tauri/src/fs.rs`** - Added shell_open command
+4. **`src-tauri/src/window.rs`** - Added toggle_devtools command
 5. **`src-tauri/src/lib.rs`** - Registered all new commands
 
 ---
@@ -156,19 +174,21 @@ The `MenuBar.tsx` component has comprehensive menu items with proper actions.
 ## 6. Remaining Work (Future PRs)
 
 1. **DevContainer Support** - Full implementation of devcontainer_* commands
-2. **Debug Enhancements** - debug_terminate, debug_disconnect, debug_step_into_target
-3. **Remote Features** - Port forwarding, tunnel management
-4. **Profile System** - Profile saving and SSH profile management
-5. **VSCode Compatibility** - vscode_execute_* commands for extension compatibility
+2. **Remote Features** - Port forwarding, tunnel management
+3. **Profile System** - Profile saving and SSH profile management
+4. **VSCode Compatibility** - vscode_execute_* commands for extension compatibility
+5. **AI Stream Cancellation** - ai_cancel_stream implementation
+6. **LSP Workspace Edits** - apply_workspace_edit for rename refactoring
 
 ---
 
 ## Appendix: Statistics
 
 - Total unique invoke commands in frontend: **214**
-- Backend commands registered: **520+**
-- Commands fixed in this update: **16**
-- Commands still missing (low priority): **~28**
+- Backend commands registered: **530+**
+- Commands fixed in previous update: **16**
+- Commands fixed in this update: **8**
+- Commands still missing (low priority): **~12**
 
 ---
 

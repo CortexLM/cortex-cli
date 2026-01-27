@@ -1369,3 +1369,75 @@ pub async fn debug_modules(
         .await
         .map_err(|e| e.to_string())
 }
+
+/// Terminate a debug session (alias for stop with terminate_debuggee=true)
+#[tauri::command]
+pub async fn debug_terminate(
+    state: State<'_, DebuggerState>,
+    session_id: String,
+) -> Result<(), String> {
+    let sessions = state.sessions.read().await;
+    let session = sessions
+        .get(&session_id)
+        .ok_or_else(|| format!("Session not found: {}", session_id))?;
+
+    let session = session.read().await;
+    session
+        .stop(true) // terminate_debuggee = true
+        .await
+        .map_err(|e| format!("Failed to terminate session: {}", e))?;
+
+    drop(session);
+    drop(sessions);
+
+    // Remove the session
+    state.sessions.write().await.remove(&session_id);
+
+    Ok(())
+}
+
+/// Disconnect from a debug session without terminating the debuggee
+#[tauri::command]
+pub async fn debug_disconnect(
+    state: State<'_, DebuggerState>,
+    session_id: String,
+) -> Result<(), String> {
+    let sessions = state.sessions.read().await;
+    let session = sessions
+        .get(&session_id)
+        .ok_or_else(|| format!("Session not found: {}", session_id))?;
+
+    let session = session.read().await;
+    session
+        .stop(false) // terminate_debuggee = false
+        .await
+        .map_err(|e| format!("Failed to disconnect session: {}", e))?;
+
+    drop(session);
+    drop(sessions);
+
+    // Remove the session
+    state.sessions.write().await.remove(&session_id);
+
+    Ok(())
+}
+
+/// Step into a specific target (for multi-target step into)
+#[tauri::command]
+pub async fn debug_step_into_target(
+    state: State<'_, DebuggerState>,
+    session_id: String,
+    thread_id: i64,
+    target_id: i64,
+) -> Result<(), String> {
+    let sessions = state.sessions.read().await;
+    let session = sessions
+        .get(&session_id)
+        .ok_or_else(|| format!("Session not found: {}", session_id))?;
+
+    let session = session.read().await;
+    session
+        .step_in_target(thread_id, target_id)
+        .await
+        .map_err(|e| format!("Failed to step into target: {}", e))
+}

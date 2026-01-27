@@ -41,6 +41,7 @@ mod search;
 mod settings;
 mod ssh_terminal;
 mod system_specs;
+mod tasks;
 mod terminal;
 mod testing;
 mod toolchain;
@@ -734,6 +735,9 @@ pub fn run() {
             dap::commands::debug_exception_info,
             dap::commands::debug_data_breakpoint_info,
             dap::commands::debug_modules,
+            dap::commands::debug_terminate,
+            dap::commands::debug_disconnect,
+            dap::commands::debug_step_into_target,
             // Toolchain commands
             toolchain::commands::toolchain_detect_all,
             toolchain::commands::toolchain_detect_node,
@@ -984,6 +988,7 @@ pub fn run() {
             fs::fs_unwatch_directory,
             fs::fs_reveal_in_explorer,
             fs::fs_open_with_default,
+            fs::shell_open,
             fs::fs_get_home_dir,
             fs::fs_get_documents_dir,
             fs::fs_get_desktop_dir,
@@ -1143,6 +1148,10 @@ pub fn run() {
             testing::testing_coverage,
             testing::testing_get_file_coverage,
             testing::testing_run_streaming,
+            // Tasks commands
+            tasks::tasks_run_task,
+            tasks::tasks_list,
+            tasks::tasks_get_config,
             // Window management commands
             window::create_new_window,
             window::create_auxiliary_window,
@@ -1150,6 +1159,7 @@ pub fn run() {
             window::unregister_window,
             window::update_window_state,
             window::show_window,
+            window::toggle_devtools,
             // WSL commands
             wsl::wsl_detect,
             wsl::wsl_connect,
