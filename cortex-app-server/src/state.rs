@@ -11,7 +11,9 @@ use crate::config::ServerConfig;
 use crate::error::{AppError, AppResult};
 use crate::file_watcher::{FileChangeEvent, FileWatcher};
 use crate::session_manager::SessionManager;
+use crate::share::ShareManager;
 use crate::streaming::CliSessionManager;
+use crate::tasks::TaskManager;
 use crate::terminal_streaming;
 use crate::websocket::WsMessage;
 
@@ -37,6 +39,10 @@ pub struct AppState {
     pub broadcast_tx: broadcast::Sender<WsMessage>,
     /// Terminal streaming task handle.
     _terminal_task: Option<tokio::task::JoinHandle<()>>,
+    /// Share manager for session sharing.
+    pub share_manager: ShareManager,
+    /// Task manager for todo list tracking.
+    pub task_manager: TaskManager,
 }
 
 impl std::fmt::Debug for AppState {
@@ -68,6 +74,8 @@ impl AppState {
             file_watcher: FileWatcher::new("/workspace"),
             broadcast_tx,
             _terminal_task: Some(terminal_task),
+            share_manager: ShareManager::new(),
+            task_manager: TaskManager::new(),
         };
 
         Ok(state)
@@ -91,6 +99,12 @@ impl AppState {
 
                 // Cleanup stale rate limiter entries
                 state.cleanup_rate_limiters().await;
+
+                // Cleanup expired shares
+                let shares_cleaned = state.share_manager.cleanup_expired().await;
+                if shares_cleaned > 0 {
+                    tracing::debug!("Cleaned up {} expired shares", shares_cleaned);
+                }
 
                 tracing::debug!(
                     "Background cleanup completed. Active sessions: {}",
