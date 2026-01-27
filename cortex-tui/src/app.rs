@@ -1229,6 +1229,34 @@ impl AppState {
         self.terminal_size = (width, height);
     }
 
+    /// Issue #2327: Invalidate cached content layout calculations.
+    ///
+    /// Called on terminal resize to ensure code blocks and wrapped text
+    /// are properly re-rendered for the new terminal dimensions.
+    /// This prevents rendering corruption when the terminal is resized
+    /// while streaming content (especially code blocks with syntax highlighting).
+    pub fn invalidate_content_layout(&mut self) {
+        // Reset scroll positions to prevent displaying content outside new bounds
+        self.chat_scroll = 0;
+        self.sidebar_scroll = 0;
+        self.diff_scroll = 0;
+
+        // Reset content line counts - will be recalculated on next render
+        self.chat_content_lines = 0;
+        self.chat_visible_lines = 0;
+
+        // Clear any partial text segment that might have incomplete line wrapping
+        // The typewriter will regenerate content on the next render
+        if let Some(ref mut tw) = self.typewriter {
+            tw.reset();
+        }
+
+        // Re-pin to bottom if we were following the stream
+        if self.streaming.is_streaming {
+            self.chat_scroll_pinned_bottom = true;
+        }
+    }
+
     /// Request to quit the application
     pub fn quit(&mut self) {
         self.running = false;

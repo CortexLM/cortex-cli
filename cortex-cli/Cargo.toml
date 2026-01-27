@@ -36,6 +36,7 @@ cortex-app-server = { workspace = true }
 cortex-update = { workspace = true }
 cortex-mcp-server = { workspace = true }
 cortex-share = { path = "../cortex-share" }
+cortex-snapshot = { workspace = true }
 
 clap = { workspace = true }
 clap_complete = { workspace = true }
@@ -59,8 +60,8 @@ serde = { workspace = true }
 ctor = "0.5"
 base64 = { workspace = true }
 
-# For upgrade command (HTTP requests)
-reqwest = { workspace = true, features = ["json"] }
+# For upgrade command (HTTP requests) and scrape command (cookie support)
+reqwest = { workspace = true, features = ["json", "cookies"] }
 
 # For upgrade command (archive extraction)
 zip = { workspace = true }
@@ -89,3 +90,6 @@ libc = { workspace = true }
 # For SIGTERM signal handling on Unix (graceful container shutdown)
 [target.'cfg(unix)'.dependencies]
 signal-hook = "0.3"
+
+[build-dependencies]
+chrono = "0.4"

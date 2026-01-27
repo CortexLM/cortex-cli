@@ -2851,15 +2851,9 @@ pub struct TextEdit {
 #[tauri::command]
 pub async fn apply_workspace_edit(uri: String, edits: Vec<TextEdit>) -> Result<(), String> {
     // Convert file:// URI to path
-    let file_path = uri
-        .strip_prefix("file://")
-        .unwrap_or(&uri);
+    let file_path = uri.strip_prefix("file://").unwrap_or(&uri);
 
-    tracing::debug!(
-        "Applying {} workspace edits to {}",
-        edits.len(),
-        file_path
-    );
+    tracing::debug!("Applying {} workspace edits to {}", edits.len(), file_path);
 
     // Read the file content
     let content = tokio::fs::read_to_string(file_path)
@@ -2896,9 +2890,9 @@ pub async fn apply_workspace_edit(uri: String, edits: Vec<TextEdit>) -> Result<(
 
         if start_line == end_line {
             // Single line edit
-            let line = lines.get_mut(start_line).ok_or_else(|| {
-                format!("Invalid line index: {}", start_line)
-            })?;
+            let line = lines
+                .get_mut(start_line)
+                .ok_or_else(|| format!("Invalid line index: {}", start_line))?;
 
             let safe_start = start_char.min(line.len());
             let safe_end = end_char.min(line.len());

@@ -220,11 +220,20 @@ pub fn get_panic_exit_code() -> i32 {
     PANIC_EXIT_CODE.load(Ordering::SeqCst)
 }
 
-/// Restore terminal state (cursor visibility, etc.).
+/// Restore terminal state (cursor visibility, mouse mode, etc.).
 /// Called on Ctrl+C or panic to ensure clean terminal state.
+/// This addresses issue #2766 where mouse mode wasn't reset after abnormal termination.
 pub fn restore_terminal() {
     // Show cursor (in case it was hidden by a spinner)
     eprint!("\x1b[?25h");
+    // Disable mouse tracking modes that may have been enabled (#2766)
+    // CSI ?1000l - Disable mouse click tracking
+    // CSI ?1002l - Disable mouse button tracking
+    // CSI ?1003l - Disable all mouse tracking
+    // CSI ?1006l - Disable SGR extended mouse mode
+    eprint!("\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l");
+    // Disable bracketed paste mode
+    eprint!("\x1b[?2004l");
     // Reset colors/styles
     eprint!("\x1b[0m");
     // Move to new line (in case we were mid-line)

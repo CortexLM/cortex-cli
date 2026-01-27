@@ -3,7 +3,7 @@
 //! The ACP protocol enables IDE integration (like Zed) with Cortex.
 //! Supports both stdio and HTTP transports for flexible integration.
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use clap::Parser;
 use cortex_common::resolve_model_alias;
 use std::net::SocketAddr;
@@ -56,6 +56,23 @@ pub struct AcpCli {
 impl AcpCli {
     /// Run the ACP server command.
     pub async fn run(self) -> Result<()> {
+        // Validate agent exists early if specified (Issue #1958)
+        if let Some(ref agent_name) = self.agent {
+            let cortex_home = dirs::home_dir()
+                .map(|h| h.join(".cortex"))
+                .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
+            let cwd = std::env::current_dir().ok();
+            let registry = cortex_engine::AgentRegistry::new(&cortex_home, cwd.as_deref());
+            // Scan for agents in standard locations
+            let _ = registry.scan().await;
+            if !registry.exists(agent_name).await {
+                bail!(
+                    "Agent not found: '{}'. Use 'cortex agent list' to see available agents.",
+                    agent_name
+                );
+            }
+        }
+
         // Build configuration
         let mut config = cortex_engine::Config::default();
 

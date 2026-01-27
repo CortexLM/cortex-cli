@@ -46,6 +46,17 @@ pub async fn run_login_with_api_key(config_overrides: CliConfigOverrides, api_ke
     check_duplicate_config_overrides(&config_overrides);
     let cortex_home = get_cortex_home();
 
+    // Ensure cortex home directory exists for encrypted file fallback
+    if let Err(e) = std::fs::create_dir_all(&cortex_home) {
+        print_error(&format!(
+            "Failed to create cortex home directory at {}: {e}\n\n\
+             For headless/CI environments, set CORTEX_API_KEY environment variable instead:\n  \
+             export CORTEX_API_KEY=your-api-key",
+            cortex_home.display()
+        ));
+        std::process::exit(1);
+    }
+
     // Create secure auth data
     let data = SecureAuthData::with_api_key(api_key);
 
@@ -67,7 +78,18 @@ pub async fn run_login_with_api_key(config_overrides: CliConfigOverrides, api_ke
             std::process::exit(0);
         }
         Err(e) => {
-            print_error(&format!("Login failed: {e}"));
+            // Provide helpful error message for headless environments (Issue #1969)
+            let error_str = e.to_string();
+            if error_str.contains("keyring") || error_str.contains("secret service") {
+                print_error(&format!(
+                    "Login failed in headless environment: {e}\n\n\
+                     For headless/CI environments, use the CORTEX_API_KEY environment variable:\n  \
+                     export CORTEX_API_KEY=your-api-key\n\n\
+                     Or on Linux, install a secret service like gnome-keyring or kwallet."
+                ));
+            } else {
+                print_error(&format!("Login failed: {e}"));
+            }
             std::process::exit(1);
         }
     }
@@ -107,6 +129,27 @@ pub async fn run_login_with_device_code(
 pub async fn run_login_status(config_overrides: CliConfigOverrides) -> ! {
     check_duplicate_config_overrides(&config_overrides);
     let cortex_home = get_cortex_home();
+
+    // Check environment variables first (CORTEX_AUTH_TOKEN and CORTEX_API_KEY)
+    if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN") {
+        if !token.is_empty() {
+            print_success(&format!(
+                "Authenticated via CORTEX_AUTH_TOKEN environment variable: {}",
+                safe_format_key(&token)
+            ));
+            std::process::exit(0);
+        }
+    }
+
+    if let Ok(token) = std::env::var("CORTEX_API_KEY") {
+        if !token.is_empty() {
+            print_success(&format!(
+                "Authenticated via CORTEX_API_KEY environment variable: {}",
+                safe_format_key(&token)
+            ));
+            std::process::exit(0);
+        }
+    }
 
     // Use load_auth_with_fallback for automatic keyring -> encrypted file -> legacy fallback
     match load_auth_with_fallback(&cortex_home) {

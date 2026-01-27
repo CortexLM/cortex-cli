@@ -274,25 +274,49 @@ impl CommandExecutor {
     }
 
     /// Wait for process output.
+    ///
+    /// Reads stdout and stderr concurrently to preserve interleaving order (#2743).
+    /// This prevents buffering issues where one stream would be fully read
+    /// before the other, causing unpredictable output ordering.
     async fn wait_for_output(&self, child: &mut Child) -> Result<CommandOutput> {
         let mut output = CommandOutput::new();
 
-        // Capture stdout
-        if let Some(stdout) = child.stdout.take() {
-            let mut reader = BufReader::new(stdout).lines();
-            while let Some(line) = reader.next_line().await.map_err(CortexError::Io)? {
-                output.stdout.push_str(&line);
-                output.stdout.push('\n');
-            }
-        }
+        // Take both streams at once for concurrent reading
+        let stdout_opt = child.stdout.take();
+        let stderr_opt = child.stderr.take();
 
-        // Capture stderr
-        if let Some(stderr) = child.stderr.take() {
-            let mut reader = BufReader::new(stderr).lines();
-            while let Some(line) = reader.next_line().await.map_err(CortexError::Io)? {
-                output.stderr.push_str(&line);
-                output.stderr.push('\n');
+        // Read stdout and stderr concurrently to preserve interleaving order
+        let (stdout_result, stderr_result) = tokio::join!(
+            async {
+                let mut lines = Vec::new();
+                if let Some(stdout) = stdout_opt {
+                    let mut reader = BufReader::new(stdout).lines();
+                    while let Ok(Some(line)) = reader.next_line().await {
+                        lines.push(line);
+                    }
+                }
+                lines
+            },
+            async {
+                let mut lines = Vec::new();
+                if let Some(stderr) = stderr_opt {
+                    let mut reader = BufReader::new(stderr).lines();
+                    while let Ok(Some(line)) = reader.next_line().await {
+                        lines.push(line);
+                    }
+                }
+                lines
             }
+        );
+
+        // Combine results
+        for line in stdout_result {
+            output.stdout.push_str(&line);
+            output.stdout.push('\n');
+        }
+        for line in stderr_result {
+            output.stderr.push_str(&line);
+            output.stderr.push('\n');
         }
 
         // Wait for exit

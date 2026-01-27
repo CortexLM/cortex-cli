@@ -109,7 +109,17 @@ struct ConfigLocations {
 }
 
 async fn run_config(args: ConfigArgs) -> Result<()> {
-    let config = cortex_engine::Config::default();
+    // Use catch_unwind to handle potential panics from Config::default()
+    // which can occur with malformed environment variables (#2006)
+    let config = std::panic::catch_unwind(|| cortex_engine::Config::default()).map_err(|_| {
+        anyhow::anyhow!(
+            "Failed to load configuration. This may be caused by:\n\
+            - Invalid CORTEX_HOME path\n\
+            - Malformed environment variables\n\
+            - Corrupted config files\n\n\
+            Try: unset CORTEX_HOME RUST_BACKTRACE && cortex debug config"
+        )
+    })?;
 
     let global_config = config.cortex_home.join("config.toml");
     let local_config = std::env::current_dir()
@@ -204,7 +214,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
                 if output.locations.local_config_exists {
                     "(exists)"
                 } else {
-                    "(not found)"
+                    "(optional, not configured)"
                 }
             );
         }
@@ -1637,6 +1647,28 @@ pub struct SnapshotArgs {
     #[arg(long)]
     pub diff: bool,
 
+    /// Create a new snapshot of the current workspace state.
+    #[arg(long, conflicts_with_all = ["restore", "delete"])]
+    pub create: bool,
+
+    /// Restore workspace to a specific snapshot state.
+    /// Requires --snapshot-id to specify which snapshot to restore.
+    #[arg(long, conflicts_with_all = ["create", "delete"])]
+    pub restore: bool,
+
+    /// Delete a specific snapshot.
+    /// Requires --snapshot-id to specify which snapshot to delete.
+    #[arg(long, conflicts_with_all = ["create", "restore"])]
+    pub delete: bool,
+
+    /// Snapshot ID for restore/delete operations.
+    #[arg(long, value_name = "ID")]
+    pub snapshot_id: Option<String>,
+
+    /// Description for the snapshot (used with --create).
+    #[arg(long, value_name = "DESC")]
+    pub description: Option<String>,
+
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
@@ -1664,7 +1696,95 @@ struct SnapshotInfo {
 async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
     let cortex_home = get_cortex_home();
     let snapshots_dir = cortex_home.join("snapshots");
+    let cwd = std::env::current_dir()?;
 
+    // Handle --create flag: create a new snapshot
+    if args.create {
+        use cortex_snapshot::SnapshotManager;
+
+        let data_dir = cortex_home.clone();
+        let mut manager = SnapshotManager::new(&cwd, &data_dir);
+
+        let snapshot = manager
+            .create_with_metadata(args.description.as_deref(), None, None)
+            .await
+            .context("Failed to create snapshot")?;
+
+        if args.json {
+            let output = serde_json::json!({
+                "action": "create",
+                "snapshot_id": snapshot.id,
+                "tree_hash": snapshot.tree_hash,
+                "created_at": snapshot.created_at.to_rfc3339(),
+                "description": snapshot.description,
+            });
+            println!("{}", serde_json::to_string_pretty(&output)?);
+        } else {
+            println!("Created snapshot: {}", snapshot.id);
+            println!("  Tree hash: {}", snapshot.tree_hash);
+            println!("  Created at: {}", snapshot.created_at.to_rfc3339());
+            if let Some(desc) = &snapshot.description {
+                println!("  Description: {}", desc);
+            }
+        }
+        return Ok(());
+    }
+
+    // Handle --restore flag: restore workspace to a snapshot
+    if args.restore {
+        let snapshot_id = args
+            .snapshot_id
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("--snapshot-id is required for restore operation"))?;
+
+        // For now, just indicate that restore would happen
+        // Full implementation would require loading snapshot metadata
+        if args.json {
+            let output = serde_json::json!({
+                "action": "restore",
+                "snapshot_id": snapshot_id,
+                "status": "not_implemented",
+                "message": "Snapshot restore from CLI is not yet fully implemented. Use the TUI for restore operations.",
+            });
+            println!("{}", serde_json::to_string_pretty(&output)?);
+        } else {
+            println!("Restore snapshot: {}", snapshot_id);
+            println!("  Status: Not fully implemented in CLI");
+            println!("  Note: Use the TUI for full snapshot restore operations.");
+        }
+        return Ok(());
+    }
+
+    // Handle --delete flag: delete a snapshot
+    if args.delete {
+        let snapshot_id = args
+            .snapshot_id
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("--snapshot-id is required for delete operation"))?;
+
+        // Find and delete the snapshot file
+        let snapshot_path = snapshots_dir.join(snapshot_id);
+        if snapshot_path.exists() {
+            std::fs::remove_file(&snapshot_path)
+                .with_context(|| format!("Failed to delete snapshot: {}", snapshot_id))?;
+
+            if args.json {
+                let output = serde_json::json!({
+                    "action": "delete",
+                    "snapshot_id": snapshot_id,
+                    "status": "deleted",
+                });
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                println!("Deleted snapshot: {}", snapshot_id);
+            }
+        } else {
+            bail!("Snapshot not found: {}", snapshot_id);
+        }
+        return Ok(());
+    }
+
+    // Default behavior: show snapshot status
     let snapshots_dir_exists = snapshots_dir.exists();
     let mut snapshot_count = 0;
     let mut total_size_bytes = 0u64;
@@ -1893,7 +2013,15 @@ fn dir_size(path: &PathBuf) -> Result<u64> {
 }
 
 async fn run_paths(args: PathsArgs) -> Result<()> {
-    let cortex_home = get_cortex_home();
+    // Use catch_unwind to handle potential panics from path resolution
+    // which can occur with malformed XDG_DATA_HOME or similar env vars (#2002)
+    let cortex_home = std::panic::catch_unwind(get_cortex_home).unwrap_or_else(|_| {
+        eprintln!("Warning: Failed to determine cortex home directory.");
+        eprintln!(
+            "This may be caused by invalid XDG_DATA_HOME or CORTEX_HOME environment variables."
+        );
+        PathBuf::from(".cortex")
+    });
 
     // Handle --check-writable flag for Docker read-only container validation
     if args.check_writable {

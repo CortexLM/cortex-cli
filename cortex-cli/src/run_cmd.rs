@@ -115,8 +115,11 @@ pub struct RunCli {
     #[arg(long = "title")]
     pub title: Option<String>,
 
-    /// Attach to a running Cortex server (e.g., http://localhost:3000).
-    #[arg(long = "attach")]
+    /// Attach to a running Cortex server instead of starting locally.
+    /// Value should be the server URL (e.g., "http://localhost:3000").
+    /// Use this to connect to a remote Cortex instance or an existing
+    /// local server started with 'cortex serve'.
+    #[arg(long = "attach", value_name = "URL")]
     pub attach: Option<String>,
 
     /// Port for the local server (defaults to random port).
@@ -163,7 +166,7 @@ pub struct RunCli {
 
     /// Save the final response to a file.
     /// Parent directory will be created automatically if it doesn't exist.
-    #[arg(long = "output-file", value_name = "FILE")]
+    #[arg(short = 'o', long = "output-file", value_name = "FILE")]
     pub output_file: Option<PathBuf>,
 
     /// Working directory override.
@@ -576,7 +579,65 @@ impl RunCli {
     }
 }
 
+/// Sensitive system paths that should trigger a security warning.
+/// These files contain sensitive information that users may not want to send to AI providers.
+const SENSITIVE_PATHS: &[&str] = &[
+    "/etc/passwd",
+    "/etc/shadow",
+    "/etc/group",
+    "/etc/gshadow",
+    "/etc/sudoers",
+    "/etc/ssh/",
+    "/etc/ssl/",
+    "/etc/pki/",
+    "/.ssh/",
+    "/.gnupg/",
+    "/.aws/",
+    "/.azure/",
+    "/.gcloud/",
+    "/.kube/",
+    "/.docker/config.json",
+    "/.npmrc",
+    "/.pypirc",
+    "/.netrc",
+    "/.gitconfig",
+    "/id_rsa",
+    "/id_dsa",
+    "/id_ecdsa",
+    "/id_ed25519",
+    "/.env",
+    "/credentials",
+    "/secrets",
+    "/private",
+    "/token",
+];
+
+/// Check if a path appears to be a sensitive system file.
+fn is_sensitive_path(path: &Path) -> bool {
+    let path_str = path.to_string_lossy().to_lowercase();
+
+    for sensitive in SENSITIVE_PATHS {
+        if path_str.contains(&sensitive.to_lowercase()) {
+            return true;
+        }
+    }
+
+    // Also check for common sensitive file extensions
+    if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
+        let ext_lower = ext.to_lowercase();
+        if matches!(
+            ext_lower.as_str(),
+            "pem" | "key" | "crt" | "cer" | "pfx" | "p12"
+        ) {
+            return true;
+        }
+    }
+
+    false
+}
+
 /// Validate that a file is safe to attach (not a device file, not too large).
+/// Also warns about sensitive system files that may contain private information.
 fn validate_file_attachment(path: &Path, metadata: &Metadata) -> Result<()> {
     // Check if it's a regular file
     if !metadata.is_file() {
@@ -593,6 +654,22 @@ fn validate_file_attachment(path: &Path, metadata: &Metadata) -> Result<()> {
             path.display(),
             metadata.len()
         );
+    }
+
+    // Security warning for sensitive system files (#2038)
+    if is_sensitive_path(path) {
+        eprintln!(
+            "{}",
+            format!(
+                "\n⚠️  SECURITY WARNING: '{}' appears to be a sensitive system file.\n\
+                 Contents will be sent to an external AI provider.\n\
+                 This file may contain passwords, keys, or other private information.\n\
+                 Press Ctrl+C to cancel, or the request will proceed.\n",
+                path.display()
+            )
+        );
+        // Give user a moment to read the warning and cancel
+        std::thread::sleep(std::time::Duration::from_secs(2));
     }
 
     // Block device files on Unix
@@ -729,7 +806,32 @@ impl RunCli {
         if let Some(ref model) = self.model {
             let resolution = resolve_model_with_info(model);
             warn_if_ambiguous_model(&resolution, model);
-            config.model = resolution.model;
+            config.model = resolution.model.clone();
+
+            // Issue #2326: Warn if --stream is used with a model that may not support streaming
+            // Known non-streaming or limited-streaming models
+            let non_streaming_patterns = [
+                "embedding",
+                "text-embedding",
+                "ada-002",
+                "text-search",
+                "text-similarity",
+            ];
+            let model_lower = resolution.model.to_lowercase();
+            if streaming_enabled {
+                let is_embedding_model = non_streaming_patterns
+                    .iter()
+                    .any(|p| model_lower.contains(p));
+                if is_embedding_model {
+                    eprintln!(
+                        "{}Warning:{} Model '{}' appears to be an embedding model which does not support streaming. \
+                        Response will be returned as a batch despite --stream flag.",
+                        TermColor::Yellow.ansi_code(),
+                        TermColor::Default.ansi_code(),
+                        model
+                    );
+                }
+            }
         }
 
         // Apply temperature override if provided

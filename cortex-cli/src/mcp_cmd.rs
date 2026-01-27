@@ -53,8 +53,8 @@ const MAX_COMMAND_ARGS: usize = 100;
 /// Maximum length for a single command argument
 const MAX_COMMAND_ARG_LENGTH: usize = 4096;
 
-/// Allowed URL schemes for MCP HTTP transport
-const ALLOWED_URL_SCHEMES: &[&str] = &["http", "https"];
+/// Allowed URL schemes for MCP HTTP transport (including WebSocket)
+const ALLOWED_URL_SCHEMES: &[&str] = &["http", "https", "ws", "wss"];
 
 /// Dangerous URL patterns that should be blocked
 const BLOCKED_URL_PATTERNS: &[&str] = &[
@@ -87,14 +87,19 @@ const BLOCKED_URL_PATTERNS: &[&str] = &[
     "172.31.", // Private network end
 ];
 
-/// Validates and sanitizes a URL for MCP HTTP transport.
+/// Validates and sanitizes a URL for MCP HTTP/WebSocket transport.
 ///
 /// # Validation Rules:
 /// - Must not exceed maximum length
-/// - Must use allowed schemes (http/https)
-/// - Must not contain dangerous patterns
+/// - Must use allowed schemes (http/https/ws/wss)
+/// - Must not contain dangerous patterns (unless allow_local is true)
 /// - Must be a valid URL format
 fn validate_url(url: &str) -> Result<()> {
+    validate_url_internal(url, false)
+}
+
+/// Validates URL with option to allow local addresses.
+fn validate_url_internal(url: &str, allow_local: bool) -> Result<()> {
     // Check length
     if url.is_empty() {
         bail!("URL cannot be empty");
@@ -113,25 +118,27 @@ fn validate_url(url: &str) -> Result<()> {
 
     let url_lower = url.to_lowercase();
 
-    // Check scheme - must start with http:// or https://
+    // Check scheme - must start with http://, https://, ws://, or wss://
     let has_valid_scheme = ALLOWED_URL_SCHEMES
         .iter()
         .any(|&scheme| url_lower.starts_with(&format!("{}://", scheme)));
     if !has_valid_scheme {
         bail!(
-            "URL must start with http:// or https://. Got: {}",
+            "URL must start with http://, https://, ws://, or wss://. Got: {}",
             url.chars().take(20).collect::<String>()
         );
     }
 
-    // Check for blocked patterns
-    for pattern in BLOCKED_URL_PATTERNS {
-        if url_lower.contains(pattern) {
-            bail!(
-                "URL contains blocked pattern '{}'. For security, local/private network URLs are not allowed by default. \
-                 Use environment variables for local development servers.",
-                pattern
-            );
+    // Check for blocked patterns (skip if allow_local is true)
+    if !allow_local {
+        for pattern in BLOCKED_URL_PATTERNS {
+            if url_lower.contains(pattern) {
+                bail!(
+                    "URL contains blocked pattern '{}'. For security, local/private network URLs are not allowed by default. \
+                     Use --allow-local flag to enable local development servers.",
+                    pattern
+                );
+            }
         }
     }
 
@@ -140,6 +147,10 @@ fn validate_url(url: &str) -> Result<()> {
         &url[8..]
     } else if url_lower.starts_with("http://") {
         &url[7..]
+    } else if url_lower.starts_with("wss://") {
+        &url[6..]
+    } else if url_lower.starts_with("ws://") {
+        &url[5..]
     } else {
         bail!("Invalid URL scheme");
     };
@@ -222,6 +233,12 @@ fn validate_env_var_value(value: &str) -> Result<()> {
 }
 
 /// Validates command arguments for stdio transport.
+/// Check if a string looks like a URL (http:// or https://).
+fn looks_like_url(s: &str) -> bool {
+    let lower = s.to_lowercase();
+    lower.starts_with("http://") || lower.starts_with("https://")
+}
+
 fn validate_command_args(args: &[String]) -> Result<()> {
     if args.is_empty() {
         bail!("Command cannot be empty");
@@ -233,6 +250,23 @@ fn validate_command_args(args: &[String]) -> Result<()> {
             MAX_COMMAND_ARGS
         );
     }
+
+    // Check if the first argument (command) looks like a URL - common mistake (#2044, #2046)
+    if let Some(first_arg) = args.first() {
+        if looks_like_url(first_arg) {
+            bail!(
+                "Remote MCP URLs are not supported for stdio transport.\n\n\
+                 The command '{}' looks like a URL. For remote MCP servers, use:\n\
+                 \x20 cortex mcp add <name> --url {}\n\n\
+                 For local stdio servers, provide a command to execute:\n\
+                 \x20 cortex mcp add <name> -- npx @example/server\n\
+                 \x20 cortex mcp add <name> -- python -m my_server",
+                first_arg,
+                first_arg
+            );
+        }
+    }
+
     for (i, arg) in args.iter().enumerate() {
         if arg.len() > MAX_COMMAND_ARG_LENGTH {
             bail!(
@@ -294,6 +328,15 @@ pub enum McpSubcommand {
     #[command(visible_alias = "rm")]
     Remove(RemoveArgs),
 
+    /// Enable a disabled MCP server.
+    Enable(EnableArgs),
+
+    /// Disable an MCP server without removing it.
+    Disable(DisableArgs),
+
+    /// Rename an MCP server.
+    Rename(RenameArgs),
+
     /// Authenticate with an OAuth-enabled MCP server.
     Auth(AuthCommand),
 
@@ -310,6 +353,10 @@ pub struct ListArgs {
     /// Output the configured servers as JSON.
     #[arg(long)]
     pub json: bool,
+
+    /// Show all servers including disabled ones.
+    #[arg(long)]
+    pub all: bool,
 }
 
 /// Arguments for get command.
@@ -344,6 +391,13 @@ pub struct AddArgs {
     #[arg(long, short = 'f')]
     pub force: bool,
 
+    /// Allow localhost and private network URLs (for local development).
+    /// By default, URLs containing localhost, 127.0.0.1, or private network
+    /// addresses are blocked for security. Use this flag to enable local
+    /// development servers.
+    #[arg(long)]
+    pub allow_local: bool,
+
     #[command(flatten)]
     pub transport_args: AddMcpTransportArgs,
 }
@@ -353,7 +407,7 @@ pub struct AddArgs {
 #[command(
     group(
         ArgGroup::new("transport")
-            .args(["command", "url"])
+            .args(["command", "url", "sse"])
             .required(true)
             .multiple(false)
     )
@@ -364,6 +418,9 @@ pub struct AddMcpTransportArgs {
 
     #[command(flatten)]
     pub streamable_http: Option<AddMcpStreamableHttpArgs>,
+
+    #[command(flatten)]
+    pub sse_transport: Option<AddMcpSseArgs>,
 }
 
 /// Stdio transport arguments.
@@ -385,13 +442,32 @@ pub struct AddMcpStreamableHttpArgs {
     #[arg(long)]
     pub url: String,
 
-    /// Optional environment variable to read for a bearer token.
+    /// Name of the environment variable containing a bearer token (not the token itself).
+    /// The CLI will read the token value from this env var at runtime.
+    /// Example: --bearer-token-env-var MY_API_TOKEN (where MY_API_TOKEN env var contains the token)
     #[arg(
         long = "bearer-token-env-var",
         value_name = "ENV_VAR",
         requires = "url"
     )]
     pub bearer_token_env_var: Option<String>,
+}
+
+/// SSE (Server-Sent Events) transport arguments.
+#[derive(Debug, clap::Args)]
+pub struct AddMcpSseArgs {
+    /// URL for an SSE (Server-Sent Events) MCP server.
+    /// Use this for MCP servers that communicate via SSE transport.
+    #[arg(long = "sse", value_name = "URL")]
+    pub sse_url: Option<String>,
+
+    /// Optional environment variable to read for a bearer token.
+    #[arg(
+        long = "sse-bearer-token-env-var",
+        value_name = "ENV_VAR",
+        requires = "sse"
+    )]
+    pub sse_bearer_token_env_var: Option<String>,
 }
 
 /// Arguments for remove command.
@@ -404,6 +480,30 @@ pub struct RemoveArgs {
     /// Aliases: --force, -f (for compatibility)
     #[arg(short = 'y', long = "yes", visible_aliases = ["force"], short_alias = 'f')]
     pub yes: bool,
+}
+
+/// Arguments for enable command.
+#[derive(Debug, Parser)]
+pub struct EnableArgs {
+    /// Name of the MCP server to enable.
+    pub name: String,
+}
+
+/// Arguments for disable command.
+#[derive(Debug, Parser)]
+pub struct DisableArgs {
+    /// Name of the MCP server to disable.
+    pub name: String,
+}
+
+/// Arguments for rename command.
+#[derive(Debug, Parser)]
+pub struct RenameArgs {
+    /// Current name of the MCP server.
+    pub old_name: String,
+
+    /// New name for the MCP server.
+    pub new_name: String,
 }
 
 /// Auth command with subcommands.
@@ -470,8 +570,15 @@ pub struct DebugArgs {
     pub timeout: u64,
 
     /// Force fresh health check, bypassing any cache.
+    /// By default, health checks may be cached for performance.
+    /// Use this flag to ensure you get the current status after making configuration changes.
     #[arg(long)]
     pub no_cache: bool,
+
+    /// Show cache information when displaying cached results.
+    /// Displays the age of cached health status if available.
+    #[arg(long)]
+    pub show_cache_info: bool,
 }
 
 impl McpCli {
@@ -487,6 +594,9 @@ impl McpCli {
             McpSubcommand::Get(args) => run_get(args).await,
             McpSubcommand::Add(args) => run_add(args).await,
             McpSubcommand::Remove(args) => run_remove(args).await,
+            McpSubcommand::Enable(args) => run_enable(args).await,
+            McpSubcommand::Disable(args) => run_disable(args).await,
+            McpSubcommand::Rename(args) => run_rename(args).await,
             McpSubcommand::Auth(cmd) => run_auth_command(cmd).await,
             McpSubcommand::Logout(args) => run_logout(args).await,
             McpSubcommand::Debug(args) => run_debug(args).await,
@@ -741,6 +851,7 @@ async fn run_add(args: AddArgs) -> Result<()> {
     let AddArgs {
         name,
         force,
+        allow_local,
         transport_args,
     } = args;
 
@@ -925,8 +1036,8 @@ command = "{command_bin_escaped}"
                 }),
             ..
         } => {
-            // Validate URL format and safety
-            validate_url(&url)?;
+            // Validate URL format and safety (allow_local bypasses localhost/private network check)
+            validate_url_internal(&url, allow_local)?;
 
             // Validate bearer token env var if provided
             if let Some(ref token_var) = bearer_token_env_var {
@@ -959,7 +1070,49 @@ url = "{url_escaped}"
 
             (toml, success_msg)
         }
-        _ => bail!("exactly one of --command or --url must be provided"),
+        AddMcpTransportArgs {
+            sse_transport:
+                Some(AddMcpSseArgs {
+                    sse_url: Some(url),
+                    sse_bearer_token_env_var,
+                }),
+            ..
+        } => {
+            // Validate URL format and safety
+            validate_url(&url)?;
+
+            // Validate bearer token env var if provided
+            if let Some(ref token_var) = sse_bearer_token_env_var {
+                validate_bearer_token_env_var(token_var)?;
+            }
+
+            // Escape URL for TOML
+            let url_escaped = url.replace('\\', "\\\\").replace('"', "\\\"");
+
+            let mut toml = format!(
+                r#"
+[mcp_servers.{name}]
+enabled = true
+[mcp_servers.{name}.transport]
+type = "sse"
+url = "{url_escaped}"
+"#
+            );
+
+            if let Some(ref token_var) = sse_bearer_token_env_var {
+                toml.push_str(&format!("bearer_token_env_var = \"{token_var}\"\n"));
+            }
+
+            // Build success message but defer printing until config write succeeds
+            let mut success_msg = format!("✓ Added SSE MCP server '{name}'\n");
+            success_msg.push_str(&format!("  URL: {url}\n"));
+            if let Some(ref token_var) = sse_bearer_token_env_var {
+                success_msg.push_str(&format!("  Bearer Token Env Var: {token_var}\n"));
+            }
+
+            (toml, success_msg)
+        }
+        _ => bail!("exactly one of --command, --url, or --sse must be provided"),
     };
 
     // Append to config
@@ -1040,6 +1193,169 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         Ok(false) => {}
         Err(_) => {}
     }
+
+    Ok(())
+}
+
+/// Enable an MCP server.
+async fn run_enable(args: EnableArgs) -> Result<()> {
+    validate_server_name(&args.name)?;
+
+    // Check if server exists
+    if get_mcp_server(&args.name)?.is_none() {
+        bail!("No MCP server named '{}' found", args.name);
+    }
+
+    let cortex_home =
+        find_cortex_home().map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?;
+    let config_path = cortex_home.join("config.toml");
+
+    if !config_path.exists() {
+        bail!("Config file not found");
+    }
+
+    let content = std::fs::read_to_string(&config_path)
+        .with_context(|| format!("failed to read config: {}", config_path.display()))?;
+
+    let mut config: toml::Value =
+        toml::from_str(&content).with_context(|| "failed to parse config")?;
+
+    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
+        if let Some(server) = mcp_servers.get_mut(&args.name) {
+            if let Some(table) = server.as_table_mut() {
+                // Check current state
+                let already_enabled = table
+                    .get("enabled")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(true);
+
+                if already_enabled {
+                    println!("MCP server '{}' is already enabled.", args.name);
+                    return Ok(());
+                }
+
+                table.insert("enabled".to_string(), toml::Value::Boolean(true));
+            }
+        }
+    }
+
+    let new_content =
+        toml::to_string_pretty(&config).with_context(|| "failed to serialize config")?;
+
+    std::fs::write(&config_path, new_content)
+        .with_context(|| format!("failed to write config: {}", config_path.display()))?;
+
+    println!("✓ Enabled MCP server '{}'.", args.name);
+
+    Ok(())
+}
+
+/// Disable an MCP server.
+async fn run_disable(args: DisableArgs) -> Result<()> {
+    validate_server_name(&args.name)?;
+
+    // Check if server exists
+    if get_mcp_server(&args.name)?.is_none() {
+        bail!("No MCP server named '{}' found", args.name);
+    }
+
+    let cortex_home =
+        find_cortex_home().map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?;
+    let config_path = cortex_home.join("config.toml");
+
+    if !config_path.exists() {
+        bail!("Config file not found");
+    }
+
+    let content = std::fs::read_to_string(&config_path)
+        .with_context(|| format!("failed to read config: {}", config_path.display()))?;
+
+    let mut config: toml::Value =
+        toml::from_str(&content).with_context(|| "failed to parse config")?;
+
+    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
+        if let Some(server) = mcp_servers.get_mut(&args.name) {
+            if let Some(table) = server.as_table_mut() {
+                // Check current state
+                let already_disabled = table
+                    .get("enabled")
+                    .and_then(|v| v.as_bool())
+                    .map(|v| !v)
+                    .unwrap_or(false);
+
+                if already_disabled {
+                    println!("MCP server '{}' is already disabled.", args.name);
+                    return Ok(());
+                }
+
+                table.insert("enabled".to_string(), toml::Value::Boolean(false));
+            }
+        }
+    }
+
+    let new_content =
+        toml::to_string_pretty(&config).with_context(|| "failed to serialize config")?;
+
+    std::fs::write(&config_path, new_content)
+        .with_context(|| format!("failed to write config: {}", config_path.display()))?;
+
+    println!("✓ Disabled MCP server '{}'.", args.name);
+    println!(
+        "  The server configuration is preserved. Use 'cortex mcp enable {}' to re-enable.",
+        args.name
+    );
+
+    Ok(())
+}
+
+/// Rename an MCP server.
+async fn run_rename(args: RenameArgs) -> Result<()> {
+    validate_server_name(&args.old_name)?;
+    validate_server_name(&args.new_name)?;
+
+    // Check if old server exists
+    if get_mcp_server(&args.old_name)?.is_none() {
+        bail!("No MCP server named '{}' found", args.old_name);
+    }
+
+    // Check if new name already exists
+    if get_mcp_server(&args.new_name)?.is_some() {
+        bail!(
+            "MCP server '{}' already exists. Remove it first or choose a different name.",
+            args.new_name
+        );
+    }
+
+    let cortex_home =
+        find_cortex_home().map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?;
+    let config_path = cortex_home.join("config.toml");
+
+    if !config_path.exists() {
+        bail!("Config file not found");
+    }
+
+    let content = std::fs::read_to_string(&config_path)
+        .with_context(|| format!("failed to read config: {}", config_path.display()))?;
+
+    let mut config: toml::Value =
+        toml::from_str(&content).with_context(|| "failed to parse config")?;
+
+    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
+        if let Some(server_config) = mcp_servers.remove(&args.old_name) {
+            mcp_servers.insert(args.new_name.clone(), server_config);
+        }
+    }
+
+    let new_content =
+        toml::to_string_pretty(&config).with_context(|| "failed to serialize config")?;
+
+    std::fs::write(&config_path, new_content)
+        .with_context(|| format!("failed to write config: {}", config_path.display()))?;
+
+    println!(
+        "✓ Renamed MCP server '{}' to '{}'.",
+        args.old_name, args.new_name
+    );
 
     Ok(())
 }
@@ -1372,11 +1688,18 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         test_auth,
         timeout,
         no_cache,
+        show_cache_info,
     } = args;
 
-    // Note: no_cache flag ensures fresh health check
-    // When implemented with a health cache, this would clear/bypass it
-    let _ = no_cache; // Currently all debug checks are fresh, flag reserved for future use
+    // Issue #2319: Display cache status information
+    // When --no-cache is used, always perform fresh checks
+    // When --show-cache-info is used, display cache age if results are cached
+    let cache_status = if no_cache {
+        "fresh (--no-cache)"
+    } else {
+        "fresh" // All checks are currently fresh, but flag reserved for future caching
+    };
+    let _ = show_cache_info; // Reserved for future use when caching is implemented
 
     validate_server_name(&name)?;
 
@@ -1423,7 +1746,8 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
     if !json {
         safe_println!("Debugging MCP Server: {name}");
         safe_println!("{}", "=".repeat(50));
-        safe_println!("Checked at: {} (fresh)", check_timestamp);
+        // Issue #2319: Show cache status to indicate freshness of results
+        safe_println!("Checked at: {} ({})", check_timestamp, cache_status);
         safe_println!();
         safe_println!("Configuration:");
         safe_println!("  Enabled: {enabled}");

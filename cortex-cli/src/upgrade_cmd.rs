@@ -6,7 +6,7 @@
 use anyhow::{Context, Result};
 use clap::Parser;
 use cortex_engine::create_default_client;
-use std::io::{Write, stdout};
+use std::io::{IsTerminal, Write, stdout};
 
 use cortex_update::{
     ReleaseChannel, SOFTWARE_URL, UpdateConfig, UpdateInfo, UpdateManager, UpdateOutcome,
@@ -99,6 +99,13 @@ impl UpgradeCli {
             match check_specific_version(&manager, version).await {
                 Ok(info) => Some(info),
                 Err(e) => {
+                    // Check if user asked for current version (Issue #1968)
+                    let normalized_version = version.trim_start_matches('v');
+                    let normalized_current = CLI_VERSION.trim_start_matches('v');
+                    if normalized_version == normalized_current {
+                        println!("\n✓ Already on version v{}. No action needed.", CLI_VERSION);
+                        return Ok(());
+                    }
                     eprintln!("Error: {}", e);
                     return Ok(());
                 }
@@ -106,7 +113,14 @@ impl UpgradeCli {
         } else {
             println!("\nChecking for updates ({} channel)...", self.channel);
             match manager.check_update_forced().await {
-                Ok(Some(info)) => Some(info),
+                Ok(Some(info)) => {
+                    // Show version comparison (Issue #1965)
+                    println!(
+                        "  Current: v{}  |  Latest: v{}",
+                        info.current_version, info.latest_version
+                    );
+                    Some(info)
+                }
                 Ok(None) => {
                     println!(
                         "\n✓ You are already on the latest version (v{})",
@@ -132,7 +146,7 @@ impl UpgradeCli {
 
         if version_cmp == 0 && !self.force {
             println!(
-                "\n✓ You are already on v{} ({} channel). No upgrade needed.",
+                "\n✓ Already on v{} ({} channel). No upgrade needed.",
                 info.latest_version, self.channel
             );
             println!("  Use --force to reinstall the same version.");
@@ -305,6 +319,24 @@ fn semver_compare(a: &str, b: &str) -> i32 {
     }
 }
 
+/// Print a line, handling broken pipe gracefully (Issue #1966).
+/// Returns Ok(true) if printed successfully, Ok(false) if pipe was closed.
+fn print_line(line: &str) -> Result<bool> {
+    use std::io::ErrorKind;
+    match writeln!(stdout(), "{}", line) {
+        Ok(()) => {
+            // Also handle flush errors for piped output
+            match stdout().flush() {
+                Ok(()) => Ok(true),
+                Err(e) if e.kind() == ErrorKind::BrokenPipe => Ok(false),
+                Err(e) => Err(e.into()),
+            }
+        }
+        Err(e) if e.kind() == ErrorKind::BrokenPipe => Ok(false),
+        Err(e) => Err(e.into()),
+    }
+}
+
 /// Fetch and display changelog content from a URL
 async fn fetch_and_display_changelog(url: &str) -> Result<()> {
     // Create HTTP client
@@ -329,11 +361,19 @@ async fn fetch_and_display_changelog(url: &str) -> Result<()> {
         .await
         .context("Failed to read response body")?;
 
-    // Display the changelog
-    println!("\n{}", "=".repeat(80));
-    println!("CHANGELOG");
-    println!("{}", "=".repeat(80));
-    println!();
+    // Display the changelog with broken pipe handling (Issue #1966)
+    if !print_line(&format!("\n{}", "=".repeat(80)))? {
+        return Ok(()); // Pipe closed, exit gracefully
+    }
+    if !print_line("CHANGELOG")? {
+        return Ok(());
+    }
+    if !print_line(&"=".repeat(80))? {
+        return Ok(());
+    }
+    if !print_line("")? {
+        return Ok(());
+    }
 
     // If it's a GitHub URL, we might need to fetch the raw content
     let display_content = if url.contains("github.com") && !url.contains("/raw/") {
@@ -347,22 +387,26 @@ async fn fetch_and_display_changelog(url: &str) -> Result<()> {
     // Display with some basic formatting
     for line in display_content.lines() {
         // Indent bullet points slightly
-        if line.trim_start().starts_with('-') || line.trim_start().starts_with('*') {
-            println!("  {}", line.trim());
+        let output = if line.trim_start().starts_with('-') || line.trim_start().starts_with('*') {
+            format!("  {}", line.trim())
         } else if line.trim_start().starts_with('#') {
             // Headers get some spacing
             if !line.trim().is_empty() {
-                println!();
-                println!("{}", line.trim());
-                println!();
+                format!("\n{}\n", line.trim())
+            } else {
+                continue;
             }
         } else {
-            println!("{}", line);
+            line.to_string()
+        };
+
+        if !print_line(&output)? {
+            return Ok(()); // Pipe closed, exit gracefully
         }
     }
 
-    println!();
-    println!("{}", "=".repeat(80));
+    let _ = print_line("");
+    let _ = print_line(&"=".repeat(80));
 
     Ok(())
 }

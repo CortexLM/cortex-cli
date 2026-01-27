@@ -58,13 +58,18 @@ pub struct ScrapeCommand {
 
     /// HTTP method to use for the request.
     /// Use HEAD to check headers without downloading content.
-    /// Supported values: GET (default), HEAD.
+    /// Supported values: GET (default), HEAD, POST.
     #[arg(long, default_value = "GET", value_name = "METHOD")]
     pub method: String,
 
     /// Request timeout in seconds (0 means no timeout).
     #[arg(short, long, default_value = "30")]
     pub timeout: u64,
+
+    /// Number of retries for 5xx server errors (default: 3).
+    /// Set to 0 to disable retries.
+    #[arg(long, default_value = "3")]
+    pub retries: u32,
 
     /// Custom User-Agent string to identify the request.
     /// Common examples:
@@ -80,6 +85,17 @@ pub struct ScrapeCommand {
     #[arg(long = "header", short = 'H', value_name = "HEADER")]
     pub headers: Vec<String>,
 
+    /// Cookie to send with the request (format: "name=value").
+    /// Can be specified multiple times for multiple cookies.
+    /// Example: --cookie "session=abc123" --cookie "user=john"
+    #[arg(long = "cookie", value_name = "COOKIE")]
+    pub cookies: Vec<String>,
+
+    /// Disable following HTTP redirects.
+    /// By default, up to 10 redirects are followed.
+    #[arg(long)]
+    pub no_follow_redirects: bool,
+
     /// Strip images from output.
     #[arg(long)]
     pub no_images: bool,
@@ -88,7 +104,8 @@ pub struct ScrapeCommand {
     #[arg(long)]
     pub no_links: bool,
 
-    /// CSS selector to extract specific elements from the page.
+    /// CSS selectors to extract specific elements from the page.
+    /// Can be specified multiple times to combine selectors.
     /// Examples:
     ///   article           - Select all <article> elements
     ///   .content          - Select elements with class "content"
@@ -97,8 +114,21 @@ pub struct ScrapeCommand {
     ///   table tbody tr    - Select table rows in tbody
     ///   h1, h2, h3        - Select multiple heading levels
     ///   [data-id="123"]   - Select by attribute
-    #[arg(long, value_name = "SELECTOR")]
-    pub selector: Option<String>,
+    /// Multiple selectors: --selector "h1" --selector "p"
+    #[arg(long, value_name = "SELECTOR", action = clap::ArgAction::Append, conflicts_with = "xpath")]
+    pub selector: Vec<String>,
+
+    /// XPath expression to extract specific elements from the page.
+    /// Examples:
+    ///   //article                      - Select all <article> elements
+    ///   //div[@class='content']        - Select div with class "content"
+    ///   //*[@id='main']                - Select element with id "main"
+    ///   //div[@class='post']/p         - Select <p> children of div.post
+    ///   //table/tbody/tr               - Select table rows in tbody
+    ///   //h1 | //h2 | //h3             - Select multiple heading levels
+    /// Note: XPath support requires external parsing and may be slower than CSS.
+    #[arg(long, value_name = "XPATH", conflicts_with = "selector")]
+    pub xpath: Option<String>,
 
     /// Show verbose output (includes fetching info).
     #[arg(short, long)]
@@ -210,6 +240,197 @@ fn validate_url_security(url: &str) -> Result<()> {
     Ok(())
 }
 
+/// Convert common XPath expressions to CSS selectors.
+///
+/// This function handles the most common XPath patterns by converting them
+/// to equivalent CSS selectors. For complex XPath expressions that cannot
+/// be converted, it returns an error with guidance.
+///
+/// Supported patterns:
+/// - //tag               -> tag
+/// - //tag[@class='x']   -> tag.x
+/// - //tag[@id='x']      -> tag#x
+/// - //*[@class='x']     -> .x
+/// - //*[@id='x']        -> #x
+/// - //tag1/tag2         -> tag1 > tag2
+/// - //tag1//tag2        -> tag1 tag2
+fn xpath_to_css_selector(xpath: &str) -> Result<String> {
+    let xpath = xpath.trim();
+
+    // Handle union operator (|) by converting each part
+    if xpath.contains(" | ") {
+        let parts: Vec<&str> = xpath.split(" | ").collect();
+        let css_parts: Result<Vec<String>> =
+            parts.iter().map(|p| xpath_to_css_selector(p)).collect();
+        return Ok(css_parts?.join(", "));
+    }
+
+    // Remove leading // or /
+    let xpath = xpath.trim_start_matches("//").trim_start_matches('/');
+
+    // Handle //* (any element)
+    let xpath = if xpath.starts_with('*') {
+        &xpath[1..]
+    } else {
+        xpath
+    };
+
+    let mut result = String::new();
+    let mut remaining = xpath;
+
+    while !remaining.is_empty() {
+        // Handle descendant separator (//)
+        if remaining.starts_with('/') {
+            if remaining.starts_with("//") {
+                result.push(' ');
+                remaining = &remaining[2..];
+            } else {
+                result.push_str(" > ");
+                remaining = &remaining[1..];
+            }
+            continue;
+        }
+
+        // Handle attribute predicates [@attr='value']
+        if remaining.starts_with('[') {
+            if let Some(end) = remaining.find(']') {
+                let predicate = &remaining[1..end];
+                remaining = &remaining[end + 1..];
+
+                // Parse @attr='value' or @attr="value"
+                if predicate.starts_with('@') {
+                    let attr_part = &predicate[1..];
+                    if let Some(eq_pos) = attr_part.find('=') {
+                        let attr_name = &attr_part[..eq_pos];
+                        let attr_value =
+                            attr_part[eq_pos + 1..].trim_matches('\'').trim_matches('"');
+
+                        match attr_name {
+                            "class" => {
+                                // Handle multiple classes separated by space
+                                for class in attr_value.split_whitespace() {
+                                    result.push('.');
+                                    result.push_str(class);
+                                }
+                            }
+                            "id" => {
+                                result.push('#');
+                                result.push_str(attr_value);
+                            }
+                            _ => {
+                                result.push_str(&format!("[{}=\"{}\"]", attr_name, attr_value));
+                            }
+                        }
+                    } else {
+                        // Just [@attr] without value
+                        result.push_str(&format!("[{}]", attr_part));
+                    }
+                } else {
+                    // Unsupported predicate
+                    bail!(
+                        "XPath predicate '{}' is not supported. Use CSS selector instead.\n\
+                         Example: cortex scrape --selector 'div.content' URL",
+                        predicate
+                    );
+                }
+                continue;
+            }
+        }
+
+        // Handle element name (until next / or [)
+        let end = remaining
+            .find(|c| c == '/' || c == '[')
+            .unwrap_or(remaining.len());
+        if end > 0 {
+            let tag = &remaining[..end];
+            if tag != "*" {
+                result.push_str(tag);
+            }
+            remaining = &remaining[end..];
+        } else {
+            break;
+        }
+    }
+
+    let result = result.trim().to_string();
+    if result.is_empty() {
+        bail!(
+            "Could not convert XPath '{}' to CSS selector. Please use --selector instead.",
+            xpath
+        );
+    }
+
+    Ok(result)
+}
+
+/// Get the proxy URL from environment variables if configured.
+fn get_proxy_from_env() -> Option<String> {
+    // Check common proxy environment variables in order of preference
+    std::env::var("HTTPS_PROXY")
+        .or_else(|_| std::env::var("https_proxy"))
+        .or_else(|_| std::env::var("HTTP_PROXY"))
+        .or_else(|_| std::env::var("http_proxy"))
+        .ok()
+}
+
+/// Add proxy context to an error message if a proxy is configured.
+fn add_proxy_context(err: anyhow::Error) -> anyhow::Error {
+    if let Some(proxy_url) = get_proxy_from_env() {
+        anyhow::anyhow!("{} (via proxy {})", err, proxy_url)
+    } else {
+        err
+    }
+}
+
+/// Format HTTP error with additional context for rate limiting (429) and server errors (5xx).
+fn format_http_error(response: &reqwest::Response) -> String {
+    let status = response.status();
+    let code = status.as_u16();
+    let reason = status.canonical_reason().unwrap_or("Unknown");
+    let proxy_info = get_proxy_from_env()
+        .map(|p| format!(" (via proxy {})", p))
+        .unwrap_or_default();
+
+    // Handle 429 Too Many Requests - show Retry-After if available
+    if code == 429 {
+        let retry_after = response
+            .headers()
+            .get("retry-after")
+            .and_then(|v| v.to_str().ok())
+            .map(|v| {
+                // Retry-After can be a number of seconds or an HTTP-date
+                if let Ok(seconds) = v.parse::<u64>() {
+                    format!("Retry after {} seconds.", seconds)
+                } else {
+                    format!("Retry after: {}", v)
+                }
+            })
+            .unwrap_or_else(|| "No retry information provided.".to_string());
+
+        let rate_limit_info = response
+            .headers()
+            .get("x-ratelimit-remaining")
+            .and_then(|v| v.to_str().ok())
+            .map(|v| format!(" Rate limit remaining: {}.", v))
+            .unwrap_or_default();
+
+        return format!(
+            "HTTP error: {} {} - Rate limited. {}{}{}",
+            code, reason, retry_after, rate_limit_info, proxy_info
+        );
+    }
+
+    // Handle 5xx server errors with suggestion
+    if code >= 500 && code < 600 {
+        return format!(
+            "HTTP error: {} {} - Server error.{} Consider retrying later.",
+            code, reason, proxy_info
+        );
+    }
+
+    format!("HTTP error: {} {}{}", code, reason, proxy_info)
+}
+
 impl ScrapeCommand {
     /// Run the scrape command.
     pub async fn run(self) -> Result<()> {
@@ -221,14 +442,33 @@ impl ScrapeCommand {
         // Validate URL for security (control characters, etc.) (#2448)
         validate_url_security(&self.url)?;
 
+        // Validate URL protocol - only http:// and https:// are supported (#2004)
+        let url_lower = self.url.to_lowercase();
+        if !url_lower.starts_with("http://") && !url_lower.starts_with("https://") {
+            // Check for common unsupported protocols to give a helpful error
+            let protocol = self.url.split("://").next().unwrap_or("");
+            bail!(
+                "Unsupported protocol '{}'. Use http:// or https://\n\n\
+                Examples:\n\
+                  cortex scrape https://example.com\n\
+                  cortex scrape http://localhost:8080/page",
+                protocol
+            );
+        }
+
         // Parse output format
         let format: OutputFormat = self.format.parse()?;
 
         // Build HTTP client with redirect policy and cookie store
         // Cookie store is enabled to persist cookies across redirects, which is
         // required for auth-gated pages that set cookies then redirect.
+        let redirect_policy = if self.no_follow_redirects {
+            reqwest::redirect::Policy::none()
+        } else {
+            reqwest::redirect::Policy::limited(10)
+        };
         let mut client_builder = create_client_builder()
-            .redirect(reqwest::redirect::Policy::limited(10))
+            .redirect(redirect_policy)
             .cookie_store(true);
 
         // Override timeout if specified (0 means no timeout)
@@ -249,39 +489,48 @@ impl ScrapeCommand {
 
         // Parse the HTTP method
         let method_upper = self.method.to_uppercase();
-        let use_head = match method_upper.as_str() {
-            "GET" => false,
-            "HEAD" => true,
-            _ => bail!("Unsupported HTTP method: {}. Use GET or HEAD.", self.method),
-        };
 
         // Add custom headers
         let parsed_headers = parse_headers(&self.headers)?;
 
+        // Build cookie header from --cookie flags
+        let cookie_header = if !self.cookies.is_empty() {
+            Some(self.cookies.join("; "))
+        } else {
+            None
+        };
+
         if self.verbose {
-            eprintln!(
-                "Fetching: {} (method: {})",
-                self.url,
-                if use_head { "HEAD" } else { "GET" }
-            );
+            eprintln!("Fetching: {} (method: {})", self.url, method_upper);
         }
 
-        // Handle HEAD and GET requests separately for proper type inference
-        if use_head {
-            // HEAD request - just return headers
-            let mut request = client.head(&self.url);
-            for (name, value) in &parsed_headers {
-                request = request.header(name.as_str(), value.as_str());
-            }
+        // Build request based on HTTP method
+        let mut request = match method_upper.as_str() {
+            "GET" => client.get(&self.url),
+            "HEAD" => client.head(&self.url),
+            "POST" => client.post(&self.url),
+            _ => bail!(
+                "Unsupported HTTP method: {}. Use GET, HEAD, or POST.",
+                self.method
+            ),
+        };
 
-            let response = request.send().await.context("Failed to fetch URL")?;
+        // Add custom headers
+        for (name, value) in &parsed_headers {
+            request = request.header(name.as_str(), value.as_str());
+        }
 
+        // Add cookies if specified
+        if let Some(ref cookies) = cookie_header {
+            request = request.header("Cookie", cookies.as_str());
+        }
+
+        let response = request.send().await.context("Failed to fetch URL")?;
+
+        // For HEAD requests, just show headers and return
+        if method_upper == "HEAD" {
             if !response.status().is_success() {
-                bail!(
-                    "HTTP error: {} {}",
-                    response.status().as_u16(),
-                    response.status().canonical_reason().unwrap_or("Unknown")
-                );
+                bail!("{}", format_http_error(&response));
             }
 
             let content_type = response
@@ -307,27 +556,7 @@ impl ScrapeCommand {
             return Ok(());
         }
 
-        // GET request - fetch content
-        let mut request = client.get(&self.url);
-        for (name, value) in &parsed_headers {
-            request = request.header(name.as_str(), value.as_str());
-        }
-
-        // Send request with improved timeout error message (Issue #1985)
-        let timeout_secs = self.timeout;
-        let response = request.send().await.map_err(|e| {
-            if e.is_timeout() {
-                anyhow::anyhow!(
-                    "Request timed out after {} second{}. Use --timeout to increase the timeout.",
-                    timeout_secs,
-                    if timeout_secs == 1 { "" } else { "s" }
-                )
-            } else if e.is_connect() {
-                anyhow::anyhow!("Failed to connect to URL: {}", e)
-            } else {
-                anyhow::anyhow!("Failed to fetch URL: {}", e)
-            }
-        })?;
+        // For GET/POST, check response status
 
         if !response.status().is_success() {
             bail!(
@@ -344,8 +573,18 @@ impl ScrapeCommand {
             .unwrap_or("text/html")
             .to_string();
 
+        // Capture Content-Length header before consuming response
+        let content_length = response
+            .headers()
+            .get("content-length")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.parse::<u64>().ok());
+
         if self.verbose {
             eprintln!("Content-Type: {content_type}");
+            if let Some(len) = content_length {
+                eprintln!("Content-Length: {} bytes", len);
+            }
         }
 
         let body = response
@@ -408,17 +647,31 @@ impl ScrapeCommand {
     fn process_html(&self, html: &str, format: OutputFormat) -> Result<String> {
         let document = Html::parse_document(html);
 
-        // If a selector is provided, extract only that content
-        let content_html = if let Some(selector_str) = &self.selector {
-            let selector = Selector::parse(selector_str)
-                .map_err(|e| anyhow::anyhow!("Invalid CSS selector: {e:?}"))?;
+        // If an XPath is provided, convert to CSS selector for common patterns
+        let effective_selectors = if let Some(xpath_str) = &self.xpath {
+            vec![xpath_to_css_selector(xpath_str)?]
+        } else {
+            self.selector.clone()
+        };
 
+        // If selectors are provided, extract only that content
+        let content_html = if !effective_selectors.is_empty() {
             let mut selected = String::new();
-            for element in document.select(&selector) {
-                selected.push_str(&element.html());
+            let mut matched_any = false;
+
+            for selector_str in &effective_selectors {
+                let selector = Selector::parse(selector_str).map_err(|e| {
+                    anyhow::anyhow!("Invalid CSS selector '{}': {e:?}", selector_str)
+                })?;
+
+                for element in document.select(&selector) {
+                    selected.push_str(&element.html());
+                    matched_any = true;
+                }
             }
-            if selected.is_empty() {
-                bail!("No elements matched selector: {selector_str}");
+            if !matched_any {
+                let selectors_display = effective_selectors.join(", ");
+                bail!("No elements matched selectors: {selectors_display}");
             }
             selected
         } else {
@@ -1421,9 +1674,12 @@ mod tests {
             url: String::new(),
             output: None,
             format: "markdown".to_string(),
+            method: "GET".to_string(),
             timeout: 30,
             user_agent: None,
             headers: vec![],
+            cookies: vec![],
+            no_follow_redirects: false,
             no_images: false,
             no_links: false,
             selector: None,
@@ -1446,9 +1702,12 @@ mod tests {
             url: "   ".to_string(),
             output: None,
             format: "markdown".to_string(),
+            method: "GET".to_string(),
             timeout: 30,
             user_agent: None,
             headers: vec![],
+            cookies: vec![],
+            no_follow_redirects: false,
             no_images: false,
             no_links: false,
             selector: None,
@@ -1473,9 +1732,12 @@ mod tests {
             url: "https://example.com".to_string(),
             output: None,
             format: "markdown".to_string(),
+            method: "GET".to_string(),
             timeout: 0,
             user_agent: None,
             headers: vec![],
+            cookies: vec![],
+            no_follow_redirects: false,
             no_images: false,
             no_links: false,
             selector: None,

@@ -1496,6 +1496,7 @@ dependencies = [
  "cortex-process-hardening",
  "cortex-protocol",
  "cortex-share",
+ "cortex-snapshot",
  "cortex-tui",
  "cortex-update",
  "ctor 0.5.0",

@@ -25,7 +25,7 @@ const MAX_PROCESSING_DEPTH: usize = 10000;
 /// Import a session from JSON format.
 #[derive(Debug, Parser)]
 pub struct ImportCommand {
-    /// Path to the JSON file to import, or URL to fetch
+    /// Path to the JSON file to import, URL to fetch, or "-" for stdin
     #[arg(value_name = "FILE_OR_URL")]
     pub source: String,
 
@@ -51,17 +51,24 @@ impl ImportCommand {
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
         // Read the export data
-        let (json_content, is_from_url) =
-            if self.source.starts_with("http://") || self.source.starts_with("https://") {
-                // Fetch from URL
-                (fetch_url(&self.source).await?, true)
-            } else {
-                // Read from local file
-                let path = PathBuf::from(&self.source);
-                let content = std::fs::read_to_string(&path)
-                    .with_context(|| format!("Failed to read file: {}", path.display()))?;
-                (content, false)
-            };
+        let (json_content, is_from_url) = if self.source == "-" {
+            // Read from stdin
+            use std::io::Read;
+            let mut content = String::new();
+            std::io::stdin()
+                .read_to_string(&mut content)
+                .with_context(|| "Failed to read from stdin")?;
+            (content, false)
+        } else if self.source.starts_with("http://") || self.source.starts_with("https://") {
+            // Fetch from URL
+            (fetch_url(&self.source).await?, true)
+        } else {
+            // Read from local file
+            let path = PathBuf::from(&self.source);
+            let content = std::fs::read_to_string(&path)
+                .with_context(|| format!("Failed to read file: {}", path.display()))?;
+            (content, false)
+        };
 
         // Parse the export with helpful error messages
         let export: SessionExport = serde_json::from_str(&json_content).map_err(|e| {

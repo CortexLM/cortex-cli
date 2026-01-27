@@ -169,6 +169,16 @@ async fn run_install(args: InstallArgs) -> Result<()> {
 
     let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
 
+    // Security: Reject paths containing directory traversal sequences
+    let path_str = repo_path.to_string_lossy();
+    if path_str.contains("..") {
+        bail!(
+            "Security error: Path contains directory traversal sequence (..): {}\n\
+            Please provide a direct path without '..' components.",
+            repo_path.display()
+        );
+    }
+
     // Validate that the target path exists and is a directory
     if !repo_path.exists() {
         bail!(
@@ -186,7 +196,15 @@ async fn run_install(args: InstallArgs) -> Result<()> {
         );
     }
 
-    let workflows_dir = repo_path.join(".github").join("workflows");
+    // Security: Canonicalize and verify the path is within expected bounds
+    let canonical_path = repo_path.canonicalize().with_context(|| {
+        format!(
+            "Failed to resolve path: {}\nPlease ensure the path is accessible.",
+            repo_path.display()
+        )
+    })?;
+
+    let workflows_dir = canonical_path.join(".github").join("workflows");
     let workflow_file = workflows_dir.join(format!("{}.yml", args.workflow_name));
 
     // Check if workflow already exists
