@@ -5,7 +5,7 @@ import { CommitGraph, type Commit } from "./CommitGraph";
 import { StashPanel } from "./StashPanel";
 import { TagManager } from "./TagManager";
 import { IncomingOutgoingSection, IncomingOutgoingView } from "./IncomingOutgoingView";
-import { GitLFSManager, type LFSStatus } from "./GitLFSManager";
+import { GitLFSManager } from "./GitLFSManager";
 import { WorktreeManager } from "./WorktreeManager";
 import { useMultiRepo, type GitFile } from "@/context/MultiRepoContext";
 import { useSettings } from "@/context/SettingsContext";
@@ -21,7 +21,7 @@ import {
   ListItem,
 } from "@/components/ui";
 import { tokens } from '@/design-system/tokens';
-import { Box, Flex, VStack, HStack } from '@/design-system/primitives/Flex';
+// Note: Box, Flex, VStack, HStack from '@/design-system/primitives/Flex' prepared for layout refactoring
 
 // Threshold for virtualizing lists (render all if below this)
 const VIRTUALIZE_THRESHOLD = 100;
@@ -1992,7 +1992,7 @@ const [signCommits, setSignCommits] = createSignal(false);
         <Show when={!loading() && activeView() === "worktrees" && activeRepo()}>
           <WorktreeManager
             repoPath={activeRepo()!.path}
-            onWorktreeSelect={(worktree) => {
+            onWorktreeSelect={(_worktree) => {
               // Could navigate to worktree or set it as active
             }}
             onOpenInNewWindow={(worktree) => {

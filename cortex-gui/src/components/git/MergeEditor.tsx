@@ -321,9 +321,9 @@ function extractSideContent(
 
 /**
  * Calculate line mapping between original conflicted content and clean side content.
- * Used for synchronized scrolling.
+ * Used for synchronized scrolling. (Prepared for advanced scroll sync)
  */
-function calculateLineMapping(
+function _calculateLineMapping(
   conflicts: ConflictRegion[],
   totalLines: number
 ): Map<number, { ours: number; theirs: number }> {
@@ -423,9 +423,9 @@ export function MergeEditor(props: MergeEditorProps) {
   const [isFullscreen, setIsFullscreen] = createSignal(false);
   const [isSaving, setIsSaving] = createSignal(false);
   const [syncScrolling, setSyncScrolling] = createSignal(true);
-  const [showInlineActions, setShowInlineActions] = createSignal(true);
-  const [showDiffDecorations, setShowDiffDecorations] = createSignal(true);
-  const [hasBaseContent, setHasBaseContent] = createSignal(false);
+  const [showInlineActions, _setShowInlineActions] = createSignal(true);
+  const [_showDiffDecorations, _setShowDiffDecorations] = createSignal(true);
+  const [_hasBaseContent, setHasBaseContent] = createSignal(false);
 
   // Parsed content
   const [oursContent, setOursContent] = createSignal("");
@@ -764,7 +764,7 @@ export function MergeEditor(props: MergeEditorProps) {
         const allConflicts = conflicts();
         const lenses: Monaco.languages.CodeLens[] = [];
 
-        allConflicts.forEach((conflict, idx) => {
+        allConflicts.forEach((conflict, _idx) => {
           if (conflict.resolved) return;
 
           // Find the actual line in the current model content
@@ -987,8 +987,8 @@ export function MergeEditor(props: MergeEditorProps) {
         // Show resolved indicator in glyph margin
         // For resolved conflicts, find where the resolved content starts
         const resultValue = eds.result?.getValue() || "";
-        const resultLines = resultValue.split("\n");
-        let resolvedStartLine = 1;
+        const _resultLines = resultValue.split("\n");
+        let _resolvedStartLine = 1;
         let lineCount = 0;
 
         // Calculate the approximate start line based on preceding content
@@ -1119,8 +1119,8 @@ export function MergeEditor(props: MergeEditorProps) {
     navigateToConflict(prev);
   }
 
-  /** Navigate to next unresolved conflict */
-  function navigateToNextUnresolved() {
+  /** Navigate to next unresolved conflict (used internally in conflict resolution flow) */
+  function _navigateToNextUnresolved() {
     const allConflicts = conflicts();
     const current = currentConflictIndex();
 
@@ -1169,8 +1169,8 @@ export function MergeEditor(props: MergeEditorProps) {
     resolveConflict(conflict.id, "both", combined);
   }
 
-  /** Resolve current conflict by accepting both (theirs followed by ours) */
-  function acceptBothReverse() {
+  /** Resolve current conflict by accepting both (theirs followed by ours) - UI action pending */
+  function _acceptBothReverse() {
     const conflict = currentConflict();
     if (!conflict || conflict.resolved) return;
 

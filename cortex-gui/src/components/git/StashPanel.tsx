@@ -9,7 +9,6 @@ import {
   StashEntry as TauriStashEntry
 } from "../../utils/tauri-api";
 import { getProjectPath } from "../../utils/workspace";
-import { tokens } from '@/design-system/tokens';
 
 export interface StashEntry {
   index: number;
