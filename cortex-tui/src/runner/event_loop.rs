@@ -446,31 +446,53 @@ impl EventLoop {
 
     /// Spawns a subagent task (for Task tool).
     /// Based on OpenCode's task.ts implementation.
+    ///
+    /// Supports two parameter formats:
+    /// 1. API format (documented): { "agent": "name", "task": "instructions", "context": "..." }
+    /// 2. Internal format: { "description": "...", "prompt": "...", "subagent_type": "..." }
     fn spawn_subagent(&mut self, tool_call_id: String, args: serde_json::Value) {
         tracing::info!("Spawning subagent for tool call: {}", tool_call_id);
 
-        // Parse args: { description, prompt, subagent_type, session_id? }
+        // Support both API format (agent, task, context) and internal format (description, prompt, subagent_type)
+        // API format takes precedence if present
+        let agent = args.get("agent").and_then(|v| v.as_str());
+        let task = args.get("task").and_then(|v| v.as_str());
+        let context = args.get("context").and_then(|v| v.as_str());
+
+        // Map API format to internal format, with fallbacks for backward compatibility
         let description = args
             .get("description")
             .and_then(|v| v.as_str())
+            .or(agent) // Use agent name as description if API format
             .unwrap_or("Subagent task")
             .to_string();
+
         let prompt = args
             .get("prompt")
             .and_then(|v| v.as_str())
-            .unwrap_or("")
-            .to_string();
+            .or(task) // Use task as prompt if API format
+            .map(|p| {
+                // Append context to prompt if provided via API format
+                if let Some(ctx) = context {
+                    format!("{}\n\nContext: {}", p, ctx)
+                } else {
+                    p.to_string()
+                }
+            })
+            .unwrap_or_default();
+
         let subagent_type = args
             .get("subagent_type")
             .and_then(|v| v.as_str())
-            .unwrap_or("default")
+            .or(agent) // Use agent name as subagent type if API format
+            .unwrap_or("code") // Default to "code" type instead of "default"
             .to_string();
 
         if prompt.is_empty() {
             self.app_state.add_pending_tool_result(
                 tool_call_id,
                 "Task".to_string(),
-                "Task tool requires a 'prompt' parameter.".to_string(),
+                "Task tool requires a 'task' or 'prompt' parameter with instructions for the subagent.".to_string(),
                 false,
             );
             return;
