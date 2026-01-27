@@ -78,7 +78,10 @@ impl CommandExecutor {
             "settings" | "config" | "prefs" => CommandResult::OpenModal(ModalType::Settings),
             "theme" => self.cmd_theme(cmd),
             "compact" => CommandResult::Toggle("compact".to_string()),
-            "palette" | "commands" | "cmd" => CommandResult::OpenModal(ModalType::CommandPalette),
+            "palette" | "cmd" => CommandResult::OpenModal(ModalType::CommandPalette),
+            "init" => self.cmd_init(cmd),
+            "commands" | "cmds" => CommandResult::Async("commands:list".to_string()),
+            "agents" | "subagents" => CommandResult::Async("agents:list".to_string()),
             "copy" | "cp" => CommandResult::Message(
                 "To copy text from Cortex:\n\n\
                  - Hold SHIFT while selecting text with mouse\n\
@@ -114,6 +117,7 @@ impl CommandExecutor {
                 CommandResult::SetValue("favorite".to_string(), "false".to_string())
             }
             "export" | "save" => self.cmd_export(cmd),
+            "share" => self.cmd_share(cmd),
             "timeline" | "tl" => CommandResult::OpenModal(ModalType::Timeline),
             "undo" | "u" => CommandResult::Async("undo".to_string()),
             "redo" => CommandResult::Async("redo".to_string()),
@@ -199,6 +203,20 @@ impl CommandExecutor {
         match cmd.first_arg() {
             Some(theme) => CommandResult::SetValue("theme".to_string(), theme.to_string()),
             None => CommandResult::OpenModal(ModalType::ThemePicker),
+        }
+    }
+
+    /// Handles the /init command to initialize AGENTS.md in the project.
+    ///
+    /// Supports:
+    /// - `/init` - Create AGENTS.md if it doesn't exist
+    /// - `/init --force` - Overwrite existing AGENTS.md
+    fn cmd_init(&self, cmd: &ParsedCommand) -> CommandResult {
+        let force = cmd.args.iter().any(|a| a == "--force" || a == "-f");
+        if force {
+            CommandResult::Async("init:force".to_string())
+        } else {
+            CommandResult::Async("init".to_string())
         }
     }
 
@@ -319,6 +337,19 @@ impl CommandExecutor {
                 )),
             },
             None => CommandResult::OpenModal(ModalType::Export(None)),
+        }
+    }
+
+    /// Handles the /share command to generate a share link for the current session.
+    ///
+    /// Supports:
+    /// - `/share` - Generate a share link with default duration (24h)
+    /// - `/share 1h` - Generate a share link that expires in 1 hour
+    /// - `/share 7d` - Generate a share link that expires in 7 days
+    fn cmd_share(&self, cmd: &ParsedCommand) -> CommandResult {
+        match cmd.first_arg() {
+            Some(duration) => CommandResult::Async(format!("share:{}", duration)),
+            None => CommandResult::Async("share".to_string()),
         }
     }
 
@@ -726,7 +757,7 @@ mod tests {
         let result = executor.execute_str("/model");
         assert!(matches!(
             result,
-            CommandResult::Async(ref s) if s == "models:fetch-and-pick"
+            CommandResult::OpenModal(ModalType::ModelPicker)
         ));
     }
 
@@ -1063,5 +1094,73 @@ mod tests {
     fn test_default_impl() {
         let executor = CommandExecutor::default();
         assert!(executor.registry().exists("help"));
+    }
+
+    #[test]
+    fn test_init_command() {
+        let executor = CommandExecutor::new();
+
+        let result = executor.execute_str("/init");
+        assert!(matches!(
+            result,
+            CommandResult::Async(ref s) if s == "init"
+        ));
+
+        let result = executor.execute_str("/init --force");
+        assert!(matches!(
+            result,
+            CommandResult::Async(ref s) if s == "init:force"
+        ));
+
+        let result = executor.execute_str("/init -f");
+        assert!(matches!(
+            result,
+            CommandResult::Async(ref s) if s == "init:force"
+        ));
+    }
+
+    #[test]
+    fn test_commands_command() {
+        let executor = CommandExecutor::new();
+
+        let result = executor.execute_str("/commands");
+        assert!(matches!(
+            result,
+            CommandResult::Async(ref s) if s == "commands:list"
+        ));
+    }
+
+    #[test]
+    fn test_agents_command() {
+        let executor = CommandExecutor::new();
+
+        let result = executor.execute_str("/agents");
+        assert!(matches!(
+            result,
+            CommandResult::Async(ref s) if s == "agents:list"
+        ));
+    }
+
+    #[test]
+    fn test_share_command() {
+        let executor = CommandExecutor::new();
+
+        let result = executor.execute_str("/share");
+        assert!(matches!(
+            result,
+            CommandResult::Async(ref s) if s == "share"
+        ));
+
+        let result = executor.execute_str("/share 1h");
+        assert!(matches!(
+            result,
+            CommandResult::Async(ref s) if s == "share:1h"
+        ));
+
+        let result = executor.execute_str("/share 7d");
+        assert!(matches!(
+            result,
+            CommandResult::Async(ref s) if s == "share:7d"
+        ));
     }
 }

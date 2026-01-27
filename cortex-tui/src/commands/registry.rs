@@ -235,11 +235,47 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
 
     registry.register(CommandDef::new(
         "palette",
-        &["commands", "cmd"],
+        &["cmd"],
         "Open command palette",
         "/palette",
         CommandCategory::General,
         false,
+    ));
+
+    registry.register(CommandDef::new(
+        "init",
+        &[],
+        "Initialize AGENTS.md in project directory",
+        "/init [--force]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "commands",
+        &["cmds"],
+        "List all available custom commands",
+        "/commands",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "agents",
+        &["subagents"],
+        "List all available custom agents",
+        "/agents",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "share",
+        &[],
+        "Generate a share link for current session",
+        "/share [duration]",
+        CommandCategory::Session,
+        true,
     ));
 
     // ========================================
@@ -799,7 +835,7 @@ mod tests {
     fn test_registry_default_has_commands() {
         let registry = CommandRegistry::default();
         assert!(!registry.is_empty());
-        assert!(registry.len() >= 45);
+        assert!(registry.len() >= 49);
     }
 
     #[test]
@@ -925,9 +961,13 @@ mod tests {
         assert!(registry.exists("settings"));
         assert!(registry.exists("theme"));
         assert!(registry.exists("compact"));
+        assert!(registry.exists("init"));
+        assert!(registry.exists("commands"));
+        assert!(registry.exists("agents"));
 
         // Session
         assert!(registry.exists("clear"));
+        assert!(registry.exists("share"));
         assert!(registry.exists("new"));
         assert!(registry.exists("resume"));
         assert!(registry.exists("sessions"));
