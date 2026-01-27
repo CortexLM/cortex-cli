@@ -1008,6 +1008,8 @@ pub fn run() {
             fs::fs_read_file_with_encoding,
             fs::fs_write_file_with_encoding,
             fs::fs_get_supported_encodings,
+            // Workspace edit support (for refactoring features)
+            fs::apply_workspace_edit,
             // Batch command system for IPC optimization
             batch::batch_commands,
             batch::batch_commands_msgpack,
@@ -1251,6 +1253,10 @@ pub fn run() {
             testing::testing_stop,
             // Extension update command
             extensions::update_extension,
+            // VS Code compatibility commands (stub implementations)
+            extensions::vscode_execute_builtin_command,
+            extensions::vscode_execute_command,
+            extensions::vscode_get_command_palette_items,
             // Profile management commands
             settings::profiles_save,
             settings::profiles_load,
@@ -1258,6 +1264,16 @@ pub fn run() {
             remote::commands::remote_forward_port,
             remote::commands::remote_stop_forward,
             remote::commands::tunnel_close,
+            // DevContainer commands (stub implementations)
+            remote::commands::devcontainer_connect,
+            remote::commands::devcontainer_start,
+            remote::commands::devcontainer_stop,
+            remote::commands::devcontainer_remove,
+            remote::commands::devcontainer_build,
+            remote::commands::devcontainer_load_config,
+            remote::commands::devcontainer_save_config,
+            remote::commands::devcontainer_list_features,
+            remote::commands::devcontainer_list_templates,
             // SSH profile management commands
             ssh_terminal::ssh_save_profile,
             ssh_terminal::ssh_delete_profile,
