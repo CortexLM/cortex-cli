@@ -6,7 +6,9 @@
 
 use std::path::Path;
 
-use crate::interactive::state::{InteractiveAction, InteractiveItem, InteractiveState};
+use crate::interactive::state::{
+    InlineFormField, InlineFormState, InteractiveAction, InteractiveItem, InteractiveState,
+};
 
 /// Agent type for grouping in the list
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -650,6 +652,27 @@ impl NewAgentConfig {
     }
 }
 
+/// Build an inline form for AI-assisted agent creation description.
+///
+/// This form stays in the interactive TUI and allows the user to type
+/// their agent description directly.
+pub fn build_agent_ai_description_form(location: AgentLocation) -> InlineFormState {
+    let location_str = match location {
+        AgentLocation::Project => "project",
+        AgentLocation::Global => "global",
+    };
+
+    InlineFormState::new(
+        "Describe Your Agent",
+        format!("agent-ai-create:{}", location_str),
+    )
+    .with_field(
+        InlineFormField::new("description", "Description")
+            .required()
+            .with_placeholder("Describe what you want the agent to do..."),
+    )
+}
+
 /// Build an interactive state for confirming a new agent configuration
 pub fn build_agent_confirm_selector(config: &NewAgentConfig) -> InteractiveState {
     let mut items = Vec::new();
@@ -776,5 +799,20 @@ mod tests {
         let project = AgentDisplayInfo::project("test", "description", "/path/to/agent.toml");
         assert_eq!(project.category, AgentCategory::Project);
         assert!(project.source.is_some());
+    }
+
+    #[test]
+    fn test_build_agent_ai_description_form() {
+        // Test for project location
+        let form = build_agent_ai_description_form(AgentLocation::Project);
+        assert_eq!(form.title, "Describe Your Agent");
+        assert_eq!(form.action_id, "agent-ai-create:project");
+        assert_eq!(form.fields.len(), 1);
+        assert_eq!(form.fields[0].name, "description");
+        assert!(form.fields[0].required);
+
+        // Test for global location
+        let form_global = build_agent_ai_description_form(AgentLocation::Global);
+        assert_eq!(form_global.action_id, "agent-ai-create:global");
     }
 }

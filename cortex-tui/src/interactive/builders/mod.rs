@@ -19,8 +19,9 @@ pub mod theme;
 
 pub use agents::{
     AgentCategory, AgentCreationMethod, AgentDisplayInfo, AgentLocation, NewAgentConfig,
-    PermissionPreset, build_agent_confirm_selector, build_agent_location_selector,
-    build_agent_method_selector, build_agents_selector, build_permission_selector,
+    PermissionPreset, build_agent_ai_description_form, build_agent_confirm_selector,
+    build_agent_location_selector, build_agent_method_selector, build_agents_selector,
+    build_permission_selector,
 };
 pub use approval::{build_approval_selector, build_log_level_selector};
 pub use export::build_export_selector;

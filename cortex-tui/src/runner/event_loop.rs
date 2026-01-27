@@ -6120,6 +6120,41 @@ impl EventLoop {
                 self.reopen_mcp_panel();
                 true
             }
+            action if action.starts_with("agent-ai-create:") => {
+                // AI-assisted agent creation from inline form
+                let location_str = action.strip_prefix("agent-ai-create:").unwrap_or("project");
+                let description = values.get("description").cloned().unwrap_or_default();
+
+                if description.is_empty() {
+                    self.app_state
+                        .toasts
+                        .error("Please describe what you want the agent to do");
+                    return true; // Stay in form
+                }
+
+                // Determine location
+                use crate::interactive::builders::AgentLocation;
+                let location = match location_str {
+                    "global" => AgentLocation::Global,
+                    _ => AgentLocation::Project,
+                };
+
+                // Store location for later use
+                self.app_state.agent_creation_location = Some(location);
+                // Set mode to AI and store the description for processing
+                self.app_state.agent_creation_mode = Some("ai".to_string());
+
+                // Insert the description into the input box and trigger AI generation
+                let prompt = format!("Create an agent with this description: {}", description);
+                self.app_state.input.set_text(&prompt);
+
+                self.app_state
+                    .toasts
+                    .info("Generating agent configuration...");
+
+                // Exit interactive mode - the description will be processed
+                false
+            }
             _ => {
                 tracing::warn!("Unhandled inline form submission: {}", action_id);
                 false
@@ -6565,13 +6600,20 @@ impl EventLoop {
                     "agent_method" => {
                         // Handle method selection (AI or manual)
                         if item_id.starts_with("ai:") {
-                            // AI-assisted creation - prompt for description
-                            self.app_state
-                                .toasts
-                                .info("Describe the agent you want to create in the input box");
-                            // Set mode to await AI agent creation
-                            self.app_state.agent_creation_mode = Some("ai".to_string());
-                            return false; // Exit interactive mode, user types description
+                            // AI-assisted creation - show inline form for description
+                            use crate::interactive::builders::{
+                                AgentLocation, build_agent_ai_description_form,
+                            };
+                            let location = self
+                                .app_state
+                                .agent_creation_location
+                                .unwrap_or(AgentLocation::Project);
+                            // Open inline form within the interactive panel
+                            if let Some(state) = self.app_state.input_mode.interactive_mut() {
+                                let form = build_agent_ai_description_form(location);
+                                state.open_form(form);
+                            }
+                            return true; // Stay in interactive mode
                         } else if item_id.starts_with("manual:") {
                             // Manual creation - show permission selector
                             let interactive =
