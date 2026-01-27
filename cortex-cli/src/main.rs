@@ -20,8 +20,14 @@ use std::path::PathBuf;
 fn get_long_version() -> &'static str {
     // Build-time environment variables from build.rs
     const VERSION: &str = env!("CARGO_PKG_VERSION");
-    const GIT_HASH: &str = option_env!("CORTEX_GIT_HASH").unwrap_or("unknown");
-    const BUILD_DATE: &str = option_env!("CORTEX_BUILD_DATE").unwrap_or("unknown");
+    const GIT_HASH: &str = match option_env!("CORTEX_GIT_HASH") {
+        Some(v) => v,
+        None => "unknown",
+    };
+    const BUILD_DATE: &str = match option_env!("CORTEX_BUILD_DATE") {
+        Some(v) => v,
+        None => "unknown",
+    };
 
     // Use a static to avoid allocations on every call
     static LONG_VERSION: std::sync::OnceLock<String> = std::sync::OnceLock::new();
@@ -2294,7 +2300,10 @@ fn config_get(config_path: &std::path::Path, key: &str) -> Result<()> {
     match value {
         Some(v) => {
             // Print raw value for easy scripting
-            let display = v.as_str().unwrap_or(&v.to_string().replace('"', ""));
+            let display = match v.as_str() {
+                Some(s) => s.to_string(),
+                None => v.to_string().replace('"', ""),
+            };
             println!("{}", display);
         }
         None => {

@@ -132,14 +132,6 @@ async fn main() -> ExitCode {
             "Waiting up to {}s for in-flight requests to complete...",
             shutdown_timeout
         );
-
-        // Kill all background terminals on shutdown
-        info!("Killing background terminals...");
-        use cortex_engine::tools::handlers::get_terminal_manager;
-        let manager = get_terminal_manager();
-        let manager = manager.read().await;
-        manager.kill_all_terminals().await;
-        info!("Background terminals killed");
     };
 
     if let Err(e) = run_with_shutdown(config, shutdown).await {
