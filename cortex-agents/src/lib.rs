@@ -28,9 +28,26 @@
 //! let id = control.spawn_agent(AgentInfo::new("test"), None).await?;
 //! let status = control.get_status(id).await;
 //! ```
+//!
+//! # Droid System
+//!
+//! Droids are reusable, configurable subagents defined in Markdown files:
+//!
+//! ```rust,ignore
+//! use cortex_agents::droid::{DroidLoader, DroidRegistry};
+//!
+//! let loader = DroidLoader::with_default_paths(Some(&project_root));
+//! let droids = loader.load_all().await?;
+//!
+//! let registry = DroidRegistry::from_droids(droids);
+//! if let Some(info) = registry.to_agent_info("code-reviewer") {
+//!     // Use the agent info
+//! }
+//! ```
 
 pub mod agent;
 pub mod control;
+pub mod droid;
 pub mod mention;
 pub mod permission;
 pub mod prompt;
