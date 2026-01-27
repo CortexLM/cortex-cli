@@ -623,18 +623,18 @@ impl ToolRegistry {
                         if line_lower.contains("error") {
                             error_count += 1;
                             if severity_filter.is_none() || severity_filter == Some("error") {
-                                output.push_str(&format!("✗ {line}\n"));
+                                output.push_str(&format!("[ERROR] {line}\n"));
                             }
                         } else if line_lower.contains("warning") {
                             warning_count += 1;
                             if severity_filter.is_none() || severity_filter == Some("warning") {
-                                output.push_str(&format!("⚠ {line}\n"));
+                                output.push_str(&format!("[WARN] {line}\n"));
                             }
                         }
                     }
 
                     if error_count == 0 && warning_count == 0 {
-                        output = format!("✓ No diagnostics found for {file_path}");
+                        output = format!("[OK] No diagnostics found for {file_path}");
                     } else {
                         output = format!(
                             "Diagnostics for {file_path}: {error_count} error(s), {warning_count} warning(s)\n\n{output}"
@@ -658,15 +658,15 @@ impl ToolRegistry {
                     for line in stderr.lines() {
                         if line.contains("error") {
                             error_count += 1;
-                            output.push_str(&format!("✗ {line}\n"));
+                            output.push_str(&format!("[ERROR] {line}\n"));
                         } else if line.contains("warning") {
                             warning_count += 1;
-                            output.push_str(&format!("⚠ {line}\n"));
+                            output.push_str(&format!("[WARN] {line}\n"));
                         }
                     }
 
                     if output.is_empty() {
-                        output = "✓ No diagnostics found in workspace".to_string();
+                        output = "[OK] No diagnostics found in workspace".to_string();
                     } else {
                         output = format!(
                             "Workspace diagnostics: {error_count} error(s), {warning_count} warning(s)\n\n{output}"

@@ -1588,13 +1588,13 @@ Filtering: "mod" matches 2 commands
     fn mock_approval_dangerous(&self) -> String {
         r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
-│               ╭─ ⚠️  DANGEROUS OPERATION ─────────────────────╮              │
+│               ╭─ [DANGER] DANGEROUS OPERATION ───────────────╮              │
 │               │                                              │              │
 │               │  Tool: execute                               │              │
 │               │                                              │              │
 │               │  Command: sudo rm -rf /var/log/*             │              │
 │               │                                              │              │
-│               │  ⚠️  WARNING: This command will permanently   │              │
+│               │  [WARN] WARNING: This command will permanently│             │
 │               │     delete system log files with elevated    │              │
 │               │     privileges. This action cannot be undone.│              │
 │               │                                              │              │
@@ -1640,7 +1640,7 @@ Filtering: "mod" matches 2 commands
     fn mock_permission_high(&self) -> String {
         r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
-│ cortex                                                  [🔒 HIGH SECURITY] │
+│ cortex                                                   [HIGH SECURITY]   │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │ Permission Mode: HIGH (Ask)                                                 │
@@ -1712,7 +1712,7 @@ Filtering: "mod" matches 2 commands
 │                                                                             │
 │ Permission Mode: YOLO (All Auto-Approved)                                   │
 │                                                                             │
-│ ⚠️  WARNING: All tool executions will be automatically approved!            │
+│ [WARN] WARNING: All tool executions will be automatically approved!         │
 │                                                                             │
 │ ┌─ Active Rules ────────────────────────────────────────────────────────┐   │
 │ │ • ALL operations auto-approved                                        │   │
@@ -1801,7 +1801,7 @@ This is a paragraph with **bold** and *italic* text.
         r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
 │                                                                             │
-│  ┌─ ❌ Error ────────────────────────────────────────────────────────────┐  │
+│  ┌─ [ERROR] ─────────────────────────────────────────────────────────────┐  │
 │  │ Failed to connect to API: Connection refused                          │  │
 │  │                                                                       │  │
 │  │ Check your internet connection and try again.                         │  │
@@ -1821,7 +1821,7 @@ This is a paragraph with **bold** and *italic* text.
 │                                                                             │
 │ Rust is a systems programming language that...                              │
 │                                                                             │
-│ ❌ Streaming Error: Connection reset by peer                                │
+│ [ERROR] Streaming Error: Connection reset by peer                           │
 │                                                                             │
 │    The response was interrupted. You can:                                   │
 │    • Press Enter to retry                                                   │
@@ -1838,7 +1838,7 @@ This is a paragraph with **bold** and *italic* text.
         r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
 │                                                                             │
-│                         ⚠️  Connection Error                                │
+│                         [ERROR] Connection Error                            │
 │                                                                             │
 │              Unable to reach the Cortex API servers.                        │
 │                                                                             │
@@ -1860,7 +1860,7 @@ This is a paragraph with **bold** and *italic* text.
         r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
 │                                                                             │
-│  ┌─ ⚠️  Warning ─────────────────────────────────────────────────────────┐  │
+│  ┌─ [WARN] Warning ──────────────────────────────────────────────────────┐  │
 │  │ Rate limit approaching: 85% of quota used                             │  │
 │  │                                                                       │  │
 │  │ Consider upgrading your plan for higher limits.                       │  │
@@ -1877,7 +1877,7 @@ This is a paragraph with **bold** and *italic* text.
         r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
 │                                                                             │
-│  ┌─ ℹ️  Info ────────────────────────────────────────────────────────────┐  │
+│  ┌─ [INFO] ──────────────────────────────────────────────────────────────┐  │
 │  │ Session exported to ~/exports/session_2024-01-15.md                   │  │
 │  └───────────────────────────────────────────────────────────────────────┘  │
 │                                                                             │

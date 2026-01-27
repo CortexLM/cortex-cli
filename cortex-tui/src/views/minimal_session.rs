@@ -223,9 +223,9 @@ impl<'a> MinimalSessionView<'a> {
                     // Error messages: no prefix, use error color
                     (Span::raw(""), self.colors.error)
                 } else {
-                    // Info messages: ℹ prefix, use muted color
+                    // Info messages: [i] prefix, use muted color
                     (
-                        Span::styled("ℹ ", Style::default().fg(self.colors.text_muted)),
+                        Span::styled("[i] ", Style::default().fg(self.colors.text_muted)),
                         self.colors.text_muted,
                     )
                 };
@@ -257,8 +257,8 @@ impl<'a> MinimalSessionView<'a> {
                 }
             }
             MessageRole::Tool => {
-                // "⚙ tool_name: result"
-                let prefix = Span::styled("⚙ ", Style::default().fg(self.colors.accent));
+                // "[>] tool_name: result"
+                let prefix = Span::styled("[>] ", Style::default().fg(self.colors.accent));
                 let tool_name = msg.tool_name.as_deref().unwrap_or("tool");
                 let name_span = Span::styled(
                     format!("{}: ", tool_name),

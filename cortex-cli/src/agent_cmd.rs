@@ -1010,7 +1010,7 @@ async fn run_create(args: CreateArgs) -> Result<()> {
         }
     }
 
-    println!("🤖 Cortex Agent Creator");
+    println!("Cortex Agent Creator");
     println!("{}", "=".repeat(40));
     println!();
 
@@ -1348,7 +1348,7 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
         }
     }
 
-    println!("🤖 Cortex AI Agent Generator");
+    println!("Cortex AI Agent Generator");
     println!("{}", "=".repeat(40));
     println!();
 

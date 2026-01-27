@@ -260,7 +260,7 @@ impl AgentsCommand {
         let mut output = String::new();
 
         // Built-in agents
-        output.push_str("🤖 Built-in Agents:\n");
+        output.push_str("Built-in Agents:\n");
         for agent in &result.builtin_agents {
             let suffix = if agent.is_subagent { " (subagent)" } else { "" };
             output.push_str(&format!(
@@ -296,7 +296,7 @@ impl AgentsCommand {
         }
 
         if result.has_global_agents {
-            output.push_str("🌐 Global Agents:\n");
+            output.push_str("Global Agents:\n");
             for agent in result.agents.iter().filter(|d| !d.is_project_local) {
                 output.push_str(&format!(
                     "  @{:<16} {} ({})\n",

@@ -35,7 +35,7 @@ pub enum SandboxMode {
     #[default]
     WorkspaceWrite,
 
-    /// ⚠️ DANGEROUS: Full filesystem access.
+    /// DANGEROUS: Full filesystem access.
     /// Only use when absolutely necessary and with user confirmation.
     DangerFullAccess,
 }
@@ -49,7 +49,7 @@ impl SandboxMode {
                 "Workspace write mode - writes limited to workspace and temp directories"
             }
             SandboxMode::DangerFullAccess => {
-                "⚠️ DANGEROUS: Full access mode - unrestricted filesystem access"
+                "[DANGER] Full access mode - unrestricted filesystem access"
             }
         }
     }

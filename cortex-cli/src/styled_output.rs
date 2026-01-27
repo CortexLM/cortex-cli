@@ -133,11 +133,11 @@ impl MessageType {
     /// Get the icon for this message type.
     fn icon(&self) -> &'static str {
         match self {
-            MessageType::Success => "✓",
-            MessageType::Error => "✗",
-            MessageType::Warning => "⚠",
-            MessageType::Info => "ℹ",
-            MessageType::Dim => "·",
+            MessageType::Success => "[OK]",
+            MessageType::Error => "[ERROR]",
+            MessageType::Warning => "[WARN]",
+            MessageType::Info => "[INFO]",
+            MessageType::Dim => "-",
         }
     }
 
@@ -230,7 +230,7 @@ pub fn print_error(message: &str) {
 /// # Example
 /// ```
 /// print_warning("Configuration file not found, using defaults");
-/// // Output: ⚠ Configuration file not found, using defaults (in amber)
+/// // Output: [WARN] Configuration file not found, using defaults (in amber)
 /// ```
 pub fn print_warning(message: &str) {
     print_styled_internal(MessageType::Warning, message, true, false);
@@ -244,7 +244,7 @@ pub fn print_warning(message: &str) {
 /// # Example
 /// ```
 /// print_info("Processing 42 files...");
-/// // Output: ℹ Processing 42 files... (in blue)
+/// // Output: [INFO] Processing 42 files... (in blue)
 /// ```
 pub fn print_info(message: &str) {
     print_styled_internal(MessageType::Info, message, true, false);
@@ -379,11 +379,11 @@ mod tests {
 
     #[test]
     fn test_message_type_icons() {
-        assert_eq!(MessageType::Success.icon(), "✓");
-        assert_eq!(MessageType::Error.icon(), "✗");
-        assert_eq!(MessageType::Warning.icon(), "⚠");
-        assert_eq!(MessageType::Info.icon(), "ℹ");
-        assert_eq!(MessageType::Dim.icon(), "·");
+        assert_eq!(MessageType::Success.icon(), "[OK]");
+        assert_eq!(MessageType::Error.icon(), "[ERROR]");
+        assert_eq!(MessageType::Warning.icon(), "[WARN]");
+        assert_eq!(MessageType::Info.icon(), "[INFO]");
+        assert_eq!(MessageType::Dim.icon(), "-");
     }
 
     #[test]
@@ -391,7 +391,7 @@ mod tests {
         // When colors are disabled, should just return icon + message
         std::env::set_var("NO_COLOR", "1");
         let result = format_styled(MessageType::Success, "test message");
-        assert!(result.contains("✓"));
+        assert!(result.contains("[OK]"));
         assert!(result.contains("test message"));
         std::env::remove_var("NO_COLOR");
     }

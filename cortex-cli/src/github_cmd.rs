@@ -220,7 +220,7 @@ async fn run_github_agent(args: RunArgs) -> Result<()> {
     let event = parse_event(&args.event, &event_content)
         .with_context(|| format!("Failed to parse {} event", args.event))?;
 
-    println!("🤖 Cortex GitHub Agent");
+    println!("Cortex GitHub Agent");
     println!("{}", "=".repeat(40));
     println!("Repository: {}", repository);
     println!("Event type: {}", args.event);
@@ -335,7 +335,7 @@ async fn handle_issue_comment(
         return Ok(());
     }
 
-    println!("   🤖 Cortex command detected!");
+    println!("   Cortex command detected!");
 
     // Initialize GitHub client
     let client = GitHubClient::new(token, repository)?;
@@ -510,7 +510,7 @@ fn parse_cortex_command(text: &str) -> String {
 
 /// Get help message for Cortex commands.
 fn get_help_message() -> String {
-    r#"## 🤖 Cortex Commands
+    r#"## Cortex Commands
 
 | Command | Description |
 |---------|-------------|

@@ -181,8 +181,8 @@ fn create_truncated_output(lines: &[&str], max_lines: usize, artifact_path: &Pat
 
     format!(
         "{}\n\n[... {} more lines omitted ...]\n\n\
-         📄 Full output saved to: {}\n\
-         💡 Use Read tool to view the full artifact if needed.",
+         Full output saved to: {}\n\
+         [TIP] Use Read tool to view the full artifact if needed.",
         shown_text,
         omitted,
         artifact_path.display()

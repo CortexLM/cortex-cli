@@ -3058,7 +3058,7 @@ impl EventLoop {
                     || error_lower.contains("authentication failed")
                 {
                     self.add_system_message(
-                        "🔐 Session expired or authentication required.\n\n\
+                        "Session expired or authentication required.\n\n\
                          Opening login screen to re-authenticate...",
                     );
                     self.app_state

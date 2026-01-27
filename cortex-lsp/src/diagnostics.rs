@@ -28,10 +28,10 @@ impl From<lsp_types::DiagnosticSeverity> for DiagnosticSeverity {
 impl DiagnosticSeverity {
     pub fn symbol(&self) -> &'static str {
         match self {
-            DiagnosticSeverity::Error => "✗",
-            DiagnosticSeverity::Warning => "⚠",
-            DiagnosticSeverity::Information => "ℹ",
-            DiagnosticSeverity::Hint => "[?]",
+            DiagnosticSeverity::Error => "[ERROR]",
+            DiagnosticSeverity::Warning => "[WARN]",
+            DiagnosticSeverity::Information => "[INFO]",
+            DiagnosticSeverity::Hint => "[HINT]",
         }
     }
 
