@@ -1,4 +1,4 @@
-import { Show, For, createSignal, createEffect, onCleanup, createMemo, batch } from "solid-js";
+import { Show, For, createSignal, createEffect, onCleanup, createMemo } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 
 // Error pattern types
@@ -466,7 +466,7 @@ const ERROR_PATTERNS: ErrorPattern[] = [
     extractInfo: (match) => ({
       errorMessage: match[0],
     }),
-    generateFixes: (info) => {
+    generateFixes: (_info) => {
       const fixes: QuickFixAction[] = [];
       
       fixes.push({
@@ -849,8 +849,8 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
       <div 
         class="absolute z-50"
         style={{
-          left: props.position?.x ?? "8px",
-          bottom: props.position?.y ?? "8px",
+          left: typeof props.position?.x === "number" ? `${props.position.x}px` : (props.position?.x ?? "8px"),
+          bottom: typeof props.position?.y === "number" ? `${props.position.y}px` : (props.position?.y ?? "8px"),
         }}
       >
         {/* Quick fix button */}
@@ -1123,7 +1123,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
 }
 
 // Hook for using quick fix in terminal
-export function useTerminalQuickFix(terminalId: string) {
+export function useTerminalQuickFix(_terminalId: string) {
   const [output, setOutput] = createSignal("");
   const [isEnabled, setIsEnabled] = createSignal(true);
 

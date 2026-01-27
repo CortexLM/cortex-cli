@@ -16,14 +16,17 @@ import { Unicode11Addon } from "@xterm/addon-unicode11";
 import "@xterm/xterm/css/xterm.css";
 import "@/styles/terminal.css";
 import { TerminalSuggest, useTerminalSuggestions, Suggestion } from "./TerminalSuggest";
-import { TerminalQuickFix } from "./TerminalQuickFix";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { TerminalQuickFix as _TerminalQuickFix } from "./TerminalQuickFix";
 import { 
-  TerminalStickyScroll, 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  TerminalStickyScroll as _TerminalStickyScroll, 
   useTerminalCommandTracker, 
   StickyScrollSettings,
   CommandTrackerResult
 } from "./TerminalStickyScroll";
-import { TerminalFind } from "./TerminalFind";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { TerminalFind as _TerminalFind, getPersistedSearchQuery } from "./TerminalFind";
 import {
   TerminalDecorations,
   useTerminalDecorations,
@@ -87,10 +90,6 @@ const SCROLLBACK_LINES = 10000;
 const WINDOW_RESIZE_DEBOUNCE_MS = 150;
 const OUTPUT_CHUNK_SIZE = 16384; // 16KB chunks for better throughput with large outputs
 const OUTPUT_FLUSH_DEBOUNCE_MS = 8; // Faster flush for responsiveness
-const IDLE_CALLBACK_TIMEOUT_MS = 50; // Max wait for idle callback
-const OUTPUT_BUFFER_MAX_LINES = 1000; // Max lines to keep in output buffer for quick access
-const SCROLL_THROTTLE_MS = 16; // Throttle scroll events to ~60fps
-const INPUT_BATCH_DELAY_MS = 4; // Batch input events for better performance
 const ACK_BATCH_SIZE = 32768; // Batch acknowledgments to reduce IPC overhead
 
 // WebGL addon loaded dynamically
@@ -176,7 +175,8 @@ function getShellType(shell: string): ShellType {
 }
 
 // Terminal icon component based on shell type
-function TerminalIcon(props: { shell: string; status: string; class?: string }) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function _TerminalIcon(props: { shell: string; status: string; class?: string }) {
   const shellType = () => getShellType(props.shell);
   const color = () => props.status === "running" ? tokens.colors.semantic.success : tokens.colors.text.muted;
   
@@ -1204,10 +1204,8 @@ export function TerminalPanel() {
       smoothScrollDuration: 0,
       // Word separators for double-click selection
       wordSeparator: ts.wordSeparators || " ()[]{}',\"`─''",
-      // Additional performance optimizations
-      fastScrollModifier: "alt", // Enable fast scrolling with alt key
-      fastScrollSensitivity: 5, // Speed multiplier for fast scroll
-      scrollSensitivity: 1, // Default scroll sensitivity
+      // Scroll sensitivity (default is 1)
+      scrollSensitivity: 1,
       // Reduce reflows by not drawing cursor when unfocused
       cursorInactiveStyle: "none",
       // GPU acceleration hints
@@ -2328,13 +2326,14 @@ export function TerminalPanel() {
       if (e.key === "F3" && showFindWidget()) {
         e.preventDefault();
         const active = activeTerminal();
-        if (active) {
+        const searchQuery = getPersistedSearchQuery();
+        if (active && searchQuery) {
           const instance = terminalInstances.get(active.id);
           if (instance && instance.searchAddon) {
             if (e.shiftKey) {
-              instance.searchAddon.findPrevious();
+              instance.searchAddon.findPrevious(searchQuery);
             } else {
-              instance.searchAddon.findNext();
+              instance.searchAddon.findNext(searchQuery);
             }
           }
         }
