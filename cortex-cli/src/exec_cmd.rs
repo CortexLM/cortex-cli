@@ -198,10 +198,12 @@ pub enum ExecInputFormat {
 /// Unlike the interactive CLI, `cortex exec` runs as a one-shot command
 /// that completes a task and exits.
 #[derive(Debug, Parser)]
+#[command(allow_hyphen_values = true)]
 pub struct ExecCli {
     /// The prompt to execute.
     /// Can also be provided via stdin or --file.
-    #[arg(trailing_var_arg = true)]
+    /// Prompts starting with a dash (e.g., "--help explain this") are supported.
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     pub prompt: Vec<String>,
 
     /// Read prompt from file.

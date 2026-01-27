@@ -305,11 +305,14 @@ pub struct GetArgs {
 #[derive(Debug, Parser)]
 #[command(
     override_usage = "cortex mcp add [OPTIONS] <NAME> (--url <URL> | -- <COMMAND>...)",
-    after_help = "Note: When adding a stdio server, use '--' before the command to separate it from options.\n\n\
+    after_help = "IMPORTANT: Use '--' to separate the MCP server command from cortex options.\n\
+This is required when the command or its arguments start with a dash (-).\n\n\
 Examples:\n  \
 cortex mcp add myserver -- npx @example/server\n  \
 cortex mcp add myserver -- python -m my_server\n  \
-cortex mcp add myserver --url https://example.com/mcp"
+cortex mcp add myserver -- node server.js -v       # -v goes to server, not cortex\n  \
+cortex mcp add myserver --url https://example.com/mcp\n\n\
+Without '--', arguments like '-v' or '-m' may be interpreted as cortex flags."
 )]
 pub struct AddArgs {
     /// Name for the MCP server configuration.
@@ -375,9 +378,10 @@ pub struct RemoveArgs {
     /// Name of the MCP server configuration to remove.
     pub name: String,
 
-    /// Force removal without confirmation.
-    #[arg(short, long)]
-    pub force: bool,
+    /// Skip confirmation prompt.
+    /// Aliases: --force, -f (for compatibility)
+    #[arg(short = 'y', long = "yes", visible_aliases = ["force"], short_alias = 'f')]
+    pub yes: bool,
 }
 
 /// Auth command with subcommands.
@@ -926,7 +930,7 @@ url = "{url_escaped}"
 }
 
 async fn run_remove(args: RemoveArgs) -> Result<()> {
-    let RemoveArgs { name, force } = args;
+    let RemoveArgs { name, yes } = args;
 
     validate_server_name(&name)?;
 
@@ -935,8 +939,8 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         bail!("No MCP server named '{}' found", name);
     }
 
-    // Confirm removal if not forced
-    if !force {
+    // Confirm removal if not skipped via --yes/-y/--force/-f
+    if !yes {
         print!("Remove MCP server '{name}'? [y/N]: ");
         io::stdout().flush()?;
 

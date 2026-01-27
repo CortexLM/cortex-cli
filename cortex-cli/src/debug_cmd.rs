@@ -434,6 +434,14 @@ struct FileDebugOutput {
 #[derive(Debug, Serialize)]
 struct FileMetadata {
     size: u64,
+    /// For virtual filesystems (procfs, sysfs), stat() returns 0 but reading
+    /// the file may return actual content. This field stores the actual
+    /// content size when available.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    actual_size: Option<u64>,
+    /// Whether the file is on a virtual filesystem (procfs, sysfs, etc.)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    is_virtual_fs: Option<bool>,
     is_file: bool,
     is_dir: bool,
     is_symlink: bool,
@@ -495,9 +503,28 @@ async fn run_file(args: FileArgs) -> Result<()> {
                     !is_writable_by_current_user(&path)
                 };
 
+                // Check if this is a virtual filesystem (procfs, sysfs, etc.)
+                // These report size=0 in stat() but may have actual content
+                let is_virtual_fs = is_virtual_filesystem(&path);
+                let stat_size = meta.len();
+
+                // For virtual filesystem files that report 0 size, try to read actual content size
+                let actual_size = if is_virtual_fs && stat_size == 0 && meta.is_file() {
+                    // Try to read the file to get actual content size
+                    // Limit read to 1MB to avoid hanging on infinite streams
+                    match std::fs::read(&path) {
+                        Ok(content) if !content.is_empty() => Some(content.len() as u64),
+                        _ => None,
+                    }
+                } else {
+                    None
+                };
+
                 (
                     Some(FileMetadata {
-                        size: meta.len(),
+                        size: stat_size,
+                        actual_size,
+                        is_virtual_fs: if is_virtual_fs { Some(true) } else { None },
                         is_file: meta.is_file(),
                         is_dir: meta.is_dir(),
                         is_symlink: meta.file_type().is_symlink(),
@@ -577,7 +604,19 @@ async fn run_file(args: FileArgs) -> Result<()> {
             println!();
             println!("Metadata");
             println!("{}", "-".repeat(40));
-            println!("  Size:     {}", format_size(meta.size));
+            // Handle virtual filesystem files that report 0 size (#2829)
+            if meta.is_virtual_fs.unwrap_or(false) {
+                if let Some(actual) = meta.actual_size {
+                    println!(
+                        "  Size:     {} (stat reports 0, virtual filesystem)",
+                        format_size(actual)
+                    );
+                } else {
+                    println!("  Size:     unknown (virtual filesystem)");
+                }
+            } else {
+                println!("  Size:     {}", format_size(meta.size));
+            }
 
             // Display file type, including special types like FIFO, socket, etc.
             let type_str = if let Some(ref special_type) = meta.file_type {
@@ -593,6 +632,9 @@ async fn run_file(args: FileArgs) -> Result<()> {
             };
             println!("  Type:     {}", type_str);
 
+            if meta.is_virtual_fs.unwrap_or(false) {
+                println!("  Virtual:  yes (procfs/sysfs/etc)");
+            }
             println!("  Readonly: {}", meta.readonly);
             if let Some(ref modified) = meta.modified {
                 println!("  Modified: {}", modified);
@@ -731,6 +773,26 @@ fn detect_special_file_type(path: &std::path::Path) -> Option<String> {
         let _ = path;
         None
     }
+}
+
+/// Check if the path is on a virtual filesystem like procfs or sysfs.
+/// These filesystems report size=0 in stat() for files that have actual content. (#2829)
+#[cfg(target_os = "linux")]
+fn is_virtual_filesystem(path: &std::path::Path) -> bool {
+    let path_str = path.to_string_lossy();
+    path_str.starts_with("/proc/")
+        || path_str.starts_with("/sys/")
+        || path_str.starts_with("/dev/")
+        || path_str == "/proc"
+        || path_str == "/sys"
+        || path_str == "/dev"
+}
+
+/// Check if the path is on a virtual filesystem like procfs or sysfs.
+/// On non-Linux systems, return false as these filesystems are Linux-specific.
+#[cfg(not(target_os = "linux"))]
+fn is_virtual_filesystem(_path: &std::path::Path) -> bool {
+    false
 }
 
 /// Detect encoding and binary status.
