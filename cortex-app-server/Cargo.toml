@@ -62,6 +62,7 @@ url = { workspace = true }
 bytes = { workspace = true }
 base64 = { workspace = true }
 dirs = "5"
+fs2 = "0.4"  # File locking for concurrent access
 
 # Authentication
 jsonwebtoken = "9"

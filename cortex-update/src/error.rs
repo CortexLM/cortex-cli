@@ -59,6 +59,9 @@ pub enum UpdateError {
     #[error("Binary replacement failed: {message}")]
     ReplaceFailed { message: String },
 
+    #[error("Update requires restart: {message}")]
+    RequiresRestart { message: String },
+
     // Archive errors
     #[error("Failed to extract archive: {message}")]
     ExtractionFailed { message: String },

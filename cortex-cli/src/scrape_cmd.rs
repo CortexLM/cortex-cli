@@ -752,12 +752,31 @@ fn process_node_to_markdown(
                             }
                         }
 
-                        // Images
+                        // Images - handle lazy-loaded images by checking data-* attributes
                         "img" => {
                             if !no_images {
-                                let src = elem.attr("src").unwrap_or("");
-                                let alt = elem.attr("alt").unwrap_or("image");
-                                output.push_str(&format!("![{alt}]({src})"));
+                                // Try to get the real image URL, checking lazy-load attributes first
+                                // Common lazy-loading attributes: data-src, data-lazy, data-original,
+                                // data-srcset, data-lazy-src
+                                let src = elem
+                                    .attr("data-src")
+                                    .or_else(|| elem.attr("data-lazy"))
+                                    .or_else(|| elem.attr("data-lazy-src"))
+                                    .or_else(|| elem.attr("data-original"))
+                                    .or_else(|| elem.attr("src"))
+                                    .unwrap_or("");
+
+                                // Skip placeholder data URIs and common placeholder paths
+                                let is_placeholder = src.starts_with("data:")
+                                    || src.contains("placeholder")
+                                    || src.contains("blank.gif")
+                                    || src.contains("spacer.gif")
+                                    || src.is_empty();
+
+                                if !is_placeholder {
+                                    let alt = elem.attr("alt").unwrap_or("image");
+                                    output.push_str(&format!("![{alt}]({src})"));
+                                }
                             }
                         }
 
