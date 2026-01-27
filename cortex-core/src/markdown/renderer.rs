@@ -278,6 +278,9 @@ impl<'a> RenderState<'a> {
             Event::HardBreak => self.handle_hard_break(),
             Event::Rule => self.handle_rule(),
             Event::TaskListMarker(checked) => self.handle_task_list_marker(checked),
+            // Handle math events (treat as inline code)
+            Event::InlineMath(math) => self.handle_code(&math),
+            Event::DisplayMath(math) => self.handle_code(&math),
             // Ignore HTML and footnotes for now
             Event::Html(_) => {}
             Event::InlineHtml(_) => {}
@@ -293,7 +296,7 @@ impl<'a> RenderState<'a> {
             Tag::CodeBlock(kind) => self.start_code_block(kind),
             Tag::List(start) => self.start_list(start),
             Tag::Item => self.start_item(),
-            Tag::BlockQuote => self.start_blockquote(),
+            Tag::BlockQuote(_) => self.start_blockquote(),
             Tag::Emphasis => self.start_emphasis(),
             Tag::Strong => self.start_strong(),
             Tag::Strikethrough => self.start_strikethrough(),
@@ -306,6 +309,8 @@ impl<'a> RenderState<'a> {
             Tag::FootnoteDefinition(_) => {}
             Tag::HtmlBlock => {}
             Tag::MetadataBlock(_) => {}
+            // New pulldown-cmark 0.13+ variants - ignore for now
+            _ => {}
         }
     }
 
@@ -317,7 +322,7 @@ impl<'a> RenderState<'a> {
             TagEnd::CodeBlock => self.end_code_block(),
             TagEnd::List(_) => self.end_list(),
             TagEnd::Item => self.end_item(),
-            TagEnd::BlockQuote => self.end_blockquote(),
+            TagEnd::BlockQuote(_) => self.end_blockquote(),
             TagEnd::Emphasis => self.end_emphasis(),
             TagEnd::Strong => self.end_strong(),
             TagEnd::Strikethrough => self.end_strikethrough(),
@@ -330,6 +335,8 @@ impl<'a> RenderState<'a> {
             TagEnd::FootnoteDefinition => {}
             TagEnd::HtmlBlock => {}
             TagEnd::MetadataBlock(_) => {}
+            // New pulldown-cmark 0.13+ variants - ignore for now
+            _ => {}
         }
     }
 

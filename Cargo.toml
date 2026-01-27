@@ -134,7 +134,7 @@ simd-json = "0.14"
 toml = "0.8"
 
 # HTTP client
-reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls", "cookies"], default-features = false }
+reqwest = { version = "0.13", features = ["json", "stream", "rustls", "cookies", "form", "multipart", "query"], default-features = false }
 
 # Error handling
 thiserror = "2.0"
@@ -143,10 +143,10 @@ anyhow = "1.0"
 # Tracing & Observability
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
-tracing-opentelemetry = "0.28"
-opentelemetry = "0.27"
-opentelemetry_sdk = { version = "0.27", features = ["rt-tokio"] }
-opentelemetry-otlp = { version = "0.27", features = ["tonic"] }
+tracing-opentelemetry = "0.31"
+opentelemetry = "0.31"
+opentelemetry_sdk = { version = "0.31", features = ["rt-tokio"] }
+opentelemetry-otlp = { version = "0.31", features = ["tonic"] }
 
 # Utilities
 uuid = { version = "1.16", features = ["v4", "serde"] }
@@ -277,10 +277,10 @@ tracing-appender = "0.2"
 log = "0.4"
 
 # CLI - Parsing
-pulldown-cmark = "0.10"
-tree-sitter = "0.25"
+pulldown-cmark = "0.13"
+tree-sitter = "0.26"
 tree-sitter-bash = "0.25"
-tree-sitter-highlight = "0.25"
+tree-sitter-highlight = "0.26"
 regex-lite = "0.1"
 
 # CLI - Sandbox & Security (Linux)
@@ -354,8 +354,8 @@ tokio-test = "0.4"
 wiremock = "0.6"
 
 # CLI - OpenTelemetry
-opentelemetry-semantic-conventions = "0.30"
-opentelemetry-appender-tracing = "0.30"
+opentelemetry-semantic-conventions = "0.31"
+opentelemetry-appender-tracing = "0.31"
 
 # CLI - TypeScript bindings
 ts-rs = { version = "11", features = ["uuid-impl", "serde-json-impl", "no-serde-warnings"] }

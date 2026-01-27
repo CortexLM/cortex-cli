@@ -115,7 +115,7 @@ pub async fn handle(
     control
         .shutdown_agent(agent_id)
         .await
-        .map_err(|e| CollabError::ControlError(e))?;
+        .map_err(CollabError::ControlError)?;
 
     // Log the closure
     tracing::info!(

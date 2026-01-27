@@ -149,6 +149,7 @@ pub struct BackgroundAgent {
     /// Tokio task handle.
     handle: JoinHandle<AgentResult>,
     /// Status receiver for updates.
+    #[allow(dead_code)]
     status_rx: mpsc::Receiver<AgentStatus>,
     /// Cancel signal sender.
     cancel_tx: Option<oneshot::Sender<()>>,

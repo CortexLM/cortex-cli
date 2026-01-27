@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::oneshot;
 
 /// Decision made by the user on a spec plan.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ApprovalDecision {
     /// Plan approved as-is
@@ -18,6 +18,7 @@ pub enum ApprovalDecision {
     /// Plan rejected with reason
     Rejected(String),
     /// Decision deferred (user wants to think about it)
+    #[default]
     Deferred,
 }
 
@@ -40,12 +41,6 @@ impl ApprovalDecision {
             ApprovalDecision::Rejected(reason) => format!("Plan rejected: {}", reason),
             ApprovalDecision::Deferred => "Decision deferred".to_string(),
         }
-    }
-}
-
-impl Default for ApprovalDecision {
-    fn default() -> Self {
-        ApprovalDecision::Deferred
     }
 }
 

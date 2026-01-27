@@ -84,7 +84,7 @@ pub fn parse_unified_diff(patch: &str) -> PatchResult<Vec<FileChange>> {
         let line = lines[i];
 
         // Detect file header: --- path
-        if line.starts_with("--- ") {
+        if let Some(old_str) = line.strip_prefix("--- ") {
             // Save previous file change if exists
             if let Some(mut change) = current_change.take() {
                 if let Some(hunk) = current_hunk.take() {
@@ -95,18 +95,19 @@ pub fn parse_unified_diff(patch: &str) -> PatchResult<Vec<FileChange>> {
                 }
             }
 
-            let old_path = parse_file_path(&line[4..]);
+            let old_path = parse_file_path(old_str);
 
             // Look for +++ line
-            if i + 1 < lines.len() && lines[i + 1].starts_with("+++ ") {
-                let new_path = parse_file_path(&lines[i + 1][4..]);
-                current_change = Some(FileChange::new(old_path, new_path));
-                i += 2;
-                continue;
-            } else {
-                // Malformed patch, but try to continue
-                current_change = Some(FileChange::new(old_path, None));
+            if i + 1 < lines.len() {
+                if let Some(new_str) = lines[i + 1].strip_prefix("+++ ") {
+                    let new_path = parse_file_path(new_str);
+                    current_change = Some(FileChange::new(old_path, new_path));
+                    i += 2;
+                    continue;
+                }
             }
+            // Malformed patch, but try to continue
+            current_change = Some(FileChange::new(old_path, None));
             i += 1;
             continue;
         }
@@ -201,37 +202,37 @@ pub fn parse_git_diff(patch: &str) -> PatchResult<Vec<FileChange>> {
 
         // Handle git-specific metadata
         if let Some(ref mut change) = current_change {
-            if line.starts_with("old mode ") {
-                change.old_mode = Some(line[9..].to_string());
+            if let Some(mode) = line.strip_prefix("old mode ") {
+                change.old_mode = Some(mode.to_string());
                 i += 1;
                 continue;
             }
-            if line.starts_with("new mode ") {
-                change.new_mode = Some(line[9..].to_string());
+            if let Some(mode) = line.strip_prefix("new mode ") {
+                change.new_mode = Some(mode.to_string());
                 i += 1;
                 continue;
             }
-            if line.starts_with("new file mode ") {
+            if let Some(mode) = line.strip_prefix("new file mode ") {
                 change.is_new_file = true;
-                change.new_mode = Some(line[14..].to_string());
+                change.new_mode = Some(mode.to_string());
                 i += 1;
                 continue;
             }
-            if line.starts_with("deleted file mode ") {
+            if let Some(mode) = line.strip_prefix("deleted file mode ") {
                 change.is_deleted = true;
-                change.old_mode = Some(line[18..].to_string());
+                change.old_mode = Some(mode.to_string());
                 i += 1;
                 continue;
             }
-            if line.starts_with("rename from ") {
+            if let Some(path) = line.strip_prefix("rename from ") {
                 change.is_rename = true;
-                change.old_path = Some(PathBuf::from(&line[12..]));
+                change.old_path = Some(PathBuf::from(path));
                 i += 1;
                 continue;
             }
-            if line.starts_with("rename to ") {
+            if let Some(path) = line.strip_prefix("rename to ") {
                 change.is_rename = true;
-                change.new_path = Some(PathBuf::from(&line[10..]));
+                change.new_path = Some(PathBuf::from(path));
                 i += 1;
                 continue;
             }
@@ -251,9 +252,9 @@ pub fn parse_git_diff(patch: &str) -> PatchResult<Vec<FileChange>> {
         }
 
         // Standard unified diff parts
-        if line.starts_with("--- ") {
+        if let Some(path_str) = line.strip_prefix("--- ") {
             if let Some(ref mut change) = current_change {
-                let old_path = parse_file_path(&line[4..]);
+                let old_path = parse_file_path(path_str);
                 if old_path
                     .as_ref()
                     .is_some_and(|p| p.as_os_str() == "/dev/null")
@@ -268,9 +269,9 @@ pub fn parse_git_diff(patch: &str) -> PatchResult<Vec<FileChange>> {
             continue;
         }
 
-        if line.starts_with("+++ ") {
+        if let Some(path_str) = line.strip_prefix("+++ ") {
             if let Some(ref mut change) = current_change {
-                let new_path = parse_file_path(&line[4..]);
+                let new_path = parse_file_path(path_str);
                 if new_path
                     .as_ref()
                     .is_some_and(|p| p.as_os_str() == "/dev/null")

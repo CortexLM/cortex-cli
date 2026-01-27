@@ -1676,14 +1676,17 @@ mod tests {
             format: "markdown".to_string(),
             method: "GET".to_string(),
             timeout: 30,
+            retries: 3,
             user_agent: None,
             headers: vec![],
             cookies: vec![],
             no_follow_redirects: false,
             no_images: false,
             no_links: false,
-            selector: None,
+            selector: vec![],
+            xpath: None,
             verbose: false,
+            pretty: false,
         };
 
         let result = cmd.run().await;
@@ -1704,14 +1707,17 @@ mod tests {
             format: "markdown".to_string(),
             method: "GET".to_string(),
             timeout: 30,
+            retries: 3,
             user_agent: None,
             headers: vec![],
             cookies: vec![],
             no_follow_redirects: false,
             no_images: false,
             no_links: false,
-            selector: None,
+            selector: vec![],
+            xpath: None,
             verbose: false,
+            pretty: false,
         };
 
         let result = cmd.run().await;
@@ -1734,14 +1740,17 @@ mod tests {
             format: "markdown".to_string(),
             method: "GET".to_string(),
             timeout: 0,
+            retries: 3,
             user_agent: None,
             headers: vec![],
             cookies: vec![],
             no_follow_redirects: false,
             no_images: false,
             no_links: false,
-            selector: None,
+            selector: vec![],
+            xpath: None,
             verbose: false,
+            pretty: false,
         };
 
         // Verify timeout is 0 (meaning no timeout will be set)

@@ -7,9 +7,10 @@ use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 
 /// Status of a background agent.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum AgentStatus {
     /// Agent is being initialized.
+    #[default]
     Initializing,
     /// Agent is currently running.
     Running,
@@ -21,12 +22,6 @@ pub enum AgentStatus {
     Cancelled,
     /// Agent timed out.
     TimedOut,
-}
-
-impl Default for AgentStatus {
-    fn default() -> Self {
-        AgentStatus::Initializing
-    }
 }
 
 impl std::fmt::Display for AgentStatus {

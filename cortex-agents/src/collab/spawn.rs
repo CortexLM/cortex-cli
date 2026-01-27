@@ -146,7 +146,7 @@ pub async fn handle(
     control
         .set_status(agent_id, AgentThreadStatus::Running)
         .await
-        .map_err(|e| CollabError::ControlError(e))?;
+        .map_err(CollabError::ControlError)?;
 
     // Log spawn (without sensitive content)
     tracing::info!(
