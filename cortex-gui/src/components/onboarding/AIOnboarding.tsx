@@ -290,21 +290,12 @@ function StepIndicator(props: {
   steps: OnboardingStep[]; 
   currentStep: OnboardingStep;
 }) {
-  const stepLabels: Record<OnboardingStep, string> = {
-    welcome: "Welcome",
-    provider: "Provider",
-    apiKey: "API Key",
-    features: "Features",
-    tips: "Tips",
-    complete: "Complete",
-  };
-
   const currentIndex = () => props.steps.indexOf(props.currentStep);
 
   return (
     <div class="flex items-center justify-center gap-2 mb-6">
       <For each={props.steps}>
-        {(step, index) => (
+        {(_step, index) => (
           <div class="flex items-center">
             <div
               class={`flex items-center justify-center w-8 h-8 rounded-full text-xs font-medium transition-colors ${

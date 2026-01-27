@@ -1,7 +1,7 @@
 import { Show, For, createSignal, createEffect, onMount, onCleanup } from "solid-js";
 import { Icon } from "./ui/Icon";
 import { useToast } from "@/context/ToastContext";
-import { collectSystemInfo, formatSystemInfo, encodeSystemInfoForUrl, type SystemInfo } from "@/utils/systemInfo";
+import { collectSystemInfo, formatSystemInfo, type SystemInfo } from "@/utils/systemInfo";
 import { getLogs, copyLogsToClipboard, openInBrowser, isTauri } from "@/utils/tauri";
 import { invoke } from "@tauri-apps/api/core";
 

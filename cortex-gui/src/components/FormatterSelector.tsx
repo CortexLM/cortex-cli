@@ -9,9 +9,8 @@
  * - Prompts user when multiple formatters are available
  */
 
-import { createSignal, createEffect, Show, For, createMemo, onMount, onCleanup } from "solid-js";
-import { useFormatter, type FormatterType, type LSPFormatterProvider, type LanguageFormatters } from "@/context/FormatterContext";
-import { useEditor } from "@/context/EditorContext";
+import { createSignal, Show, For, createMemo, onMount, onCleanup } from "solid-js";
+import { useFormatter, type FormatterType } from "@/context/FormatterContext";
 import { Icon } from "./ui/Icon";
 
 /** Display names for built-in formatters */

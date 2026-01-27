@@ -498,7 +498,7 @@ function SideBySideDiffLines(props: { changes: Change[] }) {
       }}
     >
       <For each={lines()}>
-        {(pair, index) => (
+        {(pair) => (
           <>
             <div
               class="px-2 py-0.5 border-r"
