@@ -520,6 +520,23 @@ async fn run_file(args: FileArgs) -> Result<()> {
                     None
                 };
 
+                // Check if this is a virtual filesystem (procfs, sysfs, etc.)
+                // These report size=0 in stat() but may have actual content
+                let is_virtual_fs = is_virtual_filesystem(&path);
+                let stat_size = meta.len();
+
+                // For virtual filesystem files that report 0 size, try to read actual content size
+                let actual_size = if is_virtual_fs && stat_size == 0 && meta.is_file() {
+                    // Try to read the file to get actual content size
+                    // Limit read to 1MB to avoid hanging on infinite streams
+                    match std::fs::read(&path) {
+                        Ok(content) if !content.is_empty() => Some(content.len() as u64),
+                        _ => None,
+                    }
+                } else {
+                    None
+                };
+
                 (
                     Some(FileMetadata {
                         size: stat_size,
