@@ -130,6 +130,11 @@ impl AppDirs {
         self.cache_dir.join("logs")
     }
 
+    /// Get the MCP servers directory
+    pub fn mcps_dir(&self) -> PathBuf {
+        self.data_dir.join("mcps")
+    }
+
     /// Ensure all directories exist with proper permissions
     pub fn ensure_dirs(&self) -> std::io::Result<()> {
         for dir in [&self.config_dir, &self.data_dir, &self.cache_dir] {

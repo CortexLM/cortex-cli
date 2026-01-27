@@ -6064,13 +6064,26 @@ impl EventLoop {
                     requires_auth: false,
                 };
 
+                // Persist to storage
+                let stored_server = crate::mcp_storage::StoredMcpServer::new_stdio(
+                    name.clone(),
+                    command.clone(),
+                    args.clone(),
+                );
+                if let Err(e) = self.save_mcp_server(&stored_server) {
+                    tracing::error!("Failed to save MCP server config: {}", e);
+                    self.app_state
+                        .toasts
+                        .error(&format!("Failed to save MCP server: {}", e));
+                    return false;
+                }
+
                 // Add to app state
                 self.app_state.mcp_servers.push(server_info);
                 self.app_state
                     .toasts
                     .success(&format!("Added stdio MCP server: {}", name));
 
-                // TODO: Actually register with MCP integration
                 tracing::info!(
                     "Added stdio MCP server: {} (command: {}, args: {:?})",
                     name,
@@ -6102,13 +6115,27 @@ impl EventLoop {
                     requires_auth: !api_key.is_empty(),
                 };
 
+                // Persist to storage
+                let mut stored_server =
+                    crate::mcp_storage::StoredMcpServer::new_http(name.clone(), url.clone());
+                if !api_key.is_empty() {
+                    // Store API key env var name (user should set the actual env var)
+                    stored_server = stored_server.with_api_key_env_var(api_key.clone());
+                }
+                if let Err(e) = self.save_mcp_server(&stored_server) {
+                    tracing::error!("Failed to save MCP server config: {}", e);
+                    self.app_state
+                        .toasts
+                        .error(&format!("Failed to save MCP server: {}", e));
+                    return false;
+                }
+
                 // Add to app state
                 self.app_state.mcp_servers.push(server_info);
                 self.app_state
                     .toasts
                     .success(&format!("Added HTTP MCP server: {}", name));
 
-                // TODO: Actually register with MCP integration (store URL and API key)
                 tracing::info!(
                     "Added HTTP MCP server: {} (url: {}, has_api_key: {})",
                     name,
@@ -6751,6 +6778,14 @@ impl EventLoop {
                                     .iter()
                                     .position(|s| s.name == server_name)
                                 {
+                                    // Remove from persistent storage
+                                    if let Err(e) = self.remove_mcp_server(server_name) {
+                                        tracing::error!(
+                                            "Failed to remove MCP server from storage: {}",
+                                            e
+                                        );
+                                    }
+
                                     self.app_state.mcp_servers.remove(pos);
                                     self.app_state
                                         .toasts
@@ -7830,6 +7865,71 @@ impl EventLoop {
 
         tracing::info!("Agent saved to: {}", filepath.display());
         Ok(())
+    }
+
+    // ============================================================================
+    // MCP STORAGE HELPERS
+    // ============================================================================
+
+    /// Saves an MCP server configuration to persistent storage.
+    fn save_mcp_server(&self, server: &crate::mcp_storage::StoredMcpServer) -> anyhow::Result<()> {
+        let storage = crate::mcp_storage::McpStorage::new()?;
+        storage.save_server(server)?;
+        Ok(())
+    }
+
+    /// Removes an MCP server configuration from persistent storage.
+    fn remove_mcp_server(&self, name: &str) -> anyhow::Result<()> {
+        let storage = crate::mcp_storage::McpStorage::new()?;
+        storage.remove_server(name)?;
+        Ok(())
+    }
+
+    /// Loads all stored MCP server configurations and populates app state.
+    /// This should be called at startup to restore persisted servers.
+    pub fn load_mcp_servers(&mut self) {
+        match crate::mcp_storage::McpStorage::new() {
+            Ok(storage) => match storage.list_servers() {
+                Ok(stored_servers) => {
+                    for stored in stored_servers {
+                        // Convert StoredMcpServer to McpServerInfo for display
+                        let server_info = crate::modal::mcp_manager::McpServerInfo {
+                            name: stored.name.clone(),
+                            status: if stored.enabled {
+                                crate::modal::mcp_manager::McpStatus::Stopped
+                            } else {
+                                crate::modal::mcp_manager::McpStatus::Stopped
+                            },
+                            tool_count: 0,
+                            error: None,
+                            requires_auth: stored.api_key_env_var.is_some(),
+                        };
+
+                        // Only add if not already present
+                        if !self
+                            .app_state
+                            .mcp_servers
+                            .iter()
+                            .any(|s| s.name == stored.name)
+                        {
+                            self.app_state.mcp_servers.push(server_info);
+                        }
+                    }
+                    if !self.app_state.mcp_servers.is_empty() {
+                        tracing::info!(
+                            "Loaded {} MCP server(s) from storage",
+                            self.app_state.mcp_servers.len()
+                        );
+                    }
+                }
+                Err(e) => {
+                    tracing::warn!("Failed to load MCP servers from storage: {}", e);
+                }
+            },
+            Err(e) => {
+                tracing::warn!("Failed to initialize MCP storage: {}", e);
+            }
+        }
     }
 
     /// Saves an API key for a provider to the config file.
@@ -9182,6 +9282,18 @@ impl EventLoop {
                     return;
                 }
 
+                // Persist to storage
+                let stored_server = crate::mcp_storage::StoredMcpServer::new_stdio(
+                    name.clone(),
+                    command.clone(),
+                    args.clone(),
+                );
+                if let Err(e) = self.save_mcp_server(&stored_server) {
+                    tracing::error!("Failed to save MCP server config: {}", e);
+                    self.add_system_message(&format!("Failed to save MCP server: {}", e));
+                    return;
+                }
+
                 // Create new server entry
                 let new_server = McpServerInfo {
                     name: name.clone(),
@@ -9192,7 +9304,6 @@ impl EventLoop {
                 };
                 self.app_state.mcp_servers.push(new_server);
 
-                // Save to config (in real impl)
                 tracing::info!("Added MCP server: {} ({} {:?})", name, command, args);
                 self.add_system_message(&format!("Added MCP server: {}", name));
             }
@@ -9206,6 +9317,15 @@ impl EventLoop {
                     return;
                 }
 
+                // Persist to storage
+                let stored_server =
+                    crate::mcp_storage::StoredMcpServer::new_http(name.clone(), url.clone());
+                if let Err(e) = self.save_mcp_server(&stored_server) {
+                    tracing::error!("Failed to save MCP server config: {}", e);
+                    self.add_system_message(&format!("Failed to save MCP server: {}", e));
+                    return;
+                }
+
                 // Create new server entry
                 let new_server = McpServerInfo {
                     name: name.clone(),
@@ -9216,13 +9336,18 @@ impl EventLoop {
                 };
                 self.app_state.mcp_servers.push(new_server);
 
-                // Save to config (in real impl)
                 tracing::info!("Added HTTP MCP server: {} ({})", name, url);
                 self.add_system_message(&format!("Added HTTP MCP server: {} ({})", name, url));
             }
             ModalAction::RemoveMcpServer(name) => {
                 // Implement MCP server removal
                 let initial_count = self.app_state.mcp_servers.len();
+
+                // Remove from persistent storage first
+                if let Err(e) = self.remove_mcp_server(&name) {
+                    tracing::error!("Failed to remove MCP server from storage: {}", e);
+                }
+
                 self.app_state.mcp_servers.retain(|s| s.name != name);
 
                 if self.app_state.mcp_servers.len() < initial_count {

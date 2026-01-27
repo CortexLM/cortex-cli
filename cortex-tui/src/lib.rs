@@ -114,6 +114,9 @@ pub mod collaboration_modes;
 // TUI capture and debugging (enabled via CORTEX_TUI_CAPTURE=1)
 pub mod capture;
 
+// MCP server storage (persistent storage for MCP configurations)
+pub mod mcp_storage;
+
 // Re-export main types
 pub use actions::{ActionContext, ActionMapper, KeyAction, KeyBinding};
 pub use app::{
@@ -162,6 +165,9 @@ pub use external_editor::{
 
 // TUI capture re-exports
 pub use capture::{TuiCapture, capture_enabled};
+
+// MCP storage re-exports
+pub use mcp_storage::{McpStorage, McpTransport, StoredMcpServer};
 
 // Re-export cortex-core for downstream users
 pub use cortex_engine;
