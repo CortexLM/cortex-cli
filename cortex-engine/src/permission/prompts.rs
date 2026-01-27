@@ -198,10 +198,10 @@ impl PermissionPrompt {
     /// Get the risk indicator for display.
     pub fn risk_indicator(&self) -> &'static str {
         match self.context.risk_level {
-            RiskLevel::Low => "🟢",
-            RiskLevel::Medium => "🟡",
-            RiskLevel::High => "🟠",
-            RiskLevel::Critical => "🔴",
+            RiskLevel::Low => "[low]",
+            RiskLevel::Medium => "[med]",
+            RiskLevel::High => "[HIGH]",
+            RiskLevel::Critical => "[CRIT]",
         }
     }
 }

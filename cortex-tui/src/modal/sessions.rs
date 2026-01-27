@@ -291,7 +291,7 @@ impl SessionsModal {
         let x = area.x + 2;
 
         // Search icon
-        buf.set_string(x, area.y, "🔍", Style::default().fg(TEXT_DIM));
+        buf.set_string(x, area.y, ">", Style::default().fg(TEXT_DIM));
 
         // Search input area
         let bracket_x = x + 3;

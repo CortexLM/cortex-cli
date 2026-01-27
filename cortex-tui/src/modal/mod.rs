@@ -283,7 +283,7 @@ pub fn render_section_header(area: Rect, buf: &mut Buffer, title: &str) {
 }
 
 /// Render a search bar
-/// Example: "🔍 [search query here...]"
+/// Example: "> [search query here...]"
 pub fn render_search_bar(area: Rect, buf: &mut Buffer, query: &str, placeholder: &str) {
     if area.height == 0 {
         return;

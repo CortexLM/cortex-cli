@@ -163,7 +163,9 @@ impl UninstallCli {
         println!("Total space to free: {}", format_size(total_size));
 
         if has_sudo_items {
-            println!("\n⚠️  Some items require elevated privileges to remove.");
+            eprintln!(
+                "\n\x1b[1;33mWarning:\x1b[0m Some items require elevated privileges to remove."
+            );
             println!("   You may be prompted for your password.");
         }
 
@@ -235,7 +237,7 @@ impl UninstallCli {
         println!("  Space freed: {}", format_size(total_size));
 
         if !errors.is_empty() {
-            println!("\n⚠️  Some items could not be removed:");
+            eprintln!("\n\x1b[1;33mWarning:\x1b[0m Some items could not be removed:");
             for (path, error) in &errors {
                 println!("    {} - {error}", path.display());
             }

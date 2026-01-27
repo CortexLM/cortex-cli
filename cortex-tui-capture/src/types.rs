@@ -174,28 +174,28 @@ impl ActionType {
         }
     }
 
-    /// Get an emoji icon for the action category.
+    /// Get an icon for the action category.
     pub fn icon(&self) -> &'static str {
         match self {
-            Self::KeyPress(_) => "⌨️",
-            Self::Paste(_) => "📋",
-            Self::MouseClick { .. } => "🖱️",
-            Self::MouseScroll { .. } => "🔃",
-            Self::MouseMove { .. } => "➡️",
-            Self::Resize { .. } => "📐",
-            Self::Command(_) => "⚡",
-            Self::FocusChange(_) => "🎯",
-            Self::ViewChange { .. } => "🔀",
-            Self::StateUpdate { .. } => "📝",
-            Self::StreamingStart { .. } => "▶️",
-            Self::StreamingEnd => "⏹️",
-            Self::ToolCall { .. } => "🔧",
-            Self::ToolResult { .. } => "✅",
-            Self::MessageAdded { .. } => "💬",
-            Self::ModalOpened(_) => "📂",
-            Self::ModalClosed(_) => "📁",
-            Self::Error(_) => "❌",
-            Self::Custom { .. } => "🔹",
+            Self::KeyPress(_) => "[KEY]",
+            Self::Paste(_) => "[PASTE]",
+            Self::MouseClick { .. } => "[CLICK]",
+            Self::MouseScroll { .. } => "[SCROLL]",
+            Self::MouseMove { .. } => "[MOVE]",
+            Self::Resize { .. } => "[RESIZE]",
+            Self::Command(_) => "[CMD]",
+            Self::FocusChange(_) => "[FOCUS]",
+            Self::ViewChange { .. } => "[VIEW]",
+            Self::StateUpdate { .. } => "[STATE]",
+            Self::StreamingStart { .. } => "[>]",
+            Self::StreamingEnd => "[x]",
+            Self::ToolCall { .. } => "[TOOL]",
+            Self::ToolResult { .. } => "[OK]",
+            Self::MessageAdded { .. } => "[MSG]",
+            Self::ModalOpened(_) => "[OPEN]",
+            Self::ModalClosed(_) => "[CLOSE]",
+            Self::Error(_) => "[ERR]",
+            Self::Custom { .. } => "[*]",
         }
     }
 }

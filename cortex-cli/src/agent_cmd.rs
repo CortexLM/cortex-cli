@@ -1224,7 +1224,7 @@ mode: {mode}
     std::fs::write(&agent_file, &content)
         .with_context(|| format!("Failed to write agent file: {}", agent_file.display()))?;
 
-    println!("\n✅ Agent '{name}' created successfully!");
+    println!("\nAgent '{name}' created successfully!");
     println!("   Location: {}", agent_file.display());
     println!("\n   Use 'Cortex Agent show {name}' to view details.");
 
@@ -1284,7 +1284,7 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
             .with_context(|| format!("Failed to remove file: {}", path.display()))?;
     }
 
-    println!("✅ Agent '{}' removed.", args.name);
+    println!("Agent '{}' removed.", args.name);
 
     Ok(())
 }
@@ -1348,7 +1348,7 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
     }
 
     println!();
-    println!("🔄 Generating agent configuration...");
+    println!("Generating agent configuration...");
     println!("   Using model: {}", args.model);
     println!();
 
@@ -1361,7 +1361,7 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
         .with_context(|| "Failed to generate agent configuration")?;
 
     // Display the generated configuration
-    println!("✨ Generated Agent Configuration:");
+    println!("Generated Agent Configuration:");
     println!("{}", "-".repeat(40));
     println!();
     println!("  Name:        {}", generated.identifier);
@@ -1485,7 +1485,7 @@ fn save_generated_agent(agent: &cortex_engine::agent::GeneratedAgent) -> Result<
         .with_context(|| format!("Failed to write agent file: {}", agent_file.display()))?;
 
     println!();
-    println!("✅ Agent '{}' created successfully!", agent.identifier);
+    println!("Agent '{}' created successfully!", agent.identifier);
     println!("   Location: {}", agent_file.display());
     println!();
     println!(

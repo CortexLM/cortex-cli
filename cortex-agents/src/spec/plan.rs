@@ -243,13 +243,13 @@ impl ChangeType {
         }
     }
 
-    /// Get an icon/emoji for the change type.
+    /// Get an icon for the change type.
     pub fn icon(&self) -> &'static str {
         match self {
-            ChangeType::Create => "➕",
-            ChangeType::Modify => "✏️",
-            ChangeType::Delete => "🗑️",
-            ChangeType::Rename { .. } => "📝",
+            ChangeType::Create => "[+]",
+            ChangeType::Modify => "[~]",
+            ChangeType::Delete => "[-]",
+            ChangeType::Rename { .. } => "[>]",
         }
     }
 

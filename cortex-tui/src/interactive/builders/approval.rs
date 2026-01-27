@@ -6,22 +6,22 @@ use crate::interactive::state::{InteractiveAction, InteractiveItem, InteractiveS
 pub fn build_approval_selector(current: Option<&str>) -> InteractiveState {
     let items = vec![
         InteractiveItem::new("ask", "Ask")
-            .with_icon('❓')
+            .with_icon('?')
             .with_shortcut('a')
             .with_description("Ask for each tool call")
             .with_current(current == Some("ask")),
         InteractiveItem::new("session", "Session")
-            .with_icon('📋')
+            .with_icon('S')
             .with_shortcut('s')
             .with_description("Remember choice for this session")
             .with_current(current == Some("session")),
         InteractiveItem::new("always", "Always")
-            .with_icon('✓')
+            .with_icon('Y')
             .with_shortcut('y')
             .with_description("Always approve automatically")
             .with_current(current == Some("always")),
         InteractiveItem::new("never", "Never")
-            .with_icon('✗')
+            .with_icon('N')
             .with_shortcut('n')
             .with_description("Never approve (reject all)")
             .with_current(current == Some("never")),
@@ -34,27 +34,27 @@ pub fn build_approval_selector(current: Option<&str>) -> InteractiveState {
 pub fn build_log_level_selector(current: Option<&str>) -> InteractiveState {
     let items = vec![
         InteractiveItem::new("trace", "Trace")
-            .with_icon('🔍')
+            .with_icon('T')
             .with_shortcut('t')
             .with_description("Most verbose - all details")
             .with_current(current == Some("trace")),
         InteractiveItem::new("debug", "Debug")
-            .with_icon('🐛')
+            .with_icon('D')
             .with_shortcut('d')
             .with_description("Debug information")
             .with_current(current == Some("debug")),
         InteractiveItem::new("info", "Info")
-            .with_icon('ℹ')
+            .with_icon('I')
             .with_shortcut('i')
             .with_description("General information")
             .with_current(current == Some("info")),
         InteractiveItem::new("warn", "Warn")
-            .with_icon('⚠')
+            .with_icon('W')
             .with_shortcut('w')
             .with_description("Warnings only")
             .with_current(current == Some("warn")),
         InteractiveItem::new("error", "Error")
-            .with_icon('❌')
+            .with_icon('E')
             .with_shortcut('e')
             .with_description("Errors only")
             .with_current(current == Some("error")),

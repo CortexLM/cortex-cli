@@ -313,11 +313,11 @@ impl ReviewResult {
 
             for comment in &self.comments {
                 let icon = match comment.severity {
-                    ReviewSeverity::Critical => "🔴",
-                    ReviewSeverity::Error => "🟠",
-                    ReviewSeverity::Warning => "🟡",
-                    ReviewSeverity::Suggestion => "🔵",
-                    ReviewSeverity::Info => "⚪",
+                    ReviewSeverity::Critical => "[!]",
+                    ReviewSeverity::Error => "[E]",
+                    ReviewSeverity::Warning => "[W]",
+                    ReviewSeverity::Suggestion => "[S]",
+                    ReviewSeverity::Info => "[I]",
                 };
 
                 md.push_str(&format!("### {} {:?}\n\n", icon, comment.severity));

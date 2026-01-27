@@ -106,7 +106,7 @@ pub fn build_file_browser(base_path: &Path) -> InteractiveState {
     if let Some(parent) = base_path.parent() {
         items.push(
             InteractiveItem::new("..", "..")
-                .with_icon('📁')
+                .with_icon('<')
                 .with_description("Parent directory")
                 .with_path(parent.to_path_buf()),
         );
@@ -141,7 +141,7 @@ pub fn build_file_browser(base_path: &Path) -> InteractiveState {
         for (name, path) in dirs {
             items.push(
                 InteractiveItem::new(&name, format!("{}/", name))
-                    .with_icon('📁')
+                    .with_icon('/')
                     .with_path(path),
             );
         }
@@ -183,22 +183,22 @@ fn get_file_icon(path: &Path) -> char {
         .map(|e| e.to_lowercase());
 
     match ext.as_deref() {
-        Some("rs") => '🦀',
-        Some("py") => '🐍',
-        Some("js" | "ts" | "jsx" | "tsx") => '📜',
-        Some("json" | "yaml" | "yml" | "toml") => '⚙',
-        Some("md" | "txt" | "doc" | "docx") => '📄',
-        Some("png" | "jpg" | "jpeg" | "gif" | "svg" | "webp") => '🖼',
-        Some("html" | "css" | "scss") => '🌐',
-        Some("sh" | "bash" | "zsh" | "fish") => '💻',
-        Some("sql") => '🗃',
-        Some("xml") => '📋',
-        Some("go") => '🔵',
-        Some("java" | "kt" | "kts") => '☕',
-        Some("c" | "cpp" | "h" | "hpp") => '⚡',
-        Some("rb") => '💎',
-        Some("lock") => '🔒',
-        _ => '📄',
+        Some("rs") => 'R',
+        Some("py") => 'P',
+        Some("js" | "ts" | "jsx" | "tsx") => 'J',
+        Some("json" | "yaml" | "yml" | "toml") => 'C',
+        Some("md" | "txt" | "doc" | "docx") => 'T',
+        Some("png" | "jpg" | "jpeg" | "gif" | "svg" | "webp") => 'I',
+        Some("html" | "css" | "scss") => 'W',
+        Some("sh" | "bash" | "zsh" | "fish") => '$',
+        Some("sql") => 'D',
+        Some("xml") => 'X',
+        Some("go") => 'G',
+        Some("java" | "kt" | "kts") => 'J',
+        Some("c" | "cpp" | "h" | "hpp") => 'C',
+        Some("rb") => 'R',
+        Some("lock") => 'L',
+        _ => '-',
     }
 }
 

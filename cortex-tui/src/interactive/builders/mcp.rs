@@ -29,7 +29,7 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
     // Add separator if there are servers
     if !servers.is_empty() {
         items.push(
-            InteractiveItem::new("__sep_servers__", "─── Configured Servers ───").as_separator(),
+            InteractiveItem::new("__sep_servers__", "--- Configured Servers ---").as_separator(),
         );
     }
 
@@ -67,7 +67,7 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
     InteractiveState::new(title, items, InteractiveAction::McpServerAction)
         .with_search()
         .with_hints(vec![
-            ("↑↓".to_string(), "navigate".to_string()),
+            ("Up/Down".to_string(), "navigate".to_string()),
             ("Enter".to_string(), "select".to_string()),
             ("/".to_string(), "search".to_string()),
             ("Esc".to_string(), "close".to_string()),

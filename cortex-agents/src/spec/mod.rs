@@ -66,9 +66,9 @@ impl OperationMode {
     /// Returns an emoji indicator for the mode.
     pub fn indicator(&self) -> &'static str {
         match self {
-            OperationMode::Build => "🔨",
-            OperationMode::Plan => "📋",
-            OperationMode::Spec => "📝",
+            OperationMode::Build => "[B]",
+            OperationMode::Plan => "[P]",
+            OperationMode::Spec => "[S]",
         }
     }
 
@@ -161,9 +161,9 @@ mod tests {
 
     #[test]
     fn test_mode_indicator() {
-        assert_eq!(OperationMode::Build.indicator(), "🔨");
-        assert_eq!(OperationMode::Plan.indicator(), "📋");
-        assert_eq!(OperationMode::Spec.indicator(), "📝");
+        assert_eq!(OperationMode::Build.indicator(), "[B]");
+        assert_eq!(OperationMode::Plan.indicator(), "[P]");
+        assert_eq!(OperationMode::Spec.indicator(), "[S]");
     }
 
     #[test]
