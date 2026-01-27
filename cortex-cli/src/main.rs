@@ -12,7 +12,7 @@
 use anyhow::{Context, Result, bail};
 use clap::{Args, CommandFactory, Parser, Subcommand};
 use clap_complete::{Shell, generate};
-use std::io;
+use std::io::{self, Write};
 use std::path::PathBuf;
 
 use cortex_cli::acp_cmd::AcpCli;
@@ -217,6 +217,9 @@ enum Commands {
     /// Generate shell completion scripts
     Completion(CompletionCommand),
 
+    /// Generate man page
+    Man(ManCommand),
+
     /// Run commands within a Cortex-provided sandbox
     #[command(visible_alias = "sb")]
     Sandbox(SandboxArgs),
@@ -355,6 +358,14 @@ struct CompletionCommand {
     /// Shell to generate completions for
     #[arg(value_enum, default_value_t = Shell::Bash)]
     shell: Shell,
+}
+
+/// Man page generation command.
+#[derive(Args)]
+struct ManCommand {
+    /// Output directory for man page (defaults to stdout if not specified)
+    #[arg(short, long, value_name = "DIR")]
+    output: Option<PathBuf>,
 }
 
 /// Resume command.
@@ -525,6 +536,9 @@ async fn main() -> Result<()> {
 
     match cli.command {
         None => {
+            // Check if this is the first run and prompt for completion setup
+            cortex_cli::completion_setup::maybe_prompt_completion_setup();
+
             let initial_prompt = if !cli.interactive.prompt.is_empty() {
                 Some(cli.interactive.prompt.join(" "))
             } else {
@@ -576,6 +590,10 @@ async fn main() -> Result<()> {
         }
         Some(Commands::Completion(completion_cli)) => {
             generate_completions(completion_cli.shell);
+            Ok(())
+        }
+        Some(Commands::Man(man_cli)) => {
+            generate_man_page(man_cli.output)?;
             Ok(())
         }
         Some(Commands::Sandbox(sandbox_args)) => match sandbox_args.cmd {
@@ -827,8 +845,6 @@ async fn run_exec(exec_cli: ExecCommand) -> Result<()> {
 }
 
 fn generate_completions(shell: Shell) {
-    use std::io::Write;
-
     /// Custom writer that silently ignores BrokenPipe errors to prevent SIGPIPE crashes
     /// when completion output is piped to commands like `head` that close early.
     struct BrokenPipeIgnorer<W: Write> {
@@ -855,6 +871,26 @@ fn generate_completions(shell: Shell) {
     let stdout = io::stdout();
     let mut writer = BrokenPipeIgnorer { inner: stdout };
     generate(shell, &mut cmd, "cortex", &mut writer);
+}
+
+fn generate_man_page(output_dir: Option<PathBuf>) -> Result<()> {
+    let cmd = Cli::command();
+    let man = clap_mangen::Man::new(cmd);
+
+    match output_dir {
+        Some(dir) => {
+            std::fs::create_dir_all(&dir)?;
+            let path = dir.join("cortex.1");
+            let mut file = std::fs::File::create(&path)?;
+            man.render(&mut file)?;
+            eprintln!("Man page written to: {}", path.display());
+        }
+        None => {
+            man.render(&mut io::stdout())?;
+        }
+    }
+
+    Ok(())
 }
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
@@ -1196,21 +1232,21 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
 }
 
 async fn list_features() -> Result<()> {
-    println!("{:<30} {:<12} {:<8}", "Feature", "Stage", "Enabled");
-    println!("{}", "-".repeat(52));
+    use cortex_engine::cortex_experimental::registry::get_builtin_features;
 
-    // List known features - these would come from cortex_engine::features
-    let features = [
-        ("unified_exec", "stable", true),
-        ("web_search", "beta", false),
-        ("mcp_servers", "stable", true),
-        ("rmcp_client", "experimental", false),
-        ("plan_tool", "beta", true),
-        ("ghost_snapshots", "experimental", false),
-    ];
+    println!(
+        "{:<20} {:<14} {:<8} {}",
+        "Feature", "Stage", "Enabled", "Description"
+    );
+    println!("{}", "-".repeat(80));
 
-    for (name, stage, enabled) in features {
-        println!("{name:<30} {stage:<12} {enabled:<8}");
+    let features = get_builtin_features();
+
+    for feature in features {
+        println!(
+            "{:<20} {:<14} {:<8} {}",
+            feature.id, feature.stage, feature.default_enabled, feature.description
+        );
     }
 
     Ok(())
@@ -1301,19 +1337,34 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
     use cortex_engine::MdnsBrowser;
     use std::time::Duration;
 
-    println!("Discovering Cortex servers on local network...");
-    println!();
-
-    let browser = MdnsBrowser::with_timeout(Duration::from_secs(servers_cli.timeout)).await?;
-    let services = browser.browse().await?;
-
-    if services.is_empty() {
-        println!("No Cortex servers found on the local network.");
+    if !servers_cli.json {
+        println!("Discovering Cortex servers on local network...");
         println!();
-        println!("Tip: Start a server with mDNS advertising:");
-        println!("  cortex serve --mdns");
-        return Ok(());
     }
+
+    let browser = match MdnsBrowser::with_timeout(Duration::from_secs(servers_cli.timeout)).await {
+        Ok(b) => b,
+        Err(e) => {
+            if servers_cli.json {
+                println!("{}", serde_json::json!({"error": e.to_string()}));
+                return Ok(());
+            } else {
+                return Err(e.into());
+            }
+        }
+    };
+
+    let services = match browser.browse().await {
+        Ok(s) => s,
+        Err(e) => {
+            if servers_cli.json {
+                println!("{}", serde_json::json!({"error": e.to_string()}));
+                return Ok(());
+            } else {
+                return Err(e.into());
+            }
+        }
+    };
 
     if servers_cli.json {
         let json_services: Vec<_> = services
@@ -1334,6 +1385,14 @@ async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
             .collect();
         println!("{}", serde_json::to_string_pretty(&json_services)?);
     } else {
+        if services.is_empty() {
+            println!("No Cortex servers found on the local network.");
+            println!();
+            println!("Tip: Start a server with mDNS advertising:");
+            println!("  cortex serve --mdns");
+            return Ok(());
+        }
+
         println!("Found {} Cortex server(s):", services.len());
         println!("{:-<70}", "");
 

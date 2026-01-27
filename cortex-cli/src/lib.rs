@@ -3,6 +3,7 @@
 //! This module provides shared CLI functionality including:
 //! - ACP server for IDE integration
 //! - Agent management commands
+//! - Completion setup (first-run prompt for shell completions)
 //! - Debug sandbox commands
 //! - GitHub integration commands
 //! - Login management
@@ -17,6 +18,7 @@
 
 pub mod acp_cmd;
 pub mod agent_cmd;
+pub mod completion_setup;
 pub mod debug_cmd;
 pub mod debug_sandbox;
 pub mod export_cmd;
