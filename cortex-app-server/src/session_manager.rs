@@ -411,6 +411,33 @@ impl SessionManager {
         }
     }
 
+    /// Gracefully shutdown all active sessions.
+    ///
+    /// This method should be called during server shutdown to ensure all
+    /// WebSocket connections receive proper close frames and all in-progress
+    /// requests are terminated cleanly.
+    pub async fn shutdown_all(&self) {
+        let session_ids: Vec<String> = {
+            let sessions = self.sessions.read().await;
+            sessions.keys().cloned().collect()
+        };
+
+        if session_ids.is_empty() {
+            info!("No active sessions to shutdown");
+            return;
+        }
+
+        info!("Shutting down {} active sessions", session_ids.len());
+
+        for session_id in session_ids {
+            if let Err(e) = self.destroy_session(&session_id).await {
+                warn!("Failed to shutdown session {}: {}", session_id, e);
+            }
+        }
+
+        info!("All sessions shutdown complete");
+    }
+
     /// List all active sessions.
     pub async fn list_sessions(&self) -> Vec<SessionInfo> {
         let sessions = self.sessions.read().await;

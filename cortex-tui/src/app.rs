@@ -1358,6 +1358,14 @@ impl AppState {
         }
     }
 
+    /// Check if any tool calls are currently running.
+    /// Used for render optimization - we need to keep rendering for spinner animations.
+    pub fn has_active_tool_calls(&self) -> bool {
+        self.tool_calls
+            .iter()
+            .any(|c| c.status == ToolStatus::Running)
+    }
+
     /// Append output to a tool call's live output buffer
     pub fn append_tool_output(&mut self, id: &str, line: String) {
         if let Some(call) = self.tool_calls.iter_mut().find(|c| c.id == id) {

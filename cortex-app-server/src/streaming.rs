@@ -97,6 +97,47 @@ impl CliSessionManager {
         let sessions = self.sessions.read().await;
         sessions.len()
     }
+
+    /// Gracefully shutdown all active CLI sessions.
+    ///
+    /// This method should be called during server shutdown to ensure all
+    /// streaming connections receive proper close frames and all in-progress
+    /// requests are terminated cleanly.
+    pub async fn shutdown_all(&self) {
+        let session_ids: Vec<String> = {
+            let sessions = self.sessions.read().await;
+            sessions.keys().cloned().collect()
+        };
+
+        if session_ids.is_empty() {
+            info!("No active CLI sessions to shutdown");
+            return;
+        }
+
+        info!("Shutting down {} active CLI sessions", session_ids.len());
+
+        let mut sessions = self.sessions.write().await;
+        for session_id in session_ids {
+            if let Some(session) = sessions.remove(&session_id) {
+                // Send shutdown command
+                let _ = session
+                    .handle
+                    .submission_tx
+                    .send(Submission {
+                        id: Uuid::new_v4().to_string(),
+                        op: Op::Shutdown,
+                    })
+                    .await;
+
+                // Abort the session task
+                session.session_task.abort();
+
+                debug!(session_id = %session_id, "CLI session shutdown");
+            }
+        }
+
+        info!("All CLI sessions shutdown complete");
+    }
 }
 
 // ============================================================================
