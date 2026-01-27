@@ -14,7 +14,7 @@ use std::path::PathBuf;
 #[derive(Debug, Parser)]
 pub struct GitHubCli {
     #[command(subcommand)]
-    pub subcommand: GitHubSubcommand,
+    pub subcommand: Option<GitHubSubcommand>,
 }
 
 /// GitHub subcommands.
@@ -146,11 +146,26 @@ impl GitHubCli {
     /// Run the GitHub command.
     pub async fn run(self) -> Result<()> {
         match self.subcommand {
-            GitHubSubcommand::Install(args) => run_install(args).await,
-            GitHubSubcommand::Run(args) => run_github_agent(args).await,
-            GitHubSubcommand::Status(args) => run_status(args).await,
-            GitHubSubcommand::Uninstall(args) => run_uninstall(args).await,
-            GitHubSubcommand::Update(args) => run_update(args).await,
+            Some(GitHubSubcommand::Install(args)) => run_install(args).await,
+            Some(GitHubSubcommand::Run(args)) => run_github_agent(args).await,
+            Some(GitHubSubcommand::Status(args)) => run_status(args).await,
+            Some(GitHubSubcommand::Uninstall(args)) => run_uninstall(args).await,
+            Some(GitHubSubcommand::Update(args)) => run_update(args).await,
+            None => {
+                // Show help when no subcommand is provided
+                println!("Cortex GitHub Integration");
+                println!("{}", "=".repeat(50));
+                println!();
+                println!("Available subcommands:");
+                println!("  install    Install GitHub Actions workflow for CI/CD automation");
+                println!("  run        Run GitHub agent in Actions context");
+                println!("  status     Check GitHub Actions installation status");
+                println!("  uninstall  Remove the Cortex GitHub workflow");
+                println!("  update     Update the workflow to the latest version");
+                println!();
+                println!("Run 'cortex github <subcommand> --help' for more information.");
+                Ok(())
+            }
         }
     }
 }
@@ -241,22 +256,33 @@ async fn run_install(args: InstallArgs) -> Result<()> {
 async fn run_github_agent(args: RunArgs) -> Result<()> {
     use cortex_engine::github::{GitHubEvent, parse_event};
 
-    let token = args.token.ok_or_else(|| {
-        anyhow::anyhow!("GitHub token required. Set GITHUB_TOKEN env var or use --token")
-    })?;
+    // Try to get token from argument, then environment variable
+    // For dry-run mode or read-only operations on public repos, token is optional
+    let token = args
+        .token
+        .clone()
+        .or_else(|| std::env::var("GITHUB_TOKEN").ok());
 
-    let repository = args.repository.ok_or_else(|| {
-        anyhow::anyhow!(
-            "GitHub repository required. Set GITHUB_REPOSITORY env var or use --repository"
-        )
-    })?;
+    let repository = args
+        .repository
+        .clone()
+        .or_else(|| std::env::var("GITHUB_REPOSITORY").ok())
+        .ok_or_else(|| {
+            anyhow::anyhow!(
+                "GitHub repository required. Set GITHUB_REPOSITORY env var or use --repository"
+            )
+        })?;
 
     // Parse the event payload
-    let event_path = args.event_path.ok_or_else(|| {
-        anyhow::anyhow!(
-            "Event payload path required. Set GITHUB_EVENT_PATH env var or use --event-path"
-        )
-    })?;
+    let event_path = args
+        .event_path
+        .clone()
+        .or_else(|| std::env::var("GITHUB_EVENT_PATH").ok().map(PathBuf::from))
+        .ok_or_else(|| {
+            anyhow::anyhow!(
+                "Event payload path required. Set GITHUB_EVENT_PATH env var or use --event-path"
+            )
+        })?;
 
     let event_content = std::fs::read_to_string(&event_path)
         .with_context(|| format!("Failed to read event file: {}", event_path.display()))?;
@@ -279,6 +305,20 @@ async fn run_github_agent(args: RunArgs) -> Result<()> {
         print_event_summary(&event);
         return Ok(());
     }
+
+    // For non-dry-run mode, token is required for write operations
+    let token = match token {
+        Some(t) => t,
+        None => {
+            bail!(
+                "GitHub token required for executing actions.\n\n\
+                You can provide a token via:\n  \
+                • --token <TOKEN>\n  \
+                • GITHUB_TOKEN environment variable\n\n\
+                For read-only operations on public repos, use --dry-run to preview without a token."
+            );
+        }
+    };
 
     // Execute the appropriate agent based on event type
     match event {

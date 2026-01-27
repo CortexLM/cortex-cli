@@ -51,17 +51,31 @@ impl ImportCommand {
             .ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
 
         // Read the export data
-        let (json_content, is_from_url) =
-            if self.source.starts_with("http://") || self.source.starts_with("https://") {
-                // Fetch from URL
-                (fetch_url(&self.source).await?, true)
-            } else {
-                // Read from local file
-                let path = PathBuf::from(&self.source);
-                let content = std::fs::read_to_string(&path)
-                    .with_context(|| format!("Failed to read file: {}", path.display()))?;
-                (content, false)
-            };
+        let (json_content, is_from_url) = if self.source.starts_with("http://")
+            || self.source.starts_with("https://")
+        {
+            // Fetch from URL
+            (fetch_url(&self.source).await?, true)
+        } else if self.source == "-" {
+            // Read from stdin
+            use std::io::{self, Read};
+            let mut content = String::new();
+            io::stdin()
+                .read_to_string(&mut content)
+                .with_context(|| "Failed to read from stdin")?;
+            if content.trim().is_empty() {
+                bail!(
+                    "No input received from stdin. Please provide JSON content via stdin.\n\nExample: cat session.json | cortex import -"
+                );
+            }
+            (content, false)
+        } else {
+            // Read from local file
+            let path = PathBuf::from(&self.source);
+            let content = std::fs::read_to_string(&path)
+                .with_context(|| format!("Failed to read file: {}", path.display()))?;
+            (content, false)
+        };
 
         // Parse the export with helpful error messages
         let export: SessionExport = serde_json::from_str(&json_content).map_err(|e| {

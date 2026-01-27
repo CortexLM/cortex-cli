@@ -294,7 +294,9 @@ pub struct ListArgs {
 #[derive(Debug, Parser)]
 pub struct GetArgs {
     /// Name of the MCP server to display.
-    pub name: String,
+    #[arg(required = true, value_name = "NAME")]
+    #[arg(help = "Name of the MCP server to display")]
+    pub name: Option<String>,
 
     /// Output the server configuration as JSON.
     #[arg(long)]
@@ -316,7 +318,9 @@ Without '--', arguments like '-v' or '-m' may be interpreted as cortex flags."
 )]
 pub struct AddArgs {
     /// Name for the MCP server configuration.
-    pub name: String,
+    #[arg(required = true, value_name = "NAME")]
+    #[arg(help = "Name for the MCP server configuration")]
+    pub name: Option<String>,
 
     /// Overwrite existing server configuration if it exists.
     #[arg(long, short = 'f')]
@@ -376,7 +380,9 @@ pub struct AddMcpStreamableHttpArgs {
 #[derive(Debug, Parser)]
 pub struct RemoveArgs {
     /// Name of the MCP server configuration to remove.
-    pub name: String,
+    #[arg(required = true, value_name = "NAME")]
+    #[arg(help = "Name of the MCP server configuration to remove")]
+    pub name: Option<String>,
 
     /// Skip confirmation prompt.
     /// Aliases: --force, -f (for compatibility)
@@ -607,8 +613,12 @@ async fn run_list(args: ListArgs) -> Result<()> {
 }
 
 async fn run_get(args: GetArgs) -> Result<()> {
-    let server = get_mcp_server(&args.name)?
-        .ok_or_else(|| anyhow::anyhow!("No MCP server named '{}' found", args.name))?;
+    let name = args.name.ok_or_else(|| {
+        anyhow::anyhow!("Please provide a server name.\n\nUsage: cortex mcp get <NAME>\n\nUse 'cortex mcp list' to see available servers.")
+    })?;
+
+    let server = get_mcp_server(&name)?
+        .ok_or_else(|| anyhow::anyhow!("No MCP server named '{}' found", name))?;
 
     if args.json {
         let json = serde_json::to_string_pretty(&server)?;
@@ -616,7 +626,7 @@ async fn run_get(args: GetArgs) -> Result<()> {
         return Ok(());
     }
 
-    println!("MCP Server: {}", args.name);
+    println!("MCP Server: {}", name);
     println!("{}", "=".repeat(40));
 
     let enabled = server
@@ -704,7 +714,7 @@ async fn run_get(args: GetArgs) -> Result<()> {
         if transport_type == "http" {
             if let Some(url) = transport.get("url").and_then(|v| v.as_str()) {
                 println!("\nOAuth Status:");
-                match get_auth_status_for_display(&args.name, url).await {
+                match get_auth_status_for_display(&name, url).await {
                     Ok(status) => println!("  {status}"),
                     Err(_) => println!("  Unknown"),
                 }
@@ -721,6 +731,10 @@ async fn run_add(args: AddArgs) -> Result<()> {
         force,
         transport_args,
     } = args;
+
+    let name = name.ok_or_else(|| {
+        anyhow::anyhow!("Please provide a server name.\n\nUsage: cortex mcp add <NAME> (--url <URL> | -- <COMMAND>...)\n\nExamples:\n  cortex mcp add myserver -- npx @example/server\n  cortex mcp add myapi --url https://example.com/mcp")
+    })?;
 
     validate_server_name(&name)?;
 
@@ -962,6 +976,10 @@ url = "{url_escaped}"
 
 async fn run_remove(args: RemoveArgs) -> Result<()> {
     let RemoveArgs { name, yes } = args;
+
+    let name = name.ok_or_else(|| {
+        anyhow::anyhow!("Please provide a server name.\n\nUsage: cortex mcp remove <NAME>\n\nUse 'cortex mcp list' to see available servers.")
+    })?;
 
     validate_server_name(&name)?;
 

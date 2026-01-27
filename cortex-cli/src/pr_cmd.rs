@@ -56,8 +56,8 @@ fn validate_refspec(refspec: &str) -> Result<()> {
 /// Pull Request CLI.
 #[derive(Debug, Parser)]
 pub struct PrCli {
-    /// PR number to checkout.
-    pub number: u64,
+    /// PR number to checkout. If not provided, attempts to detect the PR for the current branch.
+    pub number: Option<u64>,
 
     /// Path to the repository root (defaults to current directory).
     #[arg(short, long)]
@@ -102,17 +102,46 @@ impl PrCli {
     }
 }
 
+/// Get the current git branch name.
+fn get_current_branch() -> Result<String> {
+    let output = Command::new("git")
+        .args(["rev-parse", "--abbrev-ref", "HEAD"])
+        .output()
+        .context("Failed to get current branch")?;
+
+    if !output.status.success() {
+        bail!("Failed to get current branch");
+    }
+
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+/// Try to find a PR for the current branch using gh CLI.
+fn find_pr_for_current_branch() -> Result<Option<u64>> {
+    // Try using gh CLI to find PR for current branch
+    let output = Command::new("gh")
+        .args(["pr", "view", "--json", "number"])
+        .output();
+
+    match output {
+        Ok(out) if out.status.success() => {
+            let json_str = String::from_utf8_lossy(&out.stdout);
+            if let Ok(json) = serde_json::from_str::<serde_json::Value>(&json_str) {
+                if let Some(num) = json.get("number").and_then(|n| n.as_u64()) {
+                    return Ok(Some(num));
+                }
+            }
+            Ok(None)
+        }
+        _ => Ok(None),
+    }
+}
+
 /// Checkout a pull request branch.
 async fn run_pr_checkout(args: PrCli) -> Result<()> {
     use cortex_engine::github::GitHubClient;
 
     let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
-    let pr_number = args.number;
-
-    // Validate PR number is positive
-    if pr_number == 0 {
-        bail!("Error: PR number must be a positive integer");
-    }
 
     // Change to repo directory
     std::env::set_current_dir(&repo_path)
@@ -122,6 +151,44 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     if !repo_path.join(".git").exists() {
         bail!("Not a git repository. Run this command from a git repository root.");
     }
+
+    // Determine PR number - either from argument or by detecting current branch
+    let pr_number = match args.number {
+        Some(num) => {
+            // Validate PR number is positive
+            if num == 0 {
+                bail!("Error: PR number must be a positive integer");
+            }
+            num
+        }
+        None => {
+            // Try to detect PR for current branch
+            let current_branch = get_current_branch()?;
+            println!(
+                "No PR number provided. Checking for PR on branch '{}'...",
+                current_branch
+            );
+
+            match find_pr_for_current_branch()? {
+                Some(num) => {
+                    println!("Found PR #{} for current branch.\n", num);
+                    num
+                }
+                None => {
+                    bail!(
+                        "Please provide a PR number.\n\n\
+                        Usage: cortex pr <NUMBER>\n\n\
+                        Examples:\n  \
+                        cortex pr 123           # Checkout PR #123\n  \
+                        cortex pr 123 --info    # Show PR info without checkout\n  \
+                        cortex pr 123 --diff    # Show PR diff\n\n\
+                        Tip: If you have GitHub CLI (gh) installed, running 'cortex pr' on a branch\n\
+                        with an open PR will automatically detect and show that PR."
+                    );
+                }
+            }
+        }
+    };
 
     // Get the remote URL to determine owner/repo
     let remote_url = get_git_remote_url()?;

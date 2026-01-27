@@ -708,7 +708,7 @@ struct ConfigUnsetArgs {
 #[derive(Args)]
 struct SandboxArgs {
     #[command(subcommand)]
-    cmd: SandboxCommand,
+    cmd: Option<SandboxCommand>,
 }
 
 /// Sandbox subcommands.
@@ -1002,14 +1002,27 @@ async fn main() -> Result<()> {
             }
         }
         Some(Commands::Sandbox(sandbox_args)) => match sandbox_args.cmd {
-            SandboxCommand::Macos(cmd) => {
+            Some(SandboxCommand::Macos(cmd)) => {
                 cortex_cli::debug_sandbox::run_command_under_seatbelt(cmd, None).await
             }
-            SandboxCommand::Linux(cmd) => {
+            Some(SandboxCommand::Linux(cmd)) => {
                 cortex_cli::debug_sandbox::run_command_under_landlock(cmd, None).await
             }
-            SandboxCommand::Windows(cmd) => {
+            Some(SandboxCommand::Windows(cmd)) => {
                 cortex_cli::debug_sandbox::run_command_under_windows(cmd, None).await
+            }
+            None => {
+                // Show help when no subcommand is provided
+                println!("Cortex Sandbox Commands");
+                println!("{}", "=".repeat(50));
+                println!();
+                println!("Available subcommands:");
+                println!("  macos    Run a command under Seatbelt (macOS only)");
+                println!("  linux    Run a command under Landlock+seccomp (Linux only)");
+                println!("  windows  Run a command under Windows restricted token");
+                println!();
+                println!("Run 'cortex sandbox <subcommand> --help' for more information.");
+                Ok(())
             }
         },
         Some(Commands::Resume(resume_cli)) => run_resume(resume_cli).await,
