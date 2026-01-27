@@ -81,6 +81,7 @@ members = [
     # CLI - TUI
     "cortex-core",
     "cortex-tui",
+    "cortex-tui-capture",
     
     # CLI - Auto-Update
     "cortex-update",
@@ -195,6 +196,7 @@ cortex-commands = { path = "cortex-commands" }
 cortex-storage = { path = "cortex-storage" }
 cortex-core = { path = "cortex-core" }
 cortex-tui = { path = "cortex-tui" }
+cortex-tui-capture = { path = "cortex-tui-capture" }
 cortex-update = { path = "cortex-update" }
 cortex-lsp = { path = "cortex-lsp" }
 cortex-snapshot = { path = "cortex-snapshot" }
