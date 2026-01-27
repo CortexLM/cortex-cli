@@ -118,21 +118,34 @@ impl UpgradeCli {
         };
 
         // Display update info
-        if info.current_version == info.latest_version && !self.force {
-            println!("\n✓ You are already on version v{}", info.latest_version);
+        // Check if versions are the same (or if current is already newer for downgrades)
+        let version_cmp = semver_compare(&info.current_version, &info.latest_version);
+
+        if version_cmp == 0 && !self.force {
+            println!(
+                "\n✓ You are already on v{} ({} channel). No upgrade needed.",
+                info.latest_version, self.channel
+            );
+            println!("  Use --force to reinstall the same version.");
             return Ok(());
         }
 
-        let is_upgrade = semver_compare(&info.current_version, &info.latest_version) < 0;
+        let is_upgrade = version_cmp < 0;
         if is_upgrade {
             println!(
-                "\n→ Update available: v{} → v{}",
-                info.current_version, info.latest_version
+                "\n→ Update available: v{} → v{} ({} channel)",
+                info.current_version, info.latest_version, self.channel
+            );
+        } else if version_cmp == 0 {
+            // Force reinstall case
+            println!(
+                "\n⟳ Reinstalling v{} ({} channel) (--force)",
+                info.latest_version, self.channel
             );
         } else {
             println!(
-                "\n↓ Downgrade requested: v{} → v{}",
-                info.current_version, info.latest_version
+                "\n↓ Downgrade requested: v{} → v{} ({} channel)",
+                info.current_version, info.latest_version, self.channel
             );
         }
 
