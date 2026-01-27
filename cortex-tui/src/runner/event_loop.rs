@@ -9062,6 +9062,14 @@ impl EventLoop {
                 }
             }
 
+            MouseAction::TripleClick { x, y } => {
+                // Triple-click selects the entire line
+                if let Some(zone_id) = self.click_zones.find(x, y) {
+                    self.handle_triple_click(zone_id)?;
+                    self.render(terminal)?;
+                }
+            }
+
             MouseAction::Scroll { x, y, delta } => {
                 if let Some(zone_id) = self.click_zones.find(x, y) {
                     self.handle_scroll(zone_id, delta);
@@ -9439,6 +9447,29 @@ impl EventLoop {
                 self.app_state.set_focus(FocusTarget::Input);
                 // Select word at cursor position
                 self.app_state.input.select_word_at_cursor();
+            }
+
+            _ => {}
+        }
+
+        Ok(())
+    }
+
+    /// Handles a triple-click on a click zone (line selection).
+    fn handle_triple_click(&mut self, zone_id: ClickZoneId) -> Result<()> {
+        match zone_id {
+            // Triple-click on message or chat area - select entire line
+            ClickZoneId::MessageItem(_) | ClickZoneId::ChatArea => {
+                // Line selection would require access to the rendered buffer
+                // For now, log the action
+                tracing::debug!("Triple-click in chat area - line selection requested");
+            }
+
+            // Triple-click on input selects the entire current line
+            ClickZoneId::InputField => {
+                self.app_state.set_focus(FocusTarget::Input);
+                // Select entire line at cursor position
+                self.app_state.input.select_current_line();
             }
 
             _ => {}

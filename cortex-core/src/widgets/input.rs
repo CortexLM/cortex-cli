@@ -30,6 +30,16 @@ use tui_textarea::TextArea;
 /// // Submit and get text
 /// let text = input.submit();
 /// ```
+/// Editing mode for the input widget.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum EditingMode {
+    /// Insert mode (default): New characters are inserted at cursor position.
+    #[default]
+    Insert,
+    /// Overwrite mode: New characters replace existing characters at cursor position.
+    Overwrite,
+}
+
 pub struct CortexInput<'a> {
     textarea: TextArea<'a>,
     history: Vec<String>,
@@ -37,6 +47,8 @@ pub struct CortexInput<'a> {
     placeholder: Option<String>,
     focused: bool,
     multiline: bool,
+    /// Current editing mode (insert or overwrite).
+    editing_mode: EditingMode,
 }
 
 impl Default for CortexInput<'_> {
@@ -58,6 +70,7 @@ impl<'a> CortexInput<'a> {
             placeholder: None,
             focused: false,
             multiline: false,
+            editing_mode: EditingMode::Insert,
         };
         input.apply_theme();
         input
@@ -155,9 +168,7 @@ impl<'a> CortexInput<'a> {
 
             // Insert key: Toggle insert/overwrite mode
             (KeyCode::Insert, KeyModifiers::NONE) => {
-                // tui-textarea doesn't support overwrite mode natively,
-                // but we acknowledge the key event to prevent it from being ignored
-                // Future enhancement: implement overwrite mode tracking
+                self.toggle_editing_mode();
                 true
             }
 
@@ -185,16 +196,26 @@ impl<'a> CortexInput<'a> {
                 true
             }
 
+            // Character input - handle overwrite mode
+            (KeyCode::Char(c), KeyModifiers::NONE | KeyModifiers::SHIFT) => {
+                if self.editing_mode == EditingMode::Overwrite {
+                    // In overwrite mode, delete the character at cursor before inserting
+                    self.textarea.delete_char();
+                }
+                // Insert the character
+                let input: tui_textarea::Input = key.into();
+                self.textarea.input(input);
+                self.history_index = None;
+                true
+            }
+
             // Let tui-textarea handle everything else
             _ => {
                 // Convert crossterm KeyEvent to tui-textarea Input
                 let input: tui_textarea::Input = key.into();
                 self.textarea.input(input);
                 // Reset history index when user types
-                if matches!(
-                    key.code,
-                    KeyCode::Char(_) | KeyCode::Backspace | KeyCode::Delete
-                ) {
+                if matches!(key.code, KeyCode::Backspace | KeyCode::Delete) {
                     self.history_index = None;
                 }
                 true
@@ -501,6 +522,58 @@ impl<'a> CortexInput<'a> {
                 self.textarea.move_cursor(tui_textarea::CursorMove::Forward);
             }
         }
+    }
+
+    /// Returns the current editing mode.
+    pub fn editing_mode(&self) -> EditingMode {
+        self.editing_mode
+    }
+
+    /// Sets the editing mode.
+    pub fn set_editing_mode(&mut self, mode: EditingMode) {
+        self.editing_mode = mode;
+    }
+
+    /// Toggles between insert and overwrite editing modes.
+    pub fn toggle_editing_mode(&mut self) {
+        self.editing_mode = match self.editing_mode {
+            EditingMode::Insert => EditingMode::Overwrite,
+            EditingMode::Overwrite => EditingMode::Insert,
+        };
+    }
+
+    /// Select the entire current line.
+    ///
+    /// This is typically called on triple-click. It selects all text
+    /// on the current line (including any leading/trailing whitespace).
+    pub fn select_current_line(&mut self) {
+        let text = self.text();
+        let (row, _) = self.textarea.cursor();
+
+        // Get the current line
+        let lines: Vec<&str> = text.lines().collect();
+        if row >= lines.len() {
+            return;
+        }
+
+        let line = lines[row];
+        let line_len = line.chars().count();
+
+        if line_len == 0 {
+            return;
+        }
+
+        // Cancel any existing selection
+        self.textarea.cancel_selection();
+
+        // Move cursor to start of line
+        self.textarea.move_cursor(tui_textarea::CursorMove::Head);
+
+        // Start selection
+        self.textarea.start_selection();
+
+        // Move to end of line
+        self.textarea.move_cursor(tui_textarea::CursorMove::End);
     }
 }
 
