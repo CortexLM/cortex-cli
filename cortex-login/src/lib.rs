@@ -300,25 +300,50 @@ pub fn logout(cortex_home: &Path, mode: CredentialsStoreMode) -> Result<bool> {
 ///
 /// Tries keyring first, falls back to encrypted file if keyring fails.
 /// Returns the storage mode that was actually used.
+///
+/// # Windows Note
+/// On Windows, the Credential Manager has a 2560-byte limit per credential.
+/// Large OAuth tokens are automatically split into chunks. If chunking still
+/// fails (e.g., due to permissions), the function falls back to encrypted file storage.
 pub fn save_auth_with_fallback(
     cortex_home: &Path,
     data: &SecureAuthData,
 ) -> Result<CredentialsStoreMode> {
+    tracing::debug!(
+        mode = ?data.mode,
+        cortex_home = %cortex_home.display(),
+        "Attempting to save credentials with fallback support"
+    );
+
     // Try keyring first
     match save_to_keyring(data) {
         Ok(()) => {
-            tracing::debug!("Credentials saved to keyring");
+            tracing::info!("Credentials saved to system keyring successfully");
             return Ok(CredentialsStoreMode::Keyring);
         }
         Err(e) => {
+            // Log detailed error for debugging
             tracing::warn!(
                 error = %e,
-                "Keyring unavailable, falling back to encrypted file storage"
+                error_debug = ?e,
+                "Keyring save failed, will attempt encrypted file fallback"
+            );
+
+            // On Windows, provide more specific guidance
+            #[cfg(target_os = "windows")]
+            tracing::info!(
+                "Windows Credential Manager may have failed due to permissions or size limits. \
+                 Trying encrypted file storage as fallback."
             );
         }
     }
 
     // Fallback to encrypted file
+    tracing::debug!(
+        path = %cortex_home.display(),
+        "Attempting encrypted file storage fallback"
+    );
+
     match save_to_encrypted_file(cortex_home, data) {
         Ok(()) => {
             tracing::info!(
@@ -328,22 +353,33 @@ pub fn save_auth_with_fallback(
             return Ok(CredentialsStoreMode::EncryptedFile);
         }
         Err(e) => {
-            tracing::error!(error = %e, "Failed to save to encrypted file");
+            tracing::error!(
+                error = %e,
+                error_debug = ?e,
+                path = %cortex_home.display(),
+                "Failed to save to encrypted file"
+            );
         }
     }
 
     // Both failed - provide helpful error message
-    Err(anyhow::anyhow!(
-        "Failed to save credentials. Keyring is unavailable and encrypted file storage failed.\n\
+    let error_msg = format!(
+        "Failed to save credentials. Both keyring and encrypted file storage failed.\n\
          \n\
          Possible solutions:\n\
          1. Set CORTEX_API_KEY environment variable instead\n\
-         2. On Linux: Install and start a secret service (gnome-keyring, kwallet)\n\
-         3. On headless systems: Ensure {} directory is writable\n\
+         2. On Windows: Run as administrator or check Credential Manager permissions\n\
+         3. On Linux: Install and start a secret service (gnome-keyring, kwallet)\n\
+         4. Ensure {} directory exists and is writable\n\
          \n\
-         For CI/CD environments, use: export CORTEX_API_KEY=your-api-key",
+         For CI/CD environments, use: export CORTEX_API_KEY=your-api-key\n\
+         \n\
+         Run with --log-level trace for detailed error information.",
         cortex_home.display()
-    ))
+    );
+
+    tracing::error!("{}", error_msg);
+    Err(anyhow::anyhow!("{}", error_msg))
 }
 
 /// Load authentication data with automatic fallback.
@@ -679,30 +715,64 @@ pub fn load_from_keyring() -> Result<Option<SecureAuthData>> {
 /// On Windows, this function automatically splits large credentials (like OAuth JWT tokens)
 /// into multiple chunks to work around the 2560-byte BLOB size limit in Windows Credential Manager.
 fn save_to_keyring(data: &SecureAuthData) -> Result<()> {
+    tracing::debug!(
+        mode = ?data.mode,
+        has_api_key = data.api_key.is_some(),
+        has_access_token = data.access_token.is_some(),
+        has_refresh_token = data.refresh_token.is_some(),
+        "Attempting to save credentials to system keyring"
+    );
+
     // Save secrets (using chunked saving for Windows compatibility)
     if let Some(ref api_key) = data.api_key {
+        let key_len = api_key.expose_secret().len();
+        tracing::debug!(key = KEYRING_KEY_API, size = key_len, "Saving API key");
         save_credential_chunked(KEYRING_KEY_API, api_key.expose_secret())
             .context("Failed to save API key to keyring")?;
+        tracing::debug!(key = KEYRING_KEY_API, "API key saved successfully");
     }
 
     if let Some(ref access_token) = data.access_token {
+        let token_len = access_token.expose_secret().len();
+        tracing::debug!(
+            key = KEYRING_KEY_ACCESS,
+            size = token_len,
+            "Saving access token"
+        );
         save_credential_chunked(KEYRING_KEY_ACCESS, access_token.expose_secret())
             .context("Failed to save access token to keyring")?;
+        tracing::debug!(key = KEYRING_KEY_ACCESS, "Access token saved successfully");
     }
 
     if let Some(ref refresh_token) = data.refresh_token {
+        let token_len = refresh_token.expose_secret().len();
+        tracing::debug!(
+            key = KEYRING_KEY_REFRESH,
+            size = token_len,
+            "Saving refresh token"
+        );
         save_credential_chunked(KEYRING_KEY_REFRESH, refresh_token.expose_secret())
             .context("Failed to save refresh token to keyring")?;
+        tracing::debug!(
+            key = KEYRING_KEY_REFRESH,
+            "Refresh token saved successfully"
+        );
     }
 
     // Save metadata (always small enough to fit in a single entry)
     let metadata = data.to_metadata();
     let metadata_json = serde_json::to_string(&metadata).context("Failed to serialize metadata")?;
+    tracing::debug!(
+        key = KEYRING_KEY_METADATA,
+        size = metadata_json.len(),
+        "Saving metadata"
+    );
 
     get_keyring_entry(KEYRING_KEY_METADATA)?
         .set_password(&metadata_json)
         .context("Failed to save metadata to keyring")?;
 
+    tracing::debug!("All credentials saved successfully to keyring");
     Ok(())
 }
 

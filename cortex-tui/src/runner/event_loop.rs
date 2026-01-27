@@ -4706,7 +4706,7 @@ impl EventLoop {
 
     /// Starts polling for login token after device code is received.
     fn start_login_polling(&mut self, device_code: String) {
-        use cortex_login::{CredentialsStoreMode, SecureAuthData, save_auth};
+        use cortex_login::{SecureAuthData, save_auth_with_fallback};
 
         const API_BASE_URL: &str = "https://api.cortex.foundation";
 
@@ -4768,8 +4768,11 @@ impl EventLoop {
                             Some(expires_at),
                         );
 
-                        match save_auth(&cortex_home, &auth_data, CredentialsStoreMode::default()) {
-                            Ok(()) => {
+                        // Use save_auth_with_fallback for automatic keyring -> encrypted file fallback
+                        // This handles Windows Credential Manager limitations gracefully
+                        match save_auth_with_fallback(&cortex_home, &auth_data) {
+                            Ok(mode) => {
+                                tracing::info!("Auth credentials saved using {:?} storage", mode);
                                 let _ = tx
                                     .send(crate::events::ToolEvent::Completed {
                                         id: "login_poll".to_string(),
@@ -4846,7 +4849,9 @@ impl EventLoop {
     /// This displays the verification URL and user code in the chat BEFORE attempting
     /// to open a browser, providing a fallback for environments where browser opening fails.
     async fn handle_auth_login(&mut self) {
-        use cortex_login::{CredentialsStoreMode, SecureAuthData, load_auth, save_auth};
+        use cortex_login::{
+            CredentialsStoreMode, SecureAuthData, load_auth, save_auth_with_fallback,
+        };
 
         const API_BASE_URL: &str = "https://api.cortex.foundation";
         const AUTH_BASE_URL: &str = "https://auth.cortex.foundation";
@@ -5009,25 +5014,41 @@ impl EventLoop {
                             Some(expires_at),
                         );
 
-                        if save_auth(
-                            &cortex_home_clone,
-                            &auth_data,
-                            CredentialsStoreMode::default(),
-                        )
-                        .is_ok()
-                        {
-                            tracing::info!("Login successful");
-                            let _ = tx
-                                .send(crate::events::ToolEvent::Completed {
-                                    id: "login".to_string(),
-                                    name: "login".to_string(),
-                                    output: "Login successful! You are now authenticated."
-                                        .to_string(),
-                                    success: true,
-                                    duration: std::time::Duration::from_secs(0),
-                                })
-                                .await;
-                            return;
+                        // Use save_auth_with_fallback for automatic keyring -> encrypted file fallback
+                        // This handles Windows Credential Manager limitations gracefully
+                        match save_auth_with_fallback(&cortex_home_clone, &auth_data) {
+                            Ok(mode) => {
+                                tracing::info!(
+                                    "Login successful, credentials saved using {:?} storage",
+                                    mode
+                                );
+                                let _ = tx
+                                    .send(crate::events::ToolEvent::Completed {
+                                        id: "login".to_string(),
+                                        name: "login".to_string(),
+                                        output: "Login successful! You are now authenticated."
+                                            .to_string(),
+                                        success: true,
+                                        duration: std::time::Duration::from_secs(0),
+                                    })
+                                    .await;
+                                return;
+                            }
+                            Err(e) => {
+                                tracing::error!("Login failed: Could not save credentials: {}", e);
+                                let _ = tx
+                                    .send(crate::events::ToolEvent::Failed {
+                                        id: "login".to_string(),
+                                        name: "login".to_string(),
+                                        error: format!(
+                                            "Login failed: Could not save credentials: {}",
+                                            e
+                                        ),
+                                        duration: std::time::Duration::from_secs(0),
+                                    })
+                                    .await;
+                                return;
+                            }
                         }
                     }
                     continue;
