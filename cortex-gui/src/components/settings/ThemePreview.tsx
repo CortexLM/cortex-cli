@@ -1,7 +1,7 @@
 import { createSignal, createMemo, onCleanup, For, Show, batch } from "solid-js";
+import type { Theme } from "@/context/ThemeContext";
 import {
   useTheme,
-  Theme,
   DEFAULT_DARK_COLORS,
   DEFAULT_LIGHT_COLORS,
 } from "@/context/ThemeContext";
