@@ -1248,7 +1248,8 @@ impl AppState {
         // Clear any partial text segment that might have incomplete line wrapping
         // The typewriter will regenerate content on the next render
         if let Some(ref mut tw) = self.typewriter {
-            tw.reset_animation();
+            // Reset the typewriter text - it will be regenerated on next render
+            tw.set_text(String::new());
         }
 
         // Re-pin to bottom if we were following the stream

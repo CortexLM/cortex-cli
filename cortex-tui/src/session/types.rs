@@ -380,6 +380,10 @@ pub struct SessionSummary {
     pub message_count: u32,
     /// Whether archived.
     pub archived: bool,
+    /// Total input tokens used.
+    pub total_input_tokens: i64,
+    /// Total output tokens used.
+    pub total_output_tokens: i64,
 }
 
 impl From<&SessionMeta> for SessionSummary {
@@ -393,6 +397,8 @@ impl From<&SessionMeta> for SessionSummary {
             updated_at: meta.updated_at,
             message_count: meta.message_count,
             archived: meta.archived,
+            total_input_tokens: meta.total_input_tokens,
+            total_output_tokens: meta.total_output_tokens,
         }
     }
 }
@@ -419,6 +425,66 @@ impl SessionSummary {
         } else {
             self.updated_at.format("%b %d").to_string()
         }
+    }
+
+    /// Calculates the session duration (time between created_at and updated_at).
+    /// Returns duration in a human-readable format.
+    pub fn duration(&self) -> String {
+        let diff = self.updated_at.signed_duration_since(self.created_at);
+
+        if diff.num_seconds() < 60 {
+            format!("{}s", diff.num_seconds())
+        } else if diff.num_minutes() < 60 {
+            format!("{}m", diff.num_minutes())
+        } else if diff.num_hours() < 24 {
+            let hours = diff.num_hours();
+            let mins = diff.num_minutes() % 60;
+            if mins > 0 {
+                format!("{}h {}m", hours, mins)
+            } else {
+                format!("{}h", hours)
+            }
+        } else {
+            let days = diff.num_days();
+            let hours = diff.num_hours() % 24;
+            if hours > 0 {
+                format!("{}d {}h", days, hours)
+            } else {
+                format!("{}d", days)
+            }
+        }
+    }
+
+    /// Calculates estimated cost based on token usage.
+    /// Uses default pricing of $3/1M input tokens and $15/1M output tokens (Claude pricing).
+    /// Returns cost in USD.
+    pub fn estimated_cost(&self) -> f64 {
+        // Default pricing (per 1M tokens) - can be overridden via config
+        const INPUT_PRICE_PER_MILLION: f64 = 3.0;
+        const OUTPUT_PRICE_PER_MILLION: f64 = 15.0;
+
+        let input_cost = (self.total_input_tokens as f64 / 1_000_000.0) * INPUT_PRICE_PER_MILLION;
+        let output_cost =
+            (self.total_output_tokens as f64 / 1_000_000.0) * OUTPUT_PRICE_PER_MILLION;
+
+        input_cost + output_cost
+    }
+
+    /// Formats estimated cost for display.
+    pub fn format_cost(&self) -> String {
+        let cost = self.estimated_cost();
+        if cost < 0.01 {
+            format!("${:.4}", cost)
+        } else if cost < 1.0 {
+            format!("${:.3}", cost)
+        } else {
+            format!("${:.2}", cost)
+        }
+    }
+
+    /// Gets total tokens used.
+    pub fn total_tokens(&self) -> i64 {
+        self.total_input_tokens + self.total_output_tokens
     }
 }
 

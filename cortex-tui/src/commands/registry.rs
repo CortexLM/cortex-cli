@@ -225,6 +225,46 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         false,
     ));
 
+    // Direct clipboard paste command (#3087)
+    registry.register(CommandDef::new(
+        "paste",
+        &["pb"],
+        "Paste text from clipboard into input",
+        "/paste",
+        CommandCategory::General,
+        false,
+    ));
+
+    // Prompt macros (#3085)
+    registry.register(CommandDef::new(
+        "macro",
+        &["macros"],
+        "Save or use prompt macros",
+        "/macro [save|list|delete|use] [name] [content]",
+        CommandCategory::General,
+        true,
+    ));
+
+    // Configuration validation (#3090)
+    registry.register(CommandDef::new(
+        "validate-config",
+        &["check-config"],
+        "Validate configuration file without running other commands",
+        "/validate-config [config-path]",
+        CommandCategory::General,
+        true,
+    ));
+
+    // Open external editor for long prompts (#3086)
+    registry.register(CommandDef::new(
+        "editor",
+        &["edit", "vi"],
+        "Open $EDITOR for composing long prompts",
+        "/editor",
+        CommandCategory::General,
+        false,
+    ));
+
     registry.register(CommandDef::new(
         "theme",
         &[],
@@ -485,6 +525,26 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         &["rm"],
         "Delete a session",
         "/delete [session-id]",
+        CommandCategory::Session,
+        true,
+    ));
+
+    // Branch from specific history point (#3081)
+    registry.register(CommandDef::new(
+        "branch-at",
+        &["fork-at"],
+        "Create branch from specific message in history",
+        "/branch-at <message-index>",
+        CommandCategory::Session,
+        true,
+    ));
+
+    // Edit previous message (#3088)
+    registry.register(CommandDef::new(
+        "edit-message",
+        &["edit-msg", "em"],
+        "Edit and resend a previous message",
+        "/edit-message [message-index]",
         CommandCategory::Session,
         true,
     ));
