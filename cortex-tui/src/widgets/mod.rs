@@ -15,14 +15,17 @@
 //! - [`ApprovalOverlay`](approval_overlay::ApprovalOverlay) - Approval overlay for agent actions
 //! - [`FormModal`](form::FormModal) - Generic form modal for user input
 //! - [`ActionBar`](action_bar::ActionBar) - Reusable action bar for modal footers
+//! - [`BacktrackOverlay`](backtrack_overlay::BacktrackOverlay) - Session rewind overlay
 
 pub mod action_bar;
 pub mod approval_overlay;
 pub mod autocomplete;
+pub mod backtrack_overlay;
 pub mod command_palette;
 pub mod form;
 pub mod help_browser;
 pub mod key_hints;
+pub mod mention_popup;
 pub mod model_picker;
 // pub mod provider_picker; // REMOVED (single Cortex provider)
 pub mod selection_list;
@@ -35,12 +38,14 @@ pub use approval_overlay::{
     ApprovalDecision, ApprovalOverlay, ApprovalRequest, ChangeType, FileChange,
 };
 pub use autocomplete::{AutocompletePopup, MentionType, filter_mentions};
+pub use backtrack_overlay::BacktrackOverlay;
 pub use command_palette::{CommandPalette, CommandPaletteState, PaletteItem, RecentType};
 pub use form::{FieldKind, FormField, FormModal, FormModalColors, FormState};
 pub use help_browser::{
     HelpBrowser, HelpBrowserState, HelpContent, HelpFocus, HelpSection, get_help_sections,
 };
 pub use key_hints::{HintContext, KeyHints};
+pub use mention_popup::MentionPopup;
 pub use model_picker::{ModelItem, ModelPicker, ModelPickerState};
 // pub use provider_picker::{PickerFocus, ProviderItem, ProviderPicker, ProviderPickerState}; // REMOVED (single Cortex provider)
 pub use selection_list::{SelectionItem, SelectionList, SelectionResult};

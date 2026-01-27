@@ -152,6 +152,24 @@ pub enum KeyAction {
     /// Execute a slash command.
     ExecuteSlashCommand(String),
 
+    // === Backtracking ===
+    /// Open the backtrack overlay (rewind session).
+    OpenBacktrack,
+    /// Confirm backtrack selection.
+    ConfirmBacktrack,
+    /// Cancel backtrack and close overlay.
+    CancelBacktrack,
+    /// Navigate to previous message in backtrack.
+    BacktrackPrev,
+    /// Navigate to next message in backtrack.
+    BacktrackNext,
+    /// Fork session from selected backtrack point.
+    ForkSession,
+
+    // === External Editor ===
+    /// Open external editor for composing prompt (Ctrl+G).
+    OpenExternalEditor,
+
     // === None ===
     /// No action (ignore key).
     None,
@@ -243,6 +261,17 @@ impl fmt::Display for KeyAction {
 
             // Commands
             KeyAction::ExecuteSlashCommand(cmd) => write!(f, "command:{cmd}"),
+
+            // Backtracking
+            KeyAction::OpenBacktrack => write!(f, "open_backtrack"),
+            KeyAction::ConfirmBacktrack => write!(f, "confirm_backtrack"),
+            KeyAction::CancelBacktrack => write!(f, "cancel_backtrack"),
+            KeyAction::BacktrackPrev => write!(f, "backtrack_prev"),
+            KeyAction::BacktrackNext => write!(f, "backtrack_next"),
+            KeyAction::ForkSession => write!(f, "fork_session"),
+
+            // External Editor
+            KeyAction::OpenExternalEditor => write!(f, "open_external_editor"),
 
             // None
             KeyAction::None => write!(f, "none"),
@@ -344,6 +373,17 @@ impl std::str::FromStr for KeyAction {
             "add_folder" => Ok(KeyAction::AddFolder),
             "clear_context" => Ok(KeyAction::ClearContext),
 
+            // Backtracking
+            "open_backtrack" => Ok(KeyAction::OpenBacktrack),
+            "confirm_backtrack" => Ok(KeyAction::ConfirmBacktrack),
+            "cancel_backtrack" => Ok(KeyAction::CancelBacktrack),
+            "backtrack_prev" => Ok(KeyAction::BacktrackPrev),
+            "backtrack_next" => Ok(KeyAction::BacktrackNext),
+            "fork_session" => Ok(KeyAction::ForkSession),
+
+            // External Editor
+            "open_external_editor" => Ok(KeyAction::OpenExternalEditor),
+
             // None
             "none" => Ok(KeyAction::None),
 
@@ -439,6 +479,17 @@ impl KeyAction {
 
             // Commands
             KeyAction::ExecuteSlashCommand(_) => "Execute command",
+
+            // Backtracking
+            KeyAction::OpenBacktrack => "Rewind session",
+            KeyAction::ConfirmBacktrack => "Confirm rewind",
+            KeyAction::CancelBacktrack => "Cancel rewind",
+            KeyAction::BacktrackPrev => "Previous message",
+            KeyAction::BacktrackNext => "Next message",
+            KeyAction::ForkSession => "Fork session",
+
+            // External Editor
+            KeyAction::OpenExternalEditor => "Open external editor",
 
             // None
             KeyAction::None => "No action",
