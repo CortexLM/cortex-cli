@@ -2777,8 +2777,33 @@ impl EventLoop {
                 self.stream_controller.set_error(e.clone());
                 self.app_state.stop_streaming();
 
-                // Check if this is a rate limit / usage limit error and provide helpful guidance
+                // Check if this is an authentication error - trigger login flow
                 let error_lower = e.to_lowercase();
+                if error_lower.contains("401")
+                    || error_lower.contains("unauthorized")
+                    || error_lower.contains("auth_required")
+                    || error_lower.contains("authentication required")
+                    || error_lower.contains("authentication failed")
+                {
+                    self.add_system_message(
+                        "🔐 Session expired or authentication required.\n\n\
+                         Opening login screen to re-authenticate...",
+                    );
+                    self.app_state
+                        .toasts
+                        .warning("Session expired. Please re-authenticate.");
+
+                    // Reset streaming state before starting login
+                    self.stream_controller.reset();
+                    self.streaming_rx = None;
+                    self.streaming_task = None;
+
+                    // Trigger the login flow
+                    self.start_login_flow().await;
+                    return;
+                }
+
+                // Check if this is a rate limit / usage limit error and provide helpful guidance
                 if error_lower.contains("rate limit")
                     || error_lower.contains("usage limit")
                     || error_lower.contains("quota exceeded")

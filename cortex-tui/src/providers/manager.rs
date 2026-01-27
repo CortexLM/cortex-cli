@@ -262,6 +262,69 @@ impl ProviderManager {
         Ok(models)
     }
 
+    /// Validates the current session by making an authenticated API call.
+    ///
+    /// Returns:
+    /// - `Ok(true)` if the session is valid
+    /// - `Ok(false)` if authentication failed (401/403)
+    /// - `Err` for network or other errors
+    pub async fn validate_session(&self) -> Result<bool> {
+        let api_url = &self.config.api_url;
+        let token = match self.get_token() {
+            Ok(t) => t,
+            Err(_) => {
+                tracing::debug!("No auth token available for session validation");
+                return Ok(false);
+            }
+        };
+
+        tracing::debug!("Validating session with API at {}", api_url);
+
+        // Make a lightweight authenticated request to check if the token is valid
+        // We use the /v1/models endpoint with auth header - if token is invalid, it will return 401
+        let client = match cortex_engine::create_client_builder()
+            .connect_timeout(std::time::Duration::from_secs(5))
+            .build()
+        {
+            Ok(c) => c,
+            Err(e) => {
+                tracing::warn!("Failed to create HTTP client for session validation: {}", e);
+                return Err(anyhow!("Failed to create HTTP client: {}", e));
+            }
+        };
+
+        let resp = match client
+            .get(format!("{}/v1/models", api_url))
+            .header("Authorization", format!("Bearer {}", token))
+            .send()
+            .await
+        {
+            Ok(r) => r,
+            Err(e) => {
+                tracing::warn!("Session validation request failed: {}", e);
+                return Err(anyhow!("Network error during session validation: {}", e));
+            }
+        };
+
+        let status = resp.status();
+        if status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN {
+            tracing::info!("Session validation failed: server returned {}", status);
+            return Ok(false);
+        }
+
+        if status.is_success() {
+            tracing::debug!("Session validation succeeded");
+            return Ok(true);
+        }
+
+        // For other errors, log but don't fail - the session might still be valid
+        tracing::debug!(
+            "Session validation returned status {}, assuming valid",
+            status
+        );
+        Ok(true)
+    }
+
     /// Gets cached models or fetches them.
     pub async fn get_models(&mut self) -> Result<Vec<CortexModel>> {
         if let Some(ref models) = self.cached_models {

@@ -481,7 +481,7 @@ impl AppRunner {
         }
 
         // Check if user is authenticated (OAuth/API key login) or has API keys configured
-        let auth_status = match load_auth(&cortex_home, CredentialsStoreMode::default()) {
+        let mut auth_status = match load_auth(&cortex_home, CredentialsStoreMode::default()) {
             Ok(Some(auth)) if !auth.is_expired() => {
                 tracing::info!("User authenticated via {}", auth.mode);
                 AuthStatus::Authenticated
@@ -512,6 +512,27 @@ impl AppRunner {
                 }
             }
         };
+
+        // If locally authenticated, validate with the server
+        // This catches cases where the token was revoked server-side
+        if auth_status == AuthStatus::Authenticated {
+            match provider_manager.validate_session().await {
+                Ok(true) => {
+                    tracing::debug!("Session validated with server");
+                }
+                Ok(false) => {
+                    tracing::warn!(
+                        "Server rejected authentication - session may have been revoked"
+                    );
+                    auth_status = AuthStatus::Expired;
+                }
+                Err(e) => {
+                    // Network error - don't block the user, let them try
+                    tracing::warn!("Could not validate session with server: {}", e);
+                    // Continue with local auth status
+                }
+            }
+        }
 
         // If not authenticated, show the login screen TUI
         if auth_status != AuthStatus::Authenticated {
