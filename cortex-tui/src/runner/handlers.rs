@@ -162,6 +162,11 @@ impl<'a> ActionHandler<'a> {
             KeyAction::CancelTool => self.handle_cancel_tool().await,
             KeyAction::RetryTool => self.handle_retry_tool().await,
 
+            // Operation Mode
+            KeyAction::ToggleOperationMode => self.handle_toggle_operation_mode(),
+            KeyAction::ApproveSpec => self.handle_approve_spec().await,
+            KeyAction::RejectSpec => self.handle_reject_spec(),
+
             // Context
             KeyAction::AddFile => self.handle_add_file(),
             KeyAction::AddFolder => self.handle_add_folder(),
@@ -686,6 +691,80 @@ impl<'a> ActionHandler<'a> {
     async fn handle_retry_tool(&mut self) -> Result<bool> {
         // TODO: Retry last failed tool execution
         tracing::info!("Retry tool requested");
+        Ok(true)
+    }
+}
+
+// ============================================================================
+// OPERATION MODE HANDLERS
+// ============================================================================
+
+impl<'a> ActionHandler<'a> {
+    /// Handle toggle operation mode action - cycle Build -> Plan -> Spec -> Build.
+    ///
+    /// This changes the agent's operation mode:
+    /// - Build: Full access, can modify files and execute commands
+    /// - Plan: Read-only, describes changes without applying them
+    /// - Spec: Generates a detailed plan for approval before building
+    fn handle_toggle_operation_mode(&mut self) -> Result<bool> {
+        let old_mode = self.state.get_operation_mode();
+        self.state.toggle_operation_mode();
+        let new_mode = self.state.get_operation_mode();
+
+        tracing::info!(
+            "Operation mode changed: {} ({}) -> {} ({})",
+            old_mode.name(),
+            old_mode.indicator(),
+            new_mode.name(),
+            new_mode.indicator()
+        );
+
+        // Show toast notification for mode change
+        self.state.toasts.info(format!(
+            "Mode: {} {}",
+            new_mode.indicator(),
+            new_mode.name()
+        ));
+
+        Ok(true)
+    }
+
+    /// Handle approve spec action - approve a spec plan and transition to build mode.
+    async fn handle_approve_spec(&mut self) -> Result<bool> {
+        if !self.state.is_spec_mode() {
+            tracing::debug!("Approve spec called but not in spec mode");
+            return Ok(false);
+        }
+
+        // TODO: Implement spec plan approval flow
+        // This will involve:
+        // 1. Getting the pending spec plan from the approval manager
+        // 2. Transitioning to Build mode
+        // 3. Applying the approved plan
+
+        tracing::info!("Spec plan approved - transitioning to Build mode");
+        self.state
+            .set_operation_mode(crate::app::OperationMode::Build);
+        self.state
+            .toasts
+            .success("Plan approved - now in Build mode");
+
+        Ok(true)
+    }
+
+    /// Handle reject spec action - reject the spec plan and stay in spec mode.
+    fn handle_reject_spec(&mut self) -> Result<bool> {
+        if !self.state.is_spec_mode() {
+            tracing::debug!("Reject spec called but not in spec mode");
+            return Ok(false);
+        }
+
+        // TODO: Implement spec plan rejection flow
+        tracing::info!("Spec plan rejected");
+        self.state
+            .toasts
+            .warning("Plan rejected - staying in Spec mode");
+
         Ok(true)
     }
 }

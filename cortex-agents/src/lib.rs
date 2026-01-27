@@ -7,6 +7,23 @@
 //! - **general**: Sub-agent for parallel tasks
 //! - **research**: Read-only investigation agent
 //!
+//! # Operation Modes
+//!
+//! Agents can operate in different modes that control their capabilities:
+//! - **Build**: Full access to modify files and execute commands
+//! - **Plan**: Read-only, describes changes without applying them
+//! - **Spec**: Generates a detailed plan for user approval before building
+//!
+//! ```rust,ignore
+//! use cortex_agents::spec::OperationMode;
+//!
+//! let mode = OperationMode::Build;
+//! assert!(mode.can_write());
+//!
+//! let mode = OperationMode::Plan;
+//! assert!(!mode.can_write());
+//! ```
+//!
 //! # @Mention Support
 //!
 //! Users can invoke subagents directly using @agent syntax:
@@ -88,6 +105,7 @@ pub mod permission;
 pub mod prompt;
 pub mod registry;
 pub mod routing;
+pub mod spec;
 pub mod task;
 
 pub use agent::{
@@ -115,6 +133,10 @@ pub use mention::{
 pub use permission::{Permission, PermissionConfig};
 pub use prompt::{build_system_prompt, build_system_prompt_with_mentions, build_tool_context};
 pub use registry::{AgentRegistry, SMALL_MODEL_AGENTS};
+pub use spec::{
+    ApprovalDecision, ApprovalManager, ApprovalRequest, ChangeType, FileChange, ModeTransition,
+    OperationMode, SpecPlan, SpecStep,
+};
 
 // Re-export collaboration types
 pub use collab::{
