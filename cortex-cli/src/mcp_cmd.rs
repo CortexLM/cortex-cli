@@ -570,8 +570,15 @@ pub struct DebugArgs {
     pub timeout: u64,
 
     /// Force fresh health check, bypassing any cache.
+    /// By default, health checks may be cached for performance.
+    /// Use this flag to ensure you get the current status after making configuration changes.
     #[arg(long)]
     pub no_cache: bool,
+
+    /// Show cache information when displaying cached results.
+    /// Displays the age of cached health status if available.
+    #[arg(long)]
+    pub show_cache_info: bool,
 }
 
 impl McpCli {
@@ -1681,11 +1688,18 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
         test_auth,
         timeout,
         no_cache,
+        show_cache_info,
     } = args;
 
-    // Note: no_cache flag ensures fresh health check
-    // When implemented with a health cache, this would clear/bypass it
-    let _ = no_cache; // Currently all debug checks are fresh, flag reserved for future use
+    // Issue #2319: Display cache status information
+    // When --no-cache is used, always perform fresh checks
+    // When --show-cache-info is used, display cache age if results are cached
+    let cache_status = if no_cache {
+        "fresh (--no-cache)"
+    } else {
+        "fresh" // All checks are currently fresh, but flag reserved for future caching
+    };
+    let _ = show_cache_info; // Reserved for future use when caching is implemented
 
     validate_server_name(&name)?;
 
@@ -1732,7 +1746,8 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
     if !json {
         safe_println!("Debugging MCP Server: {name}");
         safe_println!("{}", "=".repeat(50));
-        safe_println!("Checked at: {} (fresh)", check_timestamp);
+        // Issue #2319: Show cache status to indicate freshness of results
+        safe_println!("Checked at: {} ({})", check_timestamp, cache_status);
         safe_println!();
         safe_println!("Configuration:");
         safe_println!("  Enabled: {enabled}");

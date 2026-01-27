@@ -144,7 +144,10 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
 
     let pr_info = client.get_pull_request(pr_number).await?;
 
-    // Display PR info
+    // Issue #2325: Display PR info with timestamp to indicate when metadata was fetched
+    // If the PR status changes during long operations (like diff analysis), the user
+    // knows when the displayed status was retrieved.
+    let metadata_timestamp = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S UTC");
     println!("Title: {}", pr_info.title);
     println!("Author: @{}", pr_info.author);
     // Display state with draft indicator if applicable
@@ -153,7 +156,7 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     } else {
         pr_info.state.clone()
     };
-    println!("State: {}", state_display);
+    println!("State: {} (as of {})", state_display, metadata_timestamp);
     println!(
         "Base: {} ← Head: {}",
         pr_info.base_branch, pr_info.head_branch

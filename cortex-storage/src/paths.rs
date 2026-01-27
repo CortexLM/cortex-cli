@@ -6,6 +6,40 @@
 //! - **Windows**: `%APPDATA%\Cortex\` (e.g., `C:\Users\<user>\AppData\Roaming\Cortex\`)
 //! - **macOS**: `~/Library/Application Support/Cortex/`
 //! - **Linux**: `~/.local/share/Cortex/`
+//!
+//! ## Issue #2324: Docker --read-only Container Support
+//!
+//! When running Cortex in a Docker container with `--read-only` filesystem flag,
+//! the following directories must be mounted as writable volumes:
+//!
+//! **Required writable directories:**
+//! 1. **Data directory** (session storage, history):
+//!    - Linux: `~/.local/share/Cortex/` or `$CORTEX_DATA_DIR`
+//!    - macOS: `~/Library/Application Support/Cortex/`
+//!    - Windows: `%APPDATA%\Cortex\`
+//!
+//! 2. **Config directory** (configuration files):
+//!    - Linux: `~/.config/Cortex/` or legacy `~/.cortex/`
+//!    - macOS: `~/Library/Application Support/Cortex/`
+//!    - Windows: `%APPDATA%\Cortex\`
+//!
+//! 3. **Cache directory** (temporary files):
+//!    - Linux: `~/.cache/Cortex/` or `$XDG_CACHE_HOME/Cortex/`
+//!    - macOS: `~/Library/Caches/Cortex/`
+//!    - Windows: `%LOCALAPPDATA%\Cortex\Cache\`
+//!
+//! **Example Docker command:**
+//! ```bash
+//! docker run --read-only \
+//!   -v /host/cortex-data:/home/user/.local/share/Cortex \
+//!   -v /host/cortex-config:/home/user/.config/Cortex \
+//!   -v /host/cortex-cache:/home/user/.cache/Cortex \
+//!   -v /tmp:/tmp:rw \
+//!   cortex:latest
+//! ```
+//!
+//! **Note:** Cortex may also use system temp directories (`/tmp` or `$TMPDIR`)
+//! for ephemeral files. Mount these as writable if needed.
 
 use std::path::PathBuf;
 use tracing::debug;

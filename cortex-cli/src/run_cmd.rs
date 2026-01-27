@@ -806,7 +806,32 @@ impl RunCli {
         if let Some(ref model) = self.model {
             let resolution = resolve_model_with_info(model);
             warn_if_ambiguous_model(&resolution, model);
-            config.model = resolution.model;
+            config.model = resolution.model.clone();
+
+            // Issue #2326: Warn if --stream is used with a model that may not support streaming
+            // Known non-streaming or limited-streaming models
+            let non_streaming_patterns = [
+                "embedding",
+                "text-embedding",
+                "ada-002",
+                "text-search",
+                "text-similarity",
+            ];
+            let model_lower = resolution.model.to_lowercase();
+            if streaming_enabled {
+                let is_embedding_model = non_streaming_patterns
+                    .iter()
+                    .any(|p| model_lower.contains(p));
+                if is_embedding_model {
+                    eprintln!(
+                        "{}Warning:{} Model '{}' appears to be an embedding model which does not support streaming. \
+                        Response will be returned as a batch despite --stream flag.",
+                        TermColor::Yellow.ansi_code(),
+                        TermColor::Default.ansi_code(),
+                        model
+                    );
+                }
+            }
         }
 
         // Apply temperature override if provided

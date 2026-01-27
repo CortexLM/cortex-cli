@@ -456,13 +456,17 @@ async fn run_list(
     // Parse sort order (Issue #1993)
     let sort_order: ModelSortOrder = sort_by.parse().unwrap_or_default();
 
-    // Sort models based on the sort order
+    // Issue #2323: Sort models with stable ordering to prevent duplicates/missing
+    // models when paginating. All sort modes use secondary sort by ID to ensure
+    // consistent ordering across paginated requests.
     match sort_order {
         ModelSortOrder::Id => {
+            // Primary sort by ID ensures unique ordering
             models.sort_by(|a, b| a.id.cmp(&b.id));
         }
         ModelSortOrder::Name => {
-            models.sort_by(|a, b| a.name.cmp(&b.name));
+            // Sort by name, then by ID for stable ordering when names are equal
+            models.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.id.cmp(&b.id)));
         }
         ModelSortOrder::Provider => {
             // Sort by provider, then by id for stable ordering
