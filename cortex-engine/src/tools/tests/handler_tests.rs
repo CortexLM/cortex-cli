@@ -115,12 +115,6 @@ fn test_web_search_handler_name() {
     assert_eq!(handler.name(), "WebSearch");
 }
 
-#[test]
-fn test_view_image_handler_name() {
-    let handler = ViewImageHandler::new();
-    assert_eq!(handler.name(), "ViewImage");
-}
-
 // Tool result tests
 #[test]
 fn test_tool_result_success_message() {

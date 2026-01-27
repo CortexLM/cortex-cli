@@ -235,18 +235,13 @@ impl ToolRegistry {
             "Grep" => self.execute_grep(arguments).await,
             "Glob" => self.execute_glob(arguments).await,
             "FetchUrl" | "WebFetch" => self.execute_fetch_url(arguments).await,
-            "ViewImage" => self.execute_view_image(arguments).await,
-            "ImageGenerate" => self.execute_image_generate(arguments).await,
             "TodoWrite" => self.execute_todo_write(arguments).await,
             "TodoRead" => self.execute_todo_read(arguments).await,
-            "CodeSearch" => self.execute_code_search(arguments).await,
             "Task" => self.execute_task(arguments).await,
             "ListSubagents" => self.execute_list_subagents(arguments).await,
             "LspDiagnostics" => self.execute_lsp_diagnostics(arguments).await,
             "LspHover" => self.execute_lsp_hover(arguments).await,
             "LspSymbols" => self.execute_lsp_symbols(arguments).await,
-            "EditImage" => self.execute_edit_image(arguments).await,
-            "ImageVariation" => self.execute_image_variation(arguments).await,
             _ => Ok(ToolResult::error(format!("Tool not implemented: {name}"))),
         }
     }
@@ -514,34 +509,6 @@ impl ToolRegistry {
         tool.execute(args, &context).await
     }
 
-    async fn execute_view_image(&self, args: Value) -> Result<ToolResult> {
-        let path = args
-            .get("path")
-            .and_then(|p| p.as_str())
-            .ok_or_else(|| crate::error::CortexError::InvalidInput("path is required".into()))?;
-
-        // Check if file exists and is readable
-        match tokio::fs::metadata(path).await {
-            Ok(meta) => {
-                let size = meta.len();
-                let ext = std::path::Path::new(path)
-                    .extension()
-                    .and_then(|e| e.to_str())
-                    .unwrap_or("unknown");
-                Ok(ToolResult::success(format!(
-                    "Image loaded: {path} ({size} bytes, format: {ext})\nNote: Image analysis requires vision-capable model."
-                )))
-            }
-            Err(e) => Ok(ToolResult::error(format!("Failed to load image: {e}"))),
-        }
-    }
-
-    async fn execute_image_generate(&self, args: Value) -> Result<ToolResult> {
-        let handler = super::handlers::ImageGenerateHandler::new();
-        let context = super::context::ToolContext::new(std::env::current_dir().unwrap_or_default());
-        handler.execute(args, &context).await
-    }
-
     async fn execute_todo_write(&self, args: Value) -> Result<ToolResult> {
         let todos = args
             .get("todos")
@@ -581,13 +548,6 @@ impl ToolRegistry {
 
     async fn execute_todo_read(&self, _args: Value) -> Result<ToolResult> {
         Ok(ToolResult::success("No todos stored (stateless execution)"))
-    }
-
-    async fn execute_code_search(&self, args: Value) -> Result<ToolResult> {
-        // Delegate to the CodeSearchHandler for Exa-based code search
-        let handler = super::handlers::CodeSearchHandler::new();
-        let context = super::context::ToolContext::new(std::env::current_dir().unwrap_or_default());
-        handler.execute(args, &context).await
     }
 
     async fn execute_task(&self, args: Value) -> Result<ToolResult> {
@@ -852,146 +812,13 @@ impl ToolRegistry {
         }
     }
 
-    async fn execute_edit_image(&self, args: Value) -> Result<ToolResult> {
-        let image_path = args
-            .get("image_path")
-            .and_then(|p| p.as_str())
-            .ok_or_else(|| {
-                crate::error::CortexError::InvalidInput("image_path is required".into())
-            })?;
-        let mask_path = args.get("mask_path").and_then(|p| p.as_str());
-        let prompt = args
-            .get("prompt")
-            .and_then(|p| p.as_str())
-            .ok_or_else(|| crate::error::CortexError::InvalidInput("prompt is required".into()))?;
-        let size = args.get("size").and_then(|s| s.as_str());
-        let n = args.get("n").and_then(|n| n.as_u64()).unwrap_or(1) as u8;
-        let output_path = args.get("output_path").and_then(|p| p.as_str());
-
-        let tool = super::handlers::ImageEditTool::new();
-        match tool
-            .edit_image(image_path, mask_path, prompt, size, n)
-            .await
-        {
-            Ok(images) => {
-                let mut output = format!("Edited {} image(s)\n\n", images.len());
-                for (i, image) in images.iter().enumerate() {
-                    output.push_str(&format!(
-                        "Image {} ({}x{}):\n",
-                        i + 1,
-                        image.width,
-                        image.height
-                    ));
-
-                    if let Some(path) = &image.path {
-                        output.push_str(&format!("  Saved to: {}\n", path.display()));
-                    } else if let Some(output_path) = output_path {
-                        // Save if output_path provided
-                        if let Some(b64) = &image.base64 {
-                            let data = base64::Engine::decode(
-                                &base64::engine::general_purpose::STANDARD,
-                                b64,
-                            )
-                            .unwrap_or_default();
-                            let path = if images.len() > 1 {
-                                let p = std::path::Path::new(output_path);
-                                let stem =
-                                    p.file_stem().and_then(|s| s.to_str()).unwrap_or("image");
-                                let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("png");
-                                let parent = p.parent().unwrap_or(std::path::Path::new("."));
-                                parent.join(format!("{}_{}.{}", stem, i + 1, ext))
-                            } else {
-                                std::path::Path::new(output_path).to_path_buf()
-                            };
-                            if let Some(parent) = path.parent() {
-                                let _ = std::fs::create_dir_all(parent);
-                            }
-                            if let Err(e) = std::fs::write(&path, &data) {
-                                output.push_str(&format!("  Failed to save: {}\n", e));
-                            } else {
-                                output.push_str(&format!("  Saved to: {}\n", path.display()));
-                            }
-                        }
-                    } else if let Some(url) = &image.url {
-                        output.push_str(&format!("  URL: {}\n", url));
-                    }
-                }
-                Ok(ToolResult::success(output))
-            }
-            Err(e) => Ok(ToolResult::error(format!("Image edit failed: {}", e))),
-        }
-    }
-
-    async fn execute_image_variation(&self, args: Value) -> Result<ToolResult> {
-        let image_path = args
-            .get("image_path")
-            .and_then(|p| p.as_str())
-            .ok_or_else(|| {
-                crate::error::CortexError::InvalidInput("image_path is required".into())
-            })?;
-        let n = args.get("n").and_then(|n| n.as_u64()).unwrap_or(1) as u8;
-        let size = args.get("size").and_then(|s| s.as_str());
-        let output_path = args.get("output_path").and_then(|p| p.as_str());
-
-        let tool = super::handlers::ImageEditTool::new();
-        match tool.create_variations(image_path, n, size).await {
-            Ok(images) => {
-                let mut output = format!("Created {} variation(s)\n\n", images.len());
-                for (i, image) in images.iter().enumerate() {
-                    output.push_str(&format!(
-                        "Variation {} ({}x{}):\n",
-                        i + 1,
-                        image.width,
-                        image.height
-                    ));
-
-                    if let Some(path) = &image.path {
-                        output.push_str(&format!("  Saved to: {}\n", path.display()));
-                    } else if let Some(output_path) = output_path {
-                        // Save if output_path provided
-                        if let Some(b64) = &image.base64 {
-                            let data = base64::Engine::decode(
-                                &base64::engine::general_purpose::STANDARD,
-                                b64,
-                            )
-                            .unwrap_or_default();
-                            let path = if images.len() > 1 {
-                                let p = std::path::Path::new(output_path);
-                                let stem =
-                                    p.file_stem().and_then(|s| s.to_str()).unwrap_or("image");
-                                let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("png");
-                                let parent = p.parent().unwrap_or(std::path::Path::new("."));
-                                parent.join(format!("{}_{}.{}", stem, i + 1, ext))
-                            } else {
-                                std::path::Path::new(output_path).to_path_buf()
-                            };
-                            if let Some(parent) = path.parent() {
-                                let _ = std::fs::create_dir_all(parent);
-                            }
-                            if let Err(e) = std::fs::write(&path, &data) {
-                                output.push_str(&format!("  Failed to save: {}\n", e));
-                            } else {
-                                output.push_str(&format!("  Saved to: {}\n", path.display()));
-                            }
-                        }
-                    } else if let Some(url) = &image.url {
-                        output.push_str(&format!("  URL: {}\n", url));
-                    }
-                }
-                Ok(ToolResult::success(output))
-            }
-            Err(e) => Ok(ToolResult::error(format!("Image variation failed: {}", e))),
-        }
-    }
-
     fn register_default_tools(&mut self) {
         // Execute (was local_shell) - use handler for proper process isolation
         self.register_with_handler(
             ToolDefinition::new(
                 "Execute",
                 "Execute a shell command on the local system. Use for running CLI tools, scripts, and system commands. \
-                IMPORTANT: For long-running processes like dev servers (npm run dev, yarn dev, npm start, python -m http.server, cargo run, etc.), \
-                use CreateTerminal instead - Execute will timeout and block. CreateTerminal runs in the background and lets you continue working.",
+                Long-running processes may timeout.",
                 json!({
                     "type": "object",
                     "properties": {
@@ -1182,70 +1009,6 @@ impl ToolRegistry {
             ),
             Arc::new(WebSearchTool::new()),
         );
-
-        // ViewImage (was view_image)
-        self.register(ToolDefinition::new(
-            "ViewImage",
-            "Load and analyze an image file. Supports PNG, JPEG, GIF, WebP, and BMP formats.",
-            json!({
-                "type": "object",
-                "properties": {
-                    "path": {
-                        "type": "string",
-                        "description": "Path to the image file"
-                    },
-                    "describe": {
-                        "type": "boolean",
-                        "description": "Whether to describe the image contents"
-                    }
-                },
-                "required": ["path"]
-            }),
-        ));
-
-        // ImageGenerate - Generate images using DALL-E
-        self.register(ToolDefinition::new(
-            "ImageGenerate",
-            "Generate images using OpenAI DALL-E API. Supports DALL-E 2 and DALL-E 3 models with various sizes, quality, and style options.",
-            json!({
-                "type": "object",
-                "properties": {
-                    "prompt": {
-                        "type": "string",
-                        "description": "The text prompt to generate an image from. Be descriptive for best results."
-                    },
-                    "model": {
-                        "type": "string",
-                        "enum": ["dall-e-2", "dall-e-3"],
-                        "description": "The DALL-E model to use. DALL-E 3 produces higher quality images with better prompt following. Defaults to dall-e-3."
-                    },
-                    "size": {
-                        "type": "string",
-                        "enum": ["256x256", "512x512", "1024x1024", "1792x1024", "1024x1792"],
-                        "description": "Size of the generated image. DALL-E 3 supports: 1024x1024, 1792x1024, 1024x1792. DALL-E 2 supports: 256x256, 512x512, 1024x1024. Defaults to 1024x1024."
-                    },
-                    "quality": {
-                        "type": "string",
-                        "enum": ["standard", "hd"],
-                        "description": "Quality of the generated image (DALL-E 3 only). 'hd' creates images with finer details. Defaults to standard."
-                    },
-                    "style": {
-                        "type": "string",
-                        "enum": ["vivid", "natural"],
-                        "description": "Style of the generated image (DALL-E 3 only). 'vivid' is hyper-real and dramatic, 'natural' is more subtle. Defaults to vivid."
-                    },
-                    "output_path": {
-                        "type": "string",
-                        "description": "Optional path to save the generated image to disk. If not provided, returns the image URL."
-                    },
-                    "n": {
-                        "type": "integer",
-                        "description": "Number of images to generate (1-10). DALL-E 3 only supports 1. Defaults to 1."
-                    }
-                },
-                "required": ["prompt"]
-            }),
-        ));
 
         // Edit (was edit_file)
         self.register(ToolDefinition::new(
@@ -1495,12 +1258,6 @@ impl ToolRegistry {
                 }),
             ),
             Arc::new(MultiEditTool::new()),
-        );
-
-        // CodeSearch - Code and documentation search using Exa AI
-        self.register_with_handler(
-            super::handlers::CodeSearchHandler::definition(),
-            Arc::new(super::handlers::CodeSearchHandler::new()),
         );
 
         // Task - Spawn a subagent for complex tasks
@@ -1797,120 +1554,6 @@ impl ToolRegistry {
             }),
         ));
 
-        // Terminal management tools
-        self.register(ToolDefinition::new(
-            "CreateTerminal",
-            "Create a new background terminal for long-running processes like dev servers. \
-            USE THIS for: npm run dev, yarn dev, pnpm dev, npm start, python -m http.server, cargo run --release, \
-            flask run, rails server, go run, docker-compose up, and any process that runs continuously. \
-            After creating, use RunInTerminal to start the command. The terminal persists and captures all output.",
-            json!({
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "description": "A descriptive name for the terminal (e.g., 'Dev Server', 'Vite', 'Next.js')"
-                    },
-                    "cwd": {
-                        "type": "string",
-                        "description": "Working directory for the terminal. Defaults to current directory."
-                    }
-                },
-                "required": ["name"]
-            }),
-        ));
-
-        self.register(ToolDefinition::new(
-            "RunInTerminal",
-            "Run a command in an existing background terminal. Use after CreateTerminal to start the dev server or process.",
-            json!({
-                "type": "object",
-                "properties": {
-                    "terminal_id": {
-                        "type": "string",
-                        "description": "The ID of the terminal to run the command in"
-                    },
-                    "command": {
-                        "type": "string",
-                        "description": "The command to run"
-                    }
-                },
-                "required": ["terminal_id", "command"]
-            }),
-        ));
-
-        self.register(ToolDefinition::new(
-            "GetTerminalLogs",
-            "Get the output logs from a background terminal. Returns the last N lines by default.",
-            json!({
-                "type": "object",
-                "properties": {
-                    "terminal_id": {
-                        "type": "string",
-                        "description": "The ID of the terminal"
-                    },
-                    "tail": {
-                        "type": "integer",
-                        "description": "Number of lines to return from the end. Default: 100"
-                    }
-                },
-                "required": ["terminal_id"]
-            }),
-        ));
-
-        self.register(ToolDefinition::new(
-            "ListTerminals",
-            "List all background terminals with their status, name, and working directory.",
-            json!({
-                "type": "object",
-                "properties": {},
-                "required": []
-            }),
-        ));
-
-        self.register(ToolDefinition::new(
-            "KillTerminal",
-            "Stop and kill a background terminal process.",
-            json!({
-                "type": "object",
-                "properties": {
-                    "terminal_id": {
-                        "type": "string",
-                        "description": "The ID of the terminal to kill"
-                    }
-                },
-                "required": ["terminal_id"]
-            }),
-        ));
-
-        // YouTube Transcript - Fetch transcripts from YouTube videos
-        self.register_with_handler(
-            ToolDefinition::new(
-                "YoutubeTranscript",
-                "Fetch transcripts/captions from YouTube videos. Supports various URL formats including watch, embed, shorts, and youtu.be links. Can optionally include timestamps.",
-                json!({
-                    "type": "object",
-                    "properties": {
-                        "url": {
-                            "type": "string",
-                            "description": "YouTube video URL. Supports formats: youtube.com/watch?v=, youtu.be/, youtube.com/embed/, youtube.com/shorts/, youtube.com/live/"
-                        },
-                        "with_timestamps": {
-                            "type": "boolean",
-                            "description": "Include timestamps [MM:SS] before each line (default: false)",
-                            "default": false
-                        },
-                        "language": {
-                            "type": "string",
-                            "description": "Preferred caption language code (e.g., 'en', 'es', 'fr'). Defaults to English if available."
-                        }
-                    },
-                    "required": ["url"]
-                }),
-            ),
-            Arc::new(super::handlers::YoutubeTranscriptHandler::new()),
-        );
-
         // Skill - Load skill files for specialized task guidance
         self.register_with_handler(
             super::handlers::SkillHandler::definition(),
@@ -1921,29 +1564,5 @@ impl ToolRegistry {
         // Note: The actual handler is registered in ToolRouter since it needs
         // access to the executor. Here we just register the definition.
         self.register(super::handlers::batch_tool_definition());
-
-        // GenerateImage - Multi-provider image generation (OpenAI, Stability, Replicate)
-        self.register_with_handler(
-            super::handlers::ImageGenTool::definition(),
-            Arc::new(super::handlers::ImageGenTool::new()),
-        );
-
-        // EditImage - Edit existing images using DALL-E
-        self.register(super::handlers::ImageEditTool::edit_definition());
-
-        // ImageVariation - Create variations of images using DALL-E
-        self.register(super::handlers::ImageEditTool::variation_definition());
-
-        // Browser - Headless browser for JavaScript-heavy pages and web interaction
-        self.register_with_handler(
-            super::handlers::BrowserHandler::definition(),
-            Arc::new(super::handlers::BrowserHandler::new()),
-        );
-
-        // Transcribe - Multi-provider audio/video transcription
-        self.register_with_handler(
-            super::handlers::TranscribeHandler::definition(),
-            Arc::new(super::handlers::TranscribeHandler::new()),
-        );
     }
 }

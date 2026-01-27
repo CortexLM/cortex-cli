@@ -12,8 +12,8 @@ use super::{ToolContext, ToolHandler, ToolResult};
 use crate::error::Result;
 use cortex_common::create_default_client;
 
-/// Handler for WebQuery tool.
-pub struct WebQueryHandler {
+/// Handler for WebSearch tool.
+pub struct WebSearchHandler {
     client: Client,
 }
 
@@ -78,7 +78,7 @@ struct SearchResult {
     first_url: Option<String>,
 }
 
-impl WebQueryHandler {
+impl WebSearchHandler {
     pub fn new() -> Self {
         let client = create_default_client().expect("HTTP client");
 
@@ -86,16 +86,16 @@ impl WebQueryHandler {
     }
 }
 
-impl Default for WebQueryHandler {
+impl Default for WebSearchHandler {
     fn default() -> Self {
         Self::new()
     }
 }
 
 #[async_trait]
-impl ToolHandler for WebQueryHandler {
+impl ToolHandler for WebSearchHandler {
     fn name(&self) -> &str {
-        "WebQuery"
+        "WebSearch"
     }
 
     async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
@@ -223,8 +223,8 @@ mod tests {
     use std::path::PathBuf;
 
     #[tokio::test]
-    async fn test_web_query_handler() {
-        let handler = WebQueryHandler::new();
+    async fn test_web_search_handler() {
+        let handler = WebSearchHandler::new();
         let context = ToolContext::new(PathBuf::from("."));
 
         let result = handler
@@ -239,7 +239,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_conflicting_domains() {
-        let handler = WebQueryHandler::new();
+        let handler = WebSearchHandler::new();
         let context = ToolContext::new(PathBuf::from("."));
 
         let result = handler

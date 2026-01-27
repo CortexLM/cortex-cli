@@ -2,8 +2,6 @@
 
 pub mod apply_patch;
 pub mod batch;
-mod browser;
-mod codesearch;
 mod create_agent;
 mod edit_file;
 pub mod edit_strategies;
@@ -11,8 +9,6 @@ mod fetch_url;
 mod file_ops;
 mod glob;
 mod grep;
-mod image_gen;
-mod image_generate;
 mod local_shell;
 pub mod lsp_tool;
 mod plan;
@@ -21,12 +17,8 @@ mod questions;
 pub mod skill;
 pub mod subagent;
 pub mod task;
-mod terminal;
 mod todo;
-mod transcribe;
-mod view_image;
 mod web_search;
-mod youtube;
 
 pub use apply_patch::ApplyPatchHandler;
 pub use batch::{
@@ -34,7 +26,6 @@ pub use batch::{
     BatchToolHandler, DEFAULT_BATCH_TIMEOUT_SECS, DISALLOWED_TOOLS, LegacyBatchToolCall,
     MAX_BATCH_SIZE, batch_tool_definition, execute_batch,
 };
-pub use codesearch::{CodeSearchArgs, CodeSearchHandler};
 pub use create_agent::CreateAgentHandler;
 pub use edit_file::PatchHandler;
 
@@ -67,33 +58,13 @@ pub use file_ops::{ReadFileHandler, SearchFilesHandler, TreeHandler, WriteFileHa
 pub use file_ops::TreeHandler as ListDirHandler;
 pub use glob::GlobHandler;
 pub use grep::GrepHandler;
-pub use image_gen::{
-    GeneratedImage, ImageEditTool, ImageGenRequest, ImageGenResult, ImageGenTool, ImageProvider,
-    ImageQuality, ImageSize,
-};
-pub use image_generate::ImageGenerateHandler;
 pub use local_shell::LocalShellHandler;
 pub use lsp_tool::{LspOperation, LspParams, execute_lsp, lsp_tool_definition};
 pub use plan::{PlanHandler, PlanTask, PlanTaskStatus};
 pub use propose::ProposeHandler;
 pub use questions::QuestionsHandler;
-pub use terminal::{
-    CreateTerminalHandler, GetTerminalLogsHandler, KillTerminalHandler, ListTerminalsHandler,
-    RunInTerminalHandler, get_terminal_manager,
-};
 pub use todo::{TodoItem, TodoPriority, TodoReadHandler, TodoStatus, TodoWriteHandler};
-pub use transcribe::{
-    Segment, TranscribeHandler, TranscribeProvider, TranscribeRequest, TranscribeResult,
-    WhisperModel, Word,
-};
-pub use view_image::ViewImageHandler;
-pub use web_search::WebQueryHandler;
-pub use youtube::YoutubeTranscriptHandler;
-
-// Browser tool exports
-pub use browser::{
-    BrowseAction, BrowseRequest, BrowseResult, BrowserHandler, BrowserSecurityConfig, PageMetadata,
-};
+pub use web_search::WebSearchHandler;
 
 // Skill exports
 pub use skill::{

@@ -46,8 +46,7 @@ impl RouterExecutor {
             "ApplyPatch".to_string(),
             Box::new(crate::agent::tools::PatchTool::new()),
         );
-        new_handlers.insert("WebQuery".to_string(), Box::new(WebQueryHandler::new()));
-        new_handlers.insert("ViewImage".to_string(), Box::new(ViewImageHandler::new()));
+        new_handlers.insert("WebSearch".to_string(), Box::new(WebSearchHandler::new()));
         new_handlers.insert("Patch".to_string(), Box::new(PatchHandler::new()));
         new_handlers.insert(
             "MultiEdit".to_string(),
@@ -75,26 +74,6 @@ impl RouterExecutor {
         new_handlers.insert(
             "LspDiagnostics".to_string(),
             Box::new(crate::agent::tools::LspDiagnosticsTool::new_handler()),
-        );
-        new_handlers.insert(
-            "CreateTerminal".to_string(),
-            Box::new(CreateTerminalHandler::new()),
-        );
-        new_handlers.insert(
-            "RunInTerminal".to_string(),
-            Box::new(RunInTerminalHandler::new()),
-        );
-        new_handlers.insert(
-            "GetTerminalLogs".to_string(),
-            Box::new(GetTerminalLogsHandler::new()),
-        );
-        new_handlers.insert(
-            "ListTerminals".to_string(),
-            Box::new(ListTerminalsHandler::new()),
-        );
-        new_handlers.insert(
-            "KillTerminal".to_string(),
-            Box::new(KillTerminalHandler::new()),
         );
 
         // Also include any custom handlers that were registered
@@ -155,8 +134,7 @@ impl ToolRouter {
             "ApplyPatch".to_string(),
             Box::new(crate::agent::tools::PatchTool::new()),
         );
-        handlers.insert("WebQuery".to_string(), Box::new(WebQueryHandler::new()));
-        handlers.insert("ViewImage".to_string(), Box::new(ViewImageHandler::new()));
+        handlers.insert("WebSearch".to_string(), Box::new(WebSearchHandler::new()));
 
         // Additional handlers
         handlers.insert("Patch".to_string(), Box::new(PatchHandler::new()));
@@ -186,28 +164,6 @@ impl ToolRouter {
         handlers.insert(
             "LspDiagnostics".to_string(),
             Box::new(crate::agent::tools::LspDiagnosticsTool::new_handler()),
-        );
-
-        // Terminal handlers
-        handlers.insert(
-            "CreateTerminal".to_string(),
-            Box::new(CreateTerminalHandler::new()),
-        );
-        handlers.insert(
-            "RunInTerminal".to_string(),
-            Box::new(RunInTerminalHandler::new()),
-        );
-        handlers.insert(
-            "GetTerminalLogs".to_string(),
-            Box::new(GetTerminalLogsHandler::new()),
-        );
-        handlers.insert(
-            "ListTerminals".to_string(),
-            Box::new(ListTerminalsHandler::new()),
-        );
-        handlers.insert(
-            "KillTerminal".to_string(),
-            Box::new(KillTerminalHandler::new()),
         );
 
         // Create the Batch tool handler with a RouterExecutor
