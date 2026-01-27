@@ -2319,6 +2319,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cortex-utils-file-safety"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "thiserror 2.0.18",
+]
+
+[[package]]
 name = "cortex-utils-git"
 version = "0.1.0"
 dependencies = [
