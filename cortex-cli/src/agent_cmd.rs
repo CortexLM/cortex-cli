@@ -586,10 +586,42 @@ fn load_agents_from_dir(dir: &Path, source: AgentSource) -> Result<Vec<AgentInfo
     Ok(agents)
 }
 
+/// Read a file with automatic encoding detection (UTF-8 and UTF-16).
+fn read_file_with_encoding(path: &Path) -> Result<String> {
+    let bytes =
+        std::fs::read(path).with_context(|| format!("Failed to read {}", path.display()))?;
+
+    // Check for UTF-16 BOM and convert if needed
+    if bytes.starts_with(&[0xFF, 0xFE]) {
+        // UTF-16 LE BOM
+        let u16_chars: Vec<u16> = bytes[2..]
+            .chunks_exact(2)
+            .map(|chunk| u16::from_le_bytes([chunk[0], chunk[1]]))
+            .collect();
+        String::from_utf16(&u16_chars)
+            .with_context(|| format!("Invalid UTF-16 LE content in {}", path.display()))
+    } else if bytes.starts_with(&[0xFE, 0xFF]) {
+        // UTF-16 BE BOM
+        let u16_chars: Vec<u16> = bytes[2..]
+            .chunks_exact(2)
+            .map(|chunk| u16::from_be_bytes([chunk[0], chunk[1]]))
+            .collect();
+        String::from_utf16(&u16_chars)
+            .with_context(|| format!("Invalid UTF-16 BE content in {}", path.display()))
+    } else if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
+        // UTF-8 BOM - skip it
+        String::from_utf8(bytes[3..].to_vec())
+            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))
+    } else {
+        // Assume UTF-8
+        String::from_utf8(bytes)
+            .with_context(|| format!("Invalid UTF-8 content in {}", path.display()))
+    }
+}
+
 /// Load an agent from a markdown file with YAML frontmatter.
 fn load_agent_from_md(path: &Path, source: AgentSource) -> Result<AgentInfo> {
-    let content = std::fs::read_to_string(path)
-        .with_context(|| format!("Failed to read {}", path.display()))?;
+    let content = read_file_with_encoding(path)?;
 
     let (frontmatter, body) = parse_frontmatter(&content)?;
 
@@ -618,8 +650,7 @@ fn load_agent_from_md(path: &Path, source: AgentSource) -> Result<AgentInfo> {
 
 /// Load an agent from a JSON file.
 fn load_agent_from_json(path: &Path, source: AgentSource) -> Result<AgentInfo> {
-    let content = std::fs::read_to_string(path)
-        .with_context(|| format!("Failed to read {}", path.display()))?;
+    let content = read_file_with_encoding(path)?;
 
     let frontmatter: AgentFrontmatter = serde_json::from_str(&content)
         .with_context(|| format!("Failed to parse {}", path.display()))?;
@@ -1570,6 +1601,80 @@ fn format_color_preview(hex_color: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_read_file_with_utf8() {
+        let temp_dir = std::env::temp_dir();
+        let test_file = temp_dir.join("test_utf8.md");
+
+        // Create UTF-8 file
+        let content = "---\nname: test\n---\n\nHello world!";
+        std::fs::write(&test_file, content).unwrap();
+
+        let result = read_file_with_encoding(&test_file);
+        std::fs::remove_file(&test_file).ok();
+
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), content);
+    }
+
+    #[test]
+    fn test_read_file_with_utf8_bom() {
+        let temp_dir = std::env::temp_dir();
+        let test_file = temp_dir.join("test_utf8_bom.md");
+
+        // Create UTF-8 file with BOM
+        let content = "---\nname: test\n---";
+        let mut bytes = vec![0xEF, 0xBB, 0xBF]; // UTF-8 BOM
+        bytes.extend_from_slice(content.as_bytes());
+        std::fs::write(&test_file, &bytes).unwrap();
+
+        let result = read_file_with_encoding(&test_file);
+        std::fs::remove_file(&test_file).ok();
+
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), content);
+    }
+
+    #[test]
+    fn test_read_file_with_utf16_le() {
+        let temp_dir = std::env::temp_dir();
+        let test_file = temp_dir.join("test_utf16_le.md");
+
+        // Create UTF-16 LE file with BOM
+        let content = "name: test";
+        let mut bytes = vec![0xFF, 0xFE]; // UTF-16 LE BOM
+        for c in content.encode_utf16() {
+            bytes.extend_from_slice(&c.to_le_bytes());
+        }
+        std::fs::write(&test_file, &bytes).unwrap();
+
+        let result = read_file_with_encoding(&test_file);
+        std::fs::remove_file(&test_file).ok();
+
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), content);
+    }
+
+    #[test]
+    fn test_read_file_with_utf16_be() {
+        let temp_dir = std::env::temp_dir();
+        let test_file = temp_dir.join("test_utf16_be.md");
+
+        // Create UTF-16 BE file with BOM
+        let content = "name: test";
+        let mut bytes = vec![0xFE, 0xFF]; // UTF-16 BE BOM
+        for c in content.encode_utf16() {
+            bytes.extend_from_slice(&c.to_be_bytes());
+        }
+        std::fs::write(&test_file, &bytes).unwrap();
+
+        let result = read_file_with_encoding(&test_file);
+        std::fs::remove_file(&test_file).ok();
+
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), content);
+    }
 
     #[test]
     fn test_parse_frontmatter() {

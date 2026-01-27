@@ -69,3 +69,6 @@ hostname = { workspace = true }
 
 # For finding binary location in PATH
 which = { workspace = true }
+
+# For Ctrl+C handling and terminal cleanup
+ctrlc = { version = "3.4", features = ["termination"] }
