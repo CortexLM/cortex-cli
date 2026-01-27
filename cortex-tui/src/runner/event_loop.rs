@@ -8102,9 +8102,9 @@ impl EventLoop {
             let area_height = chat_area.height;
 
             // Calculate new scroll position
-            let new_scroll =
-                self.app_state
-                    .scroll_from_y_position(y_in_area, area_height);
+            let new_scroll = self
+                .app_state
+                .scroll_from_y_position(y_in_area, area_height);
 
             // Update scroll position directly (bypass scroll_chat to avoid showing "scrolled" behavior)
             self.app_state.chat_scroll = new_scroll;

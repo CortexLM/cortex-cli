@@ -189,6 +189,7 @@ impl std::fmt::Display for ClickZoneId {
             ClickZoneId::RejectButton => write!(f, "RejectButton"),
             ClickZoneId::DiffView => write!(f, "DiffView"),
             ClickZoneId::ToolOutput => write!(f, "ToolOutput"),
+            ClickZoneId::Scrollbar => write!(f, "Scrollbar"),
             ClickZoneId::Custom(id) => write!(f, "Custom({})", id),
         }
     }
