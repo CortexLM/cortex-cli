@@ -109,7 +109,17 @@ struct ConfigLocations {
 }
 
 async fn run_config(args: ConfigArgs) -> Result<()> {
-    let config = cortex_engine::Config::default();
+    // Use catch_unwind to handle potential panics from Config::default()
+    // which can occur with malformed environment variables (#2006)
+    let config = std::panic::catch_unwind(|| cortex_engine::Config::default()).map_err(|_| {
+        anyhow::anyhow!(
+            "Failed to load configuration. This may be caused by:\n\
+            - Invalid CORTEX_HOME path\n\
+            - Malformed environment variables\n\
+            - Corrupted config files\n\n\
+            Try: unset CORTEX_HOME RUST_BACKTRACE && cortex debug config"
+        )
+    })?;
 
     let global_config = config.cortex_home.join("config.toml");
     let local_config = std::env::current_dir()
@@ -1955,7 +1965,15 @@ fn dir_size(path: &PathBuf) -> Result<u64> {
 }
 
 async fn run_paths(args: PathsArgs) -> Result<()> {
-    let cortex_home = get_cortex_home();
+    // Use catch_unwind to handle potential panics from path resolution
+    // which can occur with malformed XDG_DATA_HOME or similar env vars (#2002)
+    let cortex_home = std::panic::catch_unwind(get_cortex_home).unwrap_or_else(|_| {
+        eprintln!("Warning: Failed to determine cortex home directory.");
+        eprintln!(
+            "This may be caused by invalid XDG_DATA_HOME or CORTEX_HOME environment variables."
+        );
+        PathBuf::from(".cortex")
+    });
 
     // Handle --check-writable flag for Docker read-only container validation
     if args.check_writable {
