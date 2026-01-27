@@ -20,6 +20,7 @@ cortex-protocol = { workspace = true }
 cortex-storage = { workspace = true }
 cortex-common = { workspace = true }
 cortex-login = { workspace = true }
+cortex-commands = { workspace = true }
 
 # TUI framework
 ratatui = { workspace = true }
