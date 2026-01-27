@@ -4521,3 +4521,533 @@ const result = await thread.run("Explore this repo");
 
 *Mise à jour effectuée le 2026-01-27 (Session 6)*
 *Sources consultées: claudelog.com, docs.factory.ai, opencode.ai, developers.openai.com/codex, GitHub releases, Hacker News, Medium, YouTube*
+
+---
+
+## 36. Nouvelles Découvertes - Mise à jour 2026-01-27 (Session 7)
+
+Cette section contient les fonctionnalités supplémentaires découvertes lors de l'analyse approfondie des concurrents (septième session d'analyse).
+
+### 36.1 Claude Code - Fonctionnalités Additionnelles (Session 7)
+
+#### 36.1.1 JSON-RPC Streaming Input Format 🟠 IMPORTANT
+
+**Description:** Support du format stream-json pour les entrées multi-turn en mode non-interactif.
+
+**Usage:**
+```bash
+claude -p --output-format json --input-format stream-json
+```
+
+**Avantages:**
+- Permet des conversations programmatiques multi-turn
+- Intégration plus facile avec des pipelines CI/CD
+- Support de sessions continues via stdin
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.1.2 Setting Sources Control 🟡 UTILE
+
+**Description:** Contrôle granulaire des sources de configuration à charger.
+
+```bash
+claude --setting-sources user,project
+# Ignore les settings locaux
+```
+
+**Sources disponibles:** `user`, `project`, `local`
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.1.3 Permission Mode Flag 🟠 IMPORTANT
+
+**Description:** Démarrer directement dans un mode de permission spécifique.
+
+```bash
+claude --permission-mode plan
+```
+
+**Modes disponibles:**
+- `plan` - Mode planification (lecture seule)
+- `default` - Mode normal avec confirmations
+- `bypass` - Mode sans confirmations (dangereux)
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-execpolicy`
+
+---
+
+#### 36.1.4 Strict MCP Config Flag 🟡 UTILE
+
+**Description:** Utiliser uniquement les serveurs MCP du fichier config spécifié, ignorer les autres.
+
+```bash
+claude --strict-mcp-config --mcp-config ./mcp.json
+```
+
+**Usage:** Environnements contrôlés où seuls certains serveurs MCP sont autorisés.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.1.5 Verbose Logging Mode 🟡 UTILE
+
+**Description:** Mode de logging verbeux avec sortie turn-by-turn complète.
+
+```bash
+claude --verbose
+```
+
+**Avantage:** Utile pour le debugging en mode print et interactif.
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 36.1.6 No Session Persistence Flag 🟡 UTILE
+
+**Description:** Désactiver la persistence des sessions sur disque.
+
+```bash
+claude -p --no-session-persistence "query"
+```
+
+**Usage:** Sessions éphémères, CI/CD, environnements sensibles.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+### 36.2 Droid (Factory.ai) - Fonctionnalités Additionnelles (Session 7)
+
+#### 36.2.1 Stream Output Formats Avancés 🔴 CRITIQUE
+
+**Description:** Multiples formats de sortie pour intégration et automation.
+
+**Formats supportés:**
+| Format | Description |
+|--------|-------------|
+| `text` | Texte brut (défaut) |
+| `json` | JSON structuré |
+| `stream-json` | JSON streamé ligne par ligne |
+| `stream-jsonrpc` | JSON-RPC pour conversations multi-turn |
+
+```bash
+droid exec -o stream-jsonrpc --input-format stream-jsonrpc
+```
+
+**Statut Cortex-CLI:** ⚠️ Partiel (json et text supportés, pas stream-jsonrpc)
+
+---
+
+#### 36.2.2 Delegation URL pour Slack/Linear 🟠 IMPORTANT
+
+**Description:** Déléguer des sessions à des threads Slack ou issues Linear.
+
+```bash
+droid exec --delegation-url <slack-thread-url> "task"
+droid exec --delegation-url <linear-issue-url> "task"
+```
+
+**Fonctionnalités:**
+- Réponses automatiques dans le thread/issue
+- Updates de progrès en temps réel
+- Intégration bidirectionnelle
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.2.3 Spec Model Override 🟠 IMPORTANT
+
+**Description:** Utiliser un modèle différent pour le mode spécification.
+
+```bash
+droid exec --use-spec --spec-model claude-sonnet-4-5-20250929 --spec-reasoning-effort high
+```
+
+**Avantage:** Modèle plus puissant pour la phase de planification, modèle plus rapide pour l'exécution.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.2.4 Reasoning Effort Levels 🟠 IMPORTANT
+
+**Description:** Configuration des niveaux d'effort de raisonnement.
+
+```bash
+droid exec -r high "complex debugging task"
+```
+
+**Niveaux:** `off`, `none`, `low`, `medium`, `high`
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 36.2.5 ASCII Startup Animation 🟡 UTILE
+
+**Description:** Animation du logo Droid au démarrage du CLI (configurable).
+
+**Configuration:** Désactivable dans les settings.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.2.6 Completion Sounds Configurables 🟡 UTILE
+
+**Description:** Sons de notification configurables quand les commandes se terminent.
+
+**Fonctionnalités:**
+- Sons différents en mode focus
+- Support de fichiers audio personnalisés
+- Désactivable dans les settings
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.2.7 Ctrl+Z Suspend Support 🟡 UTILE
+
+**Description:** Support de Ctrl+Z pour suspendre le TUI comme d'autres applications terminal.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.2.8 Decoupled Modes and Autonomy 🟠 IMPORTANT
+
+**Description:** Les modes (plan/build) et les niveaux d'autonomie sont maintenant des settings indépendants.
+
+**Avantage:** Plus de flexibilité dans la configuration du comportement de l'agent.
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+### 36.3 OpenCode - Fonctionnalités Additionnelles (Session 7)
+
+#### 36.3.1 Zen Optimized Models 🔴 CRITIQUE
+
+**Description:** Ensemble de modèles optimisés et validés spécifiquement pour les coding agents.
+
+**Caractéristiques:**
+- Modèles benchmarkés pour le coding
+- Performance consistante et validée
+- Pas besoin de tester chaque modèle
+
+**Avantage:** Résultats fiables sans expérimentation.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.3.2 LSP Auto-Loading 🔴 CRITIQUE
+
+**Description:** Chargement automatique des LSPs appropriés pour le LLM selon le langage.
+
+**Langages supportés:** 40+ langages avec détection automatique.
+
+**Avantage:** Context awareness immédiat sans configuration.
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-lsp`
+
+---
+
+#### 36.3.3 GitHub Copilot Login 🔴 CRITIQUE
+
+**Description:** Connexion avec compte GitHub pour utiliser Copilot directement.
+
+**Avantages:**
+- Utiliser l'abonnement Copilot existant
+- Pas de risque de suspension de compte
+- Reconnaissance officielle par GitHub
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.3.4 ChatGPT Plus/Pro Login 🟠 IMPORTANT
+
+**Description:** Connexion avec compte OpenAI pour utiliser ChatGPT Plus ou Pro.
+
+**Avantage:** Utiliser l'abonnement existant sans API key séparée.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.3.5 Multi-Session Parallel 🟠 IMPORTANT
+
+**Description:** Lancer plusieurs agents en parallèle sur le même projet.
+
+**Fonctionnalités:**
+- Sessions indépendantes
+- Pas de conflit de contexte
+- Travail simultané sur différentes tâches
+
+**Statut Cortex-CLI:** ⚠️ Partiel (plusieurs instances possibles mais pas coordonnées)
+
+---
+
+#### 36.3.6 Share Links 🟡 UTILE
+
+**Description:** Partager un lien vers n'importe quelle session pour référence ou debugging.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.3.7 Desktop App Beta 🟡 UTILE
+
+**Description:** Application desktop native disponible en beta sur macOS, Windows et Linux.
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-gui`
+
+---
+
+### 36.4 OpenAI Codex - Fonctionnalités Additionnelles (Session 7)
+
+#### 36.4.1 Explorer Role pour Multi-Agent 🔴 CRITIQUE
+
+**Description:** Rôle "Explorer" pour la collaboration multi-agents avec guardrails max-depth.
+
+**Fonctionnalités:**
+- Rôle spécialisé pour l'exploration
+- Limitation de profondeur automatique
+- Mapping amélioré des événements de collaboration
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.4.2 Thread/Unarchive RPC 🟡 UTILE
+
+**Description:** Restaurer des rollouts archivés vers des sessions actives.
+
+**Usage:** Récupérer des sessions archivées pour continuation.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.4.3 User Message Metadata 🟡 UTILE
+
+**Description:** Support amélioré des métadonnées de messages utilisateur.
+
+**Fonctionnalités:**
+- Annotations UI persistantes à travers les rebuilds d'historique
+- Meilleure coordination pour multi-thread
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.4.4 User Shell Commands sous Snapshot 🟠 IMPORTANT
+
+**Description:** Les commandes shell utilisateur s'exécutent sous le snapshot utilisateur.
+
+**Avantage:** Les aliases et configurations shell sont respectés.
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex-shell-snapshot`
+
+---
+
+#### 36.4.5 Improved Token Estimation 🟠 IMPORTANT
+
+**Description:** Estimation de tokens améliorée et plus précise pendant la compaction.
+
+**Avantage:** Meilleur budgeting pour les sessions longues.
+
+**Statut Cortex-CLI:** ⚠️ Partiel
+
+---
+
+#### 36.4.6 SKILL.json Metadata Loading 🟡 UTILE
+
+**Description:** Chargement des métadonnées d'interface depuis SKILL.json.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.4.7 Request User Input Restrictions 🟡 UTILE
+
+**Description:** `request_user_input` maintenant rejeté en dehors des modes Plan/Pair.
+
+**Avantage:** Prévention des appels d'outils invalides.
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+#### 36.4.8 GitHub Integration Améliorée 🟠 IMPORTANT
+
+**Description:** Intégration GitHub pour code reviews et automation.
+
+**Fonctionnalités:**
+- Review automatisée via Codex
+- Création de PRs
+- Analyse de code sur push
+
+**Statut Cortex-CLI:** ⚠️ Partiel via `cortex pr`
+
+---
+
+#### 36.4.9 Linear Integration 🟠 IMPORTANT
+
+**Description:** Intégration native avec Linear pour la gestion de tickets.
+
+**Fonctionnalités:**
+- Suivi des issues
+- Création automatique de branches
+- Updates de statut
+
+**Statut Cortex-CLI:** ❌ Non implémenté
+
+---
+
+---
+
+## 37. Tableau Comparatif Mis à Jour (Session 7)
+
+### 37.1 Nouvelles Fonctionnalités Découvertes (Session 7)
+
+| Fonctionnalité | Claude Code | Droid | OpenCode | Codex | Cortex-CLI |
+|----------------|:-----------:|:-----:|:--------:|:-----:|:----------:|
+| **JSON-RPC Streaming Input** | ✅ | ✅ | ❌ | ❌ | ❌ |
+| **Permission Mode Flag** | ✅ | ❌ | ❌ | ❌ | ⚠️ |
+| **Strict MCP Config** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Delegation URL** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Spec Model Override** | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Decoupled Modes/Autonomy** | ❌ | ✅ | ❌ | ❌ | ⚠️ |
+| **Zen Optimized Models** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **LSP Auto-Loading** | ❌ | ❌ | ✅ | ❌ | ⚠️ |
+| **GitHub Copilot Login** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **ChatGPT Plus/Pro Login** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **Explorer Role Multi-Agent** | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **User Shell Snapshot** | ❌ | ❌ | ❌ | ✅ | ⚠️ |
+| **Token Estimation Improved** | ❌ | ❌ | ❌ | ✅ | ⚠️ |
+| **GitHub Integration** | ❌ | ❌ | ❌ | ✅ | ⚠️ |
+| **Linear Integration** | ❌ | ✅ | ❌ | ✅ | ❌ |
+| **Completion Sounds** | ❌ | ✅ | ❌ | ❌ | ❌ |
+
+---
+
+## 38. Nouvelles Priorisations (Session 7)
+
+### 🔴 Priorité 1 Additionnelle (Session 7)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Stream Formats Avancés (JSON-RPC) | Claude Code, Droid | Moyen | Élevé |
+| Zen Optimized Models | OpenCode | Bas | Élevé |
+| LSP Auto-Loading | OpenCode | Moyen | Élevé |
+| GitHub Copilot Login | OpenCode | Moyen | Élevé |
+| Explorer Role Multi-Agent | Codex | Moyen | Élevé |
+
+### 🟠 Priorité 2 Additionnelle (Session 7)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Permission Mode Flag | Claude Code | Bas | Moyen |
+| Delegation URL | Droid | Moyen | Moyen |
+| Spec Model Override | Droid | Bas | Moyen |
+| Decoupled Modes/Autonomy | Droid | Moyen | Moyen |
+| ChatGPT Plus/Pro Login | OpenCode | Moyen | Moyen |
+| Multi-Session Parallel | OpenCode | Moyen | Moyen |
+| User Shell Snapshot | Codex | Moyen | Moyen |
+| Token Estimation Improved | Codex | Bas | Moyen |
+| GitHub Integration Améliorée | Codex | Moyen | Moyen |
+| Linear Integration | Droid, Codex | Moyen | Moyen |
+
+### 🟡 Priorité 3 Additionnelle (Session 7)
+
+| Fonctionnalité | Source | Effort | Impact |
+|----------------|--------|--------|--------|
+| Setting Sources Control | Claude Code | Bas | Bas |
+| Strict MCP Config | Claude Code | Bas | Bas |
+| Verbose Logging Mode | Claude Code | Bas | Bas |
+| No Session Persistence | Claude Code | Bas | Bas |
+| ASCII Startup Animation | Droid | Bas | Bas |
+| Completion Sounds | Droid | Bas | Bas |
+| Ctrl+Z Suspend Support | Droid | Bas | Bas |
+| Share Links | OpenCode | Bas | Bas |
+| Desktop App | OpenCode | Élevé | Bas |
+| Thread/Unarchive RPC | Codex | Bas | Bas |
+| User Message Metadata | Codex | Bas | Bas |
+| SKILL.json Metadata | Codex | Bas | Bas |
+
+---
+
+## 39. Résumé des Gaps Critiques (Session 7)
+
+### Fonctionnalités Manquantes les Plus Importantes (Session 7)
+
+1. **Stream Formats Avancés** - Support JSON-RPC pour automation et conversations multi-turn
+2. **Zen Optimized Models** - Modèles pré-validés pour coding agents
+3. **LSP Auto-Loading** - Chargement automatique des LSPs par langage
+4. **GitHub Copilot Login** - Support officiel de Copilot dans le terminal
+5. **Explorer Role** - Rôle spécialisé pour multi-agent avec guardrails
+
+### Patterns Émergents (Session 7)
+
+1. **Model Provider Flexibility** - OpenCode permet de se connecter avec ses abonnements existants (Copilot, ChatGPT)
+2. **Streaming Protocols** - JSON-RPC devient standard pour l'automation
+3. **Pre-validated Models** - Les "Zen models" simplifient le choix de modèle
+4. **Autonomy Decoupling** - Séparation modes et autonomie pour plus de flexibilité
+5. **Linear/GitHub Deep Integration** - Intégrations natives pour gestion de projet
+
+### Recommandations Immédiates (Session 7)
+
+1. **Streaming:** Implémenter le format stream-jsonrpc pour automation avancée
+2. **Models:** Créer un système de modèles validés/recommandés
+3. **LSP:** Améliorer l'auto-loading des LSPs par langage
+4. **Auth:** Explorer les partenariats pour login Copilot/ChatGPT
+5. **Project Management:** Ajouter intégration Linear native
+
+---
+
+## 40. Statistiques Comparatives Globales Mises à Jour (Session 7)
+
+### 40.1 Fonctionnalités par Concurrent (Session 7)
+
+| Concurrent | Fonctionnalités Uniques | Total Features |
+|------------|------------------------|----------------|
+| Claude Code | 35 | 85+ |
+| Droid | 42 | 90+ |
+| OpenCode | 28 | 65+ |
+| Codex | 38 | 80+ |
+| **Cortex-CLI** | **0** | **25-30** |
+
+### 40.2 Gaps par Catégorie (Session 7)
+
+| Catégorie | Gaps Critiques | Gaps Importants | Gaps Utiles |
+|-----------|----------------|-----------------|-------------|
+| Multi-Agent/Swarms | 11 | 15 | 11 |
+| Sécurité/Sandbox | 7 | 7 | 6 |
+| UX/TUI | 6 | 14 | 26 |
+| Intégrations | 12 | 13 | 14 |
+| Configuration | 6 | 12 | 17 |
+| Task Management | 4 | 7 | 9 |
+| Enterprise/SDK | 5 | 5 | 5 |
+| Streaming/Protocols | 2 | 3 | 2 |
+
+### 40.3 Effort Estimé Total (Session 7)
+
+| Priorité | Nombre de Features | Effort Total Estimé |
+|----------|-------------------|---------------------|
+| 🔴 Critique | 44 | 17-20 mois développeur |
+| 🟠 Important | 65 | 12-15 mois développeur |
+| 🟡 Utile | 94+ | 8-10 mois développeur |
+
+---
+
+*Mise à jour effectuée le 2026-01-27 (Session 7)*
+*Sources consultées: code.claude.com/docs, docs.factory.ai, opencode.ai, developers.openai.com/codex, GitHub releases*
