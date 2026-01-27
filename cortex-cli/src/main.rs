@@ -81,6 +81,31 @@ impl LogLevel {
     }
 }
 
+/// After-help section with environment variables documentation.
+const AFTER_HELP: &str = "\
+ENVIRONMENT VARIABLES:
+    CORTEX_HOME          Override config directory (default: ~/.config/cortex)
+    CORTEX_API_KEY       API key (alternative to --with-api-key)
+    CORTEX_MODEL         Default model (alternative to --model)
+    CORTEX_LOG_LEVEL     Log verbosity (error, warn, info, debug, trace)
+    NO_COLOR             Disable colored output (set to '1' or 'true')
+    VISUAL               Editor for /edit command (fallback: EDITOR)
+    EDITOR               Fallback editor if VISUAL is not set
+
+CONFIGURATION:
+    Config file: ~/.config/cortex/config.toml
+    Sessions:    ~/.local/share/cortex/sessions/
+    Logs:        ~/.cache/cortex/logs/
+    Agents:      ~/.cortex/agents/ (personal), .cortex/agents/ (project)
+
+EXAMPLES:
+    cortex                         Start interactive TUI
+    cortex \"fix the bug\"          Start TUI with initial prompt
+    cortex run \"explain this\"     Non-interactive single request
+    cortex exec \"run tests\"       Headless execution for CI/CD
+    cortex resume --last           Continue most recent session
+";
+
 /// Cortex CLI - AI Coding Agent
 ///
 /// If no subcommand is specified, starts the interactive TUI.
@@ -90,7 +115,8 @@ impl LogLevel {
 #[command(about = "Cortex - AI Coding Agent", long_about = None)]
 #[command(
     subcommand_negates_reqs = true,
-    override_usage = "cortex [OPTIONS] [PROMPT]\n       cortex [OPTIONS] <COMMAND> [ARGS]"
+    override_usage = "cortex [OPTIONS] [PROMPT]\n       cortex [OPTIONS] <COMMAND> [ARGS]",
+    after_help = AFTER_HELP
 )]
 struct Cli {
     #[clap(flatten)]
@@ -375,6 +401,22 @@ struct SessionsCommand {
     /// Show sessions until this date (YYYY-MM-DD)
     #[arg(long)]
     until: Option<String>,
+
+    /// Show only favorite sessions
+    #[arg(long)]
+    favorites: bool,
+
+    /// Search sessions by title or ID
+    #[arg(long, short)]
+    search: Option<String>,
+
+    /// Maximum number of sessions to show
+    #[arg(long, short)]
+    limit: Option<usize>,
+
+    /// Output in JSON format
+    #[arg(long)]
+    json: bool,
 }
 
 /// Config command.
@@ -583,6 +625,10 @@ async fn main() -> Result<()> {
                 sessions_cli.days,
                 sessions_cli.since.as_deref(),
                 sessions_cli.until.as_deref(),
+                sessions_cli.favorites,
+                sessions_cli.search.as_deref(),
+                sessions_cli.limit,
+                sessions_cli.json,
             )
             .await
         }
@@ -820,16 +866,24 @@ async fn list_sessions(
     days: Option<u32>,
     since: Option<&str>,
     until: Option<&str>,
+    favorites_only: bool,
+    search: Option<&str>,
+    limit: Option<usize>,
+    json_output: bool,
 ) -> Result<()> {
     let config = cortex_engine::Config::default();
     let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
 
     if sessions.is_empty() {
-        println!("No sessions found.");
-        println!(
-            "Sessions are stored in: {}",
-            config.cortex_home.join("sessions").display()
-        );
+        if json_output {
+            println!("[]");
+        } else {
+            println!("No sessions found.");
+            println!(
+                "Sessions are stored in: {}",
+                config.cortex_home.join("sessions").display()
+            );
+        }
         return Ok(());
     }
 
@@ -840,8 +894,38 @@ async fn list_sessions(
         sessions
     };
 
+    // Apply search filter
+    let sessions: Vec<_> = if let Some(query) = search {
+        let query_lower = query.to_lowercase();
+        sessions
+            .into_iter()
+            .filter(|s| {
+                s.id.to_lowercase().contains(&query_lower)
+                    || s.cwd
+                        .to_string_lossy()
+                        .to_lowercase()
+                        .contains(&query_lower)
+            })
+            .collect()
+    } else {
+        sessions
+    };
+
+    // Note: favorites filter requires cortex-storage which tracks this info.
+    // For now, log a message if favorites_only is requested but we can't filter.
+    if favorites_only {
+        // TODO: Integrate with cortex-storage SessionStorage to filter favorites
+        // For now, this is a placeholder - favorites data is stored in cortex-storage
+        // and would need to be cross-referenced with the rollout-based sessions.
+        eprintln!("Note: --favorites filter requires session metadata from cortex-storage");
+    }
+
     if sessions.is_empty() {
-        println!("No sessions found matching the date filter.");
+        if json_output {
+            println!("[]");
+        } else {
+            println!("No sessions found matching the filters.");
+        }
         return Ok(());
     }
 
@@ -861,6 +945,29 @@ async fn list_sessions(
         &filtered.iter().map(|s| (*s).clone()).collect()
     };
 
+    // Apply limit
+    let display_limit = limit.unwrap_or(15);
+
+    // JSON output mode
+    if json_output {
+        let json_sessions: Vec<_> = display_sessions
+            .iter()
+            .take(display_limit)
+            .map(|s| {
+                serde_json::json!({
+                    "id": s.id,
+                    "timestamp": s.timestamp,
+                    "model": s.model,
+                    "cwd": s.cwd,
+                    "message_count": s.message_count,
+                    "git_branch": s.git_branch,
+                })
+            })
+            .collect();
+        println!("{}", serde_json::to_string_pretty(&json_sessions)?);
+        return Ok(());
+    }
+
     let date_filter_desc = if days.is_some() || since.is_some() || until.is_some() {
         let mut parts = Vec::new();
         if let Some(d) = days {
@@ -877,14 +984,19 @@ async fn list_sessions(
         String::new()
     };
 
+    let search_desc = search
+        .map(|s| format!(" [search: {}]", s))
+        .unwrap_or_default();
+
     println!(
-        "Recent Sessions{}{}:",
+        "Recent Sessions{}{}{}:",
         if show_all { " (all)" } else { "" },
-        date_filter_desc
+        date_filter_desc,
+        search_desc
     );
     println!("{:-<80}", "");
 
-    for session in display_sessions.iter().take(15) {
+    for session in display_sessions.iter().take(display_limit) {
         let model = session.model.as_deref().unwrap_or("unknown");
         // Display timestamp in ISO8601 format with UTC timezone suffix for clarity
         let date = if let Ok(parsed) = chrono::DateTime::parse_from_rfc3339(&session.timestamp) {
@@ -914,8 +1026,11 @@ async fn list_sessions(
         println!("  {}", session.cwd.display());
     }
 
-    if display_sessions.len() > 15 {
-        println!("\n... and {} more sessions", display_sessions.len() - 15);
+    if display_sessions.len() > display_limit {
+        println!(
+            "\n... and {} more sessions",
+            display_sessions.len() - display_limit
+        );
     }
 
     println!("\nTo resume: cortex resume <session-id>");
@@ -924,6 +1039,7 @@ async fn list_sessions(
         println!("          cortex sessions --all  (show all directories)");
     }
     println!("          cortex sessions --days 7  (show last 7 days)");
+    println!("          cortex sessions --search <query>  (search sessions)");
     Ok(())
 }
 
