@@ -272,7 +272,12 @@ mod tests {
     fn test_get_sanitized_env_no_ld_preload() {
         // Set an unsafe var (this may fail if we don't have permission)
         let original = std::env::var("LD_PRELOAD").ok();
-        std::env::set_var("LD_PRELOAD", "/tmp/evil.so");
+        // SAFETY: This is a test that temporarily modifies environment variables
+        // to verify the sanitization logic works correctly. The original value
+        // is restored at the end of the test.
+        unsafe {
+            std::env::set_var("LD_PRELOAD", "/tmp/evil.so");
+        }
 
         let env = get_sanitized_env();
 
@@ -280,10 +285,13 @@ mod tests {
         assert!(!env.contains_key("LD_PRELOAD"));
 
         // Restore original
-        if let Some(val) = original {
-            std::env::set_var("LD_PRELOAD", val);
-        } else {
-            std::env::remove_var("LD_PRELOAD");
+        // SAFETY: Restoring the original environment variable value
+        unsafe {
+            if let Some(val) = original {
+                std::env::set_var("LD_PRELOAD", val);
+            } else {
+                std::env::remove_var("LD_PRELOAD");
+            }
         }
     }
 

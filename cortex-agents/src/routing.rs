@@ -24,7 +24,7 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 
 /// Mode for dispatching tasks to agents.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DispatchMode {
     /// Run tasks in parallel.
     /// Best for: 3+ unrelated tasks, no shared state, read-only operations.
@@ -40,13 +40,8 @@ pub enum DispatchMode {
 
     /// Run as a single task.
     /// Best for: Single task or tightly coupled operations.
+    #[default]
     Single,
-}
-
-impl Default for DispatchMode {
-    fn default() -> Self {
-        DispatchMode::Single
-    }
 }
 
 impl std::fmt::Display for DispatchMode {

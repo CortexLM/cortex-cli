@@ -281,7 +281,7 @@ impl AgentMailbox {
     /// Returns true if there are pending messages.
     pub fn has_messages(&mut self) -> bool {
         // Try to peek without consuming
-        matches!(self.inbox.try_recv(), Ok(_))
+        self.inbox.try_recv().is_ok()
     }
 }
 

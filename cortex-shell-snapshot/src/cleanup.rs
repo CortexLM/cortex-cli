@@ -1,6 +1,6 @@
 //! Snapshot cleanup utilities.
 
-use super::{DEFAULT_RETENTION, Result, SnapshotError};
+use super::{DEFAULT_RETENTION, Result};
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 use uuid::Uuid;

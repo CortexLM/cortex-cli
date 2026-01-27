@@ -31,9 +31,7 @@
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand, ValueEnum};
-use cortex_agents::task::{
-    DagHydrator, DagStore, Task, TaskDag, TaskId, TaskSpec, TaskStatus,
-};
+use cortex_agents::task::{DagHydrator, DagStore, Task, TaskDag, TaskId, TaskSpec, TaskStatus};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::{self, Write};
