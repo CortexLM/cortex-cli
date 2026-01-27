@@ -166,8 +166,8 @@ pub struct RunCli {
 
     /// Save the final response to a file.
     /// Parent directory will be created automatically if it doesn't exist.
-    #[arg(short = 'o', long = "output", value_name = "FILE")]
-    pub output: Option<PathBuf>,
+    #[arg(short = 'o', long = "output-file", value_name = "FILE")]
+    pub output_file: Option<PathBuf>,
 
     /// Working directory override.
     #[arg(long = "cwd", value_name = "DIR")]
@@ -579,7 +579,65 @@ impl RunCli {
     }
 }
 
+/// Sensitive system paths that should trigger a security warning.
+/// These files contain sensitive information that users may not want to send to AI providers.
+const SENSITIVE_PATHS: &[&str] = &[
+    "/etc/passwd",
+    "/etc/shadow",
+    "/etc/group",
+    "/etc/gshadow",
+    "/etc/sudoers",
+    "/etc/ssh/",
+    "/etc/ssl/",
+    "/etc/pki/",
+    "/.ssh/",
+    "/.gnupg/",
+    "/.aws/",
+    "/.azure/",
+    "/.gcloud/",
+    "/.kube/",
+    "/.docker/config.json",
+    "/.npmrc",
+    "/.pypirc",
+    "/.netrc",
+    "/.gitconfig",
+    "/id_rsa",
+    "/id_dsa",
+    "/id_ecdsa",
+    "/id_ed25519",
+    "/.env",
+    "/credentials",
+    "/secrets",
+    "/private",
+    "/token",
+];
+
+/// Check if a path appears to be a sensitive system file.
+fn is_sensitive_path(path: &Path) -> bool {
+    let path_str = path.to_string_lossy().to_lowercase();
+
+    for sensitive in SENSITIVE_PATHS {
+        if path_str.contains(&sensitive.to_lowercase()) {
+            return true;
+        }
+    }
+
+    // Also check for common sensitive file extensions
+    if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
+        let ext_lower = ext.to_lowercase();
+        if matches!(
+            ext_lower.as_str(),
+            "pem" | "key" | "crt" | "cer" | "pfx" | "p12"
+        ) {
+            return true;
+        }
+    }
+
+    false
+}
+
 /// Validate that a file is safe to attach (not a device file, not too large).
+/// Also warns about sensitive system files that may contain private information.
 fn validate_file_attachment(path: &Path, metadata: &Metadata) -> Result<()> {
     // Check if it's a regular file
     if !metadata.is_file() {
@@ -596,6 +654,22 @@ fn validate_file_attachment(path: &Path, metadata: &Metadata) -> Result<()> {
             path.display(),
             metadata.len()
         );
+    }
+
+    // Security warning for sensitive system files (#2038)
+    if is_sensitive_path(path) {
+        eprintln!(
+            "{}",
+            format!(
+                "\n⚠️  SECURITY WARNING: '{}' appears to be a sensitive system file.\n\
+                 Contents will be sent to an external AI provider.\n\
+                 This file may contain passwords, keys, or other private information.\n\
+                 Press Ctrl+C to cancel, or the request will proceed.\n",
+                path.display()
+            )
+        );
+        // Give user a moment to read the warning and cancel
+        std::thread::sleep(std::time::Duration::from_secs(2));
     }
 
     // Block device files on Unix
@@ -1148,7 +1222,7 @@ impl RunCli {
         }
 
         // Save to output file if requested
-        if let Some(ref output_path) = self.output {
+        if let Some(ref output_path) = self.output_file {
             // Create parent directories if they don't exist
             if let Some(parent) = output_path.parent() {
                 if !parent.as_os_str().is_empty() && !parent.exists() {

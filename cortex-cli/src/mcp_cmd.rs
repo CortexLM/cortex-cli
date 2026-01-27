@@ -328,6 +328,15 @@ pub enum McpSubcommand {
     #[command(visible_alias = "rm")]
     Remove(RemoveArgs),
 
+    /// Enable a disabled MCP server.
+    Enable(EnableArgs),
+
+    /// Disable an MCP server without removing it.
+    Disable(DisableArgs),
+
+    /// Rename an MCP server.
+    Rename(RenameArgs),
+
     /// Authenticate with an OAuth-enabled MCP server.
     Auth(AuthCommand),
 
@@ -473,6 +482,30 @@ pub struct RemoveArgs {
     pub yes: bool,
 }
 
+/// Arguments for enable command.
+#[derive(Debug, Parser)]
+pub struct EnableArgs {
+    /// Name of the MCP server to enable.
+    pub name: String,
+}
+
+/// Arguments for disable command.
+#[derive(Debug, Parser)]
+pub struct DisableArgs {
+    /// Name of the MCP server to disable.
+    pub name: String,
+}
+
+/// Arguments for rename command.
+#[derive(Debug, Parser)]
+pub struct RenameArgs {
+    /// Current name of the MCP server.
+    pub old_name: String,
+
+    /// New name for the MCP server.
+    pub new_name: String,
+}
+
 /// Auth command with subcommands.
 #[derive(Debug, Parser)]
 pub struct AuthCommand {
@@ -554,6 +587,9 @@ impl McpCli {
             McpSubcommand::Get(args) => run_get(args).await,
             McpSubcommand::Add(args) => run_add(args).await,
             McpSubcommand::Remove(args) => run_remove(args).await,
+            McpSubcommand::Enable(args) => run_enable(args).await,
+            McpSubcommand::Disable(args) => run_disable(args).await,
+            McpSubcommand::Rename(args) => run_rename(args).await,
             McpSubcommand::Auth(cmd) => run_auth_command(cmd).await,
             McpSubcommand::Logout(args) => run_logout(args).await,
             McpSubcommand::Debug(args) => run_debug(args).await,
@@ -1150,6 +1186,169 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         Ok(false) => {}
         Err(_) => {}
     }
+
+    Ok(())
+}
+
+/// Enable an MCP server.
+async fn run_enable(args: EnableArgs) -> Result<()> {
+    validate_server_name(&args.name)?;
+
+    // Check if server exists
+    if get_mcp_server(&args.name)?.is_none() {
+        bail!("No MCP server named '{}' found", args.name);
+    }
+
+    let cortex_home =
+        find_cortex_home().map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?;
+    let config_path = cortex_home.join("config.toml");
+
+    if !config_path.exists() {
+        bail!("Config file not found");
+    }
+
+    let content = std::fs::read_to_string(&config_path)
+        .with_context(|| format!("failed to read config: {}", config_path.display()))?;
+
+    let mut config: toml::Value =
+        toml::from_str(&content).with_context(|| "failed to parse config")?;
+
+    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
+        if let Some(server) = mcp_servers.get_mut(&args.name) {
+            if let Some(table) = server.as_table_mut() {
+                // Check current state
+                let already_enabled = table
+                    .get("enabled")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(true);
+
+                if already_enabled {
+                    println!("MCP server '{}' is already enabled.", args.name);
+                    return Ok(());
+                }
+
+                table.insert("enabled".to_string(), toml::Value::Boolean(true));
+            }
+        }
+    }
+
+    let new_content =
+        toml::to_string_pretty(&config).with_context(|| "failed to serialize config")?;
+
+    std::fs::write(&config_path, new_content)
+        .with_context(|| format!("failed to write config: {}", config_path.display()))?;
+
+    println!("✓ Enabled MCP server '{}'.", args.name);
+
+    Ok(())
+}
+
+/// Disable an MCP server.
+async fn run_disable(args: DisableArgs) -> Result<()> {
+    validate_server_name(&args.name)?;
+
+    // Check if server exists
+    if get_mcp_server(&args.name)?.is_none() {
+        bail!("No MCP server named '{}' found", args.name);
+    }
+
+    let cortex_home =
+        find_cortex_home().map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?;
+    let config_path = cortex_home.join("config.toml");
+
+    if !config_path.exists() {
+        bail!("Config file not found");
+    }
+
+    let content = std::fs::read_to_string(&config_path)
+        .with_context(|| format!("failed to read config: {}", config_path.display()))?;
+
+    let mut config: toml::Value =
+        toml::from_str(&content).with_context(|| "failed to parse config")?;
+
+    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
+        if let Some(server) = mcp_servers.get_mut(&args.name) {
+            if let Some(table) = server.as_table_mut() {
+                // Check current state
+                let already_disabled = table
+                    .get("enabled")
+                    .and_then(|v| v.as_bool())
+                    .map(|v| !v)
+                    .unwrap_or(false);
+
+                if already_disabled {
+                    println!("MCP server '{}' is already disabled.", args.name);
+                    return Ok(());
+                }
+
+                table.insert("enabled".to_string(), toml::Value::Boolean(false));
+            }
+        }
+    }
+
+    let new_content =
+        toml::to_string_pretty(&config).with_context(|| "failed to serialize config")?;
+
+    std::fs::write(&config_path, new_content)
+        .with_context(|| format!("failed to write config: {}", config_path.display()))?;
+
+    println!("✓ Disabled MCP server '{}'.", args.name);
+    println!(
+        "  The server configuration is preserved. Use 'cortex mcp enable {}' to re-enable.",
+        args.name
+    );
+
+    Ok(())
+}
+
+/// Rename an MCP server.
+async fn run_rename(args: RenameArgs) -> Result<()> {
+    validate_server_name(&args.old_name)?;
+    validate_server_name(&args.new_name)?;
+
+    // Check if old server exists
+    if get_mcp_server(&args.old_name)?.is_none() {
+        bail!("No MCP server named '{}' found", args.old_name);
+    }
+
+    // Check if new name already exists
+    if get_mcp_server(&args.new_name)?.is_some() {
+        bail!(
+            "MCP server '{}' already exists. Remove it first or choose a different name.",
+            args.new_name
+        );
+    }
+
+    let cortex_home =
+        find_cortex_home().map_err(|e| anyhow::anyhow!("Failed to find cortex home: {}", e))?;
+    let config_path = cortex_home.join("config.toml");
+
+    if !config_path.exists() {
+        bail!("Config file not found");
+    }
+
+    let content = std::fs::read_to_string(&config_path)
+        .with_context(|| format!("failed to read config: {}", config_path.display()))?;
+
+    let mut config: toml::Value =
+        toml::from_str(&content).with_context(|| "failed to parse config")?;
+
+    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
+        if let Some(server_config) = mcp_servers.remove(&args.old_name) {
+            mcp_servers.insert(args.new_name.clone(), server_config);
+        }
+    }
+
+    let new_content =
+        toml::to_string_pretty(&config).with_context(|| "failed to serialize config")?;
+
+    std::fs::write(&config_path, new_content)
+        .with_context(|| format!("failed to write config: {}", config_path.display()))?;
+
+    println!(
+        "✓ Renamed MCP server '{}' to '{}'.",
+        args.old_name, args.new_name
+    );
 
     Ok(())
 }
