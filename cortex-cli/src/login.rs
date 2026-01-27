@@ -2,7 +2,7 @@
 
 use cortex_common::CliConfigOverrides;
 use cortex_login::{
-    AuthMode, CredentialsStoreMode, SecureAuthData, load_auth_with_fallback, logout,
+    AuthMode, CredentialsStoreMode, SecureAuthData, load_auth_with_fallback, logout_with_fallback,
     safe_format_key, save_auth_with_fallback,
 };
 use std::collections::HashSet;
@@ -178,7 +178,10 @@ pub async fn run_logout(config_overrides: CliConfigOverrides, skip_confirmation:
         }
     }
 
-    match logout(&cortex_home, CredentialsStoreMode::default()) {
+    // Use logout_with_fallback to clear credentials from all storage locations
+    // (keyring, encrypted file, and legacy file) since save_auth_with_fallback
+    // may have stored them in encrypted file when keyring was unavailable
+    match logout_with_fallback(&cortex_home) {
         Ok(true) => {
             eprintln!("Successfully logged out");
             std::process::exit(0);
