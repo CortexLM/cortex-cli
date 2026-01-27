@@ -23,7 +23,7 @@ pub fn build_resume_picker(sessions: &[SessionSummary], show_archived: bool) -> 
     // Add "New Session" option at the top
     items.push(
         InteractiveItem::new("__new__", "New Session")
-            .with_icon('✨')
+            .with_icon('+')
             .with_description("Start a fresh conversation")
             .with_shortcut('n'),
     );
@@ -69,13 +69,13 @@ pub fn build_resume_picker(sessions: &[SessionSummary], show_archived: bool) -> 
 
         // Icon based on recency
         let icon = if is_recent(&session.updated_at, 2) {
-            '🔵' // Very recent (< 2 hours)
+            '*' // Very recent (< 2 hours)
         } else if is_recent(&session.updated_at, 24) {
-            '🟢' // Today
+            '+' // Today
         } else if is_recent(&session.updated_at, 168) {
-            '🟡' // This week
+            '-' // This week
         } else {
-            '⚪' // Older
+            '.' // Older
         };
 
         items.push(

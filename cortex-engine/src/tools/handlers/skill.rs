@@ -559,29 +559,23 @@ impl SkillHandler {
         self.registry.register(skill.clone()).await;
 
         // Build the response
-        let mut output = format!(
-            "✅ Skill '{}' loaded successfully\n\n",
-            skill.definition.name
-        );
+        let mut output = format!("Skill '{}' loaded successfully\n\n", skill.definition.name);
         output.push_str(&format!(
-            "📍 Source: {} ({})\n",
+            "Source: {} ({})\n",
             skill.source,
             skill.path.display()
         ));
-        output.push_str(&format!(
-            "📝 Description: {}\n",
-            skill.definition.description
-        ));
+        output.push_str(&format!("Description: {}\n", skill.definition.description));
 
         if !skill.definition.tools.is_empty() {
             output.push_str(&format!(
-                "🔧 Allowed tools: {}\n",
+                "Allowed tools: {}\n",
                 skill.definition.tools.join(", ")
             ));
         }
 
         if !args.is_empty() {
-            output.push_str("\n📋 Arguments provided:\n");
+            output.push_str("\nArguments provided:\n");
             for (key, value) in &args {
                 output.push_str(&format!("   - {}: {}\n", key, value));
             }

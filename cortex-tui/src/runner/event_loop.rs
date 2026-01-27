@@ -2827,9 +2827,9 @@ impl EventLoop {
                     || error_lower.contains("429")
                 {
                     self.add_system_message(&format!(
-                        "⚠️ Usage limit reached: {}\n\n\
+                        "Warning: Usage limit reached: {}\n\n\
                          If you've added a payment method or upgraded your plan:\n\
-                         → Run /refresh to update your billing status\n\n\
+                         -> Run /refresh to update your billing status\n\n\
                          To manage your billing, visit: https://cortex.foundation/billing",
                         e
                     ));
@@ -5392,7 +5392,7 @@ impl EventLoop {
                         quota: None,
                     },
                 );
-                output.push_str(&format!("\n\n⚠️ Could not fetch usage: {}", e));
+                output.push_str(&format!("\n\nWarning: Could not fetch usage: {}", e));
                 self.add_system_message(&output);
                 return;
             }
@@ -5491,7 +5491,7 @@ impl EventLoop {
                         if has_payment {
                             self.app_state.toasts.success("Billing refreshed!");
                             self.add_system_message(&format!(
-                                "✅ Billing status refreshed successfully!\n\n\
+                                "Billing status refreshed successfully!\n\n\
                                  Plan: {}\n\
                                  Status: Active\n\
                                  Payment method: Configured\n\n\
@@ -5501,7 +5501,7 @@ impl EventLoop {
                         } else {
                             self.app_state.toasts.success("Billing refreshed!");
                             self.add_system_message(&format!(
-                                "✅ Billing status refreshed!\n\n\
+                                "Billing status refreshed!\n\n\
                                  Plan: {}\n\
                                  Status: Active (free tier)\n\n\
                                  To add a payment method, visit: https://cortex.foundation/billing\n\
@@ -5513,7 +5513,7 @@ impl EventLoop {
                     "past_due" => {
                         self.app_state.toasts.warning("Payment past due");
                         self.add_system_message(
-                            "⚠️ Your subscription payment is past due.\n\n\
+                            "Warning: Your subscription payment is past due.\n\n\
                              Please update your payment method at: https://cortex.foundation/billing\n\
                              Then run /refresh to resume."
                         );
@@ -5521,7 +5521,7 @@ impl EventLoop {
                     "canceled" => {
                         self.app_state.toasts.error("Subscription canceled");
                         self.add_system_message(
-                            "❌ Your subscription has been canceled.\n\n\
+                            "Error: Your subscription has been canceled.\n\n\
                              To resubscribe, visit: https://cortex.foundation/billing",
                         );
                     }
@@ -5542,7 +5542,7 @@ impl EventLoop {
                     || error_str.contains("Authentication failed")
                 {
                     self.add_system_message(
-                        "❌ Not authenticated.\n\n\
+                        "Error: Not authenticated.\n\n\
                          Please log in first with /login, then run /refresh.",
                     );
                 } else if error_str.contains("not found") {
@@ -7440,7 +7440,7 @@ impl EventLoop {
     /// Injects an event into the chat when an agent is selected for context.
     fn inject_agent_context_event(&mut self, agent_name: &str) {
         let content = format!(
-            "📋 Agent @{} selected. The agent configuration will be used for the next message.",
+            "Agent @{} selected. The agent configuration will be used for the next message.",
             agent_name
         );
         self.add_system_message(&content);
@@ -7449,7 +7449,7 @@ impl EventLoop {
     /// Injects an event into the chat when an agent is created.
     fn inject_agent_created_event(&mut self, agent_name: &str) {
         let content = format!(
-            "✨ Agent @{} created successfully!\n\nYou can now use @{} in your messages to invoke this agent.",
+            "Agent @{} created successfully!\n\nYou can now use @{} in your messages to invoke this agent.",
             agent_name, agent_name
         );
         self.add_system_message(&content);

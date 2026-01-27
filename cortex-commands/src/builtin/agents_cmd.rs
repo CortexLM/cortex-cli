@@ -285,7 +285,7 @@ impl AgentsCommand {
 
         // Group by project/global
         if result.has_project_agents {
-            output.push_str("📁 Project Agents:\n");
+            output.push_str("Project Agents:\n");
             for agent in result.agents.iter().filter(|d| d.is_project_local) {
                 output.push_str(&format!(
                     "  @{:<16} {} ({})\n",

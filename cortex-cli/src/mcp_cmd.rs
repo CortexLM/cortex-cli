@@ -1303,7 +1303,7 @@ async fn run_debug(args: DebugArgs) -> Result<()> {
     let mut errors: Vec<String> = Vec::new();
 
     if !json {
-        println!("🔍 Debugging MCP Server: {name}");
+        println!("Debugging MCP Server: {name}");
         println!("{}", "=".repeat(50));
         println!();
         println!("Configuration:");

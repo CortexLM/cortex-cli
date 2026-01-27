@@ -121,20 +121,20 @@ impl<'a> MentionPopup<'a> {
         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
 
         match ext {
-            "rs" => "🦀",
-            "py" => "🐍",
-            "js" | "jsx" => "📜",
-            "ts" | "tsx" => "📘",
-            "go" => "🔵",
-            "java" => "☕",
-            "c" | "cpp" | "h" | "hpp" => "⚙️",
-            "rb" => "💎",
-            "md" => "📝",
-            "json" => "📋",
-            "toml" | "yaml" | "yml" => "⚙️",
-            "html" => "🌐",
-            "css" | "scss" | "sass" => "🎨",
-            _ => "📄",
+            "rs" => "R",
+            "py" => "P",
+            "js" | "jsx" => "J",
+            "ts" | "tsx" => "T",
+            "go" => "G",
+            "java" => "J",
+            "c" | "cpp" | "h" | "hpp" => "C",
+            "rb" => "R",
+            "md" => "M",
+            "json" => "J",
+            "toml" | "yaml" | "yml" => "C",
+            "html" => "H",
+            "css" | "scss" | "sass" => "S",
+            _ => "-",
         }
     }
 

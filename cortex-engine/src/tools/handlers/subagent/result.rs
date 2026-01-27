@@ -113,7 +113,7 @@ impl SubagentResult {
         let mut output = String::new();
 
         // Header
-        let status_icon = if self.success { "✅" } else { "❌" };
+        let status_icon = if self.success { "[OK]" } else { "[FAIL]" };
         output.push_str(&format!(
             "{} Subagent ({}) {}\n",
             status_icon,
@@ -189,7 +189,7 @@ impl SubagentResult {
         // Continuation info
         if self.can_continue {
             output.push_str(&format!(
-                "\n💡 To continue this task, use session_id: \"{}\"\n",
+                "\nHint: To continue this task, use session_id: \"{}\"\n",
                 self.session.id
             ));
         }
@@ -616,7 +616,7 @@ mod tests {
             .with_continuation();
 
         let output = result.to_tool_output();
-        assert!(output.contains("✅"));
+        assert!(output.contains("[OK]"));
         assert!(output.contains("code"));
         assert!(output.contains("src/auth.rs"));
         assert!(output.contains("test-session"));

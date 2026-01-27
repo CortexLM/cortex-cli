@@ -516,7 +516,7 @@ impl CommandExecutor {
     fn cmd_provider(&self, _cmd: &ParsedCommand) -> CommandResult {
         // Provider command is deprecated - Cortex is now a unified platform
         CommandResult::Message(
-            "⚠️  The /provider command is deprecated.\n\n\
+            "Warning: The /provider command is deprecated.\n\n\
              Cortex is now a unified platform - all model access goes through the Cortex backend.\n\
              Use /model to switch between available models instead."
                 .to_string(),
@@ -526,7 +526,7 @@ impl CommandExecutor {
     fn cmd_providers(&self) -> CommandResult {
         // Providers command is deprecated - Cortex is now a unified platform
         CommandResult::Message(
-            "⚠️  The /providers command is deprecated.\n\n\
+            "Warning: The /providers command is deprecated.\n\n\
              Cortex is now a unified platform with a single backend.\n\
              Use /models to see available models instead."
                 .to_string(),

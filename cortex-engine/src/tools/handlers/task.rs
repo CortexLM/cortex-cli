@@ -455,7 +455,7 @@ impl ToolHandler for ListSubagentsHandler {
         ];
 
         for (name, desc, modifies) in builtin_types {
-            let modify_icon = if modifies { "✅" } else { "❌" };
+            let modify_icon = if modifies { "[Y]" } else { "[N]" };
             output.push_str(&format!("| `{}` | {} | {} |\n", name, desc, modify_icon));
         }
 

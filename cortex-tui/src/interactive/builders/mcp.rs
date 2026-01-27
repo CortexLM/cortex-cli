@@ -9,10 +9,10 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
         .iter()
         .map(|server| {
             let (icon, status_text) = match server.status {
-                McpStatus::Running => ('🟢', "running"),
-                McpStatus::Starting => ('🟡', "starting"),
-                McpStatus::Stopped => ('⚫', "stopped"),
-                McpStatus::Error => ('🔴', "error"),
+                McpStatus::Running => ('*', "running"),
+                McpStatus::Starting => ('~', "starting"),
+                McpStatus::Stopped => ('-', "stopped"),
+                McpStatus::Error => ('!', "error"),
             };
 
             let description = format!("{} - {} tools", status_text, server.tool_count);
@@ -41,7 +41,7 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
     // Add "Add new server" option
     items.push(
         InteractiveItem::new("__add__", "+ Add MCP Server")
-            .with_icon('➕')
+            .with_icon('+')
             .with_description("Configure a new MCP server")
             .with_shortcut('+'),
     );
@@ -67,12 +67,12 @@ pub fn build_mcp_server_actions(server: &McpServerInfo) -> InteractiveState {
         McpStatus::Running | McpStatus::Starting => {
             items.push(
                 InteractiveItem::new("stop", "Stop Server")
-                    .with_icon('⏹')
+                    .with_icon('x')
                     .with_shortcut('s'),
             );
             items.push(
                 InteractiveItem::new("restart", "Restart Server")
-                    .with_icon('🔄')
+                    .with_icon('R')
                     .with_shortcut('r'),
             );
         }
@@ -88,20 +88,20 @@ pub fn build_mcp_server_actions(server: &McpServerInfo) -> InteractiveState {
     if server.requires_auth {
         items.push(
             InteractiveItem::new("auth", "Configure Authentication")
-                .with_icon('🔑')
+                .with_icon('K')
                 .with_shortcut('a'),
         );
     }
 
     items.push(
         InteractiveItem::new("logs", "View Logs")
-            .with_icon('📋')
+            .with_icon('L')
             .with_shortcut('l'),
     );
 
     items.push(
         InteractiveItem::new("remove", "Remove Server")
-            .with_icon('🗑')
+            .with_icon('X')
             .with_shortcut('d')
             .with_description("Remove this server from configuration"),
     );

@@ -489,7 +489,7 @@ impl MarkdownExporter {
         }
 
         if report.stats.errors > 0 {
-            let _ = writeln!(output, "- ⚠️ {} errors occurred", report.stats.errors);
+            let _ = writeln!(output, "- Warning: {} errors occurred", report.stats.errors);
         }
 
         output

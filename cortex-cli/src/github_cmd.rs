@@ -169,7 +169,7 @@ async fn run_install(args: InstallArgs) -> Result<()> {
     std::fs::write(&workflow_file, &workflow_content)
         .with_context(|| format!("Failed to write workflow file: {}", workflow_file.display()))?;
 
-    println!("✅ GitHub Actions workflow installed!");
+    println!("GitHub Actions workflow installed!");
     println!("   Location: {}", workflow_file.display());
     println!();
     println!("Next steps:");
@@ -229,7 +229,7 @@ async fn run_github_agent(args: RunArgs) -> Result<()> {
     println!();
 
     if args.dry_run {
-        println!("🔍 Dry run mode - not executing");
+        println!("Dry run mode - not executing");
         println!();
         print_event_summary(&event);
         return Ok(());
@@ -250,7 +250,10 @@ async fn run_github_agent(args: RunArgs) -> Result<()> {
             handle_issue(&token, &repository, &issue).await?;
         }
         GitHubEvent::Unknown(event_type) => {
-            println!("⚠️  Unknown event type: {}", event_type);
+            eprintln!(
+                "\x1b[1;33mWarning:\x1b[0m Unknown event type: {}",
+                event_type
+            );
             println!(
                 "   Supported events: issue_comment, pull_request, pull_request_review, issues"
             );
@@ -311,7 +314,7 @@ async fn handle_issue_comment(
 ) -> Result<()> {
     use cortex_engine::github::GitHubClient;
 
-    println!("📝 Processing issue comment on #{}", comment.issue_number);
+    println!("Processing issue comment on #{}", comment.issue_number);
     println!("   Author: {}", comment.author);
     println!("   Action: {}", comment.action);
 
@@ -367,7 +370,7 @@ async fn handle_issue_comment(
     // Add success reaction
     client.add_reaction(comment.comment_id, "rocket").await?;
 
-    println!("   ✅ Response posted");
+    println!("   Response posted");
 
     Ok(())
 }
@@ -395,7 +398,7 @@ async fn handle_pull_request(
 
     // Auto-review on PR open (if enabled)
     if pr.action == "opened" {
-        println!("   📋 New PR opened - preparing welcome message");
+        println!("   New PR opened - preparing welcome message");
 
         let welcome_message = format!(
             "👋 Thanks for opening this PR, @{}!\n\n\
@@ -411,7 +414,7 @@ async fn handle_pull_request(
 
     // For synchronize events (new commits pushed)
     if pr.action == "synchronize" {
-        println!("   🔄 New commits pushed to PR");
+        println!("   New commits pushed to PR");
         // Could trigger re-review here
     }
 
@@ -424,13 +427,13 @@ async fn handle_pull_request_review(
     _repository: &str,
     review: &cortex_engine::github::PullRequestReviewEvent,
 ) -> Result<()> {
-    println!("📝 Processing PR review on #{}", review.pr_number);
+    println!("Processing PR review on #{}", review.pr_number);
     println!("   Reviewer: {}", review.reviewer);
     println!("   State: {}", review.state);
     println!("   Action: {}", review.action);
 
     // Could respond to review requests here
-    println!("   ℹ️  PR review events not yet implemented");
+    println!("   Note: PR review events not yet implemented");
 
     Ok(())
 }
@@ -443,7 +446,7 @@ async fn handle_issue(
 ) -> Result<()> {
     use cortex_engine::github::GitHubClient;
 
-    println!("📋 Processing issue #{}", issue.number);
+    println!("Processing issue #{}", issue.number);
     println!("   Title: {}", issue.title);
     println!("   Action: {}", issue.action);
 
@@ -580,19 +583,19 @@ async fn run_status(args: StatusArgs) -> Result<()> {
     println!();
 
     if !status.is_git_repo {
-        println!("⚠️  Not a git repository");
+        eprintln!("\x1b[1;33mWarning:\x1b[0m Not a git repository");
         println!("   Run this command from a git repository root.");
         std::process::exit(1);
     }
 
     if !status.github_dir_exists {
-        println!("❌ .github directory not found");
+        eprintln!("\x1b[1;31mError:\x1b[0m .github directory not found");
         println!("   Run `cortex github install` to set up GitHub Actions.");
         std::process::exit(1);
     }
 
     if status.workflow_installed {
-        println!("✅ Cortex workflow installed");
+        println!("Cortex workflow installed");
         if let Some(ref path) = status.workflow_path {
             println!("   Path: {}", path.display());
         }
@@ -602,7 +605,7 @@ async fn run_status(args: StatusArgs) -> Result<()> {
             println!("  • {}", feature);
         }
     } else {
-        println!("❌ Cortex workflow not found");
+        eprintln!("\x1b[1;31mError:\x1b[0m Cortex workflow not found");
         println!("   Run `cortex github install` to set up GitHub Actions.");
         std::process::exit(1);
     }
