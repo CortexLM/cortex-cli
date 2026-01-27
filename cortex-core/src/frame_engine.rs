@@ -89,6 +89,14 @@ pub enum EngineEvent {
     ///
     /// Contains the pasted text content.
     Paste(String),
+
+    /// The process was suspended (SIGTSTP / Ctrl+Z on Unix).
+    /// The application should save terminal state before this.
+    Suspend,
+
+    /// The process was resumed (SIGCONT on Unix).
+    /// The application should restore terminal state after this.
+    Resume,
 }
 
 /// High-performance frame engine for TUI applications.
@@ -210,6 +218,7 @@ impl FrameEngine {
     /// 1. **Tick events**: Generated at the configured tick rate
     /// 2. **Terminal events**: Keyboard, mouse, and resize events from crossterm
     /// 3. **Shutdown**: Monitors the running flag for graceful termination
+    /// 4. **Unix signals**: SIGTSTP (Ctrl+Z) and SIGCONT for suspend/resume
     ///
     /// # Errors
     ///
@@ -230,43 +239,126 @@ impl FrameEngine {
         // Create the crossterm event stream
         let mut event_stream = EventStream::new();
 
+        // Set up Unix signal handlers for suspend/resume (Ctrl+Z)
+        #[cfg(unix)]
+        let mut sigtstp =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::from_raw(libc::SIGTSTP))
+                .ok();
+
+        #[cfg(unix)]
+        let mut sigcont =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::from_raw(libc::SIGCONT))
+                .ok();
+
         // Main event loop using tokio::select!
+        // On Unix, we also handle SIGTSTP (Ctrl+Z suspend) and SIGCONT (resume) signals
         while self.running.load(Ordering::SeqCst) {
             let tick_interval = self
                 .tick_interval
                 .as_mut()
                 .expect("tick interval initialized");
 
-            tokio::select! {
-                // Branch 1: Tick interval for animations
-                _ = tick_interval.tick() => {
-                    self.frame_count = self.frame_count.wrapping_add(1);
-                    self.send_event(EngineEvent::Tick(self.frame_count)).await?;
-                }
+            // Platform-specific select to handle signals on Unix
+            #[cfg(unix)]
+            {
+                // Create futures for signal handling (always pending if signal registration failed)
+                let sigtstp_fut = async {
+                    if let Some(ref mut sig) = sigtstp {
+                        sig.recv().await
+                    } else {
+                        std::future::pending().await
+                    }
+                };
+                let sigcont_fut = async {
+                    if let Some(ref mut sig) = sigcont {
+                        sig.recv().await
+                    } else {
+                        std::future::pending().await
+                    }
+                };
 
-                // Branch 2: Terminal events from crossterm
-                maybe_event = event_stream.next() => {
-                    match maybe_event {
-                        Some(Ok(event)) => {
-                            if let Some(engine_event) = self.translate_event(event) {
-                                // Check for quit before sending
-                                let is_quit = matches!(engine_event, EngineEvent::Quit);
-                                self.send_event(engine_event).await?;
+                tokio::select! {
+                    // Branch 1: Tick interval for animations
+                    _ = tick_interval.tick() => {
+                        self.frame_count = self.frame_count.wrapping_add(1);
+                        self.send_event(EngineEvent::Tick(self.frame_count)).await?;
+                    }
 
-                                if is_quit {
-                                    self.running.store(false, Ordering::SeqCst);
+                    // Branch 2: Terminal events from crossterm
+                    maybe_event = event_stream.next() => {
+                        match maybe_event {
+                            Some(Ok(event)) => {
+                                if let Some(engine_event) = self.translate_event(event) {
+                                    // Check for quit before sending
+                                    let is_quit = matches!(engine_event, EngineEvent::Quit);
+                                    self.send_event(engine_event).await?;
+
+                                    if is_quit {
+                                        self.running.store(false, Ordering::SeqCst);
+                                    }
                                 }
                             }
+                            Some(Err(e)) => {
+                                // Send error event but continue running
+                                let error_msg = format!("Event stream error: {e}");
+                                self.send_event(EngineEvent::Error(error_msg)).await?;
+                            }
+                            None => {
+                                // Event stream ended - this typically means terminal closed
+                                self.send_event(EngineEvent::Quit).await?;
+                                self.running.store(false, Ordering::SeqCst);
+                            }
                         }
-                        Some(Err(e)) => {
-                            // Send error event but continue running
-                            let error_msg = format!("Event stream error: {e}");
-                            self.send_event(EngineEvent::Error(error_msg)).await?;
-                        }
-                        None => {
-                            // Event stream ended - this typically means terminal closed
-                            self.send_event(EngineEvent::Quit).await?;
-                            self.running.store(false, Ordering::SeqCst);
+                    }
+
+                    // Branch 3: SIGTSTP (Ctrl+Z suspend)
+                    _ = sigtstp_fut => {
+                        // Send suspend event so the application can save terminal state
+                        self.send_event(EngineEvent::Suspend).await?;
+                    }
+
+                    // Branch 4: SIGCONT (resume after suspend)
+                    _ = sigcont_fut => {
+                        // Send resume event so the application can restore terminal state
+                        self.send_event(EngineEvent::Resume).await?;
+                    }
+                }
+            }
+
+            // Non-Unix platforms: no signal handling
+            #[cfg(not(unix))]
+            {
+                tokio::select! {
+                    // Branch 1: Tick interval for animations
+                    _ = tick_interval.tick() => {
+                        self.frame_count = self.frame_count.wrapping_add(1);
+                        self.send_event(EngineEvent::Tick(self.frame_count)).await?;
+                    }
+
+                    // Branch 2: Terminal events from crossterm
+                    maybe_event = event_stream.next() => {
+                        match maybe_event {
+                            Some(Ok(event)) => {
+                                if let Some(engine_event) = self.translate_event(event) {
+                                    // Check for quit before sending
+                                    let is_quit = matches!(engine_event, EngineEvent::Quit);
+                                    self.send_event(engine_event).await?;
+
+                                    if is_quit {
+                                        self.running.store(false, Ordering::SeqCst);
+                                    }
+                                }
+                            }
+                            Some(Err(e)) => {
+                                // Send error event but continue running
+                                let error_msg = format!("Event stream error: {e}");
+                                self.send_event(EngineEvent::Error(error_msg)).await?;
+                            }
+                            None => {
+                                // Event stream ended - this typically means terminal closed
+                                self.send_event(EngineEvent::Quit).await?;
+                                self.running.store(false, Ordering::SeqCst);
+                            }
                         }
                     }
                 }

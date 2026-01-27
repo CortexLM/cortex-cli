@@ -153,6 +153,27 @@ impl McpClient {
         }
     }
 
+    /// Patterns in variable names that indicate sensitive data (case-insensitive).
+    /// These will be excluded from the environment passed to MCP server processes.
+    const SENSITIVE_PATTERNS: &'static [&'static str] = &[
+        "KEY",        // API_KEY, SSH_KEY, etc.
+        "SECRET",     // AWS_SECRET, etc.
+        "TOKEN",      // AUTH_TOKEN, etc. (except CORTEX_TOKEN which MCP servers may need)
+        "PASSWORD",   // DB_PASSWORD, etc.
+        "CREDENTIAL", // GOOGLE_CREDENTIALS, etc.
+        "PRIVATE",    // PRIVATE_KEY, etc.
+    ];
+
+    /// Environment variables that are explicitly allowed even if they match sensitive patterns.
+    /// These are needed for MCP servers to function properly.
+    const ALLOWED_ENV_VARS: &'static [&'static str] = &[
+        "CORTEX_TOKEN", // MCP servers may need this to communicate
+        "PATH",         // Essential for finding executables
+        "HOME",         // Many tools need this
+        "USER",         // User information
+        "SHELL",        // Shell information
+    ];
+
     /// Connect using stdio transport.
     async fn connect_stdio(&self) -> Result<()> {
         let mut cmd = Command::new(&self.config.command);
@@ -161,7 +182,31 @@ impl McpClient {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
-        // Set environment variables
+        // Build a filtered environment to prevent leaking sensitive data to MCP servers.
+        // Start with a clean environment and selectively add safe variables.
+        cmd.env_clear();
+
+        // Add filtered environment variables from the parent process
+        for (key, value) in std::env::vars() {
+            // Check if explicitly allowed
+            if Self::ALLOWED_ENV_VARS.iter().any(|&allowed| key == allowed) {
+                cmd.env(&key, &value);
+                continue;
+            }
+
+            // Check if matches sensitive patterns (case-insensitive)
+            let key_upper = key.to_uppercase();
+            let is_sensitive = Self::SENSITIVE_PATTERNS
+                .iter()
+                .any(|pattern| key_upper.contains(pattern));
+
+            if !is_sensitive {
+                cmd.env(&key, &value);
+            }
+        }
+
+        // Add explicitly configured environment variables (these override filtered ones)
+        // Note: Config-specified env vars are trusted since they come from user configuration
         for (key, value) in &self.config.env {
             cmd.env(key, value);
         }

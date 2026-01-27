@@ -499,6 +499,34 @@ fn init_terminal(options: &TerminalOptions) -> Result<()> {
     // Install panic hook to restore terminal on panic
     install_panic_hook();
 
+    // On Windows, enable Virtual Terminal Processing for ANSI escape sequence support. (#2786)
+    // This is required for older Windows 10 builds or when running in legacy console mode.
+    #[cfg(windows)]
+    {
+        // Windows API constants for console mode
+        const STD_OUTPUT_HANDLE: u32 = -11i32 as u32;
+        const ENABLE_VIRTUAL_TERMINAL_PROCESSING: u32 = 0x0004;
+
+        extern "system" {
+            fn GetStdHandle(nStdHandle: u32) -> *mut std::ffi::c_void;
+            fn GetConsoleMode(hConsoleHandle: *mut std::ffi::c_void, lpMode: *mut u32) -> i32;
+            fn SetConsoleMode(hConsoleHandle: *mut std::ffi::c_void, dwMode: u32) -> i32;
+        }
+
+        unsafe {
+            let handle = GetStdHandle(STD_OUTPUT_HANDLE);
+            if !handle.is_null() && handle != (-1isize as *mut std::ffi::c_void) {
+                let mut mode: u32 = 0;
+                if GetConsoleMode(handle, &mut mode) != 0 {
+                    // Enable Virtual Terminal Processing if not already enabled
+                    if mode & ENABLE_VIRTUAL_TERMINAL_PROCESSING == 0 {
+                        let _ = SetConsoleMode(handle, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+                    }
+                }
+            }
+        }
+    }
+
     // Save the original terminal title before we change it
     // We use the current working directory as a fallback since most terminals
     // set the title to something like "user@host: /path" which we can approximate

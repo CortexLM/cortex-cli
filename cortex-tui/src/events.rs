@@ -350,6 +350,9 @@ impl AppEvent {
             EngineEvent::Quit => Some(AppEvent::Quit),
             EngineEvent::Error(_) => None, // Errors are logged, not converted
             EngineEvent::Paste(_) => None, // Paste events are handled directly in event_loop
+            // Suspend/Resume are Unix-specific signals handled directly in event_loop
+            EngineEvent::Suspend => None,
+            EngineEvent::Resume => None,
         }
     }
 }

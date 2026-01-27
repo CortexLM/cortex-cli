@@ -64,8 +64,9 @@ where
         warn!("Use --auth to enable authentication.");
     }
 
-    let state = AppState::new(config.clone()).await?;
-    let app = create_router(state);
+    let state = Arc::new(AppState::new(config.clone()).await?);
+    let state_for_cleanup = Arc::clone(&state);
+    let app = create_router_with_state(state);
 
     let addr: SocketAddr = config.listen_addr.parse()?;
     info!("Starting Cortex server on {}", addr);
@@ -102,6 +103,11 @@ where
         .with_graceful_shutdown(shutdown)
         .await?;
 
+    // Graceful shutdown: close all active sessions first
+    // This ensures WebSocket clients receive proper close frames
+    info!("Server shutting down, cleaning up active sessions...");
+    state_for_cleanup.cli_session_manager.shutdown_all().await;
+
     // Cleanup mDNS on shutdown
     if let Some(publisher) = mdns_publisher {
         if let Err(e) = publisher.unpublish().await {
@@ -117,6 +123,14 @@ where
 
 /// Create the application router.
 pub fn create_router(state: AppState) -> Router {
+    create_router_with_state(Arc::new(state))
+}
+
+/// Create the application router with an Arc-wrapped state.
+///
+/// This variant is useful when you need to keep a reference to the state
+/// for cleanup purposes (e.g., during graceful shutdown).
+pub fn create_router_with_state(state: Arc<AppState>) -> Router {
     let api_routes = api::routes()
         .merge(websocket::routes())
         .merge(streaming::routes())
@@ -127,5 +141,5 @@ pub fn create_router(state: AppState) -> Router {
         .nest("/api/v1", api_routes)
         .layer(TraceLayer::new_for_http())
         .layer(CorsLayer::permissive())
-        .with_state(Arc::new(state))
+        .with_state(state)
 }

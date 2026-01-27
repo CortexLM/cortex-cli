@@ -1591,6 +1591,9 @@ impl EventLoop {
     ) -> Result<()> {
         match event {
             EngineEvent::Tick(_frame) => {
+                // Track if we have visual changes that need rendering
+                let mut needs_render = false;
+
                 // Update animations
                 self.app_state.tick();
                 self.stream_controller.tick();
@@ -1611,8 +1614,37 @@ impl EventLoop {
                 // This ensures the main agent always receives a response even if a subagent crashes
                 self.check_crashed_tasks().await;
 
+                // Check if streaming content changed (#2792 - optimization for slow connections)
+                if self.app_state.streaming.is_streaming {
+                    // During streaming, we need to render more frequently
+                    // but we can skip frames when there's no new content
+                    let display_text = self.stream_controller.display_text();
+                    if let Some(ref typewriter) = self.app_state.typewriter {
+                        if typewriter.visible_text() != display_text {
+                            needs_render = true;
+                        }
+                    } else {
+                        needs_render = true;
+                    }
+
+                    // Also render if animations are active (spinners, etc.)
+                    if self.app_state.streaming.thinking {
+                        needs_render = true;
+                    }
+                } else {
+                    // Not streaming - check for other animation states
+                    needs_render = self.app_state.toasts.has_visible()
+                        || self.app_state.has_active_tool_calls()
+                        || self.app_state.has_active_subagents();
+                }
+
                 // Render frame (respecting frame time to avoid over-rendering)
-                if self.last_render.elapsed() >= self.min_frame_time {
+                // During idle states, we can skip renders entirely
+                if needs_render && self.last_render.elapsed() >= self.min_frame_time {
+                    self.render(terminal)?;
+                    self.last_render = Instant::now();
+                } else if self.last_render.elapsed() >= Duration::from_millis(250) {
+                    // Still render at least 4 times per second for cursor blink, etc.
                     self.render(terminal)?;
                     self.last_render = Instant::now();
                 }
@@ -1934,6 +1966,55 @@ impl EventLoop {
                     self.app_state.input.insert_str(&text);
                 }
                 self.render(terminal)?;
+            }
+
+            // Handle Ctrl+Z suspend (Unix only)
+            EngineEvent::Suspend => {
+                // Restore terminal state before suspending
+                #[cfg(unix)]
+                {
+                    use crossterm::{
+                        cursor,
+                        event::{DisableBracketedPaste, DisableMouseCapture},
+                        execute,
+                        terminal::{LeaveAlternateScreen, disable_raw_mode},
+                    };
+                    let mut stdout = std::io::stdout();
+                    let _ = execute!(stdout, cursor::Show);
+                    let _ = execute!(stdout, DisableBracketedPaste);
+                    let _ = execute!(stdout, DisableMouseCapture);
+                    let _ = execute!(stdout, LeaveAlternateScreen);
+                    let _ = disable_raw_mode();
+
+                    // Send SIGSTOP to ourselves to actually suspend
+                    unsafe {
+                        libc::raise(libc::SIGSTOP);
+                    }
+                }
+            }
+
+            // Handle resume after suspend (Unix only)
+            EngineEvent::Resume => {
+                // Re-initialize terminal state after resuming
+                #[cfg(unix)]
+                {
+                    use crossterm::{
+                        cursor,
+                        event::{EnableBracketedPaste, EnableMouseCapture},
+                        execute,
+                        terminal::{EnterAlternateScreen, enable_raw_mode},
+                    };
+                    let mut stdout = std::io::stdout();
+                    let _ = enable_raw_mode();
+                    let _ = execute!(stdout, EnterAlternateScreen);
+                    let _ = execute!(stdout, EnableMouseCapture);
+                    let _ = execute!(stdout, EnableBracketedPaste);
+                    let _ = execute!(stdout, cursor::Hide);
+
+                    // Force a full redraw
+                    terminal.clear()?;
+                    self.render(terminal)?;
+                }
             }
         }
 
@@ -4592,18 +4673,40 @@ impl EventLoop {
     }
 
     /// Cancels the current streaming operation.
+    ///
+    /// This method properly cleans up:
+    /// - Sets the cancellation flag to signal the streaming task to stop
+    /// - Aborts the streaming task if it doesn't respond to the flag
+    /// - Closes the streaming channel to prevent resource leaks
+    /// - Resets the stream controller state
     fn cancel_streaming(&mut self) {
         if self.streaming_task.is_some() {
+            // Signal cancellation first (gives the task a chance to clean up gracefully)
             self.streaming_cancelled.store(true, Ordering::SeqCst);
-            self.stream_controller.set_error("Cancelled".to_string());
+            self.stream_controller.interrupt();
             self.app_state.stop_streaming();
             self.add_system_message("Streaming cancelled.");
 
-            // Clean up
+            // Close the channel first to unblock any pending sends
+            // This ensures the HTTP connection is released when the stream is dropped
             self.streaming_rx = None;
+
+            // Abort the task if it hasn't already stopped
+            // This ensures any hanging network operations are terminated
             if let Some(task) = self.streaming_task.take() {
                 task.abort();
             }
+
+            // Also abort any running tool tasks to prevent orphaned operations
+            for (_, task) in self.running_tool_tasks.drain() {
+                task.abort();
+            }
+
+            // Abort any running subagent tasks
+            for (_, task) in self.running_subagents.drain() {
+                task.abort();
+            }
+
             self.stream_controller.reset();
         }
     }
@@ -9331,9 +9434,11 @@ impl EventLoop {
                 tracing::debug!("Double-click in chat area - word selection requested");
             }
 
-            // Double-click on input focuses it
+            // Double-click on input selects the word at the cursor position
             ClickZoneId::InputField => {
                 self.app_state.set_focus(FocusTarget::Input);
+                // Select word at cursor position
+                self.app_state.input.select_word_at_cursor();
             }
 
             _ => {}
