@@ -180,6 +180,10 @@ pub struct InteractiveState {
     pub hints: Option<Vec<(String, String)>>,
     /// Inline form state (for configuration within the panel).
     pub inline_form: Option<InlineFormState>,
+    /// Currently hovered item index (from mouse).
+    pub hovered: Option<usize>,
+    /// Stored click zones for hit testing (calculated during render).
+    pub click_zones: Vec<(ratatui::layout::Rect, usize)>,
 }
 
 impl InteractiveState {
@@ -204,6 +208,8 @@ impl InteractiveState {
             scroll_offset: 0,
             hints: None,
             inline_form: None,
+            hovered: None,
+            click_zones: Vec::new(),
         }
     }
 
@@ -405,6 +411,59 @@ impl InteractiveState {
             .iter()
             .filter_map(|&idx| self.items.get(idx))
             .collect()
+    }
+
+    /// Set hover state from mouse position.
+    /// Returns true if the hover state changed.
+    pub fn set_hover(&mut self, filtered_idx: Option<usize>) -> bool {
+        let old_hover = self.hovered;
+        self.hovered = filtered_idx;
+        old_hover != self.hovered
+    }
+
+    /// Clear hover state.
+    pub fn clear_hover(&mut self) {
+        self.hovered = None;
+    }
+
+    /// Hit test a screen position against registered click zones.
+    /// Returns the filtered index of the item at that position.
+    pub fn hit_test(&self, x: u16, y: u16) -> Option<usize> {
+        for (rect, filtered_idx) in &self.click_zones {
+            if x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height {
+                // Check if this item is selectable
+                if let Some(item) = self
+                    .filtered_indices
+                    .get(*filtered_idx)
+                    .and_then(|&real_idx| self.items.get(real_idx))
+                {
+                    if !item.is_separator && !item.disabled {
+                        return Some(*filtered_idx);
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    /// Get the hovered item if any.
+    pub fn hovered_item(&self) -> Option<&InteractiveItem> {
+        self.hovered
+            .and_then(|h| self.filtered_indices.get(h))
+            .and_then(|&idx| self.items.get(idx))
+    }
+
+    /// Select hovered item (for mouse click).
+    /// Returns true if selection changed.
+    pub fn select_hovered(&mut self) -> bool {
+        if let Some(h) = self.hovered {
+            if h != self.selected {
+                self.selected = h;
+                self.ensure_visible();
+                return true;
+            }
+        }
+        false
     }
 }
 
