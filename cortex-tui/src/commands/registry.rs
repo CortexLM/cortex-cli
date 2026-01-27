@@ -698,43 +698,46 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
     registry.register(CommandDef::new(
         "mcp",
         &[],
-        "MCP server management",
-        "/mcp <list|add|remove|status>",
+        "MCP server management (interactive)",
+        "/mcp",
         CommandCategory::Mcp,
-        true,
+        false,
     ));
 
-    registry.register(CommandDef::new(
+    // NOTE: /mcp-tools, /mcp-auth, /mcp-reload, /mcp-logs are deprecated.
+    // All MCP management is now centralized in the interactive /mcp panel.
+    // These commands are hidden but still work for backwards compatibility.
+    registry.register(CommandDef::hidden(
         "mcp-tools",
         &["tools", "lt"],
-        "List MCP tools",
+        "[Deprecated] Use /mcp instead - List MCP tools",
         "/mcp-tools [server]",
         CommandCategory::Mcp,
         true,
     ));
 
-    registry.register(CommandDef::new(
+    registry.register(CommandDef::hidden(
         "mcp-auth",
         &["auth"],
-        "Authenticate MCP server",
+        "[Deprecated] Use /mcp instead - Authenticate MCP server",
         "/mcp-auth <server>",
         CommandCategory::Mcp,
         true,
     ));
 
-    registry.register(CommandDef::new(
+    registry.register(CommandDef::hidden(
         "mcp-reload",
         &["reload"],
-        "Reload MCP servers",
+        "[Deprecated] Use /mcp instead - Reload MCP servers",
         "/mcp-reload [server]",
         CommandCategory::Mcp,
         true,
     ));
 
-    registry.register(CommandDef::new(
+    registry.register(CommandDef::hidden(
         "mcp-logs",
         &[],
-        "View MCP server logs",
+        "[Deprecated] Use /mcp instead - View MCP server logs",
         "/mcp-logs [server]",
         CommandCategory::Mcp,
         true,

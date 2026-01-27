@@ -5,46 +5,58 @@ use crate::modal::mcp_manager::{McpServerInfo, McpStatus};
 
 /// Build an interactive state for MCP server management.
 pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
-    let mut items: Vec<InteractiveItem> = servers
-        .iter()
-        .map(|server| {
-            let (icon, status_text) = match server.status {
-                McpStatus::Running => ('🟢', "running"),
-                McpStatus::Starting => ('🟡', "starting"),
-                McpStatus::Stopped => ('⚫', "stopped"),
-                McpStatus::Error => ('🔴', "error"),
-            };
+    let mut items: Vec<InteractiveItem> = Vec::new();
 
-            let description = format!("{} - {} tools", status_text, server.tool_count);
-
-            let shortcut = server.name.chars().next().and_then(|c| {
-                let c = c.to_ascii_lowercase();
-                Some(c)
-            });
-
-            let mut item = InteractiveItem::new(&server.name, &server.name)
-                .with_icon(icon)
-                .with_description(description);
-
-            if let Some(s) = shortcut {
-                item = item.with_shortcut(s);
-            }
-
-            if server.requires_auth {
-                item = item.with_metadata("requires_auth".to_string());
-            }
-
-            item
-        })
-        .collect();
-
-    // Add "Add new server" option
+    // Add global actions first (separated from servers)
     items.push(
-        InteractiveItem::new("__add__", "+ Add MCP Server")
+        InteractiveItem::new("__add__", "Add MCP Server")
             .with_icon('➕')
-            .with_description("Configure a new MCP server")
-            .with_shortcut('+'),
+            .with_description("Configure a new server (stdio, HTTP, or from registry)")
+            .with_shortcut('a'),
     );
+
+    items.push(
+        InteractiveItem::new("__tools__", "View All Tools")
+            .with_icon('🔧')
+            .with_description("List tools from all running servers")
+            .with_shortcut('t'),
+    );
+
+    items.push(
+        InteractiveItem::new("__reload__", "Reload All Servers")
+            .with_icon('🔄')
+            .with_description("Restart all MCP servers")
+            .with_shortcut('r'),
+    );
+
+    // Add separator if there are servers
+    if !servers.is_empty() {
+        items.push(
+            InteractiveItem::new("__sep_servers__", "─── Configured Servers ───").as_separator(),
+        );
+    }
+
+    // Add server entries
+    for server in servers {
+        let (icon, status_text) = match server.status {
+            McpStatus::Running => ('🟢', "running"),
+            McpStatus::Starting => ('🟡', "starting"),
+            McpStatus::Stopped => ('⚫', "stopped"),
+            McpStatus::Error => ('🔴', "error"),
+        };
+
+        let description = format!("{} - {} tools", status_text, server.tool_count);
+
+        let mut item = InteractiveItem::new(&server.name, &server.name)
+            .with_icon(icon)
+            .with_description(description);
+
+        if server.requires_auth {
+            item = item.with_metadata("requires_auth".to_string());
+        }
+
+        items.push(item);
+    }
 
     let title = if servers.is_empty() {
         "MCP Servers".to_string()
@@ -57,6 +69,13 @@ pub fn build_mcp_selector(servers: &[McpServerInfo]) -> InteractiveState {
     };
 
     InteractiveState::new(title, items, InteractiveAction::McpServerAction)
+        .with_search()
+        .with_hints(vec![
+            ("↑↓".to_string(), "navigate".to_string()),
+            ("Enter".to_string(), "select".to_string()),
+            ("/".to_string(), "search".to_string()),
+            ("Esc".to_string(), "close".to_string()),
+        ])
 }
 
 /// Build an interactive state for MCP server actions (for a specific server).
@@ -130,9 +149,11 @@ mod tests {
     #[test]
     fn test_build_mcp_selector_empty() {
         let state = build_mcp_selector(&[]);
-        // Should have "Add new server" option
-        assert_eq!(state.items.len(), 1);
+        // Should have global actions: Add, Tools, Reload (no separator when empty)
+        assert_eq!(state.items.len(), 3);
         assert_eq!(state.items[0].id, "__add__");
+        assert_eq!(state.items[1].id, "__tools__");
+        assert_eq!(state.items[2].id, "__reload__");
     }
 
     #[test]
@@ -142,8 +163,8 @@ mod tests {
             create_test_server("test2", McpStatus::Stopped),
         ];
         let state = build_mcp_selector(&servers);
-        // 2 servers + 1 add option
-        assert_eq!(state.items.len(), 3);
+        // 3 global actions + 1 separator + 2 servers = 6 items
+        assert_eq!(state.items.len(), 6);
     }
 
     #[test]
