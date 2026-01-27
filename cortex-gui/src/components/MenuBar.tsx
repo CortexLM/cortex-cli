@@ -225,12 +225,12 @@ export function MenuBar(props: MenuBarProps = {}) {
   }
   
   // Settings accessors
-  const activityBarLocation = () => settingsCtx?.effectiveSettings().theme.activityBarLocation || "side";
+  const activityBarLocation = () => settingsCtx?.effectiveSettings().theme.activityBarPosition || "side";
   const menuBarVisibility = () => settingsCtx?.effectiveSettings().theme.menuBarVisibility || "classic";
   
   // Handlers for changing settings
   const setActivityBarLocation = async (location: ActivityBarLocation) => {
-    await settingsCtx?.updateThemeSetting("activityBarLocation", location);
+    await settingsCtx?.updateThemeSetting("activityBarPosition", location);
     closeMenu();
   };
   

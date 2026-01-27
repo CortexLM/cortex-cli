@@ -289,6 +289,8 @@ export interface SearchSettings {
   useGlobalIgnoreFiles: boolean;
   followSymlinks: boolean;
   contextLines: number;
+  /** Show line numbers in search results */
+  showLineNumbers: boolean;
 }
 
 /** JavaScript debug settings */
@@ -768,6 +770,7 @@ const DEFAULT_SEARCH: SearchSettings = {
   useGlobalIgnoreFiles: true,
   followSymlinks: true,
   contextLines: 2,
+  showLineNumbers: true,
 };
 
 const DEFAULT_VARIABLE_VISUALIZERS: VariableVisualizerSettings = {
