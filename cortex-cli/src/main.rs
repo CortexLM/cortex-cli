@@ -2327,8 +2327,9 @@ fn config_set(config_path: &std::path::Path, key: &str, value: &str) -> Result<(
         doc[section][actual_key] = toml_edit::value(value);
     }
 
-    // Write back
-    std::fs::write(config_path, doc.to_string())?;
+    // Write back atomically to prevent corruption on kill (#2754)
+    cortex_common::atomic_write(config_path, doc.to_string().as_bytes())
+        .map_err(|e| anyhow::anyhow!("Failed to save config: {}", e))?;
     println!("Set {} = {}", key, value);
     println!("Config saved to: {}", config_path.display());
     Ok(())
@@ -2369,7 +2370,9 @@ fn config_unset(config_path: &std::path::Path, key: &str) -> Result<()> {
     };
 
     if removed {
-        std::fs::write(config_path, doc.to_string())?;
+        // Write back atomically to prevent corruption on kill (#2754)
+        cortex_common::atomic_write(config_path, doc.to_string().as_bytes())
+            .map_err(|e| anyhow::anyhow!("Failed to save config: {}", e))?;
         println!("Removed {} from config", key);
         println!("Config saved to: {}", config_path.display());
     } else {
