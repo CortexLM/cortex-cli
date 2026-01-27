@@ -27,6 +27,12 @@ pub enum GitHubSubcommand {
 
     /// Check GitHub Actions installation status.
     Status(StatusArgs),
+
+    /// Uninstall/remove the Cortex GitHub workflow.
+    Uninstall(UninstallArgs),
+
+    /// Update the Cortex GitHub workflow to the latest version.
+    Update(UpdateArgs),
 }
 
 /// Arguments for install command.
@@ -99,6 +105,42 @@ pub struct StatusArgs {
     pub json: bool,
 }
 
+/// Arguments for uninstall command.
+#[derive(Debug, Parser)]
+pub struct UninstallArgs {
+    /// Path to the repository root (defaults to current directory).
+    #[arg(short, long)]
+    pub path: Option<PathBuf>,
+
+    /// Workflow name to remove (defaults to "cortex").
+    #[arg(long, default_value = "cortex")]
+    pub workflow_name: String,
+
+    /// Force removal without confirmation.
+    #[arg(short, long)]
+    pub force: bool,
+}
+
+/// Arguments for update command.
+#[derive(Debug, Parser)]
+pub struct UpdateArgs {
+    /// Path to the repository root (defaults to current directory).
+    #[arg(short, long)]
+    pub path: Option<PathBuf>,
+
+    /// Workflow name to update (defaults to "cortex").
+    #[arg(long, default_value = "cortex")]
+    pub workflow_name: String,
+
+    /// Include PR review automation.
+    #[arg(long, default_value_t = true)]
+    pub pr_review: bool,
+
+    /// Include issue automation.
+    #[arg(long, default_value_t = true)]
+    pub issue_automation: bool,
+}
+
 impl GitHubCli {
     /// Run the GitHub command.
     pub async fn run(self) -> Result<()> {
@@ -106,6 +148,8 @@ impl GitHubCli {
             GitHubSubcommand::Install(args) => run_install(args).await,
             GitHubSubcommand::Run(args) => run_github_agent(args).await,
             GitHubSubcommand::Status(args) => run_status(args).await,
+            GitHubSubcommand::Uninstall(args) => run_uninstall(args).await,
+            GitHubSubcommand::Update(args) => run_update(args).await,
         }
     }
 }
@@ -609,6 +653,154 @@ async fn run_status(args: StatusArgs) -> Result<()> {
         println!("   Run `cortex github install` to set up GitHub Actions.");
         std::process::exit(1);
     }
+
+    Ok(())
+}
+
+/// Uninstall/remove GitHub Actions workflow.
+async fn run_uninstall(args: UninstallArgs) -> Result<()> {
+    use std::io::{self, Write};
+
+    let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
+
+    // Validate path exists
+    if !repo_path.exists() {
+        bail!("Path does not exist: {}", repo_path.display());
+    }
+
+    // Check for workflow files
+    let workflows_dir = repo_path.join(".github").join("workflows");
+
+    // Try multiple possible workflow file names
+    let possible_names = vec![
+        format!("{}.yml", args.workflow_name),
+        format!("{}.yaml", args.workflow_name),
+    ];
+
+    let mut found_workflow: Option<PathBuf> = None;
+    for name in &possible_names {
+        let path = workflows_dir.join(name);
+        if path.exists() {
+            // Verify it's a Cortex workflow
+            if let Ok(content) = std::fs::read_to_string(&path) {
+                if content.contains("Cortex") || content.contains("cortex") {
+                    found_workflow = Some(path);
+                    break;
+                }
+            }
+        }
+    }
+
+    let workflow_path = match found_workflow {
+        Some(p) => p,
+        None => {
+            bail!(
+                "Cortex workflow '{}' not found in {}.\n\
+                Use `cortex github status` to check installation status.",
+                args.workflow_name,
+                workflows_dir.display()
+            );
+        }
+    };
+
+    // Confirm removal unless --force
+    if !args.force {
+        print!(
+            "Remove Cortex workflow '{}'? [y/N]: ",
+            workflow_path.display()
+        );
+        io::stdout().flush()?;
+
+        let mut input = String::new();
+        io::stdin().read_line(&mut input)?;
+
+        if !input.trim().eq_ignore_ascii_case("y") {
+            println!("Cancelled.");
+            return Ok(());
+        }
+    }
+
+    // Remove the workflow file
+    std::fs::remove_file(&workflow_path)
+        .with_context(|| format!("Failed to remove workflow: {}", workflow_path.display()))?;
+
+    println!("Cortex workflow removed successfully!");
+    println!("   Removed: {}", workflow_path.display());
+    println!();
+    println!(
+        "Note: You may also want to remove the CORTEX_API_KEY secret from your repository settings."
+    );
+
+    Ok(())
+}
+
+/// Update GitHub Actions workflow to latest version.
+async fn run_update(args: UpdateArgs) -> Result<()> {
+    use cortex_engine::github::{WorkflowConfig, generate_workflow};
+
+    let repo_path = args.path.unwrap_or_else(|| PathBuf::from("."));
+
+    // Validate path exists
+    if !repo_path.exists() {
+        bail!("Path does not exist: {}", repo_path.display());
+    }
+
+    let workflows_dir = repo_path.join(".github").join("workflows");
+
+    // Try to find existing workflow
+    let possible_names = vec![
+        format!("{}.yml", args.workflow_name),
+        format!("{}.yaml", args.workflow_name),
+    ];
+
+    let mut existing_path: Option<PathBuf> = None;
+    for name in &possible_names {
+        let path = workflows_dir.join(name);
+        if path.exists() {
+            existing_path = Some(path);
+            break;
+        }
+    }
+
+    let workflow_file = match existing_path {
+        Some(p) => p,
+        None => {
+            bail!(
+                "Cortex workflow '{}' not found. Use `cortex github install` first.",
+                args.workflow_name
+            );
+        }
+    };
+
+    // Generate updated workflow
+    let config = WorkflowConfig {
+        name: args.workflow_name.clone(),
+        pr_review: args.pr_review,
+        issue_automation: args.issue_automation,
+    };
+
+    let workflow_content = generate_workflow(&config);
+
+    // Write updated workflow
+    std::fs::write(&workflow_file, &workflow_content)
+        .with_context(|| format!("Failed to write workflow file: {}", workflow_file.display()))?;
+
+    println!("Cortex workflow updated successfully!");
+    println!("   Path: {}", workflow_file.display());
+    println!();
+    println!("Features enabled:");
+    if args.pr_review {
+        println!("  • PR review automation");
+    }
+    if args.issue_automation {
+        println!("  • Issue automation");
+    }
+    println!();
+    println!("Next steps:");
+    println!("  1. Commit and push the updated workflow:");
+    println!("     git add {}", workflow_file.display());
+    println!("     git commit -m \"Update Cortex workflow\"");
+    println!("     git push");
 
     Ok(())
 }
