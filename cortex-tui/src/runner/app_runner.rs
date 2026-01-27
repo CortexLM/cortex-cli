@@ -655,9 +655,10 @@ impl AppRunner {
             use cortex_engine::tools::{ExecutorConfig, UnifiedToolExecutor};
             use std::sync::Arc;
 
-            // Get API key from provider configuration (not environment variables)
-            // The config handles both direct keys and env var references (e.g., "$CORTEX_AUTH_TOKEN")
-            let api_key = provider_manager.config().get_api_key(&provider);
+            // Get auth token using the centralized auth module
+            // This properly handles: instance token → env var → keyring
+            // Previous bug: only checked CORTEX_AUTH_TOKEN env var, missing keyring auth
+            let api_key = cortex_engine::auth_token::get_auth_token(None).ok();
             let base_url = provider_manager.config().get_base_url(&provider);
 
             match api_key {
