@@ -30,11 +30,14 @@ mod git;
 mod language_selector;
 mod lsp;
 mod mcp;
+mod notebook;
+mod process;
 mod prompt_store;
 mod remote;
 mod repl;
 mod rules_library;
 mod sandbox;
+mod search;
 mod settings;
 mod ssh_terminal;
 mod system_specs;
@@ -1214,6 +1217,26 @@ pub fn run() {
             factory::commands::factory_get_audit_log,
             factory::commands::factory_export_audit_log,
             factory::commands::factory_get_audit_entry,
+            // Search and Replace commands
+            search::search_replace_all,
+            search::search_replace_in_file,
+            search::search_replace_match,
+            // Notebook kernel commands
+            notebook::notebook_execute_cell,
+            notebook::notebook_interrupt_kernel,
+            notebook::notebook_shutdown_kernel,
+            notebook::notebook_start_kernel,
+            // Process management commands
+            process::terminate_cortex_process,
+            // Additional Git commands for frontend compatibility
+            git::git_branch_rename,
+            git::git_reset_soft,
+            git::git_clean,
+            git::git_stage_lines,
+            git::git_unstage_lines,
+            git::git_remote_add,
+            git::git_remote_remove,
+            git::git_remote_rename,
         ])
         .setup(move |app| {
             app.manage(window::WindowManagerState::new());

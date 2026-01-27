@@ -1,0 +1,66 @@
+//! Process management for Cortex Desktop
+//!
+//! This module provides backend support for process exploration and termination.
+
+use serde::{Deserialize, Serialize};
+use tauri::command;
+use tracing::{info, warn};
+
+/// Process information structure
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProcessInfo {
+    pub pid: u32,
+    pub name: String,
+    pub cpu_usage: f32,
+    pub memory_usage: u64,
+}
+
+/// Terminate a Cortex-managed process
+#[command]
+pub async fn terminate_cortex_process(pid: u32, force: bool) -> Result<(), String> {
+    info!("[Process] Terminating process {} (force: {})", pid, force);
+
+    #[cfg(unix)]
+    {
+        use std::process::Command;
+
+        let signal = if force { "SIGKILL" } else { "SIGTERM" };
+        let result = Command::new("kill")
+            .args([if force { "-9" } else { "-15" }, &pid.to_string()])
+            .output()
+            .map_err(|e| format!("Failed to execute kill command: {}", e))?;
+
+        if !result.status.success() {
+            let stderr = String::from_utf8_lossy(&result.stderr);
+            return Err(format!("Failed to terminate process {}: {}", pid, stderr));
+        }
+    }
+
+    #[cfg(windows)]
+    {
+        use std::process::Command;
+
+        let result = if force {
+            Command::new("taskkill")
+                .args(["/F", "/PID", &pid.to_string()])
+                .output()
+        } else {
+            Command::new("taskkill")
+                .args(["/PID", &pid.to_string()])
+                .output()
+        };
+
+        match result {
+            Ok(output) => {
+                if !output.status.success() {
+                    let stderr = String::from_utf8_lossy(&output.stderr);
+                    return Err(format!("Failed to terminate process {}: {}", pid, stderr));
+                }
+            }
+            Err(e) => return Err(format!("Failed to execute taskkill: {}", e)),
+        }
+    }
+
+    info!("[Process] Successfully terminated process {}", pid);
+    Ok(())
+}

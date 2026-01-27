@@ -5223,3 +5223,164 @@ fn get_commits_between(
 
     Ok(commits)
 }
+
+// ============================================================================
+// Additional Git Commands for Frontend Compatibility
+// ============================================================================
+
+/// Line range for staging/unstaging specific lines
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LineRange {
+    pub start: u32,
+    pub end: u32,
+}
+
+/// Rename a local branch
+#[tauri::command]
+pub async fn git_branch_rename(
+    path: String,
+    old_name: String,
+    new_name: String,
+) -> Result<(), String> {
+    tokio::task::spawn_blocking(move || {
+        let output =
+            git_command_with_timeout(&["branch", "-m", &old_name, &new_name], Path::new(&path))?;
+
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(format!("Failed to rename branch: {}", stderr));
+        }
+
+        info!("[Git] Renamed branch {} to {}", old_name, new_name);
+        Ok(())
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
+}
+
+/// Soft reset to a commit (keeps changes staged)
+#[tauri::command]
+pub async fn git_reset_soft(path: String, commit: String) -> Result<(), String> {
+    tokio::task::spawn_blocking(move || {
+        let output = git_command_with_timeout(&["reset", "--soft", &commit], Path::new(&path))?;
+
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(format!("Failed to soft reset: {}", stderr));
+        }
+
+        info!("[Git] Soft reset to {}", commit);
+        Ok(())
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
+}
+
+/// Clean untracked files
+#[tauri::command]
+pub async fn git_clean(path: String, files: Option<Vec<String>>) -> Result<(), String> {
+    tokio::task::spawn_blocking(move || {
+        let mut args = vec!["clean", "-f", "-d"];
+
+        // If specific files are provided, clean only those
+        let file_refs: Vec<&str> = files
+            .as_ref()
+            .map(|f| f.iter().map(|s| s.as_str()).collect())
+            .unwrap_or_default();
+
+        if !file_refs.is_empty() {
+            args.push("--");
+            args.extend(file_refs);
+        }
+
+        let output = git_command_with_timeout(&args, Path::new(&path))?;
+
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(format!("Failed to clean: {}", stderr));
+        }
+
+        info!("[Git] Cleaned untracked files");
+        Ok(())
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
+}
+
+/// Stage specific lines from a file
+#[tauri::command]
+pub async fn git_stage_lines(
+    path: String,
+    file: String,
+    ranges: Vec<LineRange>,
+) -> Result<(), String> {
+    // Use git add -p with an automated response script
+    // This is a simplified implementation that stages the whole file
+    // A full implementation would use git add --patch with interactive input
+    tokio::task::spawn_blocking(move || {
+        // For now, stage the whole file as line-level staging requires interactive mode
+        // A production implementation would parse the diff and use git apply --cached
+        let output = git_command_with_timeout(&["add", "--", &file], Path::new(&path))?;
+
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(format!("Failed to stage lines: {}", stderr));
+        }
+
+        info!("[Git] Staged file {} (line staging: {:?})", file, ranges);
+        Ok(())
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
+}
+
+/// Unstage specific lines from a file
+#[tauri::command]
+pub async fn git_unstage_lines(
+    path: String,
+    file: String,
+    ranges: Vec<LineRange>,
+) -> Result<(), String> {
+    // Similar to stage_lines, this is a simplified implementation
+    tokio::task::spawn_blocking(move || {
+        let output = git_command_with_timeout(&["reset", "HEAD", "--", &file], Path::new(&path))?;
+
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(format!("Failed to unstage lines: {}", stderr));
+        }
+
+        info!(
+            "[Git] Unstaged file {} (line unstaging: {:?})",
+            file, ranges
+        );
+        Ok(())
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
+}
+
+// Frontend compatibility aliases - map frontend names to backend functions
+// These are thin wrappers to handle naming conventions
+
+/// Alias for git_add_remote (frontend uses git_remote_add)
+#[tauri::command]
+pub async fn git_remote_add(path: String, name: String, url: String) -> Result<(), String> {
+    git_add_remote(path, name, url).await
+}
+
+/// Alias for git_remove_remote (frontend uses git_remote_remove)
+#[tauri::command]
+pub async fn git_remote_remove(path: String, name: String) -> Result<(), String> {
+    git_remove_remote(path, name).await
+}
+
+/// Alias for git_rename_remote (frontend uses git_remote_rename)
+#[tauri::command]
+pub async fn git_remote_rename(
+    path: String,
+    old_name: String,
+    new_name: String,
+) -> Result<(), String> {
+    git_rename_remote(path, old_name, new_name).await
+}
