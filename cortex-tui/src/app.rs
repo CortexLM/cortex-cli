@@ -870,7 +870,8 @@ impl AppState {
         // Scrollbar is visible when: hovered, dragging, or within visibility timeout
         self.scrollbar_hovered
             || self.scrollbar_dragging
-            || self.scrollbar_visible_until
+            || self
+                .scrollbar_visible_until
                 .map(|until| Instant::now() < until)
                 .unwrap_or(false)
     }
