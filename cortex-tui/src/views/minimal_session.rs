@@ -413,8 +413,35 @@ impl<'a> MinimalSessionView<'a> {
             ),
         ]));
 
-        // Display todos if any - use ⎿ prefix for first, space for rest
-        if !task.todos.is_empty() {
+        // Display error message if task failed
+        if task.status == SubagentDisplayStatus::Failed {
+            if let Some(ref error_msg) = task.error_message {
+                lines.push(Line::from(vec![
+                    Span::styled("  ⎿ ", Style::default().fg(self.colors.text_muted)),
+                    Span::styled("Error: ", Style::default().fg(self.colors.error)),
+                ]));
+                // Display error message, truncate if too long
+                for (i, err_line) in error_msg.lines().take(5).enumerate() {
+                    let truncated = if err_line.len() > 70 {
+                        format!("{}...", &err_line.chars().take(67).collect::<String>())
+                    } else {
+                        err_line.to_string()
+                    };
+                    let prefix = if i == 0 { "    " } else { "    " };
+                    lines.push(Line::from(vec![
+                        Span::styled(prefix, Style::default().fg(self.colors.text_muted)),
+                        Span::styled(truncated, Style::default().fg(self.colors.error)),
+                    ]));
+                }
+            } else {
+                // Fallback: no error message provided
+                lines.push(Line::from(vec![
+                    Span::styled("  ⎿ ", Style::default().fg(self.colors.text_muted)),
+                    Span::styled("Task failed", Style::default().fg(self.colors.error)),
+                ]));
+            }
+        } else if !task.todos.is_empty() {
+            // Display todos if any - use ⎿ prefix for first, space for rest
             for (i, todo) in task.todos.iter().enumerate() {
                 let (status_text, status_color) = match todo.status {
                     SubagentTodoStatus::Completed => ("[completed]", self.colors.success),

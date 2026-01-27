@@ -272,6 +272,9 @@ pub struct SubagentTaskDisplay {
     pub started_at: Instant,
     /// Current todo items from the subagent (if any).
     pub todos: Vec<SubagentTodoItem>,
+    /// Error message if the subagent failed.
+    /// Stored separately so it can be displayed even when the task is removed.
+    pub error_message: Option<String>,
 }
 
 impl SubagentTaskDisplay {
@@ -294,6 +297,7 @@ impl SubagentTaskDisplay {
             output_preview: String::new(),
             started_at: Instant::now(),
             todos: Vec::new(),
+            error_message: None,
         }
     }
 
