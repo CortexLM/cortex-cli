@@ -132,14 +132,24 @@ pub struct RunCli {
     #[arg(short = 'n', long = "notification")]
     pub notification: bool,
 
-    /// Stream output as it arrives.
-    /// Use --no-stream to wait for complete response.
-    #[arg(long = "stream", default_value_t = true, action = clap::ArgAction::Set)]
+    /// Stream output as it arrives (default behavior).
+    /// Use --no-stream to buffer and wait for the complete response.
+    #[arg(long = "stream", default_value_t = true, action = clap::ArgAction::SetTrue, overrides_with = "no_stream")]
     pub stream: bool,
+
+    /// Disable streaming - wait for complete response before outputting.
+    /// This is the opposite of --stream (which is enabled by default).
+    #[arg(long = "no-stream", action = clap::ArgAction::SetTrue)]
+    pub no_stream: bool,
 
     /// Copy the final AI response to the system clipboard.
     #[arg(short = 'C', long = "copy")]
     pub copy: bool,
+
+    /// Save the final response to a file.
+    /// Parent directory will be created automatically if it doesn't exist.
+    #[arg(short = 'o', long = "output", value_name = "FILE")]
+    pub output: Option<PathBuf>,
 
     /// Working directory override.
     #[arg(long = "cwd", value_name = "DIR")]
@@ -465,6 +475,15 @@ impl RunCli {
         self.run_local(message, attachments, session_mode).await
     }
 
+    /// Determine if streaming output is enabled.
+    /// --no-stream takes precedence over --stream if both are specified.
+    fn is_streaming_enabled(&self) -> bool {
+        if self.no_stream {
+            return false;
+        }
+        self.stream
+    }
+
     /// Run locally with a new session.
     async fn run_local(
         &self,
@@ -479,6 +498,7 @@ impl RunCli {
 
         let is_json = matches!(self.format, OutputFormat::Json | OutputFormat::Jsonl);
         let is_terminal = io::stdout().is_terminal();
+        let streaming_enabled = self.is_streaming_enabled();
 
         // Create or resume session
         let mut config = cortex_engine::Config::default();
@@ -667,7 +687,7 @@ impl RunCli {
                 }
                 EventMsg::AgentMessageDelta(delta) => {
                     // Handle streaming output
-                    if self.stream && !is_json {
+                    if streaming_enabled && !is_json {
                         if !streaming_started && is_terminal {
                             println!();
                             streaming_started = true;
@@ -763,12 +783,12 @@ impl RunCli {
         }
 
         // Final output handling
-        if self.stream && streaming_started {
+        if streaming_enabled && streaming_started {
             println!();
             if is_terminal {
                 println!();
             }
-        } else if !self.stream && !is_json && !final_message.is_empty() {
+        } else if !streaming_enabled && !is_json && !final_message.is_empty() {
             if is_terminal {
                 println!();
             }
@@ -806,6 +826,43 @@ impl RunCli {
                 }
             } else {
                 print_warning("Failed to copy to clipboard.");
+            }
+        }
+
+        // Save to output file if requested
+        if let Some(ref output_path) = self.output {
+            // Create parent directories if they don't exist
+            if let Some(parent) = output_path.parent() {
+                if !parent.as_os_str().is_empty() && !parent.exists() {
+                    std::fs::create_dir_all(parent).with_context(|| {
+                        format!(
+                            "Failed to create parent directory '{}' for output file. \
+                             Please ensure you have write permissions to this location.",
+                            parent.display()
+                        )
+                    })?;
+                    if is_terminal {
+                        eprintln!(
+                            "{}~{} Created directory: {}",
+                            TermColor::Cyan.ansi_code(),
+                            TermColor::Default.ansi_code(),
+                            parent.display()
+                        );
+                    }
+                }
+            }
+
+            std::fs::write(output_path, &final_message).with_context(|| {
+                format!("Failed to write output to '{}'", output_path.display())
+            })?;
+
+            if is_terminal {
+                println!(
+                    "{}~{} Response saved to: {}",
+                    TermColor::Cyan.ansi_code(),
+                    TermColor::Default.ansi_code(),
+                    output_path.display()
+                );
             }
         }
 

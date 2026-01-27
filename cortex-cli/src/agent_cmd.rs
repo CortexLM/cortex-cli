@@ -312,6 +312,69 @@ impl AgentCli {
     }
 }
 
+/// Validate a model name for agent creation.
+///
+/// Returns the validated model name, resolving aliases if needed.
+/// Checks that the model is in valid format (provider/model or known alias).
+fn validate_model_name(model: &str) -> Result<String> {
+    use cortex_common::resolve_model_alias;
+
+    // First, resolve any alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+    let resolved = resolve_model_alias(model);
+
+    // Check if model is in provider/model format or just model name
+    // Valid formats:
+    // - "provider/model" (e.g., "anthropic/claude-sonnet-4-20250514")
+    // - Known model name (e.g., "gpt-4o", "claude-sonnet-4-20250514")
+    // - Known alias (e.g., "sonnet", "opus")
+
+    // If the model contains a '/', it should be in provider/model format
+    if resolved.contains('/') {
+        let parts: Vec<&str> = resolved.splitn(2, '/').collect();
+        if parts.len() != 2 || parts[0].is_empty() || parts[1].is_empty() {
+            bail!(
+                "Invalid model format: '{}'. Expected 'provider/model' format.\n\
+                 Examples: anthropic/claude-sonnet-4-20250514, openai/gpt-4o\n\
+                 Run 'cortex models list' to see available models.",
+                model
+            );
+        }
+        // Validate provider is a known provider
+        let valid_providers = [
+            "anthropic",
+            "openai",
+            "google",
+            "mistral",
+            "xai",
+            "deepseek",
+            "ollama",
+        ];
+        let provider = parts[0].to_lowercase();
+        if !valid_providers.contains(&provider.as_str()) {
+            eprintln!(
+                "Warning: Unknown provider '{}'. Known providers: {}",
+                provider,
+                valid_providers.join(", ")
+            );
+        }
+    } else {
+        // Model name without provider - check if it looks valid
+        // Model names typically contain alphanumeric chars, hyphens, dots, and colons
+        let valid_chars = resolved
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.' || c == ':');
+        if !valid_chars || resolved.is_empty() {
+            bail!(
+                "Invalid model name: '{}'. Model names should contain only alphanumeric characters, hyphens, underscores, dots, and colons.\n\
+                 Run 'cortex models list' to see available models.",
+                model
+            );
+        }
+    }
+
+    Ok(resolved.to_string())
+}
+
 /// Get the agents directory path.
 fn get_agents_dir() -> Result<PathBuf> {
     let cortex_home = dirs::home_dir()
@@ -1539,19 +1602,23 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
     };
 
     // Validate model argument
-    if args.model.trim().is_empty() {
+    let model_arg = args.model.trim();
+    if model_arg.is_empty() {
         bail!("Error: Model name cannot be empty");
     }
+
+    // Validate the model name format and existence
+    let valid_model = validate_model_name(model_arg)?;
 
     if !fully_automated {
         println!();
         println!("Generating agent configuration...");
-        println!("   Using model: {}", args.model);
+        println!("   Using model: {}", valid_model);
         println!();
     }
 
     // Create generator and generate
-    let generator = AgentGenerator::new().with_model(&args.model);
+    let generator = AgentGenerator::new().with_model(&valid_model);
 
     let generated = generator
         .generate(&description)

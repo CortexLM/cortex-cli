@@ -1475,6 +1475,10 @@ pub struct PathsArgs {
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
+
+    /// Check if write locations are accessible (useful for Docker read-only containers).
+    #[arg(long)]
+    pub check_writable: bool,
 }
 
 /// Paths debug output.
@@ -1540,6 +1544,49 @@ fn dir_size(path: &PathBuf) -> Result<u64> {
 
 async fn run_paths(args: PathsArgs) -> Result<()> {
     let cortex_home = get_cortex_home();
+
+    // Handle --check-writable flag for Docker read-only container validation
+    if args.check_writable {
+        if let Some(warning) = cortex_engine::file_utils::check_write_permissions(&cortex_home) {
+            if args.json {
+                let statuses = cortex_engine::file_utils::validate_write_locations(&cortex_home);
+                let output: Vec<_> = statuses
+                    .iter()
+                    .map(|s| {
+                        serde_json::json!({
+                            "path": s.path,
+                            "description": s.description,
+                            "is_writable": s.is_writable,
+                            "error": s.error,
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                eprintln!("{warning}");
+            }
+            std::process::exit(1);
+        } else {
+            if args.json {
+                let statuses = cortex_engine::file_utils::validate_write_locations(&cortex_home);
+                let output: Vec<_> = statuses
+                    .iter()
+                    .map(|s| {
+                        serde_json::json!({
+                            "path": s.path,
+                            "description": s.description,
+                            "is_writable": s.is_writable,
+                            "error": s.error,
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                println!("✓ All write locations are accessible.");
+            }
+            return Ok(());
+        }
+    }
 
     let output = PathsDebugOutput {
         cortex_home: PathInfo::new(cortex_home.clone()),
