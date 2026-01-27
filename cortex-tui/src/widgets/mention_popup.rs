@@ -20,7 +20,9 @@ use cortex_core::style::{
 };
 use ratatui::prelude::*;
 use ratatui::symbols::border::Set as BorderSet;
-use ratatui::widgets::{Block, Borders, Clear, Widget};
+use ratatui::widgets::{
+    Block, Borders, Clear, Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget, Widget,
+};
 use std::path::Path;
 
 /// Custom rounded border set.
@@ -240,6 +242,10 @@ impl Widget for MentionPopup<'_> {
         let inner = block.inner(popup_area);
         block.render(popup_area, buf);
 
+        // Check if we need scrollbar
+        let total_results = self.state.results().len();
+        let needs_scrollbar = self.state.has_more_above() || self.state.has_more_below();
+
         // Render items
         let visible = self.state.visible_results();
         for (i, path) in visible.iter().enumerate() {
@@ -248,28 +254,42 @@ impl Widget for MentionPopup<'_> {
                 break;
             }
 
-            let item_area = Rect::new(inner.x, y, inner.width, 1);
+            // Reserve space for scrollbar on the right if needed
+            let item_width = if needs_scrollbar {
+                inner.width.saturating_sub(1)
+            } else {
+                inner.width
+            };
+
+            let item_area = Rect::new(inner.x, y, item_width, 1);
             let is_selected = i == self.state.selected_visible();
 
             self.render_item(path, i, is_selected, item_area, buf);
         }
 
-        // Scroll indicators
-        if self.state.has_more_above() {
-            let style = Style::default().fg(TEXT_MUTED);
-            if let Some(cell) = buf.cell_mut((popup_area.x + popup_area.width - 2, popup_area.y)) {
-                cell.set_char('▲').set_style(style);
-            }
-        }
+        // Render scrollbar if needed
+        if needs_scrollbar {
+            // Create scrollbar state
+            let mut scrollbar_state =
+                ScrollbarState::new(total_results).position(self.state.selected());
 
-        if self.state.has_more_below() {
-            let style = Style::default().fg(TEXT_MUTED);
-            if let Some(cell) = buf.cell_mut((
-                popup_area.x + popup_area.width - 2,
-                popup_area.y + popup_area.height - 1,
-            )) {
-                cell.set_char('▼').set_style(style);
-            }
+            // Define scrollbar area (right side of inner area)
+            let scrollbar_area = Rect {
+                x: inner.right().saturating_sub(1),
+                y: inner.y,
+                width: 1,
+                height: inner.height,
+            };
+
+            // Render scrollbar
+            Scrollbar::new(ScrollbarOrientation::VerticalRight)
+                .begin_symbol(None)
+                .end_symbol(None)
+                .track_symbol(Some("│"))
+                .track_style(Style::default().fg(SURFACE_1))
+                .thumb_symbol("█")
+                .thumb_style(Style::default().fg(TEXT_MUTED))
+                .render(scrollbar_area, buf, &mut scrollbar_state);
         }
     }
 }

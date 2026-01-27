@@ -28,6 +28,7 @@ pub mod key_hints;
 pub mod mention_popup;
 pub mod model_picker;
 // pub mod provider_picker; // REMOVED (single Cortex provider)
+pub mod scrollable_dropdown;
 pub mod selection_list;
 pub mod status_indicator;
 pub mod toast;
@@ -48,6 +49,10 @@ pub use key_hints::{HintContext, KeyHints};
 pub use mention_popup::MentionPopup;
 pub use model_picker::{ModelItem, ModelPicker, ModelPickerState};
 // pub use provider_picker::{PickerFocus, ProviderItem, ProviderPicker, ProviderPickerState}; // REMOVED (single Cortex provider)
+pub use scrollable_dropdown::{
+    DropdownItem, DropdownPosition, ScrollableDropdown, ScrollbarStyle, calculate_scroll_offset,
+    select_next, select_prev,
+};
 pub use selection_list::{SelectionItem, SelectionList, SelectionResult};
 pub use status_indicator::{StatusIndicator, fmt_elapsed_compact};
 pub use toast::{Toast, ToastLevel, ToastManager, ToastPosition, ToastWidget};

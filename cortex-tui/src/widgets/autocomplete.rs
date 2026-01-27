@@ -23,7 +23,9 @@ use cortex_core::style::{
 };
 use ratatui::prelude::*;
 use ratatui::symbols::border::Set as BorderSet;
-use ratatui::widgets::{Block, Borders, Clear, Widget};
+use ratatui::widgets::{
+    Block, Borders, Clear, Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget, Widget,
+};
 
 /// Custom rounded border set.
 const ROUNDED_BORDER: BorderSet = BorderSet {
@@ -245,6 +247,9 @@ impl Widget for AutocompletePopup<'_> {
         let inner = block.inner(popup_area);
         block.render(popup_area, buf);
 
+        // Check if we need scrollbar
+        let needs_scrollbar = self.state.items.len() > self.state.max_visible;
+
         // Render items
         let visible_items = self.state.visible_items();
         for (i, item) in visible_items.iter().enumerate() {
@@ -253,10 +258,17 @@ impl Widget for AutocompletePopup<'_> {
                 break;
             }
 
+            // Reserve space for scrollbar on the right if needed
+            let item_width = if needs_scrollbar {
+                inner.width.saturating_sub(1)
+            } else {
+                inner.width
+            };
+
             let item_area = Rect {
                 x: inner.x,
                 y,
-                width: inner.width,
+                width: item_width,
                 height: 1,
             };
 
@@ -264,29 +276,32 @@ impl Widget for AutocompletePopup<'_> {
             self.render_item(item, is_selected, item_area, buf);
         }
 
-        // Scroll indicators if needed
-        if self.state.scroll_offset > 0 {
-            // Show "more above" indicator
-            let style = Style::default().fg(TEXT_MUTED).bg(SURFACE_1);
-            if let Some(cell) = buf.cell_mut((popup_area.x + popup_area.width - 2, popup_area.y)) {
-                cell.set_char('^').set_style(style);
-            }
-        }
+        // Render scrollbar if needed
+        if needs_scrollbar {
+            // Create scrollbar state
+            // content_length = total items
+            // position = selected item for proper thumb position
+            let total_items = self.state.items.len();
+            let mut scrollbar_state =
+                ScrollbarState::new(total_items).position(self.state.selected);
 
-        let max_offset = self
-            .state
-            .items
-            .len()
-            .saturating_sub(self.state.max_visible);
-        if self.state.scroll_offset < max_offset {
-            // Show "more below" indicator
-            let style = Style::default().fg(TEXT_MUTED).bg(SURFACE_1);
-            if let Some(cell) = buf.cell_mut((
-                popup_area.x + popup_area.width - 2,
-                popup_area.y + popup_area.height - 1,
-            )) {
-                cell.set_char('v').set_style(style);
-            }
+            // Define scrollbar area (right side of the inner content area)
+            let scrollbar_area = Rect {
+                x: inner.right().saturating_sub(1),
+                y: inner.y,
+                width: 1,
+                height: inner.height,
+            };
+
+            // Render scrollbar
+            Scrollbar::new(ScrollbarOrientation::VerticalRight)
+                .begin_symbol(None)
+                .end_symbol(None)
+                .track_symbol(Some("│"))
+                .track_style(Style::default().fg(SURFACE_1))
+                .thumb_symbol("█")
+                .thumb_style(Style::default().fg(TEXT_MUTED))
+                .render(scrollbar_area, buf, &mut scrollbar_state);
         }
     }
 }
