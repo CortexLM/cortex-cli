@@ -729,9 +729,98 @@ impl EventLoop {
                     }
                 }
 
-                // If no tool calls, we're done
+                // If no tool calls, we're done with tool execution
                 if iteration_tool_calls.is_empty() {
-                    final_content = iteration_content;
+                    // If we have tool calls executed but the LLM didn't provide a summary,
+                    // request an explicit summary to ensure the parent agent gets feedback
+                    if !tool_calls_executed.is_empty() && iteration_content.trim().is_empty() {
+                        tracing::info!(
+                            "Subagent completed tools but no summary, requesting explicit summary"
+                        );
+
+                        // Add the empty assistant message to maintain conversation flow
+                        messages.push(Message::assistant(""));
+
+                        // Add a summary request
+                        messages.push(Message::user(
+                            "Please provide a brief summary of what you accomplished. \
+                             Include: what was done, what files were modified (if any), \
+                             and whether the task was completed successfully. \
+                             Be concise but informative.",
+                        ));
+
+                        // Make one more LLM request for the summary
+                        let client = {
+                            let mut pm = provider_manager.write().await;
+                            if pm.ensure_client().is_err() {
+                                final_content = format!(
+                                    "Task completed with {} tool call(s) but could not generate summary.",
+                                    tool_calls_executed.len()
+                                );
+                                break;
+                            }
+                            pm.take_client()
+                        };
+
+                        if let Some(client) = client {
+                            let summary_request = cortex_engine::client::CompletionRequest {
+                                messages: messages.clone(),
+                                model: model.clone(),
+                                max_tokens: Some(2048),
+                                temperature: Some(0.3), // Lower temperature for more focused summary
+                                tools: vec![],          // No tools for summary - just text
+                                stream: true,
+                            };
+
+                            let stream_result = tokio::time::timeout(
+                                Duration::from_secs(60),
+                                client.complete(summary_request),
+                            )
+                            .await;
+
+                            if let Ok(Ok(mut stream)) = stream_result {
+                                let mut summary_content = String::new();
+                                loop {
+                                    let event = tokio::time::timeout(
+                                        Duration::from_secs(30),
+                                        stream.next(),
+                                    )
+                                    .await;
+
+                                    match event {
+                                        Ok(Some(Ok(ResponseEvent::Delta(delta)))) => {
+                                            summary_content.push_str(&delta);
+                                        }
+                                        Ok(Some(Ok(ResponseEvent::Done(_)))) => break,
+                                        Ok(None) => break,
+                                        Err(_) => break, // Timeout
+                                        _ => {}
+                                    }
+                                }
+
+                                if !summary_content.trim().is_empty() {
+                                    final_content = summary_content;
+                                } else {
+                                    final_content = format!(
+                                        "Task completed with {} tool call(s).",
+                                        tool_calls_executed.len()
+                                    );
+                                }
+                            } else {
+                                final_content = format!(
+                                    "Task completed with {} tool call(s) but summary request failed.",
+                                    tool_calls_executed.len()
+                                );
+                            }
+                        } else {
+                            final_content = format!(
+                                "Task completed with {} tool call(s).",
+                                tool_calls_executed.len()
+                            );
+                        }
+                    } else {
+                        final_content = iteration_content;
+                    }
                     break;
                 }
 
