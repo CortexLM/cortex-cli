@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 
 use super::{ToolContext, ToolHandler, ToolResult};
 use crate::error::Result;
+use crate::tools::artifacts::{ArtifactConfig, process_tool_result};
 use crate::tools::spec::ToolMetadata;
 
 // ============================================================
@@ -369,7 +370,11 @@ impl ToolHandler for TreeHandler {
             entries.join("\n")
         };
 
-        Ok(ToolResult::success(output).with_metadata(metadata))
+        let result = ToolResult::success(output).with_metadata(metadata);
+
+        // Process through artifact system for large directory trees
+        let artifact_config = ArtifactConfig::default();
+        process_tool_result(result, &context.conversation_id, "Tree", &artifact_config)
     }
 }
 
@@ -461,7 +466,16 @@ impl ToolHandler for SearchFilesHandler {
         if matches.is_empty() {
             Ok(ToolResult::success("No files found matching the pattern"))
         } else {
-            Ok(ToolResult::success(matches.join("\n")))
+            let result = ToolResult::success(matches.join("\n"));
+
+            // Process through artifact system for large results
+            let artifact_config = ArtifactConfig::default();
+            process_tool_result(
+                result,
+                &context.conversation_id,
+                "SearchFiles",
+                &artifact_config,
+            )
         }
     }
 }
