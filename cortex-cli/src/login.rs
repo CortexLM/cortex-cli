@@ -46,6 +46,17 @@ pub async fn run_login_with_api_key(config_overrides: CliConfigOverrides, api_ke
     check_duplicate_config_overrides(&config_overrides);
     let cortex_home = get_cortex_home();
 
+    // Ensure cortex home directory exists for encrypted file fallback
+    if let Err(e) = std::fs::create_dir_all(&cortex_home) {
+        print_error(&format!(
+            "Failed to create cortex home directory at {}: {e}\n\n\
+             For headless/CI environments, set CORTEX_API_KEY environment variable instead:\n  \
+             export CORTEX_API_KEY=your-api-key",
+            cortex_home.display()
+        ));
+        std::process::exit(1);
+    }
+
     // Create secure auth data
     let data = SecureAuthData::with_api_key(api_key);
 
@@ -67,7 +78,18 @@ pub async fn run_login_with_api_key(config_overrides: CliConfigOverrides, api_ke
             std::process::exit(0);
         }
         Err(e) => {
-            print_error(&format!("Login failed: {e}"));
+            // Provide helpful error message for headless environments (Issue #1969)
+            let error_str = e.to_string();
+            if error_str.contains("keyring") || error_str.contains("secret service") {
+                print_error(&format!(
+                    "Login failed in headless environment: {e}\n\n\
+                     For headless/CI environments, use the CORTEX_API_KEY environment variable:\n  \
+                     export CORTEX_API_KEY=your-api-key\n\n\
+                     Or on Linux, install a secret service like gnome-keyring or kwallet."
+                ));
+            } else {
+                print_error(&format!("Login failed: {e}"));
+            }
             std::process::exit(1);
         }
     }

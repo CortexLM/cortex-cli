@@ -58,7 +58,7 @@ pub struct ScrapeCommand {
 
     /// HTTP method to use for the request.
     /// Use HEAD to check headers without downloading content.
-    /// Supported values: GET (default), HEAD.
+    /// Supported values: GET (default), HEAD, POST.
     #[arg(long, default_value = "GET", value_name = "METHOD")]
     pub method: String,
 
@@ -79,6 +79,17 @@ pub struct ScrapeCommand {
     /// Custom headers (format: "Header-Name: value").
     #[arg(long = "header", short = 'H', value_name = "HEADER")]
     pub headers: Vec<String>,
+
+    /// Cookie to send with the request (format: "name=value").
+    /// Can be specified multiple times for multiple cookies.
+    /// Example: --cookie "session=abc123" --cookie "user=john"
+    #[arg(long = "cookie", value_name = "COOKIE")]
+    pub cookies: Vec<String>,
+
+    /// Disable following HTTP redirects.
+    /// By default, up to 10 redirects are followed.
+    #[arg(long)]
+    pub no_follow_redirects: bool,
 
     /// Strip images from output.
     #[arg(long)]
@@ -227,8 +238,13 @@ impl ScrapeCommand {
         // Build HTTP client with redirect policy and cookie store
         // Cookie store is enabled to persist cookies across redirects, which is
         // required for auth-gated pages that set cookies then redirect.
+        let redirect_policy = if self.no_follow_redirects {
+            reqwest::redirect::Policy::none()
+        } else {
+            reqwest::redirect::Policy::limited(10)
+        };
         let mut client_builder = create_client_builder()
-            .redirect(reqwest::redirect::Policy::limited(10))
+            .redirect(redirect_policy)
             .cookie_store(true);
 
         // Override timeout if specified (0 means no timeout)
@@ -249,33 +265,46 @@ impl ScrapeCommand {
 
         // Parse the HTTP method
         let method_upper = self.method.to_uppercase();
-        let use_head = match method_upper.as_str() {
-            "GET" => false,
-            "HEAD" => true,
-            _ => bail!("Unsupported HTTP method: {}. Use GET or HEAD.", self.method),
-        };
 
         // Add custom headers
         let parsed_headers = parse_headers(&self.headers)?;
 
+        // Build cookie header from --cookie flags
+        let cookie_header = if !self.cookies.is_empty() {
+            Some(self.cookies.join("; "))
+        } else {
+            None
+        };
+
         if self.verbose {
-            eprintln!(
-                "Fetching: {} (method: {})",
-                self.url,
-                if use_head { "HEAD" } else { "GET" }
-            );
+            eprintln!("Fetching: {} (method: {})", self.url, method_upper);
         }
 
-        // Handle HEAD and GET requests separately for proper type inference
-        if use_head {
-            // HEAD request - just return headers
-            let mut request = client.head(&self.url);
-            for (name, value) in &parsed_headers {
-                request = request.header(name.as_str(), value.as_str());
-            }
+        // Build request based on HTTP method
+        let mut request = match method_upper.as_str() {
+            "GET" => client.get(&self.url),
+            "HEAD" => client.head(&self.url),
+            "POST" => client.post(&self.url),
+            _ => bail!(
+                "Unsupported HTTP method: {}. Use GET, HEAD, or POST.",
+                self.method
+            ),
+        };
 
-            let response = request.send().await.context("Failed to fetch URL")?;
+        // Add custom headers
+        for (name, value) in &parsed_headers {
+            request = request.header(name.as_str(), value.as_str());
+        }
 
+        // Add cookies if specified
+        if let Some(ref cookies) = cookie_header {
+            request = request.header("Cookie", cookies.as_str());
+        }
+
+        let response = request.send().await.context("Failed to fetch URL")?;
+
+        // For HEAD requests, just show headers and return
+        if method_upper == "HEAD" {
             if !response.status().is_success() {
                 bail!(
                     "HTTP error: {} {}",
@@ -307,27 +336,7 @@ impl ScrapeCommand {
             return Ok(());
         }
 
-        // GET request - fetch content
-        let mut request = client.get(&self.url);
-        for (name, value) in &parsed_headers {
-            request = request.header(name.as_str(), value.as_str());
-        }
-
-        // Send request with improved timeout error message (Issue #1985)
-        let timeout_secs = self.timeout;
-        let response = request.send().await.map_err(|e| {
-            if e.is_timeout() {
-                anyhow::anyhow!(
-                    "Request timed out after {} second{}. Use --timeout to increase the timeout.",
-                    timeout_secs,
-                    if timeout_secs == 1 { "" } else { "s" }
-                )
-            } else if e.is_connect() {
-                anyhow::anyhow!("Failed to connect to URL: {}", e)
-            } else {
-                anyhow::anyhow!("Failed to fetch URL: {}", e)
-            }
-        })?;
+        // For GET/POST, check response status
 
         if !response.status().is_success() {
             bail!(
@@ -1420,9 +1429,12 @@ mod tests {
             url: String::new(),
             output: None,
             format: "markdown".to_string(),
+            method: "GET".to_string(),
             timeout: 30,
             user_agent: None,
             headers: vec![],
+            cookies: vec![],
+            no_follow_redirects: false,
             no_images: false,
             no_links: false,
             selector: None,
@@ -1445,9 +1457,12 @@ mod tests {
             url: "   ".to_string(),
             output: None,
             format: "markdown".to_string(),
+            method: "GET".to_string(),
             timeout: 30,
             user_agent: None,
             headers: vec![],
+            cookies: vec![],
+            no_follow_redirects: false,
             no_images: false,
             no_links: false,
             selector: None,
@@ -1472,9 +1487,12 @@ mod tests {
             url: "https://example.com".to_string(),
             output: None,
             format: "markdown".to_string(),
+            method: "GET".to_string(),
             timeout: 0,
             user_agent: None,
             headers: vec![],
+            cookies: vec![],
+            no_follow_redirects: false,
             no_images: false,
             no_links: false,
             selector: None,
