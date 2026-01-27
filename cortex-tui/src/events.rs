@@ -67,6 +67,20 @@ pub enum ToolEvent {
         /// Todo items: (content, status) where status is "pending", "in_progress", or "completed"
         todos: Vec<(String, String)>,
     },
+    /// Agent generation completed successfully.
+    AgentGenerated {
+        /// Agent name/identifier
+        name: String,
+        /// Path where agent was saved
+        path: String,
+        /// Location type (project or global)
+        location: String,
+    },
+    /// Agent generation failed.
+    AgentGenerationFailed {
+        /// Error message
+        error: String,
+    },
 }
 
 /// Events from subagent executions.
