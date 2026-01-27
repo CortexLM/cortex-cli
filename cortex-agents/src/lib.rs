@@ -28,13 +28,67 @@
 //! let id = control.spawn_agent(AgentInfo::new("test"), None).await?;
 //! let status = control.get_status(id).await;
 //! ```
+//!
+//! # Multi-Agent Collaboration
+//!
+//! The collaboration module provides tools for spawning and managing subagents:
+//!
+//! ```rust,ignore
+//! use cortex_agents::collab::{spawn, wait, close, SpawnAgentArgs, WaitArgs};
+//!
+//! // Spawn a subagent
+//! let result = spawn::handle(&control, SpawnAgentArgs {
+//!     message: "Search for patterns".to_string(),
+//!     agent_type: None,
+//!     config: None,
+//! }, None).await?;
+//!
+//! // Wait for completion
+//! let wait_result = wait::handle(&control, WaitArgs {
+//!     ids: vec![result.agent_id],
+//!     timeout_ms: Some(60_000),
+//! }).await?;
+//! ```
+//!
+//! # Task DAG
+//!
+//! The task module provides DAG-based dependency management:
+//!
+//! ```rust
+//! use cortex_agents::task::{TaskDag, Task, DagBuilder};
+//!
+//! let dag = DagBuilder::new()
+//!     .add_task("setup", "Initialize")
+//!     .add_task("build", "Build project")
+//!     .depends_on("setup")
+//!     .build()
+//!     .unwrap();
+//! ```
+//!
+//! # Routing
+//!
+//! The routing module helps decide how to dispatch tasks:
+//!
+//! ```rust
+//! use cortex_agents::routing::{decide_routing, TaskInfo, DispatchMode};
+//!
+//! let tasks = vec![
+//!     TaskInfo::new("Task 1").read_only(),
+//!     TaskInfo::new("Task 2").read_only(),
+//! ];
+//! let decision = decide_routing(&tasks);
+//! assert_eq!(decision.mode, DispatchMode::Parallel);
+//! ```
 
 pub mod agent;
+pub mod collab;
 pub mod control;
 pub mod mention;
 pub mod permission;
 pub mod prompt;
 pub mod registry;
+pub mod routing;
+pub mod task;
 
 pub use agent::{
     create_explore_agent,
@@ -61,6 +115,25 @@ pub use mention::{
 pub use permission::{Permission, PermissionConfig};
 pub use prompt::{build_system_prompt, build_system_prompt_with_mentions, build_tool_context};
 pub use registry::{AgentRegistry, SMALL_MODEL_AGENTS};
+
+// Re-export collaboration types
+pub use collab::{
+    AgentGuard, CloseAgentArgs, CloseAgentResult, CollabError, CollabResult, PendingInput,
+    SendInputArgs, SendInputResult, SpawnAgentArgs, SpawnAgentResult, SpawnConfig, WaitArgs,
+    WaitResult, DEFAULT_WAIT_TIMEOUT_MS, MAX_CONCURRENT_AGENTS, MAX_THREAD_SPAWN_DEPTH,
+    MAX_WAIT_TIMEOUT_MS, MIN_WAIT_TIMEOUT_MS,
+};
+
+// Re-export task types
+pub use task::{
+    DagBuilder, DagError, DagHydrator, DagResult, DagStore, InMemoryDagStore, PersistenceError,
+    SerializedDag, Task, TaskDag, TaskId, TaskSpec, TaskStatus,
+};
+
+// Re-export routing types
+pub use routing::{
+    can_parallelize, decide_routing, estimate_duration, DispatchMode, RoutingDecision, TaskInfo,
+};
 
 use thiserror::Error;
 
