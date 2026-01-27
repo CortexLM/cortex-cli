@@ -485,6 +485,12 @@ struct ServeCommand {
     #[arg(long, default_value = "127.0.0.1")]
     host: String,
 
+    /// Authentication token for API access.
+    /// When set, clients must provide this token to access the API.
+    /// The token is masked in all error messages and logs.
+    #[arg(long = "auth-token")]
+    auth_token: Option<String>,
+
     /// Enable mDNS service discovery (advertise on local network)
     #[arg(long = "mdns", default_value_t = false)]
     mdns: bool,
@@ -1245,14 +1251,32 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     // Check for special IP addresses
     check_special_ip_address(&serve_cli.host);
 
+    // Build auth config - tokens are masked in all error messages
+    let auth_config = if let Some(ref token) = serve_cli.auth_token {
+        cortex_app_server::config::AuthConfig {
+            enabled: true,
+            api_keys: vec![token.clone()],
+            ..Default::default()
+        }
+    } else {
+        cortex_app_server::config::AuthConfig::default()
+    };
+
     let config = cortex_app_server::ServerConfig {
         listen_addr: format!("{}:{}", serve_cli.host, serve_cli.port),
+        auth: auth_config,
         ..Default::default()
     };
 
+    // Print startup message without exposing auth token
+    let auth_status = if serve_cli.auth_token.is_some() {
+        " (authentication enabled)"
+    } else {
+        ""
+    };
     println!(
-        "Starting Cortex server on {}:{}",
-        serve_cli.host, serve_cli.port
+        "Starting Cortex server on {}:{}{}",
+        serve_cli.host, serve_cli.port, auth_status
     );
 
     // Setup mDNS advertising if enabled
@@ -1278,7 +1302,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         None
     };
 
-    // Run the server
+    // Run the server - capture any errors and sanitize them to prevent token leakage
     let result = cortex_app_server::run(config).await;
 
     // Stop mDNS advertising on shutdown
@@ -1288,7 +1312,19 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         }
     }
 
-    result.map_err(Into::into)
+    // Sanitize error messages to prevent auth token leakage
+    result.map_err(|e| {
+        let error_msg = e.to_string();
+        // If an auth token was provided, ensure it's not in any error messages
+        if let Some(ref token) = serve_cli.auth_token {
+            if !token.is_empty() && error_msg.contains(token) {
+                // Mask the token in the error message
+                let sanitized = error_msg.replace(token, "[REDACTED]");
+                return anyhow::anyhow!("{}", sanitized);
+            }
+        }
+        e.into()
+    })
 }
 
 async fn run_servers(servers_cli: ServersCommand) -> Result<()> {
