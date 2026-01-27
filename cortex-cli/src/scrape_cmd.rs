@@ -99,7 +99,8 @@ pub struct ScrapeCommand {
     #[arg(long)]
     pub no_links: bool,
 
-    /// CSS selector to extract specific elements from the page.
+    /// CSS selectors to extract specific elements from the page.
+    /// Can be specified multiple times to combine selectors.
     /// Examples:
     ///   article           - Select all <article> elements
     ///   .content          - Select elements with class "content"
@@ -108,8 +109,9 @@ pub struct ScrapeCommand {
     ///   table tbody tr    - Select table rows in tbody
     ///   h1, h2, h3        - Select multiple heading levels
     ///   [data-id="123"]   - Select by attribute
-    #[arg(long, value_name = "SELECTOR")]
-    pub selector: Option<String>,
+    /// Multiple selectors: --selector "h1" --selector "p"
+    #[arg(long, value_name = "SELECTOR", action = clap::ArgAction::Append)]
+    pub selector: Vec<String>,
 
     /// Show verbose output (includes fetching info).
     #[arg(short, long)]
@@ -416,17 +418,24 @@ impl ScrapeCommand {
     fn process_html(&self, html: &str, format: OutputFormat) -> Result<String> {
         let document = Html::parse_document(html);
 
-        // If a selector is provided, extract only that content
-        let content_html = if let Some(selector_str) = &self.selector {
-            let selector = Selector::parse(selector_str)
-                .map_err(|e| anyhow::anyhow!("Invalid CSS selector: {e:?}"))?;
-
+        // If selectors are provided, extract only that content
+        let content_html = if !self.selector.is_empty() {
             let mut selected = String::new();
-            for element in document.select(&selector) {
-                selected.push_str(&element.html());
+            let mut matched_any = false;
+
+            for selector_str in &self.selector {
+                let selector = Selector::parse(selector_str).map_err(|e| {
+                    anyhow::anyhow!("Invalid CSS selector '{}': {e:?}", selector_str)
+                })?;
+
+                for element in document.select(&selector) {
+                    selected.push_str(&element.html());
+                    matched_any = true;
+                }
             }
-            if selected.is_empty() {
-                bail!("No elements matched selector: {selector_str}");
+            if !matched_any {
+                let selectors_display = self.selector.join(", ");
+                bail!("No elements matched selectors: {selectors_display}");
             }
             selected
         } else {
