@@ -36,6 +36,11 @@ pub struct ImportCommand {
     /// Resume the imported session after import
     #[arg(long, default_value_t = false)]
     pub resume: bool,
+
+    /// Merge imported session with an existing session instead of creating new (Issue #3078)
+    /// When specified, messages from the import will be appended to the target session.
+    #[arg(long, value_name = "SESSION_ID")]
+    pub merge_into: Option<String>,
 }
 
 impl ImportCommand {
@@ -107,12 +112,25 @@ impl ImportCommand {
             )
         })?;
 
-        // Validate version
-        if export.version != 1 {
+        // Validate version (Issue #3079: Support version checking)
+        // We support versions 1 and 2 (current version adds format_version_info)
+        if export.version > 2 {
             bail!(
-                "Unsupported export version: {}. This CLI supports version 1.",
+                "Unsupported export version: {}. This CLI supports versions 1-2. \
+                 Please upgrade Cortex CLI to import this session.",
                 export.version
             );
+        }
+
+        // Check format_version_info if present for more detailed compatibility
+        if let Some(ref version_info) = export.format_version_info {
+            if version_info.min_compatible_version > 2 {
+                bail!(
+                    "Export requires minimum version {} but this CLI supports up to version 2. \
+                     Please upgrade Cortex CLI.",
+                    version_info.min_compatible_version
+                );
+            }
         }
 
         // Validate all messages, including base64 content
@@ -135,6 +153,13 @@ impl ImportCommand {
                 "To fix this, create the missing agents using 'cortex agent create <name>' or copy them from the source system."
             );
             eprintln!();
+        }
+
+        // Issue #3078: Handle merge mode if specified
+        if let Some(merge_target) = &self.merge_into {
+            return self
+                .merge_into_session(&cortex_home, merge_target, &export)
+                .await;
         }
 
         // Generate a new session ID (we always create a new session on import)
@@ -232,6 +257,83 @@ impl ImportCommand {
                 compile_error!("The 'cortex-tui' feature must be enabled");
             }
         }
+
+        Ok(())
+    }
+
+    /// Issue #3078: Merge imported session into an existing session.
+    /// This appends messages from the import to the target session instead of creating a new one.
+    async fn merge_into_session(
+        &self,
+        cortex_home: &PathBuf,
+        target_session_id: &str,
+        export: &SessionExport,
+    ) -> Result<()> {
+        use cortex_engine::list_sessions;
+
+        // Find the target session
+        let sessions = list_sessions(cortex_home)?;
+        let target = sessions
+            .iter()
+            .find(|s| s.id == target_session_id || s.id.starts_with(target_session_id));
+
+        let target_session = match target {
+            Some(s) => s,
+            None => bail!(
+                "Target session '{}' not found. Use 'cortex sessions' to list available sessions.",
+                target_session_id
+            ),
+        };
+
+        let target_id: ConversationId = target_session
+            .id
+            .parse()
+            .map_err(|_| anyhow::anyhow!("Invalid session ID format"))?;
+
+        // Get the rollout path for the target session
+        let rollout_path = get_rollout_path(cortex_home, &target_id);
+        if !rollout_path.exists() {
+            bail!(
+                "Target session rollout file not found: {}",
+                rollout_path.display()
+            );
+        }
+
+        // Create a recorder to append to the existing session
+        let mut recorder = RolloutRecorder::new(cortex_home, target_id)?;
+
+        // Determine cwd from target session or import
+        let cwd = export
+            .session
+            .cwd
+            .clone()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
+
+        // Calculate starting turn_id based on existing messages
+        // We start from a high number to avoid conflicts
+        let mut turn_id = (target_session.message_count as u64) + 1000;
+
+        // Record messages as events
+        let merged_count = export.messages.len();
+        for message in &export.messages {
+            let event = message_to_event(message, &mut turn_id, &cwd)?;
+            recorder.record_event(&event)?;
+        }
+
+        recorder.flush()?;
+
+        print_success(&format!(
+            "Merged {} messages into session: {}",
+            merged_count,
+            &target_session.id[..8.min(target_session.id.len())]
+        ));
+        println!("  Source: {}", export.session.id);
+        if let Some(title) = &export.session.title {
+            println!("  Source Title: {title}");
+        }
+        println!("  Messages merged: {}", merged_count);
+        println!("\nTo resume: cortex resume {}", target_session.id);
 
         Ok(())
     }
