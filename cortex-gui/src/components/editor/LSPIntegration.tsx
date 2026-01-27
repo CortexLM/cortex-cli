@@ -1574,7 +1574,7 @@ function convertSelectionRange(
 
   // Recursively convert parent if present
   if (selRange.parent) {
-    monacoRange.parent = convertSelectionRange(
+    (monacoRange as Monaco.languages.SelectionRange & { parent?: Monaco.languages.SelectionRange }).parent = convertSelectionRange(
       selRange.parent as { range: Range; parent?: { range: Range; parent?: unknown } }
     );
   }

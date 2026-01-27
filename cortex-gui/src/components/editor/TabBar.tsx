@@ -3,7 +3,7 @@ import { Icon } from "../ui/Icon";
 import { useEditor, OpenFile } from "@/context/EditorContext";
 import { useSettings, type WorkbenchEditorSettings } from "@/context/SettingsContext";
 import { useDiagnostics } from "@/context/DiagnosticsContext";
-import { ListItem, Divider, ContextMenu, ContextMenuPresets } from "@/components/ui";
+import { ListItem, ContextMenu, ContextMenuPresets } from "@/components/ui";
 import { tokens } from "@/design-system/tokens";
 import { zenModeActive } from "@/components/ZenMode";
 
@@ -844,8 +844,8 @@ export function TabBar(props: TabBarProps) {
     editor.closeAllFiles(false);
   };
   
-  const handleCloseAllIncludingPinned = () => {
-    // Close all tabs including pinned
+  // Available for future use: Close all tabs including pinned
+  const _handleCloseAllIncludingPinned = () => {
     editor.closeAllFiles(true);
   };
   

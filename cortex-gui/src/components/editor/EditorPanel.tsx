@@ -5,7 +5,7 @@ import { EditorSkeleton } from "./EditorSkeleton";
 import { Text, Card } from "@/components/ui";
 import { Icon } from "../ui/Icon";
 import { tokens } from "@/design-system/tokens";
-import { Box, Flex, VStack, HStack } from "@/design-system/primitives/Flex";
+// Box, Flex, VStack, HStack available from "@/design-system/primitives/Flex" if needed
 
 /**
  * EditorPanel - Main editor container component
@@ -52,7 +52,7 @@ export function EditorPanel() {
           background: `var(--vscode-editor-background, ${tokens.colors.surface.canvas})`,
         } as JSX.CSSProperties}
       >
-        <Card padding="lg" style={{ "text-align": "center", background: tokens.colors.surface.raised }}>
+        <Card padding="lg" style={{ "text-align": "center", background: tokens.colors.surface.elevated }}>
           <div style={{ 
             display: "flex", 
             "flex-direction": "column", 

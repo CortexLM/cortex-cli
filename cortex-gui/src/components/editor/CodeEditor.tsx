@@ -23,7 +23,7 @@ import {
   toggleInlineBlame 
 } from "./InlineBlame";
 import { PeekWidget, showPeekWidget, hidePeekWidget, type PeekLocation } from "./PeekWidget";
-import { PeekReferences, showPeekReferences, hidePeekReferences } from "./PeekReferences";
+import { PeekReferences, showPeekReferences } from "./PeekReferences";
 import { showReferencesPanel } from "../ReferencesPanel";
 import { FindReplaceWidget } from "./FindReplaceWidget";
 import { StickyScrollWidget } from "./StickyScrollWidget";
@@ -66,8 +66,9 @@ const yieldToMain = (): Promise<void> => {
 /**
  * Executes an array of functions in batches, yielding to main thread between batches.
  * This prevents long-running synchronous operations from blocking the UI.
+ * @internal Reserved for future use in progressive loading of large files
  */
-const executeBatched = async (tasks: (() => void)[], batchSize: number = 10): Promise<void> => {
+const _executeBatched = async (tasks: (() => void)[], batchSize: number = 10): Promise<void> => {
   for (let i = 0; i < tasks.length; i += batchSize) {
     const batch = tasks.slice(i, i + batchSize);
     batch.forEach(task => task());
@@ -80,8 +81,9 @@ const executeBatched = async (tasks: (() => void)[], batchSize: number = 10): Pr
 /**
  * Creates a debounced version of a function that delays invocation until after
  * `wait` milliseconds have elapsed since the last call.
+ * @internal Reserved for future use in debouncing user input
  */
-function debounce<T extends (...args: unknown[]) => void>(fn: T, wait: number): T & { cancel: () => void } {
+function _debounce<T extends (...args: unknown[]) => void>(fn: T, wait: number): T & { cancel: () => void } {
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
   
   const debounced = ((...args: unknown[]) => {
@@ -142,9 +144,10 @@ function estimateLineCount(content: string): number {
 /**
  * Cache for editor base options to avoid recreation on every file switch.
  * Invalidated when settings change.
+ * @internal Reserved for future use in options caching
  */
-let cachedBaseOptions: Monaco.editor.IStandaloneEditorConstructionOptions | null = null;
-let cachedSettingsVersion = 0;
+let _cachedBaseOptions: Monaco.editor.IStandaloneEditorConstructionOptions | null = null;
+let _cachedSettingsVersion = 0;
 
 // ============================================================================
 // Text Transform Utilities
@@ -2324,9 +2327,8 @@ function findOpeningTag(
       : lines[line];
 
     // Find all closing tags in this line (increase depth)
-    let closeMatch: RegExpExecArray | null;
     closingTagPattern.lastIndex = 0;
-    while ((closeMatch = closingTagPattern.exec(lineContent)) !== null) {
+    while (closingTagPattern.exec(lineContent) !== null) {
       depth++;
     }
 
@@ -2490,8 +2492,8 @@ function setupFormatOnPaste(
   // Flag to track when a paste operation is in progress
   let isPasteOperation = false;
   
-  // Store the position where paste started
-  let pasteStartPosition: Monaco.Position | null = null;
+  // Store the position where paste started (reserved for future cursor restoration)
+  let _pasteStartPosition: Monaco.Position | null = null;
   
   // Get the editor's DOM node for paste event listening
   const domNode = editor.getDomNode();
@@ -2500,14 +2502,14 @@ function setupFormatOnPaste(
    * Handle paste event from DOM - mark that paste is happening
    * and capture the starting position before content changes
    */
-  const handlePaste = (e: ClipboardEvent) => {
+  const handlePaste = (_e: ClipboardEvent) => {
     if (!formatOnPasteEnabled) return;
     
     // Mark that a paste operation is starting
     isPasteOperation = true;
     
     // Store the current cursor position as paste start
-    pasteStartPosition = editor.getPosition();
+    _pasteStartPosition = editor.getPosition();
   };
   
   // Add paste event listener to editor's DOM node
@@ -2527,19 +2529,19 @@ function setupFormatOnPaste(
     
     // Check if format-on-paste is still enabled
     if (!formatOnPasteEnabled) {
-      pasteStartPosition = null;
+      _pasteStartPosition = null;
       return;
     }
     
     // Must have changes to process
     if (e.changes.length === 0) {
-      pasteStartPosition = null;
+      _pasteStartPosition = null;
       return;
     }
     
     const model = editor.getModel();
     if (!model) {
-      pasteStartPosition = null;
+      _pasteStartPosition = null;
       return;
     }
     
@@ -2547,7 +2549,6 @@ function setupFormatOnPaste(
     // The changes array contains all the edits made during paste
     let minStartLine = Infinity;
     let maxEndLine = -Infinity;
-    let finalColumn = 1;
     
     for (const change of e.changes) {
       // change.range is the range that was replaced (before paste)
@@ -2558,20 +2559,11 @@ function setupFormatOnPaste(
       
       minStartLine = Math.min(minStartLine, startLine);
       maxEndLine = Math.max(maxEndLine, endLine);
-      
-      // Calculate the end column for cursor positioning
-      if (endLine === maxEndLine) {
-        if (lines.length === 1) {
-          finalColumn = change.range.startColumn + change.text.length;
-        } else {
-          finalColumn = lines[lines.length - 1].length + 1;
-        }
-      }
     }
     
     // Validate the calculated range
     if (minStartLine > maxEndLine || minStartLine > model.getLineCount()) {
-      pasteStartPosition = null;
+      _pasteStartPosition = null;
       return;
     }
     
@@ -2592,9 +2584,6 @@ function setupFormatOnPaste(
     // Use requestAnimationFrame to ensure editor state is stable
     requestAnimationFrame(async () => {
       try {
-        // Store original selection to restore after formatting
-        const originalSelections = editor.getSelections();
-        
         // Set selection to the pasted range for formatting
         editor.setSelection(rangeToFormat);
         
@@ -2624,7 +2613,7 @@ function setupFormatOnPaste(
     });
     
     // Clear the stored start position
-    pasteStartPosition = null;
+    _pasteStartPosition = null;
   });
   
   // Return disposable for cleanup
@@ -2900,7 +2889,6 @@ export function CodeEditor(props: CodeEditorProps) {
   const [isDraggingOver, setIsDraggingOver] = createSignal(false); // Drop indicator when dragging over editor
   const [findReplaceOpen, setFindReplaceOpen] = createSignal(false); // Find/Replace widget visibility
   const [findReplaceShowReplace, setFindReplaceShowReplace] = createSignal(false); // Show replace section
-  const [renameWidgetVisible, setRenameWidgetVisible] = createSignal(false); // Rename widget visibility
 
   // Debug Hover Widget integration - provides rich variable inspection during debugging
   const debugHover = useDebugHover();
@@ -3163,7 +3151,7 @@ export function CodeEditor(props: CodeEditorProps) {
         // Minimap Heatmap - carte thermique (pas de texte illisible)
         minimap: {
           enabled: langEditorSettings.minimapEnabled ?? true,
-          autohide: true,
+          autohide: "mouseover",
           side: "right",
           showSlider: "mouseover",
           renderCharacters: false,  // IMPORTANT: Desactiver le texte
@@ -3278,8 +3266,8 @@ export function CodeEditor(props: CodeEditorProps) {
           nonBasicASCII: settingsState.settings.editor.unicodeHighlight?.nonBasicASCII ?? false,
           includeComments: settingsState.settings.editor.unicodeHighlight?.includeComments ?? "inUntrustedWorkspace",
           includeStrings: settingsState.settings.editor.unicodeHighlight?.includeStrings ?? true,
-          allowedCharacters: settingsState.settings.editor.unicodeHighlight?.allowedCharacters ?? {},
-          allowedLocales: settingsState.settings.editor.unicodeHighlight?.allowedLocales ?? { _os: true, _vscode: true },
+          allowedCharacters: (settingsState.settings.editor.unicodeHighlight?.allowedCharacters ?? {}) as Record<string, true>,
+          allowedLocales: (settingsState.settings.editor.unicodeHighlight?.allowedLocales ?? { _os: true, _vscode: true }) as Record<string, true>,
         },
         // Large file optimizations - use settings
         largeFileOptimizations: settingsState.settings.editor.largeFileOptimizations ?? true,
@@ -3329,7 +3317,7 @@ export function CodeEditor(props: CodeEditorProps) {
         }));
       } else {
         // Create new editor instance
-        editorInstance = monacoInstance.editor.create(containerRef, editorOptions);
+        editorInstance = monacoInstance!.editor.create(containerRef, editorOptions);
         editorInitialized = true;
 
         // Set up the model using model caching
@@ -3423,7 +3411,7 @@ export function CodeEditor(props: CodeEditorProps) {
       
       // Override getAction to redirect quickCommand to our palette (critical)
       const originalGetAction = editorInstance.getAction.bind(editorInstance);
-      editorInstance.getAction = (id: string) => {
+      editorInstance.getAction = (id: string): Monaco.editor.IEditorAction | null => {
         if (id === "editor.action.quickCommand") {
           return {
             id: "editor.action.quickCommand",
@@ -3431,7 +3419,7 @@ export function CodeEditor(props: CodeEditorProps) {
             alias: "",
             isSupported: () => true,
             run: openIDECommandPalette,
-          };
+          } as Monaco.editor.IEditorAction;
         }
         return originalGetAction(id);
       };
@@ -3440,7 +3428,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "toggle-line-comment",
         label: "Toggle Line Comment",
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.Slash],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyCode.Slash],
         run: (ed) => {
           ed.trigger("keyboard", "editor.action.commentLine", null);
         },
@@ -3450,7 +3438,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "toggle-block-comment",
         label: "Toggle Block Comment",
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.Slash],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Shift | monacoInstance!.KeyCode.Slash],
         run: (ed) => {
           ed.trigger("keyboard", "editor.action.blockComment", null);
         },
@@ -3469,10 +3457,10 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "toggle-word-wrap",
         label: "Toggle Word Wrap",
-        keybindings: [monacoInstance.KeyMod.Alt | monacoInstance.KeyCode.KeyZ],
+        keybindings: [monacoInstance!.KeyMod.Alt | monacoInstance!.KeyCode.KeyZ],
         run: (ed) => {
           if (!monacoInstance) return;
-          const currentWrap = ed.getOption(monacoInstance.editor.EditorOption.wordWrap);
+          const currentWrap = ed.getOption(monacoInstance!.editor.EditorOption.wordWrap);
           ed.updateOptions({ wordWrap: currentWrap === "off" ? "on" : "off" });
         },
       });
@@ -3483,7 +3471,7 @@ export function CodeEditor(props: CodeEditorProps) {
         label: "Toggle Minimap",
         run: (ed) => {
           if (!monacoInstance) return;
-          const currentOption = ed.getOption(monacoInstance.editor.EditorOption.minimap);
+          const currentOption = ed.getOption(monacoInstance!.editor.EditorOption.minimap);
           ed.updateOptions({ minimap: { enabled: !currentOption.enabled } });
         },
       });
@@ -3492,10 +3480,10 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "toggle-sticky-scroll",
         label: "Toggle Sticky Scroll",
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyY],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Shift | monacoInstance!.KeyCode.KeyY],
         run: (ed) => {
           if (!monacoInstance) return;
-          const currentOption = ed.getOption(monacoInstance.editor.EditorOption.stickyScroll);
+          const currentOption = ed.getOption(monacoInstance!.editor.EditorOption.stickyScroll);
           const newEnabled = !currentOption.enabled;
           ed.updateOptions({ stickyScroll: { enabled: newEnabled, maxLineCount: 5 } });
           // Persist the setting
@@ -3509,7 +3497,7 @@ export function CodeEditor(props: CodeEditorProps) {
         label: "Toggle Bracket Pair Colorization",
         run: (ed) => {
           if (!monacoInstance) return;
-          const currentOption = ed.getOption(monacoInstance.editor.EditorOption.bracketPairColorization);
+          const currentOption = ed.getOption(monacoInstance!.editor.EditorOption.bracketPairColorization);
           const newEnabled = !currentOption.enabled;
           ed.updateOptions({
             bracketPairColorization: {
@@ -3528,7 +3516,7 @@ export function CodeEditor(props: CodeEditorProps) {
         label: "Toggle Bracket Pair Guides",
         run: (ed) => {
           if (!monacoInstance) return;
-          const currentOption = ed.getOption(monacoInstance.editor.EditorOption.guides);
+          const currentOption = ed.getOption(monacoInstance!.editor.EditorOption.guides);
           const newEnabled = !currentOption.bracketPairs;
           ed.updateOptions({
             guides: {
@@ -3548,7 +3536,7 @@ export function CodeEditor(props: CodeEditorProps) {
         label: "Toggle Indentation Guides",
         run: (ed) => {
           if (!monacoInstance) return;
-          const currentOption = ed.getOption(monacoInstance.editor.EditorOption.guides);
+          const currentOption = ed.getOption(monacoInstance!.editor.EditorOption.guides);
           const newEnabled = !currentOption.indentation;
           ed.updateOptions({
             guides: {
@@ -3566,10 +3554,10 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "toggle-inlay-hints",
         label: "Toggle Inlay Hints",
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Alt | monacoInstance.KeyCode.KeyI],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Alt | monacoInstance!.KeyCode.KeyI],
         run: (ed) => {
           if (!monacoInstance) return;
-          const currentOption = ed.getOption(monacoInstance.editor.EditorOption.inlayHints);
+          const currentOption = ed.getOption(monacoInstance!.editor.EditorOption.inlayHints);
           const currentEnabled = currentOption.enabled;
           // Toggle between 'on' and 'off'
           const newEnabled: 'on' | 'off' = currentEnabled === 'on' ? 'off' : 'on';
@@ -3608,7 +3596,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "toggle-unicode-highlight",
         label: "Toggle Unicode Highlighting",
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyU],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Shift | monacoInstance!.KeyCode.KeyU],
         run: (ed) => {
           if (!monacoInstance) return;
           const newEnabled = !unicodeHighlightSettings.enabled;
@@ -3655,7 +3643,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "format-document",
         label: "Format Document",
-        keybindings: [monacoInstance.KeyMod.Shift | monacoInstance.KeyMod.Alt | monacoInstance.KeyCode.KeyF],
+        keybindings: [monacoInstance!.KeyMod.Shift | monacoInstance!.KeyMod.Alt | monacoInstance!.KeyCode.KeyF],
         run: (ed) => {
           ed.trigger("keyboard", "editor.action.formatDocument", null);
         },
@@ -3665,7 +3653,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "toggle-format-on-paste",
         label: "Toggle Format on Paste",
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyV],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Shift | monacoInstance!.KeyCode.KeyV],
         run: () => {
           const newEnabled = !formatOnPasteEnabled;
           updateFormatOnPasteEnabled(newEnabled);
@@ -3700,7 +3688,7 @@ export function CodeEditor(props: CodeEditorProps) {
         id: 'editor.action.joinLines',
         label: 'Join Lines',
         keybindings: [
-          monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.KeyJ
+          monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyCode.KeyJ
         ],
         run: (editor) => {
           const model = editor.getModel();
@@ -3746,7 +3734,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "toggle-coverage-decorations",
         label: "Toggle Test Coverage Decorations",
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.KeyC],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Shift | monacoInstance!.KeyCode.KeyC],
         run: () => {
           testing.toggleCoverageDecorations();
         },
@@ -3756,7 +3744,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "toggle-inline-blame",
         label: "Toggle Inline Git Blame",
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Alt | monacoInstance.KeyCode.KeyB],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Alt | monacoInstance!.KeyCode.KeyB],
         run: () => {
           toggleInlineBlame();
         },
@@ -3791,7 +3779,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: 'editor.foldAll',
         label: 'Fold All',
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.BracketLeft],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Shift | monacoInstance!.KeyCode.BracketLeft],
         run: (editor) => editor.trigger('keyboard', 'editor.foldAll', null)
       });
 
@@ -3799,7 +3787,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: 'editor.unfoldAll',
         label: 'Unfold All',
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.BracketRight],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Shift | monacoInstance!.KeyCode.BracketRight],
         run: (editor) => editor.trigger('keyboard', 'editor.unfoldAll', null)
       });
 
@@ -3807,7 +3795,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: 'editor.toggleFold',
         label: 'Toggle Fold',
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.BracketLeft],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyCode.BracketLeft],
         run: (editor) => editor.trigger('keyboard', 'editor.toggleFold', null)
       });
 
@@ -3816,7 +3804,7 @@ export function CodeEditor(props: CodeEditorProps) {
         editorInstance.addAction({
           id: `editor.foldLevel${level}`,
           label: `Fold Level ${level}`,
-          keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode[`Digit${level}` as keyof typeof monacoInstance.KeyCode]],
+          keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyCode[`Digit${level}` as keyof typeof Monaco.KeyCode]],
           run: (editor) => editor.trigger('keyboard', `editor.foldLevel${level}`, null)
         });
       }
@@ -3860,7 +3848,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "editor.action.peekDefinition",
         label: "Peek Definition",
-        keybindings: [monacoInstance.KeyMod.Alt | monacoInstance.KeyCode.F12],
+        keybindings: [monacoInstance!.KeyMod.Alt | monacoInstance!.KeyCode.F12],
         run: (ed) => {
           ed.trigger("keyboard", "editor.action.peekDefinition", null);
         },
@@ -3870,7 +3858,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "editor.action.referenceSearch.trigger",
         label: "Peek References",
-        keybindings: [monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.F12],
+        keybindings: [monacoInstance!.KeyMod.Shift | monacoInstance!.KeyCode.F12],
         run: async (ed) => {
           const model = ed.getModel();
           const position = ed.getPosition();
@@ -3948,7 +3936,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "editor.action.findAllReferences",
         label: "Find All References",
-        keybindings: [monacoInstance.KeyMod.Shift | monacoInstance.KeyMod.Alt | monacoInstance.KeyCode.F12],
+        keybindings: [monacoInstance!.KeyMod.Shift | monacoInstance!.KeyMod.Alt | monacoInstance!.KeyCode.F12],
         run: async (ed) => {
           const model = ed.getModel();
           const position = ed.getPosition();
@@ -4036,7 +4024,7 @@ export function CodeEditor(props: CodeEditorProps) {
       editorInstance.addAction({
         id: "editor.action.peekImplementation",
         label: "Peek Implementation",
-        keybindings: [monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyMod.Shift | monacoInstance.KeyCode.F12],
+        keybindings: [monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyMod.Shift | monacoInstance!.KeyCode.F12],
         run: (ed) => {
           ed.trigger("keyboard", "editor.action.peekImplementation", null);
         },
@@ -4080,7 +4068,7 @@ export function CodeEditor(props: CodeEditorProps) {
           
           // Dispatch cursor changed event for navigation history tracking
           // Only track significant cursor moves (not programmatic moves from navigation)
-          if (currentFile && monacoInstance && e.reason === monacoInstance.editor.CursorChangeReason.Explicit) {
+          if (currentFile && monacoInstance && e.reason === monacoInstance!.editor.CursorChangeReason.Explicit) {
             window.dispatchEvent(
               new CustomEvent("editor:cursor-changed", {
                 detail: {
@@ -4102,7 +4090,7 @@ export function CodeEditor(props: CodeEditorProps) {
         });
 
         editorInstance.addCommand(
-          monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.KeyS,
+          monacoInstance!.KeyMod.CtrlCmd | monacoInstance!.KeyCode.KeyS,
           () => {
             const currentFile = activeFile();
             if (currentFile) saveFile(currentFile.id);
@@ -4111,7 +4099,7 @@ export function CodeEditor(props: CodeEditorProps) {
 
         // Emmet abbreviation expansion on Tab
         editorInstance.addCommand(
-          monacoInstance.KeyCode.Tab,
+          monacoInstance!.KeyCode.Tab,
           () => {
             const position = editorInstance!.getPosition();
             if (!position) {
@@ -4124,7 +4112,7 @@ export function CodeEditor(props: CodeEditorProps) {
               return;
             }
             const language = model.getLanguageId();
-            const range = getAbbreviationRange(model, position, monacoInstance);
+            const range = getAbbreviationRange(model, position, monacoInstance!);
             if (!range) {
               editorInstance!.trigger("keyboard", "tab", null);
               return;
@@ -4144,7 +4132,7 @@ export function CodeEditor(props: CodeEditorProps) {
         editorInstance.addAction({
           id: "editor.action.rename",
           label: "Rename Symbol",
-          keybindings: [monacoInstance.KeyCode.F2],
+          keybindings: [monacoInstance!.KeyCode.F2],
           run: () => {
             // Dispatch event to trigger RenameWidget
             showRenameWidget();
@@ -5027,7 +5015,7 @@ const commandMap: Record<string, string> = {
     window.addEventListener("buffer-search-goto", handleBufferSearchGoto as EventListener);
     window.addEventListener("buffer-search-highlights", handleBufferSearchHighlights as EventListener);
     window.addEventListener("buffer-search:get-selection", handleBufferSearchGetSelection);
-    window.addEventListener("editor-command", handleEditorCommand as EventListener);
+    window.addEventListener("editor-command", handleEditorCommand as unknown as EventListener);
     window.addEventListener("editor-format-document", handleFormatDocument);
     window.addEventListener("editor-toggle-word-wrap", handleToggleWordWrap);
     window.addEventListener("editor-toggle-minimap", handleToggleMinimap);
@@ -5076,7 +5064,7 @@ const commandMap: Record<string, string> = {
       () => window.removeEventListener("buffer-search-goto", handleBufferSearchGoto as EventListener),
       () => window.removeEventListener("buffer-search-highlights", handleBufferSearchHighlights as EventListener),
       () => window.removeEventListener("buffer-search:get-selection", handleBufferSearchGetSelection),
-      () => window.removeEventListener("editor-command", handleEditorCommand as EventListener),
+      () => window.removeEventListener("editor-command", handleEditorCommand as unknown as EventListener),
       () => window.removeEventListener("editor-format-document", handleFormatDocument),
       () => window.removeEventListener("editor-toggle-word-wrap", handleToggleWordWrap),
       () => window.removeEventListener("editor-toggle-minimap", handleToggleMinimap),
@@ -5194,7 +5182,7 @@ const commandMap: Record<string, string> = {
       ],
       run: async (ed) => {
         // Use SmartSelectManager for LSP-aware expansion with history tracking
-        await smartSelectManager.expandSelection(ed, monaco);
+        await smartSelectManager.expandSelection(ed as Monaco.editor.IStandaloneCodeEditor, monaco);
       },
     });
 
@@ -5206,7 +5194,7 @@ const commandMap: Record<string, string> = {
       ],
       run: (ed) => {
         // Use SmartSelectManager for history-aware shrinking
-        smartSelectManager.shrinkSelection(ed, monaco);
+        smartSelectManager.shrinkSelection(ed as Monaco.editor.IStandaloneCodeEditor, monaco);
       },
     });
 
@@ -5618,7 +5606,7 @@ const commandMap: Record<string, string> = {
       const model = editorInstance.getModel();
       if (model) {
         const monacoLanguage = languageMap[e.detail.languageId] || e.detail.languageId || "plaintext";
-        monacoInstance.editor.setModelLanguage(model, monacoLanguage);
+        monacoInstance!.editor.setModelLanguage(model, monacoLanguage);
       }
     };
 
@@ -5728,7 +5716,7 @@ const commandMap: Record<string, string> = {
   // Handle file close events - clear caches for closed files
   const handleFileClose = (e: CustomEvent<{ path: string }>) => {
     if (monacoInstance && e.detail?.path) {
-      const uri = monacoInstance.Uri.file(e.detail.path).toString();
+      const uri = monacoInstance!.Uri.file(e.detail.path).toString();
       smartSelectManager.clearFileCache(uri);
     }
   };
@@ -5737,7 +5725,7 @@ const commandMap: Record<string, string> = {
   // This prevents "Cannot read properties of null" errors in cleanNode
   const handleFileClosing = (e: CustomEvent<{ fileId: string }>) => {
     const closingFileId = e.detail?.fileId;
-    if (closingFileId && props.file.id === closingFileId && editorInstance) {
+    if (closingFileId && props.file?.id === closingFileId && editorInstance) {
       try {
         // Detach model to prevent issues during disposal
         editorInstance.setModel(null);
@@ -5888,7 +5876,7 @@ const commandMap: Record<string, string> = {
         const textToInsert = filePathsOrContent.join("\n");
         
         editorInstance.executeEdits("drop-files", [{
-          range: new monacoInstance.Range(
+          range: new monacoInstance!.Range(
             position.lineNumber,
             position.column,
             position.lineNumber,
@@ -5914,7 +5902,7 @@ const commandMap: Record<string, string> = {
     const droppedText = e.dataTransfer.getData("text/plain") || e.dataTransfer.getData("text");
     if (droppedText) {
       editorInstance.executeEdits("drop-text", [{
-        range: new monacoInstance.Range(
+        range: new monacoInstance!.Range(
           position.lineNumber,
           position.column,
           position.lineNumber,
