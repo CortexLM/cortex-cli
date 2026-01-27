@@ -407,7 +407,9 @@ pub struct AddMcpStreamableHttpArgs {
     #[arg(long)]
     pub url: String,
 
-    /// Optional environment variable to read for a bearer token.
+    /// Name of the environment variable containing a bearer token (not the token itself).
+    /// The CLI will read the token value from this env var at runtime.
+    /// Example: --bearer-token-env-var MY_API_TOKEN (where MY_API_TOKEN env var contains the token)
     #[arg(
         long = "bearer-token-env-var",
         value_name = "ENV_VAR",

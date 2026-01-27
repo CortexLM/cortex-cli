@@ -5,14 +5,15 @@
 //!
 //! # Supported Authentication Methods
 //!
-//! 1. **API Key**: Set via `cortex login --api-key` or `CORTEX_AUTH_TOKEN` env var
+//! 1. **API Key**: Set via `cortex login --api-key` or environment variables
 //! 2. **OAuth Login**: Set via `cortex login` (device code flow)
 //!
 //! # Priority Order
 //!
 //! 1. Instance token (passed explicitly to client)
 //! 2. `CORTEX_AUTH_TOKEN` environment variable
-//! 3. System keyring (via `cortex_login::get_auth_token()` with auto-refresh)
+//! 3. `CORTEX_API_KEY` environment variable (alias for CORTEX_AUTH_TOKEN)
+//! 4. System keyring (via `cortex_login::get_auth_token()` with auto-refresh)
 
 use crate::error::{CortexError, Result};
 
@@ -21,7 +22,8 @@ use crate::error::{CortexError, Result};
 /// Priority order:
 /// 1. Instance token (if provided and non-empty)
 /// 2. `CORTEX_AUTH_TOKEN` environment variable
-/// 3. System keyring via `cortex_login::get_auth_token()` (handles OAuth token refresh)
+/// 3. `CORTEX_API_KEY` environment variable (alias for GitHub Actions compatibility)
+/// 4. System keyring via `cortex_login::get_auth_token()` (handles OAuth token refresh)
 ///
 /// # Arguments
 /// * `instance_token` - Optional token passed to the client instance
@@ -59,7 +61,15 @@ pub fn get_auth_token(instance_token: Option<&str>) -> Result<String> {
         }
     }
 
-    // Priority 3: Keyring via cortex_login (handles OAuth token refresh automatically)
+    // Priority 3: CORTEX_API_KEY environment variable (alias for GitHub Actions workflow)
+    if let Ok(token) = std::env::var("CORTEX_API_KEY") {
+        if !token.is_empty() {
+            tracing::debug!(source = "env_var", "Using auth token from CORTEX_API_KEY");
+            return Ok(token);
+        }
+    }
+
+    // Priority 4: Keyring via cortex_login (handles OAuth token refresh automatically)
     if let Some(token) = cortex_login::get_auth_token() {
         tracing::debug!(source = "keyring", "Using auth token from keyring");
         return Ok(token);
@@ -89,8 +99,13 @@ pub fn is_authenticated(instance_token: Option<&str>) -> bool {
         return true;
     }
 
-    // Check env var
+    // Check CORTEX_AUTH_TOKEN env var
     if std::env::var("CORTEX_AUTH_TOKEN").map_or(false, |t| !t.is_empty()) {
+        return true;
+    }
+
+    // Check CORTEX_API_KEY env var (alias)
+    if std::env::var("CORTEX_API_KEY").map_or(false, |t| !t.is_empty()) {
         return true;
     }
 

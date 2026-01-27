@@ -16,6 +16,18 @@ use clap_complete::{Shell, generate};
 use std::io;
 use std::path::PathBuf;
 
+/// Build-time version string with commit hash and build date.
+fn get_long_version() -> &'static str {
+    // Build-time environment variables from build.rs
+    const VERSION: &str = env!("CARGO_PKG_VERSION");
+    const GIT_HASH: &str = option_env!("CORTEX_GIT_HASH").unwrap_or("unknown");
+    const BUILD_DATE: &str = option_env!("CORTEX_BUILD_DATE").unwrap_or("unknown");
+
+    // Use a static to avoid allocations on every call
+    static LONG_VERSION: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    LONG_VERSION.get_or_init(|| format!("{} ({} {})", VERSION, GIT_HASH, BUILD_DATE))
+}
+
 /// Cortex CLI styled help theme.
 /// Uses a modern color scheme with cyan accents for a beautiful terminal experience.
 fn get_styles() -> Styles {
@@ -167,7 +179,7 @@ pub enum ColorMode {
 /// If no subcommand is specified, starts the interactive TUI.
 #[derive(Parser)]
 #[command(name = "cortex")]
-#[command(author, version)]
+#[command(author, version, long_version = get_long_version())]
 #[command(about = "Cortex - AI Coding Agent", long_about = None)]
 #[command(
     styles = get_styles(),
@@ -2145,7 +2157,7 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         ""
     };
     print_info(&format!(
-        "Starting Cortex server on {}:{}{}...",
+        "Server running at http://{}:{}{}",
         serve_cli.host, serve_cli.port, auth_status
     ));
 
