@@ -159,9 +159,9 @@ async function unlockFile(repoPath: string, filePath: string, force: boolean = f
 }
 
 // Prepared for locks feature (future use)
-async function _getLFSLocks(repoPath: string): Promise<LFSLock[]> {
-  return invoke("git_lfs_locks", { path: repoPath });
-}
+// async function getLFSLocks(repoPath: string): Promise<LFSLock[]> {
+//   return invoke("git_lfs_locks", { path: repoPath });
+// }
 
 // ============================================================================
 // Helper Functions

@@ -81,22 +81,20 @@ export function BlameView(props: BlameViewProps) {
     return colors[index % colors.length];
   };
 
-  // Group consecutive lines by commit (prepared for future use)
-  const _groupedLines = () => {
-    const groups: { commit: BlameLine["commit"]; lines: BlameLine[] }[] = [];
-    let currentGroup: { commit: BlameLine["commit"]; lines: BlameLine[] } | null = null;
-
-    for (const line of blameData()) {
-      if (!currentGroup || currentGroup.commit.hash !== line.commit.hash) {
-        currentGroup = { commit: line.commit, lines: [line] };
-        groups.push(currentGroup);
-      } else {
-        currentGroup.lines.push(line);
-      }
-    }
-
-    return groups;
-  };
+  // Group consecutive lines by commit (prepared for future grouped view feature)
+  // const groupedLines = () => {
+  //   const groups: { commit: BlameLine["commit"]; lines: BlameLine[] }[] = [];
+  //   let currentGroup: { commit: BlameLine["commit"]; lines: BlameLine[] } | null = null;
+  //   for (const line of blameData()) {
+  //     if (!currentGroup || currentGroup.commit.hash !== line.commit.hash) {
+  //       currentGroup = { commit: line.commit, lines: [line] };
+  //       groups.push(currentGroup);
+  //     } else {
+  //       currentGroup.lines.push(line);
+  //     }
+  //   }
+  //   return groups;
+  // };
 
   return (
     <div 
