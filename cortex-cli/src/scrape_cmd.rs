@@ -553,6 +553,20 @@ impl ScrapeCommand {
         // Validate URL for security (control characters, etc.) (#2448)
         validate_url_security(&self.url)?;
 
+        // Validate URL protocol - only http:// and https:// are supported (#2004)
+        let url_lower = self.url.to_lowercase();
+        if !url_lower.starts_with("http://") && !url_lower.starts_with("https://") {
+            // Check for common unsupported protocols to give a helpful error
+            let protocol = self.url.split("://").next().unwrap_or("");
+            bail!(
+                "Unsupported protocol '{}'. Use http:// or https://\n\n\
+                Examples:\n\
+                  cortex scrape https://example.com\n\
+                  cortex scrape http://localhost:8080/page",
+                protocol
+            );
+        }
+
         // Parse output format
         let format: OutputFormat = self.format.parse()?;
 
