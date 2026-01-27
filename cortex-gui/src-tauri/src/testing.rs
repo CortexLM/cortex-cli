@@ -738,6 +738,26 @@ pub fn testing_stop_all_watchers(app: AppHandle) -> Result<u32, String> {
     Ok(count)
 }
 
+/// Stop a running test process by terminal ID
+///
+/// This command is used by the frontend to stop tests that were
+/// launched in a terminal. It sends an interrupt signal (SIGINT)
+/// to terminate the test process gracefully.
+#[tauri::command]
+pub async fn testing_stop(terminal_id: String, app: AppHandle) -> Result<(), String> {
+    // Use the terminal state to send interrupt to the test process
+    let terminal_state = app
+        .try_state::<crate::terminal::TerminalState>()
+        .ok_or("TerminalState not available")?;
+
+    terminal_state
+        .send_interrupt(&terminal_id)
+        .map_err(|e| format!("Failed to stop tests: {}", e))?;
+
+    tracing::info!("Sent interrupt to terminal {} to stop tests", terminal_id);
+    Ok(())
+}
+
 // ============================================================================
 // Coverage Commands
 // ============================================================================

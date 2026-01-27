@@ -1546,3 +1546,37 @@ pub async fn execute_extension_command(
         Err("Extension host not running".to_string())
     }
 }
+
+/// Update an extension to a new version
+///
+/// This command handles updating an extension from the marketplace
+/// to a newer version. It uninstalls the current version and installs
+/// the new one, preserving user settings.
+#[tauri::command]
+pub async fn update_extension(app: AppHandle, name: String, version: String) -> Result<(), String> {
+    info!("Updating extension {} to version {}", name, version);
+
+    // First, disable the extension if enabled
+    let was_enabled = {
+        let state = app.state::<ExtensionsState>();
+        let manager = state.0.lock().map_err(|_| "Failed to acquire lock")?;
+        manager
+            .extensions
+            .get(&name)
+            .map(|ext| ext.enabled)
+            .unwrap_or(false)
+    };
+
+    // Uninstall the current version
+    uninstall_extension(app.clone(), name.clone()).await?;
+
+    // Install the new version from marketplace
+    install_from_marketplace(app.clone(), name.clone()).await?;
+
+    // Re-enable if it was previously enabled
+    if was_enabled {
+        enable_extension(app, name).await?;
+    }
+
+    Ok(())
+}

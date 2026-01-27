@@ -711,3 +711,96 @@ pub async fn ssh_close_all(app: AppHandle) -> Result<(), String> {
     let state = app.state::<SSHTerminalState>();
     state.close_all(&app)
 }
+
+// ============================================================================
+// SSH Profile Management Commands
+// ============================================================================
+
+/// SSH Profile structure for persistence
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SSHProfile {
+    pub id: String,
+    pub name: String,
+    pub host: String,
+    pub port: u16,
+    pub username: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub private_key_path: Option<String>,
+    #[serde(default)]
+    pub use_agent: bool,
+    #[serde(default)]
+    pub created_at: i64,
+    #[serde(default)]
+    pub updated_at: i64,
+}
+
+fn get_ssh_profiles_path(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+    let mut path = app
+        .path()
+        .app_config_dir()
+        .map_err(|e| format!("Failed to get config directory: {}", e))?;
+    if !path.exists() {
+        std::fs::create_dir_all(&path)
+            .map_err(|e| format!("Failed to create config directory: {}", e))?;
+    }
+    path.push("ssh_profiles.json");
+    Ok(path)
+}
+
+fn load_ssh_profiles(app: &AppHandle) -> Result<Vec<SSHProfile>, String> {
+    let path = get_ssh_profiles_path(app)?;
+    if path.exists() {
+        let content = std::fs::read_to_string(&path)
+            .map_err(|e| format!("Failed to read SSH profiles: {}", e))?;
+        serde_json::from_str(&content).map_err(|e| format!("Failed to parse SSH profiles: {}", e))
+    } else {
+        Ok(Vec::new())
+    }
+}
+
+fn save_ssh_profiles(app: &AppHandle, profiles: &[SSHProfile]) -> Result<(), String> {
+    let path = get_ssh_profiles_path(app)?;
+    let content = serde_json::to_string_pretty(&profiles)
+        .map_err(|e| format!("Failed to serialize SSH profiles: {}", e))?;
+    std::fs::write(&path, content).map_err(|e| format!("Failed to write SSH profiles: {}", e))
+}
+
+/// Save or update an SSH profile
+#[tauri::command]
+pub async fn ssh_save_profile(app: AppHandle, profile: SSHProfile) -> Result<(), String> {
+    let mut profiles = load_ssh_profiles(&app)?;
+
+    // Update if exists, otherwise add
+    if let Some(existing) = profiles.iter_mut().find(|p| p.id == profile.id) {
+        *existing = profile;
+    } else {
+        profiles.push(profile);
+    }
+
+    save_ssh_profiles(&app, &profiles)?;
+    tracing::info!("SSH profile saved");
+    Ok(())
+}
+
+/// Delete an SSH profile
+#[tauri::command]
+pub async fn ssh_delete_profile(app: AppHandle, profile_id: String) -> Result<(), String> {
+    let mut profiles = load_ssh_profiles(&app)?;
+    profiles.retain(|p| p.id != profile_id);
+    save_ssh_profiles(&app, &profiles)?;
+    tracing::info!("SSH profile deleted: {}", profile_id);
+    Ok(())
+}
+
+/// Generate a unique profile ID
+#[tauri::command]
+pub fn ssh_generate_profile_id() -> String {
+    uuid::Uuid::new_v4().to_string()
+}
+
+/// List all SSH profiles
+#[tauri::command]
+pub async fn ssh_list_profiles(app: AppHandle) -> Result<Vec<SSHProfile>, String> {
+    load_ssh_profiles(&app)
+}

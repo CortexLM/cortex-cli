@@ -76,18 +76,33 @@ pub async fn search_replace_in_file(
     replace_in_file_internal(path, &matches, &replace_text, use_regex, preserve_case)
 }
 
+/// Request structure for replacing a single match
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplaceMatchRequest {
+    pub uri: String,
+    /// The match to replace (renamed from 'match' which is a Rust keyword)
+    #[serde(rename = "match")]
+    pub match_info: SearchMatch,
+    pub replace_text: String,
+    #[serde(default)]
+    pub use_regex: bool,
+    #[serde(default)]
+    pub preserve_case: bool,
+}
+
 /// Replace a single match
 #[command]
-pub async fn search_replace_match(
-    uri: String,
-    #[serde(rename = "match")] match_info: SearchMatch,
-    replace_text: String,
-    use_regex: bool,
-    preserve_case: bool,
-) -> Result<(), String> {
-    let path = uri.strip_prefix("file://").unwrap_or(&uri);
-    let matches = vec![match_info];
-    replace_in_file_internal(path, &matches, &replace_text, use_regex, preserve_case)?;
+pub async fn search_replace_match(request: ReplaceMatchRequest) -> Result<(), String> {
+    let path = request.uri.strip_prefix("file://").unwrap_or(&request.uri);
+    let matches = vec![request.match_info];
+    replace_in_file_internal(
+        path,
+        &matches,
+        &request.replace_text,
+        request.use_regex,
+        request.preserve_case,
+    )?;
     Ok(())
 }
 
