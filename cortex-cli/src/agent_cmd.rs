@@ -72,11 +72,15 @@ pub struct ShowArgs {
     about = "Create a new custom agent",
     long_about = "Create a new custom agent with a specific persona and capabilities.\n\n\
     Agents can be customized with:\n\
-    - Custom system prompts\n\
-    - Tool restrictions (allowed/disallowed tools)\n\
-    - Model preferences\n\
-    - Color themes for identification\n\n\
-    Example: cortex agent create my-agent --model gpt-4o --color '#FF5733'"
+    - Custom system prompts that define the agent's personality and expertise\n\
+    - Tool restrictions (allowed/disallowed tools) to limit agent capabilities\n\
+    - Model preferences for specific use cases\n\
+    - Color themes for visual identification in the UI\n\
+    - Delegation settings to control sub-agent spawning\n\n\
+    Examples:\n\
+      cortex agent create my-agent --model gpt-4o --color '#FF5733'\n\
+      cortex agent create reviewer --generate \"A code reviewer focused on security\"\n\
+      cortex agent create --name helper --non-interactive"
 )]
 pub struct CreateArgs {
     /// Agent name (if not provided, interactive mode will prompt).
@@ -1175,7 +1179,16 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
         .ok_or_else(|| anyhow::anyhow!("Agent '{}' not found", args.name))?;
 
     if agent.native {
-        bail!("Cannot remove built-in agent '{}'", args.name);
+        bail!(
+            "Cannot remove built-in agent '{}'.\n\n\
+            Built-in agents are part of the Cortex core and cannot be removed.\n\
+            Alternative options:\n\
+            1. Create a custom agent to replace it: cortex agent create my-{}\n\
+            2. Disable specific tools on the built-in agent by creating a wrapper\n\
+            3. Use a different agent with: cortex run --agent <other-agent>",
+            args.name,
+            args.name
+        );
     }
 
     let path = agent

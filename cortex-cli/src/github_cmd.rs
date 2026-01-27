@@ -40,7 +40,13 @@ pub struct InstallArgs {
     #[arg(short, long)]
     pub force: bool,
 
-    /// Include PR review automation. When enabled, the agent will automatically review pull requests, suggest improvements, and can approve/request changes based on configured policies
+    /// Include PR review automation in the workflow.
+    /// When enabled, the agent will:
+    ///   - Automatically review new and updated pull requests
+    ///   - Analyze code changes for bugs, security issues, and best practices
+    ///   - Suggest improvements with inline comments
+    ///   - Respond to review comments and questions
+    /// Triggered by: pull_request (opened, synchronize, reopened)
     #[arg(long, default_value_t = true)]
     pub pr_review: bool,
 

@@ -65,7 +65,13 @@ struct InteractiveArgs {
     #[arg(short, long)]
     model: Option<String>,
 
-    /// Use open-source/local LLM providers. Supported: ollama, lmstudio, llamacpp, vllm, openrouter
+    /// Use open-source/local LLM providers instead of cloud APIs.
+    /// Supported providers:
+    ///   ollama     - Ollama local LLM server (default port: 11434)
+    ///   lmstudio   - LM Studio local server
+    ///   llamacpp   - llama.cpp server
+    ///   vllm       - vLLM inference server
+    ///   openrouter - OpenRouter API (cloud, supports many OSS models)
     #[arg(long = "oss", default_value_t = false)]
     oss: bool,
 
@@ -77,11 +83,20 @@ struct InteractiveArgs {
     #[arg(long = "sandbox", short = 's')]
     sandbox_mode: Option<String>,
 
-    /// Set the approval policy for tool executions. Valid values: ask (always ask), medium (risky only), low (rarely ask), yolo (never ask)
-    #[arg(long = "ask-for-approval", short = 'a')]
+    /// Set the approval policy for tool executions.
+    /// Valid values:
+    ///   ask    - Always ask for approval before executing tools
+    ///   medium - Ask for approval only for risky operations
+    ///   low    - Rarely ask for approval (only for dangerous operations)
+    ///   yolo   - Never ask for approval (DANGEROUS: use with caution)
+    #[arg(long = "ask-for-approval", short = 'a', value_name = "POLICY")]
     approval_policy: Option<String>,
 
-    /// Enable fully automatic mode with sandboxed execution. Equivalent to --dangerously-skip-permissions combined with workspace-write sandbox. Use for non-destructive automated workflows
+    /// Enable fully automatic mode with sandboxed execution.
+    /// Combines approval_policy=yolo with workspace-write sandbox restrictions.
+    /// The sandbox ensures operations are confined to the workspace directory.
+    /// Best suited for automated CI/CD pipelines and non-destructive scripted workflows.
+    /// For interactive use, consider --ask-for-approval=medium instead.
     #[arg(long = "full-auto", default_value_t = false)]
     full_auto: bool,
 
@@ -98,7 +113,13 @@ struct InteractiveArgs {
     #[arg(long = "cd", short = 'C', value_name = "DIR")]
     cwd: Option<PathBuf>,
 
-    /// Enable web search capability. Allows the agent to search the web for up-to-date information, documentation, and code examples during the conversation
+    /// Enable web search capability for the agent.
+    /// When enabled, the agent can:
+    ///   - Search the web for up-to-date information and documentation
+    ///   - Find code examples and best practices
+    ///   - Look up library/API documentation
+    ///   - Research error messages and solutions
+    /// Requires network access. Search results are automatically filtered for relevance.
     #[arg(long = "search", default_value_t = false)]
     web_search: bool,
 
@@ -215,8 +236,12 @@ struct ExecCommand {
     #[arg(short, long, default_value = "human")]
     format: String,
 
-    /// Path to a JSON Schema file (.json) that defines the expected structure of the output. The schema should follow JSON Schema draft-07 or later format
-    #[arg(long)]
+    /// Path to a JSON Schema file (.json) that defines the expected structure of the output.
+    /// The schema should follow JSON Schema draft-07 or later format.
+    /// Example schema:
+    ///   {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}
+    /// The agent will format its response to match the specified schema structure.
+    #[arg(long, value_name = "SCHEMA_FILE")]
     output_schema: Option<PathBuf>,
 
     /// Agent to use for this request
@@ -377,7 +402,11 @@ struct ServeCommand {
     #[arg(short, long, default_value = "3000")]
     port: u16,
 
-    /// Host to bind to
+    /// Host address to bind the server to.
+    /// Examples:
+    ///   127.0.0.1 - Local only (default, most secure)
+    ///   0.0.0.0   - All interfaces (accessible from network)
+    /// Warning: Binding to 0.0.0.0 exposes the server to the network.
     #[arg(long, default_value = "127.0.0.1")]
     host: String,
 
@@ -485,8 +514,7 @@ async fn main() -> Result<()> {
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
         Some(Commands::Agent(agent_cli)) => agent_cli.run().await,
         Some(Commands::McpServer) => {
-            eprintln!("MCP server mode not yet implemented");
-            Ok(())
+            bail!("MCP server mode is not yet implemented. Use 'cortex mcp' for MCP server management.");
         }
         Some(Commands::Completion(completion_cli)) => {
             generate_completions(completion_cli.shell);
