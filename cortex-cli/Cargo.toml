@@ -34,6 +34,7 @@ cortex-update = { workspace = true }
 
 clap = { workspace = true }
 clap_complete = { workspace = true }
+clap_mangen = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
 anyhow = { workspace = true }
 tracing = { workspace = true }
@@ -61,3 +62,6 @@ scraper = "0.22"
 
 # For mDNS service discovery
 hostname = { workspace = true }
+
+# For finding binary location in PATH
+which = { workspace = true }

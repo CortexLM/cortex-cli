@@ -8,6 +8,7 @@
 //! - Skill validation
 //! - Snapshot inspection
 //! - Path inspection
+//! - System information (OS, arch, shell, etc.)
 //! - Wait for conditions
 
 use anyhow::{Context, Result, bail};
@@ -52,6 +53,9 @@ pub enum DebugSubcommand {
 
     /// Show all Cortex paths.
     Paths(PathsArgs),
+
+    /// Show system information (OS, architecture, shell, etc.) for bug reports.
+    System(SystemArgs),
 
     /// Wait for a condition (useful for scripts).
     Wait(WaitArgs),
@@ -254,6 +258,8 @@ struct FileMetadata {
     is_dir: bool,
     is_symlink: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
+    symlink_target: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     modified: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     created: Option<String>,
@@ -281,15 +287,29 @@ async fn run_file(args: FileArgs) -> Result<()> {
                     .ok()
                     .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339());
 
+                // Get symlink target if applicable
+                let symlink_target = if meta.file_type().is_symlink() {
+                    std::fs::read_link(&path)
+                        .ok()
+                        .map(|p| p.to_string_lossy().to_string())
+                } else {
+                    None
+                };
+
+                // Check if the current user can actually write to the file
+                // This is more accurate than just checking permission bits
+                let readonly = !is_writable_by_current_user(&path);
+
                 (
                     Some(FileMetadata {
                         size: meta.len(),
                         is_file: meta.is_file(),
                         is_dir: meta.is_dir(),
                         is_symlink: meta.file_type().is_symlink(),
+                        symlink_target,
                         modified,
                         created,
-                        readonly: meta.permissions().readonly(),
+                        readonly,
                     }),
                     None,
                 )
@@ -441,6 +461,16 @@ fn guess_mime_type(ext: &str) -> String {
         _ => "application/octet-stream",
     }
     .to_string()
+}
+
+/// Check if the current user can write to the file.
+///
+/// This function attempts to open the file for writing to determine
+/// if the current user has write access. This is more accurate than
+/// checking permission bits, as it accounts for ownership, group
+/// membership, and ACLs.
+fn is_writable_by_current_user(path: &std::path::Path) -> bool {
+    std::fs::OpenOptions::new().write(true).open(path).is_ok()
 }
 
 /// Detect encoding and binary status.
@@ -727,6 +757,8 @@ struct RipgrepDebugOutput {
     #[serde(skip_serializing_if = "Option::is_none")]
     path: Option<PathBuf>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    searched_paths: Option<Vec<PathBuf>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     test_result: Option<RipgrepTestResult>,
 }
 
@@ -741,8 +773,22 @@ struct RipgrepTestResult {
     error: Option<String>,
 }
 
+/// Get the directories in the PATH environment variable.
+fn get_path_directories() -> Vec<PathBuf> {
+    std::env::var_os("PATH")
+        .map(|path| std::env::split_paths(&path).collect())
+        .unwrap_or_default()
+}
+
 async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
     let (available, path, version) = check_command_installed("rg").await;
+
+    // When ripgrep is not found, include the searched paths for debugging
+    let searched_paths = if !available {
+        Some(get_path_directories())
+    } else {
+        None
+    };
 
     let test_result = if let Some(pattern) = args.test {
         let dir = args
@@ -804,6 +850,7 @@ async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
         available,
         version,
         path,
+        searched_paths,
         test_result,
     };
 
@@ -837,6 +884,18 @@ async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
         }
 
         if !output.available {
+            println!();
+            if let Some(ref paths) = output.searched_paths {
+                println!("Searched Paths");
+                println!("{}", "-".repeat(40));
+                if paths.is_empty() {
+                    println!("  (PATH environment variable is empty or not set)");
+                } else {
+                    for p in paths {
+                        println!("  {}", p.display());
+                    }
+                }
+            }
             println!();
             println!("To install ripgrep:");
             println!("  macOS:   brew install ripgrep");
@@ -1495,6 +1554,258 @@ async fn run_wait(args: WaitArgs) -> Result<()> {
 }
 
 // =============================================================================
+// System subcommand
+// =============================================================================
+
+/// Arguments for system subcommand.
+#[derive(Debug, Parser)]
+pub struct SystemArgs {
+    /// Output as JSON.
+    #[arg(long)]
+    pub json: bool,
+}
+
+/// System debug output.
+#[derive(Debug, Serialize)]
+struct SystemDebugOutput {
+    os: OsInfo,
+    hardware: HardwareInfo,
+    environment: EnvironmentInfo,
+    cortex: CortexInfo,
+}
+
+/// Operating system information.
+#[derive(Debug, Serialize)]
+struct OsInfo {
+    name: String,
+    version: Option<String>,
+    family: String,
+}
+
+/// Hardware information.
+#[derive(Debug, Serialize)]
+struct HardwareInfo {
+    arch: String,
+    cpu_cores: Option<usize>,
+}
+
+/// Environment information.
+#[derive(Debug, Serialize)]
+struct EnvironmentInfo {
+    shell: Option<String>,
+    home_dir: Option<PathBuf>,
+    current_dir: Option<PathBuf>,
+    user: Option<String>,
+    term: Option<String>,
+}
+
+/// Cortex-specific information.
+#[derive(Debug, Serialize)]
+struct CortexInfo {
+    version: String,
+    cortex_home: PathBuf,
+    rust_version: Option<String>,
+}
+
+async fn run_system(args: SystemArgs) -> Result<()> {
+    // Gather OS information
+    let os_name = std::env::consts::OS.to_string();
+    let os_family = std::env::consts::FAMILY.to_string();
+
+    // Try to get OS version
+    let os_version = get_os_version().await;
+
+    let os = OsInfo {
+        name: os_name,
+        version: os_version,
+        family: os_family,
+    };
+
+    // Gather hardware information
+    let arch = std::env::consts::ARCH.to_string();
+    let cpu_cores = std::thread::available_parallelism().map(|p| p.get()).ok();
+
+    let hardware = HardwareInfo { arch, cpu_cores };
+
+    // Gather environment information
+    let shell = std::env::var("SHELL")
+        .ok()
+        .or_else(|| std::env::var("COMSPEC").ok());
+    let home_dir = dirs::home_dir();
+    let current_dir = std::env::current_dir().ok();
+    let user = std::env::var("USER")
+        .ok()
+        .or_else(|| std::env::var("USERNAME").ok());
+    let term = std::env::var("TERM").ok();
+
+    let environment = EnvironmentInfo {
+        shell,
+        home_dir,
+        current_dir,
+        user,
+        term,
+    };
+
+    // Gather Cortex-specific information
+    let version = env!("CARGO_PKG_VERSION").to_string();
+    let cortex_home = get_cortex_home_or_default();
+    let rust_version = get_rust_version().await;
+
+    let cortex = CortexInfo {
+        version,
+        cortex_home,
+        rust_version,
+    };
+
+    let output = SystemDebugOutput {
+        os,
+        hardware,
+        environment,
+        cortex,
+    };
+
+    if args.json {
+        println!("{}", serde_json::to_string_pretty(&output)?);
+    } else {
+        println!("System Information");
+        println!("{}", "=".repeat(50));
+
+        println!();
+        println!("Operating System");
+        println!("{}", "-".repeat(40));
+        println!("  Name:    {}", output.os.name);
+        if let Some(ref version) = output.os.version {
+            println!("  Version: {}", version);
+        }
+        println!("  Family:  {}", output.os.family);
+
+        println!();
+        println!("Hardware");
+        println!("{}", "-".repeat(40));
+        println!("  Architecture: {}", output.hardware.arch);
+        if let Some(cores) = output.hardware.cpu_cores {
+            println!("  CPU Cores:    {}", cores);
+        }
+
+        println!();
+        println!("Environment");
+        println!("{}", "-".repeat(40));
+        if let Some(ref shell) = output.environment.shell {
+            println!("  Shell:       {}", shell);
+        }
+        if let Some(ref home) = output.environment.home_dir {
+            println!("  Home Dir:    {}", home.display());
+        }
+        if let Some(ref cwd) = output.environment.current_dir {
+            println!("  Current Dir: {}", cwd.display());
+        }
+        if let Some(ref user) = output.environment.user {
+            println!("  User:        {}", user);
+        }
+        if let Some(ref term) = output.environment.term {
+            println!("  Terminal:    {}", term);
+        }
+
+        println!();
+        println!("Cortex");
+        println!("{}", "-".repeat(40));
+        println!("  Version:     {}", output.cortex.version);
+        println!("  Cortex Home: {}", output.cortex.cortex_home.display());
+        if let Some(ref rust_ver) = output.cortex.rust_version {
+            println!("  Rust:        {}", rust_ver);
+        }
+    }
+
+    Ok(())
+}
+
+/// Get OS version using platform-specific commands.
+async fn get_os_version() -> Option<String> {
+    #[cfg(target_os = "windows")]
+    {
+        // Try to get Windows version
+        let output = tokio::process::Command::new("cmd")
+            .args(["/c", "ver"])
+            .output()
+            .await
+            .ok()?;
+        if output.status.success() {
+            let ver = String::from_utf8_lossy(&output.stdout);
+            return Some(ver.trim().to_string());
+        }
+        None
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        // Try to get macOS version
+        let output = tokio::process::Command::new("sw_vers")
+            .arg("-productVersion")
+            .output()
+            .await
+            .ok()?;
+        if output.status.success() {
+            let ver = String::from_utf8_lossy(&output.stdout);
+            return Some(ver.trim().to_string());
+        }
+        None
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        // Try to read /etc/os-release
+        if let Ok(content) = std::fs::read_to_string("/etc/os-release") {
+            for line in content.lines() {
+                if line.starts_with("PRETTY_NAME=") {
+                    let name = line
+                        .trim_start_matches("PRETTY_NAME=")
+                        .trim_matches('"')
+                        .to_string();
+                    return Some(name);
+                }
+            }
+        }
+        // Fallback to uname
+        let output = tokio::process::Command::new("uname")
+            .arg("-r")
+            .output()
+            .await
+            .ok()?;
+        if output.status.success() {
+            let ver = String::from_utf8_lossy(&output.stdout);
+            return Some(ver.trim().to_string());
+        }
+        None
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    {
+        None
+    }
+}
+
+/// Get Rust version if rustc is available.
+async fn get_rust_version() -> Option<String> {
+    let output = tokio::process::Command::new("rustc")
+        .arg("--version")
+        .output()
+        .await
+        .ok()?;
+    if output.status.success() {
+        let ver = String::from_utf8_lossy(&output.stdout);
+        return Some(ver.trim().to_string());
+    }
+    None
+}
+
+/// Get the cortex home directory (alternative function name for clarity).
+fn get_cortex_home_or_default() -> PathBuf {
+    dirs::home_dir()
+        .map(|h| h.join(".cortex"))
+        .unwrap_or_else(|| PathBuf::from(".cortex"))
+}
+
+// =============================================================================
 // Main entry point
 // =============================================================================
 
@@ -1516,6 +1827,7 @@ impl DebugCli {
             DebugSubcommand::Skill(args) => run_skill(args).await,
             DebugSubcommand::Snapshot(args) => run_snapshot(args).await,
             DebugSubcommand::Paths(args) => run_paths(args).await,
+            DebugSubcommand::System(args) => run_system(args).await,
             DebugSubcommand::Wait(args) => run_wait(args).await,
         }
     }

@@ -327,39 +327,75 @@ fn collect_removal_items() -> Result<Vec<RemovalItem>> {
 fn collect_binary_locations(home_dir: &Path) -> Result<Vec<RemovalItem>> {
     let mut items = Vec::new();
 
-    // Current executable
-    if let Ok(current_exe) = std::env::current_exe() {
-        if current_exe.exists() {
-            items.push(RemovalItem {
-                path: current_exe.clone(),
-                description: "Current Cortex binary".to_string(),
-                size: get_file_size(&current_exe),
-                requires_sudo: path_requires_sudo(&current_exe),
-                category: RemovalCategory::Binary,
-            });
+    // Try to find the actual binary location using PATH lookup
+    // This ensures we show the real installed location, not just hardcoded paths
+    #[cfg(target_os = "windows")]
+    let binary_names = ["Cortex.exe", "Cortex"];
+    #[cfg(not(target_os = "windows"))]
+    let binary_names = ["Cortex"];
 
-            // Check for backup file (fabric.old)
-            let backup_path = current_exe.with_extension("old");
-            if backup_path.exists() {
+    for binary_name in binary_names {
+        if let Ok(path_binary) = which::which(binary_name) {
+            if path_binary.exists() && !items.iter().any(|i: &RemovalItem| i.path == path_binary) {
                 items.push(RemovalItem {
-                    path: backup_path.clone(),
-                    description: "Upgrade backup binary".to_string(),
-                    size: get_file_size(&backup_path),
-                    requires_sudo: path_requires_sudo(&backup_path),
+                    path: path_binary.clone(),
+                    description: "Cortex binary (found in PATH)".to_string(),
+                    size: get_file_size(&path_binary),
+                    requires_sudo: path_requires_sudo(&path_binary),
                     category: RemovalCategory::Binary,
                 });
+
+                // Check for backup file (Cortex.old)
+                let backup_path = path_binary.with_extension("old");
+                if backup_path.exists()
+                    && !items.iter().any(|i: &RemovalItem| i.path == backup_path)
+                {
+                    items.push(RemovalItem {
+                        path: backup_path.clone(),
+                        description: "Upgrade backup binary".to_string(),
+                        size: get_file_size(&backup_path),
+                        requires_sudo: path_requires_sudo(&backup_path),
+                        category: RemovalCategory::Binary,
+                    });
+                }
             }
         }
     }
 
-    // Common binary locations
+    // Fallback: Current executable (if not already added via PATH lookup)
+    if let Ok(current_exe) = std::env::current_exe()
+        && current_exe.exists()
+        && !items.iter().any(|i| i.path == current_exe)
+    {
+        items.push(RemovalItem {
+            path: current_exe.clone(),
+            description: "Current Cortex binary".to_string(),
+            size: get_file_size(&current_exe),
+            requires_sudo: path_requires_sudo(&current_exe),
+            category: RemovalCategory::Binary,
+        });
+
+        // Check for backup file (Cortex.old)
+        let backup_path = current_exe.with_extension("old");
+        if backup_path.exists() && !items.iter().any(|i| i.path == backup_path) {
+            items.push(RemovalItem {
+                path: backup_path.clone(),
+                description: "Upgrade backup binary".to_string(),
+                size: get_file_size(&backup_path),
+                requires_sudo: path_requires_sudo(&backup_path),
+                category: RemovalCategory::Binary,
+            });
+        }
+    }
+
+    // Common binary locations (as fallback for paths not in PATH)
     let binary_locations = [
         home_dir.join(".local").join("bin").join("Cortex"),
         home_dir.join(".cargo").join("bin").join("Cortex"),
         #[cfg(not(target_os = "windows"))]
-        PathBuf::from("/usr/local/bin/fabric"),
+        PathBuf::from("/usr/local/bin/Cortex"),
         #[cfg(target_os = "windows")]
-        home_dir.join(".cargo").join("bin").join("fabric.exe"),
+        home_dir.join(".cargo").join("bin").join("Cortex.exe"),
     ];
 
     for path in binary_locations {
