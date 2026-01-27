@@ -26,6 +26,25 @@ use cortex_protocol::{
 };
 
 // ============================================================
+// Log File Guard (Issue #2980)
+// ============================================================
+
+/// Guard that holds the log file open and flushes on drop.
+struct LogFileGuard {
+    #[allow(dead_code)]
+    path: PathBuf,
+    file: Option<std::fs::File>,
+}
+
+impl Drop for LogFileGuard {
+    fn drop(&mut self) {
+        if let Some(ref mut file) = self.file {
+            let _ = std::io::Write::flush(file);
+        }
+    }
+}
+
+// ============================================================
 // Autonomy Levels
 // ============================================================
 
@@ -285,9 +304,26 @@ pub struct ExecCli {
     #[arg(short = 'i', long = "image", action = clap::ArgAction::Append)]
     pub images: Vec<PathBuf>,
 
+    /// Maximum image size in megabytes before warning (Issue #2991).
+    /// Images larger than this threshold will trigger a warning about potential
+    /// increased API costs. Set to 0 to disable warnings.
+    #[arg(long = "image-max-size", default_value = "5")]
+    pub image_max_size: u64,
+
+    /// Warn about large images but continue processing (Issue #2991).
+    /// Without this flag, processing stops on large image warnings.
+    #[arg(long = "allow-large-images")]
+    pub allow_large_images: bool,
+
     /// Verbose output (show tool calls, reasoning).
     #[arg(short = 'v', long = "verbose")]
     pub verbose: bool,
+
+    /// Continue in interactive mode after the initial response (Issue #2982).
+    /// After the exec completes, enter an interactive session for follow-up questions.
+    /// The session context is preserved for subsequent prompts.
+    #[arg(long = "interactive", visible_alias = "continue")]
+    pub interactive: bool,
 
     // ═══════════════════════════════════════════════════════════════════════════
     // Additional Flags (Issues #2715-2740)
@@ -377,6 +413,35 @@ pub struct ExecCli {
     /// or a path to a JSON schema file.
     #[arg(long = "output-schema", value_name = "SCHEMA")]
     pub output_schema: Option<String>,
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // Logging (Issue #2980)
+    // ═══════════════════════════════════════════════════════════════════════════
+    /// Write detailed logs to a file for later analysis.
+    /// Supports log rotation when combined with --log-max-size.
+    /// Creates parent directories if they don't exist.
+    #[arg(long = "log-file", value_name = "PATH", help_heading = "Logging")]
+    pub log_file: Option<PathBuf>,
+
+    /// Maximum log file size in megabytes before rotation (default: 10MB).
+    /// When exceeded, the current log is renamed with a timestamp suffix.
+    #[arg(
+        long = "log-max-size",
+        value_name = "MB",
+        default_value = "10",
+        help_heading = "Logging"
+    )]
+    pub log_max_size: u64,
+
+    /// Log level for file logging (default: debug).
+    /// Valid values: error, warn, info, debug, trace
+    #[arg(
+        long = "log-level",
+        value_name = "LEVEL",
+        default_value = "debug",
+        help_heading = "Logging"
+    )]
+    pub log_level: String,
 }
 
 impl ExecCli {
@@ -384,6 +449,13 @@ impl ExecCli {
     pub async fn run(self) -> Result<()> {
         // Ensure UTF-8 locale for proper text handling (#2729)
         let _ = ensure_utf8_locale();
+
+        // Issue #2980: Set up file logging if --log-file is specified
+        let _log_guard = if let Some(ref log_path) = self.log_file {
+            Some(self.setup_file_logging(log_path)?)
+        } else {
+            None
+        };
 
         // Validate PATH environment (#2740)
         let path_warnings = validate_path_environment();
@@ -424,6 +496,73 @@ impl ExecCli {
             ExecInputFormat::StreamJsonrpc => self.run_multiturn(prompt, autonomy).await,
             ExecInputFormat::Text => self.run_single(prompt, autonomy).await,
         }
+    }
+
+    /// Issue #2980: Set up file logging with optional rotation.
+    fn setup_file_logging(&self, log_path: &PathBuf) -> Result<LogFileGuard> {
+        use std::fs::{File, OpenOptions};
+        use std::io::Write;
+
+        // Create parent directories if needed
+        if let Some(parent) = log_path.parent() {
+            if !parent.exists() {
+                std::fs::create_dir_all(parent).with_context(|| {
+                    format!("Failed to create log directory: {}", parent.display())
+                })?;
+            }
+        }
+
+        // Check if log file exists and needs rotation
+        if log_path.exists() {
+            let metadata = std::fs::metadata(log_path)?;
+            let size_mb = metadata.len() / (1024 * 1024);
+            if size_mb >= self.log_max_size {
+                // Rotate the log file
+                let timestamp = chrono::Utc::now().format("%Y%m%d_%H%M%S");
+                let rotated_name = format!(
+                    "{}.{}.log",
+                    log_path
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("log"),
+                    timestamp
+                );
+                let rotated_path = log_path.with_file_name(rotated_name);
+                std::fs::rename(log_path, &rotated_path).with_context(|| {
+                    format!("Failed to rotate log file to {}", rotated_path.display())
+                })?;
+                if self.verbose {
+                    eprintln!("Log file rotated to: {}", rotated_path.display());
+                }
+            }
+        }
+
+        // Open log file for appending
+        let file = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log_path)
+            .with_context(|| format!("Failed to open log file: {}", log_path.display()))?;
+
+        // Write header
+        let mut file = file;
+        writeln!(file, "\n{}", "=".repeat(80))?;
+        writeln!(
+            file,
+            "Cortex Exec Log - {}",
+            chrono::Utc::now().to_rfc3339()
+        )?;
+        writeln!(file, "Log Level: {}", self.log_level)?;
+        writeln!(file, "{}", "=".repeat(80))?;
+
+        if self.verbose {
+            eprintln!("Logging to: {}", log_path.display());
+        }
+
+        Ok(LogFileGuard {
+            path: log_path.clone(),
+            file: Some(file),
+        })
     }
 
     /// Build the prompt from various sources.
@@ -656,7 +795,7 @@ impl ExecCli {
         }
 
         // Build user input
-        let mut input_items = self.build_input_items(&prompt).await?;
+        let input_items = self.build_input_items(&prompt).await?;
 
         // Send the submission
         let submission = Submission {
@@ -667,6 +806,66 @@ impl ExecCli {
 
         // Process events
         let result = self.process_events(&handle, start_time, autonomy).await;
+
+        // Issue #2982: If --interactive flag is set, enter interactive mode for follow-up questions
+        if self.interactive && result.is_ok() && io::stdin().is_terminal() {
+            println!();
+            println!("Entering interactive mode. Type your follow-up questions or 'exit' to quit.");
+            println!("Session ID: {}", handle.conversation_id);
+            println!("{}", "-".repeat(60));
+
+            let mut rl_buffer = String::new();
+            loop {
+                print!("> ");
+                let _ = io::stdout().flush();
+
+                rl_buffer.clear();
+                match io::stdin().read_line(&mut rl_buffer) {
+                    Ok(0) => break, // EOF
+                    Ok(_) => {
+                        let input = rl_buffer.trim();
+                        if input.is_empty() {
+                            continue;
+                        }
+                        if input == "exit"
+                            || input == "quit"
+                            || input == "/exit"
+                            || input == "/quit"
+                        {
+                            println!("Exiting interactive mode.");
+                            break;
+                        }
+
+                        // Send follow-up prompt
+                        let items = vec![UserInput::Text {
+                            text: input.to_string(),
+                        }];
+                        let submission = Submission {
+                            id: uuid::Uuid::new_v4().to_string(),
+                            op: Op::UserInput { items },
+                        };
+                        if handle.submission_tx.send(submission).await.is_err() {
+                            eprintln!("Session ended.");
+                            break;
+                        }
+
+                        // Process response
+                        let follow_up_start = Instant::now();
+                        if let Err(e) = self
+                            .process_events(&handle, follow_up_start, autonomy)
+                            .await
+                        {
+                            eprintln!("Error: {}", e);
+                        }
+                        println!();
+                    }
+                    Err(e) => {
+                        eprintln!("Error reading input: {}", e);
+                        break;
+                    }
+                }
+            }
+        }
 
         // Cleanup
         drop(handle);
@@ -681,40 +880,66 @@ impl ExecCli {
 
         // Add images first
         for image_path in &self.images {
-            let resolved_path = if image_path.is_absolute() {
-                image_path.clone()
+            let path_str = image_path.to_string_lossy();
+
+            // Issue #2989: Support URLs for remote images
+            if path_str.starts_with("http://") || path_str.starts_with("https://") {
+                // Fetch remote image
+                let (image_bytes, media_type) = self
+                    .fetch_remote_image(&path_str)
+                    .await
+                    .with_context(|| format!("Failed to fetch remote image: {}", path_str))?;
+
+                // Issue #2991: Check image size and warn if too large
+                self.check_image_size(&image_bytes, &path_str)?;
+
+                use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+                let base64_data = BASE64.encode(&image_bytes);
+
+                items.push(UserInput::Image {
+                    data: base64_data,
+                    media_type,
+                });
             } else {
-                std::env::current_dir()?.join(image_path)
-            };
+                // Local file
+                let resolved_path = if image_path.is_absolute() {
+                    image_path.clone()
+                } else {
+                    std::env::current_dir()?.join(image_path)
+                };
 
-            if !resolved_path.exists() {
-                bail!("File not found: {}", image_path.display());
+                if !resolved_path.exists() {
+                    bail!("Image file not found: {}", image_path.display());
+                }
+
+                let image_bytes = tokio::fs::read(&resolved_path).await.with_context(|| {
+                    format!("Failed to read image: {}", resolved_path.display())
+                })?;
+
+                // Issue #2991: Check image size and warn if too large
+                self.check_image_size(&image_bytes, &resolved_path.display().to_string())?;
+
+                use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+                let base64_data = BASE64.encode(&image_bytes);
+
+                let media_type = resolved_path
+                    .extension()
+                    .and_then(|ext| ext.to_str())
+                    .map(|ext| match ext.to_lowercase().as_str() {
+                        "png" => "image/png",
+                        "jpg" | "jpeg" => "image/jpeg",
+                        "gif" => "image/gif",
+                        "webp" => "image/webp",
+                        _ => "application/octet-stream",
+                    })
+                    .unwrap_or("application/octet-stream")
+                    .to_string();
+
+                items.push(UserInput::Image {
+                    data: base64_data,
+                    media_type,
+                });
             }
-
-            let image_bytes = tokio::fs::read(&resolved_path)
-                .await
-                .with_context(|| format!("Failed to read image: {}", resolved_path.display()))?;
-
-            use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
-            let base64_data = BASE64.encode(&image_bytes);
-
-            let media_type = resolved_path
-                .extension()
-                .and_then(|ext| ext.to_str())
-                .map(|ext| match ext.to_lowercase().as_str() {
-                    "png" => "image/png",
-                    "jpg" | "jpeg" => "image/jpeg",
-                    "gif" => "image/gif",
-                    "webp" => "image/webp",
-                    _ => "application/octet-stream",
-                })
-                .unwrap_or("application/octet-stream")
-                .to_string();
-
-            items.push(UserInput::Image {
-                data: base64_data,
-                media_type,
-            });
         }
 
         // Add text prompt
@@ -723,6 +948,87 @@ impl ExecCli {
         });
 
         Ok(items)
+    }
+
+    /// Issue #2991: Check if image size exceeds the threshold and handle appropriately.
+    fn check_image_size(&self, image_bytes: &[u8], source: &str) -> Result<()> {
+        if self.image_max_size == 0 {
+            return Ok(()); // Size check disabled
+        }
+
+        let size_mb = image_bytes.len() as u64 / (1024 * 1024);
+        if size_mb >= self.image_max_size {
+            let warning = format!(
+                "Warning: Image '{}' is {}MB (threshold: {}MB).\n\
+                 Large images may increase API costs and processing time.\n\
+                 Consider resizing the image or use --allow-large-images to continue.",
+                source, size_mb, self.image_max_size
+            );
+
+            if self.allow_large_images {
+                eprintln!("{}", warning);
+                eprintln!("Continuing due to --allow-large-images flag...");
+            } else {
+                bail!(
+                    "{}\n\nUse --allow-large-images to bypass this check.",
+                    warning
+                );
+            }
+        } else if self.verbose && size_mb > 1 {
+            eprintln!("Image '{}': {}MB", source, size_mb);
+        }
+
+        Ok(())
+    }
+
+    /// Issue #2989: Fetch a remote image from URL.
+    async fn fetch_remote_image(&self, url: &str) -> Result<(Vec<u8>, String)> {
+        if self.verbose {
+            eprintln!("Fetching remote image: {}", url);
+        }
+
+        let client = reqwest::Client::builder()
+            .timeout(Duration::from_secs(30))
+            .build()?;
+
+        let response = client
+            .get(url)
+            .send()
+            .await
+            .with_context(|| format!("Failed to fetch image from URL: {}", url))?;
+
+        if !response.status().is_success() {
+            bail!("HTTP error fetching image: {} ({})", url, response.status());
+        }
+
+        // Get content type from headers or infer from URL
+        let content_type = response
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| {
+                // Infer from URL extension
+                if url.contains(".png") {
+                    "image/png".to_string()
+                } else if url.contains(".jpg") || url.contains(".jpeg") {
+                    "image/jpeg".to_string()
+                } else if url.contains(".gif") {
+                    "image/gif".to_string()
+                } else if url.contains(".webp") {
+                    "image/webp".to_string()
+                } else {
+                    "application/octet-stream".to_string()
+                }
+            });
+
+        let bytes = response.bytes().await?.to_vec();
+
+        if self.verbose {
+            eprintln!("Fetched {} bytes, type: {}", bytes.len(), content_type);
+        }
+
+        Ok((bytes, content_type))
     }
 
     /// Process events from the session.

@@ -257,6 +257,7 @@ pub mod plugin_cmd;
 pub mod pr_cmd;
 pub mod run_cmd;
 pub mod scrape_cmd;
+pub mod skills_cmd;
 pub mod stats_cmd;
 pub mod styled_output;
 pub mod uninstall_cmd;

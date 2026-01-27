@@ -235,6 +235,21 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         // Show hints about available options
         println!();
         println!("Tip: Use --json for machine-readable output, --env for environment variables.");
+
+        // Issue #2984: Show hint about provider-specific configuration sections
+        println!();
+        println!("Provider Configuration (Issue #2984):");
+        println!("{}", "-".repeat(40));
+        println!("  Configure provider-specific settings in config.toml:");
+        println!();
+        println!("  [providers.openai]");
+        println!("  api_key_env = \"OPENAI_API_KEY\"");
+        println!("  base_url = \"https://api.openai.com/v1\"");
+        println!();
+        println!("  [providers.anthropic]");
+        println!("  api_key_env = \"ANTHROPIC_API_KEY\"");
+        println!();
+        println!("  See: https://docs.cortex.foundation/configuration");
     }
 
     // Handle --diff flag: compare local and global configs
@@ -2057,7 +2072,14 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
         ];
 
         for (name, info) in paths {
-            let status = if info.exists { "exists" } else { "missing" };
+            // Issue #2979: Show appropriate status for logs directory
+            let status = if info.exists {
+                "exists"
+            } else if name == "Logs" {
+                "optional" // Logs dir is created on demand when logging is enabled
+            } else {
+                "missing"
+            };
             let path_display = info.path.display().to_string();
             let path_truncated = if path_display.len() > 38 {
                 format!("...{}", &path_display[path_display.len() - 35..])
@@ -2070,6 +2092,13 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
                     println!("{:>62}", format!("({} )", format_size(size)));
                 }
             }
+        }
+
+        // Issue #2979: Add note about logs directory
+        if !output.logs_dir.exists {
+            println!();
+            println!("Note: Logs directory is created on demand when using --log-file option.");
+            println!("      Use 'cortex exec --log-file <path>' to enable file logging.");
         }
     }
 

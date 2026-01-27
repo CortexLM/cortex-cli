@@ -82,6 +82,10 @@ pub struct ListModelsArgs {
     /// Show full model IDs without truncation (Issue #1991)
     #[arg(long)]
     pub full: bool,
+
+    /// Show pricing information (input/output cost per million tokens) (Issue #2974)
+    #[arg(long)]
+    pub pricing: bool,
 }
 
 /// Model information for display.
@@ -124,12 +128,13 @@ impl ModelsCli {
                     args.offset,
                     &args.sort,
                     args.full,
+                    args.pricing,
                 )
                 .await
             }
             None => {
                 // Default: list models with optional provider filter (no pagination)
-                run_list(self.provider, self.json, None, 0, "id", false).await
+                run_list(self.provider, self.json, None, 0, "id", false, false).await
             }
         }
     }
@@ -450,6 +455,7 @@ async fn run_list(
     offset: usize,
     sort_by: &str,
     show_full: bool,
+    show_pricing: bool,
 ) -> Result<()> {
     let mut models = get_available_models();
 
@@ -554,16 +560,33 @@ async fn run_list(
     for (provider, models) in by_provider {
         println!("\n{} ({} models)", provider, models.len());
         println!("{}", "-".repeat(40));
-        println!(
-            "{:<width$} {:^6} {:^12} {:^8} {:^6}",
-            "Model ID",
-            "Vision",
-            "Tools",
-            "Stream",
-            "JSON",
-            width = id_col_width
-        );
-        println!("{}", "-".repeat(id_col_width + 41));
+
+        // Issue #2974: Add pricing columns if --pricing flag is used
+        if show_pricing {
+            println!(
+                "{:<width$} {:^6} {:^12} {:^8} {:^6} {:>12} {:>12}",
+                "Model ID",
+                "Vision",
+                "Tools",
+                "Stream",
+                "JSON",
+                "Input$/1M",
+                "Output$/1M",
+                width = id_col_width
+            );
+            println!("{}", "-".repeat(id_col_width + 67));
+        } else {
+            println!(
+                "{:<width$} {:^6} {:^12} {:^8} {:^6}",
+                "Model ID",
+                "Vision",
+                "Tools",
+                "Stream",
+                "JSON",
+                width = id_col_width
+            );
+            println!("{}", "-".repeat(id_col_width + 41));
+        }
 
         for model in models {
             let vision = if model.capabilities.vision {
@@ -601,15 +624,39 @@ async fn run_list(
                 model.id.clone()
             };
 
-            println!(
-                "{:<width$} {:^6} {:^12} {:^8} {:^6}",
-                display_id,
-                vision,
-                tools,
-                streaming,
-                json_mode,
-                width = id_col_width
-            );
+            // Issue #2974: Show pricing if requested
+            if show_pricing {
+                let input_cost = model
+                    .input_cost_per_million
+                    .map(|c| format!("${:.2}", c))
+                    .unwrap_or_else(|| "free/local".to_string());
+                let output_cost = model
+                    .output_cost_per_million
+                    .map(|c| format!("${:.2}", c))
+                    .unwrap_or_else(|| "free/local".to_string());
+
+                println!(
+                    "{:<width$} {:^6} {:^12} {:^8} {:^6} {:>12} {:>12}",
+                    display_id,
+                    vision,
+                    tools,
+                    streaming,
+                    json_mode,
+                    input_cost,
+                    output_cost,
+                    width = id_col_width
+                );
+            } else {
+                println!(
+                    "{:<width$} {:^6} {:^12} {:^8} {:^6}",
+                    display_id,
+                    vision,
+                    tools,
+                    streaming,
+                    json_mode,
+                    width = id_col_width
+                );
+            }
         }
     }
 
@@ -617,6 +664,13 @@ async fn run_list(
     println!("Use `cortex --model <model-id>` to use a specific model.");
     if !show_full {
         println!("Use `cortex models list --full` to show full model IDs.");
+    }
+    if show_pricing {
+        println!(
+            "Note: Prices are estimates and may vary. See provider pricing pages for current rates."
+        );
+    } else {
+        println!("Use `cortex models list --pricing` to show pricing information.");
     }
 
     Ok(())
