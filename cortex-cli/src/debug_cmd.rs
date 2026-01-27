@@ -227,7 +227,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
         println!("Config Diff (Global vs Local)");
         println!("{}", "=".repeat(50));
 
-        let global_path = config.fabric_home.join("config.toml");
+        let global_path = config.cortex_home.join("config.toml");
         let local_path = std::env::current_dir()
             .ok()
             .map(|d| d.join(".cortex/config.toml"));

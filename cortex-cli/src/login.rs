@@ -1,12 +1,12 @@
 //! Login command handlers.
 
-use cortex_common::{CliConfigOverrides, get_cortex_home};
+use cortex_common::CliConfigOverrides;
 use cortex_login::{
     AuthMode, CredentialsStoreMode, SecureAuthData, load_auth_with_fallback, logout,
     safe_format_key, save_auth_with_fallback,
 };
 use std::collections::HashSet;
-use std::io::{BufRead, IsTerminal, Read};
+use std::io::{IsTerminal, Read};
 use std::path::PathBuf;
 
 /// Check for duplicate config override keys and warn the user.
@@ -33,7 +33,7 @@ fn check_duplicate_config_overrides(config_overrides: &CliConfigOverrides) {
 
 /// Get the cortex home directory using unified directory management.
 fn get_cortex_home() -> PathBuf {
-    get_cortex_home().unwrap_or_else(|| {
+    cortex_common::get_cortex_home().unwrap_or_else(|| {
         dirs::home_dir()
             .map(|h| h.join(".cortex"))
             .unwrap_or_else(|| PathBuf::from(".cortex"))
