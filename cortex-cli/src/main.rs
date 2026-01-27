@@ -58,6 +58,7 @@ use cortex_cli::acp_cmd::AcpCli;
 use cortex_cli::agent_cmd::AgentCli;
 use cortex_cli::alias_cmd::AliasCli;
 use cortex_cli::cache_cmd::CacheCli;
+use cortex_cli::compact_cmd::CompactCli;
 use cortex_cli::debug_cmd::DebugCli;
 use cortex_cli::exec_cmd::ExecCli;
 use cortex_cli::export_cmd::ExportCommand;
@@ -547,6 +548,10 @@ enum Commands {
 
     /// Manage cache
     Cache(CacheCli),
+
+    /// Data compaction and cleanup (logs, sessions, history)
+    #[command(visible_aliases = ["gc", "cleanup"])]
+    Compact(CompactCli),
 
     /// View application logs
     Logs(LogsCli),
@@ -1268,6 +1273,7 @@ async fn main() -> Result<()> {
         Some(Commands::Lock(lock_cli)) => lock_cli.run().await,
         Some(Commands::Alias(alias_cli)) => alias_cli.run().await,
         Some(Commands::Cache(cache_cli)) => cache_cli.run().await,
+        Some(Commands::Compact(compact_cli)) => compact_cli.run().await,
         Some(Commands::Logs(logs_cli)) => logs_cli.run().await,
         Some(Commands::Shell(shell_cli)) => shell_cli.run().await,
         Some(Commands::Workspace(workspace_cli)) => workspace_cli.run().await,

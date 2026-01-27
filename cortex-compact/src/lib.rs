@@ -2,14 +2,48 @@
 //!
 //! Automatically summarizes conversation history when context
 //! limit is approaching to allow continued interaction.
+//!
+//! # Features
+//!
+//! - **Conversation Compaction**: Summarizes old conversation turns to reduce token usage
+//! - **Auto-Compaction Scheduler**: Background task for periodic cleanup
+//! - **Log Pruning**: Intelligent cleanup of log files with retention policies
+//! - **Database Vacuuming**: Optimizes session storage by removing orphaned data
+//! - **Race Condition Protection**: File-system-safe operations with locking
+//!
+//! # Example
+//!
+//! ```rust,no_run
+//! use cortex_compact::{AutoCompactionScheduler, AutoCompactionConfig};
+//! use std::path::PathBuf;
+//!
+//! let config = AutoCompactionConfig::default();
+//! let scheduler = AutoCompactionScheduler::new(
+//!     config,
+//!     PathBuf::from("/data"),
+//!     PathBuf::from("/data/logs"),
+//!     PathBuf::from("/data/sessions"),
+//!     PathBuf::from("/data/history"),
+//! );
+//!
+//! // Run a single compaction cycle
+//! let stats = scheduler.run_once().expect("compaction failed");
+//! println!("Compaction completed in {}ms", stats.duration_ms);
+//! ```
 
+pub mod auto_compaction;
 pub mod compactor;
 pub mod config;
 pub mod summarizer;
 
+pub use auto_compaction::{
+    atomic_write, atomic_write_with_backup, available_disk_space, AutoCompactionConfig,
+    AutoCompactionScheduler, CompactionHandle, CompactionLock, CompactionStats, DatabaseVacuumer,
+    LogFileInfo, LogPruner, LogPruningResult, VacuumResult,
+};
 pub use compactor::{CompactionResult, Compactor};
 pub use config::CompactionConfig;
-pub use summarizer::{Summarizer, Summary};
+pub use summarizer::{ConversationItem, Summarizer, Summary};
 
 use thiserror::Error;
 

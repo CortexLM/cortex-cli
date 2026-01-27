@@ -2,11 +2,26 @@
 //!
 //! The `/init` command creates or updates an AGENTS.md file in the current directory,
 //! providing project-specific instructions for AI agents.
+//!
+//! # Atomic File Writes
+//!
+//! All file operations use atomic writes to prevent corruption:
+//! - Writes to a temporary file first
+//! - Syncs to disk
+//! - Atomically renames to the target path
+//!
+//! # Hierarchy Support
+//!
+//! The init command respects the AGENTS.md hierarchy:
+//! - Global: `~/.config/cortex/AGENTS.md`
+//! - Project: `<project>/AGENTS.md`
+//! - Local: `<project>/.cortex/AGENTS.md`
 
 use std::path::{Path, PathBuf};
 
 use thiserror::Error;
 
+use crate::builtin::atomic::{AtomicWriteError, atomic_write_str};
 use crate::builtin::templates::{
     AGENTS_MD_MINIMAL_TEMPLATE, AGENTS_MD_TEMPLATE, GO_PROJECT_DEFAULTS, NODE_PROJECT_DEFAULTS,
     PYTHON_PROJECT_DEFAULTS, RUST_PROJECT_DEFAULTS,
@@ -34,6 +49,10 @@ pub enum InitError {
         #[source]
         source: std::io::Error,
     },
+
+    /// Failed to write file atomically.
+    #[error("Atomic write failed: {0}")]
+    AtomicWrite(#[from] AtomicWriteError),
 
     /// Failed to parse configuration file.
     #[error("Failed to parse {file_type}: {message}")]
@@ -201,11 +220,14 @@ impl InitCommand {
     }
 
     /// Execute the init command in the given directory.
+    ///
+    /// Uses atomic file writes to ensure the file is never in a corrupted state.
     pub fn execute(&self, cwd: &Path) -> Result<InitResult, InitError> {
         let agents_path = cwd.join("AGENTS.md");
+        let file_existed = agents_path.exists();
 
         // Check if file already exists
-        if agents_path.exists() && !self.options.force {
+        if file_existed && !self.options.force {
             return Ok(InitResult::AlreadyExists(agents_path));
         }
 
@@ -215,13 +237,10 @@ impl InitCommand {
         // Generate content
         let content = self.generate_content(&project_info);
 
-        // Write the file
-        std::fs::write(&agents_path, content).map_err(|source| InitError::WriteFile {
-            path: agents_path.clone(),
-            source,
-        })?;
+        // Write the file atomically to prevent corruption
+        atomic_write_str(&agents_path, &content)?;
 
-        if self.options.force && agents_path.exists() {
+        if self.options.force && file_existed {
             Ok(InitResult::Updated(agents_path))
         } else {
             Ok(InitResult::Created(agents_path))
@@ -229,11 +248,14 @@ impl InitCommand {
     }
 
     /// Execute the init command asynchronously.
+    ///
+    /// Uses atomic file writes to ensure the file is never in a corrupted state.
     pub async fn execute_async(&self, cwd: &Path) -> Result<InitResult, InitError> {
         let agents_path = cwd.join("AGENTS.md");
+        let file_existed = tokio::fs::try_exists(&agents_path).await.unwrap_or(false);
 
         // Check if file already exists
-        if tokio::fs::try_exists(&agents_path).await.unwrap_or(false) && !self.options.force {
+        if file_existed && !self.options.force {
             return Ok(InitResult::AlreadyExists(agents_path));
         }
 
@@ -243,15 +265,11 @@ impl InitCommand {
         // Generate content
         let content = self.generate_content(&project_info);
 
-        // Write the file
-        tokio::fs::write(&agents_path, content)
-            .await
-            .map_err(|source| InitError::WriteFile {
-                path: agents_path.clone(),
-                source,
-            })?;
+        // Write the file atomically to prevent corruption
+        // Note: atomic_write_str is sync but fast enough for small files
+        atomic_write_str(&agents_path, &content)?;
 
-        if self.options.force {
+        if self.options.force && file_existed {
             Ok(InitResult::Updated(agents_path))
         } else {
             Ok(InitResult::Created(agents_path))

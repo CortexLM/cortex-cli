@@ -289,6 +289,33 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
     ));
 
     registry.register(CommandDef::new(
+        "skills",
+        &["sk"],
+        "List and manage skills",
+        "/skills",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "skill",
+        &["invoke"],
+        "Invoke a skill by name",
+        "/skill <name> [args...]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "skill-reload",
+        &["sr"],
+        "Reload skills from disk",
+        "/skill-reload",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
         "share",
         &[],
         "Generate a share link for current session",
