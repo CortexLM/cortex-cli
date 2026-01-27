@@ -156,6 +156,8 @@ pub enum ModalType {
     Upgrade,
     /// Agents manager modal for listing and creating agents
     Agents,
+    /// Background tasks view modal
+    Tasks,
     /// Skills manager modal for listing and invoking skills
     Skills,
 }
@@ -183,6 +185,7 @@ impl ModalType {
             ModalType::Login => "Login",
             ModalType::Upgrade => "Upgrade",
             ModalType::Agents => "Agents",
+            ModalType::Tasks => "Background Tasks",
             ModalType::Skills => "Skills",
         }
     }
