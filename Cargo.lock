@@ -2176,6 +2176,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "cortex-protocol",
+ "dirs 6.0.0",
  "landlock",
  "libc",
  "seccompiler 0.5.0",

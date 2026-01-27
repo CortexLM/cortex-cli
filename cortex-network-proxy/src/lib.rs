@@ -46,6 +46,7 @@
 //! ```
 
 pub mod config;
+pub mod dns;
 pub mod host;
 pub mod ip_validation;
 pub mod pattern;
@@ -53,6 +54,10 @@ pub mod policy;
 pub mod state;
 
 pub use config::{NetworkMode, NetworkProxyConfig, NetworkProxyConfigBuilder};
+pub use dns::{
+    DnsCheckResult, check_dns_resolution, host_resolves_to_non_public, safe_connect,
+    safe_connect_with_timeout, verify_peer_ip,
+};
 pub use host::Host;
 pub use ip_validation::{
     is_loopback_host, is_non_public_ip, is_non_public_ipv4, is_non_public_ipv6,
