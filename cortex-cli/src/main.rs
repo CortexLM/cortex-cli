@@ -41,14 +41,17 @@ use cortex_cli::agent_cmd::AgentCli;
 use cortex_cli::debug_cmd::DebugCli;
 use cortex_cli::exec_cmd::ExecCli;
 use cortex_cli::export_cmd::ExportCommand;
+use cortex_cli::feedback_cmd::FeedbackCli;
 use cortex_cli::github_cmd::GitHubCli;
 use cortex_cli::import_cmd::ImportCommand;
+use cortex_cli::lock_cmd::LockCli;
 use cortex_cli::login::{
     read_api_key_from_stdin, run_login_status, run_login_with_api_key, run_login_with_device_code,
     run_logout,
 };
 use cortex_cli::mcp_cmd::McpCli;
 use cortex_cli::models_cmd::ModelsCli;
+use cortex_cli::plugin_cmd::PluginCli;
 use cortex_cli::pr_cmd::PrCli;
 use cortex_cli::run_cmd::RunCli;
 use cortex_cli::scrape_cmd::ScrapeCommand;
@@ -482,6 +485,18 @@ enum Commands {
     #[command(display_order = 99)]
     #[command(next_help_heading = CAT_ADVANCED)]
     Debug(DebugCli),
+
+    /// Manage plugins
+    #[command(visible_alias = "plugins")]
+    Plugin(PluginCli),
+
+    /// Submit feedback and bug reports
+    #[command(visible_alias = "report")]
+    Feedback(FeedbackCli),
+
+    /// Lock/protect sessions from deletion
+    #[command(visible_alias = "protect")]
+    Lock(LockCli),
 }
 
 // Note: ExecCommand has been replaced by the comprehensive ExecCli from exec_cmd module.
@@ -996,6 +1011,9 @@ async fn main() -> Result<()> {
         Some(Commands::Acp(acp_cli)) => acp_cli.run().await,
         Some(Commands::Debug(debug_cli)) => debug_cli.run().await,
         Some(Commands::Servers(servers_cli)) => run_servers(servers_cli).await,
+        Some(Commands::Plugin(plugin_cli)) => plugin_cli.run().await,
+        Some(Commands::Feedback(feedback_cli)) => feedback_cli.run().await,
+        Some(Commands::Lock(lock_cli)) => lock_cli.run().await,
     }
 }
 

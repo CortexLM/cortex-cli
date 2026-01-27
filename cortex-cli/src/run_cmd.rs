@@ -23,7 +23,7 @@ use anyhow::{Context, Result, bail};
 use clap::{Parser, ValueEnum};
 use serde::{Deserialize, Serialize};
 use std::fs::Metadata;
-use std::io::{self, BufRead, IsTerminal, Read, Write};
+use std::io::{self, IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -194,6 +194,23 @@ pub struct RunCli {
     /// When provided, the AI response will be validated against this schema.
     #[arg(long = "schema")]
     pub schema: Option<PathBuf>,
+
+    /// Suppress non-essential output (quiet mode).
+    /// Only show the final result or errors.
+    #[arg(long = "quiet", short = 'q', conflicts_with = "verbose")]
+    pub quiet: bool,
+
+    /// Disable progress indicators (useful for CI/CD environments).
+    #[arg(long = "no-progress")]
+    pub no_progress: bool,
+
+    /// Bypass any cached responses and force a fresh request.
+    #[arg(long = "no-cache")]
+    pub no_cache: bool,
+
+    /// Number of times to retry failed requests (default: 0).
+    #[arg(long = "retry", default_value_t = 0)]
+    pub retry: u32,
 }
 
 /// Tool display information for formatted output.
@@ -288,6 +305,9 @@ struct FileAttachment {
 impl RunCli {
     /// Run the command.
     pub async fn run(self) -> Result<()> {
+        // Check file descriptor limits early to provide helpful error message
+        check_file_descriptor_limits()?;
+
         // Validate temperature if provided using epsilon-based comparison
         // to handle floating-point boundary issues (#2179)
         const EPSILON: f32 = 1e-6;
@@ -566,6 +586,41 @@ impl RunCli {
         let is_terminal = io::stdout().is_terminal();
         let streaming_enabled = self.is_streaming_enabled();
 
+        // Handle --dry-run flag: show what would happen without executing
+        if self.dry_run {
+            println!("Dry Run Mode - Preview Only");
+            println!("{}", "=".repeat(50));
+            println!();
+            println!(
+                "Message: {}",
+                if message.len() > 200 {
+                    format!("{}...", &message[..200])
+                } else {
+                    message.to_string()
+                }
+            );
+            println!();
+            println!("Configuration:");
+            println!("  Model: {}", self.model.as_deref().unwrap_or("default"));
+            println!("  Agent: {}", self.agent.as_deref().unwrap_or("default"));
+            println!("  Attachments: {}", attachments.len());
+            println!("  Session Mode: {:?}", session_mode);
+            println!("  Stream: {}", self.stream);
+            println!("  Timeout: {}s", self.timeout);
+            if let Some(temp) = self.temperature {
+                println!("  Temperature: {}", temp);
+            }
+            if self.no_cache {
+                println!("  Cache: disabled");
+            }
+            if self.retry > 0 {
+                println!("  Retry: {} attempts", self.retry);
+            }
+            println!();
+            println!("(No action taken in dry-run mode)");
+            return Ok(());
+        }
+
         // Create or resume session
         let mut config = cortex_engine::Config::default();
 
@@ -836,7 +891,7 @@ impl RunCli {
                     final_message.push_str(&delta.delta);
                 }
                 EventMsg::ExecCommandBegin(cmd_begin) => {
-                    if !is_json && is_terminal {
+                    if !is_json && is_terminal && !self.quiet && !self.no_progress {
                         let display = get_tool_display("bash");
                         let title = cmd_begin.command.join(" ");
                         println!(
@@ -866,7 +921,7 @@ impl RunCli {
                     }
                 }
                 EventMsg::McpToolCallBegin(mcp_begin) => {
-                    if !is_json && is_terminal {
+                    if !is_json && is_terminal && !self.quiet && !self.no_progress {
                         let display = get_tool_display(&mcp_begin.invocation.tool);
                         println!(
                             "{}|{} {:<7} {}{}",
@@ -1432,6 +1487,64 @@ impl ModelSpec {
             }
         }
     }
+}
+
+/// Minimum recommended file descriptor limit for Cortex operations.
+const MIN_RECOMMENDED_FD_LIMIT: u64 = 256;
+
+/// Check file descriptor limits and provide helpful error message if too low.
+/// This prevents cryptic "Too many open files" errors during operation.
+fn check_file_descriptor_limits() -> Result<()> {
+    #[cfg(unix)]
+    {
+        // Try to get current file descriptor limit
+        let (soft_limit, _hard_limit) = match get_fd_limits() {
+            Ok(limits) => limits,
+            Err(e) => {
+                // If we can't check limits, log a warning but don't fail
+                tracing::debug!("Could not check file descriptor limits: {}", e);
+                return Ok(());
+            }
+        };
+
+        if soft_limit < MIN_RECOMMENDED_FD_LIMIT {
+            bail!(
+                "File descriptor limit too low: {} (recommended minimum: {})\n\n\
+                 This may cause 'Too many open files' errors during operation.\n\n\
+                 To increase the limit, run:\n\
+                 \x20 ulimit -n 4096\n\n\
+                 Or add to your shell profile (~/.bashrc or ~/.zshrc):\n\
+                 \x20 ulimit -n 4096",
+                soft_limit,
+                MIN_RECOMMENDED_FD_LIMIT
+            );
+        }
+    }
+
+    Ok(())
+}
+
+/// Get the current soft and hard file descriptor limits.
+#[cfg(unix)]
+fn get_fd_limits() -> Result<(u64, u64)> {
+    use std::io;
+
+    // Use libc to get resource limits
+    let mut rlim = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+
+    let result = unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut rlim) };
+
+    if result != 0 {
+        return Err(anyhow::anyhow!(
+            "getrlimit failed: {}",
+            io::Error::last_os_error()
+        ));
+    }
+
+    Ok((rlim.rlim_cur as u64, rlim.rlim_max as u64))
 }
 
 #[cfg(test)]
