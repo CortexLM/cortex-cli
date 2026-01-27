@@ -1416,6 +1416,46 @@ impl Modal for McpManagerModal {
         "MCP Servers"
     }
 
+    fn handle_paste(&mut self, text: &str) -> bool {
+        match &mut self.mode {
+            McpMode::AddStdioServer {
+                name,
+                command,
+                args,
+                focus,
+            } => {
+                match focus {
+                    AddStdioServerFocus::Name => name.push_str(text),
+                    AddStdioServerFocus::Command => command.push_str(text),
+                    AddStdioServerFocus::Args => args.push_str(text),
+                }
+                true
+            }
+            McpMode::AddHttpServer { name, url, focus } => {
+                match focus {
+                    AddHttpServerFocus::Name => name.push_str(text),
+                    AddHttpServerFocus::Url => url.push_str(text),
+                }
+                true
+            }
+            McpMode::SetAuth {
+                server_name: _,
+                api_key,
+            } => {
+                api_key.push_str(text);
+                true
+            }
+            McpMode::SelectFromRegistry {
+                selected: _,
+                search_query,
+            } => {
+                search_query.push_str(text);
+                true
+            }
+            _ => false,
+        }
+    }
+
     fn desired_height(&self, max_height: u16, _width: u16) -> u16 {
         match &self.mode {
             McpMode::List => {

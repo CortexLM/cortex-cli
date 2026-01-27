@@ -57,6 +57,12 @@ pub trait Modal: Send {
     /// Handle a key event, returning the result
     fn handle_key(&mut self, key: KeyEvent) -> ModalResult;
 
+    /// Handle pasted text. Returns true if the paste was handled.
+    /// Default implementation does nothing.
+    fn handle_paste(&mut self, _text: &str) -> bool {
+        false
+    }
+
     /// Key hints to display at the bottom
     fn key_hints(&self) -> Vec<(&'static str, &'static str)>;
 
@@ -240,6 +246,16 @@ impl ModalStack {
             }
         } else {
             ModalResult::Continue
+        }
+    }
+
+    /// Handle pasted text, delegating to the top modal
+    /// Returns true if the paste was handled
+    pub fn handle_paste(&mut self, text: &str) -> bool {
+        if let Some(modal) = self.current_mut() {
+            modal.handle_paste(text)
+        } else {
+            false
         }
     }
 

@@ -1672,10 +1672,13 @@ impl EventLoop {
             }
 
             EngineEvent::Paste(text) => {
-                // Check if a form modal is active and route paste to it
-                if let Some(crate::app::ActiveModal::Form(ref mut form_state)) =
+                // Check modal stack first (unified modal system)
+                if self.modal_stack.is_active() && self.modal_stack.handle_paste(&text) {
+                    // Paste was handled by modal
+                } else if let Some(crate::app::ActiveModal::Form(ref mut form_state)) =
                     self.app_state.active_modal
                 {
+                    // Check if a form modal is active and route paste to it
                     form_state.handle_paste(&text);
                 } else {
                     // Otherwise insert pasted text into the main input widget
