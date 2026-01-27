@@ -1610,12 +1610,8 @@ pub async fn vscode_execute_builtin_command(
             // This should be handled by the frontend directly
             Ok(serde_json::Value::Null)
         }
-        "workbench.action.files.saveAll" => {
-            Ok(serde_json::Value::Null)
-        }
-        "workbench.action.closeActiveEditor" => {
-            Ok(serde_json::Value::Null)
-        }
+        "workbench.action.files.saveAll" => Ok(serde_json::Value::Null),
+        "workbench.action.closeActiveEditor" => Ok(serde_json::Value::Null),
         _ => {
             tracing::warn!(
                 "VS Code builtin command '{}' is not implemented in Cortex",
@@ -1644,10 +1640,7 @@ pub async fn vscode_execute_command(
         args.len()
     );
 
-    tracing::warn!(
-        "Extension command '{}' execution not implemented",
-        command
-    );
+    tracing::warn!("Extension command '{}' execution not implemented", command);
     Err(format!(
         "Extension command '{}' is not available. Extension command execution requires the VS Code extension host which is not yet fully implemented.",
         command
