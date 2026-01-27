@@ -23,7 +23,7 @@ use anyhow::{Context, Result, bail};
 use clap::{Parser, ValueEnum};
 use serde::{Deserialize, Serialize};
 use std::fs::Metadata;
-use std::io::{self, BufRead, IsTerminal, Read, Write};
+use std::io::{self, IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -32,6 +32,7 @@ const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 
 use crate::styled_output::{print_success, print_warning};
 use cortex_common::resolve_model_alias;
+use cortex_common::{resolve_model_with_info, warn_if_ambiguous_model};
 use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::{Session, list_sessions};
 use cortex_protocol::{ConversationId, EventMsg, Op, Submission, UserInput};
@@ -96,6 +97,11 @@ pub struct RunCli {
     #[arg(long = "format", value_enum, default_value_t = OutputFormat::Default)]
     pub format: OutputFormat,
 
+    /// Output format alias (same as --format).
+    /// Valid values: default, json, jsonl.
+    #[arg(long = "output", value_enum, conflicts_with = "format")]
+    pub output: Option<OutputFormat>,
+
     /// File(s) to attach to the message.
     /// Can be specified multiple times.
     #[arg(short = 'f', long = "file", action = clap::ArgAction::Append)]
@@ -124,6 +130,12 @@ pub struct RunCli {
     #[arg(long = "top-p")]
     pub top_p: Option<f32>,
 
+    /// Top-k sampling parameter.
+    /// Limits token selection to k most probable tokens.
+    /// Note: Not all providers support combining --top-k with --temperature.
+    #[arg(long = "top-k")]
+    pub top_k: Option<u32>,
+
     /// Random seed for reproducible outputs.
     #[arg(long = "seed")]
     pub seed: Option<u64>,
@@ -132,14 +144,24 @@ pub struct RunCli {
     #[arg(short = 'n', long = "notification")]
     pub notification: bool,
 
-    /// Stream output as it arrives.
-    /// Use --no-stream to wait for complete response.
-    #[arg(long = "stream", default_value_t = true, action = clap::ArgAction::Set)]
+    /// Stream output as it arrives (default behavior).
+    /// Use --no-stream to buffer and wait for the complete response.
+    #[arg(long = "stream", default_value_t = true, action = clap::ArgAction::SetTrue, overrides_with = "no_stream")]
     pub stream: bool,
+
+    /// Disable streaming - wait for complete response before outputting.
+    /// This is the opposite of --stream (which is enabled by default).
+    #[arg(long = "no-stream", action = clap::ArgAction::SetTrue)]
+    pub no_stream: bool,
 
     /// Copy the final AI response to the system clipboard.
     #[arg(short = 'C', long = "copy")]
     pub copy: bool,
+
+    /// Save the final response to a file.
+    /// Parent directory will be created automatically if it doesn't exist.
+    #[arg(short = 'o', long = "output", value_name = "FILE")]
+    pub output: Option<PathBuf>,
 
     /// Working directory override.
     #[arg(long = "cwd", value_name = "DIR")]
@@ -157,6 +179,39 @@ pub struct RunCli {
     /// Shows estimated token counts including system prompt and tool definitions.
     #[arg(long = "dry-run")]
     pub dry_run: bool,
+
+    /// Maximum tokens for response (used for token validation).
+    /// If specified, cortex will validate that prompt + max_tokens
+    /// does not exceed the model's context limit before making the API call.
+    #[arg(long = "max-tokens")]
+    pub max_tokens: Option<u32>,
+
+    /// Custom system prompt to use instead of the default.
+    /// Defines the AI's persona and behavior.
+    #[arg(long = "system")]
+    pub system_prompt: Option<String>,
+
+    /// Path to a JSON schema file for structured output.
+    /// When provided, the AI response will be validated against this schema.
+    #[arg(long = "schema")]
+    pub schema: Option<PathBuf>,
+
+    /// Suppress non-essential output (quiet mode).
+    /// Only show the final result or errors.
+    #[arg(long = "quiet", short = 'q', conflicts_with = "verbose")]
+    pub quiet: bool,
+
+    /// Disable progress indicators (useful for CI/CD environments).
+    #[arg(long = "no-progress")]
+    pub no_progress: bool,
+
+    /// Bypass any cached responses and force a fresh request.
+    #[arg(long = "no-cache")]
+    pub no_cache: bool,
+
+    /// Number of times to retry failed requests (default: 0).
+    #[arg(long = "retry", default_value_t = 0)]
+    pub retry: u32,
 }
 
 /// Tool display information for formatted output.
@@ -251,18 +306,58 @@ struct FileAttachment {
 impl RunCli {
     /// Run the command.
     pub async fn run(self) -> Result<()> {
-        // Validate temperature if provided
+        // Check file descriptor limits early to provide helpful error message
+        check_file_descriptor_limits()?;
+
+        // Validate temperature if provided using epsilon-based comparison
+        // to handle floating-point boundary issues (#2179)
+        const EPSILON: f32 = 1e-6;
         if let Some(temp) = self.temperature {
-            if !(0.0..=2.0).contains(&temp) {
+            if temp < -EPSILON || temp > 2.0 + EPSILON {
                 bail!("Temperature must be between 0.0 and 2.0, got {temp}");
+            }
+            // Warn about temperature=0 having inconsistent behavior across providers
+            if temp == 0.0 {
+                eprintln!(
+                    "{}Note:{} temperature=0 behavior varies by provider. Some interpret it as \
+                     'greedy/deterministic' while others treat it as 'use default'. \
+                     Consider using a small value like 0.001 for consistent deterministic output.",
+                    "\x1b[1;33m", // Yellow
+                    "\x1b[0m"     // Reset
+                );
             }
         }
 
-        // Validate top_p if provided
+        // Validate top_p if provided using epsilon-based comparison
         if let Some(top_p) = self.top_p {
-            if !(0.0..=1.0).contains(&top_p) {
+            if top_p < -EPSILON || top_p > 1.0 + EPSILON {
                 bail!("top-p must be between 0.0 and 1.0, got {top_p}");
             }
+        }
+
+        // Validate top_k if provided
+        if let Some(top_k) = self.top_k {
+            if top_k == 0 {
+                bail!("top-k must be a positive integer, got {top_k}");
+            }
+        }
+
+        // Warn if both temperature and top-p are specified (#2175)
+        if self.temperature.is_some() && self.top_p.is_some() {
+            eprintln!(
+                "{}Warning:{} Using both --temperature and --top-p together may produce unpredictable results. \
+                Most LLM providers recommend using only one sampling parameter at a time.",
+                TermColor::Yellow.ansi_code(),
+                TermColor::Default.ansi_code()
+            );
+        }
+
+        // Warn about potential parameter compatibility issues
+        if self.temperature.is_some() && self.top_k.is_some() {
+            eprintln!(
+                "Warning: Combining --temperature with --top-k may not be supported by all model providers. \
+                If you encounter API errors, try using only one of these parameters."
+            );
         }
 
         // Validate command is not empty if provided
@@ -465,6 +560,15 @@ impl RunCli {
         self.run_local(message, attachments, session_mode).await
     }
 
+    /// Determine if streaming output is enabled.
+    /// --no-stream takes precedence over --stream if both are specified.
+    fn is_streaming_enabled(&self) -> bool {
+        if self.no_stream {
+            return false;
+        }
+        self.stream
+    }
+
     /// Run locally with a new session.
     async fn run_local(
         &self,
@@ -477,8 +581,46 @@ impl RunCli {
             return self.run_dry_run(message, attachments).await;
         }
 
-        let is_json = matches!(self.format, OutputFormat::Json | OutputFormat::Jsonl);
+        // Use --output if provided, otherwise use --format
+        let effective_format = self.output.unwrap_or(self.format);
+        let is_json = matches!(effective_format, OutputFormat::Json | OutputFormat::Jsonl);
         let is_terminal = io::stdout().is_terminal();
+        let streaming_enabled = self.is_streaming_enabled();
+
+        // Handle --dry-run flag: show what would happen without executing
+        if self.dry_run {
+            println!("Dry Run Mode - Preview Only");
+            println!("{}", "=".repeat(50));
+            println!();
+            println!(
+                "Message: {}",
+                if message.len() > 200 {
+                    format!("{}...", &message[..200])
+                } else {
+                    message.to_string()
+                }
+            );
+            println!();
+            println!("Configuration:");
+            println!("  Model: {}", self.model.as_deref().unwrap_or("default"));
+            println!("  Agent: {}", self.agent.as_deref().unwrap_or("default"));
+            println!("  Attachments: {}", attachments.len());
+            println!("  Session Mode: {:?}", session_mode);
+            println!("  Stream: {}", self.stream);
+            println!("  Timeout: {}s", self.timeout);
+            if let Some(temp) = self.temperature {
+                println!("  Temperature: {}", temp);
+            }
+            if self.no_cache {
+                println!("  Cache: disabled");
+            }
+            if self.retry > 0 {
+                println!("  Retry: {} attempts", self.retry);
+            }
+            println!();
+            println!("(No action taken in dry-run mode)");
+            return Ok(());
+        }
 
         // Create or resume session
         let mut config = cortex_engine::Config::default();
@@ -489,8 +631,11 @@ impl RunCli {
         }
 
         // Resolve model alias if provided (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+        // Also warn if the model name was ambiguous and multiple models matched
         if let Some(ref model) = self.model {
-            config.model = resolve_model_alias(model).to_string();
+            let resolution = resolve_model_with_info(model);
+            warn_if_ambiguous_model(&resolution, model);
+            config.model = resolution.model;
         }
 
         // Apply temperature override if provided
@@ -572,6 +717,53 @@ impl RunCli {
             });
         }
 
+        // Pre-validate token count if max_tokens is specified
+        // This prevents API errors by checking limits before making the request
+        if let Some(max_tokens) = self.max_tokens {
+            // Estimate prompt tokens (rough approximation: 4 chars per token)
+            let total_text: String = input_parts
+                .iter()
+                .filter_map(|p| match p {
+                    UserInput::Text { text } => Some(text.as_str()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+
+            let estimated_prompt_tokens = (total_text.len() / 4) as u32;
+
+            // Default context limit for most models (can be made configurable)
+            let context_limit: u32 = 128000; // Conservative default
+
+            let total_tokens = estimated_prompt_tokens + max_tokens;
+            if total_tokens > context_limit {
+                let available_for_response = context_limit.saturating_sub(estimated_prompt_tokens);
+                eprintln!(
+                    "{}Warning:{} Token usage may exceed model context limit",
+                    TermColor::Yellow.ansi_code(),
+                    TermColor::Default.ansi_code()
+                );
+                eprintln!("  Estimated prompt tokens: ~{}", estimated_prompt_tokens);
+                eprintln!("  Requested max_tokens: {}", max_tokens);
+                eprintln!(
+                    "  Total: ~{} (context limit: {})",
+                    total_tokens, context_limit
+                );
+                eprintln!(
+                    "  Suggestion: Reduce prompt or set --max-tokens {}",
+                    available_for_response
+                );
+
+                // Don't bail, just warn - the actual API will give a definitive error
+                // This is a pre-validation hint to help users
+            } else if self.verbose {
+                eprintln!(
+                    "Token validation: ~{} prompt + {} max = ~{} (limit: {})",
+                    estimated_prompt_tokens, max_tokens, total_tokens, context_limit
+                );
+            }
+        }
+
         // If using a command, try to expand it from custom commands registry
         let final_input = if let Some(ref cmd) = self.command {
             // Try to get the custom command registry
@@ -624,6 +816,7 @@ impl RunCli {
         let mut error_occurred = false;
         let mut task_completed = false;
         let mut interrupted = false;
+        let mut response_truncated = false; // Track if response was truncated (#2174)
 
         // Set up timeout if specified
         let timeout_duration = if self.timeout > 0 {
@@ -664,21 +857,45 @@ impl RunCli {
             match &event.msg {
                 EventMsg::AgentMessage(msg) => {
                     final_message = msg.message.clone();
+                    // Check if response was truncated due to token limit (#2174)
+                    if let Some(ref reason) = msg.finish_reason {
+                        if reason == "length" {
+                            response_truncated = true;
+                            if !is_json {
+                                eprintln!(
+                                    "{}Warning:{} Response was truncated due to max token limit.",
+                                    TermColor::Yellow.ansi_code(),
+                                    TermColor::Default.ansi_code()
+                                );
+                            }
+                        }
+                    }
                 }
                 EventMsg::AgentMessageDelta(delta) => {
                     // Handle streaming output
-                    if self.stream && !is_json {
+                    if streaming_enabled && !is_json {
                         if !streaming_started && is_terminal {
                             println!();
                             streaming_started = true;
                         }
                         print!("{}", delta.delta);
-                        io::stdout().flush()?;
+                        // Handle BrokenPipe (SIGPIPE) - stop processing if downstream closes
+                        // This prevents wasting API tokens when output is piped to commands
+                        // like `head` that close early
+                        match io::stdout().flush() {
+                            Ok(()) => {}
+                            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => {
+                                // Pipe closed, stop processing to save API tokens
+                                eprintln!("\nPipe closed, stopping generation to save API tokens.");
+                                break;
+                            }
+                            Err(e) => return Err(e.into()),
+                        }
                     }
                     final_message.push_str(&delta.delta);
                 }
                 EventMsg::ExecCommandBegin(cmd_begin) => {
-                    if !is_json && is_terminal {
+                    if !is_json && is_terminal && !self.quiet && !self.no_progress {
                         let display = get_tool_display("bash");
                         let title = cmd_begin.command.join(" ");
                         println!(
@@ -708,7 +925,7 @@ impl RunCli {
                     }
                 }
                 EventMsg::McpToolCallBegin(mcp_begin) => {
-                    if !is_json && is_terminal {
+                    if !is_json && is_terminal && !self.quiet && !self.no_progress {
                         let display = get_tool_display(&mcp_begin.invocation.tool);
                         println!(
                             "{}|{} {:<7} {}{}",
@@ -729,11 +946,21 @@ impl RunCli {
                 }
                 EventMsg::Error(e) => {
                     error_occurred = true;
+                    // Print truncation indicator if we were streaming and had partial content
+                    if streaming_started && !final_message.is_empty() && !is_json {
+                        println!();
+                        eprintln!(
+                            "{}⚠️  [RESPONSE TRUNCATED]{}",
+                            TermColor::Yellow.ansi_code(),
+                            TermColor::Default.ansi_code()
+                        );
+                    }
                     if is_json {
                         let err_json = serde_json::json!({
                             "type": "error",
                             "message": e.message,
                             "session_id": session_id,
+                            "response_truncated": streaming_started && !final_message.is_empty(),
                         });
                         eprintln!("{}", serde_json::to_string(&err_json)?);
                     } else {
@@ -763,16 +990,26 @@ impl RunCli {
         }
 
         // Final output handling
-        if self.stream && streaming_started {
+        // Note: Empty responses are valid - some models may legitimately return
+        // empty content for certain queries. We don't treat this as an error.
+        if streaming_enabled && streaming_started {
             println!();
             if is_terminal {
                 println!();
             }
-        } else if !self.stream && !is_json && !final_message.is_empty() {
+        } else if !streaming_enabled && !is_json {
             if is_terminal {
                 println!();
             }
-            println!("{}", final_message);
+            if final_message.is_empty() {
+                // Empty response is valid - model may have nothing to say
+                // or the task was completed with tool calls only
+                if self.verbose {
+                    eprintln!("[no text response]");
+                }
+            } else {
+                println!("{}", final_message);
+            }
             if is_terminal {
                 println!();
             }
@@ -781,7 +1018,7 @@ impl RunCli {
         // Handle JSON result output
         // This ensures valid JSON output even when interrupted, addressing the issue
         // where partial JSON output would be left unclosed on interruption.
-        if matches!(self.format, OutputFormat::Json) {
+        if matches!(effective_format, OutputFormat::Json) {
             let result = serde_json::json!({
                 "type": "result",
                 "session_id": session_id,
@@ -790,6 +1027,8 @@ impl RunCli {
                 "success": !error_occurred && !interrupted,
                 "interrupted": interrupted,
                 "complete": task_completed,
+                "truncated": response_truncated,
+                "finish_reason": if interrupted { "timeout" } else if response_truncated { "length" } else if error_occurred { "error" } else { "stop" },
             });
             println!("{}", serde_json::to_string_pretty(&result)?);
         }
@@ -806,6 +1045,43 @@ impl RunCli {
                 }
             } else {
                 print_warning("Failed to copy to clipboard.");
+            }
+        }
+
+        // Save to output file if requested
+        if let Some(ref output_path) = self.output {
+            // Create parent directories if they don't exist
+            if let Some(parent) = output_path.parent() {
+                if !parent.as_os_str().is_empty() && !parent.exists() {
+                    std::fs::create_dir_all(parent).with_context(|| {
+                        format!(
+                            "Failed to create parent directory '{}' for output file. \
+                             Please ensure you have write permissions to this location.",
+                            parent.display()
+                        )
+                    })?;
+                    if is_terminal {
+                        eprintln!(
+                            "{}~{} Created directory: {}",
+                            TermColor::Cyan.ansi_code(),
+                            TermColor::Default.ansi_code(),
+                            parent.display()
+                        );
+                    }
+                }
+            }
+
+            std::fs::write(output_path, &final_message).with_context(|| {
+                format!("Failed to write output to '{}'", output_path.display())
+            })?;
+
+            if is_terminal {
+                println!(
+                    "{}~{} Response saved to: {}",
+                    TermColor::Cyan.ansi_code(),
+                    TermColor::Default.ansi_code(),
+                    output_path.display()
+                );
             }
         }
 
@@ -832,8 +1108,13 @@ impl RunCli {
         drop(handle);
         let _ = session_task.await;
 
+        // Exit with appropriate code (#2174)
         if error_occurred {
             std::process::exit(1);
+        }
+        if response_truncated {
+            // Exit with code 2 to indicate truncation (distinct from error code 1)
+            std::process::exit(2);
         }
 
         Ok(())
@@ -1210,6 +1491,64 @@ impl ModelSpec {
             }
         }
     }
+}
+
+/// Minimum recommended file descriptor limit for Cortex operations.
+const MIN_RECOMMENDED_FD_LIMIT: u64 = 256;
+
+/// Check file descriptor limits and provide helpful error message if too low.
+/// This prevents cryptic "Too many open files" errors during operation.
+fn check_file_descriptor_limits() -> Result<()> {
+    #[cfg(unix)]
+    {
+        // Try to get current file descriptor limit
+        let (soft_limit, _hard_limit) = match get_fd_limits() {
+            Ok(limits) => limits,
+            Err(e) => {
+                // If we can't check limits, log a warning but don't fail
+                tracing::debug!("Could not check file descriptor limits: {}", e);
+                return Ok(());
+            }
+        };
+
+        if soft_limit < MIN_RECOMMENDED_FD_LIMIT {
+            bail!(
+                "File descriptor limit too low: {} (recommended minimum: {})\n\n\
+                 This may cause 'Too many open files' errors during operation.\n\n\
+                 To increase the limit, run:\n\
+                 \x20 ulimit -n 4096\n\n\
+                 Or add to your shell profile (~/.bashrc or ~/.zshrc):\n\
+                 \x20 ulimit -n 4096",
+                soft_limit,
+                MIN_RECOMMENDED_FD_LIMIT
+            );
+        }
+    }
+
+    Ok(())
+}
+
+/// Get the current soft and hard file descriptor limits.
+#[cfg(unix)]
+fn get_fd_limits() -> Result<(u64, u64)> {
+    use std::io;
+
+    // Use libc to get resource limits
+    let mut rlim = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+
+    let result = unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut rlim) };
+
+    if result != 0 {
+        return Err(anyhow::anyhow!(
+            "getrlimit failed: {}",
+            io::Error::last_os_error()
+        ));
+    }
+
+    Ok((rlim.rlim_cur as u64, rlim.rlim_max as u64))
 }
 
 #[cfg(test)]

@@ -48,9 +48,15 @@ pub struct ServerConfig {
     #[serde(default = "default_max_body_size")]
     pub max_body_size: usize,
 
-    /// Request timeout in seconds.
+    /// Request timeout in seconds (applies to full request lifecycle).
     #[serde(default = "default_request_timeout")]
     pub request_timeout: u64,
+
+    /// Read timeout for individual chunks in seconds.
+    /// Applies to chunked transfer encoding to prevent indefinite hangs
+    /// when clients disconnect without sending the terminal chunk.
+    #[serde(default = "default_read_timeout")]
+    pub read_timeout: u64,
 
     /// Enable metrics endpoint.
     #[serde(default = "default_true")]
@@ -77,6 +83,10 @@ fn default_request_timeout() -> u64 {
     300 // 5 minutes
 }
 
+fn default_read_timeout() -> u64 {
+    30 // 30 seconds for individual chunk reads
+}
+
 fn default_true() -> bool {
     true
 }
@@ -95,6 +105,7 @@ impl Default for ServerConfig {
             mdns: MdnsConfig::default(),
             max_body_size: default_max_body_size(),
             request_timeout: default_request_timeout(),
+            read_timeout: default_read_timeout(),
             metrics_enabled: true,
             health_enabled: true,
             cors_origins: vec![],
@@ -149,6 +160,11 @@ impl ServerConfig {
     /// Get request timeout as Duration.
     pub fn request_timeout_duration(&self) -> Duration {
         Duration::from_secs(self.request_timeout)
+    }
+
+    /// Get read timeout as Duration (for chunked transfers).
+    pub fn read_timeout_duration(&self) -> Duration {
+        Duration::from_secs(self.read_timeout)
     }
 }
 

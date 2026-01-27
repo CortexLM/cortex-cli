@@ -2,9 +2,13 @@
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 /// Session metadata.
+///
+/// Unknown fields from newer versions are preserved in `extra_fields`
+/// to prevent data loss during forward/backward version compatibility (#2176).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionMeta {
     /// Session ID.
@@ -29,6 +33,12 @@ pub struct SessionMeta {
     pub model: Option<String>,
     /// Git branch (if in a git repo).
     pub git_branch: Option<String>,
+    /// Preserve unknown fields from newer versions to prevent data loss.
+    /// When a session is created by a newer version of cortex with additional
+    /// fields, those fields are captured here and will be preserved when
+    /// the session is saved by an older version.
+    #[serde(flatten)]
+    pub extra_fields: HashMap<String, serde_json::Value>,
 }
 
 /// Source of a session.
@@ -78,6 +88,7 @@ impl SessionMeta {
             archived: false,
             model: None,
             git_branch: None,
+            extra_fields: HashMap::new(),
         }
     }
 

@@ -1889,7 +1889,11 @@ impl EventLoop {
 
             EngineEvent::Resize(width, height) => {
                 self.app_state.terminal_size = (width, height);
+                // Update TUI capture dimensions for proper debugging output
+                self.tui_capture.update_dimensions(width, height);
+                // Clear terminal to prevent visual artifacts from previous layout
                 terminal.clear()?;
+                // Force a full re-render with new dimensions
                 self.render(terminal)?;
             }
 

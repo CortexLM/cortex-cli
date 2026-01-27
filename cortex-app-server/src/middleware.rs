@@ -150,14 +150,25 @@ fn get_rate_limit_key(request: &Request, state: &AppState) -> String {
     }
 
     // Fall back to IP address
-    if let Some(forwarded) = request.headers().get("X-Forwarded-For")
-        && let Ok(s) = forwarded.to_str()
-        && let Some(ip) = s.split(',').next()
-    {
-        return format!("ip:{}", ip.trim());
+    // When trust_proxy is enabled, check proxy headers for real client IP
+    if state.config.rate_limit.trust_proxy {
+        // Try X-Real-IP first (single IP from proxy)
+        if let Some(real_ip) = request.headers().get("X-Real-IP")
+            && let Ok(ip) = real_ip.to_str()
+        {
+            return format!("ip:{}", ip.trim());
+        }
+
+        // Then try X-Forwarded-For (may contain multiple IPs, take the first)
+        if let Some(forwarded) = request.headers().get("X-Forwarded-For")
+            && let Ok(s) = forwarded.to_str()
+            && let Some(ip) = s.split(',').next()
+        {
+            return format!("ip:{}", ip.trim());
+        }
     }
 
-    // Default to unknown
+    // Default to unknown when not behind proxy or headers not present
     "ip:unknown".to_string()
 }
 
@@ -254,17 +265,27 @@ pub async fn body_limit_middleware(
 }
 
 /// CORS configuration.
+/// Includes Access-Control-Max-Age header to allow browsers to cache
+/// preflight responses, reducing the number of OPTIONS requests.
 pub fn cors_layer(origins: &[String]) -> tower_http::cors::CorsLayer {
-    use tower_http::cors::CorsLayer;
+    use tower_http::cors::{Any, CorsLayer};
+
+    // Default max age for preflight cache: 24 hours (86400 seconds)
+    // This reduces the number of OPTIONS preflight requests from browsers
+    let max_age = std::time::Duration::from_secs(86400);
 
     if origins.is_empty() {
-        CorsLayer::permissive()
+        CorsLayer::permissive().max_age(max_age)
     } else {
         let origins: Vec<HeaderValue> = origins
             .iter()
             .filter_map(|o| HeaderValue::from_str(o).ok())
             .collect();
-        CorsLayer::new().allow_origin(origins)
+        CorsLayer::new()
+            .allow_origin(origins)
+            .allow_methods(Any)
+            .allow_headers(Any)
+            .max_age(max_age)
     }
 }
 
@@ -377,12 +398,20 @@ impl RequestContext {
             .map(|r| r.0.clone())
             .unwrap_or_else(|| Uuid::new_v4().to_string());
 
+        // Try to get client IP from proxy headers (X-Real-IP first, then X-Forwarded-For)
         let client_ip = request
             .headers()
-            .get("X-Forwarded-For")
+            .get("X-Real-IP")
             .and_then(|v| v.to_str().ok())
-            .and_then(|s| s.split(',').next())
-            .map(|s| s.trim().to_string());
+            .map(|s| s.trim().to_string())
+            .or_else(|| {
+                request
+                    .headers()
+                    .get("X-Forwarded-For")
+                    .and_then(|v| v.to_str().ok())
+                    .and_then(|s| s.split(',').next())
+                    .map(|s| s.trim().to_string())
+            });
 
         let user_agent = request
             .headers()

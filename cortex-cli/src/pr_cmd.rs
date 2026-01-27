@@ -63,15 +63,32 @@ pub struct PrCli {
     #[arg(short, long)]
     pub path: Option<PathBuf>,
 
+    /// Custom local branch name for the PR checkout.
+    /// If not specified, defaults to "pr-{number}".
+    #[arg(short, long)]
+    pub branch: Option<String>,
+
     /// Force checkout even if there are uncommitted changes.
     /// WARNING: This may result in data loss! Uncommitted changes in your working
     /// directory may be overwritten. Consider using 'git stash' first to save your work.
-    #[arg(short, long)]
+    #[arg(short = 'F', long)]
     pub force: bool,
 
     /// Show PR details without checking out.
     #[arg(long)]
     pub info: bool,
+
+    /// Show PR diff without checking out.
+    #[arg(long)]
+    pub diff: bool,
+
+    /// Show PR comments.
+    #[arg(long)]
+    pub comments: bool,
+
+    /// Apply AI-suggested changes to working tree.
+    #[arg(long)]
+    pub apply: bool,
 
     /// GitHub token for API access (for private repos).
     #[arg(long)]
@@ -130,7 +147,13 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     // Display PR info
     println!("Title: {}", pr_info.title);
     println!("Author: @{}", pr_info.author);
-    println!("State: {}", pr_info.state);
+    // Display state with draft indicator if applicable
+    let state_display = if pr_info.draft {
+        format!("{} (draft)", pr_info.state)
+    } else {
+        pr_info.state.clone()
+    };
+    println!("State: {}", state_display);
     println!(
         "Base: {} ← Head: {}",
         pr_info.base_branch, pr_info.head_branch
@@ -156,6 +179,122 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
         return Ok(());
     }
 
+    // If --diff flag, show diff without checkout
+    if args.diff {
+        println!("Fetching PR diff...");
+        println!();
+
+        // Fetch the PR branch to show diff
+        let branch_name = format!("pr-{}", pr_number);
+        let refspec = format!("pull/{}/head:{}", pr_number, branch_name);
+
+        let fetch_output = Command::new("git")
+            .args(["fetch", "origin", &refspec])
+            .output()
+            .context("Failed to fetch PR")?;
+
+        if !fetch_output.status.success() {
+            let stderr = String::from_utf8_lossy(&fetch_output.stderr);
+            bail!("Failed to fetch PR: {}", stderr);
+        }
+
+        let diff_output = Command::new("git")
+            .args([
+                "diff",
+                &format!("{}...{}", pr_info.base_branch, branch_name),
+            ])
+            .output()
+            .context("Failed to run git diff")?;
+
+        if diff_output.status.success() {
+            let diff_content = String::from_utf8_lossy(&diff_output.stdout);
+            if diff_content.is_empty() {
+                println!("No changes in this PR.");
+            } else {
+                println!("{}", diff_content);
+            }
+        } else {
+            bail!(
+                "Failed to get diff: {}",
+                String::from_utf8_lossy(&diff_output.stderr)
+            );
+        }
+        return Ok(());
+    }
+
+    // If --comments flag, show PR comments
+    if args.comments {
+        println!("Fetching PR comments...");
+        println!();
+
+        // Use gh CLI to get comments if available, otherwise show message
+        let gh_output = Command::new("gh")
+            .args([
+                "pr",
+                "view",
+                &pr_number.to_string(),
+                "--repo",
+                &repository,
+                "--comments",
+            ])
+            .output();
+
+        match gh_output {
+            Ok(output) if output.status.success() => {
+                let comments = String::from_utf8_lossy(&output.stdout);
+                if comments.trim().is_empty() {
+                    println!("No comments on this PR.");
+                } else {
+                    println!("{}", comments);
+                }
+            }
+            _ => {
+                println!("Note: Install GitHub CLI (gh) for full comment viewing.");
+                println!();
+                println!("Alternative: View comments at:");
+                println!("  https://github.com/{}/pull/{}", repository, pr_number);
+            }
+        }
+        return Ok(());
+    }
+
+    // If --apply flag, apply AI suggestions
+    if args.apply {
+        println!("Fetching AI suggestions for PR #{}...", pr_number);
+        println!();
+
+        // Check for changed files to look for suggestions
+        match client.list_pull_request_files(pr_number).await {
+            Ok(files) => {
+                if files.is_empty() {
+                    println!("No files changed in this PR.");
+                } else {
+                    println!("Files changed in PR:");
+                    for file in &files {
+                        println!(
+                            "  {} (+{} -{}) {}",
+                            file.status, file.additions, file.deletions, file.filename
+                        );
+                    }
+                    println!();
+                    println!("Note: Automatic suggestion application is not yet implemented.");
+                    println!("Please review suggestions manually at:");
+                    println!(
+                        "  https://github.com/{}/pull/{}/files",
+                        repository, pr_number
+                    );
+                }
+            }
+            Err(e) => {
+                eprintln!("Warning: Could not fetch file list: {}", e);
+                println!();
+                println!("View suggestions at:");
+                println!("  https://github.com/{}/pull/{}", repository, pr_number);
+            }
+        }
+        return Ok(());
+    }
+
     // Check for uncommitted changes
     if !args.force {
         let status_output = Command::new("git")
@@ -171,15 +310,23 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
     }
 
     // Fetch the PR
-    // SECURITY: Branch name and refspec are constructed from validated numeric PR number
-    let branch_name = format!("pr-{}", pr_number);
+    // Use custom branch name if provided, otherwise default to "pr-{number}"
+    let branch_name = args
+        .branch
+        .clone()
+        .unwrap_or_else(|| format!("pr-{}", pr_number));
+
+    // SECURITY: Validate the branch name to prevent injection
+    validate_branch_name(&branch_name)?;
+
     let refspec = format!("pull/{}/head:{}", pr_number, branch_name);
 
-    // Validate constructed names to ensure no injection is possible
-    validate_branch_name(&branch_name)?;
+    // Validate refspec to ensure no injection is possible
     validate_refspec(&refspec)?;
 
     println!("Fetching PR #{}...", pr_number);
+    print!("  ⏳ Downloading PR data from origin...");
+    std::io::Write::flush(&mut std::io::stdout()).ok();
 
     // SECURITY: Arguments are passed as separate array elements, not interpolated into a string
     let fetch_output = Command::new("git")
@@ -187,13 +334,16 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
         .output()
         .context("Failed to fetch PR")?;
 
+    println!(" done");
+
     if !fetch_output.status.success() {
         let stderr = String::from_utf8_lossy(&fetch_output.stderr);
         bail!("Failed to fetch PR: {}", stderr);
     }
 
     // Checkout the branch
-    println!("Checking out branch '{}'...", branch_name);
+    print!("  ⏳ Checking out branch '{}'...", branch_name);
+    std::io::Write::flush(&mut std::io::stdout()).ok();
 
     let checkout_args = if args.force {
         vec!["checkout", "-f", &branch_name]
@@ -206,12 +356,16 @@ async fn run_pr_checkout(args: PrCli) -> Result<()> {
         .output()
         .context("Failed to checkout PR branch")?;
 
+    if checkout_output.status.success() {
+        println!(" done");
+    }
+
     if !checkout_output.status.success() {
         let stderr = String::from_utf8_lossy(&checkout_output.stderr);
 
         // If branch already exists, try to reset it
         if stderr.contains("already exists") {
-            println!("   Branch exists, updating...");
+            println!(" branch exists, updating...");
 
             // Delete and re-fetch
             let _ = Command::new("git")

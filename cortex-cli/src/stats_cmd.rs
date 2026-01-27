@@ -464,27 +464,61 @@ fn parse_session_file(path: &PathBuf) -> Result<SessionData> {
     // Extract model
     data.model = json.get("model").and_then(|v| v.as_str()).map(String::from);
 
+    // Track message IDs we've already counted tokens for to prevent double-counting
+    let mut counted_message_ids: std::collections::HashSet<String> =
+        std::collections::HashSet::new();
+
     // Count messages
     if let Some(messages) = json.get("messages").and_then(|v| v.as_array()) {
         data.message_count = messages.len() as u64;
 
         for msg in messages {
-            // Extract token usage from message metadata
-            if let Some(usage) = msg.get("usage") {
-                data.input_tokens += usage
-                    .get("input_tokens")
-                    .or_else(|| usage.get("prompt_tokens"))
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0);
+            let role = msg.get("role").and_then(|r| r.as_str()).unwrap_or("");
+            let msg_id = msg
+                .get("id")
+                .and_then(|v| v.as_str())
+                .map(String::from)
+                .unwrap_or_default();
 
-                data.output_tokens += usage
-                    .get("output_tokens")
-                    .or_else(|| usage.get("completion_tokens"))
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0);
+            // Skip tool result messages to avoid double-counting tokens
+            // Tool results are often just echoes of the tool call with the response
+            // The actual token usage should be counted from the assistant message that triggered the tool
+            if role == "tool" {
+                // Only count tool usage statistics, not tokens
+                if let Some(name) = msg.get("name").and_then(|v| v.as_str()) {
+                    *data.tool_usage.entry(name.to_string()).or_default() += 1;
+                }
+                continue;
             }
 
-            // Count tool calls
+            // Extract token usage from message metadata (only if not already counted)
+            if let Some(usage) = msg.get("usage") {
+                // Use message ID or generate a unique key to prevent double-counting
+                let count_key = if !msg_id.is_empty() {
+                    msg_id.clone()
+                } else {
+                    // Fallback: use message index position (less reliable but better than nothing)
+                    format!("msg_{}", data.message_count)
+                };
+
+                if !counted_message_ids.contains(&count_key) {
+                    data.input_tokens += usage
+                        .get("input_tokens")
+                        .or_else(|| usage.get("prompt_tokens"))
+                        .and_then(|v| v.as_u64())
+                        .unwrap_or(0);
+
+                    data.output_tokens += usage
+                        .get("output_tokens")
+                        .or_else(|| usage.get("completion_tokens"))
+                        .and_then(|v| v.as_u64())
+                        .unwrap_or(0);
+
+                    counted_message_ids.insert(count_key);
+                }
+            }
+
+            // Count tool calls (for tool usage statistics only)
             if let Some(tool_calls) = msg.get("tool_calls").and_then(|v| v.as_array()) {
                 for tc in tool_calls {
                     if let Some(name) = tc
@@ -500,6 +534,7 @@ fn parse_session_file(path: &PathBuf) -> Result<SessionData> {
     }
 
     // Also check for aggregate usage at session level
+    // Prefer session-level aggregate if available as it's more accurate
     if let Some(usage) = json.get("usage") {
         let session_input = usage
             .get("input_tokens")
@@ -513,11 +548,10 @@ fn parse_session_file(path: &PathBuf) -> Result<SessionData> {
             .and_then(|v| v.as_u64())
             .unwrap_or(0);
 
-        // Use session-level usage if per-message was zero
-        if data.input_tokens == 0 {
+        // Use session-level usage if available (more accurate than per-message sum)
+        // This prevents double-counting that can occur with tool calls
+        if session_input > 0 || session_output > 0 {
             data.input_tokens = session_input;
-        }
-        if data.output_tokens == 0 {
             data.output_tokens = session_output;
         }
     }

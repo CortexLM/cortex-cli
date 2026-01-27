@@ -180,6 +180,9 @@ impl CustomAgentLoader {
 }
 
 /// Parse YAML frontmatter from content.
+///
+/// Supports YAML anchors (`&name`), aliases (`*name`), and merge keys (`<<: *name`)
+/// which are resolved before returning the parsed value (#2199).
 fn parse_frontmatter(content: &str) -> Result<(serde_yaml::Value, String), CustomAgentError> {
     let content = content.trim();
 
@@ -197,9 +200,62 @@ fn parse_frontmatter(content: &str) -> Result<(serde_yaml::Value, String), Custo
     let yaml_str = &content[3..end + 3];
     let body = content[end + 7..].trim();
 
+    // Parse YAML with anchor/alias support
     let frontmatter: serde_yaml::Value = serde_yaml::from_str(yaml_str)?;
 
-    Ok((frontmatter, body.to_string()))
+    // Resolve merge keys (`<<: *alias`) in the parsed YAML (#2199)
+    let resolved = resolve_yaml_merge_keys(frontmatter);
+
+    Ok((resolved, body.to_string()))
+}
+
+/// Recursively resolve YAML merge keys (`<<: *alias`) in a parsed YAML value.
+/// This ensures that anchor-referenced values are properly merged into the parent mapping (#2199).
+fn resolve_yaml_merge_keys(value: serde_yaml::Value) -> serde_yaml::Value {
+    match value {
+        serde_yaml::Value::Mapping(mut map) => {
+            // Check for merge key (`<<`)
+            let merge_key = serde_yaml::Value::String("<<".to_string());
+
+            if let Some(merge_value) = map.remove(&merge_key) {
+                // The merge value can be a single mapping or a sequence of mappings
+                let merged_values: Vec<serde_yaml::Value> = match merge_value {
+                    serde_yaml::Value::Sequence(seq) => seq,
+                    other => vec![other],
+                };
+
+                // Create a new mapping with merged values first, then overwrite with local values
+                let mut result = serde_yaml::Mapping::new();
+
+                // Apply merged values (in order, later ones take precedence)
+                for merge_source in merged_values {
+                    if let serde_yaml::Value::Mapping(source_map) = merge_source {
+                        for (k, v) in source_map {
+                            result.insert(k, v);
+                        }
+                    }
+                }
+
+                // Apply local values (these take precedence over merged values)
+                for (k, v) in map {
+                    result.insert(k, resolve_yaml_merge_keys(v));
+                }
+
+                serde_yaml::Value::Mapping(result)
+            } else {
+                // No merge key, just recursively process children
+                let resolved: serde_yaml::Mapping = map
+                    .into_iter()
+                    .map(|(k, v)| (k, resolve_yaml_merge_keys(v)))
+                    .collect();
+                serde_yaml::Value::Mapping(resolved)
+            }
+        }
+        serde_yaml::Value::Sequence(seq) => {
+            serde_yaml::Value::Sequence(seq.into_iter().map(resolve_yaml_merge_keys).collect())
+        }
+        other => other,
+    }
 }
 
 /// Synchronous version of the loader.

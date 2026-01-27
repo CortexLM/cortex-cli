@@ -425,6 +425,9 @@ struct FileDebugOutput {
     is_binary: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
+    /// Warning when the file appears to be actively modified
+    #[serde(skip_serializing_if = "Option::is_none")]
+    active_modification_warning: Option<String>,
 }
 
 /// File metadata.
@@ -434,6 +437,8 @@ struct FileMetadata {
     is_file: bool,
     is_dir: bool,
     is_symlink: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    file_type: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     symlink_target: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -451,6 +456,14 @@ async fn run_file(args: FileArgs) -> Result<()> {
     };
 
     let exists = path.exists();
+
+    // Detect special file types using stat() BEFORE attempting any reads
+    // This prevents blocking on FIFOs, sockets, and other special files
+    let special_file_type = if exists {
+        detect_special_file_type(&path)
+    } else {
+        None
+    };
 
     let (metadata, error) = if exists {
         match std::fs::metadata(&path) {
@@ -475,7 +488,12 @@ async fn run_file(args: FileArgs) -> Result<()> {
 
                 // Check if the current user can actually write to the file
                 // This is more accurate than just checking permission bits
-                let readonly = !is_writable_by_current_user(&path);
+                // Skip this check for special files (FIFOs, etc.) to avoid blocking
+                let readonly = if special_file_type.is_some() {
+                    false // Don't check writability for special files
+                } else {
+                    !is_writable_by_current_user(&path)
+                };
 
                 (
                     Some(FileMetadata {
@@ -483,6 +501,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
                         is_file: meta.is_file(),
                         is_dir: meta.is_dir(),
                         is_symlink: meta.file_type().is_symlink(),
+                        file_type: special_file_type.clone(),
                         symlink_target,
                         modified,
                         created,
@@ -497,8 +516,8 @@ async fn run_file(args: FileArgs) -> Result<()> {
         (None, Some("File does not exist".to_string()))
     };
 
-    // Detect MIME type from extension
-    let mime_type = if exists && path.is_file() {
+    // Detect MIME type from extension - skip for special files
+    let mime_type = if exists && path.is_file() && special_file_type.is_none() {
         path.extension()
             .and_then(|ext| ext.to_str())
             .map(|ext| guess_mime_type(ext))
@@ -506,11 +525,33 @@ async fn run_file(args: FileArgs) -> Result<()> {
         None
     };
 
-    // Detect encoding and binary status
-    let (encoding, is_binary) = if exists && path.is_file() {
+    // Detect encoding and binary status - SKIP for special files to avoid blocking
+    let (encoding, is_binary) = if exists && path.is_file() && special_file_type.is_none() {
         detect_encoding_and_binary(&path)
     } else {
         (None, None)
+    };
+
+    // Check if the file appears to be actively modified by comparing
+    // metadata from two reads with a small delay
+    let active_modification_warning = if exists && path.is_file() {
+        // Get initial size
+        let initial_size = std::fs::metadata(&path).ok().map(|m| m.len());
+        // Brief delay to detect active writes
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        // Get size again
+        let final_size = std::fs::metadata(&path).ok().map(|m| m.len());
+
+        match (initial_size, final_size) {
+            (Some(s1), Some(s2)) if s1 != s2 => Some(format!(
+                "File appears to be actively modified (size changed from {} to {} bytes during read). \
+                     Content may be inconsistent.",
+                s1, s2
+            )),
+            _ => None,
+        }
+    } else {
+        None
     };
 
     let output = FileDebugOutput {
@@ -521,6 +562,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
         encoding,
         is_binary,
         error,
+        active_modification_warning,
     };
 
     if args.json {
@@ -536,18 +578,21 @@ async fn run_file(args: FileArgs) -> Result<()> {
             println!("Metadata");
             println!("{}", "-".repeat(40));
             println!("  Size:     {}", format_size(meta.size));
-            println!(
-                "  Type:     {}",
-                if meta.is_file {
-                    "file"
-                } else if meta.is_dir {
-                    "directory"
-                } else if meta.is_symlink {
-                    "symlink"
-                } else {
-                    "unknown"
-                }
-            );
+
+            // Display file type, including special types like FIFO, socket, etc.
+            let type_str = if let Some(ref special_type) = meta.file_type {
+                special_type.as_str()
+            } else if meta.is_file {
+                "file"
+            } else if meta.is_dir {
+                "directory"
+            } else if meta.is_symlink {
+                "symlink"
+            } else {
+                "unknown"
+            };
+            println!("  Type:     {}", type_str);
+
             println!("  Readonly: {}", meta.readonly);
             if let Some(ref modified) = meta.modified {
                 println!("  Modified: {}", modified);
@@ -575,6 +620,11 @@ async fn run_file(args: FileArgs) -> Result<()> {
         if let Some(ref err) = output.error {
             println!();
             println!("Error: {}", err);
+        }
+
+        if let Some(ref warning) = output.active_modification_warning {
+            println!();
+            println!("Warning: {}", warning);
         }
     }
 
@@ -650,6 +700,39 @@ fn is_writable_by_current_user(path: &std::path::Path) -> bool {
     std::fs::OpenOptions::new().write(true).open(path).is_ok()
 }
 
+/// Detect special file types (FIFO, socket, block device, char device).
+/// Uses stat() to determine the file type WITHOUT opening/reading the file,
+/// which would block indefinitely for FIFOs and sockets.
+fn detect_special_file_type(path: &std::path::Path) -> Option<String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::FileTypeExt;
+        if let Ok(meta) = std::fs::metadata(path) {
+            let file_type = meta.file_type();
+            if file_type.is_fifo() {
+                return Some("fifo".to_string());
+            }
+            if file_type.is_socket() {
+                return Some("socket".to_string());
+            }
+            if file_type.is_block_device() {
+                return Some("block_device".to_string());
+            }
+            if file_type.is_char_device() {
+                return Some("char_device".to_string());
+            }
+        }
+        None
+    }
+
+    #[cfg(not(unix))]
+    {
+        // On non-Unix systems, special file types are not common
+        let _ = path;
+        None
+    }
+}
+
 /// Detect encoding and binary status.
 fn detect_encoding_and_binary(path: &PathBuf) -> (Option<String>, Option<bool>) {
     // Read first 8KB to check for binary content
@@ -722,6 +805,10 @@ pub struct LspArgs {
     /// Test a specific LSP server.
     #[arg(long)]
     pub server: Option<String>,
+
+    /// Filter by programming language (e.g., python, rust, go).
+    #[arg(long, short = 'l')]
+    pub language: Option<String>,
 
     /// Test LSP connection for a specific file.
     #[arg(long)]
@@ -805,6 +892,11 @@ async fn run_lsp(args: LspArgs) -> Result<()> {
     // Filter if specific server requested
     if let Some(ref server_name) = args.server {
         servers.retain(|s| s.name.to_lowercase().contains(&server_name.to_lowercase()));
+    }
+
+    // Filter by language if specified
+    if let Some(ref lang) = args.language {
+        servers.retain(|s| s.language.to_lowercase().contains(&lang.to_lowercase()));
     }
 
     // Connection test placeholder (actual implementation would require LSP client)
@@ -918,6 +1010,10 @@ pub struct RipgrepArgs {
     #[arg(long)]
     pub dir: Option<PathBuf>,
 
+    /// Offer to install ripgrep if not found.
+    #[arg(long)]
+    pub install: bool,
+
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
@@ -953,6 +1049,123 @@ fn get_path_directories() -> Vec<PathBuf> {
     std::env::var_os("PATH")
         .map(|path| std::env::split_paths(&path).collect())
         .unwrap_or_default()
+}
+
+/// Attempt to install ripgrep using the system package manager.
+async fn install_ripgrep() -> Result<()> {
+    #[cfg(target_os = "macos")]
+    {
+        // Try Homebrew first
+        let output = tokio::process::Command::new("brew")
+            .args(["install", "ripgrep"])
+            .status()
+            .await;
+
+        match output {
+            Ok(status) if status.success() => {
+                println!("ripgrep installed successfully via Homebrew!");
+                return Ok(());
+            }
+            _ => {
+                bail!("Failed to install via Homebrew. Is Homebrew installed?");
+            }
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        // Try apt first (Debian/Ubuntu)
+        if tokio::process::Command::new("which")
+            .arg("apt")
+            .output()
+            .await
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+        {
+            let output = tokio::process::Command::new("sudo")
+                .args(["apt", "install", "-y", "ripgrep"])
+                .status()
+                .await;
+
+            match output {
+                Ok(status) if status.success() => {
+                    println!("ripgrep installed successfully via apt!");
+                    return Ok(());
+                }
+                _ => {}
+            }
+        }
+
+        // Try dnf (Fedora/RHEL)
+        if tokio::process::Command::new("which")
+            .arg("dnf")
+            .output()
+            .await
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+        {
+            let output = tokio::process::Command::new("sudo")
+                .args(["dnf", "install", "-y", "ripgrep"])
+                .status()
+                .await;
+
+            match output {
+                Ok(status) if status.success() => {
+                    println!("ripgrep installed successfully via dnf!");
+                    return Ok(());
+                }
+                _ => {}
+            }
+        }
+
+        // Try pacman (Arch)
+        if tokio::process::Command::new("which")
+            .arg("pacman")
+            .output()
+            .await
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+        {
+            let output = tokio::process::Command::new("sudo")
+                .args(["pacman", "-S", "--noconfirm", "ripgrep"])
+                .status()
+                .await;
+
+            match output {
+                Ok(status) if status.success() => {
+                    println!("ripgrep installed successfully via pacman!");
+                    return Ok(());
+                }
+                _ => {}
+            }
+        }
+
+        bail!("Could not detect a supported package manager (apt, dnf, pacman)");
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        // Try winget
+        let output = tokio::process::Command::new("winget")
+            .args(["install", "-e", "--id", "BurntSushi.ripgrep.MSVC"])
+            .status()
+            .await;
+
+        match output {
+            Ok(status) if status.success() => {
+                println!("ripgrep installed successfully via winget!");
+                return Ok(());
+            }
+            _ => {
+                bail!("Failed to install via winget. Is winget available?");
+            }
+        }
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+    {
+        bail!("Automatic installation not supported on this platform");
+    }
 }
 
 async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
@@ -1076,6 +1289,16 @@ async fn run_ripgrep(args: RipgrepArgs) -> Result<()> {
             println!("  macOS:   brew install ripgrep");
             println!("  Linux:   apt install ripgrep / dnf install ripgrep");
             println!("  Windows: winget install BurntSushi.ripgrep.MSVC");
+
+            // Offer to install if --install flag was provided
+            if args.install {
+                println!();
+                println!("Attempting to install ripgrep...");
+                if let Err(e) = install_ripgrep().await {
+                    eprintln!("Failed to install ripgrep: {e}");
+                    eprintln!("Please install manually using the commands above.");
+                }
+            }
         }
     }
 
@@ -1475,6 +1698,10 @@ pub struct PathsArgs {
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
+
+    /// Check if write locations are accessible (useful for Docker read-only containers).
+    #[arg(long)]
+    pub check_writable: bool,
 }
 
 /// Paths debug output.
@@ -1540,6 +1767,49 @@ fn dir_size(path: &PathBuf) -> Result<u64> {
 
 async fn run_paths(args: PathsArgs) -> Result<()> {
     let cortex_home = get_cortex_home();
+
+    // Handle --check-writable flag for Docker read-only container validation
+    if args.check_writable {
+        if let Some(warning) = cortex_engine::file_utils::check_write_permissions(&cortex_home) {
+            if args.json {
+                let statuses = cortex_engine::file_utils::validate_write_locations(&cortex_home);
+                let output: Vec<_> = statuses
+                    .iter()
+                    .map(|s| {
+                        serde_json::json!({
+                            "path": s.path,
+                            "description": s.description,
+                            "is_writable": s.is_writable,
+                            "error": s.error,
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                eprintln!("{warning}");
+            }
+            std::process::exit(1);
+        } else {
+            if args.json {
+                let statuses = cortex_engine::file_utils::validate_write_locations(&cortex_home);
+                let output: Vec<_> = statuses
+                    .iter()
+                    .map(|s| {
+                        serde_json::json!({
+                            "path": s.path,
+                            "description": s.description,
+                            "is_writable": s.is_writable,
+                            "error": s.error,
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                println!("✓ All write locations are accessible.");
+            }
+            return Ok(());
+        }
+    }
 
     let output = PathsDebugOutput {
         cortex_home: PathInfo::new(cortex_home.clone()),
@@ -1817,6 +2087,15 @@ struct OsInfo {
 struct HardwareInfo {
     arch: String,
     cpu_cores: Option<usize>,
+    /// Total memory in bytes (considers container limits on Linux)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    total_memory_bytes: Option<u64>,
+    /// Human-readable memory string
+    #[serde(skip_serializing_if = "Option::is_none")]
+    total_memory: Option<String>,
+    /// Whether running in a container with memory limits
+    #[serde(skip_serializing_if = "Option::is_none")]
+    container_memory_limit: Option<bool>,
 }
 
 /// Environment information.
@@ -1826,6 +2105,9 @@ struct EnvironmentInfo {
     home_dir: Option<PathBuf>,
     current_dir: Option<PathBuf>,
     user: Option<String>,
+    /// User ID (Unix only) - useful for container environments
+    #[serde(skip_serializing_if = "Option::is_none")]
+    uid: Option<u32>,
     term: Option<String>,
 }
 
@@ -1855,7 +2137,17 @@ async fn run_system(args: SystemArgs) -> Result<()> {
     let arch = std::env::consts::ARCH.to_string();
     let cpu_cores = std::thread::available_parallelism().map(|p| p.get()).ok();
 
-    let hardware = HardwareInfo { arch, cpu_cores };
+    // Get memory info, considering container limits
+    let (total_memory_bytes, container_memory_limit) = get_available_memory();
+    let total_memory = total_memory_bytes.map(format_size);
+
+    let hardware = HardwareInfo {
+        arch,
+        cpu_cores,
+        total_memory_bytes,
+        total_memory,
+        container_memory_limit,
+    };
 
     // Gather environment information
     let shell = std::env::var("SHELL")
@@ -1863,9 +2155,9 @@ async fn run_system(args: SystemArgs) -> Result<()> {
         .or_else(|| std::env::var("COMSPEC").ok());
     let home_dir = dirs::home_dir();
     let current_dir = std::env::current_dir().ok();
-    let user = std::env::var("USER")
-        .ok()
-        .or_else(|| std::env::var("USERNAME").ok());
+
+    // Get username - fallback to UID string if not found (container environments)
+    let (user, uid) = get_user_info();
     let term = std::env::var("TERM").ok();
 
     let environment = EnvironmentInfo {
@@ -1873,6 +2165,7 @@ async fn run_system(args: SystemArgs) -> Result<()> {
         home_dir,
         current_dir,
         user,
+        uid,
         term,
     };
 
@@ -1916,6 +2209,14 @@ async fn run_system(args: SystemArgs) -> Result<()> {
         if let Some(cores) = output.hardware.cpu_cores {
             println!("  CPU Cores:    {}", cores);
         }
+        if let Some(ref mem) = output.hardware.total_memory {
+            let mem_note = if output.hardware.container_memory_limit == Some(true) {
+                " (container limit)"
+            } else {
+                ""
+            };
+            println!("  RAM:          {}{}", mem, mem_note);
+        }
 
         println!();
         println!("Environment");
@@ -1931,6 +2232,9 @@ async fn run_system(args: SystemArgs) -> Result<()> {
         }
         if let Some(ref user) = output.environment.user {
             println!("  User:        {}", user);
+        }
+        if let Some(uid) = output.environment.uid {
+            println!("  UID:         {}", uid);
         }
         if let Some(ref term) = output.environment.term {
             println!("  Terminal:    {}", term);
@@ -2026,6 +2330,112 @@ async fn get_rust_version() -> Option<String> {
         return Some(ver.trim().to_string());
     }
     None
+}
+
+/// Get user information, handling container environments where UID may not be in /etc/passwd.
+///
+/// Returns (username, uid) where username falls back to "uid:<number>" if not found.
+fn get_user_info() -> (Option<String>, Option<u32>) {
+    // Try to get username from environment first
+    let env_user = std::env::var("USER")
+        .ok()
+        .or_else(|| std::env::var("USERNAME").ok());
+
+    #[cfg(unix)]
+    {
+        let uid = unsafe { libc::getuid() };
+
+        // If we got a username from env, use it
+        if let Some(user) = env_user {
+            return (Some(user), Some(uid));
+        }
+
+        // Fallback: use UID string (common in containers with arbitrary UIDs)
+        (Some(format!("uid:{}", uid)), Some(uid))
+    }
+
+    #[cfg(not(unix))]
+    {
+        (env_user, None)
+    }
+}
+
+/// Get available memory, considering container cgroup limits on Linux.
+///
+/// Returns (memory_bytes, is_container_limited).
+fn get_available_memory() -> (Option<u64>, Option<bool>) {
+    #[cfg(target_os = "linux")]
+    {
+        // Try cgroup v2 first (unified hierarchy)
+        if let Ok(limit) = std::fs::read_to_string("/sys/fs/cgroup/memory.max") {
+            let limit = limit.trim();
+            if limit != "max" {
+                if let Ok(bytes) = limit.parse::<u64>() {
+                    return (Some(bytes), Some(true));
+                }
+            }
+        }
+
+        // Try cgroup v1
+        if let Ok(limit) = std::fs::read_to_string("/sys/fs/cgroup/memory/memory.limit_in_bytes") {
+            let limit = limit.trim();
+            // Check if it's not the max value (which means unlimited)
+            if let Ok(bytes) = limit.parse::<u64>() {
+                // 9223372036854771712 is typically "unlimited" in cgroup v1
+                if bytes < 9223372036854771712 {
+                    return (Some(bytes), Some(true));
+                }
+            }
+        }
+
+        // Fall back to /proc/meminfo for host memory
+        if let Ok(meminfo) = std::fs::read_to_string("/proc/meminfo") {
+            for line in meminfo.lines() {
+                if line.starts_with("MemTotal:") {
+                    let parts: Vec<&str> = line.split_whitespace().collect();
+                    if parts.len() >= 2 {
+                        if let Ok(kb) = parts[1].parse::<u64>() {
+                            return (Some(kb * 1024), Some(false));
+                        }
+                    }
+                }
+            }
+        }
+
+        (None, None)
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        // Use sysctl on macOS
+        let output = std::process::Command::new("sysctl")
+            .args(["-n", "hw.memsize"])
+            .output()
+            .ok();
+
+        if let Some(output) = output {
+            if output.status.success() {
+                let mem_str = String::from_utf8_lossy(&output.stdout);
+                if let Ok(bytes) = mem_str.trim().parse::<u64>() {
+                    return (Some(bytes), Some(false));
+                }
+            }
+        }
+
+        (None, None)
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        // On Windows, we could use GlobalMemoryStatusEx but it requires windows-sys crate
+        // For now, return None
+        (None, None)
+    }
+
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        (None, None)
+    }
 }
 
 /// Get the cortex home directory (alternative function name for clarity).

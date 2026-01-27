@@ -41,14 +41,17 @@ use cortex_cli::agent_cmd::AgentCli;
 use cortex_cli::debug_cmd::DebugCli;
 use cortex_cli::exec_cmd::ExecCli;
 use cortex_cli::export_cmd::ExportCommand;
+use cortex_cli::feedback_cmd::FeedbackCli;
 use cortex_cli::github_cmd::GitHubCli;
 use cortex_cli::import_cmd::ImportCommand;
+use cortex_cli::lock_cmd::LockCli;
 use cortex_cli::login::{
     read_api_key_from_stdin, run_login_status, run_login_with_api_key, run_login_with_device_code,
     run_logout,
 };
 use cortex_cli::mcp_cmd::McpCli;
 use cortex_cli::models_cmd::ModelsCli;
+use cortex_cli::plugin_cmd::PluginCli;
 use cortex_cli::pr_cmd::PrCli;
 use cortex_cli::run_cmd::RunCli;
 use cortex_cli::scrape_cmd::ScrapeCommand;
@@ -147,6 +150,18 @@ const BEFORE_HELP: &str = color_print::cstr!(
 "#
 );
 
+/// Color output mode for CLI.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
+pub enum ColorMode {
+    /// Automatically detect if output is a terminal
+    #[default]
+    Auto,
+    /// Always output with colors
+    Always,
+    /// Never output with colors
+    Never,
+}
+
 /// Cortex CLI - AI Coding Agent
 ///
 /// If no subcommand is specified, starts the interactive TUI.
@@ -164,6 +179,18 @@ const BEFORE_HELP: &str = color_print::cstr!(
 struct Cli {
     #[clap(flatten)]
     pub config_overrides: CliConfigOverrides,
+
+    /// Enable verbose output (same as --log-level debug)
+    #[arg(long = "verbose", short = 'v', global = true)]
+    verbose: bool,
+
+    /// Enable trace-level logging for debugging
+    #[arg(long = "trace", global = true)]
+    trace: bool,
+
+    /// Control color output: auto (default), always, or never
+    #[arg(long = "color", global = true, value_enum, default_value_t = ColorMode::Auto)]
+    color: ColorMode,
 
     #[clap(flatten)]
     interactive: InteractiveArgs,
@@ -308,6 +335,10 @@ const CAT_ADVANCED: &str = "Advanced";
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Initialize AGENTS.md in the current directory.
+    /// Creates a project-specific configuration file for AI agents.
+    Init(InitCommand),
+
     // ═══════════════════════════════════════════════════════════════════════════
     // Execution Modes
     // ═══════════════════════════════════════════════════════════════════════════
@@ -458,6 +489,18 @@ enum Commands {
     #[command(display_order = 99)]
     #[command(next_help_heading = CAT_ADVANCED)]
     Debug(DebugCli),
+
+    /// Manage plugins
+    #[command(visible_alias = "plugins")]
+    Plugin(PluginCli),
+
+    /// Submit feedback and bug reports
+    #[command(visible_alias = "report")]
+    Feedback(FeedbackCli),
+
+    /// Lock/protect sessions from deletion
+    #[command(visible_alias = "protect")]
+    Lock(LockCli),
 }
 
 // Note: ExecCommand has been replaced by the comprehensive ExecCli from exec_cmd module.
@@ -478,9 +521,19 @@ struct LoginCommand {
     #[arg(long = "with-api-key")]
     with_api_key: bool,
 
+    /// Provide API token directly (for CI/CD automation).
+    /// Example: cortex login --token "my-api-token"
+    #[arg(long = "token", value_name = "TOKEN", conflicts_with = "with_api_key")]
+    token: Option<String>,
+
     /// Use device code authentication flow
     #[arg(long = "device-auth")]
     use_device_code: bool,
+
+    /// Use enterprise SSO authentication.
+    /// Opens browser for SSO login flow.
+    #[arg(long = "sso")]
+    use_sso: bool,
 
     /// Override the OAuth issuer base URL (advanced)
     #[arg(long = "experimental_issuer", value_name = "URL", hide = true)]
@@ -511,14 +564,40 @@ struct LogoutCommand {
     /// Useful for scripting and automation.
     #[arg(short = 'y', long = "yes")]
     yes: bool,
+
+    /// Log out from all logged in accounts.
+    /// Clears all stored credentials including keyring and encrypted files.
+    #[arg(long = "all")]
+    all: bool,
 }
 
 /// Completion command.
 #[derive(Args)]
 struct CompletionCommand {
-    /// Shell to generate completions for
-    #[arg(value_enum, default_value_t = Shell::Bash)]
-    shell: Shell,
+    /// Shell to generate completions for.
+    /// If not specified, attempts to detect from $SHELL environment variable.
+    /// Falls back to bash if detection fails.
+    #[arg(value_enum)]
+    shell: Option<Shell>,
+
+    /// Install completions to your shell configuration file.
+    /// This will append an eval command to your shell's rc file
+    /// (e.g., ~/.bashrc, ~/.zshrc) to enable tab completion.
+    #[arg(long = "install")]
+    install: bool,
+}
+
+/// Init command - initialize AGENTS.md.
+#[derive(Args)]
+struct InitCommand {
+    /// Force overwrite if AGENTS.md already exists.
+    #[arg(short = 'f', long = "force")]
+    force: bool,
+
+    /// Accept defaults without prompting (non-interactive mode).
+    /// Useful for scripting and automation.
+    #[arg(short = 'y', long = "yes")]
+    yes: bool,
 }
 
 /// Resume command.
@@ -535,6 +614,12 @@ struct ResumeCommand {
     /// Show all sessions (disables cwd filtering)
     #[arg(long = "all", default_value_t = false)]
     all: bool,
+
+    /// Do not persist session changes (incompatible with resume, will error).
+    /// This flag is invalid for `resume` command since resuming inherently
+    /// requires session persistence (#2197).
+    #[arg(long = "no-session", default_value_t = false)]
+    no_session: bool,
 
     #[clap(flatten)]
     config_overrides: CliConfigOverrides,
@@ -586,6 +671,36 @@ struct ConfigCommand {
     /// Edit configuration interactively
     #[arg(long)]
     edit: bool,
+
+    #[command(subcommand)]
+    action: Option<ConfigSubcommand>,
+}
+
+/// Config subcommands.
+#[derive(Subcommand)]
+enum ConfigSubcommand {
+    /// Set a configuration value
+    Set(ConfigSetArgs),
+
+    /// Unset (remove) a configuration value
+    Unset(ConfigUnsetArgs),
+}
+
+/// Arguments for config set.
+#[derive(Args)]
+struct ConfigSetArgs {
+    /// Configuration key (e.g., model, provider)
+    key: String,
+
+    /// Value to set
+    value: String,
+}
+
+/// Arguments for config unset.
+#[derive(Args)]
+struct ConfigUnsetArgs {
+    /// Configuration key to remove
+    key: String,
 }
 
 /// Sandbox debug commands.
@@ -647,6 +762,17 @@ struct ServeCommand {
     /// The token is masked in all error messages and logs.
     #[arg(long = "auth-token")]
     auth_token: Option<String>,
+
+    /// Enable CORS (Cross-Origin Resource Sharing) for all origins.
+    /// This allows web browsers to make requests from any domain.
+    #[arg(long)]
+    cors: bool,
+
+    /// Allowed CORS origin(s). Can be specified multiple times.
+    /// Example: --cors-origin "https://myapp.com" --cors-origin "https://localhost:3000"
+    /// If not specified but --cors is used, allows all origins (*).
+    #[arg(long = "cors-origin", value_name = "ORIGIN")]
+    cors_origins: Vec<String>,
 
     /// Enable mDNS service discovery (advertise on local network)
     #[arg(long = "mdns", default_value_t = false)]
@@ -743,6 +869,15 @@ async fn main() -> Result<()> {
 
     let cli = Cli::parse();
 
+    // Handle color mode - set NO_COLOR env if --color never is used
+    // SAFETY: These environment variable mutations happen early in main() before
+    // any threads are spawned, so there are no data races.
+    match cli.color {
+        ColorMode::Never => unsafe { std::env::set_var("NO_COLOR", "1") },
+        ColorMode::Always => unsafe { std::env::remove_var("NO_COLOR") },
+        ColorMode::Auto => {} // Let individual commands decide based on terminal detection
+    }
+
     // Initialize debug file logging if --debug flag is passed
     // This writes ALL trace-level logs to ./debug.txt for troubleshooting
     let _debug_guard = if cli.interactive.debug {
@@ -755,8 +890,13 @@ async fn main() -> Result<()> {
     // TUI mode has its own file-based logging to avoid stdout pollution
     // Debug mode uses file logging configured above
     if cli.command.is_some() && !cli.interactive.debug {
-        // Determine log level with precedence: --log-level > CORTEX_LOG_LEVEL env > default (info)
-        let log_level = if let Ok(env_level) = std::env::var("CORTEX_LOG_LEVEL") {
+        // Determine log level with precedence:
+        // --trace > --verbose > --debug flag > --log-level > CORTEX_LOG_LEVEL env > default (info)
+        let log_level = if cli.trace {
+            LogLevel::Trace
+        } else if cli.verbose {
+            LogLevel::Debug
+        } else if let Ok(env_level) = std::env::var("CORTEX_LOG_LEVEL") {
             // Check environment variable
             LogLevel::from_str_loose(&env_level).unwrap_or(cli.interactive.log_level)
         } else {
@@ -786,6 +926,7 @@ async fn main() -> Result<()> {
             };
             run_tui(initial_prompt, &cli.interactive).await
         }
+        Some(Commands::Init(init_cli)) => run_init(init_cli).await,
         Some(Commands::Run(run_cli)) => run_cli.run().await,
         Some(Commands::Exec(exec_cli)) => exec_cli.run().await,
         Some(Commands::Login(login_cli)) => {
@@ -794,7 +935,19 @@ async fn main() -> Result<()> {
                     run_login_status(login_cli.config_overrides).await;
                 }
                 None => {
-                    if login_cli.use_device_code {
+                    if let Some(token) = login_cli.token {
+                        // Direct token authentication for CI/CD
+                        run_login_with_api_key(login_cli.config_overrides, token).await;
+                    } else if login_cli.use_sso {
+                        // Enterprise SSO authentication (uses device code flow with SSO issuer)
+                        eprintln!("Starting enterprise SSO authentication...");
+                        run_login_with_device_code(
+                            login_cli.config_overrides,
+                            login_cli.issuer_base_url,
+                            login_cli.client_id,
+                        )
+                        .await;
+                    } else if login_cli.use_device_code {
                         run_login_with_device_code(
                             login_cli.config_overrides,
                             login_cli.issuer_base_url,
@@ -818,7 +971,14 @@ async fn main() -> Result<()> {
             Ok(())
         }
         Some(Commands::Logout(logout_cli)) => {
-            run_logout(logout_cli.config_overrides, logout_cli.yes).await;
+            // Note: run_logout already clears credentials from all storage locations
+            // (keyring, encrypted file, and legacy file). The --all flag ensures
+            // we skip confirmation and clear everything.
+            let skip_confirmation = logout_cli.yes || logout_cli.all;
+            if logout_cli.all {
+                eprintln!("Logging out from all accounts...");
+            }
+            run_logout(logout_cli.config_overrides, skip_confirmation).await;
             Ok(())
         }
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
@@ -829,8 +989,13 @@ async fn main() -> Result<()> {
             );
         }
         Some(Commands::Completion(completion_cli)) => {
-            generate_completions(completion_cli.shell);
-            Ok(())
+            let shell = completion_cli.shell.unwrap_or_else(detect_shell_from_env);
+            if completion_cli.install {
+                install_completions(shell)
+            } else {
+                generate_completions(shell);
+                Ok(())
+            }
         }
         Some(Commands::Sandbox(sandbox_args)) => match sandbox_args.cmd {
             SandboxCommand::Macos(cmd) => {
@@ -874,6 +1039,9 @@ async fn main() -> Result<()> {
         Some(Commands::Acp(acp_cli)) => acp_cli.run().await,
         Some(Commands::Debug(debug_cli)) => debug_cli.run().await,
         Some(Commands::Servers(servers_cli)) => run_servers(servers_cli).await,
+        Some(Commands::Plugin(plugin_cli)) => plugin_cli.run().await,
+        Some(Commands::Feedback(feedback_cli)) => feedback_cli.run().await,
+        Some(Commands::Lock(lock_cli)) => lock_cli.run().await,
     }
 }
 
@@ -936,6 +1104,44 @@ async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Resu
 // - Session continuation (--session-id)
 // - Timeout and max-turns controls
 
+/// Detect the shell from the SHELL environment variable.
+/// Falls back to Bash if detection fails.
+fn detect_shell_from_env() -> Shell {
+    if let Ok(shell_path) = std::env::var("SHELL") {
+        let shell_name = std::path::Path::new(&shell_path)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_lowercase();
+
+        match shell_name.as_str() {
+            "bash" => Shell::Bash,
+            "zsh" => Shell::Zsh,
+            "fish" => Shell::Fish,
+            "powershell" | "pwsh" => Shell::PowerShell,
+            "elvish" => Shell::Elvish,
+            _ => {
+                eprintln!(
+                    "Warning: Unknown shell '{}' from $SHELL. Defaulting to bash.",
+                    shell_name
+                );
+                Shell::Bash
+            }
+        }
+    } else {
+        // No SHELL env var, try to detect from other sources
+        #[cfg(windows)]
+        {
+            // On Windows, default to PowerShell
+            Shell::PowerShell
+        }
+        #[cfg(not(windows))]
+        {
+            Shell::Bash
+        }
+    }
+}
+
 fn generate_completions(shell: Shell) {
     use std::io::Write;
 
@@ -962,13 +1168,208 @@ fn generate_completions(shell: Shell) {
     }
 
     let mut cmd = Cli::command();
+
+    // Generate completions to a buffer first
+    let mut buffer = Vec::new();
+    generate(shell, &mut cmd, "cortex", &mut buffer);
+
+    let mut output = String::from_utf8_lossy(&buffer).to_string();
+
+    // For Bash, add helper function to properly escape paths with special characters
+    if matches!(shell, Shell::Bash) {
+        let escape_helper = r#"
+# Helper function to properly escape file paths with special characters
+_cortex_escape_path() {
+    local path="$1"
+    # Escape special characters in paths: spaces, parentheses, brackets, dollar signs
+    printf '%q' "$path"
+}
+
+# Enhanced file completion that handles special characters
+_cortex_complete_files() {
+    local cur="$1"
+    local IFS=$'\n'
+    # Use compgen with proper quoting
+    COMPREPLY=( $(compgen -f -- "$cur" | while read -r f; do printf '%q\n' "$f"; done) )
+}
+"#;
+        // Insert helper after the shebang or at the start
+        if output.starts_with("#!") {
+            if let Some(newline_pos) = output.find('\n') {
+                output.insert_str(newline_pos + 1, escape_helper);
+            }
+        } else {
+            output.insert_str(0, escape_helper);
+        }
+    }
+
+    // For Zsh, add setopt for proper path handling
+    if matches!(shell, Shell::Zsh) {
+        let zsh_helper = r#"
+# Enable extended glob and proper quoting for paths with special characters
+setopt LOCAL_OPTIONS
+setopt NO_GLOB_SUBST
+setopt NO_SH_WORD_SPLIT
+
+# Helper to escape paths
+_cortex_quote_path() {
+    local path="$1"
+    # Use parameter expansion to escape special chars
+    print -r -- "${(q)path}"
+}
+"#;
+        if output.starts_with("#!") || output.starts_with("#compdef") {
+            if let Some(newline_pos) = output.find('\n') {
+                output.insert_str(newline_pos + 1, zsh_helper);
+            }
+        } else {
+            output.insert_str(0, zsh_helper);
+        }
+    }
+
     let stdout = io::stdout();
     let mut writer = BrokenPipeIgnorer { inner: stdout };
-    generate(shell, &mut cmd, "cortex", &mut writer);
+    let _ = writer.write_all(output.as_bytes());
+}
+
+/// Install shell completions to the user's shell configuration file.
+fn install_completions(shell: Shell) -> Result<()> {
+    use std::fs::OpenOptions;
+    use std::io::Write;
+
+    let home =
+        dirs::home_dir().ok_or_else(|| anyhow::anyhow!("Could not determine home directory"))?;
+
+    let (rc_file, eval_cmd) = match shell {
+        Shell::Bash => (home.join(".bashrc"), r#"eval "$(cortex completion bash)""#),
+        Shell::Zsh => (home.join(".zshrc"), r#"eval "$(cortex completion zsh)""#),
+        Shell::Fish => {
+            // Fish uses a different approach - write completion file directly
+            let fish_dir = home.join(".config/fish/completions");
+            std::fs::create_dir_all(&fish_dir)?;
+            let fish_file = fish_dir.join("cortex.fish");
+
+            let mut cmd = Cli::command();
+            let mut output = Vec::new();
+            generate(shell, &mut cmd, "cortex", &mut output);
+            std::fs::write(&fish_file, output)?;
+
+            println!("Completions installed to: {}", fish_file.display());
+            println!(
+                "Restart your shell or run 'source {}' to activate.",
+                fish_file.display()
+            );
+            return Ok(());
+        }
+        Shell::PowerShell => {
+            // PowerShell uses profile
+            let profile_dir = if cfg!(windows) {
+                home.join("Documents/PowerShell")
+            } else {
+                home.join(".config/powershell")
+            };
+            std::fs::create_dir_all(&profile_dir)?;
+
+            (
+                profile_dir.join("Microsoft.PowerShell_profile.ps1"),
+                "cortex completion powershell | Out-String | Invoke-Expression",
+            )
+        }
+        Shell::Elvish => {
+            // Elvish uses lib directory
+            let elvish_dir = home.join(".elvish/lib");
+            std::fs::create_dir_all(&elvish_dir)?;
+            let elvish_file = elvish_dir.join("cortex.elv");
+
+            let mut cmd = Cli::command();
+            let mut output = Vec::new();
+            generate(shell, &mut cmd, "cortex", &mut output);
+            std::fs::write(&elvish_file, output)?;
+
+            println!("Completions installed to: {}", elvish_file.display());
+            println!("Add 'use cortex' to your rc.elv to activate.");
+            return Ok(());
+        }
+        _ => {
+            bail!(
+                "Shell {:?} is not supported for automatic installation. Use 'cortex completion {:?}' to generate the script manually.",
+                shell,
+                shell
+            );
+        }
+    };
+
+    // Check if already installed
+    if rc_file.exists() {
+        let content = std::fs::read_to_string(&rc_file)?;
+        if content.contains("cortex completion") {
+            println!("Completions already installed in {}", rc_file.display());
+            println!("If completions aren't working, restart your shell.");
+            return Ok(());
+        }
+    }
+
+    // Append the eval command to the rc file
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&rc_file)?;
+
+    writeln!(file)?;
+    writeln!(file, "# Cortex CLI completions")?;
+    writeln!(file, "{}", eval_cmd)?;
+
+    println!("Completions installed to: {}", rc_file.display());
+    println!(
+        "Restart your shell or run 'source {}' to activate.",
+        rc_file.display()
+    );
+
+    Ok(())
+}
+
+/// Run the init command to create AGENTS.md.
+async fn run_init(init_cli: InitCommand) -> Result<()> {
+    use cortex_commands::builtin::InitCommand as InitCmd;
+    use std::io::IsTerminal;
+
+    let cwd = std::env::current_dir()?;
+
+    // Check if we're in a TTY and --yes wasn't provided
+    let is_tty = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
+
+    // If not TTY and --yes not provided, fail gracefully instead of crashing
+    if !is_tty && !init_cli.yes {
+        bail!(
+            "Non-interactive mode detected but --yes flag not provided.\n\
+             Use 'cortex init --yes' to run non-interactively with default settings."
+        );
+    }
+
+    let cmd = InitCmd::new().force(init_cli.force);
+
+    match cmd.execute(&cwd) {
+        Ok(result) => {
+            println!("{}", result.message());
+            Ok(())
+        }
+        Err(e) => {
+            bail!("Failed to initialize: {}", e);
+        }
+    }
 }
 
 async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     use cortex_protocol::ConversationId;
+
+    // Validate that --no-session is not used with resume (#2197)
+    if resume_cli.no_session {
+        anyhow::bail!(
+            "The --no-session flag is incompatible with the 'resume' command. \
+            Resuming a session inherently requires session persistence. \
+            If you want to start a new session without persistence, use 'cortex run --no-session' instead."
+        );
+    }
 
     let config = cortex_engine::Config::default();
 
@@ -1306,6 +1707,20 @@ fn get_default_editor() -> String {
 async fn show_config(config_cli: ConfigCommand) -> Result<()> {
     let config = cortex_engine::Config::default();
 
+    // Handle subcommands first
+    if let Some(action) = config_cli.action {
+        let config_path = config.cortex_home.join("config.toml");
+
+        match action {
+            ConfigSubcommand::Set(args) => {
+                return config_set(&config_path, &args.key, &args.value);
+            }
+            ConfigSubcommand::Unset(args) => {
+                return config_unset(&config_path, &args.key);
+            }
+        }
+    }
+
     if config_cli.json {
         let json = serde_json::json!({
             "model": config.model,
@@ -1397,7 +1812,104 @@ async fn show_config(config_cli: ConfigCommand) -> Result<()> {
 
         println!("\nUse --json for machine-readable output");
         println!("Use --edit to open config in your editor");
+        println!("Use 'cortex config set <key> <value>' to set values");
+        println!("Use 'cortex config unset <key>' to remove values");
     }
+    Ok(())
+}
+
+/// Set a configuration value in config.toml.
+fn config_set(config_path: &std::path::Path, key: &str, value: &str) -> Result<()> {
+    // Read existing config or create empty
+    let content = if config_path.exists() {
+        std::fs::read_to_string(config_path)?
+    } else {
+        // Create parent directory if needed
+        if let Some(parent) = config_path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        String::new()
+    };
+
+    // Parse as TOML
+    let mut doc = content
+        .parse::<toml_edit::DocumentMut>()
+        .unwrap_or_else(|_| toml_edit::DocumentMut::new());
+
+    // Map common keys to their TOML sections
+    let (section, actual_key) = match key {
+        "model" | "default_model" => ("model", "default"),
+        "provider" | "model_provider" => ("model", "provider"),
+        "sandbox" | "sandbox_mode" => ("sandbox", "mode"),
+        "approval" | "approval_mode" => ("approval", "mode"),
+        k if k.contains('.') => {
+            // Handle dotted keys like "model.default"
+            let parts: Vec<&str> = k.splitn(2, '.').collect();
+            (parts[0], parts[1])
+        }
+        _ => ("", key), // Top-level key
+    };
+
+    if section.is_empty() {
+        // Top-level key
+        doc[actual_key] = toml_edit::value(value);
+    } else {
+        // Ensure section exists
+        if doc.get(section).is_none() {
+            doc[section] = toml_edit::Item::Table(toml_edit::Table::new());
+        }
+        doc[section][actual_key] = toml_edit::value(value);
+    }
+
+    // Write back
+    std::fs::write(config_path, doc.to_string())?;
+    println!("Set {} = {}", key, value);
+    println!("Config saved to: {}", config_path.display());
+    Ok(())
+}
+
+/// Remove a configuration value from config.toml.
+fn config_unset(config_path: &std::path::Path, key: &str) -> Result<()> {
+    if !config_path.exists() {
+        println!("Config file does not exist: {}", config_path.display());
+        return Ok(());
+    }
+
+    let content = std::fs::read_to_string(config_path)?;
+    let mut doc: toml_edit::DocumentMut = content.parse().unwrap_or_else(|_| {
+        eprintln!("Warning: Could not parse config file");
+        toml_edit::DocumentMut::new()
+    });
+
+    // Map common keys to their TOML sections
+    let (section, actual_key) = match key {
+        "model" | "default_model" => ("model", "default"),
+        "provider" | "model_provider" => ("model", "provider"),
+        "sandbox" | "sandbox_mode" => ("sandbox", "mode"),
+        "approval" | "approval_mode" => ("approval", "mode"),
+        k if k.contains('.') => {
+            let parts: Vec<&str> = k.splitn(2, '.').collect();
+            (parts[0], parts[1])
+        }
+        _ => ("", key),
+    };
+
+    let removed = if section.is_empty() {
+        doc.remove(actual_key).is_some()
+    } else if let Some(table) = doc.get_mut(section).and_then(|t| t.as_table_mut()) {
+        table.remove(actual_key).is_some()
+    } else {
+        false
+    };
+
+    if removed {
+        std::fs::write(config_path, doc.to_string())?;
+        println!("Removed {} from config", key);
+        println!("Config saved to: {}", config_path.display());
+    } else {
+        println!("Key {} not found in config", key);
+    }
+
     Ok(())
 }
 
@@ -1514,9 +2026,21 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         cortex_app_server::config::AuthConfig::default()
     };
 
+    // Configure CORS origins
+    let cors_origins = if !serve_cli.cors_origins.is_empty() {
+        serve_cli.cors_origins.clone()
+    } else if serve_cli.cors {
+        // --cors without specific origins means allow all (empty vec = permissive)
+        vec![]
+    } else {
+        // Default: no CORS (will use permissive by default in the server)
+        vec![]
+    };
+
     let config = cortex_app_server::ServerConfig {
         listen_addr: format!("{}:{}", serve_cli.host, serve_cli.port),
         auth: auth_config,
+        cors_origins,
         ..Default::default()
     };
 
@@ -1530,6 +2054,14 @@ async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
         "Starting Cortex server on {}:{}{}...",
         serve_cli.host, serve_cli.port, auth_status
     ));
+
+    if serve_cli.cors || !serve_cli.cors_origins.is_empty() {
+        if serve_cli.cors_origins.is_empty() {
+            println!("CORS: Allowing all origins (*)");
+        } else {
+            println!("CORS: Allowing origins: {:?}", serve_cli.cors_origins);
+        }
+    }
 
     // Setup mDNS advertising if enabled
     let mut mdns_service = if serve_cli.mdns && !serve_cli.no_mdns {

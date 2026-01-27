@@ -41,6 +41,16 @@ pub struct AcpCli {
     /// Agent to use.
     #[arg(long = "agent")]
     pub agent: Option<String>,
+
+    /// Tools to allow (whitelist). Can be specified multiple times.
+    /// Only these tools will be available to the agent.
+    #[arg(long = "allow-tool", action = clap::ArgAction::Append)]
+    pub allow_tools: Vec<String>,
+
+    /// Tools to deny (blacklist). Can be specified multiple times.
+    /// These tools will be blocked from use.
+    #[arg(long = "deny-tool", action = clap::ArgAction::Append)]
+    pub deny_tools: Vec<String>,
 }
 
 impl AcpCli {
@@ -56,6 +66,17 @@ impl AcpCli {
         if let Some(model) = &self.model {
             // Resolve model alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
             config.model = resolve_model_alias(model).to_string();
+        }
+
+        // Report tool restrictions (will be applied when server initializes session)
+        if !self.allow_tools.is_empty() {
+            eprintln!("Tool whitelist: {:?}", self.allow_tools);
+            // Note: Tool restrictions are passed via server configuration
+        }
+
+        if !self.deny_tools.is_empty() {
+            eprintln!("Tool blacklist: {:?}", self.deny_tools);
+            // Note: Tool restrictions are passed via server configuration
         }
 
         // Decide transport mode

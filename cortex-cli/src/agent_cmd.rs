@@ -36,6 +36,9 @@ pub enum AgentSubcommand {
 
     /// Remove a user-defined agent.
     Remove(RemoveArgs),
+
+    /// Install an agent from the registry.
+    Install(InstallArgs),
 }
 
 /// Arguments for list command.
@@ -56,6 +59,15 @@ pub struct ListArgs {
     /// Show all agents including hidden ones.
     #[arg(long)]
     pub all: bool,
+
+    /// List agents from remote registry.
+    #[arg(long)]
+    pub remote: bool,
+
+    /// Filter agents by pattern (glob-style matching).
+    /// Example: --filter "python*" or --filter "*test*"
+    #[arg(long)]
+    pub filter: Option<String>,
 
     /// Output only agent names (one per line) for shell completion.
     #[arg(long, hide = true)]
@@ -136,6 +148,21 @@ pub struct RemoveArgs {
     /// Force removal without confirmation.
     #[arg(short, long)]
     pub force: bool,
+}
+
+/// Arguments for install command.
+#[derive(Debug, Parser)]
+pub struct InstallArgs {
+    /// Name or URL of the agent to install from registry.
+    pub name: String,
+
+    /// Force overwrite if agent already exists.
+    #[arg(short, long)]
+    pub force: bool,
+
+    /// Registry URL to install from (defaults to official registry).
+    #[arg(long)]
+    pub registry: Option<String>,
 }
 
 /// Agent operation mode.
@@ -308,8 +335,72 @@ impl AgentCli {
             AgentSubcommand::Create(args) => run_create(args).await,
             AgentSubcommand::Edit(args) => run_edit(args).await,
             AgentSubcommand::Remove(args) => run_remove(args).await,
+            AgentSubcommand::Install(args) => run_install(args).await,
         }
     }
+}
+
+/// Validate a model name for agent creation.
+///
+/// Returns the validated model name, resolving aliases if needed.
+/// Checks that the model is in valid format (provider/model or known alias).
+fn validate_model_name(model: &str) -> Result<String> {
+    use cortex_common::resolve_model_alias;
+
+    // First, resolve any alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+    let resolved = resolve_model_alias(model);
+
+    // Check if model is in provider/model format or just model name
+    // Valid formats:
+    // - "provider/model" (e.g., "anthropic/claude-sonnet-4-20250514")
+    // - Known model name (e.g., "gpt-4o", "claude-sonnet-4-20250514")
+    // - Known alias (e.g., "sonnet", "opus")
+
+    // If the model contains a '/', it should be in provider/model format
+    if resolved.contains('/') {
+        let parts: Vec<&str> = resolved.splitn(2, '/').collect();
+        if parts.len() != 2 || parts[0].is_empty() || parts[1].is_empty() {
+            bail!(
+                "Invalid model format: '{}'. Expected 'provider/model' format.\n\
+                 Examples: anthropic/claude-sonnet-4-20250514, openai/gpt-4o\n\
+                 Run 'cortex models list' to see available models.",
+                model
+            );
+        }
+        // Validate provider is a known provider
+        let valid_providers = [
+            "anthropic",
+            "openai",
+            "google",
+            "mistral",
+            "xai",
+            "deepseek",
+            "ollama",
+        ];
+        let provider = parts[0].to_lowercase();
+        if !valid_providers.contains(&provider.as_str()) {
+            eprintln!(
+                "Warning: Unknown provider '{}'. Known providers: {}",
+                provider,
+                valid_providers.join(", ")
+            );
+        }
+    } else {
+        // Model name without provider - check if it looks valid
+        // Model names typically contain alphanumeric chars, hyphens, dots, and colons
+        let valid_chars = resolved
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.' || c == ':');
+        if !valid_chars || resolved.is_empty() {
+            bail!(
+                "Invalid model name: '{}'. Model names should contain only alphanumeric characters, hyphens, underscores, dots, and colons.\n\
+                 Run 'cortex models list' to see available models.",
+                model
+            );
+        }
+    }
+
+    Ok(resolved.to_string())
 }
 
 /// Get the agents directory path.
@@ -769,12 +860,48 @@ fn parse_frontmatter(content: &str) -> Result<(AgentFrontmatter, String)> {
     Ok((frontmatter, markdown_content.to_string()))
 }
 
+/// Simple glob pattern matching for --filter flag.
+fn matches_pattern(name: &str, pattern: &str) -> bool {
+    let pattern = pattern.to_lowercase();
+    let name = name.to_lowercase();
+
+    // Handle simple glob patterns
+    if pattern.starts_with('*') && pattern.ends_with('*') {
+        // *pattern* - contains
+        let inner = &pattern[1..pattern.len() - 1];
+        name.contains(inner)
+    } else if pattern.starts_with('*') {
+        // *pattern - ends with
+        name.ends_with(&pattern[1..])
+    } else if pattern.ends_with('*') {
+        // pattern* - starts with
+        name.starts_with(&pattern[..pattern.len() - 1])
+    } else {
+        // exact match
+        name == pattern
+    }
+}
+
 /// List agents command.
 async fn run_list(args: ListArgs) -> Result<()> {
+    // Handle --remote flag
+    if args.remote {
+        println!("Remote agent registry:");
+        println!("{}", "-".repeat(50));
+        println!("Note: Remote agent registry is not yet implemented.");
+        println!("Agents can be shared via:");
+        println!("  - GitHub repositories with .cortex/agents/ directory");
+        println!("  - Cortex Hub (coming soon)");
+        println!("\nFor now, use local agents from:");
+        println!("  - ~/.cortex/agents/ (personal)");
+        println!("  - .cortex/agents/ (project)");
+        return Ok(());
+    }
+
     let agents = load_all_agents()?;
 
     // Filter agents
-    let filtered: Vec<_> = agents
+    let mut filtered: Vec<_> = agents
         .iter()
         .filter(|a| {
             // Filter by visibility
@@ -788,9 +915,23 @@ async fn run_list(args: ListArgs) -> Result<()> {
             if args.subagents && !matches!(a.mode, AgentMode::Subagent | AgentMode::All) {
                 return false;
             }
+            // Filter by pattern
+            if let Some(ref pattern) = args.filter {
+                if !matches_pattern(&a.name, pattern) {
+                    return false;
+                }
+            }
             true
         })
         .collect();
+
+    // Sort by display_name (if present) or name for user-friendly ordering
+    // This ensures agents are listed in the order users expect (by visible name)
+    filtered.sort_by(|a, b| {
+        let name_a = a.display_name.as_ref().unwrap_or(&a.name);
+        let name_b = b.display_name.as_ref().unwrap_or(&b.name);
+        name_a.to_lowercase().cmp(&name_b.to_lowercase())
+    });
 
     // Output names only for shell completion
     if args.names_only {
@@ -1479,6 +1620,89 @@ async fn run_remove(args: RemoveArgs) -> Result<()> {
     Ok(())
 }
 
+/// Install agent from registry.
+async fn run_install(args: InstallArgs) -> Result<()> {
+    let registry_url = args
+        .registry
+        .as_deref()
+        .unwrap_or("https://registry.cortex.foundation");
+
+    println!("Installing agent '{}' from registry...", args.name);
+    println!("   Registry: {}", registry_url);
+
+    // Construct the agent download URL
+    let agent_url = format!("{}/agents/{}.md", registry_url, args.name);
+
+    // Download the agent file
+    println!("   Fetching: {}", agent_url);
+
+    let response = reqwest::get(&agent_url).await;
+
+    let content = match response {
+        Ok(resp) => {
+            if !resp.status().is_success() {
+                bail!(
+                    "Agent '{}' not found in registry (HTTP {}).\n\n\
+                    Available options:\n\
+                    1. Check the agent name is correct\n\
+                    2. Use --registry to specify a different registry URL\n\
+                    3. Create a custom agent with: cortex agent create {}",
+                    args.name,
+                    resp.status(),
+                    args.name
+                );
+            }
+            resp.text()
+                .await
+                .with_context(|| "Failed to read agent content")?
+        }
+        Err(e) => {
+            bail!(
+                "Failed to connect to registry: {}\n\n\
+                Check your network connection or try a different registry with --registry",
+                e
+            );
+        }
+    };
+
+    // Validate the content has proper frontmatter
+    if !content.trim().starts_with("---") {
+        bail!("Invalid agent file format. Expected markdown with YAML frontmatter.");
+    }
+
+    // Get target path
+    let agents_dir = get_agents_dir()?;
+    std::fs::create_dir_all(&agents_dir)?;
+
+    let agent_file = agents_dir.join(format!("{}.md", args.name));
+
+    // Check if already exists
+    if agent_file.exists() && !args.force {
+        bail!(
+            "Agent '{}' already exists at {}.\n\
+            Use --force to overwrite.",
+            args.name,
+            agent_file.display()
+        );
+    }
+
+    // Write the agent file
+    std::fs::write(&agent_file, &content)
+        .with_context(|| format!("Failed to write agent file: {}", agent_file.display()))?;
+
+    println!();
+    println!("Agent '{}' installed successfully!", args.name);
+    println!("   Location: {}", agent_file.display());
+    println!();
+    println!("   Use 'cortex agent show {}' to view details.", args.name);
+    println!(
+        "   Use 'cortex -a {}' to start a session with this agent.",
+        args.name
+    );
+
+    Ok(())
+}
+
 /// Generate agent using AI.
 async fn run_generate(args: CreateArgs) -> Result<()> {
     use cortex_engine::agent::{AgentGenerator, GeneratedAgent};
@@ -1539,19 +1763,23 @@ async fn run_generate(args: CreateArgs) -> Result<()> {
     };
 
     // Validate model argument
-    if args.model.trim().is_empty() {
+    let model_arg = args.model.trim();
+    if model_arg.is_empty() {
         bail!("Error: Model name cannot be empty");
     }
+
+    // Validate the model name format and existence
+    let valid_model = validate_model_name(model_arg)?;
 
     if !fully_automated {
         println!();
         println!("Generating agent configuration...");
-        println!("   Using model: {}", args.model);
+        println!("   Using model: {}", valid_model);
         println!();
     }
 
     // Create generator and generate
-    let generator = AgentGenerator::new().with_model(&args.model);
+    let generator = AgentGenerator::new().with_model(&valid_model);
 
     let generated = generator
         .generate(&description)

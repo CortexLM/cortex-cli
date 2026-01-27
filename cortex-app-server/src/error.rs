@@ -138,7 +138,11 @@ pub struct ErrorDetail {
 
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
+        use axum::http::header;
+
         let status = self.status_code();
+        let is_rate_limited = matches!(self, AppError::RateLimitExceeded);
+
         let body = ErrorResponse {
             error: ErrorDetail {
                 code: self.error_code().to_string(),
@@ -148,7 +152,18 @@ impl IntoResponse for AppError {
             },
         };
 
-        (status, Json(body)).into_response()
+        let mut response = (status, Json(body)).into_response();
+
+        // Add Retry-After header for rate limit responses (429)
+        // This helps clients implement proper backoff strategies
+        if is_rate_limited {
+            response.headers_mut().insert(
+                header::RETRY_AFTER,
+                "60".parse().unwrap(), // Suggest retry after 60 seconds
+            );
+        }
+
+        response
     }
 }
 

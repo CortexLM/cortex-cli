@@ -1353,6 +1353,9 @@ pub struct AgentMessageEvent {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_id: Option<String>,
     pub message: String,
+    /// Reason for message completion (e.g., "stop", "length" for truncation)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub finish_reason: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, JsonSchema)]

@@ -29,6 +29,7 @@ cortex-protocol = { workspace = true }
 cortex-tui = { workspace = true, optional = true }
 cortex-exec = { workspace = true }
 cortex-common = { workspace = true, features = ["cli"] }
+cortex-commands = { workspace = true }
 cortex-login = { workspace = true }
 cortex-process-hardening = { workspace = true }
 cortex-app-server = { workspace = true }
@@ -52,6 +53,7 @@ serde_json = { workspace = true }
 chrono = { workspace = true }
 uuid = { workspace = true }
 toml = { workspace = true }
+toml_edit = { workspace = true }
 serde_yaml = "0.9"
 serde = { workspace = true }
 ctor = "0.5"
@@ -65,8 +67,9 @@ zip = { workspace = true }
 flate2 = "1.0"
 tar = "0.4"
 
-# For scrape command (HTML parsing)
+# For scrape command (HTML parsing and URL handling)
 scraper = "0.22"
+url = "2.5"
 
 # For agent reference extraction from messages
 regex = { workspace = true }
@@ -79,3 +82,10 @@ which = { workspace = true }
 
 # For Ctrl+C handling and terminal cleanup
 ctrlc = { version = "3.4", features = ["termination"] }
+
+# For file descriptor limit checking
+libc = { workspace = true }
+
+# For SIGTERM signal handling on Unix (graceful container shutdown)
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.3"
