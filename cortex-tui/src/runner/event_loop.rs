@@ -3384,6 +3384,28 @@ impl EventLoop {
                         });
                     }
 
+                    ProgressEvent::TodoUpdated { todos, .. } => {
+                        use crate::app::{SubagentTodoItem, SubagentTodoStatus};
+                        tracing::debug!(
+                            "Subagent todos updated: {} - {} items",
+                            session_id,
+                            todos.len()
+                        );
+                        self.app_state.update_subagent(&session_id, |task| {
+                            task.todos = todos
+                                .iter()
+                                .map(|(content, status)| {
+                                    let todo_status = match status.as_str() {
+                                        "completed" => SubagentTodoStatus::Completed,
+                                        "in_progress" => SubagentTodoStatus::InProgress,
+                                        _ => SubagentTodoStatus::Pending,
+                                    };
+                                    SubagentTodoItem::new(content.clone(), todo_status)
+                                })
+                                .collect();
+                        });
+                    }
+
                     _ => {}
                 }
             }

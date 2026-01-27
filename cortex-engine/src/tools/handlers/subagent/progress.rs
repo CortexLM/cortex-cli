@@ -105,6 +105,13 @@ pub enum ProgressEvent {
 
     /// Warning message.
     Warning { session_id: String, message: String },
+
+    /// Todo list updated (from TodoWrite tool).
+    TodoUpdated {
+        session_id: String,
+        /// Todo items: (content, status) where status is "pending", "in_progress", or "completed"
+        todos: Vec<(String, String)>,
+    },
 }
 
 impl ProgressEvent {
@@ -125,6 +132,7 @@ impl ProgressEvent {
             Self::Cancelled { session_id, .. } => session_id,
             Self::Info { session_id, .. } => session_id,
             Self::Warning { session_id, .. } => session_id,
+            Self::TodoUpdated { session_id, .. } => session_id,
         }
     }
 
@@ -215,6 +223,22 @@ impl ProgressEvent {
             }
             Self::Warning { message, .. } => {
                 format!("Warning: {}", message)
+            }
+            Self::TodoUpdated { todos, .. } => {
+                let in_progress = todos
+                    .iter()
+                    .filter(|(_, status)| status == "in_progress")
+                    .count();
+                let completed = todos
+                    .iter()
+                    .filter(|(_, status)| status == "completed")
+                    .count();
+                format!(
+                    "Todos: {} items ({} in progress, {} completed)",
+                    todos.len(),
+                    in_progress,
+                    completed
+                )
             }
         }
     }
@@ -451,6 +475,14 @@ impl SubagentProgress {
         let _ = self.event_tx.send(ProgressEvent::Warning {
             session_id: self.session_id.clone(),
             message: message.into(),
+        });
+    }
+
+    /// Update todo list (from TodoWrite tool).
+    pub fn update_todos(&self, todos: Vec<(String, String)>) {
+        let _ = self.event_tx.send(ProgressEvent::TodoUpdated {
+            session_id: self.session_id.clone(),
+            todos,
         });
     }
 

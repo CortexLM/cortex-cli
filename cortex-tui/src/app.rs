@@ -179,6 +179,36 @@ pub struct PendingToolResult {
 // SUBAGENT TASK DISPLAY
 // ============================================================================
 
+/// A simple todo item for display in the subagent task view.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SubagentTodoItem {
+    /// Todo item content/description.
+    pub content: String,
+    /// Status: pending, in_progress, or completed.
+    pub status: SubagentTodoStatus,
+}
+
+/// Status of a subagent todo item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SubagentTodoStatus {
+    /// Not started yet.
+    Pending,
+    /// Currently being worked on.
+    InProgress,
+    /// Completed.
+    Completed,
+}
+
+impl SubagentTodoItem {
+    /// Create a new todo item.
+    pub fn new(content: impl Into<String>, status: SubagentTodoStatus) -> Self {
+        Self {
+            content: content.into(),
+            status,
+        }
+    }
+}
+
 /// Display state for an active subagent task.
 #[derive(Debug, Clone)]
 pub struct SubagentTaskDisplay {
@@ -202,6 +232,8 @@ pub struct SubagentTaskDisplay {
     pub output_preview: String,
     /// Start time.
     pub started_at: Instant,
+    /// Current todo items from the subagent (if any).
+    pub todos: Vec<SubagentTodoItem>,
 }
 
 impl SubagentTaskDisplay {
@@ -223,6 +255,7 @@ impl SubagentTaskDisplay {
             tool_calls: Vec::new(),
             output_preview: String::new(),
             started_at: Instant::now(),
+            todos: Vec::new(),
         }
     }
 
