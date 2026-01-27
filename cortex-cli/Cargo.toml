@@ -1,6 +1,6 @@
 [package]
 name = "cortex-cli"
-version = "0.0.4"
+version.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "Cortex CLI - Modern AI coding agent"

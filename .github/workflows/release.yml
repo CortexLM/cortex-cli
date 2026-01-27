@@ -97,6 +97,11 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "tag=$TAG" >> $GITHUB_OUTPUT
 
+      - name: Verify CLI version consistency
+        if: steps.version.outputs.build_cli == 'true'
+        run: |
+          CLI_RELEASE_VERSION="${{ steps.version.outputs.version }}" ./scripts/check-cli-version.sh
+
   # ==========================================================================
   # Build CLI Binaries
   # ==========================================================================

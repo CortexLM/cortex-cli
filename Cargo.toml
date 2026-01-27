@@ -104,7 +104,9 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+# CLI version - kept in sync with VERSION_CLI file
+# Run `scripts/check-cli-version.sh` to verify consistency
+version = "0.0.4"
 edition = "2024"
 rust-version = "1.85"
 authors = ["Cortex Team <team@cortex.foundation>"]

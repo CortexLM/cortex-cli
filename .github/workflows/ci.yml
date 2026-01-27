@@ -23,6 +23,18 @@ concurrency:
 
 jobs:
   # ==========================================================================
+  # Version consistency check
+  # ==========================================================================
+  version-check:
+    name: CLI Version Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Verify CLI version consistency
+        run: ./scripts/check-cli-version.sh
+
+  # ==========================================================================
   # Setup job to prepare shared cache
   # ==========================================================================
   setup-cache:
@@ -255,12 +267,13 @@ jobs:
   ci-success:
     name: CI Success
     runs-on: ubuntu-latest
-    needs: [fmt, clippy, test, build-check, gui-check, audit]
+    needs: [version-check, fmt, clippy, test, build-check, gui-check, audit]
     if: always()
     steps:
       - name: Check all jobs
         run: |
-          if [[ "${{ needs.fmt.result }}" == "failure" || \
+          if [[ "${{ needs.version-check.result }}" == "failure" || \
+                "${{ needs.fmt.result }}" == "failure" || \
                 "${{ needs.clippy.result }}" == "failure" || \
                 "${{ needs.test.result }}" == "failure" || \
                 "${{ needs.build-check.result }}" == "failure" || \
