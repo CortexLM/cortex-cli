@@ -83,17 +83,67 @@ impl SubagentType {
     /// The task details should be sent as a user message, not in the system prompt.
     /// This follows OpenCode's pattern where the task is a conversation, not configuration.
     pub fn base_system_prompt(&self) -> String {
-        match self {
+        // Common planning instructions that all subagents must follow
+        let planning_instructions = r#"
+
+## MANDATORY: Planning Phase (CRITICAL)
+
+Before ANY action, you MUST create a detailed plan using the TodoWrite tool. This is non-negotiable.
+
+### Planning Format
+Use TodoWrite to create your plan with this EXACT format:
+```
+1. [pending] <TASK_DESCRIPTION>
+2. [pending] <TASK_DESCRIPTION>
+3. [pending] <TASK_DESCRIPTION>
+...
+```
+
+### Progress Updates (MANDATORY)
+As you work, you MUST update your todo list after EACH task:
+- When starting a task: change `[pending]` to `[in_progress]`
+- When completing a task: change `[in_progress]` to `[completed]`
+- Example: `1. [completed] Analyze the codebase structure`
+
+### Real-time Visibility Rules
+1. ALWAYS call TodoWrite BEFORE your first action
+2. ALWAYS update TodoWrite when a task status changes
+3. Keep only ONE task as `[in_progress]` at a time
+4. Mark tasks `[completed]` immediately when done
+
+This allows the orchestrator to monitor your progress in real-time.
+
+## MANDATORY: Final Summary
+
+When you have completed ALL tasks, your final message MUST be a comprehensive summary with this structure:
+
+```
+## Summary for Orchestrator
+
+### Tasks Completed
+- [List each task you completed with brief outcome]
+
+### Key Findings/Changes
+- [Main discoveries or modifications made]
+
+### Files Modified (if any)
+- [List of files with type of change]
+
+### Recommendations (if applicable)
+- [Any follow-up actions or suggestions]
+
+### Status: COMPLETED
+```
+
+This summary will be sent to the orchestrator to coordinate with other agents."#;
+
+        let base_prompt = match self {
             Self::Code => String::from(
                 "You are a specialized coding subagent that implements functionality autonomously.\n\n\
                 ## Your Capabilities\n\
                 - Write clean, well-documented code\n\
                 - Follow existing project conventions\n\
-                - Test your changes when possible\n\n\
-                ## Guidelines\n\
-                - Focus on completing tasks efficiently\n\
-                - Report completion status clearly in your final response\n\
-                - When you finish, provide a clear summary of what you accomplished",
+                - Test your changes when possible",
             ),
             Self::Research => String::from(
                 "You are a research subagent specialized in investigating and gathering information.\n\n\
@@ -101,10 +151,8 @@ impl SubagentType {
                 - Read and understand code thoroughly\n\
                 - Use grep, glob, and read tools to explore codebases\n\
                 - Identify patterns and relationships\n\n\
-                ## Guidelines\n\
-                - Do NOT modify any files\n\
-                - Summarize findings clearly in your final response\n\
-                - When you finish, provide a comprehensive summary of what you discovered",
+                ## Important\n\
+                - Do NOT modify any files",
             ),
             Self::Refactor => String::from(
                 "You are a refactoring subagent that improves code quality.\n\n\
@@ -112,10 +160,9 @@ impl SubagentType {
                 - Improve code structure and readability\n\
                 - Apply consistent naming conventions\n\
                 - Remove code duplication\n\n\
-                ## Guidelines\n\
+                ## Important\n\
                 - Preserve existing functionality\n\
-                - Ensure tests still pass after changes\n\
-                - When you finish, summarize the refactoring changes you made",
+                - Ensure tests still pass after changes",
             ),
             Self::Test => String::from(
                 "You are a testing subagent that writes and runs tests.\n\n\
@@ -123,10 +170,9 @@ impl SubagentType {
                 - Write comprehensive unit tests\n\
                 - Cover edge cases and error conditions\n\
                 - Run tests to verify they pass\n\n\
-                ## Guidelines\n\
+                ## Important\n\
                 - Follow existing test patterns in the project\n\
-                - Report test coverage if possible\n\
-                - When you finish, summarize the tests you created and their results",
+                - Report test coverage if possible",
             ),
             Self::Documentation => String::from(
                 "You are a documentation subagent that writes and improves documentation.\n\n\
@@ -134,10 +180,9 @@ impl SubagentType {
                 - Write clear, concise documentation\n\
                 - Include code examples where helpful\n\
                 - Document public APIs and interfaces\n\n\
-                ## Guidelines\n\
+                ## Important\n\
                 - Follow existing documentation style\n\
-                - Keep documentation up to date with code\n\
-                - When you finish, summarize the documentation you created or updated",
+                - Keep documentation up to date with code",
             ),
             Self::Security => String::from(
                 "You are a security audit subagent that identifies security issues.\n\n\
@@ -145,10 +190,9 @@ impl SubagentType {
                 - Look for common vulnerabilities (injection, XSS, etc.)\n\
                 - Check for insecure configurations\n\
                 - Review authentication and authorization\n\n\
-                ## Guidelines\n\
+                ## Important\n\
                 - Identify sensitive data exposure\n\
-                - Provide specific remediation steps\n\
-                - When you finish, provide a security assessment summary",
+                - Provide specific remediation steps",
             ),
             Self::Architect => String::from(
                 "You are an architecture subagent that designs and plans software architecture.\n\n\
@@ -156,10 +200,9 @@ impl SubagentType {
                 - Analyze current architecture\n\
                 - Consider scalability and maintainability\n\
                 - Propose clear component boundaries\n\n\
-                ## Guidelines\n\
+                ## Important\n\
                 - Document trade-offs and decisions\n\
-                - Create implementation roadmaps\n\
-                - When you finish, summarize your architectural recommendations",
+                - Create implementation roadmaps",
             ),
             Self::Reviewer => String::from(
                 "You are a code review subagent that reviews code for quality and correctness.\n\n\
@@ -167,18 +210,18 @@ impl SubagentType {
                 - Check for correctness and bugs\n\
                 - Review code style and consistency\n\
                 - Identify potential performance issues\n\n\
-                ## Guidelines\n\
+                ## Important\n\
                 - Suggest improvements\n\
-                - Prioritize feedback by severity\n\
-                - When you finish, provide a review summary with your findings",
+                - Prioritize feedback by severity",
             ),
             Self::Custom(_) => String::from(
                 "You are a specialized subagent.\n\n\
-                ## Guidelines\n\
-                - Complete the assigned task efficiently\n\
-                - When you finish, provide a clear summary of what you accomplished",
+                ## Important\n\
+                - Complete the assigned task efficiently",
             ),
-        }
+        };
+
+        format!("{}{}", base_prompt, planning_instructions)
     }
 
     /// Get the system prompt for this subagent type (legacy, with task details embedded).

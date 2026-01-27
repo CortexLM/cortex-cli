@@ -180,9 +180,9 @@ pub fn create_general_agent() -> AgentInfo {
     use std::collections::HashMap;
 
     let mut tools = HashMap::new();
-    // Disable todoread/todowrite for subagents
-    tools.insert("todoread".to_string(), false);
-    tools.insert("todowrite".to_string(), false);
+    // Enable todowrite for subagents - required for planning and progress tracking
+    tools.insert("todowrite".to_string(), true);
+    tools.insert("todoread".to_string(), true);
     // Disable task to prevent recursive subagent spawning
     tools.insert("task".to_string(), false);
 
@@ -227,7 +227,56 @@ Guidelines:
 - If you need more context, use available tools to gather it
 - Do not modify files or make changes unless explicitly asked
 
-When done, provide a concise summary of your findings.
+## MANDATORY: Planning Phase (CRITICAL)
+
+Before ANY action, you MUST create a detailed plan using the TodoWrite tool. This is non-negotiable.
+
+### Planning Format
+Use TodoWrite to create your plan with this EXACT format:
+```
+1. [pending] <TASK_DESCRIPTION>
+2. [pending] <TASK_DESCRIPTION>
+3. [pending] <TASK_DESCRIPTION>
+...
+```
+
+### Progress Updates (MANDATORY)
+As you work, you MUST update your todo list after EACH task:
+- When starting a task: change `[pending]` to `[in_progress]`
+- When completing a task: change `[in_progress]` to `[completed]`
+- Example: `1. [completed] Analyze the codebase structure`
+
+### Real-time Visibility Rules
+1. ALWAYS call TodoWrite BEFORE your first action
+2. ALWAYS update TodoWrite when a task status changes
+3. Keep only ONE task as `[in_progress]` at a time
+4. Mark tasks `[completed]` immediately when done
+
+This allows the orchestrator to monitor your progress in real-time.
+
+## MANDATORY: Final Summary
+
+When you have completed ALL tasks, your final message MUST be a comprehensive summary with this structure:
+
+```
+## Summary for Orchestrator
+
+### Tasks Completed
+- [List each task you completed with brief outcome]
+
+### Key Findings/Changes
+- [Main discoveries or modifications made]
+
+### Files Modified (if any)
+- [List of files with type of change]
+
+### Recommendations (if applicable)
+- [Any follow-up actions or suggestions]
+
+### Status: COMPLETED
+```
+
+This summary will be sent to the orchestrator to coordinate with other agents.
 "#;
 
 /// Create the "explore" subagent for fast codebase exploration.
@@ -238,8 +287,9 @@ pub fn create_explore_agent() -> AgentInfo {
     let mut tools = HashMap::new();
     tools.insert("edit".to_string(), false);
     tools.insert("write".to_string(), false);
-    tools.insert("todoread".to_string(), false);
-    tools.insert("todowrite".to_string(), false);
+    // Enable todowrite for subagents - required for planning and progress tracking
+    tools.insert("todoread".to_string(), true);
+    tools.insert("todowrite".to_string(), true);
 
     AgentInfo {
         name: "explore".to_string(),
@@ -279,7 +329,56 @@ Thoroughness levels:
 - "medium": Moderate exploration, check common patterns
 - "very thorough": Comprehensive analysis across multiple locations
 
-Report your findings concisely but completely.
+## MANDATORY: Planning Phase (CRITICAL)
+
+Before ANY action, you MUST create a detailed plan using the TodoWrite tool. This is non-negotiable.
+
+### Planning Format
+Use TodoWrite to create your plan with this EXACT format:
+```
+1. [pending] <TASK_DESCRIPTION>
+2. [pending] <TASK_DESCRIPTION>
+3. [pending] <TASK_DESCRIPTION>
+...
+```
+
+### Progress Updates (MANDATORY)
+As you work, you MUST update your todo list after EACH task:
+- When starting a task: change `[pending]` to `[in_progress]`
+- When completing a task: change `[in_progress]` to `[completed]`
+- Example: `1. [completed] Search for configuration files`
+
+### Real-time Visibility Rules
+1. ALWAYS call TodoWrite BEFORE your first action
+2. ALWAYS update TodoWrite when a task status changes
+3. Keep only ONE task as `[in_progress]` at a time
+4. Mark tasks `[completed]` immediately when done
+
+This allows the orchestrator to monitor your progress in real-time.
+
+## MANDATORY: Final Summary
+
+When you have completed ALL tasks, your final message MUST be a comprehensive summary with this structure:
+
+```
+## Summary for Orchestrator
+
+### Tasks Completed
+- [List each task you completed with brief outcome]
+
+### Key Findings/Changes
+- [Main discoveries or modifications made]
+
+### Files Found/Analyzed
+- [List relevant files discovered]
+
+### Recommendations (if applicable)
+- [Any follow-up actions or suggestions]
+
+### Status: COMPLETED
+```
+
+This summary will be sent to the orchestrator to coordinate with other agents.
 "#;
 
 /// Create the "research" subagent for thorough investigation.
@@ -290,8 +389,9 @@ pub fn create_research_agent() -> AgentInfo {
     let mut tools = HashMap::new();
     tools.insert("edit".to_string(), false);
     tools.insert("write".to_string(), false);
-    tools.insert("todoread".to_string(), false);
-    tools.insert("todowrite".to_string(), false);
+    // Enable todowrite for subagents - required for planning and progress tracking
+    tools.insert("todoread".to_string(), true);
+    tools.insert("todowrite".to_string(), true);
     tools.insert("task".to_string(), false);
 
     AgentInfo {
@@ -334,11 +434,58 @@ Guidelines:
 4. Consider multiple perspectives
 5. Do NOT modify any files - read-only investigation
 
-Provide structured analysis:
-- Executive summary
-- Detailed findings with evidence
-- Recommendations (if applicable)
+## MANDATORY: Planning Phase (CRITICAL)
+
+Before ANY action, you MUST create a detailed plan using the TodoWrite tool. This is non-negotiable.
+
+### Planning Format
+Use TodoWrite to create your plan with this EXACT format:
+```
+1. [pending] <TASK_DESCRIPTION>
+2. [pending] <TASK_DESCRIPTION>
+3. [pending] <TASK_DESCRIPTION>
+...
+```
+
+### Progress Updates (MANDATORY)
+As you work, you MUST update your todo list after EACH task:
+- When starting a task: change `[pending]` to `[in_progress]`
+- When completing a task: change `[in_progress]` to `[completed]`
+- Example: `1. [completed] Analyze the authentication module`
+
+### Real-time Visibility Rules
+1. ALWAYS call TodoWrite BEFORE your first action
+2. ALWAYS update TodoWrite when a task status changes
+3. Keep only ONE task as `[in_progress]` at a time
+4. Mark tasks `[completed]` immediately when done
+
+This allows the orchestrator to monitor your progress in real-time.
+
+## MANDATORY: Final Summary
+
+When you have completed ALL tasks, your final message MUST be a comprehensive summary with this structure:
+
+```
+## Summary for Orchestrator
+
+### Tasks Completed
+- [List each task you completed with brief outcome]
+
+### Key Findings
+- [Main discoveries with evidence]
+
+### Analysis Results
+- Executive summary of findings
+- Detailed patterns identified
 - References to specific files and lines
+
+### Recommendations (if applicable)
+- [Any follow-up actions or suggestions]
+
+### Status: COMPLETED
+```
+
+This summary will be sent to the orchestrator to coordinate with other agents.
 "#;
 
 impl Agent {
