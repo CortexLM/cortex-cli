@@ -9,7 +9,7 @@
 //! - Debug sandbox commands
 //! - Shell completions
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use clap::{Args, CommandFactory, Parser, Subcommand};
 use clap_complete::{Shell, generate};
 use std::io;
@@ -35,6 +35,50 @@ use cortex_cli::uninstall_cmd::UninstallCli;
 use cortex_cli::upgrade_cmd::UpgradeCli;
 use cortex_cli::{LandlockCommand, SeatbeltCommand, WindowsCommand};
 use cortex_common::CliConfigOverrides;
+
+/// Log verbosity level for CLI output.
+///
+/// Controls the amount of logging detail shown. Can also be set via
+/// the FABRIC_LOG_LEVEL environment variable.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
+pub enum LogLevel {
+    /// Only show errors
+    Error,
+    /// Show warnings and errors
+    Warn,
+    /// Show informational messages, warnings, and errors (default)
+    #[default]
+    Info,
+    /// Show debug messages and above
+    Debug,
+    /// Show all messages including trace-level details
+    Trace,
+}
+
+impl LogLevel {
+    /// Convert to tracing filter string
+    fn as_filter_str(&self) -> &'static str {
+        match self {
+            LogLevel::Error => "error",
+            LogLevel::Warn => "warn",
+            LogLevel::Info => "info",
+            LogLevel::Debug => "debug",
+            LogLevel::Trace => "trace",
+        }
+    }
+
+    /// Parse from string (case-insensitive)
+    fn from_str_loose(s: &str) -> Option<LogLevel> {
+        match s.to_lowercase().as_str() {
+            "error" => Some(LogLevel::Error),
+            "warn" | "warning" => Some(LogLevel::Warn),
+            "info" => Some(LogLevel::Info),
+            "debug" => Some(LogLevel::Debug),
+            "trace" => Some(LogLevel::Trace),
+            _ => None,
+        }
+    }
+}
 
 /// Cortex CLI - AI Coding Agent
 ///
@@ -131,8 +175,13 @@ struct InteractiveArgs {
     #[arg(long = "image", short = 'i', value_delimiter = ',', num_args = 1..)]
     images: Vec<PathBuf>,
 
-    /// Working directory
-    #[arg(long)]
+    /// Set log verbosity level (error, warn, info, debug, trace)
+    /// Can also be set via FABRIC_LOG_LEVEL environment variable
+    #[arg(long = "log-level", short = 'L', value_enum, default_value = "info")]
+    log_level: LogLevel,
+
+    /// Enable debug logging (deprecated: use --log-level debug instead)
+    #[arg(long, hide = true)]
     debug: bool,
 
     /// Initial prompt (if no subcommand)
@@ -449,12 +498,19 @@ async fn main() -> Result<()> {
     // Initialize logging only for non-TUI commands
     // TUI mode has its own file-based logging to avoid stdout pollution
     if cli.command.is_some() {
+        // Determine log level with precedence: --debug flag > --log-level > FABRIC_LOG_LEVEL env > default (info)
         let log_level = if cli.interactive.debug {
-            "debug"
+            // Deprecated --debug flag takes precedence for backward compatibility
+            LogLevel::Debug
+        } else if let Ok(env_level) = std::env::var("FABRIC_LOG_LEVEL") {
+            // Check environment variable
+            LogLevel::from_str_loose(&env_level).unwrap_or(cli.interactive.log_level)
         } else {
-            "info"
+            cli.interactive.log_level
         };
-        tracing_subscriber::fmt().with_env_filter(log_level).init();
+        tracing_subscriber::fmt()
+            .with_env_filter(log_level.as_filter_str())
+            .init();
     }
 
     // Background update check (non-blocking, runs in parallel with command execution)
@@ -514,7 +570,9 @@ async fn main() -> Result<()> {
         Some(Commands::Mcp(mcp_cli)) => mcp_cli.run().await,
         Some(Commands::Agent(agent_cli)) => agent_cli.run().await,
         Some(Commands::McpServer) => {
-            bail!("MCP server mode is not yet implemented. Use 'cortex mcp' for MCP server management.");
+            bail!(
+                "MCP server mode is not yet implemented. Use 'cortex mcp' for MCP server management."
+            );
         }
         Some(Commands::Completion(completion_cli)) => {
             generate_completions(completion_cli.shell);
@@ -562,7 +620,14 @@ async fn main() -> Result<()> {
 }
 
 async fn run_tui(initial_prompt: Option<String>, args: &InteractiveArgs) -> Result<()> {
+    use cortex_common::resolve_model_alias;
+
     let mut config = cortex_engine::Config::default();
+
+    // Apply model override if specified, resolving alias (e.g., "sonnet" -> "anthropic/claude-sonnet-4-20250514")
+    if let Some(ref model) = args.model {
+        config.model = resolve_model_alias(model).to_string();
+    }
 
     // Apply working directory override if specified
     if let Some(ref cwd) = args.cwd {
@@ -982,9 +1047,15 @@ async fn list_sessions(
 
     for session in display_sessions.iter().take(15) {
         let model = session.model.as_deref().unwrap_or("unknown");
-        let date = if session.timestamp.len() >= 19 {
-            session.timestamp[..19].replace('T', " ")
+        // Display timestamp in ISO8601 format with UTC timezone suffix for clarity
+        let date = if let Ok(parsed) = chrono::DateTime::parse_from_rfc3339(&session.timestamp) {
+            // Format as "YYYY-MM-DD HH:MM:SS UTC" for unambiguous timezone
+            parsed
+                .with_timezone(&chrono::Utc)
+                .format("%Y-%m-%d %H:%M:%S UTC")
+                .to_string()
         } else {
+            // Fallback: use raw timestamp (already includes timezone info)
             session.timestamp.clone()
         };
 

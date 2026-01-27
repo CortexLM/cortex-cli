@@ -148,7 +148,9 @@ pub async fn run_logout(config_overrides: CliConfigOverrides) -> ! {
         Ok(Some(_)) => {
             // User is logged in, ask for confirmation if terminal is interactive
             if std::io::stdin().is_terminal() {
-                eprint!("Are you sure you want to log out? This will remove your stored credentials. [y/N]: ");
+                eprint!(
+                    "Are you sure you want to log out? This will remove your stored credentials. [y/N]: "
+                );
                 let _ = std::io::Write::flush(&mut std::io::stderr());
 
                 let mut input = String::new();

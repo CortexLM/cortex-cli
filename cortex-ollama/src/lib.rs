@@ -10,7 +10,7 @@ mod progress;
 mod url;
 
 pub use client::OllamaClient;
-pub use models::{OllamaModel, ChatCompletionRequest, ChatCompletionResponse, ChatMessage, Role};
+pub use models::{ChatCompletionRequest, ChatCompletionResponse, ChatMessage, OllamaModel, Role};
 pub use progress::{
     CliProgressReporter, CollectingProgressReporter, NoOpProgressReporter, PullEvent,
     PullProgressReporter, TuiProgressReporter,

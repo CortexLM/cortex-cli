@@ -240,10 +240,7 @@ mod tests {
 
     #[test]
     fn test_chat_completion_request() {
-        let req = ChatCompletionRequest::new(
-            "llama3.2:3b",
-            vec![ChatMessage::user("Hello")],
-        );
+        let req = ChatCompletionRequest::new("llama3.2:3b", vec![ChatMessage::user("Hello")]);
         assert_eq!(req.model, "llama3.2:3b");
         assert!(!req.stream);
         assert_eq!(req.messages.len(), 1);

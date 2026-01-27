@@ -1533,7 +1533,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "uuid",
- "zip 0.6.6",
+ "zip 2.4.2",
 ]
 
 [[package]]

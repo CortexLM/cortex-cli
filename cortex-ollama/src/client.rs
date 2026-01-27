@@ -1,20 +1,20 @@
 //! Ollama HTTP client implementation.
 
 use bytes::BytesMut;
-use futures::stream::BoxStream;
 use futures::StreamExt;
+use futures::stream::BoxStream;
 use semver::Version;
 use serde_json::Value as JsonValue;
 use std::collections::VecDeque;
 use std::io;
 
+use crate::DEFAULT_OLLAMA_URL;
 use crate::models::{
     ChatCompletionChunk, ChatCompletionRequest, ChatCompletionResponse, OllamaModel,
 };
 use crate::parser::pull_events_from_value;
 use crate::progress::{PullEvent, PullProgressReporter};
 use crate::url::{base_url_to_host_root, is_openai_compatible_base_url};
-use crate::DEFAULT_OLLAMA_URL;
 
 const OLLAMA_CONNECTION_ERROR: &str = "No running Ollama server detected. Start it with: `ollama serve` (after installing). Install instructions: https://github.com/ollama/ollama?tab=readme-ov-file#ollama";
 
@@ -486,19 +486,21 @@ mod tests {
 
         wiremock::Mock::given(wiremock::matchers::method("POST"))
             .and(wiremock::matchers::path("/api/chat"))
-            .respond_with(wiremock::ResponseTemplate::new(200).set_body_raw(
-                serde_json::json!({
-                    "model": "llama3.2:3b",
-                    "created_at": "2024-01-01T00:00:00Z",
-                    "message": {
-                        "role": "assistant",
-                        "content": "Hello! How can I help you?"
-                    },
-                    "done": true
-                })
-                .to_string(),
-                "application/json",
-            ))
+            .respond_with(
+                wiremock::ResponseTemplate::new(200).set_body_raw(
+                    serde_json::json!({
+                        "model": "llama3.2:3b",
+                        "created_at": "2024-01-01T00:00:00Z",
+                        "message": {
+                            "role": "assistant",
+                            "content": "Hello! How can I help you?"
+                        },
+                        "done": true
+                    })
+                    .to_string(),
+                    "application/json",
+                ),
+            )
             .mount(&server)
             .await;
 
@@ -507,7 +509,10 @@ mod tests {
             "llama3.2:3b",
             vec![crate::models::ChatMessage::user("Hello")],
         );
-        let response = client.chat_completion(request).await.expect("chat completion");
+        let response = client
+            .chat_completion(request)
+            .await
+            .expect("chat completion");
         assert_eq!(response.model, "llama3.2:3b");
         assert!(response.done);
         assert_eq!(response.message.content, "Hello! How can I help you?");
