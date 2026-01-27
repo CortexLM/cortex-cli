@@ -24,11 +24,23 @@ env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
   BINARY_NAME: Cortex
-  CARGO_PROFILE_RELEASE_LTO: thin
+  # Nightly multithreaded frontend for faster compilation
+  RUSTFLAGS: "-Zthreads=16"
+  # Sparse registry for faster index updates
+  CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
+  # Incremental compilation off for release builds
   CARGO_INCREMENTAL: 0
+  # Use sccache for shared compilation cache
+  SCCACHE_GHA_ENABLED: "true"
+  RUSTC_WRAPPER: "sccache"
 
 permissions:
   contents: write
+
+# Ensure only one release at a time
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   # ==========================================================================
@@ -42,7 +54,15 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       build_cli: ${{ steps.version.outputs.build_cli }}
       build_gui: ${{ steps.version.outputs.build_gui }}
+      cache_key: ${{ steps.cache.outputs.key }}
     steps:
+      - uses: actions/checkout@v4
+      
+      - name: Generate cache key
+        id: cache
+        run: |
+          echo "key=rust-release-${{ hashFiles('**/Cargo.lock', '**/Cargo.toml') }}" >> $GITHUB_OUTPUT
+      
       - name: Determine version and build targets
         id: version
         run: |
@@ -121,8 +141,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust nightly
+        uses: dtolnay/rust-toolchain@nightly
         with:
           targets: ${{ matrix.target }}
 
@@ -135,13 +155,33 @@ jobs:
           echo '[target.aarch64-unknown-linux-gnu]' >> ~/.cargo/config.toml
           echo 'linker = "aarch64-linux-gnu-gcc"' >> ~/.cargo/config.toml
 
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.6
+
+      - name: Cache cargo registry & git
+        uses: actions/cache@v4
         with:
-          shared-key: cli-${{ matrix.target }}
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: cargo-registry-${{ needs.prepare.outputs.cache_key }}
+          restore-keys: |
+            cargo-registry-
+
+      - name: Cache cargo build
+        uses: actions/cache@v4
+        with:
+          path: target/
+          key: cargo-release-cli-${{ matrix.target }}-${{ needs.prepare.outputs.cache_key }}
+          restore-keys: |
+            cargo-release-cli-${{ matrix.target }}-
 
       - name: Build release binary
-        run: cargo build --release --target ${{ matrix.target }} -p cortex-cli
+        run: cargo +nightly build --release --target ${{ matrix.target }} -p cortex-cli
+        env:
+          RUSTFLAGS: "-Zthreads=16"
+          CARGO_PROFILE_RELEASE_LTO: thin
 
       - name: Prepare artifact (Unix)
         if: runner.os != 'Windows'
@@ -215,8 +255,8 @@ jobs:
           cache: "pnpm"
           cache-dependency-path: cortex-gui/pnpm-lock.yaml
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust nightly
+        uses: dtolnay/rust-toolchain@nightly
         with:
           targets: ${{ matrix.target }}
 
@@ -232,13 +272,39 @@ jobs:
             libgtk-3-dev \
             libayatana-appindicator3-dev
 
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.6
+
+      - name: Cache cargo registry & git
+        uses: actions/cache@v4
         with:
-          shared-key: gui-${{ matrix.target }}
-          workspaces: |
-            . -> target
-            cortex-gui/src-tauri -> target
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: cargo-registry-${{ needs.prepare.outputs.cache_key }}
+          restore-keys: |
+            cargo-registry-
+
+      - name: Cache cargo build (GUI)
+        uses: actions/cache@v4
+        with:
+          path: |
+            target/
+            cortex-gui/src-tauri/target/
+          key: cargo-release-gui-${{ matrix.target }}-${{ needs.prepare.outputs.cache_key }}
+          restore-keys: |
+            cargo-release-gui-${{ matrix.target }}-
+
+      - name: Cache pnpm
+        uses: actions/cache@v4
+        with:
+          path: |
+            cortex-gui/node_modules
+            ~/.local/share/pnpm/store
+          key: pnpm-${{ matrix.runner }}-${{ hashFiles('cortex-gui/pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-${{ matrix.runner }}-
 
       - name: Install frontend dependencies
         working-directory: cortex-gui
@@ -250,6 +316,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          RUSTFLAGS: "-Zthreads=16"
         with:
           projectPath: cortex-gui
           tauriScript: pnpm tauri
