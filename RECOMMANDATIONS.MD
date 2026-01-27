@@ -4,7 +4,8 @@ Ce document analyse en détail les fonctionnalités d'OpenAI Codex qui pourraien
 
 **Dernière mise à jour:** 2026-01-27  
 **Source:** Analyse du dépôt officiel OpenAI Codex (https://github.com/openai/codex)  
-**Version Codex analysée:** 0.90.0-alpha
+**Version Codex analysée:** Dernier commit du dépôt cloné le 2026-01-27  
+**Méthode d'analyse:** Git clone et analyse directe du code source Rust
 
 ---
 
@@ -13,19 +14,17 @@ Ce document analyse en détail les fonctionnalités d'OpenAI Codex qui pourraien
 1. [Vue d'Ensemble](#1-vue-densemble)
 2. [Comparaison Détaillée Codex vs Cortex-CLI](#2-comparaison-détaillée-codex-vs-cortex-cli)
 3. [Fonctionnalités Critiques Manquantes](#3-fonctionnalités-critiques-manquantes)
-4. [Système de Collaboration Multi-Agents](#4-système-de-collaboration-multi-agents)
-5. [Intégrations Modèles Locaux (OSS)](#5-intégrations-modèles-locaux-oss)
-6. [Sandbox macOS (Seatbelt)](#6-sandbox-macos-seatbelt)
-7. [Network Proxy Avancé](#7-network-proxy-avancé)
-8. [Shell Snapshot System](#8-shell-snapshot-system)
-9. [ThreadManager et Gestion des Sessions](#9-threadmanager-et-gestion-des-sessions)
-10. [Ghost Snapshot (Undo)](#10-ghost-snapshot-undo)
-11. [Fonctionnalités TUI Avancées](#11-fonctionnalités-tui-avancées)
-12. [Système de Feature Flags](#12-système-de-feature-flags)
-13. [Modes de Collaboration](#13-modes-de-collaboration)
-14. [Starlark Execution Policy](#14-starlark-execution-policy)
-15. [Priorités d'Implémentation](#15-priorités-dimplémentation)
-16. [Architecture Technique Détaillée](#16-architecture-technique-détaillée)
+4. [Network Proxy Avancé](#4-network-proxy-avancé)
+5. [Système de Collaboration Multi-Agents](#5-système-de-collaboration-multi-agents)
+6. [Shell Snapshot System](#6-shell-snapshot-system)
+7. [ThreadManager et Gestion des Sessions](#7-threadmanager-et-gestion-des-sessions)
+8. [TUI Backtracking System](#8-tui-backtracking-system)
+9. [Système de Feature Flags](#9-système-de-feature-flags)
+10. [Collaboration Modes](#10-collaboration-modes)
+11. [Starlark Execution Policy](#11-starlark-execution-policy)
+12. [Agent Control System](#12-agent-control-system)
+13. [Priorités d'Implémentation](#13-priorités-dimplémentation)
+14. [Architecture Technique Détaillée](#14-architecture-technique-détaillée)
 
 ---
 
@@ -35,94 +34,118 @@ Ce document analyse en détail les fonctionnalités d'OpenAI Codex qui pourraien
 
 | Aspect | OpenAI Codex | Cortex-CLI |
 |--------|--------------|------------|
-| **Focus** | Agent de coding intégré ChatGPT | Agent CLI modulaire |
-| **Architecture** | Monorepo avec crates spécialisés | Monorepo avec crates spécialisés |
+| **Focus** | Agent de coding léger terminal + IDE | Agent CLI modulaire |
+| **Architecture** | Monorepo Cargo workspace | Monorepo Cargo workspace |
 | **Langage** | Rust (Edition 2024) | Rust |
-| **TUI** | Ratatui (chatwidget 215KB+) | Ratatui + OpenTUI |
-| **Sandbox** | macOS + Linux + Windows | macOS + Linux + Windows |
+| **TUI** | Ratatui avec chatwidget avancé (216KB) | Ratatui + OpenTUI |
+| **Sandbox** | macOS (Seatbelt) + Linux (Landlock) + Windows | macOS + Linux + Windows |
 | **Modèles Locaux** | Ollama, LMStudio | Ollama, LMStudio |
+| **Build** | Cargo + Bazel | Cargo |
 
-### 1.2 Structure des Crates Codex (2026)
+### 1.2 Structure des Crates Codex (Analyse 2026)
 
 ```
-codex-rs/
-├── core/                    # Logique métier centrale (188KB codex.rs)
+codex-rs/                            # Workspace principal
+├── core/                            # Logique métier centrale
 │   ├── src/
-│   │   ├── thread_manager.rs     # Gestion multi-threads (19KB)
-│   │   ├── seatbelt.rs          # Sandbox macOS (24KB)
-│   │   ├── shell_snapshot.rs    # Capture état shell (24KB)
-│   │   ├── tools/handlers/collab.rs  # Multi-agent (43KB)
-│   │   ├── features.rs          # Feature flags (14KB)
+│   │   ├── codex.rs                 # Session principale (188KB)
+│   │   ├── thread_manager.rs        # Gestion multi-threads (19KB)
+│   │   ├── shell_snapshot.rs        # Capture état shell (24KB)
+│   │   ├── features.rs              # Feature flags (14KB)
+│   │   ├── agent/                   # Système de contrôle agents
+│   │   │   ├── control.rs           # AgentControl (18KB)
+│   │   │   ├── guards.rs            # Thread spawn guards (7KB)
+│   │   │   ├── role.rs              # AgentRole types (3.5KB)
+│   │   │   └── status.rs            # AgentStatus (0.8KB)
+│   │   ├── tools/handlers/
+│   │   │   ├── collab.rs            # Multi-agent handlers (43KB)
+│   │   │   └── ...
 │   │   └── ...
-├── ollama/                  # Client Ollama complet
-├── lmstudio/               # Client LMStudio
-├── network-proxy/          # Proxy réseau avec politiques (130KB+)
-│   ├── policy.rs           # Gestion des domaines (15KB)
-│   ├── http_proxy.rs       # Proxy HTTP (22KB)
-│   ├── runtime.rs          # Runtime du proxy (34KB)
-│   └── state.rs            # État et métriques (15KB)
-├── tui/                    # Interface terminal avancée (1MB+)
-│   ├── app.rs              # Application principale (120KB)
-│   ├── chatwidget.rs       # Widget chat (216KB)
-│   ├── app_backtrack.rs    # Historique navigation (27KB)
-│   ├── pager_overlay.rs    # Overlay scrollable (46KB)
-│   └── resume_picker.rs    # Sélection sessions (57KB)
-├── execpolicy/             # Politiques Starlark
-├── protocol/               # Types et événements partagés
-├── app-server/             # Serveur JSON-RPC pour IDE
-├── app-server-protocol/    # Protocole app-server
-└── mcp-server/             # Mode serveur MCP
+├── network-proxy/                   # Proxy réseau avec politiques
+│   ├── src/
+│   │   ├── policy.rs                # Gestion domaines (15KB)
+│   │   ├── runtime.rs               # Runtime du proxy (34KB)
+│   │   ├── http_proxy.rs            # Proxy HTTP (22KB)
+│   │   ├── state.rs                 # État et métriques (15KB)
+│   │   └── config.rs                # Configuration (13KB)
+├── tui/                             # Interface terminal avancée
+│   ├── src/
+│   │   ├── app.rs                   # Application principale (120KB)
+│   │   ├── chatwidget.rs            # Widget chat (216KB)
+│   │   ├── app_backtrack.rs         # Historique navigation (27KB)
+│   │   ├── collaboration_modes.rs   # Modes Plan/Code (2KB)
+│   │   └── ...
+├── execpolicy/                      # Politiques Starlark
+│   ├── src/
+│   │   ├── policy.rs                # Policy engine (4.5KB)
+│   │   ├── rule.rs                  # Rule definitions (4.7KB)
+│   │   └── parser.rs                # Parser (8KB)
+├── ollama/                          # Client Ollama
+├── lmstudio/                        # Client LMStudio
+├── protocol/                        # Types et événements partagés
+├── app-server/                      # Serveur JSON-RPC pour IDE
+├── mcp-server/                      # Mode serveur MCP
+└── ...
 ```
 
 ---
 
 ## 2. Comparaison Détaillée Codex vs Cortex-CLI
 
-### 2.1 Fonctionnalités Implémentées
+### 2.1 Fonctionnalités Équivalentes ✅
 
 | Fonctionnalité | Codex | Cortex-CLI | Notes |
 |----------------|:-----:|:----------:|-------|
-| **Sandbox Linux (Landlock)** | ✅ | ✅ | Équivalent |
-| **Sandbox macOS (Seatbelt)** | ✅ | ✅ | Cortex a une implémentation complète |
+| **Sandbox Linux (Landlock)** | ✅ | ✅ | Implémentations similaires |
+| **Sandbox macOS (Seatbelt)** | ✅ | ✅ | Cortex a une version complète |
 | **Sandbox Windows** | ✅ | ✅ | Restricted token |
-| **Client Ollama** | ✅ | ✅ | Équivalent |
-| **Client LMStudio** | ✅ | ✅ | Équivalent |
-| **TUI Ratatui** | ✅ | ✅ | Codex plus avancé |
-| **MCP Server** | ✅ | ✅ | Équivalent |
-| **MCP Client** | ✅ | ✅ | Équivalent |
-| **Session Resume** | ✅ | ✅ | Via cortex-resume |
-| **Code Review** | ✅ | ✅ | Via cortex-review |
-| **Apply Patch** | ✅ | ✅ | Via cortex-apply-patch |
-| **Ghost/Undo** | ✅ | ✅ | Via cortex-ghost |
-| **Rate Limiting** | ❌ | ✅ | Cortex uniquement |
-| **GUI Desktop** | ❌ | ✅ | Cortex a Tauri GUI |
+| **Client Ollama** | ✅ | ✅ | `cortex-ollama/` |
+| **Client LMStudio** | ✅ | ✅ | `cortex-lmstudio/` |
+| **TUI Ratatui** | ✅ | ✅ | Via `cortex-tui/` |
+| **MCP Server** | ✅ | ✅ | `cortex-mcp-server/` |
+| **MCP Client** | ✅ | ✅ | `cortex-mcp-client/` |
+| **Session Resume** | ✅ | ✅ | Via `cortex-resume/` |
+| **Code Review** | ✅ | ✅ | Via `cortex-review/` |
+| **Apply Patch** | ✅ | ✅ | Via `cortex-apply-patch/` |
+| **Ghost/Undo** | ✅ | ✅ | Via `cortex-ghost/` |
+| **Rate Limiting** | ❌ | ✅ | **Cortex uniquement** |
+| **GUI Desktop** | ❌ | ✅ | **Cortex a Tauri GUI** |
 
-### 2.2 Fonctionnalités Manquantes dans Cortex-CLI
+### 2.2 Fonctionnalités Manquantes dans Cortex-CLI ❌
 
 | Fonctionnalité | Codex | Cortex-CLI | Priorité |
 |----------------|:-----:|:----------:|:--------:|
 | **Network Proxy Avancé** | ✅ | ❌ | 🔴 Critique |
 | **Multi-Agent Collaboration** | ✅ | ❌ | 🔴 Critique |
 | **Shell Snapshot** | ✅ | ❌ | 🟠 Important |
-| **ThreadManager Complet** | ✅ | ❌ | 🟠 Important |
+| **ThreadManager CLI** | ✅ | ❌ | 🟠 Important |
 | **TUI Backtracking** | ✅ | ❌ | 🟡 Utile |
-| **Feature Flags Avancés** | ✅ | ⚠️ | 🟡 Utile |
+| **Feature Flags Avancés** | ✅ | ⚠️ Partiel | 🟡 Utile |
 | **Starlark Exec Policy** | ✅ | ❌ | 🟡 Utile |
 | **Collaboration Modes** | ✅ | ❌ | 🟡 Utile |
+| **Agent Control System** | ✅ | ❌ | 🟠 Important |
 | **Responses WebSocket** | ✅ | ❌ | 🟢 Optionnel |
-| **ChatGPT Connectors** | ✅ | ❌ | 🟢 Optionnel |
-| **Remote Compaction** | ✅ | ❌ | 🟢 Optionnel |
 
 ---
 
 ## 3. Fonctionnalités Critiques Manquantes
 
-### 3.1 Network Proxy Avancé ⚠️ CRITIQUE
+Les deux fonctionnalités les plus critiques manquantes dans Cortex-CLI sont:
 
-**Statut dans Cortex-CLI:** Non implémenté  
-**Impact:** Pas de contrôle fin du trafic réseau des agents
+1. **Network Proxy Avancé** - Contrôle fin du trafic réseau avec protection SSRF
+2. **Multi-Agent Collaboration** - Système complet pour orchestrer plusieurs agents
 
-#### Architecture Codex Network Proxy
+Ces deux systèmes sont décrits en détail dans les sections suivantes.
+
+---
+
+## 4. Network Proxy Avancé
+
+**Statut dans Cortex-CLI:** ❌ Non implémenté  
+**Impact:** Pas de contrôle fin du trafic réseau des agents  
+**Localisation Codex:** `codex-rs/network-proxy/`
+
+### 4.1 Architecture du Module
 
 ```
 codex-rs/network-proxy/
@@ -141,7 +164,7 @@ codex-rs/network-proxy/
 └── upstream.rs       # Connexions upstream (5.5KB)
 ```
 
-#### Implémentation Détaillée - policy.rs
+### 4.2 Implémentation - Host Validation (policy.rs)
 
 ```rust
 // codex-rs/network-proxy/src/policy.rs
@@ -156,13 +179,19 @@ impl Host {
         ensure!(!normalized.is_empty(), "host is empty");
         Ok(Self(normalized))
     }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
 }
 
 /// Returns true if the host is a loopback hostname or IP literal.
 pub fn is_loopback_host(host: &Host) -> bool {
     let host = host.as_str();
     let host = host.split_once('%').map(|(ip, _)| ip).unwrap_or(host);
-    if host == "localhost" { return true; }
+    if host == "localhost" {
+        return true;
+    }
     if let Ok(ip) = host.parse::<IpAddr>() {
         return ip.is_loopback();
     }
@@ -184,6 +213,7 @@ fn is_non_public_ipv4(ip: Ipv4Addr) -> bool {
         || ip.is_unspecified()
         || ip.is_multicast()
         || ip.is_broadcast()
+        || ipv4_in_cidr(ip, [0, 0, 0, 0], 8)       // "this network" (RFC 1122)
         || ipv4_in_cidr(ip, [100, 64, 0, 0], 10)   // CGNAT (RFC 6598)
         || ipv4_in_cidr(ip, [192, 0, 0, 0], 24)    // IETF Protocol
         || ipv4_in_cidr(ip, [192, 0, 2, 0], 24)    // TEST-NET-1
@@ -192,7 +222,11 @@ fn is_non_public_ipv4(ip: Ipv4Addr) -> bool {
         || ipv4_in_cidr(ip, [203, 0, 113, 0], 24)  // TEST-NET-3
         || ipv4_in_cidr(ip, [240, 0, 0, 0], 4)     // Reserved
 }
+```
 
+### 4.3 Domain Pattern Matching
+
+```rust
 /// Domain patterns for access control
 pub(crate) enum DomainPattern {
     Any,                        // "*" - tout autoriser
@@ -230,67 +264,152 @@ impl DomainPattern {
 }
 ```
 
-#### Configuration Réseau
+### 4.4 Network Mode Configuration
 
 ```rust
-// Modes de réseau
+// codex-rs/network-proxy/src/config.rs
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum NetworkMode {
-    Full,      // Tout autorisé
-    Limited,   // Méthodes sûres uniquement (GET, HEAD, OPTIONS)
-    Disabled,  // Aucun réseau
+    /// All HTTP methods allowed
+    Full,
+    /// Only safe methods (GET, HEAD, OPTIONS) allowed
+    Limited,
+    /// No network access
+    Disabled,
 }
 
 impl NetworkMode {
     pub fn allows_method(&self, method: &str) -> bool {
         match self {
             NetworkMode::Full => true,
-            NetworkMode::Limited => matches!(method.to_uppercase().as_str(), 
-                "GET" | "HEAD" | "OPTIONS"),
+            NetworkMode::Limited => matches!(
+                method.to_uppercase().as_str(), 
+                "GET" | "HEAD" | "OPTIONS"
+            ),
             NetworkMode::Disabled => false,
         }
     }
 }
 ```
 
-**Recommandation:** Créer `cortex-network-proxy/` avec:
-- Proxy HTTP/HTTPS transparent avec filtrage
-- Système de politiques de domaines avec wildcards
-- Protection SSRF complète (validation IP non-publiques)
-- Support des métriques et logging
-- Interface d'administration
-
----
-
-## 4. Système de Collaboration Multi-Agents
-
-**Statut dans Cortex-CLI:** Non implémenté  
-**Localisation Codex:** `core/src/tools/handlers/collab.rs` (43KB)
-
-### 4.1 Outils de Collaboration Disponibles
+### 4.5 Runtime State Management (runtime.rs)
 
 ```rust
-// Handlers disponibles dans Codex
-match tool_name.as_str() {
-    "spawn_agent" => spawn::handle(session, turn, call_id, arguments).await,
-    "send_input" => send_input::handle(session, turn, call_id, arguments).await,
-    "wait" => wait::handle(session, turn, call_id, arguments).await,
-    "close_agent" => close_agent::handle(session, turn, call_id, arguments).await,
+// codex-rs/network-proxy/src/runtime.rs
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HostBlockDecision {
+    Allowed,
+    Blocked(HostBlockReason),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HostBlockReason {
+    Denied,           // Explicitement refusé
+    NotAllowed,       // Pas dans la liste d'autorisation
+    NotAllowedLocal,  // Adresse locale/privée bloquée
+}
+
+impl NetworkProxyState {
+    pub async fn host_blocked(&self, host: &str, port: u16) -> Result<HostBlockDecision> {
+        // Decision order matters:
+        //  1) explicit deny always wins
+        //  2) local/private networking is opt-in (defense-in-depth)
+        //  3) allowlist is enforced when configured
+        
+        if deny_set.is_match(host_str) {
+            return Ok(HostBlockDecision::Blocked(HostBlockReason::Denied));
+        }
+
+        // DNS rebinding protection
+        if !allow_local_binding && host_resolves_to_non_public_ip(host_str, port).await {
+            return Ok(HostBlockDecision::Blocked(HostBlockReason::NotAllowedLocal));
+        }
+
+        if allowed_domains_empty || !is_allowlisted {
+            Ok(HostBlockDecision::Blocked(HostBlockReason::NotAllowed))
+        } else {
+            Ok(HostBlockDecision::Allowed)
+        }
+    }
 }
 ```
 
-### 4.2 spawn_agent - Création d'Agents Enfants
+### 4.6 Recommandation d'Implémentation
+
+**Créer `cortex-network-proxy/` avec:**
+
+1. **Policy Engine:**
+   - Système de patterns de domaines (wildcards `*`, `**`)
+   - Protection SSRF complète (validation IPs non-publiques)
+   - GlobSet pour matching efficace
+
+2. **Runtime:**
+   - Proxy HTTP/HTTPS transparent
+   - Modes réseau (Full, Limited, Disabled)
+   - Logging des requêtes bloquées
+
+3. **Configuration:**
+   - `allowed_domains: Vec<String>`
+   - `denied_domains: Vec<String>`
+   - `allow_local_binding: bool`
+   - `allow_unix_sockets: Vec<String>`
+
+---
+
+## 5. Système de Collaboration Multi-Agents
+
+**Statut dans Cortex-CLI:** ❌ Non implémenté  
+**Localisation Codex:** `core/src/tools/handlers/collab.rs` (43KB)
+
+### 5.1 Outils de Collaboration
+
+```rust
+// codex-rs/core/src/tools/handlers/collab.rs
+
+pub struct CollabHandler;
+
+impl ToolHandler for CollabHandler {
+    async fn handle(&self, invocation: ToolInvocation) -> Result<ToolOutput, FunctionCallError> {
+        match tool_name.as_str() {
+            "spawn_agent" => spawn::handle(session, turn, call_id, arguments).await,
+            "send_input" => send_input::handle(session, turn, call_id, arguments).await,
+            "wait" => wait::handle(session, turn, call_id, arguments).await,
+            "close_agent" => close_agent::handle(session, turn, call_id, arguments).await,
+            other => Err(FunctionCallError::RespondToModel(
+                format!("unsupported collab tool {other}")
+            )),
+        }
+    }
+}
+```
+
+### 5.2 spawn_agent - Création d'Agents Enfants
 
 ```rust
 #[derive(Debug, Deserialize)]
 struct SpawnAgentArgs {
     message: String,
-    agent_type: Option<AgentRole>,  // Default, Researcher, Coder, etc.
+    agent_type: Option<AgentRole>,
+}
+
+#[derive(Debug, Serialize)]
+struct SpawnAgentResult {
+    agent_id: String,
 }
 
 pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
     let args: SpawnAgentArgs = parse_arguments(&arguments)?;
     let agent_role = args.agent_type.unwrap_or(AgentRole::Default);
     let prompt = args.message;
+    
+    // Validation du prompt
+    if prompt.trim().is_empty() {
+        return Err(FunctionCallError::RespondToModel(
+            "Empty message can't be sent to an agent".to_string(),
+        ));
+    }
     
     // Vérification de la profondeur d'imbrication
     let session_source = turn.client.get_session_source();
@@ -301,21 +420,13 @@ pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
         ));
     }
     
-    // Événements de télémétrie
-    session.send_event(&turn, CollabAgentSpawnBeginEvent { 
-        call_id: call_id.clone(),
-        sender_thread_id: session.conversation_id,
-        prompt: prompt.clone(),
-    }.into()).await;
-    
     // Création de la configuration pour le nouvel agent
     let mut config = build_agent_spawn_config(
         &session.get_base_instructions().await, 
         turn.as_ref(), 
         child_depth
     )?;
-    agent_role.apply_to_config(&mut config)
-        .map_err(FunctionCallError::RespondToModel)?;
+    agent_role.apply_to_config(&mut config)?;
     
     // Spawn du nouvel agent
     let result = session.services.agent_control
@@ -327,19 +438,6 @@ pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
                 depth: child_depth,
             }))
         ).await;
-    
-    let (new_thread_id, status) = match &result {
-        Ok(thread_id) => (
-            Some(*thread_id),
-            session.services.agent_control.get_status(*thread_id).await
-        ),
-        Err(_) => (None, AgentStatus::NotFound),
-    };
-    
-    session.send_event(&turn, CollabAgentSpawnEndEvent { 
-        call_id, sender_thread_id: session.conversation_id,
-        new_thread_id, prompt, status
-    }.into()).await;
     
     let new_thread_id = result?;
     
@@ -353,7 +451,7 @@ pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
 }
 ```
 
-### 4.3 send_input - Communication Inter-Agents
+### 5.3 send_input - Communication Inter-Agents
 
 ```rust
 #[derive(Debug, Deserialize)]
@@ -369,18 +467,11 @@ pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
     let receiver_thread_id = agent_id(&args.id)?;
     let prompt = args.message;
     
-    if prompt.trim().is_empty() {
-        return Err(FunctionCallError::RespondToModel(
-            "Empty message can't be sent to an agent".to_string(),
-        ));
-    }
-    
     // Option d'interruption avant envoi
     if args.interrupt {
         session.services.agent_control
             .interrupt_agent(receiver_thread_id)
-            .await
-            .map_err(|err| collab_agent_error(receiver_thread_id, err))?;
+            .await?;
     }
     
     // Envoi du prompt
@@ -396,19 +487,19 @@ pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
 }
 ```
 
-### 4.4 wait - Attente de Complétion
+### 5.4 wait - Attente de Complétion
 
 ```rust
-#[derive(Debug, Deserialize)]
-struct WaitArgs {
-    ids: Vec<String>,        // IDs des agents à surveiller
-    timeout_ms: Option<i64>, // Timeout (min: 10s, max: 5min, défaut: 30s)
-}
-
 // Constantes de timeout
 pub(crate) const MIN_WAIT_TIMEOUT_MS: i64 = 10_000;    // 10 secondes
 pub(crate) const DEFAULT_WAIT_TIMEOUT_MS: i64 = 30_000; // 30 secondes
 pub(crate) const MAX_WAIT_TIMEOUT_MS: i64 = 300_000;   // 5 minutes
+
+#[derive(Debug, Deserialize)]
+struct WaitArgs {
+    ids: Vec<String>,        // IDs des agents à surveiller
+    timeout_ms: Option<i64>, // Timeout
+}
 
 #[derive(Debug, Serialize)]
 struct WaitResult {
@@ -419,7 +510,7 @@ struct WaitResult {
 pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
     let args: WaitArgs = parse_arguments(&arguments)?;
     
-    // Validation du timeout
+    // Validation et clamping du timeout
     let timeout_ms = args.timeout_ms.unwrap_or(DEFAULT_WAIT_TIMEOUT_MS);
     let timeout_ms = timeout_ms.clamp(MIN_WAIT_TIMEOUT_MS, MAX_WAIT_TIMEOUT_MS);
     
@@ -441,16 +532,8 @@ pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
         }
     }
     
-    // Attente avec timeout
-    let statuses = if !initial_final_statuses.is_empty() {
-        initial_final_statuses
-    } else {
-        let mut futures = FuturesUnordered::new();
-        for (id, rx) in status_rxs {
-            futures.push(wait_for_final_status(session, id, rx));
-        }
-        // ... attente avec deadline
-    };
+    // Attente avec timeout via FuturesUnordered
+    // ...
     
     Ok(ToolOutput::Function {
         content: serde_json::to_string(&WaitResult {
@@ -463,7 +546,7 @@ pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
 }
 ```
 
-### 4.5 close_agent - Fermeture d'Agent
+### 5.5 close_agent - Fermeture d'Agent
 
 ```rust
 pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
@@ -489,16 +572,16 @@ pub async fn handle(...) -> Result<ToolOutput, FunctionCallError> {
 }
 ```
 
-### 4.6 États d'Agent (AgentStatus)
+### 5.6 États d'Agent (AgentStatus)
 
 ```rust
 pub enum AgentStatus {
-    PendingInit,           // En cours d'initialisation
-    Running,               // En cours d'exécution
+    PendingInit,               // En cours d'initialisation
+    Running,                   // En cours d'exécution
     Completed(Option<String>), // Terminé avec message optionnel
-    Errored(String),       // Erreur avec message
-    Shutdown,              // Arrêté proprement
-    NotFound,              // Agent non trouvé
+    Errored(String),           // Erreur avec message
+    Shutdown,                  // Arrêté proprement
+    NotFound,                  // Agent non trouvé
 }
 
 impl AgentStatus {
@@ -513,250 +596,21 @@ impl AgentStatus {
 }
 ```
 
-**Recommandation pour Cortex-CLI:**
-1. Créer `cortex-collab/` avec les 4 handlers
-2. Implémenter `AgentControl` pour la gestion d'état
-3. Ajouter le support de la profondeur d'imbrication (max ~5 niveaux)
-4. Émettre des événements pour le monitoring/debugging
-5. Intégrer avec `cortex-agents/` existant
-
 ---
 
-## 5. Intégrations Modèles Locaux (OSS)
+## 6. Shell Snapshot System
 
-### 5.1 Client Ollama - Implémentation Codex
+**Statut dans Cortex-CLI:** ❌ Non implémenté  
+**Localisation Codex:** `core/src/shell_snapshot.rs` (24KB)
 
-**Note:** Cortex-CLI a déjà `cortex-ollama/` implémenté de manière similaire.
-
-```rust
-// codex-rs/ollama/src/client.rs
-
-pub struct OllamaClient {
-    client: reqwest::Client,
-    host_root: String,
-    uses_openai_compat: bool,
-}
-
-impl OllamaClient {
-    /// Vérifie qu'un serveur Ollama est accessible
-    pub async fn try_from_oss_provider(config: &Config) -> io::Result<Self> {
-        let provider = config.model_providers.get(OLLAMA_OSS_PROVIDER_ID)?;
-        Self::try_from_provider(provider).await
-    }
-    
-    /// Liste des modèles disponibles
-    pub async fn fetch_models(&self) -> io::Result<Vec<String>> {
-        let tags_url = format!("{}/api/tags", self.host_root);
-        let resp = self.client.get(tags_url).send().await?;
-        let val = resp.json::<JsonValue>().await?;
-        Ok(val.get("models")
-            .and_then(|m| m.as_array())
-            .map(|arr| arr.iter()
-                .filter_map(|v| v.get("name").and_then(|n| n.as_str()))
-                .map(str::to_string)
-                .collect())
-            .unwrap_or_default())
-    }
-    
-    /// Télécharge un modèle avec streaming de progression
-    pub async fn pull_model_stream(&self, model: &str) 
-        -> io::Result<BoxStream<'static, PullEvent>> 
-    {
-        let url = format!("{}/api/pull", self.host_root);
-        let resp = self.client
-            .post(url)
-            .json(&serde_json::json!({"model": model, "stream": true}))
-            .send().await?;
-        // ... stream parsing avec events
-    }
-    
-    /// Version du serveur
-    pub async fn fetch_version(&self) -> io::Result<Option<Version>> {
-        let version_url = format!("{}/api/version", self.host_root);
-        // ...
-    }
-}
-
-/// Events de progression du pull
-pub enum PullEvent {
-    Status(String),
-    ChunkProgress { completed: u64, total: u64, digest: String },
-    Success,
-    Error(String),
-}
-```
-
-### 5.2 Client LMStudio - Implémentation Codex
-
-```rust
-// codex-rs/lmstudio/src/client.rs
-
-pub struct LMStudioClient {
-    client: reqwest::Client,
-    base_url: String,
-}
-
-impl LMStudioClient {
-    pub async fn try_from_provider(config: &Config) -> std::io::Result<Self> {
-        let provider = config.model_providers.get(LMSTUDIO_OSS_PROVIDER_ID)?;
-        let base_url = provider.base_url.as_ref()?;
-        let client = Self { client, base_url: base_url.to_string() };
-        client.check_server().await?;
-        Ok(client)
-    }
-
-    pub async fn fetch_models(&self) -> io::Result<Vec<String>> {
-        let url = format!("{}/models", self.base_url);
-        let response = self.client.get(&url).send().await?;
-        let json: serde_json::Value = response.json().await?;
-        Ok(json["data"].as_array()?
-            .iter()
-            .filter_map(|model| model["id"].as_str())
-            .map(ToString::to_string)
-            .collect())
-    }
-
-    pub async fn load_model(&self, model: &str) -> io::Result<()> {
-        let url = format!("{}/responses", self.base_url);
-        let request_body = serde_json::json!({
-            "model": model,
-            "input": "",
-            "max_output_tokens": 1
-        });
-        self.client.post(&url).json(&request_body).send().await?;
-        Ok(())
-    }
-
-    pub async fn download_model(&self, model: &str) -> std::io::Result<()> {
-        let lms = Self::find_lms()?;
-        std::process::Command::new(&lms)
-            .args(["get", "--yes", model])
-            .stdout(std::process::Stdio::inherit())
-            .status()?;
-        Ok(())
-    }
-}
-```
-
-**Status Cortex:** ✅ Déjà implémenté dans `cortex-ollama/` et `cortex-lmstudio/`
-
----
-
-## 6. Sandbox macOS (Seatbelt)
-
-**Status Cortex:** ✅ Implémenté dans `cortex-sandbox/src/seatbelt.rs`
-
-### 6.1 Comparaison des Implémentations
-
-| Aspect | Codex | Cortex-CLI |
-|--------|-------|------------|
-| Génération dynamique SBPL | ✅ | ✅ |
-| Protection .git/.codex | ✅ | ❌ |
-| Escape SBPL injection | ✅ | ✅ |
-| Validation chemins sensibles | ✅ | ✅ |
-| Configuration réseau | ✅ | ✅ |
-
-### 6.2 Fonctionnalité Manquante - Protection .git/.codex
-
-Codex protège spécifiquement les répertoires `.git` et `.codex` dans les racines inscriptibles:
-
-```rust
-// codex-rs/core/src/seatbelt.rs
-
-fn create_seatbelt_command_args(
-    command: Vec<String>,
-    sandbox_policy: &SandboxPolicy,
-    sandbox_policy_cwd: &Path,
-) -> Vec<String> {
-    let writable_roots = sandbox_policy.get_writable_roots_with_cwd(sandbox_policy_cwd);
-    
-    for (index, wr) in writable_roots.iter().enumerate() {
-        if wr.read_only_subpaths.is_empty() {
-            // Pas de sous-chemins à exclure
-            writable_folder_policies.push(
-                format!("(subpath (param \"{root_param}\"))")
-            );
-        } else {
-            // Exclure .git et .codex avec require-not
-            let mut require_parts = vec![
-                format!("(subpath (param \"{root_param}\"))")
-            ];
-            for (subpath_index, ro) in wr.read_only_subpaths.iter().enumerate() {
-                let ro_param = format!("WRITABLE_ROOT_{index}_RO_{subpath_index}");
-                require_parts.push(
-                    format!("(require-not (subpath (param \"{ro_param}\")))")
-                );
-            }
-            writable_folder_policies.push(
-                format!("(require-all {} )", require_parts.join(" "))
-            );
-        }
-    }
-}
-```
-
-**Recommandation:** Ajouter la protection `.git`/`.cortex` dans `cortex-sandbox/src/seatbelt.rs`
-
----
-
-## 7. Network Proxy Avancé
-
-**Status Cortex:** ❌ Non implémenté
-
-### 7.1 Architecture Complète
-
-```
-┌──────────────────────────────────────────────────────────┐
-│                    Network Proxy                          │
-│  ┌────────────────┐  ┌─────────────┐  ┌───────────────┐  │
-│  │  http_proxy.rs │  │  policy.rs  │  │  runtime.rs   │  │
-│  │    (22KB)      │  │   (15KB)    │  │    (34KB)     │  │
-│  └────────────────┘  └─────────────┘  └───────────────┘  │
-│         │                   │                 │          │
-│         ▼                   ▼                 ▼          │
-│  ┌────────────────────────────────────────────────────┐  │
-│  │                    state.rs (15KB)                 │  │
-│  │  - Gestion des connexions actives                  │  │
-│  │  - Cache des politiques                            │  │
-│  │  - Métriques et statistiques                       │  │
-│  └────────────────────────────────────────────────────┘  │
-└──────────────────────────────────────────────────────────┘
-```
-
-### 7.2 Fonctionnalités Clés
-
-1. **Filtrage par domaine avec wildcards**
-   - `*` - tout autoriser
-   - `**.example.com` - apex + tous sous-domaines
-   - `*.example.com` - sous-domaines uniquement
-   - `example.com` - exact match
-
-2. **Protection SSRF**
-   - Blocage des IPs privées (10.x, 192.168.x, etc.)
-   - Blocage des IPs de loopback
-   - Blocage des plages réservées (CGNAT, TEST-NET, etc.)
-
-3. **Modes de réseau**
-   - `Full` - tout autorisé
-   - `Limited` - GET/HEAD/OPTIONS uniquement
-   - `Disabled` - aucun réseau
-
-**Recommandation:** Créer `cortex-network-proxy/` basé sur l'architecture Codex
-
----
-
-## 8. Shell Snapshot System
-
-**Status Cortex:** ❌ Non implémenté
-
-### 8.1 Concept
+### 6.1 Concept
 
 Capture l'état complet du shell (variables, fonctions, aliases, options) pour:
-- Restauration d'environnement entre sessions
-- Accélération des commandes (pas besoin de recharger .bashrc/.zshrc)
-- Continuité de travail
+- Restauration d'environnement entre commandes
+- Éviter le rechargement de `.bashrc`/`.zshrc` à chaque commande
+- Performance améliorée pour les sessions longues
 
-### 8.2 Implémentation Codex
+### 6.2 Implémentation Core
 
 ```rust
 // codex-rs/core/src/shell_snapshot.rs
@@ -782,49 +636,76 @@ impl ShellSnapshot {
         tokio::spawn(async move {
             let timer = otel_manager.start_timer("codex.shell_snapshot.duration_ms", &[]);
             let snapshot = ShellSnapshot::try_new(&codex_home, session_id, &shell).await;
+            let success = if snapshot.is_some() { "true" } else { "false" };
+            otel_manager.counter("codex.shell_snapshot", 1, &[("success", success)]);
             let _ = shell_snapshot_tx.send(snapshot.map(Arc::new));
         });
     }
 }
 ```
 
-### 8.3 Scripts de Capture par Shell
+### 6.3 Scripts de Capture par Shell
 
 **Zsh:**
 ```bash
 if [[ -n "$ZDOTDIR" ]]; then rc="$ZDOTDIR/.zshrc"; else rc="$HOME/.zshrc"; fi
 [[ -r "$rc" ]] && . "$rc"
 print '# Snapshot file'
+print '# Unset all aliases to avoid conflicts with functions'
+print 'unalias -a 2>/dev/null || true'
 print '# Functions'
 functions
 setopt | sed 's/^/setopt /'
 alias -L
-export -p | awk '...'
+export -p | awk '...'  # Filtered exports
 ```
 
 **Bash:**
 ```bash
 if [ -z "$BASH_ENV" ] && [ -r "$HOME/.bashrc" ]; then . "$HOME/.bashrc"; fi
 echo '# Snapshot file'
-declare -f  # Functions
-set -o | awk '$2=="on"{print $1}' | xargs -I{} echo "set -o {}"
+echo '# Functions'
+declare -f
+bash_opts=$(set -o | awk '$2=="on"{print $1}')
+printf 'set -o %s\n' $bash_opts
 alias -p
-export -p | awk '...'
+export -p | awk '...'  # Filtered exports
 ```
 
-**Recommandation:** Créer `cortex-shell-snapshot/` avec support Zsh/Bash/Sh
+### 6.4 Variables Exclues
+
+```rust
+const EXCLUDED_EXPORT_VARS: &[&str] = &["PWD", "OLDPWD"];
+```
+
+### 6.5 Nettoyage Automatique
+
+```rust
+/// Removes shell snapshots that either lack a matching session rollout file or
+/// whose rollouts have not been updated within the retention window.
+pub async fn cleanup_stale_snapshots(
+    codex_home: &Path, 
+    active_session_id: ThreadId
+) -> Result<()> {
+    // ...
+    if now.duration_since(modified).ok()
+        .is_some_and(|age| age >= SNAPSHOT_RETENTION)
+    {
+        remove_snapshot_file(&path).await;
+    }
+}
+```
 
 ---
 
-## 9. ThreadManager et Gestion des Sessions
+## 7. ThreadManager et Gestion des Sessions
 
-**Status Cortex:** Partiel (GUI uniquement)
+**Statut dans Cortex-CLI:** Partiel (GUI uniquement)  
+**Localisation Codex:** `core/src/thread_manager.rs` (19KB)
 
-### 9.1 Architecture Codex
+### 7.1 Architecture
 
 ```rust
-// codex-rs/core/src/thread_manager.rs
-
 pub struct ThreadManager {
     state: Arc<ThreadManagerState>,
 }
@@ -839,7 +720,7 @@ struct ThreadManagerState {
 }
 ```
 
-### 9.2 Opérations Principales
+### 7.2 Opérations Principales
 
 ```rust
 impl ThreadManager {
@@ -848,14 +729,18 @@ impl ThreadManager {
     
     /// Reprendre depuis un fichier rollout
     pub async fn resume_thread_from_rollout(
-        &self, config: Config, rollout_path: PathBuf,
+        &self, 
+        config: Config, 
+        rollout_path: PathBuf,
         auth_manager: Arc<AuthManager>,
     ) -> CodexResult<NewThread>;
     
     /// Fork d'un thread existant à une position donnée
     pub async fn fork_thread(
-        &self, nth_user_message: usize,
-        config: Config, path: PathBuf,
+        &self, 
+        nth_user_message: usize,
+        config: Config, 
+        path: PathBuf,
     ) -> CodexResult<NewThread>;
     
     /// Supprimer et fermer tous les threads
@@ -866,15 +751,15 @@ impl ThreadManager {
 }
 ```
 
-### 9.3 Fork avec Troncature
+### 7.3 Fork avec Troncature
 
 ```rust
-/// Tronque l'historique avant le n-ième message utilisateur
+/// Return a prefix of items by cutting strictly before the nth user message
 fn truncate_before_nth_user_message(
     history: InitialHistory, 
     n: usize
 ) -> InitialHistory {
-    let items = history.get_rollout_items();
+    let items: Vec<RolloutItem> = history.get_rollout_items();
     let rolled = truncation::truncate_rollout_before_nth_user_message_from_start(&items, n);
     
     if rolled.is_empty() {
@@ -885,118 +770,163 @@ fn truncate_before_nth_user_message(
 }
 ```
 
-**Recommandation:** Extraire la logique de `cortex-gui/src-tauri/src/ai/thread.rs` vers un crate partagé
-
 ---
 
-## 10. Ghost Snapshot (Undo)
+## 8. TUI Backtracking System
 
-**Status Cortex:** ✅ Implémenté dans `cortex-ghost/`
+**Statut dans Cortex-CLI:** ❌ Non implémenté  
+**Localisation Codex:** `tui/src/app_backtrack.rs` (27KB)
 
-### Configuration Codex
+### 8.1 Concept
 
-```toml
-[ghost_snapshot]
-ignore_large_untracked_files = 1048576  # 1MB
-ignore_large_untracked_dirs = 100       # fichiers
-disable_warnings = false
-```
+Permet de naviguer dans l'historique de la conversation et de revenir à un état précédent (undo granulaire).
 
----
-
-## 11. Fonctionnalités TUI Avancées
-
-### 11.1 Backtracking (app_backtrack.rs - 27KB)
-
-**Status Cortex:** ❌ Non implémenté
-
-Permet de naviguer dans l'historique de la conversation et de revenir à un état précédent.
+### 8.2 État du Backtracking
 
 ```rust
-// Fonctionnalités de backtracking
-- Navigation dans l'historique des messages
-- Sélection d'un point de restauration
-- Fork à partir d'un message passé
-- Visualisation de l'état à chaque point
+#[derive(Default)]
+pub(crate) struct BacktrackState {
+    /// True when Esc has primed backtrack mode
+    pub(crate) primed: bool,
+    
+    /// Session id of the base thread
+    pub(crate) base_id: Option<ThreadId>,
+    
+    /// Index of the currently highlighted user message
+    pub(crate) nth_user_message: usize,
+    
+    /// True when transcript overlay shows backtrack preview
+    pub(crate) overlay_preview_active: bool,
+    
+    /// Pending rollback awaiting confirmation
+    pub(crate) pending_rollback: Option<PendingBacktrackRollback>,
+}
 ```
 
-### 11.2 Pager Overlay (pager_overlay.rs - 46KB)
+### 8.3 Sélection et Rollback
 
-**Status Cortex:** ⚠️ Partiel
+```rust
+#[derive(Debug, Clone)]
+pub(crate) struct BacktrackSelection {
+    pub(crate) nth_user_message: usize,
+    pub(crate) prefill: String,
+    pub(crate) text_elements: Vec<TextElement>,
+    pub(crate) local_image_paths: Vec<PathBuf>,
+}
 
-Affichage plein écran pour le contenu long avec scroll, syntax highlighting, et raccourcis.
+impl App {
+    pub(crate) fn apply_backtrack_rollback(&mut self, selection: BacktrackSelection) {
+        let user_total = user_count(&self.transcript_cells);
+        if user_total == 0 {
+            return;
+        }
 
-### 11.3 Resume Picker (resume_picker.rs - 57KB)
+        let num_turns = user_total.saturating_sub(selection.nth_user_message);
+        let num_turns = u32::try_from(num_turns).unwrap_or(u32::MAX);
+        
+        // Submit rollback operation
+        self.chat_widget.submit_op(Op::ThreadRollback { num_turns });
+        
+        // Prefill composer with selected message
+        self.chat_widget.set_composer_text(
+            selection.prefill, 
+            selection.text_elements, 
+            selection.local_image_paths
+        );
+    }
+}
+```
 
-**Status Cortex:** ✅ Via cortex-resume
+### 8.4 Navigation Clavier
 
-Interface pour sélectionner une session à reprendre avec preview et filtrage.
-
-### 11.4 Model Migration (model_migration.rs - 18KB)
-
-**Status Cortex:** ❌ Non implémenté
-
-Interface pour migrer entre versions de modèles avec prompts appropriés et warnings.
-
-### 11.5 Chat Widget Avancé (chatwidget.rs - 216KB)
-
-**Status Cortex:** ⚠️ Implémentation plus légère
-
-Fonctionnalités Codex:
-- Markdown streaming avec syntax highlighting
-- Rendu de diff côte à côte
-- Wrapping de texte en direct
-- Intégration éditeur externe
-- Détection de paste burst (terminaux sans bracketed paste)
-- Shimmer animations pendant le chargement
+| Touche | Action |
+|--------|--------|
+| `Esc` (1x) | Prime le mode backtrack |
+| `Esc` (2x) | Ouvre l'overlay transcript avec sélection |
+| `←` / `Esc` | Sélectionne le message précédent |
+| `→` | Sélectionne le message suivant |
+| `Enter` | Confirme le rollback |
 
 ---
 
-## 12. Système de Feature Flags
+## 9. Système de Feature Flags
 
-**Status Cortex:** ⚠️ Basique
+**Statut dans Cortex-CLI:** ⚠️ Partiel  
+**Localisation Codex:** `core/src/features.rs` (14KB)
 
-### 12.1 Features Codex (2026)
+### 9.1 Définition des Features
 
 ```rust
-// codex-rs/core/src/features.rs
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Stage {
+    /// Still under development, not for external use
+    UnderDevelopment,
+    /// Available through /experimental menu
+    Experimental {
+        name: &'static str,
+        menu_description: &'static str,
+        announcement: &'static str,
+    },
+    /// Stable feature
+    Stable,
+    /// Deprecated feature
+    Deprecated,
+    /// Removed but kept for compatibility
+    Removed,
+}
 
 pub enum Feature {
     // Stable
-    GhostCommit,           // Système d'undo
-    ShellTool,             // Outil shell par défaut
+    GhostCommit,
+    ShellTool,
+    WebSearchRequest,
 
     // Experimental
     UnifiedExec,           // PTY unifié pour commandes longues
-    ApplyPatchFreeform,    // Patch freeform
-    WebSearchRequest,      // Recherche web live
-    WebSearchCached,       // Recherche web cachée
-    ExecPolicy,            // Politiques Starlark
-    WindowsSandbox,        // Sandbox Windows
-    WindowsSandboxElevated, // Pipeline élevé Windows
-    RemoteCompaction,      // Compaction distante
-    RemoteModels,          // Modèles distants
     ShellSnapshot,         // Capture état shell
-    ChildAgentsMd,         // Instructions agents enfants
-    PowershellUtf8,        // UTF-8 Powershell
-    EnableRequestCompression, // Compression zstd
-    Collab,                // Outils collaboration
-    Connectors,            // ChatGPT apps
-    Steer,                 // Mode steer
-    CollaborationModes,    // Modes Plan/Code/Pair/Execute
+    Steer,                 // Mode steer (Enter submit immédiat)
+    
+    // Under Development
+    ApplyPatchFreeform,
+    WebSearchCached,
+    ExecPolicy,
+    WindowsSandbox,
+    RemoteCompaction,
+    Collab,                // Multi-agent
+    CollaborationModes,    // Plan/Code/Pair/Execute
     ResponsesWebsockets,   // WebSocket transport
-}
-
-pub enum Stage {
-    UnderDevelopment,      // En développement
-    Experimental { name, menu_description, announcement },
-    Stable,                // Stable
-    Deprecated,            // Déprécié
-    Removed,               // Supprimé mais gardé pour compat
 }
 ```
 
-### 12.2 Système de Configuration
+### 9.2 Spécifications des Features
+
+```rust
+pub const FEATURES: &[FeatureSpec] = &[
+    FeatureSpec {
+        id: Feature::UnifiedExec,
+        key: "unified_exec",
+        stage: Stage::Experimental {
+            name: "Background terminal",
+            menu_description: "Run long-running terminal commands in background.",
+            announcement: "NEW! Try Background terminals. Enable in /experimental!",
+        },
+        default_enabled: false,
+    },
+    FeatureSpec {
+        id: Feature::ShellSnapshot,
+        key: "shell_snapshot",
+        stage: Stage::Experimental {
+            name: "Shell snapshot",
+            menu_description: "Snapshot shell to avoid re-running login scripts.",
+            announcement: "NEW! Shell snapshotting for faster Codex. Enable in /experimental!",
+        },
+        default_enabled: false,
+    },
+    // ...
+];
+```
+
+### 9.3 Configuration et Application
 
 ```rust
 impl Features {
@@ -1007,20 +937,20 @@ impl Features {
     ) -> Self {
         let mut features = Features::with_defaults();
         
-        // Appliquer legacy toggles
+        // Apply legacy toggles
         base_legacy.apply(&mut features);
         
-        // Appliquer features map
+        // Apply features map from config
         if let Some(base_features) = cfg.features.as_ref() {
             features.apply_map(&base_features.entries);
         }
         
-        // Appliquer profile
+        // Apply profile-specific features
         if let Some(profile_features) = config_profile.features.as_ref() {
             features.apply_map(&profile_features.entries);
         }
         
-        // Appliquer overrides CLI
+        // Apply CLI overrides
         overrides.apply(&mut features);
         
         features
@@ -1028,97 +958,218 @@ impl Features {
 }
 ```
 
-**Recommandation:** Enrichir le système de features de cortex-cli avec:
-- Stages (experimental, stable, deprecated)
-- Menu `/experimental` dans TUI
-- Métriques d'usage
-
 ---
 
-## 13. Modes de Collaboration
+## 10. Collaboration Modes
 
-**Status Cortex:** ❌ Non implémenté
+**Statut dans Cortex-CLI:** ❌ Non implémenté  
+**Localisation Codex:** `tui/src/collaboration_modes.rs` (2KB)
 
-### 13.1 Modes Disponibles
+### 10.1 Modes Disponibles
 
 ```rust
-pub enum CollaborationModeMask {
-    Plan,           // Mode planification
-    Code,           // Mode codage
+pub enum ModeKind {
+    Plan,            // Mode planification
+    Code,            // Mode codage (default)
     PairProgramming, // Mode pair programming
-    Execute,        // Mode exécution
+    Execute,         // Mode exécution
 }
 ```
 
-Chaque mode ajuste:
-- Les instructions système
-- Les outils disponibles
-- Le niveau d'approbation requis
-- Le comportement de l'agent
+### 10.2 Helpers TUI
 
----
+```rust
+pub(crate) fn presets_for_tui(models_manager: &ModelsManager) -> Vec<CollaborationModeMask> {
+    models_manager
+        .list_collaboration_modes()
+        .into_iter()
+        .filter(|mask| mask.mode.is_some_and(is_tui_mode))
+        .collect()
+}
 
-## 14. Starlark Execution Policy
-
-**Status Cortex:** ❌ Non implémenté
-
-### 14.1 Concept
-
-Politiques d'exécution définies en Starlark pour contrôle fin des commandes:
-
-```starlark
-# Exemple de politique
-def check_command(cmd):
-    if cmd.program == "rm" and "-rf" in cmd.args:
-        return deny("dangerous rm command")
-    if cmd.program == "curl" and not cmd.args[0].startswith("https://"):
-        return deny("only HTTPS allowed")
-    return allow()
+pub(crate) fn next_mask(
+    models_manager: &ModelsManager,
+    current: Option<&CollaborationModeMask>,
+) -> Option<CollaborationModeMask> {
+    let presets = filtered_presets(models_manager);
+    let current_kind = current.and_then(|mask| mask.mode);
+    let next_index = presets
+        .iter()
+        .position(|mask| mask.mode == current_kind)
+        .map_or(0, |idx| (idx + 1) % presets.len());
+    presets.get(next_index).cloned()
+}
 ```
 
-**Localisation:** `codex-rs/execpolicy/`
+---
+
+## 11. Starlark Execution Policy
+
+**Statut dans Cortex-CLI:** ❌ Non implémenté  
+**Localisation Codex:** `execpolicy/src/` 
+
+### 11.1 Architecture
+
+```rust
+// execpolicy/src/policy.rs
+
+pub struct Policy {
+    rules_by_program: MultiMap<String, RuleRef>,
+}
+
+impl Policy {
+    pub fn check<F>(&self, cmd: &[String], heuristics_fallback: &F) -> Evaluation
+    where
+        F: Fn(&[String]) -> Decision,
+    {
+        let matched_rules = self.matches_for_command(cmd, Some(heuristics_fallback));
+        Evaluation::from_matches(matched_rules)
+    }
+}
+```
+
+### 11.2 Décisions
+
+```rust
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+pub enum Decision {
+    Allow,
+    AskUser,
+    Deny,
+}
+```
+
+### 11.3 Pattern Matching
+
+```rust
+pub struct PrefixPattern {
+    first: Arc<str>,
+    rest: Arc<[PatternToken]>,
+}
+
+pub enum PatternToken {
+    Single(String),
+    Glob(String),
+}
+```
 
 ---
 
-## 15. Priorités d'Implémentation
+## 12. Agent Control System
+
+**Statut dans Cortex-CLI:** ❌ Non implémenté  
+**Localisation Codex:** `core/src/agent/control.rs` (18KB)
+
+### 12.1 Architecture
+
+```rust
+#[derive(Clone, Default)]
+pub(crate) struct AgentControl {
+    manager: Weak<ThreadManagerState>,
+    state: Arc<Guards>,
+}
+
+impl AgentControl {
+    pub(crate) async fn spawn_agent(
+        &self,
+        config: Config,
+        prompt: String,
+        session_source: Option<SessionSource>,
+    ) -> CodexResult<ThreadId> {
+        let state = self.upgrade()?;
+        let reservation = self.state.reserve_spawn_slot(config.agent_max_threads)?;
+        
+        let new_thread = state.spawn_new_thread_with_source(
+            config, 
+            self.clone(), 
+            session_source
+        ).await?;
+        
+        reservation.commit(new_thread.thread_id);
+        state.notify_thread_created(new_thread.thread_id);
+        self.send_prompt(new_thread.thread_id, prompt).await?;
+        
+        Ok(new_thread.thread_id)
+    }
+    
+    pub(crate) async fn send_prompt(
+        &self,
+        agent_id: ThreadId,
+        prompt: String,
+    ) -> CodexResult<String> {
+        let state = self.upgrade()?;
+        state.send_op(agent_id, Op::UserInput { 
+            items: vec![UserInput::Text { text: prompt, text_elements: Vec::new() }],
+            final_output_json_schema: None,
+        }).await
+    }
+    
+    pub(crate) async fn interrupt_agent(&self, agent_id: ThreadId) -> CodexResult<String>;
+    pub(crate) async fn shutdown_agent(&self, agent_id: ThreadId) -> CodexResult<String>;
+    pub(crate) async fn get_status(&self, agent_id: ThreadId) -> AgentStatus;
+    pub(crate) async fn subscribe_status(&self, agent_id: ThreadId) 
+        -> CodexResult<watch::Receiver<AgentStatus>>;
+}
+```
+
+### 12.2 Guards pour Limites
+
+```rust
+// core/src/agent/guards.rs
+
+pub(crate) const MAX_THREAD_SPAWN_DEPTH: i32 = 5;
+
+pub(crate) fn exceeds_thread_spawn_depth_limit(depth: i32) -> bool {
+    depth > MAX_THREAD_SPAWN_DEPTH
+}
+
+pub(crate) fn next_thread_spawn_depth(session_source: &SessionSource) -> i32 {
+    match session_source {
+        SessionSource::SubAgent(SubAgentSource::ThreadSpawn { depth, .. }) => depth + 1,
+        _ => 1,
+    }
+}
+```
+
+---
+
+## 13. Priorités d'Implémentation
 
 ### 🔴 Priorité 1 - Critique
 
-| Fonctionnalité | Effort | Impact | Justification |
+| Fonctionnalité | Effort | Impact | Crate à Créer |
 |---------------|--------|--------|---------------|
-| Network Proxy Avancé | Élevé | Élevé | Isolation réseau fine |
-| Multi-Agent Collaboration | Élevé | Élevé | Workflows complexes |
+| **Network Proxy Avancé** | Élevé | Élevé | `cortex-network-proxy/` |
+| **Multi-Agent Collaboration** | Élevé | Élevé | `cortex-collab/` |
+| **Agent Control System** | Moyen | Élevé | Intégrer dans `cortex-agents/` |
 
 ### 🟠 Priorité 2 - Important
 
-| Fonctionnalité | Effort | Impact | Justification |
-|---------------|--------|--------|---------------|
-| Shell Snapshots | Moyen | Moyen | Performance et UX |
-| ThreadManager CLI | Moyen | Moyen | Gestion sessions améliorée |
-| Protection .git Seatbelt | Bas | Moyen | Sécurité renforcée |
+| Fonctionnalité | Effort | Impact | Notes |
+|---------------|--------|--------|-------|
+| **Shell Snapshots** | Moyen | Moyen | `cortex-shell-snapshot/` |
+| **ThreadManager CLI** | Moyen | Moyen | Extraire de `cortex-gui/` |
 
 ### 🟡 Priorité 3 - Améliorations
 
-| Fonctionnalité | Effort | Impact | Justification |
-|---------------|--------|--------|---------------|
-| TUI Backtracking | Moyen | Moyen | Navigation conversations |
-| Feature Flags Avancés | Moyen | Bas | Gestion rollout |
-| Starlark Exec Policy | Élevé | Moyen | Contrôle fin commandes |
-| Collaboration Modes | Moyen | Moyen | UX améliorée |
+| Fonctionnalité | Effort | Impact | Notes |
+|---------------|--------|--------|-------|
+| **TUI Backtracking** | Moyen | Moyen | Ajouter à `cortex-tui/` |
+| **Feature Flags Avancés** | Moyen | Bas | Enrichir système existant |
+| **Starlark Exec Policy** | Élevé | Moyen | `cortex-execpolicy/` |
+| **Collaboration Modes** | Moyen | Moyen | Plan/Code/Pair/Execute |
 
 ### 🟢 Priorité 4 - Optionnel
 
-| Fonctionnalité | Effort | Impact | Justification |
-|---------------|--------|--------|---------------|
-| Responses WebSocket | Moyen | Bas | Performance streaming |
-| ChatGPT Connectors | Moyen | Bas | Intégration ChatGPT |
-| Remote Compaction | Bas | Bas | Optimisation tokens |
+| Fonctionnalité | Effort | Impact |
+|---------------|--------|--------|
+| Responses WebSocket | Moyen | Bas |
 
 ---
 
-## 16. Architecture Technique Détaillée
+## 14. Architecture Technique Détaillée
 
-### 16.1 Schéma d'Intégration Proposé
+### 14.1 Schéma d'Intégration Proposé
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -1139,24 +1190,24 @@ def check_command(cmd):
 │  │  └─────────────────────┘  └────────────────────────┘       │  │
 │  │                                                             │  │
 │  │  ┌─────────────────────┐  ┌────────────────────────┐       │  │
-│  │  │cortex-collab        │  │cortex-starlark-policy  │       │  │
+│  │  │cortex-collab        │  │cortex-execpolicy       │       │  │
 │  │  └─────────────────────┘  └────────────────────────┘       │  │
 │  └────────────────────────────────────────────────────────────┘  │
 │                                                                   │
 │  ┌────────────────────────────────────────────────────────────┐  │
 │  │                   Crates Existants à Améliorer              │  │
 │  │  ┌───────────────┐  ┌────────────────┐  ┌───────────────┐  │  │
-│  │  │cortex-sandbox │  │cortex-features │  │cortex-tui     │  │  │
-│  │  │(+ .git prot.) │  │(+ stages)      │  │(+ backtrack)  │  │  │
+│  │  │cortex-tui     │  │cortex-agents   │  │cortex-sandbox │  │  │
+│  │  │(+ backtrack)  │  │(+ control)     │  │               │  │  │
 │  │  └───────────────┘  └────────────────┘  └───────────────┘  │  │
 │  └────────────────────────────────────────────────────────────┘  │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-### 16.2 Nouvelles Dépendances Suggérées
+### 14.2 Dépendances Suggérées
 
 ```toml
-# Cargo.toml additions
+# Cargo.toml - Nouvelles dépendances workspace
 
 [workspace.dependencies]
 # Pour Network Proxy
@@ -1166,32 +1217,32 @@ hyper-util = "0.1"
 
 # Pour Starlark Policy
 starlark = "0.13.0"
+multimap = "0.10.0"
 
-# Pour Shell Snapshot (déjà présent via autres crates)
-# tokio, tempfile, etc.
+# Pour Shell Snapshot (déjà présent)
+tokio = { version = "1", features = ["process", "fs"] }
 ```
 
-### 16.3 Tests Recommandés
+### 14.3 Tests Recommandés
 
-1. **Network Proxy:**
-   - Test de filtrage par domaine
-   - Test de protection SSRF
-   - Test des modes réseau
+**Network Proxy:**
+- Test filtrage par pattern de domaine
+- Test protection SSRF (IPs privées)
+- Test modes réseau (Full/Limited/Disabled)
+- Test DNS rebinding protection
 
-2. **Multi-Agent:**
-   - Test de profondeur d'imbrication
-   - Test de timeout wait
-   - Test de communication inter-agents
-   - Test de fermeture propre
+**Multi-Agent:**
+- Test profondeur d'imbrication (max 5)
+- Test timeout wait (min 10s, max 5min)
+- Test communication inter-agents
+- Test fermeture propre (shutdown)
+- Test guards pour limites de threads
 
-3. **Shell Snapshot:**
-   - Test de capture Zsh/Bash/Sh
-   - Test de validation de snapshot
-   - Test de nettoyage automatique
-
-4. **Seatbelt:**
-   - Test de protection .git/.cortex
-   - Test d'injection SBPL
+**Shell Snapshot:**
+- Test capture Zsh/Bash/Sh
+- Test validation de snapshot
+- Test nettoyage automatique (7 jours)
+- Test variables exclues (PWD, OLDPWD)
 
 ---
 
@@ -1199,28 +1250,30 @@ starlark = "0.13.0"
 
 L'intégration de ces fonctionnalités de Codex dans cortex-cli permettrait:
 
-1. **Sécurité renforcée** avec le network proxy avancé et la protection .git
+1. **Sécurité renforcée** avec le network proxy avancé et protection SSRF
 2. **Workflows avancés** avec le système multi-agents complet
 3. **Meilleure UX** avec shell snapshots et TUI backtracking
 4. **Contrôle fin** avec les politiques Starlark
-5. **Gestion sessions améliorée** avec ThreadManager partagé
+5. **Gestion sessions améliorée** avec ThreadManager et AgentControl
 
 ### Prochaines Étapes Recommandées
 
 1. **Court terme (1-2 semaines):**
-   - Ajouter protection .git/.cortex dans seatbelt
-   - Créer structure `cortex-collab/`
+   - Implémenter AgentControl dans `cortex-agents/`
+   - Créer structure de base `cortex-collab/`
 
 2. **Moyen terme (1-2 mois):**
    - Implémenter network proxy complet
-   - Finaliser système multi-agents
+   - Finaliser système multi-agents avec les 4 outils
+   - Ajouter shell snapshots
 
 3. **Long terme (3+ mois):**
-   - Shell snapshots
+   - TUI backtracking complet
    - Starlark exec policies
-   - TUI backtracking
+   - Collaboration modes (Plan/Code/Pair/Execute)
 
 ---
 
-*Document généré à partir de l'analyse du code source OpenAI Codex (https://github.com/openai/codex)*  
-*Commit analysé: HEAD du 2026-01-27*
+*Document généré à partir de l'analyse directe du code source OpenAI Codex*  
+*Repository: https://github.com/openai/codex*  
+*Clone et analyse effectués le 2026-01-27*
