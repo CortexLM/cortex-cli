@@ -76,8 +76,8 @@ export function ProfileManager() {
     }
   };
 
-  const handleExport = (profileId: string) => {
-    const json = profiles.exportProfile(profileId);
+  const handleExport = async (profileId: string) => {
+    const json = await profiles.exportProfile(profileId);
     if (json) {
       const profile = profiles.profiles().find((p) => p.id === profileId);
       const filename = `profile-${profile?.name || "export"}-${Date.now()}.json`;
@@ -104,7 +104,7 @@ export function ProfileManager() {
 
       try {
         const text = await file.text();
-        const result = profiles.importProfile(text);
+        const result = await profiles.importProfile(text);
         if (result.success && result.profile) {
           setImportSuccess(`Imported profile: ${result.profile.name}`);
         } else {
@@ -136,8 +136,10 @@ export function ProfileManager() {
     setShowIconPicker(null);
   };
 
-  const formatDate = (timestamp: number): string => {
-    const date = new Date(timestamp);
+  const formatDate = (dateOrTimestamp: Date | number): string => {
+    const date = typeof dateOrTimestamp === 'number' 
+      ? new Date(dateOrTimestamp) 
+      : dateOrTimestamp;
     return date.toLocaleDateString(undefined, {
       year: "numeric",
       month: "short",
@@ -437,8 +439,14 @@ export function ProfileManager() {
       <Show when={showCreateModal()}>
         <CreateProfileModal
           onClose={() => setShowCreateModal(false)}
-          onCreate={(name, icon, copyFromCurrent) => {
-            profiles.createProfile(name, icon, copyFromCurrent);
+          onCreate={async (name, icon, copyFromCurrent) => {
+            // Create profile (optionally copying from current active profile)
+            const copyFromId = copyFromCurrent ? profiles.activeProfileId() : undefined;
+            const newProfile = await profiles.createProfile(name, copyFromId ?? undefined);
+            // Set the icon if specified
+            if (icon && newProfile?.id) {
+              await profiles.setProfileIcon(newProfile.id, icon);
+            }
             setShowCreateModal(false);
           }}
           icons={profiles.getAvailableIcons()}

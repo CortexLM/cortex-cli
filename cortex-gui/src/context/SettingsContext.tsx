@@ -1051,15 +1051,16 @@ const SettingsContext = createContext<SettingsContextValue>();
  * Deep merge two objects with proper type safety.
  * Source values override target values, with recursive merging for nested objects.
  * @param target - The base object to merge into
- * @param source - The object with values to merge (can be partial)
+ * @param source - The object with values to merge (can be partial or PartialCortexSettings)
  * @returns A new merged object of type T
  */
-function deepMerge<T extends object>(target: T, source: Partial<T>): T {
+function deepMerge<T extends object>(target: T, source: Partial<T> | PartialCortexSettings): T {
   const result = { ...target };
+  const sourceRecord = source as Record<string, unknown>;
   
   for (const key in source) {
     if (Object.prototype.hasOwnProperty.call(source, key)) {
-      const sourceValue = source[key as keyof T];
+      const sourceValue = sourceRecord[key];
       const targetValue = target[key as keyof T];
       
       // Recursively merge nested objects (excluding arrays)
@@ -1707,11 +1708,11 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
   createEffect(() => {
     const handleFolderAdded = (e: CustomEvent<{ path: string }>) => loadFolderSettings(e.detail.path);
     const handleFolderRemoved = (e: CustomEvent<{ path: string }>) => clearFolderSettings(e.detail.path);
-    window.addEventListener("workspace:folder-added", handleFolderAdded as EventListener);
-    window.addEventListener("workspace:folder-removed", handleFolderRemoved as EventListener);
+    window.addEventListener("workspace:folder-added", handleFolderAdded as unknown as EventListener);
+    window.addEventListener("workspace:folder-removed", handleFolderRemoved as unknown as EventListener);
     onCleanup(() => {
-      window.removeEventListener("workspace:folder-added", handleFolderAdded as EventListener);
-      window.removeEventListener("workspace:folder-removed", handleFolderRemoved as EventListener);
+      window.removeEventListener("workspace:folder-added", handleFolderAdded as unknown as EventListener);
+      window.removeEventListener("workspace:folder-removed", handleFolderRemoved as unknown as EventListener);
     });
   });
 
@@ -1741,9 +1742,9 @@ const updateCommandPaletteSetting = async <K extends keyof CommandPaletteSetting
         }
       }
     };
-    window.addEventListener("settings:toggle", handleSettingsToggle as EventListener);
+    window.addEventListener("settings:toggle", handleSettingsToggle as unknown as EventListener);
     onCleanup(() => {
-      window.removeEventListener("settings:toggle", handleSettingsToggle as EventListener);
+      window.removeEventListener("settings:toggle", handleSettingsToggle as unknown as EventListener);
     });
   });
 
@@ -2044,7 +2045,7 @@ export function useCommandPaletteSettings() {
 }
 
 export function useWorkbenchEditorSettings() {
-  const { effectiveSettings, updateWorkbenchEditorSetting, resetSection, getSettingSource, hasWorkspaceOverride, setWorkspaceSetting, resetWorkspaceSetting } = useSettings();
+  const { effectiveSettings, updateWorkbenchEditorSetting, resetSection } = useSettings();
   return {
     settings: () => effectiveSettings().workbench?.editor ?? DEFAULT_WORKBENCH_EDITOR,
     update: updateWorkbenchEditorSetting,
