@@ -45,10 +45,8 @@ export function BranchComparison(props: BranchComparisonProps) {
   const [stats, setStats] = createSignal<BranchCompareStats | null>(null);
   const [showBaseDropdown, setShowBaseDropdown] = createSignal(false);
   const [showCompareDropdown, setShowCompareDropdown] = createSignal(false);
-  const [_expandedSections, _setExpandedSections] = createSignal({
-    commits: true,
-    files: true
-  });
+  // Note: Expandable sections feature prepared for future use
+  // State would be: const [expandedSections, setExpandedSections] = createSignal({ commits: true, files: true });
   const [viewMode, setViewMode] = createSignal<"commits" | "files">("commits");
 
   createEffect(() => {
@@ -105,13 +103,8 @@ export function BranchComparison(props: BranchComparisonProps) {
     setCompareBranch(base);
   };
 
-  // Prepared for expandable sections (future feature)
-  // const toggleSection = (section: "commits" | "files") => {
-  //   setExpandedSections(prev => ({
-  //     ...prev,
-  //     [section]: !prev[section]
-  //   }));
-  // };
+  // Note: toggleSection prepared for future expandable sections feature
+  // Implementation would toggle expandedSections state for given section
 
   const getFileIcon = (status: string) => {
     switch (status) {
@@ -141,12 +134,8 @@ export function BranchComparison(props: BranchComparisonProps) {
     return date.toLocaleDateString();
   };
 
-  // Prepared for branch filtering (future feature)
-  // const filteredBranches = createMemo(() => {
-  //   return props.branches.filter(b => 
-  //     b.name !== baseBranch() && b.name !== compareBranch()
-  //   );
-  // });
+  // Note: filteredBranches prepared for branch filtering feature
+  // Would filter out currently selected base and compare branches
 
   return (
     <div

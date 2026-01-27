@@ -131,10 +131,9 @@ export function DiffView(props: DiffViewProps) {
   const [editLoading, setEditLoading] = createSignal(false);
   const [savingEdit, setSavingEdit] = createSignal(false);
 
-  // These accessors expose props for use in the component (currently used internally)
-  // Keeping as-is since they're part of the component interface for future enhancements
-  void props.showLineNumbers; // Props used in rendering logic
-  void props.enableWordDiff; // Props used in rendering logic
+  // Note: showLineNumbers and enableWordDiff props are part of the component interface
+  // for future enhancements. They will enable line number display and word-level diff
+  // highlighting when the features are fully implemented.
 
   createEffect(() => {
     if (props.file) {
