@@ -5,7 +5,7 @@
  * Allows users to customize syntax highlighting colors.
  */
 
-import { createSignal, createMemo, Show, For, batch } from "solid-js";
+import { createSignal, createMemo, Show, For } from "solid-js";
 import {
   useTokenColorCustomizations,
   TOKEN_TYPES,
@@ -16,7 +16,7 @@ import {
   type TokenFontStyle,
 } from "@/context/TokenColorCustomizationsContext";
 import { useTheme } from "@/context/ThemeContext";
-import { SectionHeader, Button } from "./FormComponents";
+import { Button } from "./FormComponents";
 
 // ============================================================================
 // Types

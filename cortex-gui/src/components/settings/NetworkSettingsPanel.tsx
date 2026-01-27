@@ -1,6 +1,6 @@
 import { Show, For, JSX } from "solid-js";
 import { useSettings, type SettingsScope, type HttpSettings } from "@/context/SettingsContext";
-import { Toggle, SectionHeader, FormGroup, Button, PasswordInput } from "./FormComponents";
+import { Toggle, SectionHeader, FormGroup, Button } from "./FormComponents";
 import { Icon } from "../ui/Icon";
 
 interface NetworkSettingsPanelProps {

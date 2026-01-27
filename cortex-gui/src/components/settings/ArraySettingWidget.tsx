@@ -21,14 +21,12 @@ import {
   createSignal,
   createMemo,
   createEffect,
-  JSX,
-  onCleanup,
 } from "solid-js";
 import { Icon } from '../ui/Icon';
 import { tokens } from "@/design-system/tokens";
-import { Button, Input, Text, Badge } from "@/components/ui";
+import { Button, Text, Badge } from "@/components/ui";
 import type { ArraySettingValue } from "@/types/settings";
-import { validateSetting, type JSONSchema, type ValidationResult } from "@/utils/settingsValidation";
+import { validateSetting, type JSONSchema } from "@/utils/settingsValidation";
 
 // =============================================================================
 // TYPES & INTERFACES
@@ -939,11 +937,6 @@ export function ArraySettingWidget(props: ArraySettingWidgetProps) {
   // Determine if we can add more items
   const canAddMore = () => {
     return props.maxItems === undefined || props.value.length < props.maxItems;
-  };
-
-  // Determine if we can remove items
-  const canRemove = () => {
-    return props.minItems === undefined || props.value.length > props.minItems;
   };
 
   const emptyMessage = props.emptyMessage || "No items added yet";

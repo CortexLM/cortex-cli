@@ -1,6 +1,6 @@
 import { Show, For, JSX } from "solid-js";
 import { useSettings, type SettingsScope, type DebugSettings, type JavaScriptDebugSettings } from "@/context/SettingsContext";
-import { Toggle, Select, SectionHeader, FormGroup, Button } from "./FormComponents";
+import { Toggle, SectionHeader, FormGroup, Button } from "./FormComponents";
 import { Icon } from "../ui/Icon";
 
 interface DebugSettingsPanelProps {
