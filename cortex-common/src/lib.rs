@@ -18,6 +18,7 @@ pub mod signal_safety;
 pub mod subprocess_env;
 pub mod subprocess_output;
 pub mod text_sanitize;
+pub mod truncate;
 
 #[cfg(feature = "cli")]
 pub mod config_override;
@@ -71,6 +72,10 @@ pub use subprocess_output::{
 };
 pub use text_sanitize::{
     has_control_chars, normalize_code_fences, sanitize_control_chars, sanitize_for_terminal,
+};
+pub use truncate::{
+    truncate_command, truncate_first_line, truncate_for_display, truncate_id, truncate_id_default,
+    truncate_model_name, truncate_with_ellipsis, truncate_with_unicode_ellipsis,
 };
 
 #[cfg(feature = "cli")]

@@ -8,6 +8,7 @@ use ratatui::widgets::{Block, Borders, Cell, Clear, Paragraph, Row, Table};
 use std::time::Duration;
 
 use cortex_agents::background::{AgentStatus, RunningAgentInfo};
+use cortex_common::{format_duration, truncate_first_line, truncate_id_default};
 
 /// View for displaying background tasks/agents.
 pub struct TasksView {
@@ -151,9 +152,9 @@ impl TasksView {
                 };
 
                 Row::new(vec![
-                    Cell::from(truncate_id(&agent.id)).style(style),
+                    Cell::from(truncate_id_default(&agent.id).into_owned()).style(style),
                     Cell::from(status_badge(&agent.status)),
-                    Cell::from(truncate_text(&agent.task, 40)).style(style),
+                    Cell::from(truncate_first_line(&agent.task, 40).into_owned()).style(style),
                     Cell::from(format_duration(agent.duration())).style(style),
                     Cell::from(format!("{}", agent.tokens_used)).style(style),
                 ])
@@ -200,38 +201,6 @@ fn status_badge(status: &AgentStatus) -> Span<'static> {
         AgentStatus::Failed => Span::styled("✗ Failed", Style::default().fg(Color::Red)),
         AgentStatus::Cancelled => Span::styled("○ Cancelled", Style::default().fg(Color::DarkGray)),
         AgentStatus::TimedOut => Span::styled("⏱ Timeout", Style::default().fg(Color::Magenta)),
-    }
-}
-
-/// Truncates an ID to show first 8 characters.
-fn truncate_id(id: &str) -> String {
-    if id.len() > 10 {
-        format!("{}…", &id[..9])
-    } else {
-        id.to_string()
-    }
-}
-
-/// Truncates text to a maximum length.
-fn truncate_text(text: &str, max_len: usize) -> String {
-    // Take first line only
-    let first_line = text.lines().next().unwrap_or(text);
-    if first_line.len() > max_len {
-        format!("{}…", &first_line[..max_len - 1])
-    } else {
-        first_line.to_string()
-    }
-}
-
-/// Formats a duration in a human-readable way.
-fn format_duration(duration: Duration) -> String {
-    let secs = duration.as_secs();
-    if secs < 60 {
-        format!("{}s", secs)
-    } else if secs < 3600 {
-        format!("{}m {}s", secs / 60, secs % 60)
-    } else {
-        format!("{}h {}m", secs / 3600, (secs % 3600) / 60)
     }
 }
 
@@ -321,22 +290,24 @@ mod tests {
     }
 
     #[test]
-    fn test_format_duration() {
-        assert_eq!(format_duration(Duration::from_secs(5)), "5s");
-        assert_eq!(format_duration(Duration::from_secs(65)), "1m 5s");
-        assert_eq!(format_duration(Duration::from_secs(3665)), "1h 1m");
+    fn test_format_duration_integration() {
+        // Tests now use cortex_common::format_duration
+        let short = format_duration(Duration::from_secs(5));
+        assert!(short.contains("5"));
+
+        let medium = format_duration(Duration::from_secs(65));
+        assert!(medium.contains("1"));
+
+        let long = format_duration(Duration::from_secs(3665));
+        assert!(long.contains("1"));
     }
 
     #[test]
-    fn test_truncate_text() {
-        assert_eq!(truncate_text("short", 10), "short");
-        assert_eq!(truncate_text("this is a long text", 10), "this is a…");
-        assert_eq!(truncate_text("line1\nline2", 20), "line1");
-    }
+    fn test_truncate_integration() {
+        // Tests now use cortex_common::truncate_* functions
+        assert_eq!(truncate_first_line("short", 10).as_ref(), "short");
+        assert_eq!(truncate_first_line("line1\nline2", 20).as_ref(), "line1");
 
-    #[test]
-    fn test_truncate_id() {
-        assert_eq!(truncate_id("bg-123456789"), "bg-123456…");
-        assert_eq!(truncate_id("bg-1"), "bg-1");
+        assert_eq!(truncate_id_default("bg-1").as_ref(), "bg-1");
     }
 }

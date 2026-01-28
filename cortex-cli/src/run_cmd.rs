@@ -32,6 +32,7 @@ const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 
 use crate::styled_output::{print_success, print_warning};
 use cortex_common::resolve_model_alias;
+use cortex_common::strip_ansi_codes;
 use cortex_common::{resolve_model_with_info, warn_if_ambiguous_model};
 use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::{Session, list_sessions};
@@ -313,36 +314,6 @@ fn should_use_colors() -> bool {
 
     // Check if stdout is a terminal
     io::stdout().is_terminal()
-}
-
-/// Strip ANSI escape codes from a string.
-/// Use this when outputting to non-TTY destinations.
-fn strip_ansi_codes(s: &str) -> String {
-    // Simple regex-free approach: remove ESC [ ... m sequences
-    let mut result = String::with_capacity(s.len());
-    let mut chars = s.chars().peekable();
-
-    while let Some(c) = chars.next() {
-        if c == '\x1b' {
-            // Check for CSI sequence
-            if chars.peek() == Some(&'[') {
-                chars.next(); // consume '['
-                // Skip until we find the terminating character (letter)
-                while let Some(&next) = chars.peek() {
-                    chars.next();
-                    if next.is_ascii_alphabetic() {
-                        break;
-                    }
-                }
-            } else {
-                result.push(c);
-            }
-        } else {
-            result.push(c);
-        }
-    }
-
-    result
 }
 
 /// Get tool display information.

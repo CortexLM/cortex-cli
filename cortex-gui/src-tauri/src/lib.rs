@@ -1470,7 +1470,11 @@ pub fn run() {
                 RunEvent::Ready => {
                     info!("Application ready");
                 }
-                RunEvent::WindowEvent { label, event: tauri::WindowEvent::Destroyed, .. } => {
+                RunEvent::WindowEvent {
+                    label,
+                    event: tauri::WindowEvent::Destroyed,
+                    ..
+                } => {
                     // Exit app when all windows are closed
                     let windows = app.webview_windows();
                     if windows.is_empty() || (windows.len() == 1 && windows.contains_key(&label)) {
