@@ -864,6 +864,154 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         CommandCategory::Debug,
         true,
     ));
+
+    // ========================================
+    // DEVELOPMENT & TOOLS COMMANDS
+    // ========================================
+
+    registry.register(CommandDef::new(
+        "plugins",
+        &["plugin"],
+        "List installed plugins",
+        "/plugins",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "cost",
+        &[],
+        "Show token usage and cost",
+        "/cost",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "bug",
+        &[],
+        "Report a bug",
+        "/bug [description]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "delegates",
+        &[],
+        "Manage custom delegates (subagents)",
+        "/delegates [action]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "spec",
+        &[],
+        "Toggle specification mode",
+        "/spec [off]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "bg-process",
+        &[],
+        "Manage background processes",
+        "/bg-process [action] [target]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "ide",
+        &[],
+        "Manage IDE integration (VS Code, Cursor)",
+        "/ide",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "install-github-app",
+        &[],
+        "Install the Cortex GitHub App",
+        "/install-github-app",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "review",
+        &[],
+        "Review code changes",
+        "/review [target] [--base=branch]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "experimental",
+        &["exp", "features"],
+        "Manage experimental features",
+        "/experimental [feature] [--enable|--disable]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "ratelimits",
+        &["limits", "quota"],
+        "Show API rate limits and usage",
+        "/ratelimits",
+        CommandCategory::General,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "ghost",
+        &[],
+        "Manage ghost commits for undo",
+        "/ghost [action]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "multiedit",
+        &["sed", "replace"],
+        "Search and replace across multiple files",
+        "/multiedit <pattern> <replacement> [--glob=pattern]",
+        CommandCategory::Files,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "diagnostics",
+        &["diag", "lint"],
+        "Show LSP diagnostics for a file",
+        "/diagnostics [file]",
+        CommandCategory::Debug,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "hooks",
+        &[],
+        "Manage file hooks (formatters, linters)",
+        "/hooks [action]",
+        CommandCategory::General,
+        true,
+    ));
+
+    registry.register(CommandDef::new(
+        "custom-commands",
+        &["cc"],
+        "Manage custom commands",
+        "/custom-commands [action]",
+        CommandCategory::General,
+        true,
+    ));
 }
 
 // ============================================================
