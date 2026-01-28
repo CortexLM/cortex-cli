@@ -689,9 +689,12 @@ impl AppRunner {
                             if let Some(email) = json.get("email").and_then(|v| v.as_str()) {
                                 app_state.user_email = Some(email.to_string());
                             }
-                            if let Some(orgs) = json.get("organizations").and_then(|v| v.as_array()) {
+                            if let Some(orgs) = json.get("organizations").and_then(|v| v.as_array())
+                            {
                                 if let Some(first_org) = orgs.first() {
-                                    if let Some(org_name) = first_org.get("org_name").and_then(|v| v.as_str()) {
+                                    if let Some(org_name) =
+                                        first_org.get("org_name").and_then(|v| v.as_str())
+                                    {
                                         app_state.org_name = Some(org_name.to_string());
                                     }
                                 }

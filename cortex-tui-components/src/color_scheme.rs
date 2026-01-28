@@ -109,7 +109,13 @@ impl ColorScheme {
     }
 
     /// Creates a color scheme with custom status colors.
-    pub fn with_status(mut self, success: Color, warning: Color, error: Color, info: Color) -> Self {
+    pub fn with_status(
+        mut self,
+        success: Color,
+        warning: Color,
+        error: Color,
+        info: Color,
+    ) -> Self {
         self.success = success;
         self.warning = warning;
         self.error = error;

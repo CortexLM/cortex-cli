@@ -501,7 +501,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_mailbox_send_receive() {
-        let (mut mailbox1, mut mailbox2) = create_connected_mailboxes();
+        let (mailbox1, mut mailbox2) = create_connected_mailboxes();
 
         // Send from 1 to 2
         mailbox1
@@ -579,7 +579,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_drain_messages() {
-        let (mut mailbox1, _mailbox2) = create_connected_mailboxes();
+        let (_mailbox1, _mailbox2) = create_connected_mailboxes();
 
         // Send multiple messages (these go to mailbox2's rx which is mailbox1's tx in test setup)
         // The cross-connected test setup means we need to receive from the right side

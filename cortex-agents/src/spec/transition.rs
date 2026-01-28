@@ -208,7 +208,7 @@ mod tests {
     #[test]
     fn test_apply_with_plan() {
         let plan = SpecPlan::new("Feature X").with_summary("Implement feature X");
-        let mut transition = ModeTransition::spec_to_build(plan);
+        let transition = ModeTransition::spec_to_build(plan);
 
         let result = transition.apply("Base prompt");
 

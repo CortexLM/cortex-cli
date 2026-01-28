@@ -203,9 +203,21 @@ pub struct SettingsSnapshot {
 
 /// Tab pages for settings (max 3 categories per page)
 const TABS: &[(&str, &str, &[SettingCategory])] = &[
-    ("general", "General", &[SettingCategory::Display, SettingCategory::Behavior]),
-    ("ai", "AI & Git", &[SettingCategory::AI, SettingCategory::Git]),
-    ("cloud", "Cloud", &[SettingCategory::Cloud, SettingCategory::Privacy]),
+    (
+        "general",
+        "General",
+        &[SettingCategory::Display, SettingCategory::Behavior],
+    ),
+    (
+        "ai",
+        "AI & Git",
+        &[SettingCategory::AI, SettingCategory::Git],
+    ),
+    (
+        "cloud",
+        "Cloud",
+        &[SettingCategory::Cloud, SettingCategory::Privacy],
+    ),
 ];
 
 /// Build an interactive state for settings selection with tabbed navigation.
@@ -229,7 +241,7 @@ pub fn build_settings_selector_with_tab(
 ) -> InteractiveState {
     let active_tab = active_tab.min(TABS.len() - 1);
     let (_, _, categories) = TABS[active_tab];
-    
+
     let mut items = Vec::new();
     let mut current_category: Option<SettingCategory> = None;
 

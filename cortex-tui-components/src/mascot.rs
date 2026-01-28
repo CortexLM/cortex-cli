@@ -86,12 +86,8 @@ pub const MASCOT_MINIMAL: &str = r#"   ▄█▀▀▀▀█▄
     █    █"#;
 
 /// Minimal mascot lines for inline rendering (12 chars wide each).
-pub const MASCOT_MINIMAL_LINES: [&str; 4] = [
-    " ▄█▀▀▀▀█▄  ",
-    "██ ▌  ▐ ██ ",
-    " █▄▄▄▄▄▄█  ",
-    "  █    █   ",
-];
+pub const MASCOT_MINIMAL_LINES: [&str; 4] =
+    [" ▄█▀▀▀▀█▄  ", "██ ▌  ▐ ██ ", " █▄▄▄▄▄▄█  ", "  █    █   "];
 
 /// Mascot sparkle (special).
 pub const MASCOT_SPARKLE: &str = r#"    ✦ ░▒▓████▓▒░ ✦
