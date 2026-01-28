@@ -3174,6 +3174,8 @@ export function FileExplorer(props: FileExplorerProps) {
           padding: "8px 16px",
           height: "32px",
           "flex-shrink": "0",
+          background: "transparent",
+          border: "none",
         }}
       >
         <div style={{ display: "flex", "align-items": "center", gap: "4px" }}>
