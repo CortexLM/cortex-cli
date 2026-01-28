@@ -317,7 +317,7 @@ mod tests {
     #[test]
     fn test_modal_stack() {
         // Note: Can't easily test with Box<dyn ModalTrait> without a concrete implementation
-        let mut stack = ModalStack::new();
+        let stack = ModalStack::new();
         assert!(stack.is_empty());
         assert!(!stack.is_active());
     }
