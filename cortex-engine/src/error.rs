@@ -1,4 +1,7 @@
 //! Error types for Cortex Engine.
+//!
+//! This module provides structured error codes for programmatic handling.
+//! Each error variant has a unique code for automation and scripting.
 
 use std::path::PathBuf;
 
@@ -6,6 +9,154 @@ use thiserror::Error;
 
 /// Result type alias for Cortex operations.
 pub type Result<T> = std::result::Result<T, CortexError>;
+
+/// Structured error codes for programmatic handling.
+///
+/// Error codes are organized by category:
+/// - E001-E099: Configuration errors
+/// - E100-E199: Authentication errors
+/// - E200-E299: Network errors
+/// - E300-E399: Provider/Model errors
+/// - E400-E499: Tool errors
+/// - E500-E599: Sandbox errors
+/// - E600-E699: File system errors
+/// - E700-E799: Serialization errors
+/// - E800-E899: MCP errors
+/// - E900-E999: Internal/Other errors
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ErrorCode {
+    // Configuration errors (E001-E099)
+    /// E001: Generic configuration error
+    Config = 1,
+    /// E002: Configuration file not found
+    ConfigNotFound = 2,
+    /// E003: Invalid configuration value
+    InvalidConfig = 3,
+
+    // Authentication errors (E100-E199)
+    /// E100: Generic authentication error
+    Auth = 100,
+    /// E101: API key not found
+    ApiKeyNotFound = 101,
+    /// E102: Token expired
+    TokenExpired = 102,
+    /// E103: Authentication failed
+    AuthenticationFailed = 103,
+
+    // Network errors (E200-E299)
+    /// E200: Generic network error
+    Network = 200,
+    /// E201: Connection failed
+    ConnectionFailed = 201,
+    /// E202: Proxy error
+    ProxyError = 202,
+    /// E203: Request timeout
+    Timeout = 203,
+
+    // Provider/Model errors (E300-E399)
+    /// E300: Generic provider error
+    Provider = 300,
+    /// E301: Backend unavailable
+    BackendUnavailable = 301,
+    /// E302: Backend error
+    BackendError = 302,
+    /// E303: Rate limit exceeded
+    RateLimit = 303,
+    /// E304: Model not found
+    ModelNotFound = 304,
+    /// E305: Model deprecated
+    ModelDeprecated = 305,
+    /// E306: Provider not found
+    ProviderNotFound = 306,
+    /// E307: Context window exceeded
+    ContextWindowExceeded = 307,
+
+    // Tool errors (E400-E499)
+    /// E400: Tool execution failed
+    ToolExecution = 400,
+    /// E401: Unknown tool
+    UnknownTool = 401,
+    /// E402: Tool timeout
+    ToolTimeout = 402,
+
+    // Sandbox errors (E500-E599)
+    /// E500: Generic sandbox error
+    Sandbox = 500,
+    /// E501: Sandbox not available
+    SandboxNotAvailable = 501,
+    /// E502: Command denied by sandbox
+    SandboxDenied = 502,
+
+    // File system errors (E600-E699)
+    /// E600: Generic IO error
+    Io = 600,
+    /// E601: File not found
+    FileNotFound = 601,
+    /// E602: Permission denied
+    PermissionDenied = 602,
+
+    // Serialization errors (E700-E799)
+    /// E700: JSON error
+    Json = 700,
+    /// E701: TOML parse error
+    TomlParse = 701,
+
+    // MCP errors (E800-E899)
+    /// E800: Generic MCP error
+    Mcp = 800,
+    /// E801: MCP server not found
+    McpServerNotFound = 801,
+    /// E802: mDNS error
+    MdnsError = 802,
+
+    // Internal/Other errors (E900-E999)
+    /// E900: Internal error
+    Internal = 900,
+    /// E901: Channel closed
+    ChannelClosed = 901,
+    /// E902: Operation cancelled
+    Cancelled = 902,
+    /// E903: Snapshot error
+    Snapshot = 903,
+    /// E904: Invalid input
+    InvalidInput = 904,
+    /// E905: Not found
+    NotFound = 905,
+    /// E906: Serialization error
+    Serialization = 906,
+    /// E999: Unknown/Other error
+    Other = 999,
+}
+
+impl ErrorCode {
+    /// Returns the error code as a formatted string (e.g., "E001").
+    pub fn as_str(&self) -> String {
+        format!("E{:03}", *self as u16)
+    }
+
+    /// Returns a brief description of the error category.
+    pub fn category(&self) -> &'static str {
+        let code = *self as u16;
+        match code {
+            1..=99 => "Configuration",
+            100..=199 => "Authentication",
+            200..=299 => "Network",
+            300..=399 => "Provider/Model",
+            400..=499 => "Tool",
+            500..=599 => "Sandbox",
+            600..=699 => "File System",
+            700..=799 => "Serialization",
+            800..=899 => "MCP",
+            _ => "Internal",
+        }
+    }
+}
+
+impl std::fmt::Display for ErrorCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
 
 /// Main error type for Cortex Engine.
 #[derive(Debug, Error)]
@@ -172,6 +323,87 @@ impl CortexError {
     /// Create an invalid input error.
     pub fn invalid_input(message: impl Into<String>) -> Self {
         Self::InvalidInput(message.into())
+    }
+
+    /// Get the structured error code for this error.
+    ///
+    /// Returns a unique error code that can be used for programmatic handling.
+    /// Error codes are stable across versions.
+    pub fn error_code(&self) -> ErrorCode {
+        match self {
+            // Configuration errors
+            Self::Config(_) => ErrorCode::Config,
+            Self::ConfigNotFound { .. } => ErrorCode::ConfigNotFound,
+            Self::InvalidConfig { .. } => ErrorCode::InvalidConfig,
+
+            // Authentication errors
+            Self::Auth(_) => ErrorCode::Auth,
+            Self::ApiKeyNotFound { .. } => ErrorCode::ApiKeyNotFound,
+            Self::TokenExpired => ErrorCode::TokenExpired,
+            Self::AuthenticationError { .. } => ErrorCode::AuthenticationFailed,
+
+            // Network errors
+            Self::Network(_) => ErrorCode::Network,
+            Self::ConnectionFailed { .. } => ErrorCode::ConnectionFailed,
+            Self::ProxyError { .. } => ErrorCode::ProxyError,
+            Self::Timeout => ErrorCode::Timeout,
+
+            // Provider/Model errors
+            Self::Provider(_) | Self::ProviderError { .. } => ErrorCode::Provider,
+            Self::BackendUnavailable(_) => ErrorCode::BackendUnavailable,
+            Self::BackendError { .. } => ErrorCode::BackendError,
+            Self::RateLimit(_) | Self::RateLimitExceeded | Self::RateLimitWithRetryAfter { .. } => {
+                ErrorCode::RateLimit
+            }
+            Self::Model(_) => ErrorCode::Provider,
+            Self::ModelNotFound { .. } => ErrorCode::ModelNotFound,
+            Self::ModelDeprecated { .. } => ErrorCode::ModelDeprecated,
+            Self::ProviderNotFound { .. } => ErrorCode::ProviderNotFound,
+            Self::ContextWindowExceeded { .. } => ErrorCode::ContextWindowExceeded,
+
+            // Tool errors
+            Self::ToolExecution { .. } => ErrorCode::ToolExecution,
+            Self::UnknownTool { .. } => ErrorCode::UnknownTool,
+            Self::ToolTimeout { .. } => ErrorCode::ToolTimeout,
+
+            // Sandbox errors
+            Self::Sandbox(_) => ErrorCode::Sandbox,
+            Self::SandboxNotAvailable => ErrorCode::SandboxNotAvailable,
+            Self::SandboxDenied { .. } => ErrorCode::SandboxDenied,
+
+            // File system errors
+            Self::Io(_) => ErrorCode::Io,
+            Self::FileNotFound { .. } => ErrorCode::FileNotFound,
+            Self::PermissionDenied { .. } | Self::PermissionDeniedSelinux { .. } => {
+                ErrorCode::PermissionDenied
+            }
+
+            // Serialization errors
+            Self::Json(_) => ErrorCode::Json,
+            Self::TomlParse(_) => ErrorCode::TomlParse,
+
+            // MCP errors
+            Self::Mcp { .. } => ErrorCode::Mcp,
+            Self::McpServerNotFound { .. } => ErrorCode::McpServerNotFound,
+            Self::MdnsError(_) => ErrorCode::MdnsError,
+
+            // Internal errors
+            Self::Internal(_) => ErrorCode::Internal,
+            Self::ChannelClosed => ErrorCode::ChannelClosed,
+            Self::Cancelled => ErrorCode::Cancelled,
+            Self::Snapshot(_) => ErrorCode::Snapshot,
+            Self::InvalidInput(_) => ErrorCode::InvalidInput,
+            Self::NotFound(_) => ErrorCode::NotFound,
+            Self::Serialization(_) => ErrorCode::Serialization,
+            Self::Other(_) => ErrorCode::Other,
+        }
+    }
+
+    /// Format error with code for programmatic handling.
+    ///
+    /// Returns a string in the format: "Error [E001]: message"
+    pub fn format_with_code(&self) -> String {
+        format!("Error [{}]: {}", self.error_code(), self)
     }
 }
 
@@ -476,5 +708,46 @@ mod tests {
     fn test_error_auth() {
         assert!(CortexError::TokenExpired.is_auth_error());
         assert!(!CortexError::model("test").is_auth_error());
+    }
+
+    #[test]
+    fn test_error_codes() {
+        // Test configuration error codes
+        let err = CortexError::config("test");
+        assert_eq!(err.error_code(), ErrorCode::Config);
+        assert_eq!(err.error_code().as_str(), "E001");
+
+        // Test authentication error codes
+        let err = CortexError::TokenExpired;
+        assert_eq!(err.error_code(), ErrorCode::TokenExpired);
+        assert_eq!(err.error_code().as_str(), "E102");
+
+        // Test network error codes
+        let err = CortexError::Timeout;
+        assert_eq!(err.error_code(), ErrorCode::Timeout);
+        assert_eq!(err.error_code().as_str(), "E203");
+
+        // Test sandbox error codes
+        let err = CortexError::SandboxNotAvailable;
+        assert_eq!(err.error_code(), ErrorCode::SandboxNotAvailable);
+        assert_eq!(err.error_code().as_str(), "E501");
+    }
+
+    #[test]
+    fn test_error_code_formatting() {
+        let err = CortexError::config("Missing key");
+        let formatted = err.format_with_code();
+        assert!(formatted.starts_with("Error [E001]:"));
+        assert!(formatted.contains("Missing key"));
+    }
+
+    #[test]
+    fn test_error_code_category() {
+        assert_eq!(ErrorCode::Config.category(), "Configuration");
+        assert_eq!(ErrorCode::Auth.category(), "Authentication");
+        assert_eq!(ErrorCode::Network.category(), "Network");
+        assert_eq!(ErrorCode::Sandbox.category(), "Sandbox");
+        assert_eq!(ErrorCode::Mcp.category(), "MCP");
+        assert_eq!(ErrorCode::Internal.category(), "Internal");
     }
 }

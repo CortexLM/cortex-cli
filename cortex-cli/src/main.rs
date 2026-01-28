@@ -65,6 +65,7 @@ use cortex_cli::exec_cmd::ExecCli;
 use cortex_cli::export_cmd::ExportCommand;
 use cortex_cli::feedback_cmd::FeedbackCli;
 use cortex_cli::github_cmd::GitHubCli;
+use cortex_cli::gitlab_cmd::GitLabCli;
 use cortex_cli::import_cmd::ImportCommand;
 use cortex_cli::lock_cmd::LockCli;
 use cortex_cli::login::{
@@ -473,8 +474,13 @@ enum Commands {
     #[command(next_help_heading = CAT_UTILITIES)]
     Github(GitHubCli),
 
+    /// GitLab integration (merge requests, CI/CD)
+    #[command(visible_alias = "gl", display_order = 51)]
+    #[command(next_help_heading = CAT_UTILITIES)]
+    Gitlab(GitLabCli),
+
     /// Checkout a pull request
-    #[command(display_order = 51)]
+    #[command(display_order = 52)]
     #[command(next_help_heading = CAT_UTILITIES)]
     Pr(PrCli),
 
@@ -1268,6 +1274,7 @@ async fn main() -> Result<()> {
         Some(Commands::Uninstall(uninstall_cli)) => uninstall_cli.run().await,
         Some(Commands::Stats(stats_cli)) => stats_cli.run().await,
         Some(Commands::Github(github_cli)) => github_cli.run().await,
+        Some(Commands::Gitlab(gitlab_cli)) => gitlab_cli.run().await,
         Some(Commands::Pr(pr_cli)) => pr_cli.run().await,
         Some(Commands::Scrape(scrape_cli)) => scrape_cli.run().await,
         Some(Commands::Acp(acp_cli)) => acp_cli.run().await,
@@ -2374,11 +2381,19 @@ fn config_set(config_path: &std::path::Path, key: &str, value: &str) -> Result<(
         .unwrap_or_else(|_| toml_edit::DocumentMut::new());
 
     // Map common keys to their TOML sections
+    // Supports GitHub token storage (#3064) and GitLab token storage (#3065)
     let (section, actual_key) = match key {
         "model" | "default_model" => ("model", "default"),
         "provider" | "model_provider" => ("model", "provider"),
         "sandbox" | "sandbox_mode" => ("sandbox", "mode"),
         "approval" | "approval_mode" => ("approval", "mode"),
+        // GitHub configuration (#3064)
+        "github.token" | "github_token" => ("github", "token"),
+        "github.user" | "github_user" => ("github", "user"),
+        // GitLab configuration (#3065)
+        "gitlab.token" | "gitlab_token" => ("gitlab", "token"),
+        "gitlab.url" | "gitlab_url" => ("gitlab", "url"),
+        "gitlab.user" | "gitlab_user" => ("gitlab", "user"),
         k if k.contains('.') => {
             // Handle dotted keys like "model.default"
             let parts: Vec<&str> = k.splitn(2, '.').collect();
@@ -2420,11 +2435,19 @@ fn config_unset(config_path: &std::path::Path, key: &str) -> Result<()> {
     });
 
     // Map common keys to their TOML sections
+    // Supports GitHub token storage (#3064) and GitLab token storage (#3065)
     let (section, actual_key) = match key {
         "model" | "default_model" => ("model", "default"),
         "provider" | "model_provider" => ("model", "provider"),
         "sandbox" | "sandbox_mode" => ("sandbox", "mode"),
         "approval" | "approval_mode" => ("approval", "mode"),
+        // GitHub configuration (#3064)
+        "github.token" | "github_token" => ("github", "token"),
+        "github.user" | "github_user" => ("github", "user"),
+        // GitLab configuration (#3065)
+        "gitlab.token" | "gitlab_token" => ("gitlab", "token"),
+        "gitlab.url" | "gitlab_url" => ("gitlab", "url"),
+        "gitlab.user" | "gitlab_user" => ("gitlab", "user"),
         k if k.contains('.') => {
             let parts: Vec<&str> = k.splitn(2, '.').collect();
             (parts[0], parts[1])
