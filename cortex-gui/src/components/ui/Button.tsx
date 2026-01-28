@@ -1,3 +1,11 @@
+/**
+ * Button - Figma Design System Button Component
+ * 
+ * Figma specs:
+ * - Primary: #B2FF22 bg, #000000 text
+ * - Secondary: transparent bg, #FFFFFF text, rgba(255,255,255,0.15) border
+ * - Border radius: 8px (--figma-radius-md)
+ */
 import { JSX, splitProps, Show } from "solid-js";
 
 export interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -28,42 +36,42 @@ export function Button(props: ButtonProps) {
     "align-items": "center",
     "justify-content": "center",
     gap: "6px",
-    "font-family": "var(--jb-font-ui)",
-    "font-size": "var(--jb-text-body-size)",
+    "font-family": "var(--figma-font-sans)",
+    "font-size": "var(--figma-text-sm)",
     "font-weight": "500",
-    "border-radius": "var(--jb-radius-sm)",
+    "border-radius": "var(--figma-radius-md)",
     cursor: local.disabled || local.loading ? "not-allowed" : "pointer",
     opacity: local.disabled ? "0.5" : "1",
-    transition: "filter var(--cortex-transition-fast), background var(--cortex-transition-fast)",
+    transition: "all var(--figma-transition-fast)",
     "white-space": "nowrap",
     "flex-shrink": "0",
   };
 
   const sizeStyles: Record<string, JSX.CSSProperties> = {
     sm: { height: "24px", padding: "0 10px", "font-size": "12px" },
-    md: { height: "var(--jb-btn-primary-height)", padding: "var(--jb-btn-primary-padding)" },
-    lg: { height: "32px", padding: "0 18px" },
+    md: { height: "32px", padding: "0 16px" },
+    lg: { height: "40px", padding: "0 20px" },
   };
 
   const variantStyles: Record<string, JSX.CSSProperties> = {
     primary: {
-      background: "var(--accent-primary)",
-      color: "#ffffff",
+      background: "var(--figma-accent-primary)",
+      color: "var(--figma-accent-text)",
       border: "none",
     },
     secondary: {
       background: "transparent",
-      color: "var(--text-primary)",
-      border: "1px solid var(--border-default)",
+      color: "var(--figma-text-primary)",
+      border: "1px solid var(--figma-border-default)",
     },
     ghost: {
       background: "transparent",
-      color: "var(--text-primary)",
+      color: "var(--figma-text-primary)",
       border: "none",
     },
     danger: {
-      background: "var(--state-error)",
-      color: "#ffffff",
+      background: "var(--figma-error)",
+      color: "var(--figma-text-primary)",
       border: "none",
     },
   };
@@ -79,12 +87,11 @@ export function Button(props: ButtonProps) {
     if (!local.disabled && !local.loading) {
       const el = e.currentTarget as HTMLElement;
       if (variant() === "primary") {
-        el.style.background = "var(--accent-hover)";
+        el.style.background = "var(--figma-accent-hover)";
       } else if (variant() === "secondary" || variant() === "ghost") {
-        el.style.background = "var(--surface-hover)";
+        el.style.background = "var(--figma-bg-hover)";
       } else if (variant() === "danger") {
-        el.style.background = "var(--state-error)";
-        el.style.filter = "brightness(0.9)";
+        el.style.background = "var(--figma-error-hover)";
       }
     }
   };
@@ -92,19 +99,15 @@ export function Button(props: ButtonProps) {
   const handleMouseLeave = (e: MouseEvent) => {
     const el = e.currentTarget as HTMLElement;
     el.style.background = variantStyles[variant()].background as string;
-    el.style.filter = "";
   };
 
   const handleMouseDown = (e: MouseEvent) => {
     if (!local.disabled && !local.loading) {
       const el = e.currentTarget as HTMLElement;
       if (variant() === "primary") {
-        el.style.background = "var(--accent-active)";
+        el.style.background = "var(--figma-accent-pressed)";
       } else if (variant() === "secondary" || variant() === "ghost") {
-        el.style.background = "var(--surface-active)";
-      } else if (variant() === "danger") {
-        el.style.background = "var(--state-error)";
-        el.style.filter = "brightness(0.8)";
+        el.style.background = "var(--figma-bg-active)";
       }
     }
   };
@@ -113,12 +116,9 @@ export function Button(props: ButtonProps) {
     if (!local.disabled && !local.loading) {
       const el = e.currentTarget as HTMLElement;
       if (variant() === "primary") {
-        el.style.background = "var(--accent-hover)";
+        el.style.background = "var(--figma-accent-hover)";
       } else if (variant() === "secondary" || variant() === "ghost") {
-        el.style.background = "var(--surface-hover)";
-      } else if (variant() === "danger") {
-        el.style.background = "var(--state-error)";
-        el.style.filter = "brightness(0.9)";
+        el.style.background = "var(--figma-bg-hover)";
       }
     }
   };

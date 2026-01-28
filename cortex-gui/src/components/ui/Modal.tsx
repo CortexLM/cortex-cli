@@ -1,4 +1,13 @@
-import { JSX, splitProps, Show, createSignal, onMount, onCleanup } from "solid-js";
+/**
+ * Modal - Figma Design System Modal Component
+ * 
+ * Figma specs:
+ * - Background: #1A1B1F (--figma-bg-primary)
+ * - Border: rgba(255,255,255,0.15) (--figma-border-default)
+ * - Border radius: 16px (--figma-radius-xl)
+ * - Overlay: rgba(0,0,0,0.6)
+ */
+import { JSX, splitProps, Show, onMount, onCleanup } from "solid-js";
 import { Portal } from "solid-js/web";
 
 export interface ModalProps {
@@ -11,7 +20,7 @@ export interface ModalProps {
   /** Modal content */
   children: JSX.Element;
   /** Modal size variant */
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   /** Footer content (buttons, etc.) */
   footer?: JSX.Element;
   /** Whether clicking overlay closes modal */
@@ -36,6 +45,7 @@ export function Modal(props: ModalProps) {
     sm: { width: "320px", "max-width": "90vw" },
     md: { width: "480px", "max-width": "90vw" },
     lg: { width: "640px", "max-width": "90vw" },
+    xl: { width: "800px", "max-width": "90vw" },
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,16 +75,16 @@ export function Modal(props: ModalProps) {
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    background: "var(--surface-overlay)",
+    background: "var(--figma-bg-overlay)",
     "backdrop-filter": "blur(4px)",
-    "z-index": "2000",
+    "z-index": "var(--figma-z-modal)",
   };
 
   const modalStyle = (): JSX.CSSProperties => ({
-    background: "var(--surface-card)",
-    border: "1px solid var(--border-default)",
-    "border-radius": "var(--radius-lg)",
-    "box-shadow": "var(--shadow-modal)",
+    background: "var(--figma-bg-primary)",
+    border: "1px solid var(--figma-border-default)",
+    "border-radius": "var(--figma-radius-xl)",
+    "box-shadow": "var(--figma-elevation-4)",
     display: "flex",
     "flex-direction": "column",
     "max-height": "80vh",
@@ -88,15 +98,14 @@ export function Modal(props: ModalProps) {
     "align-items": "center",
     "justify-content": "space-between",
     padding: "16px 20px",
-    "border-bottom": "1px solid var(--border-default)",
+    "border-bottom": "1px solid var(--figma-border-default)",
     "flex-shrink": "0",
   };
 
   const titleStyle: JSX.CSSProperties = {
-    "font-family": "var(--jb-font-ui)",
     "font-size": "16px",
     "font-weight": "600",
-    color: "var(--text-title)",
+    color: "var(--figma-text-primary)",
     margin: "0",
   };
 
@@ -104,23 +113,20 @@ export function Modal(props: ModalProps) {
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    width: "24px",
-    height: "24px",
+    width: "28px",
+    height: "28px",
     background: "transparent",
     border: "none",
-    "border-radius": "var(--radius-sm)",
-    color: "var(--text-muted)",
+    "border-radius": "var(--figma-radius-sm)",
+    color: "var(--figma-text-inactive)",
     cursor: "pointer",
-    transition: "background var(--cortex-transition-fast)",
+    transition: "background var(--figma-transition-fast)",
   };
 
-  const bodyStyle: JSX.CSSProperties = {
-    padding: "20px",
-    "overflow-y": "auto",
+  const contentStyle: JSX.CSSProperties = {
     flex: "1",
-    "font-family": "var(--jb-font-ui)",
-    "font-size": "var(--jb-text-body-size)",
-    color: "var(--text-primary)",
+    overflow: "auto",
+    padding: "20px",
   };
 
   const footerStyle: JSX.CSSProperties = {
@@ -129,39 +135,32 @@ export function Modal(props: ModalProps) {
     "justify-content": "flex-end",
     gap: "8px",
     padding: "16px 20px",
-    "border-top": "1px solid var(--border-default)",
+    "border-top": "1px solid var(--figma-border-default)",
     "flex-shrink": "0",
   };
-
-  const [closeHover, setCloseHover] = createSignal(false);
 
   return (
     <Show when={local.open}>
       <Portal>
-        <div style={overlayStyle} onClick={handleOverlayClick} role="dialog" aria-modal="true">
-          <div style={modalStyle()} onClick={(e) => e.stopPropagation()}>
+        <div style={overlayStyle} onClick={handleOverlayClick}>
+          <div style={modalStyle()} role="dialog" aria-modal="true">
             <Show when={local.title}>
               <div style={headerStyle}>
                 <h2 style={titleStyle}>{local.title}</h2>
                 <button
-                  type="button"
-                  style={{
-                    ...closeButtonStyle,
-                    background: closeHover() ? "var(--surface-hover)" : "transparent",
-                    color: closeHover() ? "var(--text-primary)" : "var(--text-muted)",
-                  }}
+                  style={closeButtonStyle}
                   onClick={local.onClose}
-                  onMouseEnter={() => setCloseHover(true)}
-                  onMouseLeave={() => setCloseHover(false)}
-                  aria-label="Close modal"
+                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--figma-bg-hover)")}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                  aria-label="Close"
                 >
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12" />
                   </svg>
                 </button>
               </div>
             </Show>
-            <div style={bodyStyle}>{local.children}</div>
+            <div style={contentStyle}>{local.children}</div>
             <Show when={local.footer}>
               <div style={footerStyle}>{local.footer}</div>
             </Show>

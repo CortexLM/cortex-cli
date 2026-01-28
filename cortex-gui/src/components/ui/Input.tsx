@@ -1,3 +1,12 @@
+/**
+ * Input - Figma Design System Input Component
+ * 
+ * Figma specs:
+ * - Background: #1A1B1F (--figma-bg-primary)
+ * - Border: rgba(255,255,255,0.15) (--figma-border-default)
+ * - Focus border: #B2FF22 (--figma-accent-primary)
+ * - Border radius: 8px (--figma-radius-md)
+ */
 import { JSX, splitProps, Show, createSignal } from "solid-js";
 
 export interface InputProps extends Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "style"> {
@@ -32,7 +41,7 @@ export function Input(props: InputProps) {
   const labelStyle: JSX.CSSProperties = {
     "font-size": "13px",
     "font-weight": "600",
-    color: "var(--text-primary)",
+    color: "var(--figma-text-primary)",
     "margin-bottom": "6px",
   };
 
@@ -46,68 +55,62 @@ export function Input(props: InputProps) {
     width: "100%",
     height: "32px",
     padding: local.icon ? "8px 12px 8px 36px" : local.iconRight ? "8px 36px 8px 12px" : "8px 12px",
-    background: "var(--surface-input)",
+    background: "var(--figma-bg-primary)",
     border: local.error 
-      ? "1px solid var(--state-error)" 
+      ? "1px solid var(--figma-error)" 
       : isFocused() 
-        ? "2px solid var(--border-focus)"
-        : "1px solid var(--border-default)",
-    "border-radius": "6px",
-    color: "var(--text-primary)",
-    "font-family": "var(--jb-font-ui)",
+        ? "2px solid var(--figma-accent-primary)"
+        : "1px solid var(--figma-border-default)",
+    "border-radius": "var(--figma-radius-md)",
+    color: "var(--figma-text-primary)",
+    "font-family": "var(--figma-font-sans)",
     "font-size": "13px",
     outline: "none",
-    transition: "border-color 150ms ease, background 150ms ease",
+    transition: "border-color var(--figma-transition-fast)",
     ...local.style,
   });
 
   const iconStyle: JSX.CSSProperties = {
     position: "absolute",
     left: "12px",
-    width: "var(--jb-icon-size)",
-    height: "var(--jb-icon-size)",
-    color: "var(--text-muted)",
+    width: "16px",
+    height: "16px",
+    color: "var(--figma-text-inactive)",
     "pointer-events": "none",
   };
 
   const iconRightStyle: JSX.CSSProperties = {
     position: "absolute",
     right: "12px",
-    width: "var(--jb-icon-size)",
-    height: "var(--jb-icon-size)",
-    color: "var(--text-muted)",
+    width: "16px",
+    height: "16px",
+    color: "var(--figma-text-inactive)",
     "pointer-events": "none",
   };
 
   const hintStyle: JSX.CSSProperties = {
-    "font-size": "12px",
-    color: local.error ? "var(--state-error)" : "var(--text-muted)",
+    "font-size": "11px",
+    color: "var(--figma-text-inactive)",
     "margin-top": "4px",
   };
 
-  const handleMouseEnter = (e: MouseEvent) => {
-    if (!isFocused()) {
-      (e.currentTarget as HTMLElement).style.borderColor = "var(--border-hover)";
-    }
+  const errorStyle: JSX.CSSProperties = {
+    "font-size": "11px",
+    color: "var(--figma-error)",
+    "margin-top": "4px",
   };
 
-  const handleMouseLeave = (e: MouseEvent) => {
-    if (!isFocused()) {
-      (e.currentTarget as HTMLElement).style.borderColor = "var(--border-default)";
-    }
-  };
-
-  const handleFocus: JSX.FocusEventHandler<HTMLInputElement, FocusEvent> = (e) => {
+  const handleFocus = (e: FocusEvent) => {
     setIsFocused(true);
     if (typeof local.onFocus === "function") {
-      local.onFocus(e);
+      (local.onFocus as (e: FocusEvent) => void)(e);
     }
   };
 
-  const handleBlur: JSX.FocusEventHandler<HTMLInputElement, FocusEvent> = (e) => {
+  const handleBlur = (e: FocusEvent) => {
     setIsFocused(false);
     if (typeof local.onBlur === "function") {
-      local.onBlur(e);
+      (local.onBlur as (e: FocusEvent) => void)(e);
     }
   };
 
@@ -125,20 +128,24 @@ export function Input(props: InputProps) {
           style={inputStyle()}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
         />
         <Show when={local.iconRight}>
           <span style={iconRightStyle}>{local.iconRight}</span>
         </Show>
       </div>
-      <Show when={local.error || local.hint}>
-        <span style={hintStyle}>{local.error || local.hint}</span>
+      <Show when={local.hint && !local.error}>
+        <span style={hintStyle}>{local.hint}</span>
+      </Show>
+      <Show when={local.error}>
+        <span style={errorStyle}>{local.error}</span>
       </Show>
     </div>
   );
 }
 
+/**
+ * Textarea - Figma Design System Textarea Component
+ */
 export interface TextareaProps extends Omit<JSX.TextareaHTMLAttributes<HTMLTextAreaElement>, "style"> {
   label?: string;
   error?: string;
@@ -147,7 +154,15 @@ export interface TextareaProps extends Omit<JSX.TextareaHTMLAttributes<HTMLTextA
 }
 
 export function Textarea(props: TextareaProps) {
-  const [local, rest] = splitProps(props, ["label", "error", "hint", "style", "onFocus", "onBlur"]);
+  const [local, rest] = splitProps(props, [
+    "label",
+    "error",
+    "hint",
+    "style",
+    "onFocus",
+    "onBlur",
+  ]);
+
   const [isFocused, setIsFocused] = createSignal(false);
 
   const containerStyle: JSX.CSSProperties = {
@@ -159,38 +174,54 @@ export function Textarea(props: TextareaProps) {
   const labelStyle: JSX.CSSProperties = {
     "font-size": "13px",
     "font-weight": "600",
-    color: "var(--text-primary)",
+    color: "var(--figma-text-primary)",
     "margin-bottom": "6px",
   };
 
-  const [isHovered, setIsHovered] = createSignal(false);
-
   const textareaStyle = (): JSX.CSSProperties => ({
     width: "100%",
+    "min-height": "80px",
     padding: "8px 12px",
-    background: "var(--surface-input)",
+    background: "var(--figma-bg-primary)",
     border: local.error 
-      ? "1px solid var(--state-error)" 
+      ? "1px solid var(--figma-error)" 
       : isFocused() 
-        ? "2px solid var(--border-focus)"
-        : isHovered()
-          ? "1px solid var(--border-hover)"
-          : "1px solid var(--border-default)",
-    "border-radius": "6px",
-    color: "var(--text-primary)",
-    "font-family": "var(--jb-font-ui)",
+        ? "2px solid var(--figma-accent-primary)"
+        : "1px solid var(--figma-border-default)",
+    "border-radius": "var(--figma-radius-md)",
+    color: "var(--figma-text-primary)",
+    "font-family": "var(--figma-font-sans)",
     "font-size": "13px",
     outline: "none",
     resize: "vertical",
-    "min-height": "80px",
-    transition: "border-color 150ms ease, background 150ms ease",
+    transition: "border-color var(--figma-transition-fast)",
     ...local.style,
   });
 
   const hintStyle: JSX.CSSProperties = {
-    "font-size": "12px",
-    color: local.error ? "var(--state-error)" : "var(--text-muted)",
+    "font-size": "11px",
+    color: "var(--figma-text-inactive)",
     "margin-top": "4px",
+  };
+
+  const errorStyle: JSX.CSSProperties = {
+    "font-size": "11px",
+    color: "var(--figma-error)",
+    "margin-top": "4px",
+  };
+
+  const handleFocus = (e: FocusEvent) => {
+    setIsFocused(true);
+    if (typeof local.onFocus === "function") {
+      (local.onFocus as (e: FocusEvent) => void)(e);
+    }
+  };
+
+  const handleBlur = (e: FocusEvent) => {
+    setIsFocused(false);
+    if (typeof local.onBlur === "function") {
+      (local.onBlur as (e: FocusEvent) => void)(e);
+    }
   };
 
   return (
@@ -201,13 +232,14 @@ export function Textarea(props: TextareaProps) {
       <textarea
         {...rest}
         style={textareaStyle()}
-        onFocus={(e) => { setIsFocused(true); if (typeof local.onFocus === "function") local.onFocus(e); }}
-        onBlur={(e) => { setIsFocused(false); if (typeof local.onBlur === "function") local.onBlur(e); }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
       />
-      <Show when={local.error || local.hint}>
-        <span style={hintStyle}>{local.error || local.hint}</span>
+      <Show when={local.hint && !local.error}>
+        <span style={hintStyle}>{local.hint}</span>
+      </Show>
+      <Show when={local.error}>
+        <span style={errorStyle}>{local.error}</span>
       </Show>
     </div>
   );

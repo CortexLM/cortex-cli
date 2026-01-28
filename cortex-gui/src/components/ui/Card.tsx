@@ -1,8 +1,18 @@
+/**
+ * Card - Figma Design System Card Component
+ * Uses Figma tokens for consistent styling across the app
+ * 
+ * Figma specs:
+ * - Background: #1A1B1F (--figma-bg-primary)
+ * - Border: rgba(255,255,255,0.15) (--figma-border-default)
+ * - Border radius: 16px (--figma-radius-xl) or 12px (--figma-radius-lg)
+ */
 import { JSX, splitProps, ParentProps } from "solid-js";
 
 export interface CardProps extends ParentProps {
   variant?: "default" | "elevated" | "outlined" | "flat";
   padding?: "none" | "sm" | "md" | "lg";
+  radius?: "sm" | "md" | "lg" | "xl";
   style?: JSX.CSSProperties;
   class?: string;
   onClick?: () => void;
@@ -18,6 +28,7 @@ export function Card(props: CardProps) {
   const [local, rest] = splitProps(props, [
     "variant",
     "padding",
+    "radius",
     "style",
     "class",
     "onClick",
@@ -28,35 +39,42 @@ export function Card(props: CardProps) {
 
   const variant = () => local.variant || "default";
   const padding = () => local.padding || "md";
-  // inset defaults to true (full-bleed in sidebar sections)
+  const radius = () => local.radius || "lg";
   const inset = () => local.inset !== false;
 
   const paddingMap: Record<string, string> = {
     none: "0",
-    sm: "8px",
-    md: "12px",
-    lg: "16px",
+    sm: "var(--figma-space-2)",   // 8px
+    md: "var(--figma-space-3)",   // 12px
+    lg: "var(--figma-space-4)",   // 16px
+  };
+
+  const radiusMap: Record<string, string> = {
+    sm: "var(--figma-radius-sm)",   // 4px
+    md: "var(--figma-radius-md)",   // 8px
+    lg: "var(--figma-radius-lg)",   // 12px
+    xl: "var(--figma-radius-xl)",   // 16px
   };
 
   const baseStyle: JSX.CSSProperties = {
-    "border-radius": "var(--jb-radius-lg)",
+    "border-radius": radiusMap[radius()],
     padding: paddingMap[padding()],
-    transition: "background var(--cortex-transition-fast)",
+    transition: "background var(--figma-transition-fast), border-color var(--figma-transition-fast)",
   };
 
   const variantStyles: Record<string, JSX.CSSProperties> = {
     default: {
-      background: "var(--surface-card)",
-      border: "1px solid var(--border-default)",
+      background: "var(--figma-bg-primary)",
+      border: "1px solid var(--figma-border-default)",
     },
     elevated: {
-      background: "var(--surface-elevated)",
-      border: "1px solid var(--border-default)",
-      "box-shadow": "var(--shadow-popup)",
+      background: "var(--figma-bg-elevated)",
+      border: "1px solid var(--figma-border-default)",
+      "box-shadow": "var(--figma-elevation-2)",
     },
     outlined: {
       background: "transparent",
-      border: "1px solid var(--border-default)",
+      border: "1px solid var(--figma-border-default)",
     },
     flat: {
       background: "transparent",
@@ -73,20 +91,19 @@ export function Card(props: CardProps) {
 
   const handleMouseEnter = (e: MouseEvent) => {
     if (local.onClick || local.hoverable) {
-      (e.currentTarget as HTMLElement).style.background = "var(--surface-hover)";
-      (e.currentTarget as HTMLElement).style.borderColor = "var(--border-hover)";
+      (e.currentTarget as HTMLElement).style.background = "var(--figma-bg-hover)";
+      (e.currentTarget as HTMLElement).style.borderColor = "var(--figma-border-hover)";
     }
   };
 
   const handleMouseLeave = (e: MouseEvent) => {
     if (local.onClick || local.hoverable) {
-      const bg = variantStyles[variant()].background || "var(--surface-card)";
+      const bg = variantStyles[variant()].background || "var(--figma-bg-primary)";
       (e.currentTarget as HTMLElement).style.background = bg as string;
-      (e.currentTarget as HTMLElement).style.borderColor = "var(--border-default)";
+      (e.currentTarget as HTMLElement).style.borderColor = "var(--figma-border-default)";
     }
   };
 
-  // Build class list: add "card" base class and opt-out class if needed
   const cardClass = () => {
     const classes = ["card"];
     if (local.class) classes.push(local.class);

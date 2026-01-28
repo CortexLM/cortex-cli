@@ -1,7 +1,15 @@
+/**
+ * Badge - Figma Design System Badge Component
+ * 
+ * Figma specs:
+ * - Default accent: #B2FF22 bg, #000000 text
+ * - Border radius: pill (9999px)
+ * - Padding: 2px 6px (sm), 2px 8px (md)
+ */
 import { JSX, splitProps, ParentProps } from "solid-js";
 
 export interface BadgeProps extends ParentProps {
-  variant?: "default" | "primary" | "success" | "warning" | "error";
+  variant?: "default" | "accent" | "success" | "warning" | "error" | "muted";
   size?: "sm" | "md";
   style?: JSX.CSSProperties;
 }
@@ -19,24 +27,28 @@ export function Badge(props: BadgeProps) {
 
   const variantStyles: Record<string, JSX.CSSProperties> = {
     default: {
-      background: "var(--surface-hover)",
-      color: "var(--text-primary)",
+      background: "var(--figma-bg-hover)",
+      color: "var(--figma-text-primary)",
     },
-    primary: {
-      background: "var(--surface-hover)",
-      color: "var(--text-title)",
+    accent: {
+      background: "var(--figma-accent-primary)",
+      color: "var(--figma-accent-text)",
     },
     success: {
-      background: "color-mix(in srgb, var(--state-success) 20%, transparent)",
-      color: "var(--state-success)",
+      background: "var(--figma-success-bg)",
+      color: "var(--figma-success)",
     },
     warning: {
-      background: "color-mix(in srgb, var(--state-warning) 20%, transparent)",
-      color: "var(--state-warning)",
+      background: "var(--figma-warning-bg)",
+      color: "var(--figma-warning)",
     },
     error: {
-      background: "color-mix(in srgb, var(--state-error) 20%, transparent)",
-      color: "var(--state-error)",
+      background: "var(--figma-error-bg)",
+      color: "var(--figma-error)",
+    },
+    muted: {
+      background: "var(--figma-bg-primary)",
+      color: "var(--figma-text-inactive)",
     },
   };
 
@@ -44,7 +56,7 @@ export function Badge(props: BadgeProps) {
     display: "inline-flex",
     "align-items": "center",
     "justify-content": "center",
-    "border-radius": "var(--jb-radius-sm)",
+    "border-radius": "var(--figma-radius-full)",
     "font-weight": "500",
     "white-space": "nowrap",
     "flex-shrink": "0",
@@ -75,11 +87,11 @@ export function StatusDot(props: StatusDotProps) {
   };
 
   const colorMap: Record<string, string> = {
-    idle: "var(--surface-active)",
-    active: "var(--accent-primary)",
-    success: "var(--state-success)",
-    warning: "var(--state-warning)",
-    error: "var(--state-error)",
+    idle: "var(--figma-bg-active)",
+    active: "var(--figma-accent-primary)",
+    success: "var(--figma-success)",
+    warning: "var(--figma-warning)",
+    error: "var(--figma-error)",
   };
 
   const style: JSX.CSSProperties = {
