@@ -4,7 +4,7 @@
  */
 
 import { Component, JSX, splitProps, Show } from "solid-js";
-import { CortexIcon } from "./cortexIcon";
+import { CortexIcon } from "./CortexIcon";
 
 export type CortexButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type CortexButtonSize = "xs" | "sm" | "md" | "lg";

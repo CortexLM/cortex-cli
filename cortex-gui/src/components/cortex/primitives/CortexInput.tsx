@@ -4,7 +4,7 @@
  */
 
 import { Component, JSX, splitProps, createSignal, Show } from "solid-js";
-import { CortexIcon } from "./cortexIcon";
+import { CortexIcon } from "./CortexIcon";
 
 export interface CortexInputProps {
   value?: string;

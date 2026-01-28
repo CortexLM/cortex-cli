@@ -4,7 +4,7 @@
  */
 
 import { Component, JSX, splitProps } from "solid-js";
-import { CortexIcon } from "./cortexIcon";
+import { CortexIcon } from "./CortexIcon";
 
 export interface CortexToggleProps {
   checked?: boolean;

@@ -1,23 +1,23 @@
 /**
- * Figma Primitives - Base components for the Cortex UI Design System
+ * Cortex Primitives - Base components for the Cortex UI Design System
  */
 
-export { CortexIcon, CORTEX_ICON_SIZES } from "./cortexIcon";
-export type { CortexIconProps, CortexIconSize } from "./cortexIcon";
+export { CortexIcon, CORTEX_ICON_SIZES } from "./CortexIcon";
+export type { CortexIconProps, CortexIconSize } from "./CortexIcon";
 
-export { CortexButton } from "./cortexButton";
-export type { CortexButtonProps, CortexButtonVariant, CortexButtonSize } from "./cortexButton";
+export { CortexButton } from "./CortexButton";
+export type { CortexButtonProps, CortexButtonVariant, CortexButtonSize } from "./CortexButton";
 
-export { CortexToggle, CortexThemeToggle, CortexModeToggle } from "./cortexToggle";
-export type { CortexToggleProps, CortexThemeToggleProps, CortexModeToggleProps } from "./cortexToggle";
+export { CortexToggle, CortexThemeToggle, CortexModeToggle } from "./CortexToggle";
+export type { CortexToggleProps, CortexThemeToggleProps, CortexModeToggleProps } from "./CortexToggle";
 
-export { CortexInput, CortexPromptInput } from "./cortexInput";
-export type { CortexInputProps, CortexPromptInputProps } from "./cortexInput";
+export { CortexInput, CortexPromptInput } from "./CortexInput";
+export type { CortexInputProps, CortexPromptInputProps } from "./CortexInput";
 
-export { CortexTooltip } from "./cortexTooltip";
-export type { CortexTooltipProps, CortexTooltipPosition } from "./cortexTooltip";
+export { CortexTooltip } from "./CortexTooltip";
+export type { CortexTooltipProps, CortexTooltipPosition } from "./CortexTooltip";
 
-export { CortexTreeItem, IndentGuide } from "./cortexTreeItem";
-export type { CortexTreeItemProps, TreeItemData, IndentGuideProps } from "./cortexTreeItem";
+export { CortexTreeItem, IndentGuide } from "./CortexTreeItem";
+export type { CortexTreeItemProps, TreeItemData, IndentGuideProps } from "./CortexTreeItem";
 
 

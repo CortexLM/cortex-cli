@@ -23,22 +23,22 @@ import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { invoke } from "@tauri-apps/api/core";
 
 // Figma Components
-import CortexTitleBar from "./cortexTitleBar";
-import CortexActivityBar from "./cortexActivityBar";
-import CortexChatPanel, { ChatPanelState, ChatMessage } from "./cortexChatPanel";
-import { CortexAgentSidebar, Agent } from "./cortexAgentSidebar";
-import { CortexChangesPanel, FileChange } from "./cortexChangesPanel";
-import { CortexConversationView, Message } from "./cortexConversationView";
+import CortexTitleBar from "./CortexTitleBar";
+import CortexActivityBar from "./CortexActivityBar";
+import CortexChatPanel, { ChatPanelState, ChatMessage } from "./CortexChatPanel";
+import { CortexAgentSidebar, Agent } from "./CortexAgentSidebar";
+import { CortexChangesPanel, FileChange } from "./CortexChangesPanel";
+import { CortexConversationView, Message } from "./CortexConversationView";
 
 // Existing Contexts
 import { useEditor } from "@/context/EditorContext";
 import { useSDK } from "@/context/SDKContext";
 
-// Figma-styled sidebar panels
-import { CortexGitPanel } from "./cortexGitPanel";
-import { CortexSearchPanel } from "./cortexSearchPanel";
-import { CortexDebugPanel } from "./cortexDebugPanel";
-import { CortexExtensionsPanel } from "./cortexExtensionsPanel";
+// Cortex-styled sidebar panels
+import { CortexGitPanel } from "./CortexGitPanel";
+import { CortexSearchPanel } from "./CortexSearchPanel";
+import { CortexDebugPanel } from "./CortexDebugPanel";
+import { CortexExtensionsPanel } from "./CortexExtensionsPanel";
 
 // Lazy load heavy panels
 const AgentPanel = lazy(() => import("@/components/ai/AgentPanel").then(m => ({ default: m.AgentPanel })));

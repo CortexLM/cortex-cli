@@ -26,11 +26,11 @@
  */
 
 import { Component, JSX, splitProps, Show } from "solid-js";
-import CortexTitleBar from "./cortexTitleBar";
-import CortexActivityBar from "./cortexActivityBar";
-import CortexFileExplorer from "./cortexFileExplorer";
-import CortexCodeEditor from "./cortexCodeEditor";
-import CortexChatPanel, { ChatPanelState, ChatMessage } from "./cortexChatPanel";
+import CortexTitleBar from "./CortexTitleBar";
+import CortexActivityBar from "./CortexActivityBar";
+import CortexFileExplorer from "./CortexFileExplorer";
+import CortexCodeEditor from "./CortexCodeEditor";
+import CortexChatPanel, { ChatPanelState, ChatMessage } from "./CortexChatPanel";
 // CortexStatusBar removed
 import { TreeItemData } from "./primitives";
 
