@@ -257,7 +257,7 @@ export function CallStackView() {
                     "align-self": "center",
                     "font-size": "0.8em",
                     background: "var(--debug-view-state-label-background)",
-                    "border-radius": "3px",
+                    "border-radius": "var(--figma-radius-sm)",
                     padding: "1px 4px",
                   }}
                 >

@@ -502,7 +502,7 @@ export function PromptInput() {
                   style={{ 
                     width: "6px", 
                     height: "6px", 
-                    "border-radius": "50%",
+                    "border-radius": "var(--figma-radius-full)",
                     background: "var(--jb-border-focus)",
                     animation: "pulse 2s infinite",
                   }}

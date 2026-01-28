@@ -97,7 +97,7 @@ export function StatusDot(props: StatusDotProps) {
   const style: JSX.CSSProperties = {
     width: sizeMap[size()],
     height: sizeMap[size()],
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: colorMap[props.status],
     "flex-shrink": "0",
     ...props.style,

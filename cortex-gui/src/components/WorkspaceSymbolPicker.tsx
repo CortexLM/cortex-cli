@@ -545,7 +545,7 @@ export function WorkspaceSymbolPicker() {
           top: "12vh",
           background: "var(--ui-panel-bg)",
           border: "1px solid rgba(255, 255, 255, 0.08)",
-          "border-radius": "8px",
+          "border-radius": "var(--figma-radius-md)",
           "box-shadow": "0 8px 32px rgba(0, 0, 0, 0.5)",
         }}
         role="dialog"
@@ -556,7 +556,7 @@ export function WorkspaceSymbolPicker() {
         <div class="quick-input-header">
           <div class="quick-input-filter">
             <div class="quick-input-box">
-              <div class="monaco-inputbox" style={{ "border-radius": "2px", display: "flex", "align-items": "center", gap: "8px" }}>
+              <div class="monaco-inputbox" style={{ "border-radius": "var(--figma-radius-sm)", display: "flex", "align-items": "center", gap: "8px" }}>
                 <Icon name="magnifying-glass" style={{ width: "16px", height: "16px", color: "var(--jb-text-muted-color)", "flex-shrink": "0" }} />
                 <input
                   ref={inputRef}
@@ -578,7 +578,7 @@ export function WorkspaceSymbolPicker() {
                       height: "14px", 
                       border: "2px solid var(--jb-text-muted-color)",
                       "border-top-color": "transparent",
-                      "border-radius": "50%",
+                      "border-radius": "var(--figma-radius-full)",
                       animation: "spin 1s linear infinite",
                       "flex-shrink": "0",
                     }} 
@@ -650,9 +650,9 @@ export function WorkspaceSymbolPicker() {
                 <Show when={!isLoading() && !query()}>
                   <div style={{ "margin-top": "12px", "font-size": "11px", color: "var(--jb-text-muted-color)" }}>
                     <p style={{ "margin-bottom": "4px" }}>Filter by type:</p>
-                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "3px" }}>:</code> Classes/Types</p>
-                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "3px" }}>@</code> Functions/Methods</p>
-                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "3px" }}>#</code> Variables/Constants</p>
+                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "var(--figma-radius-sm)" }}>:</code> Classes/Types</p>
+                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "var(--figma-radius-sm)" }}>@</code> Functions/Methods</p>
+                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "var(--figma-radius-sm)" }}>#</code> Variables/Constants</p>
                   </div>
                 </Show>
               </div>
@@ -776,7 +776,7 @@ export function WorkspaceSymbolPicker() {
                 style={{ 
                   background: "var(--jb-surface-selected)", 
                   padding: "1px 6px", 
-                  "border-radius": "3px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "10px",
                 }}
               >

@@ -297,7 +297,7 @@ const ControlButton: Component<{ onClick: () => void; color?: string; title: str
       color: props.color || "#949494",
       cursor: "pointer",
       padding: "6px",
-      "border-radius": "4px",
+      "border-radius": "var(--figma-radius-sm)",
       display: "flex",
       "align-items": "center",
       "justify-content": "center",

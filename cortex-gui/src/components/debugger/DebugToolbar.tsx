@@ -143,7 +143,7 @@ export function DebugToolbar(props: DebugToolbarProps = {}) {
           ...baseStyle,
           "z-index": "2520",
           "padding-left": "2px",
-          "border-radius": "5px",
+          "border-radius": "var(--figma-radius-md)",
         };
       case "docked":
         // Docked in panel header - no border-radius, full width
@@ -161,7 +161,7 @@ export function DebugToolbar(props: DebugToolbarProps = {}) {
           "z-index": "2550",
           "padding-left": "8px",
           "padding-right": "8px",
-          "border-radius": "5px",
+          "border-radius": "var(--figma-radius-md)",
           position: "fixed",
           top: "4px",
           left: "50%",

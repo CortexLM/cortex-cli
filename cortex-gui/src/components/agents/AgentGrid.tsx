@@ -40,7 +40,7 @@ export function AgentGrid(props: AgentGridProps) {
   const emptyIconStyle: JSX.CSSProperties = {
     width: "64px",
     height: "64px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: "var(--surface-hover)",
     display: "flex",
     "align-items": "center",

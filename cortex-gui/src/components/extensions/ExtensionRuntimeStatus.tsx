@@ -68,7 +68,7 @@ export const RuntimeStatusDot: Component<{
       style={{
         width: sizeMap[size()],
         height: sizeMap[size()],
-        "border-radius": "50%",
+        "border-radius": "var(--figma-radius-full)",
         "background-color": getColor(),
         "flex-shrink": 0,
         animation: props.animated && props.status === "active" ? "pulse 2s infinite" : "none",

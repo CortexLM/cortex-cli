@@ -37,7 +37,7 @@ const statusStyles = {
 const toolCardStyle: JSX.CSSProperties = {
   background: palette.panel,
   border: `1px solid ${palette.borderSubtle}`,
-  "border-radius": "8px",
+  "border-radius": "var(--figma-radius-md)",
   padding: "12px",
   "margin-top": "8px",
 };
@@ -55,7 +55,7 @@ const toolHeaderStyle: JSX.CSSProperties = {
 // Tool output style
 const outputStyle: JSX.CSSProperties = {
   background: palette.outputBg,
-  "border-radius": "6px",
+  "border-radius": "var(--figma-radius-md)",
   padding: "8px 12px",
   "font-family": "var(--jb-font-code)",
   "font-size": "12px",

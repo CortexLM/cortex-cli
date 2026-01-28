@@ -187,7 +187,7 @@ export function QuickAccessTrigger(props: QuickAccessTriggerProps) {
         padding: "6px 12px",
         background: "var(--jb-canvas)",
         border: "1px solid var(--jb-border-default)",
-        "border-radius": "6px",
+        "border-radius": "var(--figma-radius-md)",
         color: "var(--jb-text-muted-color)",
         "font-size": "13px",
         cursor: "pointer",
@@ -203,7 +203,7 @@ export function QuickAccessTrigger(props: QuickAccessTriggerProps) {
           "margin-left": "auto",
           padding: "2px 6px",
           background: "var(--ui-panel-bg)",
-          "border-radius": "4px",
+          "border-radius": "var(--figma-radius-sm)",
           "font-size": "11px",
           "font-family": "var(--font-code)",
         }}

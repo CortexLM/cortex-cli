@@ -143,7 +143,7 @@ function ThemeCard(props: ThemeCardProps) {
             right: "8px",
             width: "20px",
             height: "20px",
-            "border-radius": "50%",
+            "border-radius": "var(--figma-radius-full)",
             background: "var(--jb-btn-primary-bg)",
             display: "flex",
             "align-items": "center",

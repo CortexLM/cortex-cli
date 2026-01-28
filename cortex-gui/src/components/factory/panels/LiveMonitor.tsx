@@ -273,7 +273,7 @@ function AgentCard(props: AgentCardProps) {
   const stepIconStyle = (step: AgentStep): JSX.CSSProperties => ({
     width: "12px",
     height: "12px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: step.status === "completed" 
       ? "#59A869" 
       : step.status === "failed"
@@ -309,7 +309,7 @@ function AgentCard(props: AgentCardProps) {
           style={{
             width: "8px",
             height: "8px",
-            "border-radius": "50%",
+            "border-radius": "var(--figma-radius-full)",
             background: statusConfig().color,
             "flex-shrink": "0",
             animation: props.agent.status === "running" ? "pulse 2s infinite" : "none",

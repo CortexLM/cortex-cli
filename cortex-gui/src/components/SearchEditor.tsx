@@ -1002,7 +1002,7 @@ export function SearchEditor(props: SearchEditorProps) {
         <span
           style={{ 
             padding: "0 2px",
-            "border-radius": "2px",
+            "border-radius": "var(--figma-radius-sm)",
             "font-weight": "500",
             background: "var(--accent-primary)", 
             color: "white" 
@@ -1052,7 +1052,7 @@ export function SearchEditor(props: SearchEditorProps) {
       style={{
         padding: "4px 8px",
         "font-size": "11px",
-        "border-radius": "6px",
+        "border-radius": "var(--figma-radius-md)",
         transition: "all 0.15s ease",
         "font-weight": "500",
         border: "none",
@@ -1116,7 +1116,7 @@ export function SearchEditor(props: SearchEditorProps) {
                   style={{
                     padding: "2px 6px",
                     "font-size": "10px",
-                    "border-radius": "6px",
+                    "border-radius": "var(--figma-radius-md)",
                     "font-weight": "500",
                     background: "var(--status-warning-bg)", 
                     color: "var(--status-warning)"
@@ -1135,7 +1135,7 @@ export function SearchEditor(props: SearchEditorProps) {
                   gap: "6px",
                   padding: "4px 8px",
                   "font-size": "11px",
-                  "border-radius": "6px",
+                  "border-radius": "var(--figma-radius-md)",
                   transition: "all 0.15s ease",
                   border: "none",
                   cursor: "pointer",
@@ -1157,7 +1157,7 @@ export function SearchEditor(props: SearchEditorProps) {
                   gap: "6px",
                   padding: "4px 8px",
                   "font-size": "11px",
-                  "border-radius": "6px",
+                  "border-radius": "var(--figma-radius-md)",
                   transition: "all 0.15s ease",
                   border: "none",
                   cursor: visibleResults().length > 0 ? "pointer" : "not-allowed",
@@ -1182,7 +1182,7 @@ export function SearchEditor(props: SearchEditorProps) {
                     gap: "6px",
                     padding: "4px 8px",
                     "font-size": "11px",
-                    "border-radius": "6px",
+                    "border-radius": "var(--figma-radius-md)",
                     transition: "all 0.15s ease",
                     border: "none",
                     cursor: visibleResults().length > 0 ? "pointer" : "not-allowed",
@@ -1210,7 +1210,7 @@ export function SearchEditor(props: SearchEditorProps) {
               <button
                 style={{
                   padding: "6px",
-                  "border-radius": "6px",
+                  "border-radius": "var(--figma-radius-md)",
                   border: "none",
                   background: "transparent",
                   cursor: "pointer",
@@ -1234,7 +1234,7 @@ export function SearchEditor(props: SearchEditorProps) {
                 gap: "8px",
                 padding: "0 12px",
                 height: "36px",
-                "border-radius": "6px",
+                "border-radius": "var(--figma-radius-md)",
                 background: "var(--background-base)",
                 border: searchError() ? "1px solid var(--status-error)" : "1px solid transparent",
               }}
@@ -1291,7 +1291,7 @@ export function SearchEditor(props: SearchEditorProps) {
                 placeholder="Include: *.ts, src/**"
                 style={{
                   padding: "6px 8px",
-                  "border-radius": "6px",
+                  "border-radius": "var(--figma-radius-md)",
                   "font-size": "11px",
                   outline: "none",
                   border: "none",
@@ -1306,7 +1306,7 @@ export function SearchEditor(props: SearchEditorProps) {
                 placeholder="Exclude: node_modules, dist"
                 style={{
                   padding: "6px 8px",
-                  "border-radius": "6px",
+                  "border-radius": "var(--figma-radius-md)",
                   "font-size": "11px",
                   outline: "none",
                   border: "none",
@@ -1361,7 +1361,7 @@ export function SearchEditor(props: SearchEditorProps) {
                       gap: "6px",
                       padding: "4px 8px",
                       "font-size": "11px",
-                      "border-radius": "6px",
+                      "border-radius": "var(--figma-radius-md)",
                       transition: "all 0.15s ease",
                       "font-weight": "500",
                       border: "none",
@@ -1382,7 +1382,7 @@ export function SearchEditor(props: SearchEditorProps) {
                 <button
                   style={{
                     padding: "6px",
-                    "border-radius": "6px",
+                    "border-radius": "var(--figma-radius-md)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -1398,7 +1398,7 @@ export function SearchEditor(props: SearchEditorProps) {
                 <button
                   style={{
                     padding: "6px",
-                    "border-radius": "6px",
+                    "border-radius": "var(--figma-radius-md)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -1496,7 +1496,7 @@ export function SearchEditor(props: SearchEditorProps) {
                           style={{
                             "font-size": "10px",
                             padding: "2px 6px",
-                            "border-radius": "6px",
+                            "border-radius": "var(--figma-radius-md)",
                             "font-family": "'JetBrains Mono', monospace",
                             background: "var(--surface-active)",
                             color: "var(--text-weak)",
@@ -1623,7 +1623,7 @@ export function SearchEditor(props: SearchEditorProps) {
               position: "fixed",
               "z-index": "200",
               "min-width": "180px",
-              "border-radius": "8px",
+              "border-radius": "var(--figma-radius-md)",
               "box-shadow": "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
               overflow: "hidden",
               padding: "4px 0",

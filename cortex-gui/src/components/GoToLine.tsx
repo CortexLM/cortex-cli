@@ -132,7 +132,7 @@ export function GoToLine() {
             "animation-duration": "150ms",
             "box-shadow": "0 8px 32px rgba(0, 0, 0, 0.5)",
             border: "1px solid rgba(255, 255, 255, 0.08)",
-            "border-radius": "8px",
+            "border-radius": "var(--figma-radius-md)",
           }}
           onClick={(e) => e.stopPropagation()}
         >

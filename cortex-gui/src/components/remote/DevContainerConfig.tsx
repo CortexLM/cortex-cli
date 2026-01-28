@@ -90,7 +90,7 @@ function FeatureSelector(props: FeatureSelectorProps) {
                       height: "20px",
                       padding: "0",
                       "min-width": "20px",
-                      "border-radius": "4px",
+                      "border-radius": "var(--figma-radius-sm)",
                       "flex-shrink": "0",
                       "background-color": isSelected(feature.id) ? "var(--accent)" : "transparent",
                       border: `1px solid ${isSelected(feature.id) ? "var(--accent)" : "var(--border-base)"}`,

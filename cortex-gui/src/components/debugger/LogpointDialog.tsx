@@ -103,7 +103,7 @@ export function LogpointDialog(props: LogpointDialogProps) {
         <div style={{ 
           padding: "10px 12px", 
           background: "var(--surface-sunken)", 
-          "border-radius": "4px",
+          "border-radius": "var(--figma-radius-sm)",
           "border-left": "3px solid #60a5fa",
           "margin-bottom": "12px",
         }}>
@@ -111,7 +111,7 @@ export function LogpointDialog(props: LogpointDialogProps) {
             Variable Interpolation
           </Text>
           <Text variant="muted" size="xs" as="div">
-            Use <code style={{ background: "var(--surface-base)", padding: "1px 4px", "border-radius": "2px" }}>{"{expression}"}</code> to 
+            Use <code style={{ background: "var(--surface-base)", padding: "1px 4px", "border-radius": "var(--figma-radius-sm)" }}>{"{expression}"}</code> to 
             evaluate and insert values:
           </Text>
           <ul style={{ margin: "6px 0 0 16px", "font-size": "11px", color: "var(--text-muted)" }}>
@@ -127,7 +127,7 @@ export function LogpointDialog(props: LogpointDialogProps) {
           <div style={{ 
             padding: "10px 12px", 
             background: "var(--surface-sunken)", 
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
           }}>
             <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "4px" }}>
               Preview (expressions shown as placeholders):
@@ -154,7 +154,7 @@ export function LogpointDialog(props: LogpointDialogProps) {
           <div style={{
             width: "12px",
             height: "12px",
-            "border-radius": "50%",
+            "border-radius": "var(--figma-radius-full)",
             background: "#f97316",
             display: "flex",
             "align-items": "center",
@@ -163,7 +163,7 @@ export function LogpointDialog(props: LogpointDialogProps) {
             <div style={{
               width: "4px",
               height: "4px",
-              "border-radius": "50%",
+              "border-radius": "var(--figma-radius-full)",
               background: "#fff",
             }} />
           </div>

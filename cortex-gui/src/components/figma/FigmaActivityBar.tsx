@@ -76,7 +76,7 @@ export const FigmaActivityBar: Component<FigmaActivityBarProps> = (props) => {
     "margin-top": "8px", // Gap from titlebar (y:69 - titlebar 58 = 11, rounded to 8)
     "margin-bottom": "8px",
     background: "var(--figma-bg-primary)", // Card background per Figma
-    "border-radius": "12px", // Rounded card corners
+    "border-radius": "var(--figma-radius-lg)", // Rounded card corners
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     padding: "0",
     "flex-shrink": "0",
@@ -264,7 +264,7 @@ const AvatarButton: Component<AvatarButtonProps> = (props) => {
   const buttonStyle = (): JSX.CSSProperties => ({
     width: "32px",
     height: "32px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: "var(--figma-bg-tertiary, #262626)",
     border: isHovered()
       ? "2px solid var(--figma-accent-primary, #BFFF00)"

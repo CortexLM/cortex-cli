@@ -292,7 +292,7 @@ function TagsInput(props: TagsInputProps) {
     height: "14px",
     background: "transparent",
     border: "none",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     cursor: "pointer",
     color: "var(--jb-text-muted-color)",
     padding: "0",

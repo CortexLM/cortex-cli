@@ -112,7 +112,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
             border: "none",
             padding: "4px 8px",
             cursor: "pointer",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
             color: "var(--color-text-secondary, #888)",
             "font-size": "11px",
           }}
@@ -134,7 +134,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
             border: "none",
             padding: "4px 8px",
             cursor: "pointer",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
             color: "var(--color-text-secondary, #888)",
           }}
           onMouseEnter={(e) => {
@@ -155,7 +155,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
             border: "none",
             padding: "4px 8px",
             cursor: "pointer",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
             color: "var(--color-text-secondary, #888)",
           }}
           onMouseEnter={(e) => {
@@ -176,7 +176,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
             border: "none",
             padding: "4px 8px",
             cursor: "pointer",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
             color: "var(--color-text-secondary, #888)",
           }}
           onMouseEnter={(e) => {
@@ -253,7 +253,7 @@ const LoadingContent: Component = () => {
           height: "32px",
           border: "2px solid var(--color-border, #333)",
           "border-top-color": "var(--color-primary, #0078d4)",
-          "border-radius": "50%",
+          "border-radius": "var(--figma-radius-full)",
           animation: "spin 1s linear infinite",
         }}
       />

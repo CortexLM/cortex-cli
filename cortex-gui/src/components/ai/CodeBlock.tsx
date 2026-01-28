@@ -84,7 +84,7 @@ export function CodeBlock(props: CodeBlockProps) {
     const styles: Record<string, string> = {
       position: "relative",
       margin: "8px 0",
-      "border-radius": "4px",
+      "border-radius": "var(--figma-radius-sm)",
       overflow: "hidden",
       background: "var(--vscode-interactive-result-editor-background-color)",
       border: "1px solid var(--vscode-input-border, transparent)",
@@ -116,7 +116,7 @@ export function CodeBlock(props: CodeBlockProps) {
           "line-height": "26px",
           background: "var(--vscode-interactive-result-editor-background-color, var(--vscode-editor-background))",
           border: "1px solid var(--vscode-chat-requestBorder)",
-          "border-radius": "3px",
+          "border-radius": "var(--figma-radius-sm)",
           "z-index": "100",
           display: "flex",
           "align-items": "center",
@@ -150,7 +150,7 @@ export function CodeBlock(props: CodeBlockProps) {
             border: "none",
             color: copied() ? "var(--vscode-chat-linesAddedForeground)" : "var(--vscode-descriptionForeground)",
             cursor: "pointer",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
           }}
         >
           <Show when={copied()} fallback={<Icon name="copy" class="w-3.5 h-3.5" />}>

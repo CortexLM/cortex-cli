@@ -145,7 +145,7 @@ function highlightMatch(text: string, start: number, end: number): JSX.Element {
       <span
         style={{ 
           padding: "0 2px",
-          "border-radius": "2px",
+          "border-radius": "var(--figma-radius-sm)",
           "font-weight": "500",
           background: "var(--accent-primary)", 
           color: "white" 
@@ -713,7 +713,7 @@ export function ReferencesView() {
         gap: "6px",
         padding: "4px 8px",
         "font-size": "11px",
-        "border-radius": "6px",
+        "border-radius": "var(--figma-radius-md)",
         transition: "all 0.15s ease",
         border: "none",
         cursor: "pointer",
@@ -730,7 +730,7 @@ export function ReferencesView() {
         style={{ 
           "font-size": "10px",
           padding: "0 4px",
-          "border-radius": "4px",
+          "border-radius": "var(--figma-radius-sm)",
           background: "var(--background-base)" 
         }}
       >
@@ -787,7 +787,7 @@ export function ReferencesView() {
                 <button
                   style={{
                     padding: "4px",
-                    "border-radius": "4px",
+                    "border-radius": "var(--figma-radius-sm)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -815,7 +815,7 @@ export function ReferencesView() {
                 <button
                   style={{
                     padding: "6px",
-                    "border-radius": "6px",
+                    "border-radius": "var(--figma-radius-md)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -833,7 +833,7 @@ export function ReferencesView() {
                 <button
                   style={{
                     padding: "6px",
-                    "border-radius": "6px",
+                    "border-radius": "var(--figma-radius-md)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -850,7 +850,7 @@ export function ReferencesView() {
               <button
                 style={{
                   padding: "6px",
-                  "border-radius": "6px",
+                  "border-radius": "var(--figma-radius-md)",
                   border: "none",
                   background: "transparent",
                   cursor: "pointer",
@@ -915,7 +915,7 @@ export function ReferencesView() {
                           style={{
                             "font-size": "11px",
                             padding: "2px 6px",
-                            "border-radius": "6px",
+                            "border-radius": "var(--figma-radius-md)",
                             background: "var(--surface-active)",
                             color: "var(--text-weak)",
                           }}
@@ -950,7 +950,7 @@ export function ReferencesView() {
                   gap: "8px",
                   padding: "0 12px",
                   height: "36px",
-                  "border-radius": "6px",
+                  "border-radius": "var(--figma-radius-md)",
                   background: "var(--background-base)"
                 }}
               >
@@ -984,7 +984,7 @@ export function ReferencesView() {
                       style={{
                         padding: "4px 8px",
                         "font-size": "11px",
-                        "border-radius": "6px",
+                        "border-radius": "var(--figma-radius-md)",
                         "white-space": "nowrap",
                         transition: "all 0.15s ease",
                         border: "none",
@@ -1101,7 +1101,7 @@ export function ReferencesView() {
                     <kbd
                       style={{
                         padding: "2px 6px",
-                        "border-radius": "4px",
+                        "border-radius": "var(--figma-radius-sm)",
                         "font-size": "11px",
                         "font-family": "'JetBrains Mono', monospace",
                         background: "var(--surface-active)"
@@ -1210,7 +1210,7 @@ export function ReferencesView() {
                             "margin-left": "auto",
                             "font-size": "10px",
                             padding: "2px 6px",
-                            "border-radius": "6px",
+                            "border-radius": "var(--figma-radius-md)",
                             "font-family": "'JetBrains Mono', monospace",
                             "flex-shrink": "0",
                             background: "var(--surface-active)",
@@ -1296,7 +1296,7 @@ export function ReferencesView() {
                                     style={{
                                       "flex-shrink": "0",
                                       padding: "4px",
-                                      "border-radius": "4px",
+                                      "border-radius": "var(--figma-radius-sm)",
                                       opacity: "0",
                                       transition: "all 0.15s ease",
                                       border: "none",

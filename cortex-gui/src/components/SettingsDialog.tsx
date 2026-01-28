@@ -177,7 +177,7 @@ function SettingsTreeItem(props: {
             "text-align": "left",
             "gap": "8px",
             "height": "32px",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
             "margin-bottom": "2px",
             "justify-content": "flex-start",
           }}
@@ -1006,7 +1006,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                                   right: "-4px",
                                   width: "8px",
                                   height: "8px",
-                                  "border-radius": "50%",
+                                  "border-radius": "var(--figma-radius-full)",
                                   background: "var(--figma-info)",
                                 }} />
                               </Show>
@@ -1057,7 +1057,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                           right: "8px",
                           width: "8px",
                           height: "8px",
-                          "border-radius": "50%",
+                          "border-radius": "var(--figma-radius-full)",
                           background: "var(--figma-info)",
                         }} />
                       </Show>
@@ -1236,7 +1236,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                               height: "20px",
                               "align-items": "center",
                               "justify-content": "center",
-                              "border-radius": "50%",
+                              "border-radius": "var(--figma-radius-full)",
                               border: state.config.sandboxMode === mode.value ? "1px solid var(--jb-border-focus)" : "1px solid var(--jb-border-default)",
                               background: state.config.sandboxMode === mode.value ? "var(--jb-btn-primary-bg)" : "transparent",
                             }}>
@@ -1281,7 +1281,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                               height: "20px",
                               "align-items": "center",
                               "justify-content": "center",
-                              "border-radius": "50%",
+                              "border-radius": "var(--figma-radius-full)",
                               border: state.config.approvalMode === mode.value ? "1px solid var(--jb-border-focus)" : "1px solid var(--jb-border-default)",
                               background: state.config.approvalMode === mode.value ? "var(--jb-btn-primary-bg)" : "transparent",
                             }}>
@@ -1342,7 +1342,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                           right: "8px",
                           width: "8px",
                           height: "8px",
-                          "border-radius": "50%",
+                          "border-radius": "var(--figma-radius-full)",
                           background: "var(--figma-info)",
                         }} />
                       </Show>
@@ -1780,7 +1780,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                         height: "20px",
                         "align-items": "center",
                         "justify-content": "center",
-                        "border-radius": "50%",
+                        "border-radius": "var(--figma-radius-full)",
                         border: supermaven.state.enabled ? "1px solid var(--jb-border-focus)" : "1px solid var(--jb-border-default)",
                         background: supermaven.state.enabled ? "var(--jb-btn-primary-bg)" : "transparent",
                       }}>

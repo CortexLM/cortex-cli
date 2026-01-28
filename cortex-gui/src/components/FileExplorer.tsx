@@ -3330,7 +3330,7 @@ export function FileExplorer(props: FileExplorerProps) {
                   width: "16px",
                   height: "16px",
                   "margin-left": tokens.spacing.sm,
-                  "border-radius": "50%",
+                  "border-radius": "var(--figma-radius-full)",
                   "font-size": "14px",
                   color: tokens.colors.icon.default,
                   background: "transparent",

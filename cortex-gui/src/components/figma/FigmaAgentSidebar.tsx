@@ -56,7 +56,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     width: "20px",
     height: "20px",
     background: "var(--figma-bg-primary)",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
@@ -93,7 +93,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   const agentIconStyle = (status: Agent["status"]): JSX.CSSProperties => ({
     width: "18px",
     height: "18px",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
@@ -120,7 +120,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     color: "var(--figma-text-inactive)",
     background: "var(--figma-bg-primary)",
     padding: "2px 6px",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
   });
 
   const conversationItemStyle = (isSelected: boolean): JSX.CSSProperties => ({
@@ -161,7 +161,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     color: "#b2ff22",
     background: "rgba(178,255,34,0.15)",
     padding: "1px 4px",
-    "border-radius": "3px",
+    "border-radius": "var(--figma-radius-sm)",
   });
 
   const newWorkspaceStyle = (): JSX.CSSProperties => ({

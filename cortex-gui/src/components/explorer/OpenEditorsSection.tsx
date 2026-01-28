@@ -36,7 +36,7 @@ const OpenEditorItem: Component<{
               style={{
                 width: "8px",
                 height: "8px",
-                "border-radius": "50%",
+                "border-radius": "var(--figma-radius-full)",
                 background: "var(--cortex-primary)",
                 "flex-shrink": "0",
               }}

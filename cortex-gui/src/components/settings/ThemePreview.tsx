@@ -370,7 +370,7 @@ function ThemeCard(props: ThemeCardProps) {
               height: "20px",
               background: "var(--jb-btn-primary-bg)",
               color: "#fff",
-              "border-radius": "50%",
+              "border-radius": "var(--figma-radius-full)",
               "margin-left": "auto",
             }}>
               <svg style={{ width: "12px", height: "12px" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -400,7 +400,7 @@ function ThemeCard(props: ThemeCardProps) {
             width: "6px",
             height: "6px",
             background: "#fff",
-            "border-radius": "50%",
+            "border-radius": "var(--figma-radius-full)",
             animation: "blink 1s ease-in-out infinite",
           }} />
           <span>Previewing...</span>

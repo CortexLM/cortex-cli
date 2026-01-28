@@ -248,7 +248,7 @@ function AgentConfig(props: AgentConfigProps) {
     height: "4px",
     appearance: "none",
     background: "var(--jb-canvas)",
-    "border-radius": "2px",
+    "border-radius": "var(--figma-radius-sm)",
     outline: "none",
   };
 

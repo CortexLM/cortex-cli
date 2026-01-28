@@ -494,7 +494,7 @@ export function OptionCard(props: OptionCardProps) {
   const optionCardStyle: JSX.CSSProperties = {
     background: "var(--figma-bg-hover)",
     border: "1px solid rgba(107, 114, 142, 0.3)",
-    "border-radius": "8px",
+    "border-radius": "var(--figma-radius-md)",
     padding: "16px",
     cursor: props.disabled ? "not-allowed" : "pointer",
     transition: "border-color 150ms ease, background 150ms ease",
@@ -532,7 +532,7 @@ export function OptionCard(props: OptionCardProps) {
           height: "20px",
           "align-items": "center",
           "justify-content": "center",
-          "border-radius": "50%",
+          "border-radius": "var(--figma-radius-full)",
           border: props.selected ? "1px solid #7C85A8" : "1px solid rgba(107, 114, 142, 0.4)",
           background: props.selected ? "#7C85A8" : "transparent",
           "flex-shrink": "0",
@@ -582,7 +582,7 @@ export function Kbd(props: KbdProps) {
     height: "22px",
     background: "var(--figma-bg-primary)",
     border: "1px solid rgba(107, 114, 142, 0.4)",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     padding: "2px 6px",
     "font-family": "var(--jb-font-code)",
     "font-size": "11px",
@@ -645,7 +645,7 @@ export function InfoBox(props: InfoBoxProps) {
         background: styles().background,
         "border-left": styles()["border-left"],
         border: "none",
-        "border-radius": "4px",
+        "border-radius": "var(--figma-radius-sm)",
       }}
     >
       <Show when={props.title}>

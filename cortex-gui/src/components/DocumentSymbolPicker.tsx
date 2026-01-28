@@ -358,7 +358,7 @@ export function DocumentSymbolPicker() {
         <div class="quick-input-header">
           <div class="quick-input-filter">
             <div class="quick-input-box">
-              <div class="monaco-inputbox" style={{ "border-radius": "2px", display: "flex", "align-items": "center", gap: "8px" }}>
+              <div class="monaco-inputbox" style={{ "border-radius": "var(--figma-radius-sm)", display: "flex", "align-items": "center", gap: "8px" }}>
                 <Icon name="magnifying-glass" style={{ width: "16px", height: "16px", color: "var(--jb-text-muted-color)", "flex-shrink": "0" }} />
                 <input
                   ref={inputRef}

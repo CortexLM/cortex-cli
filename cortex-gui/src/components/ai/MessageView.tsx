@@ -47,7 +47,7 @@ function NeonGridLoader() {
           style={{
             width: "10px",
             height: "10px",
-            "border-radius": "2px",
+            "border-radius": "var(--figma-radius-sm)",
             background: neonColor,
             opacity: "0.3",
             "box-shadow": `0 0 8px ${glowColor}, 0 0 12px ${glowColor}`,
@@ -115,7 +115,7 @@ function getTextContent(message: Message): string {
 // User message style
 const userMessageStyle: JSX.CSSProperties = {
   background: palette.inputCard,
-  "border-radius": "12px",
+  "border-radius": "var(--figma-radius-lg)",
   padding: "12px 16px",
   color: palette.textBody,
   "max-width": "80%",
@@ -156,7 +156,7 @@ export function MessageView(props: MessageViewProps) {
   const avatarStyle: JSX.CSSProperties = {
     width: "24px",
     height: "24px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
@@ -343,7 +343,7 @@ interface ToolCallViewProps {
 const toolCardStyle: JSX.CSSProperties = {
   background: palette.panel,
   border: `1px solid ${palette.borderSubtle}`,
-  "border-radius": "8px",
+  "border-radius": "var(--figma-radius-md)",
   padding: "12px",
   "margin-top": "8px",
 };
@@ -368,7 +368,7 @@ const statusStyles = {
 // Tool output style
 const outputStyle: JSX.CSSProperties = {
   background: palette.outputBg,
-  "border-radius": "6px",
+  "border-radius": "var(--figma-radius-md)",
   padding: "8px 12px",
   "font-family": "var(--jb-font-code)",
   "font-size": "12px",

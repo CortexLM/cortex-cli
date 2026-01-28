@@ -231,7 +231,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
         return {
           ...base,
           padding: "24px",
-          "border-radius": "8px",
+          "border-radius": "var(--figma-radius-md)",
         };
       case "full":
         return {
@@ -244,7 +244,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
         return {
           ...base,
           padding: "12px",
-          "border-radius": "4px",
+          "border-radius": "var(--figma-radius-sm)",
           border: "1px solid var(--vscode-editorError-foreground, #f44747)",
         };
       case "panel":
@@ -283,7 +283,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
             "justify-content": "center",
             width: "48px",
             height: "48px",
-            "border-radius": "50%",
+            "border-radius": "var(--figma-radius-full)",
             background: "rgba(244, 71, 71, 0.15)",
             "margin-bottom": "16px",
           }}
@@ -343,7 +343,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
               background: "var(--vscode-button-background, #0078d4)",
               color: "var(--vscode-button-foreground, #fff)",
               border: "none",
-              "border-radius": "4px",
+              "border-radius": "var(--figma-radius-sm)",
               "font-size": "12px",
               cursor: isRetrying() ? "wait" : "pointer",
               opacity: isRetrying() ? "0.7" : "1",
@@ -380,7 +380,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
                 background: "var(--vscode-button-secondaryBackground, #3a3a3a)",
                 color: "var(--vscode-button-secondaryForeground, #e0e0e0)",
                 border: "none",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 "font-size": "12px",
                 cursor: "pointer",
                 transition: "background 150ms",
@@ -460,7 +460,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
                   background: "transparent",
                   color: "var(--vscode-descriptionForeground, #888)",
                   border: "1px solid var(--vscode-input-border, #3c3c3c)",
-                  "border-radius": "3px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "10px",
                   cursor: "pointer",
                   transition: "border-color 150ms",
@@ -491,7 +491,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
                 padding: "12px",
                 background: "var(--vscode-textCodeBlock-background, #1e1e1e)",
                 border: "1px solid var(--vscode-input-border, #3c3c3c)",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 "font-size": "10px",
                 "font-family": "var(--vscode-editor-font-family, 'Consolas', monospace)",
                 "text-align": "left",
@@ -722,7 +722,7 @@ export function CompactFallback(props: CompactFallbackProps) {
           background: "var(--vscode-button-background, #0078d4)",
           color: "var(--vscode-button-foreground, #fff)",
           border: "none",
-          "border-radius": "4px",
+          "border-radius": "var(--figma-radius-sm)",
           "font-size": "11px",
           cursor: "pointer",
         }}

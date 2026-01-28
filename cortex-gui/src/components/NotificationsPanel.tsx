@@ -44,7 +44,7 @@ export function NotificationsBadge(props: NotificationsBadgeProps) {
             "align-items": "center",
             "justify-content": "center",
             "font-weight": "700",
-            "border-radius": "9999px",
+            "border-radius": "var(--figma-radius-full)",
             padding: "0 4px",
             background: "var(--cortex-error)",
             color: "white",
@@ -167,7 +167,7 @@ export function NotificationsPanel() {
                   "text-align": "center",
                   background: "var(--jb-border-focus)",
                   color: "white",
-                  "border-radius": "8px",
+                  "border-radius": "var(--figma-radius-md)",
                 }}
               >
                 {notifications.unreadCount()}

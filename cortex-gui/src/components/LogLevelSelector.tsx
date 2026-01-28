@@ -160,7 +160,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
           padding: props.compact ? "4px 6px" : "4px 8px",
           background: "transparent",
           border: "1px solid var(--border, #333)",
-          "border-radius": "4px",
+          "border-radius": "var(--figma-radius-sm)",
           color: LOG_LEVEL_COLORS[effectiveLevel()],
           cursor: "pointer",
           "font-size": "12px",
@@ -196,7 +196,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
             style={{
               width: "6px",
               height: "6px",
-              "border-radius": "50%",
+              "border-radius": "var(--figma-radius-full)",
               "background-color": "var(--accent, #007acc)",
               "flex-shrink": "0",
             }}
@@ -228,7 +228,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
             overflow: "auto",
             "background-color": "var(--bg-secondary, #1e1e1e)",
             border: "1px solid var(--border, #333)",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
             "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.3)",
             "z-index": "1000",
           }}
@@ -340,7 +340,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
                       padding: "2px 6px",
                       background: "transparent",
                       border: "1px solid var(--border, #333)",
-                      "border-radius": "3px",
+                      "border-radius": "var(--figma-radius-sm)",
                       color: "var(--text-muted, #888)",
                       cursor: "pointer",
                       "font-size": "9px",

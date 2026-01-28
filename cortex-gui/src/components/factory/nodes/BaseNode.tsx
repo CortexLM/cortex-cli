@@ -135,7 +135,7 @@ function StatusIndicator(props: StatusIndicatorProps) {
         right: "-2px",
         width: "10px",
         height: "10px",
-        "border-radius": "50%",
+        "border-radius": "var(--figma-radius-full)",
         background: statusColor(),
         border: "2px solid var(--ui-panel-bg)",
         display: props.status === "idle" ? "none" : "flex",

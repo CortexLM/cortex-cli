@@ -139,7 +139,7 @@ function WatchedAgentBadge(props: WatchedAgentBadgeProps) {
         style={{
           width: "6px",
           height: "6px",
-          "border-radius": "50%",
+          "border-radius": "var(--figma-radius-full)",
           background: statusColor(),
         }}
       />

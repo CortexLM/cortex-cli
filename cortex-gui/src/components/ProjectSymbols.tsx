@@ -729,7 +729,7 @@ export function ProjectSymbols() {
             position: "relative",
             width: "800px",
             "max-height": "600px",
-            "border-radius": "8px",
+            "border-radius": "var(--figma-radius-md)",
             "box-shadow": "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
             overflow: "hidden",
             display: "flex",
@@ -770,7 +770,7 @@ export function ProjectSymbols() {
                 style={{
                   "font-size": "12px",
                   padding: "2px 6px",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   background: "var(--background-base)",
                   color: "var(--text-weak)",
                 }}
@@ -795,7 +795,7 @@ export function ProjectSymbols() {
                     style={{
                       padding: "4px 8px",
                       "font-size": "12px",
-                      "border-radius": "6px",
+                      "border-radius": "var(--figma-radius-md)",
                       "white-space": "nowrap",
                       transition: "all 0.15s ease",
                       border: "none",
@@ -897,7 +897,7 @@ export function ProjectSymbols() {
                       style={{
                         "font-size": "12px",
                         padding: "2px 6px",
-                        "border-radius": "4px",
+                        "border-radius": "var(--figma-radius-sm)",
                         "flex-shrink": "0",
                         background: "var(--surface-base)",
                         color: "var(--text-weak)",

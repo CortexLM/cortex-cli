@@ -59,7 +59,7 @@ export function Checkbox(props: CheckboxProps) {
     "justify-content": "center",
     width: "18px",
     height: "18px",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     border: isChecked() || isIndeterminate()
       ? "none"
       : `1px solid ${focused() ? "var(--border-focus)" : "var(--border-default)"}`,

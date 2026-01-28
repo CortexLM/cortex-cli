@@ -338,7 +338,7 @@ function RuleItem(props: RuleItemProps) {
           <span style={{ 
             width: "8px", 
             height: "8px", 
-            "border-radius": "50%", 
+            "border-radius": "var(--figma-radius-full)", 
             background: getRiskColor(props.rule.riskLevel),
           }} title={`Risk: ${props.rule.riskLevel}`} />
         </div>

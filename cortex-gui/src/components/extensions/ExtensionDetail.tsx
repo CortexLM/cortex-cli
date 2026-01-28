@@ -544,7 +544,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               height: "96px",
               "min-width": "96px",
               "background-color": "var(--bg-tertiary, #27272a)",
-              "border-radius": "12px",
+              "border-radius": "var(--figma-radius-lg)",
               display: "flex",
               "align-items": "center",
               "justify-content": "center",
@@ -570,7 +570,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               <img
                 src={props.extension.icon}
                 alt={props.extension.displayName}
-                style={{ width: "64px", height: "64px", "border-radius": "8px" }}
+                style={{ width: "64px", height: "64px", "border-radius": "var(--figma-radius-md)" }}
               />
             </Show>
           </div>
@@ -621,7 +621,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                       color: tokens.colors.text.muted,
                       "background-color": "var(--bg-tertiary, #27272a)",
                       padding: "2px 6px",
-                      "border-radius": "4px",
+                      "border-radius": "var(--figma-radius-sm)",
                     }}
                   >
                     v{props.extension.version}
@@ -637,7 +637,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                         color: tokens.colors.semantic.info,
                         "background-color": "rgba(59, 130, 246, 0.15)",
                         padding: "2px 8px",
-                        "border-radius": "4px",
+                        "border-radius": "var(--figma-radius-sm)",
                       }}
                     >
                       <svg
@@ -663,7 +663,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                   title="Close"
                   style={{
                     padding: "6px",
-                    "border-radius": "6px",
+                    "border-radius": "var(--figma-radius-md)",
                     border: `1px solid ${tokens.colors.border.default}`,
                     "background-color": "transparent",
                     color: tokens.colors.text.muted,
@@ -770,7 +770,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                     style={{
                       "font-size": "11px",
                       padding: "3px 10px",
-                      "border-radius": "9999px",
+                      "border-radius": "var(--figma-radius-full)",
                       "background-color": "var(--bg-tertiary, #27272a)",
                       color: tokens.colors.text.muted,
                     }}
@@ -793,7 +793,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               class="extension-action-button"
               style={{
                 padding: "0 12px",
-                "border-radius": "2px",
+                "border-radius": "var(--figma-radius-sm)",
                 border: "1px solid var(--vscode-button-border, transparent)",
                 "font-size": "13px",
                 "font-weight": 600,
@@ -861,7 +861,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                 class="extension-action-button"
                 style={{
                   padding: "0 8px",
-                  "border-radius": "2px",
+                  "border-radius": "var(--figma-radius-sm)",
                   border: "1px solid var(--vscode-button-border, transparent)",
                   "font-size": "13px",
                   "font-weight": 600,
@@ -931,7 +931,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                   class="extension-action-button"
                   style={{
                     padding: "0 8px",
-                    "border-radius": "2px",
+                    "border-radius": "var(--figma-radius-sm)",
                     border: "1px solid var(--vscode-button-border, transparent)",
                     "font-size": "13px",
                     "font-weight": 600,
@@ -958,7 +958,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                 class="extension-action-button"
                 style={{
                   padding: "0 8px",
-                  "border-radius": "2px",
+                  "border-radius": "var(--figma-radius-sm)",
                   border: "1px solid var(--vscode-button-border, transparent)",
                   "font-size": "13px",
                   "font-weight": 600,
@@ -978,7 +978,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               class="extension-action-button"
               style={{
                 padding: "0 8px",
-                "border-radius": "2px",
+                "border-radius": "var(--figma-radius-sm)",
                 border: "1px solid var(--vscode-editorError-foreground, #ef4444)",
                 "font-size": "13px",
                 "font-weight": 600,
@@ -1007,7 +1007,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               rel="noopener noreferrer"
               style={{
                 padding: "10px 16px",
-                "border-radius": "6px",
+                "border-radius": "var(--figma-radius-md)",
                 border: `1px solid ${tokens.colors.border.default}`,
                 "font-size": "14px",
                 cursor: "pointer",
@@ -1097,7 +1097,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           onClick={() => setSelectedScreenshot(index())}
                           style={{
                             cursor: "pointer",
-                            "border-radius": "8px",
+                            "border-radius": "var(--figma-radius-md)",
                             overflow: "hidden",
                             border: `1px solid ${tokens.colors.border.default}`,
                             transition: "all 0.2s ease",
@@ -1171,7 +1171,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                 <div
                   style={{
                     "background-color": "var(--bg-secondary, #1a1a24)",
-                    "border-radius": "8px",
+                    "border-radius": "var(--figma-radius-md)",
                     padding: "20px",
                     border: `1px solid ${tokens.colors.border.default}`,
                   }}
@@ -1186,7 +1186,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               <div
                 style={{
                   "background-color": "var(--bg-secondary, #1a1a24)",
-                  "border-radius": "8px",
+                  "border-radius": "var(--figma-radius-md)",
                   padding: "20px",
                   border: `1px solid ${tokens.colors.border.default}`,
                 }}
@@ -1293,7 +1293,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                             style={{
                               "font-size": "11px",
                               padding: "3px 8px",
-                              "border-radius": "4px",
+                              "border-radius": "var(--figma-radius-sm)",
                               "background-color": "var(--bg-tertiary, #27272a)",
                               color: tokens.colors.text.muted,
                             }}
@@ -1319,7 +1319,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                   style={{
                     "margin-bottom": "16px",
                     "background-color": "var(--bg-secondary, #1a1a24)",
-                    "border-radius": "8px",
+                    "border-radius": "var(--figma-radius-md)",
                     border: `1px solid ${tokens.colors.border.default}`,
                     overflow: "hidden",
                   }}
@@ -1356,7 +1356,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           style={{
                             "font-size": "10px",
                             padding: "2px 6px",
-                            "border-radius": "4px",
+                            "border-radius": "var(--figma-radius-sm)",
                             "background-color": "rgba(34, 197, 94, 0.15)",
                             color: "var(--success, #22c55e)",
                             "text-transform": "uppercase",
@@ -1423,7 +1423,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               <div
                 style={{
                   "background-color": "var(--bg-secondary, #1a1a24)",
-                  "border-radius": "8px",
+                  "border-radius": "var(--figma-radius-md)",
                   padding: "20px",
                   border: `1px solid ${tokens.colors.border.default}`,
                   "text-align": "center",
@@ -1483,7 +1483,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                             flex: 1,
                             height: "8px",
                             "background-color": "var(--bg-tertiary, #27272a)",
-                            "border-radius": "4px",
+                            "border-radius": "var(--figma-radius-sm)",
                             overflow: "hidden",
                           }}
                         >
@@ -1492,7 +1492,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                               width: `${averageRatingDistribution()[index()]}%`,
                               height: "100%",
                               "background-color": "var(--primary, #6366f1)",
-                              "border-radius": "4px",
+                              "border-radius": "var(--figma-radius-sm)",
                               transition: "width 0.3s ease",
                             }}
                           />
@@ -1512,7 +1512,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                     style={{
                       "margin-bottom": "16px",
                       "background-color": "var(--bg-secondary, #1a1a24)",
-                      "border-radius": "8px",
+                      "border-radius": "var(--figma-radius-md)",
                       padding: "16px 20px",
                       border: `1px solid ${tokens.colors.border.default}`,
                     }}
@@ -1530,7 +1530,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           style={{
                             width: "36px",
                             height: "36px",
-                            "border-radius": "50%",
+                            "border-radius": "var(--figma-radius-full)",
                             "background-color": "var(--bg-tertiary, #27272a)",
                             display: "flex",
                             "align-items": "center",
@@ -1590,7 +1590,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           "align-items": "center",
                           gap: "4px",
                           padding: "4px 8px",
-                          "border-radius": "4px",
+                          "border-radius": "var(--figma-radius-sm)",
                           border: `1px solid ${tokens.colors.border.default}`,
                           "background-color": "transparent",
                           color: tokens.colors.text.muted,
@@ -1665,7 +1665,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                         "justify-content": "space-between",
                         padding: "16px 20px",
                         "background-color": "var(--bg-secondary, #1a1a24)",
-                        "border-radius": "8px",
+                        "border-radius": "var(--figma-radius-md)",
                         border: `1px solid ${tokens.colors.border.default}`,
                       }}
                     >
@@ -1674,7 +1674,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           style={{
                             width: "36px",
                             height: "36px",
-                            "border-radius": "6px",
+                            "border-radius": "var(--figma-radius-md)",
                             "background-color": "var(--bg-tertiary, #27272a)",
                             display: "flex",
                             "align-items": "center",
@@ -1711,7 +1711,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                               style={{
                                 "font-size": "11px",
                                 padding: "2px 6px",
-                                "border-radius": "4px",
+                                "border-radius": "var(--figma-radius-sm)",
                                 "background-color":
                                   dep.type === "required"
                                     ? "rgba(99, 102, 241, 0.15)"
@@ -1750,7 +1750,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           color: tokens.colors.text.muted,
                           "background-color": "var(--bg-tertiary, #27272a)",
                           padding: "4px 8px",
-                          "border-radius": "4px",
+                          "border-radius": "var(--figma-radius-sm)",
                         }}
                       >
                         {dep.version}
@@ -1785,7 +1785,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               "max-width": "90%",
               "max-height": "90%",
               "background-color": "var(--bg-secondary, #1a1a24)",
-              "border-radius": "12px",
+              "border-radius": "var(--figma-radius-lg)",
               overflow: "hidden",
               border: `1px solid ${tokens.colors.border.default}`,
             }}
@@ -1806,7 +1806,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                 onClick={() => setSelectedScreenshot(null)}
                 style={{
                   padding: "4px",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   border: "none",
                   "background-color": "transparent",
                   color: tokens.colors.text.muted,

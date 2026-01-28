@@ -1161,7 +1161,7 @@ export function SearchSidebar() {
               background: "transparent",
               cursor: "pointer",
               color: tokens.colors.text.muted,
-              "border-radius": "2px",
+              "border-radius": "var(--figma-radius-sm)",
               "flex-shrink": "0",
             }}
             title={showReplace() ? "Hide Replace" : "Show Replace"}

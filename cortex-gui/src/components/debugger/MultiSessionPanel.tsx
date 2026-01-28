@@ -209,7 +209,7 @@ const styles = {
     "min-width": "16px",
     height: "16px",
     padding: "0 4px",
-    "border-radius": "8px",
+    "border-radius": "var(--figma-radius-md)",
     "font-size": "10px",
     "font-weight": "600",
     background: tokens.colors.semantic.primary,

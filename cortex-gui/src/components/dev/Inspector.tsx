@@ -508,7 +508,7 @@ export function Inspector() {
         style={{
           background: isDark() ? "#0a0a0f" : "#ffffff",
           border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
-          "border-radius": "12px",
+          "border-radius": "var(--figma-radius-lg)",
           ...(inspector.state.panelPosition === "right"
             ? {
                 right: "16px",

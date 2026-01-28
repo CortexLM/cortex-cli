@@ -168,7 +168,7 @@ export function StepInTargetsMenu(props: StepInTargetsMenuProps) {
             "max-width": "400px",
             background: MENU_COLORS.background,
             border: `1px solid ${MENU_COLORS.border}`,
-            "border-radius": "6px",
+            "border-radius": "var(--figma-radius-md)",
             "box-shadow": `0 2px 8px ${MENU_COLORS.shadow}`,
             "z-index": "2575",
           }}

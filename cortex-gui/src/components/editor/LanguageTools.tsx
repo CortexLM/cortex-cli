@@ -1144,7 +1144,7 @@ export function LanguageTools(props: LanguageToolsProps) {
             cursor: "pointer",
             /* Standard light bulb color: #f0b000 */
             color: "var(--editor-lightbulb-foreground, #f0b000)",
-            "border-radius": "3px",
+            "border-radius": "var(--figma-radius-sm)",
             transition: "background-color 150ms",
           }}
           onClick={openMenu}
@@ -1170,7 +1170,7 @@ export function LanguageTools(props: LanguageToolsProps) {
             "max-height": "400px",
             display: "flex",
             "flex-direction": "column",
-            "border-radius": "3px",
+            "border-radius": "var(--figma-radius-sm)",
             "border-style": "solid",
             "border-width": "1px",
             "border-color": "var(--border-weak)",
@@ -1369,7 +1369,7 @@ export function LanguageTools(props: LanguageToolsProps) {
             left: `${contextMenuPosition()!.x}px`,
             top: `${contextMenuPosition()!.y}px`,
             "min-width": "200px",
-            "border-radius": "3px",
+            "border-radius": "var(--figma-radius-sm)",
             "border-style": "solid",
             "border-width": "1px",
             "border-color": "var(--border-weak)",

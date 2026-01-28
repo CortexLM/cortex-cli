@@ -1546,7 +1546,7 @@ export function MergeEditor(props: MergeEditorProps) {
               style={{
                 width: "100px",
                 height: "4px",
-                "border-radius": "2px",
+                "border-radius": "var(--figma-radius-sm)",
                 background: "var(--surface-active, #333)",
                 overflow: "hidden",
               }}
@@ -1583,7 +1583,7 @@ export function MergeEditor(props: MergeEditorProps) {
               title="Previous conflict (Shift+F7)"
               style={{
                 padding: "6px",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 background: "transparent",
                 border: "none",
                 cursor: conflictCount() === 0 ? "not-allowed" : "pointer",
@@ -1612,7 +1612,7 @@ export function MergeEditor(props: MergeEditorProps) {
               title="Next conflict (F7)"
               style={{
                 padding: "6px",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 background: "transparent",
                 border: "none",
                 cursor: conflictCount() === 0 ? "not-allowed" : "pointer",
@@ -1629,7 +1629,7 @@ export function MergeEditor(props: MergeEditorProps) {
             style={{
               display: "flex",
               "align-items": "center",
-              "border-radius": "4px",
+              "border-radius": "var(--figma-radius-sm)",
               background: "var(--surface-active, #333)",
               overflow: "hidden",
             }}
@@ -1685,7 +1685,7 @@ export function MergeEditor(props: MergeEditorProps) {
               title={syncScrolling() ? "Disable synchronized scrolling" : "Enable synchronized scrolling"}
               style={{
                 padding: "6px",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 background: syncScrolling() ? "rgba(90, 193, 254, 0.2)" : "transparent",
                 border: "none",
                 color: syncScrolling() ? "#5ac1fe" : "var(--text-weak, #888)",
@@ -1699,7 +1699,7 @@ export function MergeEditor(props: MergeEditorProps) {
               title={isFullscreen() ? "Exit fullscreen" : "Fullscreen"}
               style={{
                 padding: "6px",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
@@ -1746,7 +1746,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 "align-items": "center",
                 gap: "6px",
                 padding: "6px 12px",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 background:
                   currentConflict()?.resolved && currentConflict()?.resolution === "ours"
                     ? "rgba(46, 160, 67, 0.3)"
@@ -1779,7 +1779,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 "align-items": "center",
                 gap: "6px",
                 padding: "6px 12px",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 background:
                   currentConflict()?.resolved && currentConflict()?.resolution === "both"
                     ? "rgba(163, 113, 247, 0.3)"
@@ -1812,7 +1812,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 "align-items": "center",
                 gap: "6px",
                 padding: "6px 12px",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 background:
                   currentConflict()?.resolved && currentConflict()?.resolution === "theirs"
                     ? "rgba(56, 139, 253, 0.3)"
@@ -1847,7 +1847,7 @@ export function MergeEditor(props: MergeEditorProps) {
                   "align-items": "center",
                   gap: "6px",
                   padding: "6px 12px",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   background: "transparent",
                   border: "1px solid var(--border-weak, #333)",
                   color: "var(--text-weak, #888)",
@@ -1870,7 +1870,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 onClick={acceptAllCurrent}
                 style={{
                   padding: "4px 8px",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   background: "transparent",
                   border: "1px solid rgba(46, 160, 67, 0.3)",
                   color: "#3fb950",
@@ -1884,7 +1884,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 onClick={acceptAllIncoming}
                 style={{
                   padding: "4px 8px",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   background: "transparent",
                   border: "1px solid rgba(56, 139, 253, 0.3)",
                   color: "#58a6ff",
@@ -1900,7 +1900,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 onClick={resetAllResolutions}
                 style={{
                   padding: "4px 8px",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   background: "transparent",
                   border: "1px solid var(--border-weak, #333)",
                   color: "var(--text-weak, #888)",
@@ -2024,7 +2024,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 title="Copy to clipboard"
                 style={{
                   padding: "4px",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   background: "transparent",
                   border: "none",
                   cursor: "pointer",
@@ -2154,7 +2154,7 @@ export function MergeEditor(props: MergeEditorProps) {
             bottom: "80px",
             width: "200px",
             "max-height": "200px",
-            "border-radius": "8px",
+            "border-radius": "var(--figma-radius-md)",
             background: "var(--surface-raised, #2a2a2a)",
             border: "1px solid var(--border-weak, #333)",
             overflow: "hidden",
@@ -2205,7 +2205,7 @@ export function MergeEditor(props: MergeEditorProps) {
                       style={{
                         "font-size": "10px",
                         padding: "2px 6px",
-                        "border-radius": "4px",
+                        "border-radius": "var(--figma-radius-sm)",
                         background: `${getResolutionBadge(conflict.resolution).color}20`,
                         color: getResolutionBadge(conflict.resolution).color,
                       }}
@@ -2272,7 +2272,7 @@ export function MergeEditor(props: MergeEditorProps) {
             onClick={handleCancel}
             style={{
               padding: "8px 16px",
-              "border-radius": "4px",
+              "border-radius": "var(--figma-radius-sm)",
               background: "transparent",
               border: "1px solid var(--border-weak, #333)",
               color: "var(--text-weak, #888)",
@@ -2291,7 +2291,7 @@ export function MergeEditor(props: MergeEditorProps) {
               title="Mark as resolved even with remaining conflicts (use with caution)"
               style={{
                 padding: "8px 16px",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 background: "transparent",
                 border: "1px solid #ff8f3f",
                 color: "#ff8f3f",
@@ -2312,7 +2312,7 @@ export function MergeEditor(props: MergeEditorProps) {
               "align-items": "center",
               gap: "6px",
               padding: "8px 16px",
-              "border-radius": "4px",
+              "border-radius": "var(--figma-radius-sm)",
               background: allResolved()
                 ? "var(--accent, #5ac1fe)"
                 : "var(--surface-active, #333)",

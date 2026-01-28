@@ -49,7 +49,7 @@ const CONTEXT_MENU_STYLES = {
     maxWidth: "320px",
     background: CONTEXT_MENU_COLORS.backgroundColor,
     border: `1px solid ${CONTEXT_MENU_COLORS.borderColor}`,
-    borderRadius: "6px",
+    borderRadius: "var(--figma-radius-md)",
     boxShadow: `0 2px 8px ${CONTEXT_MENU_COLORS.shadowColor}`,
     padding: "4px 0",
     zIndex: 2575,
@@ -497,7 +497,7 @@ export function OpenWithMenu(props: OpenWithMenuProps) {
                 border: `1px solid ${
                   rememberChoice() ? "#3b82f6" : "rgba(204, 204, 204, 0.4)"
                 }`,
-                "border-radius": "3px",
+                "border-radius": "var(--figma-radius-sm)",
                 background: rememberChoice()
                   ? "#3b82f6"
                   : "transparent",

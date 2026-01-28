@@ -186,7 +186,7 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
                 style={{
                   "font-size": "10px",
                   padding: "1px 4px",
-                  "border-radius": "2px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "background-color": enabled()
                     ? "rgba(34, 197, 94, 0.2)"
                     : "rgba(239, 68, 68, 0.2)",
@@ -204,7 +204,7 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
                 style={{
                   "font-size": "10px",
                   padding: "1px 4px",
-                  "border-radius": "2px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "background-color": "rgba(59, 130, 246, 0.2)",
                   color: tokens.colors.semantic.info,
                   display: "flex",

@@ -96,14 +96,14 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     color: "var(--figma-accent-primary)",
     background: "rgba(178,255,34,0.15)",
     padding: "3px 8px",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
   });
 
   const statusBadgeStyle = (status: FigmaConversationViewProps["status"]): JSX.CSSProperties => ({
     "font-family": "'Inter', sans-serif",
     "font-size": "11px",
     padding: "4px 10px",
-    "border-radius": "12px",
+    "border-radius": "var(--figma-radius-lg)",
     background: status === "ready_to_merge" ? "rgba(34,197,94,0.15)" :
                 status === "merged" ? "rgba(59,130,246,0.15)" :
                 status === "error" ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.08)",
@@ -116,7 +116,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     padding: "6px 14px",
     background: "var(--figma-success)",
     border: "none",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
     "font-weight": "500",
@@ -144,7 +144,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
 
   const messageStyle = (role: Message["role"], isError?: boolean): JSX.CSSProperties => ({
     padding: "12px 16px",
-    "border-radius": "8px",
+    "border-radius": "var(--figma-radius-md)",
     background: isError ? "rgba(239,68,68,0.1)" :
                 role === "user" ? "var(--figma-bg-primary)" :
                 role === "assistant" ? "var(--figma-bg-primary)" : "rgba(255,255,255,0.05)",
@@ -165,7 +165,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     gap: "8px",
     padding: "8px 12px",
     background: "rgba(255,255,255,0.03)",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     "margin-top": "8px",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
@@ -175,7 +175,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
 
   const codeBlockStyle = (): JSX.CSSProperties => ({
     background: "var(--figma-bg-secondary)",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     padding: "12px",
     "margin-top": "8px",
     overflow: "auto",
@@ -193,7 +193,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     background: "rgba(178,255,34,0.2)",
     color: "var(--figma-accent-primary)",
     padding: "1px 4px",
-    "border-radius": "3px",
+    "border-radius": "var(--figma-radius-sm)",
     "font-family": "'JetBrains Mono', monospace",
   });
 

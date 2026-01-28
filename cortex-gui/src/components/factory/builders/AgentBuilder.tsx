@@ -666,7 +666,7 @@ function Slider(props: SliderProps) {
     height: "4px",
     appearance: "none",
     background: "var(--jb-surface-active)",
-    "border-radius": "2px",
+    "border-radius": "var(--figma-radius-sm)",
     outline: "none",
     cursor: "pointer",
   };

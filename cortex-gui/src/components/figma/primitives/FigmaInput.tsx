@@ -225,7 +225,7 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     "min-width": "345px",
     padding: "24px",
     background: "var(--figma-bg-primary)", // Figma: Prompt Input Background
-    "border-radius": "16px",
+    "border-radius": "var(--figma-radius-xl)",
     border: "1px solid rgba(255, 255, 255, 0.15)",
     gap: "24px",
     ...local.style,
@@ -259,7 +259,7 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     background: local.isProcessing ? "var(--figma-error)" : "var(--figma-accent-primary)",
-    "border-radius": "16px", // Figma: fully rounded
+    "border-radius": "var(--figma-radius-xl)", // Figma: fully rounded
     border: "1px solid rgba(255, 255, 255, 0.16)",
     cursor: "pointer",
     "flex-shrink": "0",

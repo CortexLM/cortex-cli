@@ -111,7 +111,7 @@ export function KernelSelector() {
           style={{
             background: "var(--surface-raised)",
             border: "1px solid var(--border-base)",
-            "border-radius": "8px",
+            "border-radius": "var(--figma-radius-md)",
             "box-shadow": "0 8px 24px rgba(0,0,0,0.4)",
           }}
         >

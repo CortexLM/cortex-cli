@@ -71,7 +71,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     background: "var(--figma-accent-primary)",
     color: "#000",
     padding: "1px 5px",
-    "border-radius": "8px",
+    "border-radius": "var(--figma-radius-md)",
     "font-weight": "500",
   });
 
@@ -171,7 +171,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     color: "#ffffff",
     background: "transparent",
     border: "1px solid rgba(255,255,255,0.15)",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     cursor: "pointer",
     display: "flex",
     "align-items": "center",

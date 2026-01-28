@@ -217,7 +217,7 @@ function VersionRow(props: VersionRowProps) {
     "justify-content": "center",
     width: "32px",
     height: "32px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: props.version.isCurrent
       ? "var(--jb-border-focus)"
       : props.version.isAutoSave

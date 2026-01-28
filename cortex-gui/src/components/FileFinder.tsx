@@ -827,7 +827,7 @@ export function FileFinder() {
           "max-width": "calc(100vw - 32px)",
           "z-index": "2550",
           background: "var(--ui-panel-bg)",
-          "border-radius": "8px",
+          "border-radius": "var(--figma-radius-md)",
           "box-shadow": "0 8px 32px rgba(0, 0, 0, 0.5)",
           border: "1px solid rgba(255, 255, 255, 0.08)",
           overflow: "hidden",
@@ -884,7 +884,7 @@ export function FileFinder() {
                 height: "16px", 
                 border: "2px solid var(--jb-text-muted-color)",
                 "border-top-color": "transparent",
-                "border-radius": "50%",
+                "border-radius": "var(--figma-radius-full)",
                 animation: "spin 1s linear infinite",
                 "flex-shrink": "0",
               }} 
@@ -1244,7 +1244,7 @@ export function FileFinder() {
                           "white-space": "nowrap",
                           background: "var(--jb-canvas)",
                           padding: "2px 6px",
-                          "border-radius": "4px",
+                          "border-radius": "var(--figma-radius-sm)",
                         }}
                       >
                         {getSymbolKindLabel(symbol.kind)}
@@ -1288,7 +1288,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1299,7 +1299,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1317,7 +1317,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1325,7 +1325,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1336,7 +1336,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1347,7 +1347,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1366,7 +1366,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1374,7 +1374,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1385,7 +1385,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1396,7 +1396,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",

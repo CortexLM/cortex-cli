@@ -340,7 +340,7 @@ export function CommandCenter() {
     width: isExpanded() ? "100%" : "auto",
     background: isFocused() ? "var(--jb-canvas)" : "rgba(255, 255, 255, 0.06)",
     border: isFocused() ? "1px solid var(--jb-border-focus)" : "1px solid transparent",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     cursor: "text",
     transition: "all 150ms ease-out",
     "-webkit-app-region": "no-drag",
@@ -394,7 +394,7 @@ export function CommandCenter() {
   const modifiedIndicatorStyle: JSX.CSSProperties = {
     width: "6px",
     height: "6px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: "var(--jb-border-focus)",
     "flex-shrink": "0",
   };
@@ -417,7 +417,7 @@ export function CommandCenter() {
     "font-size": "10px",
     "font-family": "'SF Mono', 'JetBrains Mono', monospace",
     background: "rgba(255, 255, 255, 0.08)",
-    "border-radius": "3px",
+    "border-radius": "var(--figma-radius-sm)",
     color: "var(--jb-text-muted-color)",
   };
   
@@ -427,7 +427,7 @@ export function CommandCenter() {
     "justify-content": "center",
     "min-width": "16px",
     height: "16px",
-    "border-radius": "3px",
+    "border-radius": "var(--figma-radius-sm)",
     background: "rgba(255, 255, 255, 0.1)",
     color: "var(--jb-border-focus)",
     "font-size": "11px",
@@ -547,7 +547,7 @@ export function CommandCenterDropdown(props: {
     "margin-top": "4px",
     background: "var(--ui-panel-bg)",
     border: "1px solid var(--jb-border-default)",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     "box-shadow": "0 4px 16px rgba(0, 0, 0, 0.3)",
     "max-height": "300px",
     overflow: "auto",

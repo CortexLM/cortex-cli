@@ -819,7 +819,7 @@ function TypeHierarchyNode(props: TypeHierarchyNodeProps) {
                 height: "10px",
                 border: "1.5px solid var(--text-weak)",
                 "border-top-color": "transparent",
-                "border-radius": "50%",
+                "border-radius": "var(--figma-radius-full)",
               }}
             />
           </Show>
@@ -870,7 +870,7 @@ function TypeHierarchyNode(props: TypeHierarchyNodeProps) {
           style={{
             "font-size": "10px",
             padding: "1px 4px",
-            "border-radius": "3px",
+            "border-radius": "var(--figma-radius-sm)",
             background: "var(--surface-base)",
             color: "var(--text-weak)",
             "margin-left": "auto",
@@ -1419,7 +1419,7 @@ export function TypeHierarchyView() {
                     height: "24px",
                     border: "2px solid var(--border-weak)",
                     "border-top-color": "var(--accent-primary)",
-                    "border-radius": "50%",
+                    "border-radius": "var(--figma-radius-full)",
                   }}
                 />
                 <span
@@ -1610,7 +1610,7 @@ export function TypeHierarchyView() {
                   style={{
                     background: "var(--background-base)",
                     padding: "1px 4px",
-                    "border-radius": "3px",
+                    "border-radius": "var(--figma-radius-sm)",
                     "margin-right": "4px",
                   }}
                 >
@@ -1623,7 +1623,7 @@ export function TypeHierarchyView() {
                   style={{
                     background: "var(--background-base)",
                     padding: "1px 4px",
-                    "border-radius": "3px",
+                    "border-radius": "var(--figma-radius-sm)",
                     "margin-right": "4px",
                   }}
                 >
@@ -1637,7 +1637,7 @@ export function TypeHierarchyView() {
                 style={{
                   background: "var(--background-base)",
                   padding: "1px 4px",
-                  "border-radius": "3px",
+                  "border-radius": "var(--figma-radius-sm)",
                 }}
               >
                 Ctrl+Shift+H

@@ -142,7 +142,7 @@ function IconContainer(props: IconContainerProps) {
         "justify-content": "center",
         width: "80px",
         height: "80px",
-        "border-radius": "16px",
+        "border-radius": "var(--figma-radius-xl)",
         "margin-bottom": "16px",
         background: "var(--jb-surface-raised, var(--surface-raised))",
         color: "var(--jb-text-muted-color, var(--text-weak))",

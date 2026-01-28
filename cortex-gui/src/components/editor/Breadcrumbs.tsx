@@ -339,7 +339,7 @@ function BreadcrumbsPicker(props: BreadcrumbsPickerProps) {
         "max-height": "350px",
         background: "var(--jb-panel)",
         border: "1px solid var(--jb-border-divider)",
-        "border-radius": "6px",
+        "border-radius": "var(--figma-radius-md)",
         "box-shadow": "0 4px 16px rgba(0, 0, 0, 0.36)",
         "z-index": "1000",
         overflow: "hidden",
@@ -362,7 +362,7 @@ function BreadcrumbsPicker(props: BreadcrumbsPickerProps) {
             gap: "8px",
             padding: "4px 8px",
             background: "var(--jb-surface-base)",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
             border: "1px solid var(--jb-border-divider)",
           }}
         >
@@ -505,7 +505,7 @@ function BreadcrumbsPicker(props: BreadcrumbsPickerProps) {
                         "justify-content": "center",
                         "font-size": "10px",
                         "font-weight": "600",
-                        "border-radius": "3px",
+                        "border-radius": "var(--figma-radius-sm)",
                         background: "var(--jb-surface-base)",
                         color: SYMBOL_COLORS[symbolItem.kind] || "var(--jb-text-muted-color)",
                       }}
@@ -1121,7 +1121,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
                       padding: "0 4px",
                       height: "100%",
                       cursor: "pointer",
-                      "border-radius": "3px",
+                      "border-radius": "var(--figma-radius-sm)",
                       "white-space": "nowrap",
                       background: (dropdownOpen() === index() || (isFocused() && focusedIndex() === index())) 
                         ? "var(--jb-bg-hover)" 
@@ -1207,7 +1207,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
                       "padding-right": index() === symbolPath().length - 1 ? "8px" : "4px",
                       height: "100%",
                       cursor: "pointer",
-                      "border-radius": "3px",
+                      "border-radius": "var(--figma-radius-sm)",
                       "white-space": "nowrap",
                       background: (dropdownOpen() === "symbol" && index() === symbolPath().length - 1) || 
                                   (isFocused() && focusedIndex() === globalIndex)
@@ -1234,7 +1234,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
                           "justify-content": "center",
                           "font-size": "10px",
                           "font-weight": "600",
-                          "border-radius": "3px",
+                          "border-radius": "var(--figma-radius-sm)",
                           background: "var(--jb-surface-base)",
                           color: SYMBOL_COLORS[symbol.kind] || "var(--jb-text-muted-color)",
                         }}
@@ -1331,7 +1331,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
               "min-width": "180px",
               background: "var(--jb-panel)",
               border: "1px solid var(--jb-border-divider)",
-              "border-radius": "6px",
+              "border-radius": "var(--figma-radius-md)",
               "box-shadow": "0 4px 16px rgba(0, 0, 0, 0.36)",
               padding: "4px 0",
               "z-index": "1000",

@@ -122,7 +122,7 @@ const EditorTabItem: Component<EditorTabItemProps> = (props) => {
     "justify-content": "center",
     width: "16px",
     height: "16px",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     background: "transparent",
     border: "none",
     cursor: "pointer",
@@ -135,7 +135,7 @@ const EditorTabItem: Component<EditorTabItemProps> = (props) => {
   const modifiedDotStyle = (): JSX.CSSProperties => ({
     width: "8px",
     height: "8px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: "var(--figma-text-muted, #808080)",
   });
 

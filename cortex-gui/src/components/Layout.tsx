@@ -1402,7 +1402,7 @@ function TerminalBottomPanelContent() {
                             right: "-2px",
                             width: "6px",
                             height: "6px",
-                            "border-radius": "50%",
+                            "border-radius": "var(--figma-radius-full)",
                             background: terminalColor()!,
                             border: `1px solid ${tokens.colors.surface.panel}`,
                           }}

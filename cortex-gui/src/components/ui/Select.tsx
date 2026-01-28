@@ -111,7 +111,7 @@ export function Select(props: SelectProps) {
       : isHovered() && !local.disabled
         ? "1px solid var(--border-hover)"
         : "1px solid var(--border-default)",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     "font-family": "var(--jb-font-ui)",
     "font-size": "13px",
     color: local.value ? "var(--text-primary)" : "var(--text-placeholder)",
@@ -130,7 +130,7 @@ export function Select(props: SelectProps) {
     "overflow-y": "auto",
     background: "var(--surface-input)",
     border: "1px solid var(--border-default)",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     "box-shadow": "0px 8px 24px rgba(0, 0, 0, 0.4)",
     "z-index": "var(--cortex-z-highest)",
     padding: "4px",
@@ -141,7 +141,7 @@ export function Select(props: SelectProps) {
     "align-items": "center",
     height: "28px",
     padding: "0 8px",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     "font-family": "var(--jb-font-ui)",
     "font-size": "13px",
     color: opt.disabled ? "var(--text-placeholder)" : "var(--text-primary)",

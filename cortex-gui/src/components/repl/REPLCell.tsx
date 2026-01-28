@@ -86,7 +86,7 @@ export function REPLCell(props: REPLCellProps) {
       style={{
         background: isActive() ? "var(--surface-hover)" : "transparent",
         "border-left": isActive() ? "2px solid #3b82f6" : "2px solid transparent",
-        "border-radius": "4px",
+        "border-radius": "var(--figma-radius-sm)",
         padding: "8px",
         "margin-bottom": "8px",
         transition: "all 0.15s ease",
@@ -104,7 +104,7 @@ export function REPLCell(props: REPLCellProps) {
             style={{
               background: "var(--surface-base)",
               border: isFocused() ? "1px solid #3b82f6" : "1px solid var(--border-base)",
-              "border-radius": "4px",
+              "border-radius": "var(--figma-radius-sm)",
               overflow: "hidden",
             }}
           >

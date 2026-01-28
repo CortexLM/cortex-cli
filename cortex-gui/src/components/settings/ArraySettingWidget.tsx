@@ -733,7 +733,7 @@ function EmptyState(props: EmptyStateProps) {
           "justify-content": "center",
           width: "48px",
           height: "48px",
-          "border-radius": "50%",
+          "border-radius": "var(--figma-radius-full)",
           background: tokens.colors.surface.panel,
           "margin-bottom": "12px",
         }}

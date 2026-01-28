@@ -155,9 +155,9 @@ export function ConditionalBreakpointDialog(props: ConditionalBreakpointDialogPr
                 autofocus
               />
               <Text variant="muted" size="xs" as="div" style={{ "margin-top": "8px", opacity: 0.7 }}>
-                Examples: <code style={{ background: "var(--surface-sunken)", padding: "2px 4px", "border-radius": "3px" }}>count === 10</code>,{" "}
-                <code style={{ background: "var(--surface-sunken)", padding: "2px 4px", "border-radius": "3px" }}>user.name === "test"</code>,{" "}
-                <code style={{ background: "var(--surface-sunken)", padding: "2px 4px", "border-radius": "3px" }}>array.length {">"} 0</code>
+                Examples: <code style={{ background: "var(--surface-sunken)", padding: "2px 4px", "border-radius": "var(--figma-radius-sm)" }}>count === 10</code>,{" "}
+                <code style={{ background: "var(--surface-sunken)", padding: "2px 4px", "border-radius": "var(--figma-radius-sm)" }}>user.name === "test"</code>,{" "}
+                <code style={{ background: "var(--surface-sunken)", padding: "2px 4px", "border-radius": "var(--figma-radius-sm)" }}>array.length {">"} 0</code>
               </Text>
             </div>
           </TabPanel>
@@ -235,14 +235,14 @@ export function ConditionalBreakpointDialog(props: ConditionalBreakpointDialogPr
                 "margin-top": "12px", 
                 padding: "8px 12px", 
                 background: "var(--surface-sunken)", 
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 "border-left": "3px solid #60a5fa"
               }}>
                 <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "6px", "font-weight": "500" }}>
                   Variable Interpolation Syntax
                 </Text>
                 <Text variant="muted" size="xs" as="div">
-                  Use <code style={{ background: "var(--surface-base)", padding: "1px 4px", "border-radius": "2px" }}>{"{expression}"}</code> to 
+                  Use <code style={{ background: "var(--surface-base)", padding: "1px 4px", "border-radius": "var(--figma-radius-sm)" }}>{"{expression}"}</code> to 
                   evaluate and insert values:
                 </Text>
                 <ul style={{ margin: "6px 0 0 16px", "font-size": "11px", color: "var(--text-muted)" }}>
@@ -259,7 +259,7 @@ export function ConditionalBreakpointDialog(props: ConditionalBreakpointDialogPr
                   "margin-top": "12px", 
                   padding: "8px 12px", 
                   background: "var(--surface-sunken)", 
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                 }}>
                   <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "4px" }}>
                     Preview (expressions shown as placeholders):

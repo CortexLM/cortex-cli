@@ -104,7 +104,7 @@ const styles = {
   stepDot: {
     width: "8px",
     height: "8px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: tokens.colors.border.default,
     transition: "all 0.2s ease",
   } as JSX.CSSProperties,

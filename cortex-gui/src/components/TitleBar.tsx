@@ -486,7 +486,7 @@ const CommandCenter: Component<CommandCenterProps> = (props) => {
             "font-size": "10px",
             "font-family": tokens.typography.fontFamily.code,
             background: "rgba(255, 255, 255, 0.08)",
-            "border-radius": "3px",
+            "border-radius": "var(--figma-radius-sm)",
             color: tokens.colors.text.muted,
           }}
         >

@@ -5948,7 +5948,7 @@ const commandMap: Record<string, string> = {
           style={{
             "box-shadow": "inset 0 0 20px rgba(249, 115, 22, 0.3)",
             "border": "2px solid var(--jb-color-warning, #f97316)",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
           }}
         />
       </Show>
@@ -5959,7 +5959,7 @@ const commandMap: Record<string, string> = {
           style={{
             "background": "rgba(99, 102, 241, 0.15)",
             "border": "2px dashed var(--jb-border-focus, #6366f1)",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
           }}
         >
           <div 

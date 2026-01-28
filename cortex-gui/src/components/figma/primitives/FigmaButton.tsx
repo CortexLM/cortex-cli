@@ -192,7 +192,7 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
             height: `${ICON_SIZES[size()]}px`,
             border: "2px solid currentColor",
             "border-top-color": "transparent",
-            "border-radius": "50%",
+            "border-radius": "var(--figma-radius-full)",
             animation: "figma-spin 0.8s linear infinite",
           }}
         />

@@ -116,7 +116,7 @@ function SidebarSkeleton() {
         height: "24px",
         border: "2px solid currentColor",
         "border-top-color": "transparent",
-        "border-radius": "50%",
+        "border-radius": "var(--figma-radius-full)",
         animation: "spin 0.8s linear infinite",
       }} />
     </div>
@@ -156,7 +156,7 @@ function EmptyExplorer(props: { onOpenFolder: () => void }) {
           padding: "8px 16px",
           background: "#b2ff22",
           border: "none",
-          "border-radius": "6px",
+          "border-radius": "var(--figma-radius-md)",
           "font-family": "'Inter', sans-serif",
           "font-size": "13px",
           "font-weight": "500",
@@ -907,7 +907,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     overflow: "hidden",
     transition: isResizing() ? "none" : "width 150ms ease, opacity 150ms ease",
     background: "var(--figma-bg-primary)",
-    "border-radius": "12px",
+    "border-radius": "var(--figma-radius-lg)",
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     opacity: sidebarCollapsed() ? "0" : "1",
     display: "flex",
@@ -929,7 +929,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "margin-left": "12px", // 12px gap from sidebar
     "margin-right": "8px", // 8px from right edge
     background: "var(--figma-bg-primary)",
-    "border-radius": "12px",
+    "border-radius": "var(--figma-radius-lg)",
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
   });
 
@@ -1120,7 +1120,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
                         height: "32px",
                         border: "2px solid var(--figma-text-muted)",
                         "border-top-color": "var(--figma-accent-primary, #BFFF00)",
-                        "border-radius": "50%",
+                        "border-radius": "var(--figma-radius-full)",
                         animation: "spin 0.8s linear infinite",
                       }} />
                     </div>

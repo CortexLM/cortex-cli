@@ -120,7 +120,7 @@ export const FigmaExtensionsPanel: Component = () => {
               width: "100%",
               background: "var(--figma-bg-primary)",
               border: "1px solid var(--figma-bg-hover)",
-              "border-radius": "4px",
+              "border-radius": "var(--figma-radius-sm)",
               color: "#EBEBEB",
               padding: "8px 8px 8px 32px",
               "font-size": "13px",
@@ -271,7 +271,7 @@ const Tab: Component<TabProps> = (props) => (
         background: props.highlight ? "var(--figma-accent-primary)" : "var(--figma-bg-hover)",
         color: props.highlight ? "var(--figma-bg-secondary)" : "#949494",
         padding: "2px 6px",
-        "border-radius": "10px",
+        "border-radius": "var(--figma-radius-lg)",
         "font-size": "10px",
         "font-weight": "600",
       }}>
@@ -305,7 +305,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
       width: "48px",
       height: "48px",
       background: "var(--figma-bg-hover)",
-      "border-radius": "8px",
+      "border-radius": "var(--figma-radius-md)",
       display: "flex",
       "align-items": "center",
       "justify-content": "center",
@@ -326,7 +326,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
             background: "var(--figma-accent-primary)",
             color: "var(--figma-accent-text)",
             padding: "2px 6px",
-            "border-radius": "10px",
+            "border-radius": "var(--figma-radius-lg)",
             "font-size": "10px",
             "font-weight": "600",
           }}>
@@ -384,7 +384,7 @@ const actionBtnStyle = {
   cursor: "pointer",
   padding: "4px 8px",
   "font-size": "11px",
-  "border-radius": "4px",
+  "border-radius": "var(--figma-radius-sm)",
 };
 
 const updateBtnStyle = {
@@ -395,7 +395,7 @@ const updateBtnStyle = {
   padding: "4px 12px",
   "font-size": "11px",
   "font-weight": "500",
-  "border-radius": "4px",
+  "border-radius": "var(--figma-radius-sm)",
 };
 
 export default FigmaExtensionsPanel;

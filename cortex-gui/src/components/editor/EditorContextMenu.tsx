@@ -59,7 +59,7 @@ const CONTEXT_MENU_STYLES = {
     minWidth: "160px",               // VS Code: 160px min-width
     background: CONTEXT_MENU_COLORS.backgroundColor,
     border: `1px solid ${CONTEXT_MENU_COLORS.borderColor}`,
-    borderRadius: "6px",             // VS Code: 6px border-radius for menu
+    borderRadius: "var(--figma-radius-md)",             // VS Code: 6px border-radius for menu
     boxShadow: `0 2px 8px ${CONTEXT_MENU_COLORS.shadowColor}`,  // VS Code shadow spec
     padding: "4px 0",                // VS Code: 4px 0 padding
     zIndex: 2575,                    // VS Code: z-index 2575

@@ -710,7 +710,7 @@ export function BreakpointsView() {
                               style={{
                                 "margin-left": "0.5em",
                                 padding: "0 4px",
-                                "border-radius": "3px",
+                                "border-radius": "var(--figma-radius-sm)",
                                 background: "var(--figma-error)20",
                                 color: "var(--figma-error)",
                                 "font-size": "10px",
@@ -774,7 +774,7 @@ export function BreakpointsView() {
                               style={{
                                 "margin-left": "0.5em",
                                 padding: "0 4px",
-                                "border-radius": "3px",
+                                "border-radius": "var(--figma-radius-sm)",
                                 background: "var(--figma-success)20",
                                 color: "var(--figma-success)",
                                 "font-size": "10px",
@@ -794,7 +794,7 @@ export function BreakpointsView() {
                                   style={{
                                     "margin-left": "0.5em",
                                     padding: "0 4px",
-                                    "border-radius": "3px",
+                                    "border-radius": "var(--figma-radius-sm)",
                                     background: bp.enabled ? "var(--figma-success)20" : "var(--figma-text-inactive)20",
                                     color: bp.enabled ? "var(--figma-success)" : "var(--figma-text-inactive)",
                                     "font-size": "10px",

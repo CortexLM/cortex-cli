@@ -292,7 +292,7 @@ export function ConfigureDefaultEditorDialog(
                       color: "#fbbf24",
                       background: "rgba(251, 191, 36, 0.1)",
                       padding: "2px 8px",
-                      "border-radius": "4px",
+                      "border-radius": "var(--figma-radius-sm)",
                     }}
                   >
                     {props.pattern}
@@ -388,7 +388,7 @@ export function ConfigureDefaultEditorDialog(
                             style={{
                               width: "18px",
                               height: "18px",
-                              "border-radius": "50%",
+                              "border-radius": "var(--figma-radius-full)",
                               border: isSelected()
                                 ? "none"
                                 : "2px solid var(--jb-border-default)",
@@ -407,7 +407,7 @@ export function ConfigureDefaultEditorDialog(
                                 style={{
                                   width: "6px",
                                   height: "6px",
-                                  "border-radius": "50%",
+                                  "border-radius": "var(--figma-radius-full)",
                                   background: "#fff",
                                 }}
                               />
@@ -419,7 +419,7 @@ export function ConfigureDefaultEditorDialog(
                             style={{
                               width: "28px",
                               height: "28px",
-                              "border-radius": "6px",
+                              "border-radius": "var(--figma-radius-md)",
                               background: "var(--jb-surface-bg)",
                               display: "flex",
                               "align-items": "center",

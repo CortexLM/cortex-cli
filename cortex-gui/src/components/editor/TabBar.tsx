@@ -122,7 +122,7 @@ function TabOverflowDropdown(props: TabOverflowDropdownProps) {
   const modifiedDotStyle: JSX.CSSProperties = {
     width: "8px",
     height: "8px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     "flex-shrink": "0",
     background: "var(--jb-border-focus)",
   };
@@ -404,7 +404,7 @@ function Tab(props: TabProps) {
             style={{ 
               width: tokens.spacing.md,
               height: tokens.spacing.md,
-              "border-radius": "50%",
+              "border-radius": "var(--figma-radius-full)",
               background: tokens.colors.semantic.primary,
             }}
           />
@@ -525,7 +525,7 @@ function Tab(props: TabProps) {
               "min-width": "16px",
               height: "16px",
               padding: "0 4px",
-              "border-radius": "8px",
+              "border-radius": "var(--figma-radius-md)",
               "font-size": "10px",
               "font-weight": "600",
               background: decoration().badgeColor,

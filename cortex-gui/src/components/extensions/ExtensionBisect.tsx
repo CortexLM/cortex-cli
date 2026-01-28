@@ -662,7 +662,7 @@ export const ExtensionBisect: Component<ExtensionBisectProps> = (props) => {
               style={{
                 width: "48px",
                 height: "48px",
-                "border-radius": "50%",
+                "border-radius": "var(--figma-radius-full)",
                 "background-color": `${tokens.colors.semantic.success}20`,
                 display: "flex",
                 "align-items": "center",

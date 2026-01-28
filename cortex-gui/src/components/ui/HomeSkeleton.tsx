@@ -5,7 +5,7 @@ export function HomeSkeleton() {
   const cardStyle: JSX.CSSProperties = {
     background: "var(--surface-card)",
     border: "1px solid var(--border-default)",
-    "border-radius": "12px",
+    "border-radius": "var(--figma-radius-lg)",
     padding: "20px",
   };
 
@@ -13,7 +13,7 @@ export function HomeSkeleton() {
   const titleStyle: JSX.CSSProperties = {
     height: "24px",
     width: "40%",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -24,7 +24,7 @@ export function HomeSkeleton() {
   const descStyle: JSX.CSSProperties = {
     height: "14px",
     width: "80%",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -34,7 +34,7 @@ export function HomeSkeleton() {
   const lineStyle = (width: string, height: string, delay: string = "0s"): JSX.CSSProperties => ({
     height,
     width,
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -45,7 +45,7 @@ export function HomeSkeleton() {
   const circleStyle = (size: string, delay: string = "0s"): JSX.CSSProperties => ({
     width: size,
     height: size,
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -66,7 +66,7 @@ export function HomeSkeleton() {
   const projectCardStyle: JSX.CSSProperties = {
     background: "var(--surface-card)",
     border: "1px solid var(--border-default)",
-    "border-radius": "8px",
+    "border-radius": "var(--figma-radius-md)",
     padding: "12px",
     display: "flex",
     "flex-direction": "column",
@@ -107,7 +107,7 @@ export function HomeSkeleton() {
           }}>
             <div style={{ 
               ...lineStyle("300px", "100px", "0s"),
-              "border-radius": "12px",
+              "border-radius": "var(--figma-radius-lg)",
               opacity: "0.3",
             }} />
             <div style={{ 

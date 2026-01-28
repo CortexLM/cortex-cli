@@ -233,7 +233,7 @@ const GridCellView: Component<GridCellViewProps> = (props) => {
       case "bottom":
         return <div style={{ ...indicatorStyle, left: "0", bottom: "0", width: "100%", height: "50%" }} />;
       case "center":
-        return <div style={{ ...indicatorStyle, inset: "8px", "border-radius": "4px" }} />;
+        return <div style={{ ...indicatorStyle, inset: "8px", "border-radius": "var(--figma-radius-sm)" }} />;
     }
   };
 

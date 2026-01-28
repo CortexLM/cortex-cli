@@ -1922,7 +1922,7 @@ function SettingItem(props: {
                 <span style={{
                   width: "6px",
                   height: "6px",
-                  "border-radius": "50%",
+                  "border-radius": "var(--figma-radius-full)",
                   background: tokens.colors.semantic.primary,
                 }} title="Modified from default" />
               </Show>

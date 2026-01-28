@@ -477,7 +477,7 @@ Please review the following code and provide feedback on:
                             background: "#3b82f620",
                             color: "#3b82f6",
                             padding: "0 4px",
-                            "border-radius": "4px",
+                            "border-radius": "var(--figma-radius-sm)",
                           }}
                         >
                           {part}

@@ -261,7 +261,7 @@ export const ExtensionMarketplace: Component<ExtensionMarketplaceProps> = (props
           <div
             style={{
               display: "flex",
-              "border-radius": "6px",
+              "border-radius": "var(--figma-radius-md)",
               border: `1px solid ${tokens.colors.border.default}`,
               overflow: "hidden",
             }}
@@ -318,7 +318,7 @@ export const ExtensionMarketplace: Component<ExtensionMarketplaceProps> = (props
               title="Close"
               style={{
                 padding: "6px",
-                "border-radius": "6px",
+                "border-radius": "var(--figma-radius-md)",
                 border: `1px solid ${tokens.colors.border.default}`,
                 "background-color": "transparent",
                 color: tokens.colors.text.muted,
@@ -408,7 +408,7 @@ export const ExtensionMarketplace: Component<ExtensionMarketplaceProps> = (props
                 : tokens.colors.surface.canvas,
               color: activeTab() === "installed" ? "#fff" : tokens.colors.text.muted,
               padding: "2px 6px",
-              "border-radius": "9999px",
+              "border-radius": "var(--figma-radius-full)",
             }}
           >
             {extensions().length}
@@ -433,7 +433,7 @@ export const ExtensionMarketplace: Component<ExtensionMarketplaceProps> = (props
             gap: "8px",
             padding: "8px 12px",
             "background-color": tokens.colors.surface.canvas,
-            "border-radius": "6px",
+            "border-radius": "var(--figma-radius-md)",
             border: `1px solid ${tokens.colors.border.default}`,
           }}
         >
@@ -470,7 +470,7 @@ export const ExtensionMarketplace: Component<ExtensionMarketplaceProps> = (props
             disabled={loading()}
             style={{
               padding: "8px 16px",
-              "border-radius": "6px",
+              "border-radius": "var(--figma-radius-md)",
               border: "none",
               "background-color": tokens.colors.semantic.primary,
               color: "#fff",
@@ -512,7 +512,7 @@ export const ExtensionMarketplace: Component<ExtensionMarketplaceProps> = (props
             onClick={() => setCategory(cat.value)}
             style={{
               padding: "6px 14px",
-              "border-radius": "9999px",
+              "border-radius": "var(--figma-radius-full)",
               border: "none",
               "font-size": "13px",
               "font-weight": 500,
@@ -540,7 +540,7 @@ export const ExtensionMarketplace: Component<ExtensionMarketplaceProps> = (props
             padding: "12px",
             "background-color": "rgba(239, 68, 68, 0.1)",
             border: `1px solid ${tokens.colors.semantic.error}`,
-            "border-radius": "6px",
+            "border-radius": "var(--figma-radius-md)",
             color: tokens.colors.semantic.error,
             "font-size": "13px",
             display: "flex",
@@ -782,7 +782,7 @@ export const ExtensionMarketplace: Component<ExtensionMarketplaceProps> = (props
                   onClick={() => setActiveTab("marketplace")}
                   style={{
                     padding: "8px 16px",
-                    "border-radius": "6px",
+                    "border-radius": "var(--figma-radius-md)",
                     border: "none",
                     "background-color": tokens.colors.semantic.primary,
                     color: "#fff",

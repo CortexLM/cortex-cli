@@ -69,7 +69,7 @@ export function Avatar(props: AvatarProps) {
     "justify-content": "center",
     width: sizeMap[size()].container,
     height: sizeMap[size()].container,
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: local.src ? "transparent" : bgColor(),
     overflow: "hidden",
     "flex-shrink": "0",
@@ -80,7 +80,7 @@ export function Avatar(props: AvatarProps) {
     width: "100%",
     height: "100%",
     "object-fit": "cover",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
   };
 
   const initialsStyle: JSX.CSSProperties = {
@@ -98,7 +98,7 @@ export function Avatar(props: AvatarProps) {
     right: "0",
     width: sizeMap[size()].status,
     height: sizeMap[size()].status,
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: statusColorMap[local.status || "offline"],
     border: "2px solid var(--jb-panel)",
     "box-sizing": "content-box",

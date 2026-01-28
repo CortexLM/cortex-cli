@@ -191,7 +191,7 @@ const matchCountStyle: JSX.CSSProperties = {
   color: "var(--jb-text-muted-color)",
   background: "var(--jb-surface-raised)",
   padding: "1px 6px",
-  "border-radius": "10px",
+  "border-radius": "var(--figma-radius-lg)",
 };
 
 const matchesContainerStyle: JSX.CSSProperties = {
@@ -227,7 +227,7 @@ const matchTextStyle: JSX.CSSProperties = {
 const highlightStyle: JSX.CSSProperties = {
   background: "var(--jb-accent-bg)",
   color: "var(--jb-accent-text)",
-  "border-radius": "2px",
+  "border-radius": "var(--figma-radius-sm)",
   padding: "0 2px",
 };
 

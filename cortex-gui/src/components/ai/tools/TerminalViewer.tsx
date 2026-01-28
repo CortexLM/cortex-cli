@@ -301,7 +301,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
                   border: "none",
                   color: "var(--vscode-errorForeground)",
                   cursor: "pointer",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                 }}
                 title="Stop execution"
               >
@@ -324,7 +324,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
                 border: "none",
                 color: copied() ? "var(--vscode-chat-linesAddedForeground)" : "var(--vscode-descriptionForeground)",
                 cursor: "pointer",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
               }}
               title={copied() ? "Copied!" : "Copy command and output"}
             >
@@ -349,7 +349,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
                   border: "none",
                   color: "var(--vscode-descriptionForeground)",
                   cursor: "pointer",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                 }}
                 title={collapsed() ? "Expand output" : "Collapse output"}
               >
@@ -447,7 +447,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
                   "justify-content": "center",
                   "min-width": "20px",
                   padding: "2px 6px",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "font-size": "var(--vscode-chat-font-size-body-xs)",
                   "font-weight": "500",
                   background: props.exitCode === 0 ? "rgba(74, 222, 128, 0.15)" : "rgba(248, 113, 113, 0.15)",

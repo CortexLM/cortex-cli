@@ -428,7 +428,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 padding: "4px 8px",
                 background: "transparent",
                 border: "1px solid var(--border, #333)",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 color: "var(--text, #ccc)",
                 cursor: "pointer",
                 "font-size": "12px",
@@ -462,7 +462,7 @@ export function OutputPanel(props: OutputPanelProps) {
                   overflow: "auto",
                   "background-color": "var(--bg-secondary, #1e1e1e)",
                   border: "1px solid var(--border, #333)",
-                  "border-radius": "4px",
+                  "border-radius": "var(--figma-radius-sm)",
                   "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.3)",
                   "z-index": "1000",
                 }}
@@ -508,7 +508,7 @@ export function OutputPanel(props: OutputPanelProps) {
                               color: "var(--text-muted, #888)",
                               "background-color": "var(--bg-tertiary, #252526)",
                               padding: "2px 6px",
-                              "border-radius": "8px",
+                              "border-radius": "var(--figma-radius-md)",
                             }}
                           >
                             {lineCount()}
@@ -548,7 +548,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 height: "28px",
                 background: wordWrap() ? "var(--bg-active, #37373d)" : "transparent",
                 border: "none",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 color: "var(--text, #ccc)",
                 cursor: "pointer",
               }}
@@ -576,7 +576,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 height: "28px",
                 background: scrollLocked() ? "var(--bg-active, #37373d)" : "transparent",
                 border: "none",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 color: scrollLocked() ? "var(--warning, #dcdcaa)" : "var(--text, #ccc)",
                 cursor: "pointer",
               }}
@@ -598,7 +598,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 height: "28px",
                 background: "transparent",
                 border: "none",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 color: "var(--text, #ccc)",
                 cursor: "pointer",
               }}
@@ -624,7 +624,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 height: "28px",
                 background: "transparent",
                 border: "none",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 color: "var(--text, #ccc)",
                 cursor: "pointer",
               }}
@@ -650,7 +650,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 height: "28px",
                 background: "transparent",
                 border: "none",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 color: "var(--text, #ccc)",
                 cursor: "pointer",
               }}
@@ -678,7 +678,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 height: "28px",
                 background: "transparent",
                 border: "none",
-                "border-radius": "4px",
+                "border-radius": "var(--figma-radius-sm)",
                 color: "var(--text, #ccc)",
                 cursor: "pointer",
               }}

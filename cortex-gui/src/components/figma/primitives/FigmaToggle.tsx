@@ -79,7 +79,7 @@ export const FigmaToggle: Component<FigmaToggleProps> = (props) => {
     width: `${specs().thumb.size}px`,
     height: `${specs().thumb.size}px`,
     background: "var(--figma-switch-thumb, #FFFFFF)",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     "box-shadow": "0 1px 3px rgba(0, 0, 0, 0.3)",
     transform: local.checked
       ? `translateX(${specs().travel}px)`
@@ -250,7 +250,7 @@ export const FigmaModeToggle: Component<FigmaModeToggleProps> = (props) => {
     position: "relative",
     background: "var(--figma-bg-primary)",
     border: "1px solid rgba(255, 255, 255, 0.15)",
-    "border-radius": "8px",
+    "border-radius": "var(--figma-radius-md)",
     padding: "5px 8px",
     gap: "8px",
     ...local.style,
@@ -260,7 +260,7 @@ export const FigmaModeToggle: Component<FigmaModeToggleProps> = (props) => {
   const indicatorStyle = (): JSX.CSSProperties => ({
     position: "absolute",
     height: "18px",
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     transition: "all 250ms cubic-bezier(0.4, 0, 0.2, 1)",
     "pointer-events": "none",
     ...(local.mode === "ide" ? {

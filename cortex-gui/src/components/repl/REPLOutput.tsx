@@ -49,7 +49,7 @@ function ImageOutput(props: { mimeType: string; data: string }) {
       style={{
         "max-width": "100%",
         height: "auto",
-        "border-radius": "4px",
+        "border-radius": "var(--figma-radius-sm)",
       }}
     />
   );
@@ -63,7 +63,7 @@ function JsonOutput(props: { data: Record<string, unknown> }) {
         color: "var(--text-base)",
         background: "var(--surface-raised)",
         padding: "8px",
-        "border-radius": "4px",
+        "border-radius": "var(--figma-radius-sm)",
         overflow: "auto",
         margin: 0,
       }}

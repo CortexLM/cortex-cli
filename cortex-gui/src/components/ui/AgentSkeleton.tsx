@@ -16,7 +16,7 @@ export function AgentSkeleton() {
   const avatarStyle: JSX.CSSProperties = {
     width: "32px",
     height: "32px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -27,7 +27,7 @@ export function AgentSkeleton() {
   const lineStyle = (width: string, delay: string): JSX.CSSProperties => ({
     height: "14px",
     width,
-    "border-radius": "4px",
+    "border-radius": "var(--figma-radius-sm)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -50,7 +50,7 @@ export function AgentSkeleton() {
   const circleButtonStyle = (delay: string): JSX.CSSProperties => ({
     width: "20px",
     height: "20px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -60,7 +60,7 @@ export function AgentSkeleton() {
   // Message container styles
   const messageContainerStyle: JSX.CSSProperties = {
     padding: "12px",
-    "border-radius": "8px",
+    "border-radius": "var(--figma-radius-md)",
     background: "var(--surface-card)",
     border: "1px solid var(--border-default)",
     width: "100%",
@@ -108,7 +108,7 @@ export function AgentSkeleton() {
               <div style={largeLineStyle("90%", "0.4s")} />
               
               {/* Tool Result Skeleton */}
-              <div style={{ border: "1px solid var(--border-default)", "border-radius": "6px", overflow: "hidden" }}>
+              <div style={{ border: "1px solid var(--border-default)", "border-radius": "var(--figma-radius-md)", overflow: "hidden" }}>
                 <div style={{ background: "var(--surface-active)", padding: "6px 8px", display: "flex", "align-items": "center", gap: "8px" }}>
                   <div style={circleButtonStyle("0.45s")} />
                   <div style={smallLineStyle("60px", "0.5s")} />
@@ -126,7 +126,7 @@ export function AgentSkeleton() {
       {/* Input Area at bottom */}
       <div style={{ "margin-top": "auto", "border-top": "1px solid var(--border-default)", "padding-top": "16px" }}>
         <div style={{ 
-          "border-radius": "12px", 
+          "border-radius": "var(--figma-radius-lg)", 
           border: "1px solid var(--border-default)", 
           padding: "12px", 
           background: "var(--surface-card)",
@@ -141,7 +141,7 @@ export function AgentSkeleton() {
               <div style={circleButtonStyle("0.75s")} />
               <div style={circleButtonStyle("0.8s")} />
             </div>
-            <div style={{ ...lineStyle("60px", "0.85s"), height: "24px", "border-radius": "6px" }} />
+            <div style={{ ...lineStyle("60px", "0.85s"), height: "24px", "border-radius": "var(--figma-radius-md)" }} />
           </div>
         </div>
       </div>

@@ -258,7 +258,7 @@ function ActivityBarItemComponent(props: ActivityBarItemProps) {
               color: "#FFFFFF",
               "font-size": "10px",
               "font-weight": "600",
-              "border-radius": "8px",
+              "border-radius": "var(--figma-radius-md)",
               "line-height": "1",
             }}
           >

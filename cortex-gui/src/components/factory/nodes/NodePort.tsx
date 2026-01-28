@@ -144,7 +144,7 @@ export function NodePort(props: NodePortProps) {
     return {
       width: "12px",
       height: "12px",
-      "border-radius": "50%",
+      "border-radius": "var(--figma-radius-full)",
       background: local.connected ? portColor() : "var(--ui-panel-bg)",
       border: `2px solid ${portColor()}`,
       cursor: local.disabled ? "not-allowed" : "crosshair",
@@ -257,7 +257,7 @@ export function NodePort(props: NodePortProps) {
               style={{
                 position: "absolute",
                 inset: "3px",
-                "border-radius": "50%",
+                "border-radius": "var(--figma-radius-full)",
                 background: portColor(),
               }}
             />
@@ -272,7 +272,7 @@ export function NodePort(props: NodePortProps) {
                 right: "-2px",
                 width: "6px",
                 height: "6px",
-                "border-radius": "50%",
+                "border-radius": "var(--figma-radius-full)",
                 background: "var(--jb-border-focus)",
                 border: "1px solid var(--ui-panel-bg)",
               }}
@@ -298,7 +298,7 @@ export function NodePort(props: NodePortProps) {
             position: "absolute",
             inset: "-8px",
             border: `2px dashed ${portColor()}`,
-            "border-radius": "8px",
+            "border-radius": "var(--figma-radius-md)",
             "pointer-events": "none",
             animation: "port-pulse 0.5s ease-in-out infinite alternate",
           }}

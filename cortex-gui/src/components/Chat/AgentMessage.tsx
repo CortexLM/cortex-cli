@@ -108,7 +108,7 @@ interface AgentMessageProps {
 // User message style
 const userMessageStyle: JSX.CSSProperties = {
   background: palette.inputCard,
-  "border-radius": "12px",
+  "border-radius": "var(--figma-radius-lg)",
   padding: "12px 16px",
   color: palette.textBody,
   "max-width": "80%",

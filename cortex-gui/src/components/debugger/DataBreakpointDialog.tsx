@@ -115,7 +115,7 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
                     gap: "8px",
                     padding: "8px 12px",
                     background: accessType() === option.value ? "var(--surface-hover)" : "var(--surface-sunken)",
-                    "border-radius": "4px",
+                    "border-radius": "var(--figma-radius-sm)",
                     cursor: "pointer",
                     border: accessType() === option.value ? "1px solid var(--border-focus)" : "1px solid transparent",
                     transition: "all 0.15s ease",
@@ -164,7 +164,7 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
         <div style={{ 
           padding: "10px 12px", 
           background: "var(--surface-sunken)", 
-          "border-radius": "4px",
+          "border-radius": "var(--figma-radius-sm)",
           "border-left": "3px solid #fbbf24",
         }}>
           <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "4px", "font-weight": "500" }}>
@@ -196,7 +196,7 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
               width: "4px",
               height: "4px",
               background: "#fff",
-              "border-radius": "50%",
+              "border-radius": "var(--figma-radius-full)",
             }} />
           </div>
           <Text variant="muted" size="xs">

@@ -268,7 +268,7 @@ const handleSubmit = async () => {
   const containerStyle: JSX.CSSProperties = {
     background: palette.inputCard,
     border: isFocused() ? `2px solid ${palette.accent}` : `1px solid ${palette.border}`,
-    "border-radius": "12px",
+    "border-radius": "var(--figma-radius-lg)",
     padding: "12px 16px",
     margin: "16px",
     transition: "border-color 150ms ease",
@@ -293,7 +293,7 @@ const handleSubmit = async () => {
   const attachmentStyle: JSX.CSSProperties = {
     background: "var(--surface-hover)",
     border: "1px solid var(--border-default)",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     padding: "4px 8px",
     color: "var(--text-primary)",
     "font-size": "12px",
@@ -303,7 +303,7 @@ const handleSubmit = async () => {
   const suggestionsStyle: JSX.CSSProperties = {
     background: palette.inputCard,
     border: `1px solid ${palette.border}`,
-    "border-radius": "8px",
+    "border-radius": "var(--figma-radius-md)",
     "box-shadow": "0px 8px 24px rgba(0, 0, 0, 0.4)",
     "max-height": "200px",
     "overflow-y": "auto",

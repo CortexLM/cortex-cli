@@ -339,7 +339,7 @@ export function PromptStore() {
                       onClick={() => promptStore.toggleTag(tag)}
                       variant={promptStore.state.selectedTags.includes(tag) ? "secondary" : "ghost"}
                       size="sm"
-                      style={{ "border-radius": "9999px", ...(promptStore.state.selectedTags.includes(tag) ? { background: "#3b82f620", color: "#3b82f6" } : {}) }}
+                      style={{ "border-radius": "var(--figma-radius-full)", ...(promptStore.state.selectedTags.includes(tag) ? { background: "#3b82f620", color: "#3b82f6" } : {}) }}
                     >
                       {tag}
                     </Button>

@@ -260,7 +260,7 @@ function RiskIndicator(props: RiskIndicatorProps) {
                 style={{
                   width: "8px",
                   height: "8px",
-                  "border-radius": "50%",
+                  "border-radius": "var(--figma-radius-full)",
                   background: active ? config().color : "var(--jb-surface-active)",
                 }}
               />
@@ -461,7 +461,7 @@ export function ApprovalDialog(props: ApprovalDialogProps) {
     "justify-content": "center",
     width: "40px",
     height: "40px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: "var(--jb-border-focus)",
     color: "#FFFFFF",
   };

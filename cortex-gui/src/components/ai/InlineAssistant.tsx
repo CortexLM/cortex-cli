@@ -74,7 +74,7 @@ function InlineDiffView(props: { original: string; modified: string }) {
       class="hover-widget overflow-hidden font-mono text-xs"
       style={{ 
         /* VS Code hover widget: 3px border-radius */
-        "border-radius": "3px",
+        "border-radius": "var(--figma-radius-sm)",
         border: "1px solid var(--border-weak)",
       }}
     >
@@ -309,7 +309,7 @@ export function InlineAssistant(props: InlineAssistantProps) {
           width: "430px",
           display: "flex",
           "flex-direction": "column",
-          "border-radius": "3px",
+          "border-radius": "var(--figma-radius-sm)",
           "border-style": "solid",
           "border-width": "1px",
           "border-color": "var(--border-weak)",

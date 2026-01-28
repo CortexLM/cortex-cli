@@ -839,7 +839,7 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
           "z-index": 10000,
           background: "var(--surface-raised, #252526)",
           border: "1px solid var(--border-weak, #3c3c3c)",
-          "border-radius": "4px",
+          "border-radius": "var(--figma-radius-sm)",
           "box-shadow": "0 2px 8px rgba(0, 0, 0, 0.3)",
           "min-width": "160px",
           overflow: "hidden",

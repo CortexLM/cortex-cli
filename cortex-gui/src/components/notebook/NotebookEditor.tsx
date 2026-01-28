@@ -305,7 +305,7 @@ function ImageOutput(props: { mimeType: string; data: string }) {
       style={{
         "max-width": "100%",
         height: "auto",
-        "border-radius": "4px",
+        "border-radius": "var(--figma-radius-sm)",
         "margin-top": "8px",
       }}
     />
@@ -333,7 +333,7 @@ function JsonOutput(props: { data: unknown }) {
         color: "var(--text-base)",
         background: "var(--surface-raised)",
         padding: "8px",
-        "border-radius": "4px",
+        "border-radius": "var(--figma-radius-sm)",
         overflow: "auto",
         margin: "4px 0",
       }}
@@ -675,7 +675,7 @@ function CodeCellEditor(props: CodeCellEditorProps) {
           style={{
             height: "60px",
             background: "var(--ui-panel-bg)",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
           }}
         >
           <Icon
@@ -690,7 +690,7 @@ function CodeCellEditor(props: CodeCellEditorProps) {
         style={{
           display: isLoading() ? "none" : "block",
           "min-height": "60px",
-          "border-radius": "4px",
+          "border-radius": "var(--figma-radius-sm)",
           overflow: "hidden",
         }}
       />
@@ -743,7 +743,7 @@ function MarkdownCellEditor(props: MarkdownCellEditorProps) {
             class="markdown-preview cursor-pointer p-3"
             style={{
               "min-height": "40px",
-              "border-radius": "4px",
+              "border-radius": "var(--figma-radius-sm)",
               background: "transparent",
             }}
             onClick={() => props.onToggleEdit()}
@@ -779,7 +779,7 @@ function MarkdownCellEditor(props: MarkdownCellEditorProps) {
             background: "var(--surface-base)",
             color: "var(--text-base)",
             border: "1px solid var(--accent)",
-            "border-radius": "4px",
+            "border-radius": "var(--figma-radius-sm)",
             "min-height": "80px",
           }}
           placeholder="Enter markdown..."
@@ -824,7 +824,7 @@ function RawCellEditor(props: RawCellEditorProps) {
         background: "var(--surface-base)",
         color: "var(--text-base)",
         border: "1px solid var(--border-base)",
-        "border-radius": "4px",
+        "border-radius": "var(--figma-radius-sm)",
         "min-height": "60px",
       }}
       placeholder="Raw cell content..."
@@ -1110,7 +1110,7 @@ function NotebookCellComponent(props: NotebookCellComponentProps) {
         "border-left": props.isActive
           ? "3px solid var(--accent)"
           : "3px solid transparent",
-        "border-radius": "4px",
+        "border-radius": "var(--figma-radius-sm)",
         padding: "8px",
         "margin-bottom": "4px",
         transition: "all 0.15s ease",

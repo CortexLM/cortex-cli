@@ -540,7 +540,7 @@ export function MemoryView() {
                   ? "#22c55e"
                   : "var(--text-base)",
                 background: isMatch ? "rgba(34, 197, 94, 0.2)" : "transparent",
-                "border-radius": "2px",
+                "border-radius": "var(--figma-radius-sm)",
               }}
               onClick={() => state.supportsWrite && startEdit(offset, byte)}
               title={state.supportsWrite ? "Click to edit" : ""}

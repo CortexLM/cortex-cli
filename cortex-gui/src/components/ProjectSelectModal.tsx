@@ -119,7 +119,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
     width: "100%",
     "text-align": "left" as const,
     padding: "14px 16px",
-    "border-radius": "12px",
+    "border-radius": "var(--figma-radius-lg)",
     background: "rgba(255,255,255,0.03)",
     border: "1px solid rgba(255,255,255,0.06)",
     cursor: "pointer",
@@ -140,7 +140,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
     "align-items": "center",
     gap: "6px",
     padding: "6px 10px",
-    "border-radius": "6px",
+    "border-radius": "var(--figma-radius-md)",
     background: "transparent",
     border: "none",
     color: "var(--vibe-text-muted, #71717a)",
@@ -152,7 +152,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
   const inputStyle = {
     width: "100%",
     padding: "12px 14px",
-    "border-radius": "10px",
+    "border-radius": "var(--figma-radius-lg)",
     border: "1px solid rgba(255,255,255,0.1)",
     background: "rgba(0,0,0,0.2)",
     color: "var(--vibe-text-primary, #fafafa)",
@@ -163,7 +163,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
   const createButtonStyle = {
     width: "100%",
     padding: "12px",
-    "border-radius": "10px",
+    "border-radius": "var(--figma-radius-lg)",
     border: "none",
     background: "#3b82f6",
     color: "white",
@@ -177,7 +177,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
     width: "100%",
     "text-align": "left" as const,
     padding: "10px 14px",
-    "border-radius": "8px",
+    "border-radius": "var(--figma-radius-md)",
     background: "transparent",
     border: "none",
     cursor: "pointer",
@@ -235,7 +235,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                 "justify-content": "center",
                 width: "36px",
                 height: "36px",
-                "border-radius": "8px",
+                "border-radius": "var(--figma-radius-md)",
                 background: "rgba(59, 130, 246, 0.15)",
               }}
             >
@@ -277,7 +277,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                 "justify-content": "center",
                 width: "36px",
                 height: "36px",
-                "border-radius": "8px",
+                "border-radius": "var(--figma-radius-md)",
                 background: "rgba(16, 185, 129, 0.15)",
               }}
             >
@@ -320,7 +320,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                   "justify-content": "center",
                   width: "36px",
                   height: "36px",
-                  "border-radius": "8px",
+                  "border-radius": "var(--figma-radius-md)",
                   background: "rgba(168, 85, 247, 0.15)",
                 }}
               >
@@ -414,7 +414,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                 margin: "0",
                 padding: "8px 12px",
                 background: "rgba(239, 68, 68, 0.1)",
-                "border-radius": "6px",
+                "border-radius": "var(--figma-radius-md)",
               }}
             >
               {error()}

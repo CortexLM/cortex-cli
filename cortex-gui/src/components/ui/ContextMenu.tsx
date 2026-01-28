@@ -71,7 +71,7 @@ const JB_STYLES = {
     minWidth: "200px",
     maxWidth: "340px",
     padding: "5px 0",
-    borderRadius: "8px",
+    borderRadius: "var(--figma-radius-md)",
     fontSize: "13px",
     fontWeight: "450",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",

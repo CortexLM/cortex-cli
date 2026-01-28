@@ -323,7 +323,7 @@ export function Toast(props: ToastProps) {
                   "margin-top": tokens.spacing.md,
                   height: "4px",
                   background: "var(--surface-hover)",
-                  "border-radius": "2px",
+                  "border-radius": "var(--figma-radius-sm)",
                   overflow: "hidden",
                 }}
               >
@@ -332,7 +332,7 @@ export function Toast(props: ToastProps) {
                     height: "100%",
                     width: `${props.progress}%`,
                     background: "var(--state-info)",
-                    "border-radius": "2px",
+                    "border-radius": "var(--figma-radius-sm)",
                     transition: "width 150ms ease",
                   }}
                 />

@@ -633,7 +633,7 @@ function TaskPickerItem(props: TaskPickerItemProps) {
         <span
           style={{
             background: "#f59e0b40",
-            "border-radius": "2px",
+            "border-radius": "var(--figma-radius-sm)",
             padding: "0 1px",
           }}
         >

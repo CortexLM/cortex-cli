@@ -75,7 +75,7 @@ export function TaskProgress(props: TaskProgressProps) {
     "max-width": "120px",
     height: "4px",
     background: "var(--surface-hover)",
-    "border-radius": "2px",
+    "border-radius": "var(--figma-radius-sm)",
     overflow: "hidden",
     "margin-left": "12px",
   };
@@ -84,7 +84,7 @@ export function TaskProgress(props: TaskProgressProps) {
     height: "100%",
     width: `${progress()}%`,
     background: progress() === 100 ? "var(--state-success)" : "var(--accent-primary)",
-    "border-radius": "2px",
+    "border-radius": "var(--figma-radius-sm)",
     transition: "width 300ms ease",
   });
 

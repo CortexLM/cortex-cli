@@ -83,7 +83,7 @@ export const FigmaSearchPanel: Component = () => {
               width: "100%",
               background: "var(--figma-bg-primary)",
               border: "1px solid var(--figma-bg-hover)",
-              "border-radius": "4px",
+              "border-radius": "var(--figma-radius-sm)",
               color: "#EBEBEB",
               padding: "8px 80px 8px 32px",
               "font-size": "13px",
@@ -149,7 +149,7 @@ export const FigmaSearchPanel: Component = () => {
               width: "100%",
               background: "var(--figma-bg-primary)",
               border: "1px solid var(--figma-bg-hover)",
-              "border-radius": "4px",
+              "border-radius": "var(--figma-radius-sm)",
               color: "#EBEBEB",
               padding: "8px",
               "font-size": "13px",
@@ -230,7 +230,7 @@ export const FigmaSearchPanel: Component = () => {
                         <span style={{ color: "#949494", "margin-right": "8px" }}>{match.line}</span>
                         <span>
                           {match.content.slice(0, match.matchStart)}
-                          <span style={{ background: "var(--figma-accent-primary)", color: "var(--figma-accent-text)", "border-radius": "2px" }}>
+                          <span style={{ background: "var(--figma-accent-primary)", color: "var(--figma-accent-text)", "border-radius": "var(--figma-radius-sm)" }}>
                             {match.content.slice(match.matchStart, match.matchEnd)}
                           </span>
                           {match.content.slice(match.matchEnd)}
@@ -269,7 +269,7 @@ const ToggleButton: Component<{ active: boolean; onClick: () => void; title: str
       color: props.active ? "var(--figma-accent-primary)" : "#949494",
       cursor: "pointer",
       padding: "2px 4px",
-      "border-radius": "3px",
+      "border-radius": "var(--figma-radius-sm)",
       "font-size": "11px",
       "font-family": "monospace",
     }}
@@ -284,7 +284,7 @@ const actionBtnStyle = {
   border: "none",
   color: "#EBEBEB",
   padding: "6px",
-  "border-radius": "4px",
+  "border-radius": "var(--figma-radius-sm)",
   cursor: "pointer",
   "font-size": "12px",
 };

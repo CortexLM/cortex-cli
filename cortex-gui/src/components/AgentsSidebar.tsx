@@ -1035,7 +1035,7 @@ export function AgentsSidebar() {
                                 style={{
                                   width: "8px",
                                   height: "8px",
-                                  "border-radius": "50%",
+                                  "border-radius": "var(--figma-radius-full)",
                                   background: getStatusColor(agent.status),
                                   "flex-shrink": "0",
                                 }}
@@ -1228,7 +1228,7 @@ export function AgentsSidebar() {
                                 style={{
                                   width: "6px",
                                   height: "6px",
-                                  "border-radius": "50%",
+                                  "border-radius": "var(--figma-radius-full)",
                                   background: getStatusColor(entry.status),
                                 }}
                               />

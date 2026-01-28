@@ -92,7 +92,7 @@ function RadioItem(props: RadioItemProps) {
     "justify-content": "center",
     width: "18px",
     height: "18px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     border: props.selected
       ? "none"
       : `1px solid ${focused() ? "var(--border-focus)" : "var(--border-default)"}`,
@@ -109,7 +109,7 @@ function RadioItem(props: RadioItemProps) {
   const dotStyle: JSX.CSSProperties = {
     width: "6px",
     height: "6px",
-    "border-radius": "50%",
+    "border-radius": "var(--figma-radius-full)",
     background: "var(--figma-text-primary, #FFFFFF)",
   };
 
