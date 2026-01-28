@@ -179,6 +179,24 @@ impl CommandExecutor {
             "crash" => CommandResult::Error("Crash test triggered".to_string()),
             "eval" => self.cmd_eval(cmd),
 
+            // ============ DEVELOPMENT & TOOLS ============
+            "plugins" | "plugin" => CommandResult::Async("plugins:list".to_string()),
+            "cost" => CommandResult::Async("cost".to_string()),
+            "bug" => self.cmd_bug(cmd),
+            "delegates" => self.cmd_delegates(cmd),
+            "spec" => self.cmd_spec(cmd),
+            "bg-process" => self.cmd_bg_process(cmd),
+            "ide" => CommandResult::Async("ide:status".to_string()),
+            "install-github-app" => CommandResult::Async("github:install-app".to_string()),
+            "review" => self.cmd_review(cmd),
+            "experimental" | "exp" | "features" => self.cmd_experimental(cmd),
+            "ratelimits" | "limits" | "quota" => CommandResult::Async("ratelimits".to_string()),
+            "ghost" => self.cmd_ghost(cmd),
+            "multiedit" | "sed" | "replace" => self.cmd_multiedit(cmd),
+            "diagnostics" | "diag" | "lint" => self.cmd_diagnostics(cmd),
+            "hooks" => self.cmd_hooks(cmd),
+            "custom-commands" | "cc" => self.cmd_custom_commands(cmd),
+
             // Unknown (shouldn't reach here if registry check passed)
             _ => CommandResult::NotFound(format!("No handler for: /{}", cmd.name)),
         }
@@ -674,6 +692,166 @@ impl CommandExecutor {
             CommandResult::OpenModal(ModalType::Form("eval".to_string()))
         } else {
             CommandResult::Async(format!("eval:{}", cmd.args_string()))
+        }
+    }
+
+    // ========== DEVELOPMENT & TOOLS ==========
+
+    fn cmd_bug(&self, cmd: &ParsedCommand) -> CommandResult {
+        if cmd.args.is_empty() {
+            CommandResult::OpenModal(ModalType::Form("bug".to_string()))
+        } else {
+            CommandResult::Async(format!("bug:report:{}", cmd.args_string()))
+        }
+    }
+
+    fn cmd_delegates(&self, cmd: &ParsedCommand) -> CommandResult {
+        match cmd.first_arg() {
+            Some("create") => CommandResult::Async("delegates:create".to_string()),
+            Some("list") => CommandResult::Async("delegates:list".to_string()),
+            Some("reload") => CommandResult::Async("delegates:reload".to_string()),
+            None => CommandResult::Async("delegates:list".to_string()),
+            Some(other) => CommandResult::Error(format!(
+                "Unknown delegates action: {}. Use: create, list, reload",
+                other
+            )),
+        }
+    }
+
+    fn cmd_spec(&self, cmd: &ParsedCommand) -> CommandResult {
+        match cmd.first_arg() {
+            Some("off") | Some("false") => {
+                CommandResult::SetValue("spec_mode".to_string(), "false".to_string())
+            }
+            Some("on") | Some("true") | None => {
+                CommandResult::SetValue("spec_mode".to_string(), "true".to_string())
+            }
+            Some(other) => {
+                CommandResult::Error(format!("Invalid spec mode value: {}. Use on|off", other))
+            }
+        }
+    }
+
+    fn cmd_bg_process(&self, cmd: &ParsedCommand) -> CommandResult {
+        let action = cmd.first_arg().unwrap_or("list");
+        match action {
+            "list" => CommandResult::Async("bg:list".to_string()),
+            "start" => {
+                if let Some(target) = cmd.args.get(1) {
+                    CommandResult::Async(format!("bg:start:{}", target))
+                } else {
+                    CommandResult::Error("Usage: /bg-process start <command>".to_string())
+                }
+            }
+            "stop" | "kill" => {
+                if let Some(target) = cmd.args.get(1) {
+                    CommandResult::Async(format!("bg:stop:{}", target))
+                } else {
+                    CommandResult::Error("Usage: /bg-process stop <pid>".to_string())
+                }
+            }
+            _ => CommandResult::Error(format!(
+                "Unknown action: {}. Use: list, start, stop, kill",
+                action
+            )),
+        }
+    }
+
+    fn cmd_review(&self, cmd: &ParsedCommand) -> CommandResult {
+        let target = cmd.first_arg().unwrap_or("uncommitted");
+        // Check for --base flag
+        let base_branch = cmd
+            .args
+            .iter()
+            .find(|a| a.starts_with("--base="))
+            .map(|a| a.trim_start_matches("--base="));
+
+        match base_branch {
+            Some(base) => CommandResult::Async(format!("review:{}:base={}", target, base)),
+            None => CommandResult::Async(format!("review:{}", target)),
+        }
+    }
+
+    fn cmd_experimental(&self, cmd: &ParsedCommand) -> CommandResult {
+        let feature = cmd.first_arg();
+        let enable = cmd.args.iter().any(|a| a == "--enable");
+        let disable = cmd.args.iter().any(|a| a == "--disable");
+
+        match (feature, enable, disable) {
+            (Some(f), true, false) => CommandResult::Async(format!("experimental:enable:{}", f)),
+            (Some(f), false, true) => CommandResult::Async(format!("experimental:disable:{}", f)),
+            (Some(f), false, false) => CommandResult::Async(format!("experimental:status:{}", f)),
+            (None, _, _) => CommandResult::Async("experimental:list".to_string()),
+            _ => CommandResult::Error("Cannot use both --enable and --disable".to_string()),
+        }
+    }
+
+    fn cmd_ghost(&self, cmd: &ParsedCommand) -> CommandResult {
+        match cmd.first_arg() {
+            Some("list") => CommandResult::Async("ghost:list".to_string()),
+            Some("cleanup") => CommandResult::Async("ghost:cleanup".to_string()),
+            Some("status") | None => CommandResult::Async("ghost:status".to_string()),
+            Some(other) => CommandResult::Error(format!(
+                "Unknown ghost action: {}. Use: status, list, cleanup",
+                other
+            )),
+        }
+    }
+
+    fn cmd_multiedit(&self, cmd: &ParsedCommand) -> CommandResult {
+        if cmd.args.len() < 2 {
+            return CommandResult::Error(
+                "Usage: /multiedit <pattern> <replacement> [--glob=pattern]".to_string(),
+            );
+        }
+
+        let pattern = &cmd.args[0];
+        let replacement = &cmd.args[1];
+
+        // Check for --glob flag
+        let glob = cmd
+            .args
+            .iter()
+            .find(|a| a.starts_with("--glob="))
+            .map(|a| a.trim_start_matches("--glob="));
+
+        match glob {
+            Some(g) => {
+                CommandResult::Async(format!("multiedit:{}:{}:glob={}", pattern, replacement, g))
+            }
+            None => CommandResult::Async(format!("multiedit:{}:{}", pattern, replacement)),
+        }
+    }
+
+    fn cmd_diagnostics(&self, cmd: &ParsedCommand) -> CommandResult {
+        match cmd.first_arg() {
+            Some(file) => CommandResult::Async(format!("diagnostics:{}", file)),
+            None => CommandResult::Async("diagnostics:all".to_string()),
+        }
+    }
+
+    fn cmd_hooks(&self, cmd: &ParsedCommand) -> CommandResult {
+        match cmd.first_arg() {
+            Some("list") | None => CommandResult::Async("hooks:list".to_string()),
+            Some("run") => CommandResult::Async("hooks:run".to_string()),
+            Some("enable") => CommandResult::Async("hooks:enable".to_string()),
+            Some("disable") => CommandResult::Async("hooks:disable".to_string()),
+            Some(other) => CommandResult::Error(format!(
+                "Unknown hooks action: {}. Use: list, run, enable, disable",
+                other
+            )),
+        }
+    }
+
+    fn cmd_custom_commands(&self, cmd: &ParsedCommand) -> CommandResult {
+        match cmd.first_arg() {
+            Some("create") => CommandResult::Async("custom-commands:create".to_string()),
+            Some("list") | None => CommandResult::Async("custom-commands:list".to_string()),
+            Some("reload") => CommandResult::Async("custom-commands:reload".to_string()),
+            Some(other) => CommandResult::Error(format!(
+                "Unknown action: {}. Use: create, list, reload",
+                other
+            )),
         }
     }
 }
