@@ -99,7 +99,7 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
     "flex-direction": "column",
     width: "317px",
     height: "100%",
-    background: "var(--figma-bg-secondary, #1A1B1F)",
+    background: "var(--figma-bg-primary)",
     "border-radius": "var(--figma-radius-sm, 4px)",
     overflow: "hidden",
     "flex-shrink": "0",

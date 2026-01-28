@@ -102,9 +102,9 @@
      SEMANTIC VARIABLES - UTILISER CES VARIABLES DANS LES COMPOSANTS
      =========================================================================== */
   
-  /* ---- BACKGROUND COLORS ---- */
-  --figma-bg-primary: #131217;                               /* Main app background */
-  --figma-bg-secondary: #1A1B1F;                             /* Card/Panel bg */
+  /* ---- BACKGROUND COLORS (Figma Exact) ---- */
+  --figma-bg-primary: #1A1B1F;                               /* Main app background, cards, panels */
+  --figma-bg-secondary: #131217;                             /* Prompt input container */
   --figma-bg-tertiary: var(--figma-palette-gray-550);        /* #262626 - Inputs, cards */
   --figma-bg-elevated: var(--figma-palette-gray-600);        /* #222222 - Modals, dropdowns */
   --figma-bg-hover: var(--figma-palette-gray-500);           /* #2A2A2A - Hover states */
@@ -123,13 +123,13 @@
   --figma-text-link: var(--figma-palette-lime-500);          /* Link text */
   --figma-text-link-hover: var(--figma-palette-lime-400);    /* Link hover */
   
-  /* ---- ACCENT COLORS (Lime) ---- */
-  --figma-accent-primary: var(--figma-palette-lime-500);     /* #BFFF00 - Primary accent */
+  /* ---- ACCENT COLORS (Figma Exact: #B2FF22) ---- */
+  --figma-accent-primary: #B2FF22;                           /* Primary accent (home icon, moon, send button) */
   --figma-accent-hover: var(--figma-palette-lime-400);       /* Lighter for hover */
   --figma-accent-pressed: var(--figma-palette-lime-700);     /* Darker for pressed */
   --figma-accent-muted: var(--figma-palette-lime-muted);     /* Muted background */
   --figma-accent-glow: var(--figma-palette-lime-glow);       /* Glow effect */
-  --figma-accent-text: var(--figma-palette-gray-900);        /* Text on accent bg */
+  --figma-accent-text: #000000;                              /* Text on accent bg (black) */
   
   /* ---- SEMANTIC STATE COLORS ---- */
   --figma-success: var(--figma-palette-success-500);
@@ -148,14 +148,17 @@
   --figma-info-hover: var(--figma-palette-info-600);
   --figma-info-bg: var(--figma-palette-info-muted);
   
-  /* ---- BORDER COLORS ---- */
-  --figma-border-default: rgba(255, 255, 255, 0.1);
+  /* ---- BORDER COLORS (Figma Exact) ---- */
+  --figma-border-default: rgba(255, 255, 255, 0.15);         /* Standard card/panel border */
   --figma-border-hover: rgba(255, 255, 255, 0.2);
   --figma-border-focus: var(--figma-palette-lime-500);
   --figma-border-error: var(--figma-palette-error-500);
   --figma-border-success: var(--figma-palette-success-500);
-  --figma-border-subtle: rgba(255, 255, 255, 0.05);
+  --figma-border-subtle: rgba(255, 255, 255, 0.05);          /* Model selector border */
   --figma-border-strong: rgba(255, 255, 255, 0.3);
+  --figma-border-accent: rgba(255, 255, 255, 0.16);          /* Send button border */
+  --figma-border-card: rgba(255, 255, 255, 0.15);            /* Alias for card borders */
+  --figma-border-internal: rgba(255, 255, 255, 0.04);        /* Icon container internal */
   
   /* ===========================================================================
      TYPOGRAPHY
@@ -166,12 +169,14 @@
   --figma-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; /* Fallback for Neue Haas Grotesk */
   --figma-font-mono: 'Source Code Pro', 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Consolas', monospace;
   
-  /* Figma Design Colors */
-  --figma-text-inactive: #747577;
+  /* Figma Design Colors (Exact from Design) */
+  --figma-text-inactive: #747577;                            /* Vibe text, muted icons */
   --figma-text-secondary-alt: #77787A;
-  --figma-text-accent-blue: #9CCFFF;
-  --figma-text-line-number: rgba(255, 255, 255, 0.5);
-  --figma-card-border: rgba(255, 255, 255, 0.15);
+  --figma-text-accent-blue: #9CCFFF;                         /* IDE badge text */
+  --figma-text-line-number: rgba(255, 255, 255, 0.5);        /* Editor line numbers */
+  --figma-card-border: rgba(255, 255, 255, 0.15);            /* Standard card border */
+  --figma-icon-inactive: rgba(116, 117, 119, 1);             /* Inactive sidebar icons */
+  --figma-icon-active: #000000;                              /* Active icon on accent bg */
   
   /* Font Sizes */
   --figma-text-xs: 12px;

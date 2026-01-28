@@ -84,7 +84,7 @@ export const FigmaDebugPanel: Component = () => {
       display: "flex",
       "flex-direction": "column",
       height: "100%",
-      background: "#131217",
+      background: "var(--figma-bg-secondary)",
       color: "#EBEBEB",
       "font-family": "'SF Pro Text', -apple-system, sans-serif",
       "font-size": "13px",

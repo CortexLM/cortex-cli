@@ -36,7 +36,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   const containerStyle = (): JSX.CSSProperties => ({
     width: "240px",
     height: "100%",
-    background: "#131217",
+    background: "var(--figma-bg-secondary)",
     "border-right": "1px solid rgba(255,255,255,0.08)",
     display: "flex",
     "flex-direction": "column",
@@ -55,7 +55,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   const projectIconStyle = (): JSX.CSSProperties => ({
     width: "20px",
     height: "20px",
-    background: "#1a1b1f",
+    background: "var(--figma-bg-primary)",
     "border-radius": "4px",
     display: "flex",
     "align-items": "center",
@@ -117,8 +117,8 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   const branchBadgeStyle = (): JSX.CSSProperties => ({
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "10px",
-    color: "#747577",
-    background: "#1a1b1f",
+    color: "var(--figma-text-inactive)",
+    background: "var(--figma-bg-primary)",
     padding: "2px 6px",
     "border-radius": "4px",
   });
@@ -142,7 +142,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     "justify-content": "center",
     "font-size": "10px",
     color: status === "error" ? "#ef4444" : 
-           status === "completed" ? "#22c55e" : "#747577",
+           status === "completed" ? "var(--figma-success)" : "var(--figma-text-inactive)",
   });
 
   const conversationTitleStyle = (): JSX.CSSProperties => ({
@@ -170,7 +170,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     gap: "8px",
     padding: "8px 16px",
     cursor: "pointer",
-    color: "#747577",
+    color: "var(--figma-text-inactive)",
     "font-family": "'Inter', sans-serif",
     "font-size": "13px",
     transition: "color 100ms",
@@ -184,7 +184,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     "justify-content": "center",
     transition: "transform 150ms",
     transform: isExpanded ? "rotate(90deg)" : "rotate(0deg)",
-    color: "#747577",
+    color: "var(--figma-text-inactive)",
   });
 
   return (
@@ -264,7 +264,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
             (e.currentTarget as HTMLElement).style.color = "#ffffff";
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.color = "#747577";
+            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-inactive)";
           }}
         >
           <span>+</span>

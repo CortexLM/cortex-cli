@@ -44,7 +44,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     flex: "1",
     display: "flex",
     "flex-direction": "column",
-    background: "#131217",
+    background: "var(--figma-bg-secondary)",
     overflow: "hidden",
     ...props.style,
   });
@@ -65,7 +65,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     padding: "8px 12px",
     "font-family": "'Inter', sans-serif",
     "font-size": "13px",
-    color: isActive ? "#ffffff" : "#747577",
+    color: isActive ? "var(--figma-text-primary)" : "var(--figma-text-inactive)",
     background: "transparent",
     border: "none",
     "border-bottom": isActive ? "2px solid #b2ff22" : "2px solid transparent",
@@ -77,7 +77,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
   const addTabStyle = (): JSX.CSSProperties => ({
     padding: "8px",
     "font-size": "14px",
-    color: "#747577",
+    color: "var(--figma-text-inactive)",
     background: "transparent",
     border: "none",
     cursor: "pointer",
@@ -109,7 +109,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
                 status === "error" ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.08)",
     color: status === "ready_to_merge" ? "#22c55e" :
            status === "merged" ? "#3b82f6" :
-           status === "error" ? "#ef4444" : "#747577",
+           status === "error" ? "var(--figma-error)" : "var(--figma-text-inactive)",
   });
 
   const mergeButtonStyle = (): JSX.CSSProperties => ({
@@ -169,7 +169,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     "margin-top": "8px",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
-    color: "#747577",
+    color: "var(--figma-text-inactive)",
     cursor: "pointer",
   });
 

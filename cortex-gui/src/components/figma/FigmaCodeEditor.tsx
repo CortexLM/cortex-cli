@@ -74,7 +74,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
     "flex-direction": "column",
     width: "100%",
     height: "100%",
-    background: "var(--figma-bg-secondary, #1A1B1F)",
+    background: "var(--figma-bg-primary)",
     overflow: "hidden",
     ...local.style,
   });
@@ -97,7 +97,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
     display: "flex",
     "flex-direction": "column",
     overflow: "hidden",
-    background: "var(--figma-bg-primary, #131217)",
+    background: "var(--figma-bg-secondary)",
   });
 
   // Bottom status bar - height: 34px
@@ -107,7 +107,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
     "justify-content": "space-between",
     height: "34px",
     padding: "0 8px",
-    background: "var(--figma-bg-secondary, #1A1B1F)",
+    background: "var(--figma-bg-primary)",
     "border-top": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     "flex-shrink": "0",
   });
@@ -446,7 +446,7 @@ const EditorPlaceholder: Component = () => {
     "flex-direction": "column",
     "align-items": "center",
     "justify-content": "center",
-    background: "var(--figma-bg-primary, #131217)",
+    background: "var(--figma-bg-secondary)",
     color: "var(--figma-text-muted, #808080)",
     gap: "16px",
   });

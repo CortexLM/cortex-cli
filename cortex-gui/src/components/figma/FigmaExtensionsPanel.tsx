@@ -95,7 +95,7 @@ export const FigmaExtensionsPanel: Component = () => {
       display: "flex",
       "flex-direction": "column",
       height: "100%",
-      background: "#131217",
+      background: "var(--figma-bg-secondary)",
       color: "#EBEBEB",
       "font-family": "'SF Pro Text', -apple-system, sans-serif",
       "font-size": "13px",
@@ -118,7 +118,7 @@ export const FigmaExtensionsPanel: Component = () => {
             placeholder="Search extensions..."
             style={{
               width: "100%",
-              background: "#1A1B1F",
+              background: "var(--figma-bg-primary)",
               border: "1px solid #2D2D2D",
               "border-radius": "4px",
               color: "#EBEBEB",
@@ -324,7 +324,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
         <Show when={props.extension.hasUpdate}>
           <span style={{
             background: "#b2ff22",
-            color: "#131217",
+            color: "var(--figma-accent-text)",
             padding: "2px 6px",
             "border-radius": "10px",
             "font-size": "10px",
@@ -390,7 +390,7 @@ const actionBtnStyle = {
 const updateBtnStyle = {
   background: "#b2ff22",
   border: "none",
-  color: "#131217",
+  color: "var(--figma-accent-text)",
   cursor: "pointer",
   padding: "4px 12px",
   "font-size": "11px",

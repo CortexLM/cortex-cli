@@ -40,7 +40,7 @@ export const FigmaEditorTabs: Component<FigmaEditorTabsProps> = (props) => {
     display: "flex",
     "align-items": "flex-end",
     height: "47px",
-    background: "var(--figma-bg-primary, #131217)",
+    background: "var(--figma-bg-secondary)",
     "border-bottom": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     overflow: "hidden",
     "flex-shrink": "0",
@@ -92,7 +92,7 @@ const EditorTabItem: Component<EditorTabItemProps> = (props) => {
     "padding-left": "24px",
     "padding-right": "16px",
     background: props.isActive 
-      ? "var(--figma-bg-secondary, #1A1B1F)" 
+      ? "var(--figma-bg-primary)" 
       : "transparent",
     "border-top-left-radius": "8px",
     "border-top-right-radius": "8px",

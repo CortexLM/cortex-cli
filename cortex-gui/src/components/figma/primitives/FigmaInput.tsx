@@ -302,7 +302,7 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     background: "transparent",
     border: "none",
     cursor: "pointer",
-    color: "#747577",
+    color: "var(--figma-text-inactive)",
     "font-family": "'Inter', sans-serif",
     "font-size": "14px",
   });
@@ -354,11 +354,11 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
         <div style={leftActionsStyle()}>
           {/* Plus icon: Figma node 0:345 */}
           <button style={actionButtonStyle()} onClick={local.onPlusClick}>
-            <FigmaIcon name="plus" size={20} color="#747577" />
+            <FigmaIcon name="plus" size={20} color="var(--figma-text-inactive)" />
           </button>
           {/* Upload icon: Figma node 0:346 */}
           <button style={actionButtonStyle()} onClick={local.onUploadClick}>
-            <FigmaIcon name="upload" size={20} color="#747577" />
+            <FigmaIcon name="upload" size={20} color="var(--figma-text-inactive)" />
           </button>
         </div>
 
@@ -371,7 +371,7 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
             style={{ width: "16px", height: "16px" }} 
           />
           <span>{local.modelName || "Claude 3.5 Sonnet"}</span>
-          <FigmaIcon name="chevron-down" size={16} color="#747577" />
+          <FigmaIcon name="chevron-down" size={16} color="var(--figma-text-inactive)" />
         </button>
       </div>
     </div>

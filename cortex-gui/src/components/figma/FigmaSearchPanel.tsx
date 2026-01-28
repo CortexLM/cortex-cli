@@ -57,7 +57,7 @@ export const FigmaSearchPanel: Component = () => {
       display: "flex",
       "flex-direction": "column",
       height: "100%",
-      background: "#131217",
+      background: "var(--figma-bg-secondary)",
       color: "#EBEBEB",
       "font-family": "'SF Pro Text', -apple-system, sans-serif",
       "font-size": "13px",
@@ -81,7 +81,7 @@ export const FigmaSearchPanel: Component = () => {
             placeholder="Search"
             style={{
               width: "100%",
-              background: "#1A1B1F",
+              background: "var(--figma-bg-primary)",
               border: "1px solid #2D2D2D",
               "border-radius": "4px",
               color: "#EBEBEB",
@@ -147,7 +147,7 @@ export const FigmaSearchPanel: Component = () => {
             placeholder="Replace"
             style={{
               width: "100%",
-              background: "#1A1B1F",
+              background: "var(--figma-bg-primary)",
               border: "1px solid #2D2D2D",
               "border-radius": "4px",
               color: "#EBEBEB",
@@ -230,7 +230,7 @@ export const FigmaSearchPanel: Component = () => {
                         <span style={{ color: "#949494", "margin-right": "8px" }}>{match.line}</span>
                         <span>
                           {match.content.slice(0, match.matchStart)}
-                          <span style={{ background: "#b2ff22", color: "#131217", "border-radius": "2px" }}>
+                          <span style={{ background: "var(--figma-accent-primary)", color: "var(--figma-accent-text)", "border-radius": "2px" }}>
                             {match.content.slice(match.matchStart, match.matchEnd)}
                           </span>
                           {match.content.slice(match.matchEnd)}

@@ -65,7 +65,7 @@ export const FigmaGitPanel: Component = () => {
       display: "flex",
       "flex-direction": "column",
       height: "100%",
-      background: "#131217",
+      background: "var(--figma-bg-secondary)",
       color: "#EBEBEB",
       "font-family": "'SF Pro Text', -apple-system, sans-serif",
       "font-size": "13px",
@@ -83,7 +83,7 @@ export const FigmaGitPanel: Component = () => {
           <Show when={stagedFiles().length + unstagedFiles().length > 0}>
             <span style={{
               background: "#b2ff22",
-              color: "#131217",
+              color: "var(--figma-accent-text)",
               padding: "2px 6px",
               "border-radius": "10px",
               "font-size": "11px",
@@ -115,7 +115,7 @@ export const FigmaGitPanel: Component = () => {
           placeholder="Message (press Ctrl+Enter to commit)"
           style={{
             width: "100%",
-            background: "#1A1B1F",
+            background: "var(--figma-bg-primary)",
             border: "1px solid #2D2D2D",
             "border-radius": "4px",
             color: "#EBEBEB",

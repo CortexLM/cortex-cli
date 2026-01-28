@@ -181,7 +181,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     "align-items": "center",
     width: "100%",
     height: "40px",
-    background: "var(--figma-bg-primary, #131217)",
+    background: "var(--figma-bg-primary)",
     position: "relative",
     "-webkit-app-region": "drag",
     "user-select": "none",
@@ -432,7 +432,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
                       left: "0",
                       "padding-top": "8px",
                       "max-width": "280px",
-                      background: "var(--figma-bg-secondary, #1A1B1F)",
+                      background: "var(--figma-bg-primary)",
                       "border-radius": "8px",
                       border: "1px solid rgba(255,255,255,0.1)",
                       padding: "6px 0",
@@ -539,11 +539,11 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.background = "transparent";
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "#747577";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-inactive)";
             }}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6 12H18" stroke="#747577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 12H18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
         </FigmaTooltip>
@@ -561,11 +561,11 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.background = "transparent";
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "#747577";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-inactive)";
             }}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M8.5 5H14.0222C15.7646 5 16.6358 5 17.3013 5.33909C17.8867 5.63736 18.3626 6.1133 18.6609 6.6987C19 7.3642 19 8.23539 19 9.97778V15.5M7.48889 19H13.7889C14.6601 19 15.0957 19 15.4284 18.8305C15.7211 18.6813 15.9591 18.4433 16.1082 18.1507C16.2778 17.8179 16.2778 17.3823 16.2778 16.5111V10.2111C16.2778 9.33992 16.2778 8.90432 16.1082 8.57157C15.9591 8.27887 15.7211 8.0409 15.4284 7.89177C15.0957 7.72222 14.6601 7.72222 13.7889 7.72222H7.48889C6.6177 7.72222 6.1821 7.72222 5.84935 7.89177C5.55665 8.0409 5.31868 8.27887 5.16955 8.57157C5 8.90432 5 9.33992 5 10.2111V16.5111C5 17.3823 5 17.8179 5.16955 18.1507C5.31868 18.4433 5.55665 18.6813 5.84935 18.8305C6.1821 19 6.6177 19 7.48889 19Z" stroke="#747577" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8.5 5H14.0222C15.7646 5 16.6358 5 17.3013 5.33909C17.8867 5.63736 18.3626 6.1133 18.6609 6.6987C19 7.3642 19 8.23539 19 9.97778V15.5M7.48889 19H13.7889C14.6601 19 15.0957 19 15.4284 18.8305C15.7211 18.6813 15.9591 18.4433 16.1082 18.1507C16.2778 17.8179 16.2778 17.3823 16.2778 16.5111V10.2111C16.2778 9.33992 16.2778 8.90432 16.1082 8.57157C15.9591 8.27887 15.7211 8.0409 15.4284 7.89177C15.0957 7.72222 14.6601 7.72222 13.7889 7.72222H7.48889C6.6177 7.72222 6.1821 7.72222 5.84935 7.89177C5.55665 8.0409 5.31868 8.27887 5.16955 8.57157C5 8.90432 5 9.33992 5 10.2111V16.5111C5 17.3823 5 17.8179 5.16955 18.1507C5.31868 18.4433 5.55665 18.6813 5.84935 18.8305C6.1821 19 6.6177 19 7.48889 19Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
         </FigmaTooltip>
@@ -583,11 +583,11 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
             onMouseLeave={(e) => {
               setIsCloseHovered(false);
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "#747577";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-inactive)";
             }}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 6L6 18M6 6L18 18" stroke="#747577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
         </FigmaTooltip>

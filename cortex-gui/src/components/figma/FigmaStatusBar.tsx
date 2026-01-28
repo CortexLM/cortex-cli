@@ -57,7 +57,7 @@ export const FigmaStatusBar: Component<FigmaStatusBarProps> = (props) => {
     "justify-content": "space-between",
     width: "100%",
     height: "28px",
-    background: "var(--figma-bg-secondary, #1A1B1F)",
+    background: "var(--figma-bg-primary)",
     padding: "0 8px",
     "border-top": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     "flex-shrink": "0",

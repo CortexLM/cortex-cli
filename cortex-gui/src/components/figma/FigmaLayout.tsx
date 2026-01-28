@@ -163,7 +163,7 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
     "flex-direction": "column",
     width: "100vw",
     height: "100vh",
-    background: "var(--figma-bg-primary, #131217)",
+    background: "var(--figma-bg-primary)",
     overflow: "hidden",
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     color: "var(--figma-text-primary, #FFFFFF)",

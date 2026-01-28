@@ -292,8 +292,8 @@ export const FigmaModeToggle: Component<FigmaModeToggleProps> = (props) => {
     width: isVibe ? "30px" : "24px",
     "text-align": "center",
     color: isVibe
-      ? (local.mode === "vibe" ? "#d4ff88" : "#747577")
-      : (local.mode === "ide" ? "#9ccfff" : "#747577"),
+      ? (local.mode === "vibe" ? "#d4ff88" : "var(--figma-text-inactive)")
+      : (local.mode === "ide" ? "var(--figma-text-accent-blue)" : "var(--figma-text-inactive)"),
   });
 
   return (

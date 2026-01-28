@@ -137,7 +137,7 @@ function EmptyExplorer(props: { onOpenFolder: () => void }) {
       "justify-content": "center",
       padding: "24px",
       gap: "16px",
-      color: "var(--figma-text-muted, #747577)",
+      color: "var(--figma-text-inactive)",
     }}>
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
@@ -340,7 +340,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
           display: "flex",
           "align-items": "flex-start",
           gap: "2px",
-          background: "var(--figma-bg-secondary, #1A1B1F)",
+          background: "var(--figma-bg-primary)",
           "border-radius": "var(--figma-radius-md, 8px)",
           border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
           padding: "6px",
@@ -400,7 +400,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                     top: "calc(100% + 4px)",
                     left: "0",
                     "min-width": "220px",
-                    background: "var(--figma-bg-secondary, #1A1B1F)",
+                    background: "var(--figma-bg-primary)",
                     "border-radius": "var(--figma-radius-md, 8px)",
                     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
                     padding: "6px 0",
@@ -857,7 +857,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "flex-direction": "column",
     width: "100vw",
     height: "100vh",
-    background: "var(--figma-bg-primary, #131217)",
+    background: "var(--figma-bg-primary)",
     overflow: "hidden",
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     color: "var(--figma-text-primary, #FFFFFF)",
@@ -906,7 +906,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "flex-shrink": "0",
     overflow: "hidden",
     transition: isResizing() ? "none" : "width 150ms ease, opacity 150ms ease",
-    background: "var(--figma-bg-secondary, #1A1B1F)",
+    background: "var(--figma-bg-primary)",
     "border-radius": "12px",
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     opacity: sidebarCollapsed() ? "0" : "1",
@@ -928,7 +928,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "margin-bottom": "8px",
     "margin-left": "12px", // 12px gap from sidebar
     "margin-right": "8px", // 8px from right edge
-    background: "var(--figma-bg-secondary, #1A1B1F)",
+    background: "var(--figma-bg-primary)",
     "border-radius": "12px",
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
   });
@@ -960,7 +960,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
           <div style={carouselSliderStyle()}>
             
             {/* Page 1: Vibe Mode - 3 Column Layout (Conductor style) */}
-            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--figma-bg-primary, #131217)" }}>
+            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--figma-bg-primary)" }}>
               {/* Left: Agent Sidebar */}
               <FigmaAgentSidebar
                 projectName={projectName()}
@@ -1013,7 +1013,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
             </div>
 
             {/* Page 2: IDE Mode */}
-            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--figma-bg-primary, #131217)" }}>
+            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--figma-bg-primary)" }}>
               {/* Activity Bar - 40px width */}
               <FigmaActivityBar
                 activeId={sidebarCollapsed() ? null : sidebarTab()}
@@ -1113,7 +1113,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
                       display: "flex",
                       "align-items": "center",
                       "justify-content": "center",
-                      background: "var(--figma-bg-primary, #131217)",
+                      background: "var(--figma-bg-primary)",
                     }}>
                       <div style={{
                         width: "32px",
