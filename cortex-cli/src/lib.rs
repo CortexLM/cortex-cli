@@ -23,13 +23,17 @@
 //!
 //! The crate is organized into the following structure:
 //!
-//! - `utils/` - Shared utilities (validation, paths, clipboard, terminal)
+//! - `cli/` - CLI argument parsing and command dispatch
+//! - `utils/` - Shared utilities (validation, paths, clipboard, terminal, model, etc.)
 //! - Command modules - Individual CLI commands (`*_cmd.rs`)
 //! - `styled_output` - Themed terminal output formatting
 //! - `login` - Authentication management
 
 use std::panic;
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+
+// Re-export the CLI module for command-line parsing
+pub mod cli;
 
 // Re-export the utilities module for shared functionality
 pub mod utils;

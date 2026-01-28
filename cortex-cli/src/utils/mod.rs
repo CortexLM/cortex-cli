@@ -2,26 +2,56 @@
 //!
 //! This module centralizes common functionality used across multiple CLI commands:
 //! - Session ID resolution and validation
-//! - URL validation and sanitization  
+//! - URL validation and sanitization
 //! - File validation and security checks
 //! - Clipboard operations
 //! - Path validation utilities
 //! - Terminal color detection and safe output
+//! - Model name validation and resolution
+//! - Desktop notification support
+//! - System checks (file descriptors, locale)
+//! - MIME type detection
 //!
 //! # Design Principles
 //!
 //! - **DRY (Don't Repeat Yourself)**: All common functionality is centralized here
 //! - **Safety**: Output functions handle broken pipes gracefully
 //! - **Consistency**: Validation rules are uniform across all commands
+//! - **Modularity**: Each utility module is focused on a single concern
 
 pub mod clipboard;
+pub mod file;
+pub mod mime;
+pub mod model;
+pub mod notification;
 pub mod paths;
 pub mod session;
+pub mod system;
 pub mod terminal;
 pub mod validation;
 
 // Re-export clipboard operations
 pub use clipboard::{copy_to_clipboard, read_clipboard};
+
+// Re-export file utilities
+pub use file::{
+    FileAttachment, MAX_ATTACHMENT_SIZE, MAX_TOTAL_ATTACHMENT_SIZE, process_file_attachments,
+    read_file_with_encoding, validate_file_attachment,
+};
+
+// Re-export MIME utilities
+pub use mime::{
+    is_image_mime_type, is_text_mime_type, mime_type_from_extension, mime_type_from_path,
+};
+
+// Re-export model utilities
+pub use model::{
+    KNOWN_PROVIDERS, NON_STREAMING_PATTERNS, ResolvedModel, resolve_model_with_warning,
+    supports_streaming, validate_and_resolve_model,
+};
+
+// Re-export notification utilities
+pub use notification::{NotificationUrgency, send_notification, send_task_notification};
 
 // Re-export path utilities
 pub use paths::{
@@ -31,6 +61,12 @@ pub use paths::{
 
 // Re-export session utilities
 pub use session::{SessionIdError, get_most_recent_session, resolve_session_id};
+
+// Re-export system utilities
+pub use system::{
+    MIN_RECOMMENDED_FD_LIMIT, check_file_descriptor_limits, is_problematic_locale,
+    validate_path_environment, warn_about_locale,
+};
 
 // Re-export terminal utilities
 pub use terminal::{
