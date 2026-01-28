@@ -2812,7 +2812,8 @@ mod tests {
         assert_eq!(redact_sensitive_value("12345678"), "[REDACTED]");
 
         // Longer value shows first/last 4 chars
-        assert_eq!(redact_sensitive_value("sk-abc123xyz789"), "sk-a...9789");
+        // "sk-abc123xyz789" has 15 chars: first 4 = "sk-a", last 4 = "z789"
+        assert_eq!(redact_sensitive_value("sk-abc123xyz789"), "sk-a...z789");
         assert_eq!(redact_sensitive_value("supersecretpassword"), "supe...word");
     }
 }
