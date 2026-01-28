@@ -402,28 +402,28 @@ class MonacoManager {
         "editorBracketMatch.background": "#6366F14d",
         "editorBracketMatch.border": "#6366F1",
         
-        // Bracket colorization - Trae/Cortex palette
-        "editorBracketHighlight.foreground1": "#6366F1",
-        "editorBracketHighlight.foreground2": "#F97316",
-        "editorBracketHighlight.foreground3": "#A1A1AA",
-        "editorBracketHighlight.foreground4": "#D4D4D8",
-        "editorBracketHighlight.foreground5": "#FAFAFA",
-        "editorBracketHighlight.foreground6": "#52525B",
+        // Bracket colorization - Figma: ALL WHITE (#FFFFFF)
+        "editorBracketHighlight.foreground1": "#FFFFFF",
+        "editorBracketHighlight.foreground2": "#FFFFFF",
+        "editorBracketHighlight.foreground3": "#FFFFFF",
+        "editorBracketHighlight.foreground4": "#FFFFFF",
+        "editorBracketHighlight.foreground5": "#FFFFFF",
+        "editorBracketHighlight.foreground6": "#FFFFFF",
         "editorBracketHighlight.unexpectedBracket.foreground": "#EF4444",
         
-        // Bracket pair guides - Trae/Cortex palette
-        "editorBracketPairGuide.foreground1": "#6366F180",
-        "editorBracketPairGuide.foreground2": "#F9731680",
-        "editorBracketPairGuide.foreground3": "#A1A1AA80",
-        "editorBracketPairGuide.foreground4": "#D4D4D880",
-        "editorBracketPairGuide.foreground5": "#FAFAFA80",
-        "editorBracketPairGuide.foreground6": "#52525B80",
-        "editorBracketPairGuide.activeBackground1": "#6366F1",
-        "editorBracketPairGuide.activeBackground2": "#F97316",
-        "editorBracketPairGuide.activeBackground3": "#A1A1AA",
-        "editorBracketPairGuide.activeBackground4": "#D4D4D8",
-        "editorBracketPairGuide.activeBackground5": "#FAFAFA",
-        "editorBracketPairGuide.activeBackground6": "#52525B",
+        // Bracket pair guides - Figma: white with opacity
+        "editorBracketPairGuide.foreground1": "#FFFFFF40",
+        "editorBracketPairGuide.foreground2": "#FFFFFF40",
+        "editorBracketPairGuide.foreground3": "#FFFFFF40",
+        "editorBracketPairGuide.foreground4": "#FFFFFF40",
+        "editorBracketPairGuide.foreground5": "#FFFFFF40",
+        "editorBracketPairGuide.foreground6": "#FFFFFF40",
+        "editorBracketPairGuide.activeBackground1": "#FFFFFF",
+        "editorBracketPairGuide.activeBackground2": "#FFFFFF",
+        "editorBracketPairGuide.activeBackground3": "#FFFFFF",
+        "editorBracketPairGuide.activeBackground4": "#FFFFFF",
+        "editorBracketPairGuide.activeBackground5": "#FFFFFF",
+        "editorBracketPairGuide.activeBackground6": "#FFFFFF",
         
         // Minimap - same as editor
         "minimap.background": "#1A1A1A",
