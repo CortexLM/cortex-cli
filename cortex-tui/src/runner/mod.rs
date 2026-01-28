@@ -42,6 +42,8 @@
 //! ```
 
 pub mod app_runner;
+pub mod auth_handlers;
+pub mod billing_handlers;
 pub mod card_handler;
 pub mod event_loop;
 pub mod handlers;
