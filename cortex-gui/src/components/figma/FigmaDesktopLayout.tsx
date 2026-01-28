@@ -1162,3 +1162,4 @@ export function FigmaDesktopLayout(props: ParentProps) {
 }
 
 export default FigmaDesktopLayout;
+

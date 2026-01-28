@@ -241,8 +241,8 @@ export function TaskConfigEditor() {
             style={{ "border-color": "var(--border-base)" }}
           >
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded flex items-center justify-center" style={{ background: "#8b5cf620" }}>
-                <Icon name="play" class="w-4 h-4" style={{ color: "#8b5cf6" }} />
+              <div class="w-8 h-8 rounded flex items-center justify-center" style={{ background: "var(--figma-info)20" }}>
+                <Icon name="play" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
               </div>
               <div>
                 <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>
@@ -269,7 +269,7 @@ export function TaskConfigEditor() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "basic" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "basic" ? "2px solid #8b5cf6" : "2px solid transparent",
+                "border-bottom": activeTab() === "basic" ? "2px solid var(--figma-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("basic")}
             >
@@ -280,7 +280,7 @@ export function TaskConfigEditor() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "advanced" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "advanced" ? "2px solid #8b5cf6" : "2px solid transparent",
+                "border-bottom": activeTab() === "advanced" ? "2px solid var(--figma-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("advanced")}
             >
@@ -292,7 +292,7 @@ export function TaskConfigEditor() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "presentation" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "presentation" ? "2px solid #8b5cf6" : "2px solid transparent",
+                "border-bottom": activeTab() === "presentation" ? "2px solid var(--figma-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("presentation")}
             >
@@ -303,7 +303,7 @@ export function TaskConfigEditor() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "dependencies" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "dependencies" ? "2px solid #8b5cf6" : "2px solid transparent",
+                "border-bottom": activeTab() === "dependencies" ? "2px solid var(--figma-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("dependencies")}
             >
@@ -345,8 +345,8 @@ export function TaskConfigEditor() {
                             gap: "4px",
                             padding: "12px",
                             height: "auto",
-                            background: type() === option.value ? "#8b5cf620" : "var(--surface-raised)",
-                            border: type() === option.value ? "1px solid #8b5cf6" : "1px solid var(--border-base)",
+                            background: type() === option.value ? "var(--figma-info)20" : "var(--surface-raised)",
+                            border: type() === option.value ? "1px solid var(--figma-info)" : "1px solid var(--border-base)",
                           }}
                           onClick={() => setType(option.value)}
                         >
@@ -382,7 +382,7 @@ export function TaskConfigEditor() {
                       size="sm"
                       onClick={addArg}
                       icon={<Icon name="plus" class="w-3 h-3" />}
-                      style={{ color: "#8b5cf6" }}
+                      style={{ color: "var(--figma-info)" }}
                     >
                       Add
                     </Button>
@@ -451,7 +451,7 @@ export function TaskConfigEditor() {
                       style={{
                         background: "var(--jb-input-bg)",
                         border: "var(--jb-input-border)",
-                        "accent-color": "#8b5cf6",
+                        "accent-color": "var(--figma-info)",
                       }}
                     />
                     <Text variant="body" style={{ color: "var(--text-base)" }}>
@@ -543,7 +543,7 @@ export function TaskConfigEditor() {
                       size="sm"
                       onClick={addEnvVar}
                       icon={<Icon name="plus" class="w-3 h-3" />}
-                      style={{ color: "#8b5cf6" }}
+                      style={{ color: "var(--figma-info)" }}
                     >
                       Add
                     </Button>
@@ -700,7 +700,7 @@ export function TaskConfigEditor() {
                       style={{
                         background: "var(--jb-input-bg)",
                         border: "var(--jb-input-border)",
-                        "accent-color": "#8b5cf6",
+                        "accent-color": "var(--figma-info)",
                       }}
                     />
                     <Text variant="body" style={{ color: "var(--text-base)" }}>
@@ -718,7 +718,7 @@ export function TaskConfigEditor() {
                       style={{
                         background: "var(--jb-input-bg)",
                         border: "var(--jb-input-border)",
-                        "accent-color": "#8b5cf6",
+                        "accent-color": "var(--figma-info)",
                       }}
                     />
                     <Text variant="body" style={{ color: "var(--text-base)" }}>
@@ -750,7 +750,7 @@ export function TaskConfigEditor() {
                       size="sm"
                       onClick={addDependency}
                       icon={<Icon name="plus" class="w-3 h-3" />}
-                      style={{ color: "#8b5cf6" }}
+                      style={{ color: "var(--figma-info)" }}
                     >
                       Add
                     </Button>
@@ -821,7 +821,7 @@ export function TaskConfigEditor() {
               variant="primary"
               onClick={handleSave}
               icon={<Icon name="floppy-disk" class="w-4 h-4" />}
-              style={{ background: "#8b5cf6" }}
+              style={{ background: "var(--figma-info)" }}
             >
               Save
             </Button>
@@ -831,3 +831,4 @@ export function TaskConfigEditor() {
     </Show>
   );
 }
+

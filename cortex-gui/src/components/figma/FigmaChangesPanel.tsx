@@ -57,7 +57,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     color: isActive ? "var(--figma-text-primary)" : "var(--figma-text-inactive)",
     background: "transparent",
     border: "none",
-    "border-bottom": isActive ? "2px solid #b2ff22" : "2px solid transparent",
+    "border-bottom": isActive ? "2px solid var(--figma-accent-primary)" : "2px solid transparent",
     cursor: "pointer",
     transition: "all 100ms",
     "margin-bottom": "-1px",
@@ -68,7 +68,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
 
   const tabCountStyle = (): JSX.CSSProperties => ({
     "font-size": "11px",
-    background: "#b2ff22",
+    background: "var(--figma-accent-primary)",
     color: "#000",
     padding: "1px 5px",
     "border-radius": "8px",
@@ -98,9 +98,9 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     "font-size": "12px",
-    color: status === "added" ? "#22c55e" :
-           status === "deleted" ? "#ef4444" :
-           status === "renamed" ? "#3b82f6" : "#f59e0b",
+    color: status === "added" ? "var(--figma-success)" :
+           status === "deleted" ? "var(--figma-error)" :
+           status === "renamed" ? "var(--figma-info)" : "var(--figma-warning)",
   });
 
   const filePathStyle = (): JSX.CSSProperties => ({
@@ -121,11 +121,11 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
   });
 
   const additionsStyle = (): JSX.CSSProperties => ({
-    color: "#22c55e",
+    color: "var(--figma-success)",
   });
 
   const deletionsStyle = (): JSX.CSSProperties => ({
-    color: "#ef4444",
+    color: "var(--figma-error)",
   });
 
   // Draggable divider
@@ -182,7 +182,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     flex: "1",
     overflow: "auto",
     padding: "8px 12px",
-    background: "#0d0d0d",
+    background: "var(--figma-bg-secondary)",
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
     "line-height": "1.5",
@@ -190,10 +190,10 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
   });
 
   const terminalLineStyle = (type?: "success" | "error" | "command" | "branch"): JSX.CSSProperties => ({
-    color: type === "success" ? "#22c55e" :
-           type === "error" ? "#ef4444" :
-           type === "command" ? "#b2ff22" :
-           type === "branch" ? "#3b82f6" : "#b0b0b0",
+    color: type === "success" ? "var(--figma-success)" :
+           type === "error" ? "var(--figma-error)" :
+           type === "command" ? "var(--figma-accent-primary)" :
+           type === "branch" ? "var(--figma-info)" : "#b0b0b0",
     "white-space": "pre-wrap",
     "word-break": "break-all",
   });
@@ -202,7 +202,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     display: "flex",
     "align-items": "center",
     padding: "8px 12px",
-    background: "#0d0d0d",
+    background: "var(--figma-bg-secondary)",
     "border-top": "1px solid rgba(255,255,255,0.08)",
     gap: "8px",
   });
@@ -210,7 +210,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
   const terminalPromptStyle = (): JSX.CSSProperties => ({
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
-    color: "#b2ff22",
+    color: "var(--figma-accent-primary)",
   });
 
   const terminalInputStyle = (): JSX.CSSProperties => ({
@@ -325,7 +325,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
         style={dividerStyle()}
         onMouseDown={handleDividerMouseDown}
         onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.background = "#b2ff22";
+          (e.currentTarget as HTMLElement).style.background = "var(--figma-accent-primary)";
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.08)";

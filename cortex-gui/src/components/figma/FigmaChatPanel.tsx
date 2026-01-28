@@ -171,13 +171,13 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
     gap: "7px",
     height: "24px",
     padding: "0 8px",
-    background: "#1a1b1f",
+    background: "var(--figma-bg-primary)",
     border: "1px solid rgba(255, 255, 255, 0.08)",
     "border-radius": "8px",
     cursor: "pointer",
     "font-family": "'Inter', sans-serif",
     "font-size": "14px",
-    color: "#FFFFFF",
+    color: "var(--figma-text-primary)",
     "line-height": "16px",
   });
 

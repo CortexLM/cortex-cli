@@ -157,8 +157,8 @@ export function TasksPanel() {
             style={{ "border-color": "var(--border-base)" }}
           >
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded flex items-center justify-center" style={{ background: "#3b82f620" }}>
-                <Icon name="play" class="w-4 h-4" style={{ color: "#3b82f6" }} />
+              <div class="w-8 h-8 rounded flex items-center justify-center" style={{ background: "var(--figma-info)20" }}>
+                <Icon name="play" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
               </div>
               <div>
                 <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>Tasks</h2>
@@ -196,7 +196,7 @@ export function TasksPanel() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "all" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "all" ? "2px solid #3b82f6" : "2px solid transparent",
+                "border-bottom": activeTab() === "all" ? "2px solid var(--figma-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("all")}
             >
@@ -207,7 +207,7 @@ export function TasksPanel() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "running" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "running" ? "2px solid #3b82f6" : "2px solid transparent",
+                "border-bottom": activeTab() === "running" ? "2px solid var(--figma-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("running")}
             >
@@ -219,13 +219,13 @@ export function TasksPanel() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "background" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "background" ? "2px solid #3b82f6" : "2px solid transparent",
+                "border-bottom": activeTab() === "background" ? "2px solid var(--figma-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("background")}
             >
               Watching
               <Show when={tasks.state.backgroundTasks.length > 0}>
-                <span class="text-xs px-1 rounded" style={{ background: "#22c55e20", color: "#22c55e" }}>
+                <span class="text-xs px-1 rounded" style={{ background: "var(--figma-success)20", color: "var(--figma-success)" }}>
                   {tasks.state.backgroundTasks.length}
                 </span>
               </Show>
@@ -235,7 +235,7 @@ export function TasksPanel() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "history" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "history" ? "2px solid #3b82f6" : "2px solid transparent",
+                "border-bottom": activeTab() === "history" ? "2px solid var(--figma-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("history")}
             >
@@ -247,7 +247,7 @@ export function TasksPanel() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "runOnSave" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "runOnSave" ? "2px solid #3b82f6" : "2px solid transparent",
+                "border-bottom": activeTab() === "runOnSave" ? "2px solid var(--figma-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("runOnSave")}
             >
@@ -420,7 +420,7 @@ export function TasksPanel() {
                       <div 
                         class="flex items-center gap-3 px-4 py-2 mx-2 rounded hover:bg-[var(--surface-hover)] group"
                       >
-                        <Icon name="eye" class="w-4 h-4" style={{ color: isRunning() ? "#22c55e" : "var(--text-weak)" }} />
+                        <Icon name="eye" class="w-4 h-4" style={{ color: isRunning() ? "var(--figma-success)" : "var(--text-weak)" }} />
                         <div class="flex-1 min-w-0">
                           <div class="text-sm truncate" style={{ color: "var(--text-base)" }}>
                             {task.label}
@@ -434,11 +434,11 @@ export function TasksPanel() {
                             onClick={() => handleRunBackgroundTask(task)}
                             tooltip="Start watching"
                           >
-                            <Icon name="play" class="w-3.5 h-3.5" style={{ color: "#22c55e" }} />
+                            <Icon name="play" class="w-3.5 h-3.5" style={{ color: "var(--figma-success)" }} />
                           </IconButton>
                         </Show>
                         <Show when={isRunning()}>
-                          <span class="text-xs px-1.5 rounded" style={{ background: "#22c55e20", color: "#22c55e" }}>
+                          <span class="text-xs px-1.5 rounded" style={{ background: "var(--figma-success)20", color: "var(--figma-success)" }}>
                             Running
                           </span>
                         </Show>
@@ -482,12 +482,12 @@ export function TasksPanel() {
                         <span 
                           class="text-xs px-1.5 py-0.5 rounded"
                           style={{ 
-                            background: run.backgroundStatus === "compiling" ? "#3b82f620" : 
-                                       run.backgroundStatus === "watching" ? "#22c55e20" : 
-                                       run.backgroundStatus === "error" ? "#ef444420" : "var(--surface-hover)",
-                            color: run.backgroundStatus === "compiling" ? "#3b82f6" : 
-                                   run.backgroundStatus === "watching" ? "#22c55e" : 
-                                   run.backgroundStatus === "error" ? "#ef4444" : "var(--text-weak)",
+                            background: run.backgroundStatus === "compiling" ? "var(--figma-info)20" : 
+                                       run.backgroundStatus === "watching" ? "var(--figma-success)20" : 
+                                       run.backgroundStatus === "error" ? "var(--figma-error)20" : "var(--surface-hover)",
+                            color: run.backgroundStatus === "compiling" ? "var(--figma-info)" : 
+                                   run.backgroundStatus === "watching" ? "var(--figma-success)" : 
+                                   run.backgroundStatus === "error" ? "var(--figma-error)" : "var(--text-weak)",
                           }}
                         >
                           {getBackgroundStatusText(run.backgroundStatus)}
@@ -564,7 +564,7 @@ export function TasksPanel() {
                   tooltip={tasks.state.runOnSaveEnabled ? "Disable" : "Enable"}
                 >
                   {tasks.state.runOnSaveEnabled ? (
-                    <Icon name="toggle-on" class="w-6 h-6" style={{ color: "#22c55e" }} />
+                    <Icon name="toggle-on" class="w-6 h-6" style={{ color: "var(--figma-success)" }} />
                   ) : (
                     <Icon name="toggle-off" class="w-6 h-6" style={{ color: "var(--text-weak)" }} />
                   )}
@@ -624,7 +624,7 @@ export function TasksPanel() {
                         }
                       }}
                       disabled={!newRunOnSaveTask() || !newRunOnSavePattern()}
-                      style={{ background: "#3b82f6", color: "white" }}
+                      style={{ background: "var(--figma-info)", color: "white" }}
                     >
                       <Icon name="plus" class="w-4 h-4" />
                     </IconButton>
@@ -706,12 +706,12 @@ function TaskItem(props: TaskItemProps) {
             {props.task.label}
           </span>
           <Show when={props.task.isDefault}>
-            <span class="text-[10px] px-1 rounded" style={{ background: "#3b82f620", color: "#3b82f6" }}>
+            <span class="text-[10px] px-1 rounded" style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}>
               default
             </span>
           </Show>
           <Show when={props.task.isBackground}>
-            <span class="text-[10px] px-1 rounded flex items-center gap-0.5" style={{ background: "#22c55e20", color: "#22c55e" }}>
+            <span class="text-[10px] px-1 rounded flex items-center gap-0.5" style={{ background: "var(--figma-success)20", color: "var(--figma-success)" }}>
               <Icon name="eye" class="w-2.5 h-2.5" />
               watch
             </span>
@@ -740,14 +740,14 @@ function TaskItem(props: TaskItemProps) {
           tooltip="Run"
           size="sm"
         >
-          <Icon name="play" class="w-3.5 h-3.5" style={{ color: "#22c55e" }} />
+          <Icon name="play" class="w-3.5 h-3.5" style={{ color: "var(--figma-success)" }} />
         </IconButton>
         <IconButton
           onClick={(e) => { e.stopPropagation(); props.onRunInTerminal(); }}
           tooltip="Run in Terminal"
           size="sm"
         >
-          <Icon name="terminal" class="w-3.5 h-3.5" style={{ color: "#3b82f6" }} />
+          <Icon name="terminal" class="w-3.5 h-3.5" style={{ color: "var(--figma-info)" }} />
         </IconButton>
         <Show when={props.task.source === "user"}>
           <IconButton
@@ -796,7 +796,7 @@ function RunOnSaveItem(props: RunOnSaveItemProps) {
         size="sm"
       >
         {props.config.enabled ? (
-          <Icon name="toggle-on" class="w-5 h-5" style={{ color: "#22c55e" }} />
+          <Icon name="toggle-on" class="w-5 h-5" style={{ color: "var(--figma-success)" }} />
         ) : (
           <Icon name="toggle-off" class="w-5 h-5" style={{ color: "var(--text-weak)" }} />
         )}
@@ -830,3 +830,4 @@ function RunOnSaveItem(props: RunOnSaveItemProps) {
     </div>
   );
 }
+

@@ -65,13 +65,13 @@ export const FigmaSearchPanel: Component = () => {
       {/* Header */}
       <div style={{
         padding: "12px 16px",
-        "border-bottom": "1px solid #2D2D2D",
+        "border-bottom": "1px solid var(--figma-bg-hover)",
       }}>
         <span style={{ "font-weight": "500" }}>Search</span>
       </div>
 
       {/* Search Input */}
-      <div style={{ padding: "12px 16px", "border-bottom": "1px solid #2D2D2D" }}>
+      <div style={{ padding: "12px 16px", "border-bottom": "1px solid var(--figma-bg-hover)" }}>
         <div style={{ position: "relative", "margin-bottom": "8px" }}>
           <input
             type="text"
@@ -82,7 +82,7 @@ export const FigmaSearchPanel: Component = () => {
             style={{
               width: "100%",
               background: "var(--figma-bg-primary)",
-              border: "1px solid #2D2D2D",
+              border: "1px solid var(--figma-bg-hover)",
               "border-radius": "4px",
               color: "#EBEBEB",
               padding: "8px 80px 8px 32px",
@@ -148,7 +148,7 @@ export const FigmaSearchPanel: Component = () => {
             style={{
               width: "100%",
               background: "var(--figma-bg-primary)",
-              border: "1px solid #2D2D2D",
+              border: "1px solid var(--figma-bg-hover)",
               "border-radius": "4px",
               color: "#EBEBEB",
               padding: "8px",
@@ -173,7 +173,7 @@ export const FigmaSearchPanel: Component = () => {
         </Show>
 
         <Show when={!isSearching() && results().length > 0}>
-          <div style={{ padding: "8px 16px", color: "#949494", "font-size": "12px", "border-bottom": "1px solid #2D2D2D" }}>
+          <div style={{ padding: "8px 16px", color: "#949494", "font-size": "12px", "border-bottom": "1px solid var(--figma-bg-hover)" }}>
             {totalMatches()} results in {results().length} files
           </div>
           <For each={results()}>
@@ -265,8 +265,8 @@ const ToggleButton: Component<{ active: boolean; onClick: () => void; title: str
     title={props.title}
     style={{
       background: props.active ? "rgba(178,255,34,0.2)" : "transparent",
-      border: props.active ? "1px solid #b2ff22" : "1px solid transparent",
-      color: props.active ? "#b2ff22" : "#949494",
+      border: props.active ? "1px solid var(--figma-accent-primary)" : "1px solid transparent",
+      color: props.active ? "var(--figma-accent-primary)" : "#949494",
       cursor: "pointer",
       padding: "2px 4px",
       "border-radius": "3px",
@@ -280,7 +280,7 @@ const ToggleButton: Component<{ active: boolean; onClick: () => void; title: str
 
 const actionBtnStyle = {
   flex: 1,
-  background: "#2D2D2D",
+  background: "var(--figma-bg-hover)",
   border: "none",
   color: "#EBEBEB",
   padding: "6px",

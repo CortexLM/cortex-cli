@@ -248,7 +248,7 @@ export const FigmaModeToggle: Component<FigmaModeToggleProps> = (props) => {
     display: "flex",
     "align-items": "center",
     position: "relative",
-    background: "#1a1b1f",
+    background: "var(--figma-bg-primary)",
     border: "1px solid rgba(255, 255, 255, 0.15)",
     "border-radius": "8px",
     padding: "5px 8px",

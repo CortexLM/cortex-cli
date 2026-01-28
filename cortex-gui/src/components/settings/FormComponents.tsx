@@ -492,7 +492,7 @@ interface OptionCardProps {
 
 export function OptionCard(props: OptionCardProps) {
   const optionCardStyle: JSX.CSSProperties = {
-    background: "#474E68",
+    background: "var(--figma-bg-hover)",
     border: "1px solid rgba(107, 114, 142, 0.3)",
     "border-radius": "8px",
     padding: "16px",
@@ -506,7 +506,7 @@ export function OptionCard(props: OptionCardProps) {
 
   const selectedCardStyle: JSX.CSSProperties = {
     ...optionCardStyle,
-    background: "#50577A",
+    background: "var(--figma-bg-primary)",
     border: "1px solid #7C85A8",
   };
 
@@ -580,7 +580,7 @@ export function Kbd(props: KbdProps) {
     "justify-content": "center",
     "min-width": "24px",
     height: "22px",
-    background: "#50577A",
+    background: "var(--figma-bg-primary)",
     border: "1px solid rgba(107, 114, 142, 0.4)",
     "border-radius": "4px",
     padding: "2px 6px",
@@ -660,3 +660,4 @@ export function InfoBox(props: InfoBoxProps) {
     </Card>
   );
 }
+

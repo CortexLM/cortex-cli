@@ -35,14 +35,14 @@ import { Icon } from "./Icon";
 
 const JB_COLORS = {
   // Container
-  background: "#2b2d30",
-  backgroundHover: "#2b2d30",
+  background: "var(--figma-bg-hover, #2b2d30)",
+  backgroundHover: "var(--figma-bg-hover, #2b2d30)",
   border: "#43454a",
   shadow: "0 4px 12px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25)",
   
   // Text
   foreground: "#bcbec4",
-  foregroundHover: "#ffffff",
+  foregroundHover: "var(--figma-text-primary, #ffffff)",
   shortcut: "#6f737a",
   disabled: "#5a5d63",
   header: "#4eade5",

@@ -103,13 +103,13 @@ export const FigmaExtensionsPanel: Component = () => {
       {/* Header */}
       <div style={{
         padding: "12px 16px",
-        "border-bottom": "1px solid #2D2D2D",
+        "border-bottom": "1px solid var(--figma-bg-hover)",
       }}>
         <span style={{ "font-weight": "500" }}>Extensions</span>
       </div>
 
       {/* Search */}
-      <div style={{ padding: "12px 16px", "border-bottom": "1px solid #2D2D2D" }}>
+      <div style={{ padding: "12px 16px", "border-bottom": "1px solid var(--figma-bg-hover)" }}>
         <div style={{ position: "relative" }}>
           <input
             type="text"
@@ -119,7 +119,7 @@ export const FigmaExtensionsPanel: Component = () => {
             style={{
               width: "100%",
               background: "var(--figma-bg-primary)",
-              border: "1px solid #2D2D2D",
+              border: "1px solid var(--figma-bg-hover)",
               "border-radius": "4px",
               color: "#EBEBEB",
               padding: "8px 8px 8px 32px",
@@ -142,7 +142,7 @@ export const FigmaExtensionsPanel: Component = () => {
       {/* Tabs */}
       <div style={{
         display: "flex",
-        "border-bottom": "1px solid #2D2D2D",
+        "border-bottom": "1px solid var(--figma-bg-hover)",
       }}>
         <Tab
           label="Installed"
@@ -197,7 +197,7 @@ export const FigmaExtensionsPanel: Component = () => {
       {/* Footer */}
       <div style={{
         padding: "8px 16px",
-        "border-top": "1px solid #2D2D2D",
+        "border-top": "1px solid var(--figma-bg-hover)",
         display: "flex",
         "justify-content": "space-between",
         "align-items": "center",
@@ -254,7 +254,7 @@ const Tab: Component<TabProps> = (props) => (
       flex: 1,
       background: "transparent",
       border: "none",
-      "border-bottom": props.active ? "2px solid #b2ff22" : "2px solid transparent",
+      "border-bottom": props.active ? "2px solid var(--figma-accent-primary)" : "2px solid transparent",
       color: props.active ? "#EBEBEB" : "#949494",
       padding: "10px 8px",
       cursor: "pointer",
@@ -268,8 +268,8 @@ const Tab: Component<TabProps> = (props) => (
     {props.label}
     <Show when={props.count !== undefined && props.count > 0}>
       <span style={{
-        background: props.highlight ? "#b2ff22" : "#2D2D2D",
-        color: props.highlight ? "#131217" : "#949494",
+        background: props.highlight ? "var(--figma-accent-primary)" : "var(--figma-bg-hover)",
+        color: props.highlight ? "var(--figma-bg-secondary)" : "#949494",
         padding: "2px 6px",
         "border-radius": "10px",
         "font-size": "10px",
@@ -294,7 +294,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
   <div
     style={{
       padding: "12px 16px",
-      "border-bottom": "1px solid #2D2D2D",
+      "border-bottom": "1px solid var(--figma-bg-hover)",
       display: "flex",
       gap: "12px",
     }}
@@ -304,7 +304,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
     <div style={{
       width: "48px",
       height: "48px",
-      background: "#2D2D2D",
+      background: "var(--figma-bg-hover)",
       "border-radius": "8px",
       display: "flex",
       "align-items": "center",
@@ -323,7 +323,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
         <span style={{ color: "#949494", "font-size": "11px" }}>v{props.extension.version}</span>
         <Show when={props.extension.hasUpdate}>
           <span style={{
-            background: "#b2ff22",
+            background: "var(--figma-accent-primary)",
             color: "var(--figma-accent-text)",
             padding: "2px 6px",
             "border-radius": "10px",
@@ -358,8 +358,8 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
           onClick={props.onToggle}
           style={{
             ...actionBtnStyle,
-            background: props.extension.enabled ? "#2D2D2D" : "transparent",
-            border: props.extension.enabled ? "none" : "1px solid #2D2D2D",
+            background: props.extension.enabled ? "var(--figma-bg-hover)" : "transparent",
+            border: props.extension.enabled ? "none" : "1px solid var(--figma-bg-hover)",
           }}
         >
           {props.extension.enabled ? "Disable" : "Enable"}
@@ -388,7 +388,7 @@ const actionBtnStyle = {
 };
 
 const updateBtnStyle = {
-  background: "#b2ff22",
+  background: "var(--figma-accent-primary)",
   border: "none",
   color: "var(--figma-accent-text)",
   cursor: "pointer",

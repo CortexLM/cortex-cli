@@ -262,7 +262,7 @@ function SettingSourceBadge(props: { source: SettingSource; hasOverride?: boolea
     if (props.source === "workspace") {
       return {
         background: "rgba(168, 85, 247, 0.2)",
-        color: "#a855f7",
+        color: "var(--figma-info)",
         border: "1px solid rgba(168, 85, 247, 0.3)",
       };
     }
@@ -841,8 +841,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
               "border-bottom": "1px solid rgba(168, 85, 247, 0.2)",
             }}>
               <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-                <Icon name="folder" style={{ width: "12px", height: "12px", color: "#a855f7" }} />
-                <Text size="xs" style={{ color: "#a855f7" }}>
+                <Icon name="folder" style={{ width: "12px", height: "12px", color: "var(--figma-info)" }} />
+                <Text size="xs" style={{ color: "var(--figma-info)" }}>
                   Editing workspace settings for <strong>{workspaceName()}</strong>
                 </Text>
                 <Text size="xs" style={{ color: "rgba(168, 85, 247, 0.6)" }}>
@@ -1007,7 +1007,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                                   width: "8px",
                                   height: "8px",
                                   "border-radius": "50%",
-                                  background: "#a855f7",
+                                  background: "var(--figma-info)",
                                 }} />
                               </Show>
                             </div>
@@ -1024,7 +1024,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       variant="ghost"
                       size="sm"
                       icon={<Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />}
-                      style={{ color: "#a855f7" }}
+                      style={{ color: "var(--figma-info)" }}
                     >
                       Reset to user theme
                     </UIButton>
@@ -1058,7 +1058,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                           width: "8px",
                           height: "8px",
                           "border-radius": "50%",
-                          background: "#a855f7",
+                          background: "var(--figma-info)",
                         }} />
                       </Show>
                     </div>
@@ -1071,7 +1071,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       variant="ghost"
                       size="sm"
                       icon={<Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />}
-                      style={{ color: "#a855f7" }}
+                      style={{ color: "var(--figma-info)" }}
                     >
                       Reset to user setting
                     </UIButton>
@@ -1090,7 +1090,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       </div>
                       <Show when={hasWorkspace()}>
                         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-                          <Text size="xs" style={{ width: "64px", color: "#a855f7" }}>Workspace:</Text>
+                          <Text size="xs" style={{ width: "64px", color: "var(--figma-info)" }}>Workspace:</Text>
                           <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>.cortex/settings.json</Text>
                         </div>
                       </Show>
@@ -1148,7 +1148,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                         variant="ghost"
                         size="sm"
                       icon={<Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />}
-                      style={{ color: "#a855f7", "margin-top": "8px" }}
+                      style={{ color: "var(--figma-info)", "margin-top": "8px" }}
                     >
                       Reset to user setting
                     </UIButton>
@@ -1179,7 +1179,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       variant="ghost"
                       size="sm"
                       icon={<Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />}
-                      style={{ color: "#a855f7" }}
+                      style={{ color: "var(--figma-info)" }}
                     >
                       Reset to user setting
                     </UIButton>
@@ -1343,7 +1343,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                           width: "8px",
                           height: "8px",
                           "border-radius": "50%",
-                          background: "#a855f7",
+                          background: "var(--figma-info)",
                         }} />
                       </Show>
                     </div>
@@ -1848,3 +1848,4 @@ export function SettingsDialog(props: SettingsDialogProps) {
 
 // Re-export helper components for use in sub-panels
 export { SettingSourceBadge, WorkspaceOverrideIndicator, SettingRow };
+

@@ -68,7 +68,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     color: isActive ? "var(--figma-text-primary)" : "var(--figma-text-inactive)",
     background: "transparent",
     border: "none",
-    "border-bottom": isActive ? "2px solid #b2ff22" : "2px solid transparent",
+    "border-bottom": isActive ? "2px solid var(--figma-accent-primary)" : "2px solid transparent",
     cursor: "pointer",
     transition: "all 100ms",
     "margin-bottom": "-1px",
@@ -93,7 +93,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
   const branchBadgeStyle = (): JSX.CSSProperties => ({
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "11px",
-    color: "#b2ff22",
+    color: "var(--figma-accent-primary)",
     background: "rgba(178,255,34,0.15)",
     padding: "3px 8px",
     "border-radius": "4px",
@@ -107,14 +107,14 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     background: status === "ready_to_merge" ? "rgba(34,197,94,0.15)" :
                 status === "merged" ? "rgba(59,130,246,0.15)" :
                 status === "error" ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.08)",
-    color: status === "ready_to_merge" ? "#22c55e" :
-           status === "merged" ? "#3b82f6" :
+    color: status === "ready_to_merge" ? "var(--figma-success)" :
+           status === "merged" ? "var(--figma-info)" :
            status === "error" ? "var(--figma-error)" : "var(--figma-text-inactive)",
   });
 
   const mergeButtonStyle = (): JSX.CSSProperties => ({
     padding: "6px 14px",
-    background: "#22c55e",
+    background: "var(--figma-success)",
     border: "none",
     "border-radius": "6px",
     "font-family": "'Inter', sans-serif",
@@ -146,8 +146,8 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     padding: "12px 16px",
     "border-radius": "8px",
     background: isError ? "rgba(239,68,68,0.1)" :
-                role === "user" ? "#1a1b1f" :
-                role === "assistant" ? "#1a1b1f" : "rgba(255,255,255,0.05)",
+                role === "user" ? "var(--figma-bg-primary)" :
+                role === "assistant" ? "var(--figma-bg-primary)" : "rgba(255,255,255,0.05)",
     border: isError ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(255,255,255,0.08)",
   });
 
@@ -174,7 +174,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
   });
 
   const codeBlockStyle = (): JSX.CSSProperties => ({
-    background: "#0d0d0d",
+    background: "var(--figma-bg-secondary)",
     "border-radius": "6px",
     padding: "12px",
     "margin-top": "8px",
@@ -191,7 +191,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
 
   const codeHighlightStyle = (): JSX.CSSProperties => ({
     background: "rgba(178,255,34,0.2)",
-    color: "#b2ff22",
+    color: "var(--figma-accent-primary)",
     padding: "1px 4px",
     "border-radius": "3px",
     "font-family": "'JetBrains Mono', monospace",

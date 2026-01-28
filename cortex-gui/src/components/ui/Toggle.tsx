@@ -78,7 +78,7 @@ export function Toggle(props: ToggleProps) {
     width: `${config().knob.size}px`,
     height: `${config().knob.size}px`,
     "border-radius": "50%",
-    background: "#FFFFFF",
+    background: "var(--figma-text-primary, #FFFFFF)",
     transition: "left 150ms ease",
     "box-shadow": "0 1px 3px rgba(0, 0, 0, 0.3)",
   });
@@ -134,3 +134,4 @@ export function Toggle(props: ToggleProps) {
     </div>
   );
 }
+

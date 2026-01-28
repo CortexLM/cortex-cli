@@ -76,13 +76,13 @@ export const FigmaGitPanel: Component = () => {
         "align-items": "center",
         "justify-content": "space-between",
         padding: "12px 16px",
-        "border-bottom": "1px solid #2D2D2D",
+        "border-bottom": "1px solid var(--figma-bg-hover)",
       }}>
         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
           <span style={{ "font-weight": "500" }}>Source Control</span>
           <Show when={stagedFiles().length + unstagedFiles().length > 0}>
             <span style={{
-              background: "#b2ff22",
+              background: "var(--figma-accent-primary)",
               color: "var(--figma-accent-text)",
               padding: "2px 6px",
               "border-radius": "10px",
@@ -108,7 +108,7 @@ export const FigmaGitPanel: Component = () => {
       </div>
 
       {/* Commit Input */}
-      <div style={{ padding: "12px 16px", "border-bottom": "1px solid #2D2D2D" }}>
+      <div style={{ padding: "12px 16px", "border-bottom": "1px solid var(--figma-bg-hover)" }}>
         <textarea
           value={commitMessage()}
           onInput={(e) => setCommitMessage(e.currentTarget.value)}
@@ -116,7 +116,7 @@ export const FigmaGitPanel: Component = () => {
           style={{
             width: "100%",
             background: "var(--figma-bg-primary)",
-            border: "1px solid #2D2D2D",
+            border: "1px solid var(--figma-bg-hover)",
             "border-radius": "4px",
             color: "#EBEBEB",
             padding: "8px",
@@ -136,8 +136,8 @@ export const FigmaGitPanel: Component = () => {
             width: "100%",
             "margin-top": "8px",
             padding: "8px",
-            background: stagedFiles().length > 0 && commitMessage().trim() ? "#b2ff22" : "#2D2D2D",
-            color: stagedFiles().length > 0 && commitMessage().trim() ? "#131217" : "#949494",
+            background: stagedFiles().length > 0 && commitMessage().trim() ? "var(--figma-accent-primary)" : "var(--figma-bg-hover)",
+            color: stagedFiles().length > 0 && commitMessage().trim() ? "var(--figma-bg-secondary)" : "#949494",
             border: "none",
             "border-radius": "4px",
             "font-weight": "500",
@@ -210,7 +210,7 @@ export const FigmaGitPanel: Component = () => {
       {/* Footer - Branch info */}
       <div style={{
         padding: "8px 16px",
-        "border-top": "1px solid #2D2D2D",
+        "border-top": "1px solid var(--figma-bg-hover)",
         display: "flex",
         "align-items": "center",
         gap: "8px",
@@ -248,7 +248,7 @@ interface SectionProps {
 }
 
 const Section: Component<SectionProps> = (props) => (
-  <div style={{ "border-bottom": "1px solid #2D2D2D" }}>
+  <div style={{ "border-bottom": "1px solid var(--figma-bg-hover)" }}>
     <div
       onClick={props.onToggle}
       style={{
