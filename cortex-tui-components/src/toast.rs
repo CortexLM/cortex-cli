@@ -411,12 +411,22 @@ impl<'a> ToastWidget<'a> {
         }
 
         if x < buf.area.width {
-            buf.set_string(x, y, "|", Style::default().fg(faded_color).bg(self.colors.surface_alt));
+            buf.set_string(
+                x,
+                y,
+                "|",
+                Style::default().fg(faded_color).bg(self.colors.surface_alt),
+            );
         }
 
         let icon_x = x + 2;
         if icon_x + 3 < buf.area.width {
-            buf.set_string(icon_x, y, icon, Style::default().fg(faded_color).bg(self.colors.surface_alt));
+            buf.set_string(
+                icon_x,
+                y,
+                icon,
+                Style::default().fg(faded_color).bg(self.colors.surface_alt),
+            );
         }
 
         let msg_x = x + 6;
@@ -431,12 +441,22 @@ impl<'a> ToastWidget<'a> {
             } else {
                 toast.message.clone()
             };
-            buf.set_string(msg_x, y, &message, Style::default().fg(faded_text).bg(self.colors.surface_alt));
+            buf.set_string(
+                msg_x,
+                y,
+                &message,
+                Style::default().fg(faded_text).bg(self.colors.surface_alt),
+            );
         }
 
         let right_x = x + width.saturating_sub(1);
         if right_x < buf.area.width {
-            buf.set_string(right_x, y, "|", Style::default().fg(faded_color).bg(self.colors.surface_alt));
+            buf.set_string(
+                right_x,
+                y,
+                "|",
+                Style::default().fg(faded_color).bg(self.colors.surface_alt),
+            );
         }
     }
 }
@@ -503,6 +523,77 @@ fn extract_rgb(color: Color) -> (u8, u8, u8) {
 #[inline]
 fn lerp(start: f32, end: f32, t: f32) -> f32 {
     start + (end - start) * t
+}
+
+// ============================================================
+// WIDGET IMPL FOR TOAST (standalone rendering)
+// ============================================================
+
+impl Widget for &Toast {
+    fn render(self, area: Rect, buf: &mut Buffer) {
+        if area.width < 5 || area.height < 1 {
+            return;
+        }
+
+        let scheme = ColorScheme::default();
+        let color = self.level.color(&scheme);
+        let icon = self.level.icon();
+
+        // Render: | [icon] message |
+        let mut x = area.x;
+
+        // Left border
+        if x < area.right() {
+            buf.set_string(x, area.y, "|", Style::default().fg(color));
+            x += 1;
+        }
+
+        // Space
+        if x < area.right() {
+            buf.set_string(x, area.y, " ", Style::default());
+            x += 1;
+        }
+
+        // Icon
+        let icon_len = icon.len() as u16;
+        if x + icon_len <= area.right() {
+            buf.set_string(x, area.y, icon, Style::default().fg(color));
+            x += icon_len;
+        }
+
+        // Space
+        if x < area.right() {
+            buf.set_string(x, area.y, " ", Style::default());
+            x += 1;
+        }
+
+        // Message (truncated if needed)
+        let remaining_width = area.right().saturating_sub(x + 2) as usize; // -2 for " |" at end
+        if remaining_width > 0 {
+            let msg = if self.message.len() > remaining_width {
+                if remaining_width > 3 {
+                    format!("{}...", &self.message[..remaining_width - 3])
+                } else {
+                    self.message.chars().take(remaining_width).collect()
+                }
+            } else {
+                self.message.clone()
+            };
+            buf.set_string(x, area.y, &msg, Style::default().fg(scheme.text));
+            x += msg.len() as u16;
+        }
+
+        // Padding to right border
+        while x < area.right().saturating_sub(1) {
+            buf.set_string(x, area.y, " ", Style::default());
+            x += 1;
+        }
+
+        // Right border
+        if x < area.right() {
+            buf.set_string(x, area.y, "|", Style::default().fg(color));
+        }
+    }
 }
 
 #[cfg(test)]

@@ -309,7 +309,13 @@ impl<'a> MinimalSessionView<'a> {
         let summary = crate::views::tool_call::format_tool_summary(&call.name, &call.arguments);
         let max_summary = 60_usize.saturating_sub(call.name.len());
         let summary_truncated = if summary.len() > max_summary {
-            format!("{}...", &summary.chars().take(max_summary.saturating_sub(3)).collect::<String>())
+            format!(
+                "{}...",
+                &summary
+                    .chars()
+                    .take(max_summary.saturating_sub(3))
+                    .collect::<String>()
+            )
         } else {
             summary
         };
@@ -350,7 +356,10 @@ impl<'a> MinimalSessionView<'a> {
                 self.colors.error
             };
             let summary_truncated = if result.summary.len() > 70 {
-                format!("{}...", &result.summary.chars().take(67).collect::<String>())
+                format!(
+                    "{}...",
+                    &result.summary.chars().take(67).collect::<String>()
+                )
             } else {
                 result.summary.clone()
             };
@@ -480,7 +489,10 @@ impl<'a> MinimalSessionView<'a> {
             let activity = if task.current_activity.is_empty() {
                 "Initializing...".to_string()
             } else if task.current_activity.len() > 70 {
-                format!("{}...", &task.current_activity.chars().take(67).collect::<String>())
+                format!(
+                    "{}...",
+                    &task.current_activity.chars().take(67).collect::<String>()
+                )
             } else {
                 task.current_activity.clone()
             };
@@ -502,13 +514,19 @@ impl<'a> MinimalSessionView<'a> {
 
         // Welcome card heights: 1 (top margin) + 11 (welcome card) + 1 (gap) + 5 (info cards) = 18
         let welcome_height = 18_u16;
-        
+
         // Calculate total content height: welcome cards + messages
-        let has_messages = !self.app_state.messages.is_empty() || self.app_state.streaming.is_streaming;
-        
+        let has_messages =
+            !self.app_state.messages.is_empty() || self.app_state.streaming.is_streaming;
+
         if !has_messages {
             // Only welcome cards, render them at top with 1 line margin
-            let welcome_area = Rect::new(area.x, area.y + 1, area.width, welcome_height.min(area.height.saturating_sub(1)));
+            let welcome_area = Rect::new(
+                area.x,
+                area.y + 1,
+                area.width,
+                welcome_height.min(area.height.saturating_sub(1)),
+            );
             self.render_motd(welcome_area, buf);
             return;
         }
@@ -516,18 +534,23 @@ impl<'a> MinimalSessionView<'a> {
         // We have messages - render welcome cards first, then messages below
         // For now, render welcome cards at top, messages below
         // TODO: implement proper scrolling through welcome + messages
-        
+
         let scroll_offset = self.app_state.chat_scroll;
-        
+
         // If scrolled past welcome cards, only show messages
         if scroll_offset > 0 {
             // Render only messages (welcome cards scrolled out of view)
             self.render_messages_only(area, buf);
         } else {
             // Show welcome cards at top, messages below
-            let welcome_area = Rect::new(area.x, area.y + 1, area.width, welcome_height.min(area.height.saturating_sub(1)));
+            let welcome_area = Rect::new(
+                area.x,
+                area.y + 1,
+                area.width,
+                welcome_height.min(area.height.saturating_sub(1)),
+            );
             self.render_motd(welcome_area, buf);
-            
+
             // Render messages below welcome cards
             let messages_y = area.y + 1 + welcome_height + 1; // 1 margin + welcome + 1 gap
             if messages_y < area.y + area.height {
@@ -553,7 +576,7 @@ impl<'a> MinimalSessionView<'a> {
 
         // 1. Generate welcome card lines (same visual style as render_motd)
         all_lines.extend(self.generate_welcome_lines(area.width));
-        
+
         // 2. Gap after welcome
         all_lines.push(Line::from(""));
         all_lines.push(Line::from(""));
@@ -583,7 +606,14 @@ impl<'a> MinimalSessionView<'a> {
 
         // Render scrollbar if needed
         if total_lines > visible_lines {
-            self.render_scrollbar(area, buf, total_lines, scroll_offset, max_scroll, visible_lines);
+            self.render_scrollbar(
+                area,
+                buf,
+                total_lines,
+                scroll_offset,
+                max_scroll,
+                visible_lines,
+            );
         }
 
         // Render "go to bottom" indicator if not at bottom
@@ -654,10 +684,11 @@ impl<'a> MinimalSessionView<'a> {
     /// Generates message lines for scrollable content.
     fn generate_message_lines(&self, width: u16) -> Vec<Line<'static>> {
         let mut all_lines: Vec<Line<'static>> = Vec::new();
-        
-        if self.app_state.messages.is_empty() 
-            && !self.app_state.streaming.is_streaming 
-            && self.app_state.content_segments.is_empty() {
+
+        if self.app_state.messages.is_empty()
+            && !self.app_state.streaming.is_streaming
+            && self.app_state.content_segments.is_empty()
+        {
             return all_lines;
         }
 
@@ -705,7 +736,12 @@ impl<'a> MinimalSessionView<'a> {
                         all_lines.extend(self.render_text_content(content, width));
                     }
                     ContentSegment::ToolCall { tool_call_id, .. } => {
-                        if let Some(call) = self.app_state.tool_calls.iter().find(|c| &c.id == tool_call_id) {
+                        if let Some(call) = self
+                            .app_state
+                            .tool_calls
+                            .iter()
+                            .find(|c| &c.id == tool_call_id)
+                        {
                             all_lines.extend(self.render_tool_call(call));
                         }
                     }
@@ -1045,24 +1081,24 @@ impl<'a> MinimalSessionView<'a> {
     /// Calculates the height needed to render all messages.
     fn calculate_messages_height(&self, width: u16) -> u16 {
         let mut total_lines = 0_usize;
-        
+
         for msg in &self.app_state.messages {
             let lines = self.render_message(msg, width);
             total_lines += lines.len();
         }
-        
+
         // Add content segments
         for segment in &self.app_state.content_segments {
             if let ContentSegment::Text { content, .. } = segment {
                 total_lines += (content.len() / 80) + 2;
             }
         }
-        
+
         // Add pending streaming text
         if !self.app_state.pending_text_segment.is_empty() {
             total_lines += (self.app_state.pending_text_segment.len() / 80) + 2;
         }
-        
+
         total_lines as u16
     }
 
@@ -1122,7 +1158,11 @@ impl<'a> MinimalSessionView<'a> {
         );
 
         // Get info from app_state
-        let user_email = self.app_state.user_email.as_deref().unwrap_or("user@cortex.ai");
+        let user_email = self
+            .app_state
+            .user_email
+            .as_deref()
+            .unwrap_or("user@cortex.ai");
         let org_name = self.app_state.org_name.as_deref().unwrap_or("Personal");
         let cwd = std::env::current_dir()
             .map(|p| p.display().to_string())
@@ -1483,10 +1523,11 @@ impl<'a> Widget for MinimalSessionView<'a> {
         // Calculate available height for scrollable content (before input/hints)
         let bottom_reserved = status_height + input_height + autocomplete_height + hints_height + 2; // +2 for gaps
         let available_height = area.height.saturating_sub(1 + bottom_reserved); // 1 for top margin
-        
+
         // Render scrollable content area (welcome cards + messages together)
         let content_area = layout.allocate(available_height);
-        let actual_content_height = self.render_scrollable_content(content_area, buf, welcome_total);
+        let actual_content_height =
+            self.render_scrollable_content(content_area, buf, welcome_total);
 
         // Position elements after actual content (not after allocated area)
         let content_end_y = content_area.y + actual_content_height;
@@ -1516,12 +1557,7 @@ impl<'a> Widget for MinimalSessionView<'a> {
                 let widget_height = required_height.min(max_height);
                 // Position at bottom of screen (above hints)
                 let interactive_y = area.y + area.height - widget_height - hints_height;
-                let interactive_area = Rect::new(
-                    area.x,
-                    interactive_y,
-                    area.width,
-                    widget_height,
-                );
+                let interactive_area = Rect::new(area.x, interactive_y, area.width, widget_height);
                 let widget = crate::interactive::InteractiveWidget::new(state);
                 widget.render(interactive_area, buf);
             }
@@ -1545,7 +1581,8 @@ impl<'a> Widget for MinimalSessionView<'a> {
             } else {
                 HintContext::Idle
             };
-            let mut hints = KeyHints::new(context).with_permission_mode(self.app_state.permission_mode);
+            let mut hints =
+                KeyHints::new(context).with_permission_mode(self.app_state.permission_mode);
             hints = hints.with_model(&self.app_state.model);
             if let Some(ref budget) = self.app_state.thinking_budget {
                 hints = hints.with_thinking_budget(budget);

@@ -1708,20 +1708,28 @@ impl EventLoop {
                                         let current_tab = state.active_tab;
                                         let num_tabs = state.tabs.len();
                                         let new_tab = if direction < 0 {
-                                            if current_tab == 0 { num_tabs - 1 } else { current_tab - 1 }
+                                            if current_tab == 0 {
+                                                num_tabs - 1
+                                            } else {
+                                                current_tab - 1
+                                            }
                                         } else {
                                             (current_tab + 1) % num_tabs
                                         };
                                         // Rebuild settings with new tab using current snapshot
-                                        let snapshot = crate::interactive::builders::SettingsSnapshot {
-                                            compact_mode: self.app_state.compact_mode,
-                                            sandbox_mode: self.app_state.sandbox_mode,
-                                            streaming_enabled: self.app_state.streaming_enabled,
-                                            sound: self.app_state.sound_enabled,
-                                            thinking_enabled: self.app_state.thinking_budget.is_some(),
-                                            debug_mode: self.app_state.debug_mode,
-                                            ..Default::default()
-                                        };
+                                        let snapshot =
+                                            crate::interactive::builders::SettingsSnapshot {
+                                                compact_mode: self.app_state.compact_mode,
+                                                sandbox_mode: self.app_state.sandbox_mode,
+                                                streaming_enabled: self.app_state.streaming_enabled,
+                                                sound: self.app_state.sound_enabled,
+                                                thinking_enabled: self
+                                                    .app_state
+                                                    .thinking_budget
+                                                    .is_some(),
+                                                debug_mode: self.app_state.debug_mode,
+                                                ..Default::default()
+                                            };
                                         let new_state = crate::interactive::builders::build_settings_selector_with_tab(
                                             snapshot,
                                             None,
@@ -6120,7 +6128,9 @@ impl EventLoop {
         match logout_with_fallback(&cortex_home) {
             Ok(true) => {
                 // Exit the application - message will be printed after TUI closes
-                self.app_state.logout_message = Some("Successfully logged out from your Cortex Foundation account.".to_string());
+                self.app_state.logout_message = Some(
+                    "Successfully logged out from your Cortex Foundation account.".to_string(),
+                );
                 self.app_state.set_quit();
             }
             Ok(false) => {
@@ -6600,8 +6610,8 @@ impl EventLoop {
         let export_path_clone = export_path.clone();
 
         // Spawn blocking task for filesystem I/O only
-        let result = tokio::task::spawn_blocking(move || std::fs::write(&export_path_clone, content))
-            .await;
+        let result =
+            tokio::task::spawn_blocking(move || std::fs::write(&export_path_clone, content)).await;
 
         // Remove loading message
         if let Some(last_msg) = self.app_state.messages.last() {
@@ -7801,11 +7811,10 @@ impl EventLoop {
                                     debug_mode: self.app_state.debug_mode,
                                     ..Default::default()
                                 };
-                                let new_state = crate::interactive::builders::build_settings_selector_with_tab(
-                                    snapshot,
-                                    None,
-                                    new_tab,
-                                );
+                                let new_state =
+                                    crate::interactive::builders::build_settings_selector_with_tab(
+                                        snapshot, None, new_tab,
+                                    );
                                 self.app_state.enter_interactive_mode(new_state);
                                 return true;
                             }
@@ -9444,11 +9453,11 @@ impl EventLoop {
                     // Hit test tabs first
                     let tab_hit = state.hit_test_tab(x, y);
                     let tab_changed = state.set_tab_hover(tab_hit);
-                    
+
                     // Hit test items
                     let hit_idx = state.hit_test(x, y);
                     let item_changed = state.set_hover(hit_idx);
-                    
+
                     if tab_changed || item_changed {
                         // Hover state changed, re-render
                         self.render(terminal)?;
@@ -9572,7 +9581,10 @@ impl EventLoop {
             if tab_idx != state.active_tab {
                 // Return a special action to switch tabs
                 return Some((
-                    crate::interactive::InteractiveAction::Custom(format!("switch_tab:{}", tab_idx)),
+                    crate::interactive::InteractiveAction::Custom(format!(
+                        "switch_tab:{}",
+                        tab_idx
+                    )),
                     String::new(),
                     Vec::new(),
                 ));

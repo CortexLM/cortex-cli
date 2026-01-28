@@ -141,7 +141,11 @@ impl ToLines for WelcomeCard<'_> {
         let mut lines: Vec<Line<'static>> = Vec::new();
 
         // Top border
-        let top = format!("╭─{}{}╮", title, "─".repeat(w.saturating_sub(title.width() + 3)));
+        let top = format!(
+            "╭─{}{}╮",
+            title,
+            "─".repeat(w.saturating_sub(title.width() + 3))
+        );
         lines.push(Line::from(Span::styled(top, bs)));
 
         // Empty line
@@ -154,7 +158,7 @@ impl ToLines for WelcomeCard<'_> {
         // Mascot lines (4 lines)
         for (i, m) in MASCOT_MINIMAL_LINES.iter().enumerate() {
             let m_width = m.width();
-            
+
             let spans = match i {
                 0 => {
                     let used = 1 + m_width + 2 + greeting.width();
@@ -164,11 +168,16 @@ impl ToLines for WelcomeCard<'_> {
                         Span::raw(" "),
                         Span::styled(m.to_string(), Style::default().fg(self.accent_color)),
                         Span::raw("  "),
-                        Span::styled(greeting.clone(), Style::default().fg(self.text_color).add_modifier(Modifier::BOLD)),
+                        Span::styled(
+                            greeting.clone(),
+                            Style::default()
+                                .fg(self.text_color)
+                                .add_modifier(Modifier::BOLD),
+                        ),
                         Span::raw(" ".repeat(pad)),
                         Span::styled("│", bs),
                     ]
-                },
+                }
                 1 => {
                     let used = 1 + m_width + 2 + subtitle.width();
                     let pad = inner.saturating_sub(used);
@@ -181,7 +190,7 @@ impl ToLines for WelcomeCard<'_> {
                         Span::raw(" ".repeat(pad)),
                         Span::styled("│", bs),
                     ]
-                },
+                }
                 _ => {
                     let used = 1 + m_width;
                     let pad = inner.saturating_sub(used);
@@ -192,7 +201,7 @@ impl ToLines for WelcomeCard<'_> {
                         Span::raw(" ".repeat(pad)),
                         Span::styled("│", bs),
                     ]
-                },
+                }
             };
             lines.push(Line::from(spans));
         }
@@ -239,14 +248,14 @@ impl Widget for WelcomeCard<'_> {
         } else {
             " Cortex CLI ".to_string()
         };
-        
+
         let block = Block::default()
             .borders(Borders::ALL)
             .border_set(ROUNDED_BORDER)
             .border_style(Style::default().fg(self.border_color))
             .title(title)
             .title_style(Style::default().fg(self.border_color));
-        
+
         let inner = block.inner(area);
         block.render(area, buf);
         let mut y = inner.y;
@@ -268,7 +277,12 @@ impl Widget for WelcomeCard<'_> {
             }
 
             // Render mascot part
-            buf.set_string(inner.x, y, *mascot_line, Style::default().fg(self.accent_color));
+            buf.set_string(
+                inner.x,
+                y,
+                *mascot_line,
+                Style::default().fg(self.accent_color),
+            );
 
             // Render text next to mascot (lines 1 and 2 only)
             let text_x = inner.x + 14; // After mascot width
@@ -279,7 +293,9 @@ impl Widget for WelcomeCard<'_> {
                         text_x,
                         y,
                         &greeting,
-                        Style::default().fg(self.text_color).add_modifier(Modifier::BOLD),
+                        Style::default()
+                            .fg(self.text_color)
+                            .add_modifier(Modifier::BOLD),
                     );
                 }
                 1 => {
@@ -436,7 +452,7 @@ impl Widget for InfoCard<'_> {
             .borders(Borders::ALL)
             .border_set(ROUNDED_BORDER)
             .border_style(Style::default().fg(self.border_color));
-        
+
         let inner = block.inner(area);
         block.render(area, buf);
         let content_width = inner.width.saturating_sub(2) as usize;
@@ -519,7 +535,7 @@ impl<'a> InfoCardPair<'a> {
 impl ToLines for InfoCardPair<'_> {
     fn to_lines(&self, width: u16) -> Vec<Line<'static>> {
         let total_width = (width as usize).max(40); // Adaptive width
-        
+
         if total_width < (self.right_width as usize + self.gap as usize + 20) {
             return self.left.to_lines(width);
         }
@@ -568,7 +584,7 @@ impl Widget for InfoCardPair<'_> {
         }
 
         let left_width = area.width.saturating_sub(self.right_width + self.gap);
-        
+
         let left_area = Rect::new(area.x, area.y, left_width, area.height);
         let right_area = Rect::new(
             area.x + left_width + self.gap,

@@ -98,16 +98,21 @@ impl Navbar {
         self
     }
 
+    /// Alias for `item()` for backward compatibility.
+    pub fn tab(self, label: impl Into<String>, active: bool) -> Self {
+        self.item(label, active)
+    }
+
     pub fn to_line(&self) -> Line<'static> {
         let mut spans: Vec<Span<'static>> = Vec::new();
-        
+
         spans.push(Span::raw(" "));
-        
+
         for (i, item) in self.items.iter().enumerate() {
             if i > 0 {
                 spans.push(Span::styled("   ", Style::default().fg(TEXT_DIM)));
             }
-            
+
             if item.active {
                 spans.push(Span::styled(
                     format!(" {} ", item.label),
@@ -186,23 +191,20 @@ impl InfoItem {
 
     pub fn to_line(&self) -> Line<'static> {
         let mut spans: Vec<Span<'static>> = Vec::new();
-        
+
         spans.push(Span::raw("  "));
-        
+
         if let Some(icon) = self.icon {
-            spans.push(Span::styled(
-                format!("{} ", icon),
-                self.value_style,
-            ));
+            spans.push(Span::styled(format!("{} ", icon), self.value_style));
         }
-        
+
         if !self.label.is_empty() {
             spans.push(Span::styled(
                 format!("{}: ", self.label),
                 Style::default().fg(TEXT_DIM),
             ));
         }
-        
+
         spans.push(Span::styled(self.value.clone(), self.value_style));
 
         Line::from(spans)
@@ -331,10 +333,7 @@ impl PageLayout {
 
         // Top border (only if enabled)
         if self.show_top_border {
-            lines.push(Line::from(Span::styled(
-                "─".repeat(w),
-                border_style,
-            )));
+            lines.push(Line::from(Span::styled("─".repeat(w), border_style)));
         }
 
         // Navbar
@@ -363,10 +362,7 @@ impl PageLayout {
 
         // Bottom border (only if enabled)
         if self.show_bottom_border {
-            lines.push(Line::from(Span::styled(
-                "─".repeat(w),
-                border_style,
-            )));
+            lines.push(Line::from(Span::styled("─".repeat(w), border_style)));
         }
 
         lines
@@ -382,7 +378,7 @@ impl Default for PageLayout {
 impl Widget for PageLayout {
     fn render(self, area: Rect, buf: &mut Buffer) {
         let lines = self.to_lines(area.width);
-        
+
         for (i, line) in lines.iter().enumerate() {
             if i as u16 >= area.height {
                 break;

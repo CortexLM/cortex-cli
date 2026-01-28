@@ -507,7 +507,11 @@ impl SelectionList {
         let (bg, fg, prefix_fg) = if is_selected {
             (self.colors.accent, self.colors.void, self.colors.void)
         } else if item.disabled {
-            (self.colors.surface, self.colors.text_muted, self.colors.text_muted)
+            (
+                self.colors.surface,
+                self.colors.text_muted,
+                self.colors.text_muted,
+            )
         } else {
             (self.colors.surface, self.colors.text, self.colors.accent)
         };
@@ -614,7 +618,14 @@ impl SelectionList {
         }
 
         let x = area.x + 1;
-        buf.set_string(x, area.y, "/", Style::default().fg(self.colors.accent).bg(self.colors.surface_alt));
+        buf.set_string(
+            x,
+            area.y,
+            "/",
+            Style::default()
+                .fg(self.colors.accent)
+                .bg(self.colors.surface_alt),
+        );
 
         let max_query_width = (area.width as usize).saturating_sub(15);
         let display_text = if self.search_query.is_empty() {
@@ -630,9 +641,13 @@ impl SelectionList {
         };
 
         let text_style = if self.search_query.is_empty() {
-            Style::default().fg(self.colors.text_muted).bg(self.colors.surface_alt)
+            Style::default()
+                .fg(self.colors.text_muted)
+                .bg(self.colors.surface_alt)
         } else {
-            Style::default().fg(self.colors.text).bg(self.colors.surface_alt)
+            Style::default()
+                .fg(self.colors.text)
+                .bg(self.colors.surface_alt)
         };
 
         buf.set_string(x + 2, area.y, &display_text, text_style);
@@ -650,7 +665,9 @@ impl SelectionList {
                 count_x,
                 area.y,
                 &count_str,
-                Style::default().fg(self.colors.text_dim).bg(self.colors.surface_alt),
+                Style::default()
+                    .fg(self.colors.text_dim)
+                    .bg(self.colors.surface_alt),
             );
         }
     }
@@ -663,8 +680,12 @@ mod tests {
     fn create_test_items() -> Vec<SelectionItem> {
         vec![
             SelectionItem::new("Apple").with_shortcut('a'),
-            SelectionItem::new("Banana").with_shortcut('b').with_current(true),
-            SelectionItem::new("Cherry").with_shortcut('c').with_default(true),
+            SelectionItem::new("Banana")
+                .with_shortcut('b')
+                .with_current(true),
+            SelectionItem::new("Cherry")
+                .with_shortcut('c')
+                .with_default(true),
             SelectionItem::new("Date").with_disabled(true, Some("Not available".to_string())),
             SelectionItem::new("Elderberry").with_description("A tasty berry"),
         ]

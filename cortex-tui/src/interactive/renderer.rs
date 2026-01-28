@@ -64,9 +64,7 @@ impl<'a> InteractiveWidget<'a> {
         // Layout: search (optional) + items + hints
         let search_height = if state.searchable { 1 } else { 0 };
         let hints_height = 1;
-        let items_height = inner
-            .height
-            .saturating_sub(search_height + hints_height);
+        let items_height = inner.height.saturating_sub(search_height + hints_height);
 
         let items_y = inner.y + search_height;
         let items_area = Rect::new(inner.x, items_y, inner.width, items_height);

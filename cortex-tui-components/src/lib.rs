@@ -152,8 +152,11 @@ pub mod prelude {
     pub use crate::input::{InputState, TextInput};
     pub use crate::key_hints::{KeyHint, KeyHintsBar};
     pub use crate::list::{ListItem, ScrollableList};
-    pub use crate::mascot::{MascotExpression, MASCOT, MASCOT_MINIMAL, MASCOT_MINIMAL_LINES};
+    pub use crate::mascot::{MASCOT, MASCOT_MINIMAL, MASCOT_MINIMAL_LINES, MascotExpression};
     pub use crate::modal::{Modal, ModalAction, ModalBuilder, ModalResult, ModalStack};
+    pub use crate::page_layout::{
+        Badge, InfoItem, InfoSection, NavItem, Navbar, PageHeader, PageLayout, PageTab,
+    };
     pub use crate::panel::{Panel, PanelPosition};
     pub use crate::popup::{Popup, PopupPosition};
     pub use crate::radio::{RadioGroup, RadioItem};
@@ -164,7 +167,6 @@ pub mod prelude {
     pub use crate::text::{StyledText, TextStyle};
     pub use crate::toast::{Toast, ToastLevel, ToastManager, ToastPosition, ToastWidget};
     pub use crate::welcome_card::{InfoCard, InfoCardPair, ToLines, WelcomeCard};
-    pub use crate::page_layout::{Badge, InfoItem, InfoSection, NavItem, Navbar, PageHeader, PageLayout, PageTab};
 }
 
 // Re-export cortex-core style for convenience

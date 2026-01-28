@@ -8,9 +8,10 @@ use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use crossterm::{
-    cursor, execute, queue,
+    cursor,
     event::{self, Event, KeyCode, KeyEvent},
-    style::{Color, Print, SetForegroundColor, ResetColor},
+    execute, queue,
+    style::{Color, Print, ResetColor, SetForegroundColor},
     terminal::{Clear, ClearType},
 };
 use tokio::sync::mpsc;
@@ -27,8 +28,16 @@ const AUTH_BASE_URL: &str = "https://auth.cortex.foundation";
 const RENDER_LINES: u16 = 12; // Number of lines we use for rendering
 
 // Colors
-const PRIMARY: Color = Color::Rgb { r: 0x00, g: 0xFF, b: 0xA3 };
-const DIM: Color = Color::Rgb { r: 0x6b, g: 0x6b, b: 0x7b };
+const PRIMARY: Color = Color::Rgb {
+    r: 0x00,
+    g: 0xFF,
+    b: 0xA3,
+};
+const DIM: Color = Color::Rgb {
+    r: 0x6b,
+    g: 0x6b,
+    b: 0x7b,
+};
 const CYAN: Color = Color::Cyan;
 
 // ============================================================================
@@ -53,7 +62,11 @@ enum LoginMethod {
 
 impl LoginMethod {
     fn all() -> &'static [LoginMethod] {
-        &[LoginMethod::CortexAccount, LoginMethod::ApiKey, LoginMethod::Exit]
+        &[
+            LoginMethod::CortexAccount,
+            LoginMethod::ApiKey,
+            LoginMethod::Exit,
+        ]
     }
 
     fn label(&self) -> &'static str {
@@ -132,30 +145,30 @@ impl LoginScreen {
 
     pub async fn run(&mut self) -> Result<LoginResult> {
         let mut stdout = stdout();
-        
+
         // Add 1 empty line to separate from previous output
         println!();
-        
+
         // Print empty lines to make space for our render area
         for _ in 0..RENDER_LINES {
             println!();
         }
-        
+
         // Move cursor back up to start of render area
         execute!(stdout, cursor::MoveUp(RENDER_LINES))?;
-        
+
         crossterm::terminal::enable_raw_mode()?;
         execute!(stdout, cursor::Hide)?;
-        
+
         init_panic_hook();
-        
+
         let result = self.run_loop(&mut stdout).await;
-        
+
         // Cleanup
         execute!(stdout, cursor::Show)?;
         crossterm::terminal::disable_raw_mode()?;
         println!();
-        
+
         result
     }
 
@@ -164,15 +177,15 @@ impl LoginScreen {
         while event::poll(Duration::from_millis(0))? {
             let _ = event::read()?;
         }
-        
+
         // Small delay to let terminal settle
         std::thread::sleep(Duration::from_millis(50));
-        
+
         // Flush again after delay
         while event::poll(Duration::from_millis(0))? {
             let _ = event::read()?;
         }
-        
+
         loop {
             self.frame_count = self.frame_count.wrapping_add(1);
 
@@ -228,29 +241,31 @@ impl LoginScreen {
             LoginState::WaitingForAuth => self.render_waiting(stdout)?,
             _ => {}
         }
-        
+
         stdout.flush()?;
-        
+
         // Move cursor back up to start for next frame
         execute!(stdout, cursor::MoveUp(RENDER_LINES))?;
-        
+
         Ok(())
     }
 
     fn render_select_method(&self, stdout: &mut std::io::Stdout) -> Result<()> {
         let version = env!("CARGO_PKG_VERSION");
-        
+
         // Line 1: Separator line
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(DIM),
             Print("────────────────────────────────────────────────────────────"),
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 2: Welcome message
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(PRIMARY),
             Print("Welcome to Cortex CLI"),
@@ -259,41 +274,48 @@ impl LoginScreen {
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 3: Description
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(DIM),
             Print("Cortex can be used with your Cortex Foundation account or API key."),
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 4: Empty
         queue!(stdout, Clear(ClearType::CurrentLine), Print("\n"))?;
-        
+
         // Line 5: Select header
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             Print(" Select login method:"),
             Print("\n")
         )?;
-        
+
         // Line 6: Empty
         queue!(stdout, Clear(ClearType::CurrentLine), Print("\n"))?;
-        
+
         // Lines 7-9: Method options
         for (i, method) in LoginMethod::all().iter().enumerate() {
             let is_selected = i == self.selected_method;
             let prefix = if is_selected { " › " } else { "   " };
             let color = if is_selected { PRIMARY } else { DIM };
             let desc = method.description();
-            
-            queue!(stdout, Clear(ClearType::CurrentLine), SetForegroundColor(color))?;
-            
+
+            queue!(
+                stdout,
+                Clear(ClearType::CurrentLine),
+                SetForegroundColor(color)
+            )?;
+
             if desc.is_empty() {
                 // Exit option - no description
-                queue!(stdout,
+                queue!(
+                    stdout,
                     Print(format!("{}{}. ", prefix, i + 1)),
                     SetForegroundColor(if is_selected { PRIMARY } else { Color::White }),
                     Print(method.label()),
@@ -301,7 +323,8 @@ impl LoginScreen {
                     Print("\n")
                 )?;
             } else {
-                queue!(stdout,
+                queue!(
+                    stdout,
                     Print(format!("{}{}. ", prefix, i + 1)),
                     SetForegroundColor(if is_selected { PRIMARY } else { Color::White }),
                     Print(method.label()),
@@ -312,22 +335,23 @@ impl LoginScreen {
                 )?;
             }
         }
-        
+
         // Line 10: Empty
         queue!(stdout, Clear(ClearType::CurrentLine), Print("\n"))?;
-        
+
         // Line 11: Hints
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(DIM),
             Print("↑↓ to select · Enter to confirm · Ctrl+C to exit"),
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 12: padding
         queue!(stdout, Clear(ClearType::CurrentLine), Print("\n"))?;
-        
+
         Ok(())
     }
 
@@ -335,16 +359,17 @@ impl LoginScreen {
         let version = env!("CARGO_PKG_VERSION");
         let breathing = SpinnerStyle::Breathing.frames();
         let spinner = breathing[(self.frame_count % breathing.len() as u64) as usize];
-        
+
         // Build direct auth URL
         let direct_url = if let Some(ref code) = self.user_code {
             format!("{}/device?code={}", AUTH_BASE_URL, code)
         } else {
             format!("{}/device", AUTH_BASE_URL)
         };
-        
+
         // Line 1: Welcome message
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(PRIMARY),
             Print("Welcome to Cortex CLI"),
@@ -353,21 +378,23 @@ impl LoginScreen {
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 2: Empty
         queue!(stdout, Clear(ClearType::CurrentLine), Print("\n"))?;
-        
+
         // Line 3: Mascot top
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(PRIMARY),
             Print(" ▄█▀▀▀▀█▄ "),
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 4: Mascot + Waiting message
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(PRIMARY),
             Print("██ ▌  ▐ ██  "),
@@ -376,65 +403,74 @@ impl LoginScreen {
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 5: Mascot bottom
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(PRIMARY),
             Print(" █▄▄▄▄▄▄█ "),
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 6: Mascot legs
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(PRIMARY),
             Print("  █    █"),
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 7: Empty
         queue!(stdout, Clear(ClearType::CurrentLine), Print("\n"))?;
-        
+
         // Line 8: Browser didn't open message
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(DIM),
             Print("Browser didn't open? Click the URL below "),
-            Print(if self.copied_notification.is_some() { "(✓ Copied!)" } else { "(c to copy)" }),
+            Print(if self.copied_notification.is_some() {
+                "(✓ Copied!)"
+            } else {
+                "(c to copy)"
+            }),
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 9: Direct URL
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(CYAN),
             Print(&direct_url),
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 10: Empty
         queue!(stdout, Clear(ClearType::CurrentLine), Print("\n"))?;
-        
+
         // Line 11: Hints
-        queue!(stdout,
+        queue!(
+            stdout,
             Clear(ClearType::CurrentLine),
             SetForegroundColor(DIM),
             Print("Esc to go back · Ctrl+C to exit"),
             ResetColor,
             Print("\n")
         )?;
-        
+
         // Line 12: padding
         queue!(stdout, Clear(ClearType::CurrentLine), Print("\n"))?;
-        
+
         Ok(())
     }
-    
+
     fn get_direct_url(&self) -> String {
         if let Some(ref code) = self.user_code {
             format!("{}/device?code={}", AUTH_BASE_URL, code)
@@ -445,10 +481,14 @@ impl LoginScreen {
 
     fn handle_key(&mut self, key: KeyEvent) -> Option<LoginResult> {
         // Ctrl+C quits from anywhere
-        if key.code == KeyCode::Char('c') && key.modifiers.contains(crossterm::event::KeyModifiers::CONTROL) {
+        if key.code == KeyCode::Char('c')
+            && key
+                .modifiers
+                .contains(crossterm::event::KeyModifiers::CONTROL)
+        {
             return Some(LoginResult::Exit);
         }
-        
+
         match self.state {
             LoginState::SelectMethod => self.handle_select_method_key(key),
             LoginState::WaitingForAuth => self.handle_waiting_key(key),
@@ -497,12 +537,8 @@ impl LoginScreen {
                 self.start_device_code_flow();
                 None
             }
-            LoginMethod::ApiKey => {
-                Some(LoginResult::ContinueWithApiKey)
-            }
-            LoginMethod::Exit => {
-                Some(LoginResult::Exit)
-            }
+            LoginMethod::ApiKey => Some(LoginResult::ContinueWithApiKey),
+            LoginMethod::Exit => Some(LoginResult::Exit),
         }
     }
 
@@ -643,7 +679,10 @@ async fn request_device_code_async(tx: mpsc::Sender<AsyncMessage>) {
         Ok(r) => r,
         Err(e) => {
             let _ = tx
-                .send(AsyncMessage::DeviceCodeError(format!("Network error: {}", e)))
+                .send(AsyncMessage::DeviceCodeError(format!(
+                    "Network error: {}",
+                    e
+                )))
                 .await;
             return;
         }
@@ -781,7 +820,9 @@ async fn poll_for_token_async(
     }
 
     let _ = tx
-        .send(AsyncMessage::TokenError("Authentication timed out".to_string()))
+        .send(AsyncMessage::TokenError(
+            "Authentication timed out".to_string(),
+        ))
         .await;
 }
 

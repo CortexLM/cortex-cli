@@ -159,8 +159,8 @@ impl TrustScreen {
             .split(content_area);
 
         // Top separator line
-        let separator = Paragraph::new("─".repeat(content_width as usize))
-            .style(Style::default().fg(TEXT_DIM));
+        let separator =
+            Paragraph::new("─".repeat(content_width as usize)).style(Style::default().fg(TEXT_DIM));
         f.render_widget(separator, chunks[0]);
 
         // Mascot with title
@@ -202,12 +202,10 @@ impl TrustScreen {
         f.render_widget(Paragraph::new(desc_lines), chunks[4]);
 
         // Permissions text
-        let perm_lines = vec![
-            Line::from(Span::styled(
-                " Cortex requires permission to read, modify, and run commands in this directory.",
-                Style::default().fg(TEXT_MUTED),
-            )),
-        ];
+        let perm_lines = vec![Line::from(Span::styled(
+            " Cortex requires permission to read, modify, and run commands in this directory.",
+            Style::default().fg(TEXT_MUTED),
+        ))];
         f.render_widget(Paragraph::new(perm_lines), chunks[6]);
 
         // Security link
