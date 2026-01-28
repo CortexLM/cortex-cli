@@ -63,6 +63,9 @@ serde = { workspace = true }
 ctor = "0.5"
 base64 = { workspace = true }
 
+# For error types in utilities
+thiserror = { workspace = true }
+
 # For upgrade command (HTTP requests) and scrape command (cookie support)
 reqwest = { workspace = true, features = ["json", "cookies"] }
 
