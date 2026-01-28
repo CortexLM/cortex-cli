@@ -256,110 +256,116 @@ class MonacoManager {
       base: "vs-dark",
       inherit: true,
       rules: [
-        // Comments - Trae/Cortex muted gray (#52525B)
-        { token: "comment", foreground: "52525B", fontStyle: "italic" },
-        { token: "comment.block", foreground: "52525B", fontStyle: "italic" },
-        { token: "comment.line", foreground: "52525B", fontStyle: "italic" },
-        { token: "comment.doc", foreground: "52525B", fontStyle: "italic" },
+        // ============================================
+        // FIGMA DESIGN EXACT COLORS
+        // ============================================
         
-        // Keywords - Trae/Cortex orange (#F97316)
-        { token: "keyword", foreground: "F97316", fontStyle: "bold" },
-        { token: "keyword.control", foreground: "F97316", fontStyle: "bold" },
-        { token: "keyword.operator", foreground: "F97316", fontStyle: "bold" },
-        { token: "keyword.other", foreground: "F97316", fontStyle: "bold" },
-        { token: "storage", foreground: "F97316", fontStyle: "bold" },
-        { token: "storage.type", foreground: "F97316", fontStyle: "bold" },
-        { token: "storage.modifier", foreground: "F97316", fontStyle: "bold" },
+        // Comments - Figma: rgba(255,255,255,0.5)
+        { token: "comment", foreground: "808080", fontStyle: "italic" },
+        { token: "comment.block", foreground: "808080", fontStyle: "italic" },
+        { token: "comment.line", foreground: "808080", fontStyle: "italic" },
+        { token: "comment.doc", foreground: "808080", fontStyle: "italic" },
         
-        // Types - Trae/Cortex indigo (#6366F1)
-        { token: "type", foreground: "6366F1", fontStyle: "italic" },
-        { token: "type.identifier", foreground: "6366F1", fontStyle: "italic" },
-        { token: "class", foreground: "6366F1", fontStyle: "italic" },
-        { token: "interface", foreground: "6366F1", fontStyle: "italic" },
-        { token: "support.type", foreground: "6366F1", fontStyle: "italic" },
+        // Keywords - Figma: #FEAB78 (orange)
+        { token: "keyword", foreground: "FEAB78" },
+        { token: "keyword.control", foreground: "FEAB78" },
+        { token: "keyword.operator", foreground: "FEAB78" },
+        { token: "keyword.other", foreground: "FEAB78" },
+        { token: "storage", foreground: "FEAB78" },
+        { token: "storage.type", foreground: "FEAB78" },
+        { token: "storage.modifier", foreground: "FEAB78" },
         
-        // Functions/methods - Trae/Cortex light gray (#D4D4D8)
-        { token: "function", foreground: "D4D4D8" },
-        { token: "function.call", foreground: "D4D4D8" },
-        { token: "entity.name.function", foreground: "D4D4D8" },
-        { token: "support.function", foreground: "D4D4D8" },
-        { token: "meta.function-call", foreground: "D4D4D8" },
+        // Types - Figma: #FEAB78 (orange)
+        { token: "type", foreground: "FEAB78" },
+        { token: "type.identifier", foreground: "FEAB78" },
+        { token: "support.type", foreground: "FEAB78" },
         
-        // Variables - Trae/Cortex foreground (#FAFAFA)
-        { token: "variable", foreground: "FAFAFA" },
-        { token: "variable.predefined", foreground: "FAFAFA" },
-        { token: "variable.other", foreground: "FAFAFA" },
+        // Classes - Figma: #66BFFF (blue)
+        { token: "class", foreground: "66BFFF" },
+        { token: "interface", foreground: "66BFFF" },
         
-        // Parameters - Trae/Cortex foreground with italic (#FAFAFA)
-        { token: "parameter", foreground: "FAFAFA", fontStyle: "italic" },
-        { token: "variable.parameter", foreground: "FAFAFA", fontStyle: "italic" },
+        // Functions/methods - Figma: #66BFFF (blue)
+        { token: "function", foreground: "66BFFF" },
+        { token: "function.call", foreground: "66BFFF" },
+        { token: "entity.name.function", foreground: "66BFFF" },
+        { token: "support.function", foreground: "66BFFF" },
+        { token: "meta.function-call", foreground: "66BFFF" },
         
-        // Properties - Trae/Cortex foreground (#FAFAFA)
-        { token: "property", foreground: "FAFAFA" },
-        { token: "variable.property", foreground: "FAFAFA" },
-        { token: "support.property", foreground: "FAFAFA" },
+        // Variables - Figma: #FFFFFF (white)
+        { token: "variable", foreground: "FFFFFF" },
+        { token: "variable.predefined", foreground: "FFFFFF" },
+        { token: "variable.other", foreground: "FFFFFF" },
         
-        // Strings - Trae/Cortex muted light gray (#A1A1AA)
-        { token: "string", foreground: "A1A1AA" },
-        { token: "string.escape", foreground: "A1A1AA" },
-        { token: "string.template", foreground: "A1A1AA" },
-        { token: "string.quoted", foreground: "A1A1AA" },
+        // Parameters - Figma: #FFFFFF (white)
+        { token: "parameter", foreground: "FFFFFF" },
+        { token: "variable.parameter", foreground: "FFFFFF" },
         
-        // Numbers - Trae/Cortex indigo (#6366F1)
-        { token: "number", foreground: "6366F1" },
-        { token: "number.hex", foreground: "6366F1" },
-        { token: "number.float", foreground: "6366F1" },
-        { token: "constant.numeric", foreground: "6366F1" },
+        // Properties - Figma: #FFB7FA (pink)
+        { token: "property", foreground: "FFB7FA" },
+        { token: "variable.property", foreground: "FFB7FA" },
+        { token: "support.property", foreground: "FFB7FA" },
         
-        // Operators - Trae/Cortex foreground (#FAFAFA)
-        { token: "operator", foreground: "FAFAFA" },
-        { token: "keyword.operator.assignment", foreground: "FAFAFA" },
-        { token: "keyword.operator.arithmetic", foreground: "FAFAFA" },
-        { token: "keyword.operator.logical", foreground: "FAFAFA" },
-        { token: "keyword.operator.comparison", foreground: "FAFAFA" },
+        // Strings - Figma: #8EFF96 (green)
+        { token: "string", foreground: "8EFF96" },
+        { token: "string.escape", foreground: "FEAB78" },
+        { token: "string.template", foreground: "8EFF96" },
+        { token: "string.quoted", foreground: "8EFF96" },
         
-        // Punctuation/delimiters - Trae/Cortex light gray (#D4D4D8)
-        { token: "delimiter", foreground: "D4D4D8" },
-        { token: "delimiter.bracket", foreground: "D4D4D8" },
-        { token: "delimiter.parenthesis", foreground: "D4D4D8" },
-        { token: "punctuation", foreground: "D4D4D8" },
+        // Numbers - Figma: #8EFF96 (green)
+        { token: "number", foreground: "8EFF96" },
+        { token: "number.hex", foreground: "8EFF96" },
+        { token: "number.float", foreground: "8EFF96" },
+        { token: "constant.numeric", foreground: "8EFF96" },
         
-        // Annotations/Decorators - Trae/Cortex orange (#F97316)
-        { token: "annotation", foreground: "F97316" },
-        { token: "metatag", foreground: "F97316" },
-        { token: "meta.decorator", foreground: "F97316" },
-        { token: "meta.annotation", foreground: "F97316" },
-        { token: "storage.type.annotation", foreground: "F97316" },
+        // Operators - Figma: #FFFFFF (white)
+        { token: "operator", foreground: "FFFFFF" },
+        { token: "keyword.operator.assignment", foreground: "FFFFFF" },
+        { token: "keyword.operator.arithmetic", foreground: "FFFFFF" },
+        { token: "keyword.operator.logical", foreground: "FFFFFF" },
+        { token: "keyword.operator.comparison", foreground: "FFFFFF" },
         
-        // HTML/JSX Tags - Trae/Cortex orange (#F97316)
-        { token: "tag", foreground: "F97316" },
-        { token: "tag.id", foreground: "F97316" },
-        { token: "tag.class", foreground: "F97316" },
+        // Punctuation/delimiters - Figma: #FFFFFF (white)
+        { token: "delimiter", foreground: "FFFFFF" },
+        { token: "delimiter.bracket", foreground: "FFFFFF" },
+        { token: "delimiter.parenthesis", foreground: "FFFFFF" },
+        { token: "punctuation", foreground: "FFFFFF" },
         
-        // Attributes - Trae/Cortex light gray (#D4D4D8)
-        { token: "attribute.name", foreground: "D4D4D8" },
-        { token: "attribute.value", foreground: "A1A1AA" },
+        // Annotations/Decorators - Figma: #FEAB78 (orange)
+        { token: "annotation", foreground: "FEAB78" },
+        { token: "metatag", foreground: "FEAB78" },
+        { token: "meta.decorator", foreground: "FEAB78" },
+        { token: "meta.annotation", foreground: "FEAB78" },
+        { token: "storage.type.annotation", foreground: "FEAB78" },
         
-        // Constants - Trae/Cortex indigo (#6366F1)
-        { token: "constant", foreground: "6366F1" },
-        { token: "constant.language", foreground: "6366F1" },
-        { token: "constant.character", foreground: "A1A1AA" },
+        // HTML/JSX Tags - Figma: #FEAB78 (orange)
+        { token: "tag", foreground: "FEAB78" },
+        { token: "tag.id", foreground: "FEAB78" },
+        { token: "tag.class", foreground: "FEAB78" },
         
-        // Regex - Trae/Cortex orange (#F97316)
-        { token: "regexp", foreground: "F97316" },
+        // Attributes - Figma: #FFB7FA (pink)
+        { token: "attribute.name", foreground: "FFB7FA" },
+        { token: "attribute.value", foreground: "8EFF96" },
+        
+        // Constants - Figma: #FEAB78 (orange for true/false/null)
+        { token: "constant", foreground: "FEAB78" },
+        { token: "constant.language", foreground: "FEAB78" },
+        { token: "constant.character", foreground: "8EFF96" },
+        
+        // Regex - Figma: #8EFF96 (green)
+        { token: "regexp", foreground: "8EFF96" },
       ],
       colors: {
-        // Editor core - Figma design: #1A1A1A for seamless tab fusion
-        "editor.background": "#1A1A1A",
-        "editor.foreground": "#FAFAFA",
-        "editorCursor.foreground": "#FAFAFA",
+        // Editor core - Figma design: #1A1B1F
+        "editor.background": "#1A1B1F",
+        "editor.foreground": "#FFFFFF",
+        "editorCursor.foreground": "#FFFFFF",
         
-        // Gutter/margin background - same as editor for seamless look
-        "editorGutter.background": "#1A1A1A",
+        // Gutter/margin background - same as editor
+        "editorGutter.background": "#1A1B1F",
         
-        // Line numbers - Trae/Cortex muted gray (#52525B)
-        "editorLineNumber.foreground": "#52525B",
-        "editorLineNumber.activeForeground": "#A1A1AA",
+        // Line numbers - Figma: rgba(255,255,255,0.5)
+        "editorLineNumber.foreground": "#808080",
+        "editorLineNumber.activeForeground": "#FFFFFF",
         
         // Active line
         "editor.lineHighlightBackground": "#ffffff08",
