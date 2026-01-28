@@ -3180,9 +3180,10 @@ export function FileExplorer(props: FileExplorerProps) {
           <span
             style={{
               "font-family": "'DM Sans', sans-serif",
-              "font-size": "12px",
-              "font-weight": "600",
-              color: "var(--figma-text-secondary, #A0A0A0)",
+              "font-size": "16px",
+              "font-weight": "500",
+              "line-height": "16px",
+              color: "#FFFFFF",
             }}
           >
             {explorerTitle()}
