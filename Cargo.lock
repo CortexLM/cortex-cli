@@ -1437,7 +1437,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-app-server"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "argon2",
@@ -1481,7 +1481,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-apply-patch"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "serde",
@@ -1508,7 +1508,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-cli"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1563,7 +1563,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-collab"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -1580,7 +1580,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-commands"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "chrono",
  "dirs 6.0.0",
@@ -1596,7 +1596,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-common"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "clap",
  "cortex-protocol",
@@ -1631,7 +1631,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-core"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "ahash",
  "anyhow",
@@ -1657,7 +1657,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-engine"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -1741,7 +1741,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-exec"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -1756,7 +1756,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-execpolicy"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "serde",
@@ -1779,7 +1779,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-feedback"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1797,7 +1797,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-file-search"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "ignore",
@@ -1825,7 +1825,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-gui"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -1916,7 +1916,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-keyring-store"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "keyring",
  "thiserror 2.0.18",
@@ -1940,7 +1940,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-lmstudio"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "reqwest 0.13.1",
  "serde",
@@ -1956,7 +1956,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-login"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -2010,7 +2010,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-mcp-client"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2026,7 +2026,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-mcp-server"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2040,7 +2040,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-mcp-types"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "schemars 0.8.22",
  "serde",
@@ -2059,7 +2059,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-network-proxy"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "glob",
@@ -2079,7 +2079,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-ollama"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "assert_matches",
  "async-stream",
@@ -2098,7 +2098,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-otel"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "opentelemetry",
  "opentelemetry-appender-tracing",
@@ -2127,14 +2127,14 @@ dependencies = [
 
 [[package]]
 name = "cortex-process-hardening"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "cortex-protocol"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2190,7 +2190,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-sandbox"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "cortex-protocol",
@@ -2221,7 +2221,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-shell-snapshot"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2238,7 +2238,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-skills"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2257,7 +2257,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-slack"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2324,7 +2324,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-tui"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "arboard",
@@ -2368,7 +2368,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-tui-capture"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2390,7 +2390,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-tui-components"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "cortex-core",
  "crossterm",
@@ -2403,7 +2403,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-update"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "chrono",
  "cortex-engine",
@@ -2430,7 +2430,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-utils-cache"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "serde",
@@ -2439,7 +2439,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-utils-file-safety"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "tempfile",
  "thiserror 2.0.18",
@@ -2447,7 +2447,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-utils-git"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "once_cell",
  "regex",
@@ -2458,7 +2458,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-utils-image"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2467,7 +2467,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-utils-pty"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "anyhow",
  "portable-pty 0.9.0",
@@ -2476,7 +2476,7 @@ dependencies = [
 
 [[package]]
 name = "cortex-utils-string"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "unicode-segmentation",
  "unicode-width 0.2.0",
