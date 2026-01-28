@@ -67,7 +67,7 @@ impl LspClient {
         info!("Starting language server: {} ({})", name, config.command);
 
         // Spawn the language server process
-        let mut process = StdCommand::new(&config.command)
+        let mut process = crate::process_utils::command(&config.command)
             .args(&config.args)
             .current_dir(&config.root_path)
             .stdin(Stdio::piped())

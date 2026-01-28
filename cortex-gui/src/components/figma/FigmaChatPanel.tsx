@@ -55,67 +55,19 @@ export interface FigmaChatPanelProps {
   style?: JSX.CSSProperties;
 }
 
-// Animated Logo Component
+// Logo Component - Claude logo from Figma (no glow)
 const AnimatedLogo: Component<{ size?: number }> = (props) => {
   const size = props.size || 120;
   
   return (
-    <div
-      style={{
-        width: `${size}px`,
-        height: `${size}px`,
-        position: "relative",
-        display: "flex",
-        "align-items": "center",
-        "justify-content": "center",
-      }}
-    >
-      {/* Glow effect */}
-      <div
-        style={{
-          position: "absolute",
-          width: "200%",
-          height: "200%",
-          background: "radial-gradient(circle, rgba(191,255,0,0.15) 0%, transparent 70%)",
-          animation: "figma-pulse 3s ease-in-out infinite",
-        }}
-      />
-      
-      {/* Logo SVG */}
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 120 120"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ position: "relative", "z-index": "1" }}
-      >
-        {/* Geometric shape matching Figma */}
-        <g filter="url(#logoGlow)">
-          <path
-            d="M60 20L90 40L90 80L60 100L30 80L30 40L60 20Z"
-            fill="#BFFF00"
-          />
-          <path
-            d="M60 35L80 48L80 72L60 85L40 72L40 48L60 35Z"
-            fill="#0D0D0D"
-          />
-          <path
-            d="M60 48L72 56L72 68L60 76L48 68L48 56L60 48Z"
-            fill="#BFFF00"
-          />
-        </g>
-        <defs>
-          <filter id="logoGlow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="4" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-      </svg>
-    </div>
+    <img 
+      src="/assets/claude-logo.svg" 
+      alt="Claude" 
+      style={{ 
+        width: `${size}px`, 
+        height: `${size}px`, 
+      }} 
+    />
   );
 };
 
@@ -161,7 +113,8 @@ export const FigmaChatPanel: Component<FigmaChatPanelProps> = (props) => {
 };
 
 /**
- * HomeChat - Full screen home state
+ * HomeChat - Full screen home state (Vibe mode)
+ * Figma node: 0:140
  */
 const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (props) => {
   const containerStyle = (): JSX.CSSProperties => ({
@@ -171,37 +124,61 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
     "justify-content": "center",
     width: "100%",
     height: "100%",
-    background: "var(--figma-bg-primary, #131217)",
-    gap: "32px",
+    background: "#131217",
+    gap: "8px",
     padding: "48px",
+    position: "relative",
+    overflow: "hidden",
     ...props.style,
   });
 
-  // Title: Figma node 1579:54505 - 42px Inter regular (NOT italic)
+  // Title: Figma node 0:329 - 56px, white
   const titleStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-    "font-size": "42px",
+    "font-family": "'Inter', sans-serif",
+    "font-size": "56px",
     "font-weight": "400",
-    "font-style": "normal", // Figma: regular, NOT italic
-    color: "var(--figma-text-primary, #FFFFFF)",
+    "font-style": "normal",
+    color: "#FFFFFF",
     "text-align": "center",
-    "line-height": "64px", // Figma: 638×64px container
+    "line-height": "64px",
+    "letter-spacing": "0px",
+    "margin-top": "16px",
   });
 
+  // Subtitle: Figma node 0:330 - 20px, #747577
   const subtitleStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-    "font-size": "16px",
-    color: "var(--figma-text-muted, #808080)",
+    "font-family": "'Inter', sans-serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    color: "#747577",
     "text-align": "center",
+    "line-height": "24px",
+    "margin-bottom": "24px",
   });
 
-  // Quick actions: Figma node 1579:54534 - x:1113, y:720, 347×24px
-  // Positioned OUTSIDE the prompt card, aligned to the right
+  // Quick actions: Build, Import Code, Import Design
   const quickActionsStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "align-items": "center",
-    gap: "16px", // Figma: 16px gap between buttons
-    "margin-top": "8px", // Small gap below prompt card
+    gap: "8px",
+    "margin-top": "16px",
+  });
+
+  // Action button style
+  const actionButtonStyle = (): JSX.CSSProperties => ({
+    display: "flex",
+    "align-items": "center",
+    gap: "7px",
+    height: "24px",
+    padding: "0 8px",
+    background: "#1a1b1f",
+    border: "1px solid rgba(255, 255, 255, 0.08)",
+    "border-radius": "8px",
+    cursor: "pointer",
+    "font-family": "'Inter', sans-serif",
+    "font-size": "14px",
+    color: "#FFFFFF",
+    "line-height": "16px",
   });
 
   return (
@@ -230,17 +207,20 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
         onUploadClick={props.onUploadClick}
       />
 
-      {/* Quick Actions - Figma: Import Options Container x:1113, y:720, 347×24px */}
+      {/* Quick Actions: Build, Import Code, Import Design - using Figma assets */}
       <div style={quickActionsStyle()}>
-        <FigmaButton variant="secondary" size="xs" icon="box" onClick={props.onBuildClick}>
-          Build
-        </FigmaButton>
-        <FigmaButton variant="secondary" size="xs" icon="file-code" onClick={props.onImportCodeClick}>
-          Import Code
-        </FigmaButton>
-        <FigmaButton variant="secondary" size="xs" icon="paintbrush" onClick={props.onImportDesignClick}>
-          Import Design
-        </FigmaButton>
+        <button style={actionButtonStyle()} onClick={props.onBuildClick}>
+          <img src="/assets/brackets-square.svg" alt="" style={{ width: "16px", height: "16px" }} />
+          <span>Build</span>
+        </button>
+        <button style={actionButtonStyle()} onClick={props.onImportCodeClick}>
+          <img src="/assets/code.svg" alt="" style={{ width: "16px", height: "16px" }} />
+          <span>Import Code</span>
+        </button>
+        <button style={actionButtonStyle()} onClick={props.onImportDesignClick}>
+          <img src="/assets/palette.svg" alt="" style={{ width: "16px", height: "16px" }} />
+          <span>Import Design</span>
+        </button>
       </div>
     </div>
   );

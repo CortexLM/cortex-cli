@@ -138,13 +138,13 @@ impl Default for ToolchainManager {
 
 fn run_command(cmd: &str, args: &[&str]) -> Option<String> {
     #[cfg(target_os = "windows")]
-    let output = Command::new("cmd")
+    let output = crate::process_utils::command("cmd")
         .args(["/C", &format!("{} {}", cmd, args.join(" "))])
         .output()
         .ok()?;
 
     #[cfg(not(target_os = "windows"))]
-    let output = Command::new(cmd).args(args).output().ok()?;
+    let output = crate::process_utils::command(cmd).args(args).output().ok()?;
 
     if output.status.success() {
         Some(String::from_utf8_lossy(&output.stdout).trim().to_string())

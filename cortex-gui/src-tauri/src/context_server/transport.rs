@@ -37,7 +37,7 @@ impl StdioTransport {
         env: Option<&HashMap<String, String>>,
         working_dir: Option<&str>,
     ) -> Result<Self> {
-        let mut cmd = Command::new(command);
+        let mut cmd = crate::process_utils::command(command);
 
         cmd.args(args)
             .stdin(Stdio::piped())
@@ -216,7 +216,7 @@ impl AsyncStdioTransport {
         env: Option<&HashMap<String, String>>,
         working_dir: Option<&str>,
     ) -> Result<Self> {
-        let mut cmd = tokio::process::Command::new(command);
+        let mut cmd = crate::process_utils::async_command(command);
 
         cmd.args(args)
             .stdin(Stdio::piped())

@@ -19,22 +19,28 @@ import {
   Suspense,
 } from "solid-js";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
+import { invoke } from "@tauri-apps/api/core";
 
 // Figma Components
 import FigmaTitleBar from "./FigmaTitleBar";
 import FigmaActivityBar from "./FigmaActivityBar";
 import FigmaChatPanel, { ChatPanelState, ChatMessage } from "./FigmaChatPanel";
-// FigmaStatusBar removed
+import { FigmaAgentSidebar, Agent } from "./FigmaAgentSidebar";
+import { FigmaChangesPanel, FileChange } from "./FigmaChangesPanel";
+import { FigmaConversationView, Message } from "./FigmaConversationView";
 
 // Existing Contexts
 import { useEditor } from "@/context/EditorContext";
 import { useSDK } from "@/context/SDKContext";
 
+// Figma-styled sidebar panels
+import { FigmaGitPanel } from "./FigmaGitPanel";
+import { FigmaSearchPanel } from "./FigmaSearchPanel";
+import { FigmaDebugPanel } from "./FigmaDebugPanel";
+import { FigmaExtensionsPanel } from "./FigmaExtensionsPanel";
+
 // Lazy load heavy panels
-const GitPanel = lazy(() => import("@/components/git/GitPanel").then(m => ({ default: m.GitPanel })));
-const ExtensionsPanel = lazy(() => import("@/components/extensions").then(m => ({ default: m.ExtensionsPanel })));
-const SearchSidebar = lazy(() => import("@/components/SearchSidebar").then(m => ({ default: m.SearchSidebar })));
-const DebuggerPanel = lazy(() => import("@/components/debugger/DebuggerPanel").then(m => ({ default: m.DebuggerPanel })));
 const AgentPanel = lazy(() => import("@/components/ai/AgentPanel").then(m => ({ default: m.AgentPanel })));
 const AgentFactory = lazy(() => import("@/components/factory/AgentFactory").then(m => ({ default: m.AgentFactory })));
 
@@ -75,7 +81,7 @@ const STORAGE_KEYS = {
 
 function loadLayoutState(): LayoutState {
   return {
-    mode: (localStorage.getItem(STORAGE_KEYS.mode) as ViewMode) || "ide", // Default to IDE mode with ActivityBar visible
+    mode: (localStorage.getItem(STORAGE_KEYS.mode) as ViewMode) || "vibe", // Default to Vibe mode
     sidebarTab: (localStorage.getItem(STORAGE_KEYS.sidebarTab) as SidebarTab) || "files",
     sidebarCollapsed: localStorage.getItem(STORAGE_KEYS.sidebarCollapsed) === "true",
     sidebarWidth: parseInt(localStorage.getItem(STORAGE_KEYS.sidebarWidth) || "317", 10),
@@ -113,6 +119,53 @@ function SidebarSkeleton() {
         "border-radius": "50%",
         animation: "spin 0.8s linear infinite",
       }} />
+    </div>
+  );
+}
+
+// ============================================================================
+// Empty Explorer - Shown when no folder is open
+// ============================================================================
+
+function EmptyExplorer(props: { onOpenFolder: () => void }) {
+  return (
+    <div style={{
+      flex: "1",
+      display: "flex",
+      "flex-direction": "column",
+      "align-items": "center",
+      "justify-content": "center",
+      padding: "24px",
+      gap: "16px",
+      color: "var(--figma-text-muted, #747577)",
+    }}>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+      </svg>
+      <p style={{
+        "font-family": "'Inter', sans-serif",
+        "font-size": "14px",
+        "text-align": "center",
+        margin: "0",
+      }}>
+        No folder opened
+      </p>
+      <button
+        onClick={props.onOpenFolder}
+        style={{
+          padding: "8px 16px",
+          background: "#b2ff22",
+          border: "none",
+          "border-radius": "6px",
+          "font-family": "'Inter', sans-serif",
+          "font-size": "13px",
+          "font-weight": "500",
+          color: "#000",
+          cursor: "pointer",
+        }}
+      >
+        Open Folder
+      </button>
     </div>
   );
 }
@@ -444,6 +497,55 @@ export function FigmaDesktopLayout(props: ParentProps) {
   // Chat state - connected to SDK
   const [chatInput, setChatInput] = createSignal("");
   
+  // Vibe mode state - Agent Factory
+  const [selectedConversationId, setSelectedConversationId] = createSignal<string | null>(null);
+  const [selectedAgentId, setSelectedAgentId] = createSignal<string | null>(null);
+  const [terminalOutput, setTerminalOutput] = createSignal<string[]>([
+    "$ npm run dev",
+    "✓ ready in 245ms",
+  ]);
+  
+  // Sample agents data (will be connected to real agent context)
+  const [agents, setAgents] = createSignal<Agent[]>([
+    {
+      id: "main",
+      name: "Main Agent",
+      branch: "master",
+      status: "idle",
+      isExpanded: true,
+      conversations: [
+        { id: "conv-1", title: "feat: implement navbar", status: "completed", changesCount: 5 },
+        { id: "conv-2", title: "fix: tab styling", status: "active", changesCount: 3 },
+      ],
+    },
+  ]);
+  
+  // Sample file changes (will be connected to git context)
+  const [fileChanges, setFileChanges] = createSignal<FileChange[]>([
+    { path: "src/App.tsx", additions: 5, deletions: 1, status: "modified" },
+    { path: "src/components/Nav.tsx", additions: 53, deletions: 1, status: "added" },
+  ]);
+  
+  // Conversation messages for Vibe mode
+  const vibeMessages = createMemo((): Message[] => {
+    const messages = sdk.state.messages;
+    if (!messages || messages.length === 0) return [];
+    
+    return messages.map((msg) => {
+      const textContent = msg.parts
+        .filter((part): part is { type: "text"; content: string } => part.type === "text")
+        .map(part => part.content)
+        .join("\n");
+      
+      return {
+        id: msg.id,
+        role: msg.role as "user" | "assistant",
+        content: textContent || "",
+        timestamp: msg.timestamp ? new Date(msg.timestamp) : undefined,
+      };
+    });
+  });
+  
   // Derive chat messages from SDK state
   const chatMessages = createMemo((): ChatMessage[] => {
     // Use messages from SDK state directly
@@ -504,6 +606,8 @@ export function FigmaDesktopLayout(props: ParentProps) {
   onMount(async () => {
     try {
       appWindow = await getCurrentWindow();
+      // Signal backend that UI is ready - shows the window immediately
+      invoke("show_window").catch(() => {});
     } catch {
       // Not in Tauri context
     }
@@ -520,9 +624,138 @@ export function FigmaDesktopLayout(props: ParentProps) {
     };
     window.addEventListener("chat:toggle", handleChatToggle);
 
+    // === Menu Event Handlers ===
+    
+    // File menu handlers
+    const handleFolderOpen = async () => {
+      try {
+        const selected = await openDialog({ directory: true, multiple: false, title: "Open Folder" });
+        if (selected) {
+          sdk.updateConfig({ cwd: selected as string });
+          setMode("ide");
+          setSidebarTab("files");
+          setSidebarCollapsed(false);
+        }
+      } catch (e) {
+        console.error("Failed to open folder:", e);
+      }
+    };
+    
+    const handleFileOpen = async () => {
+      try {
+        const selected = await openDialog({ directory: false, multiple: false, title: "Open File" });
+        if (selected) {
+          editor.openFile(selected as string);
+        }
+      } catch (e) {
+        console.error("Failed to open file:", e);
+      }
+    };
+    
+    const handleFileNew = () => {
+      editor.createNewFile();
+    };
+    
+    const handleFileSave = () => {
+      const activeId = editor.state.activeFileId;
+      if (activeId) {
+        editor.saveFile(activeId);
+      }
+    };
+    
+    const handleFileSaveAll = () => {
+      editor.state.openFiles.forEach(file => {
+        if (file.modified) {
+          editor.saveFile(file.id);
+        }
+      });
+    };
+    
+    const handleFileClose = () => {
+      const activeId = editor.state.activeFileId;
+      if (activeId) {
+        editor.closeFile(activeId);
+      }
+    };
+    
+    const handleFolderClose = () => {
+      sdk.updateConfig({ cwd: "." });
+    };
+    
+    const handleWindowNew = async () => {
+      console.log("[FigmaDesktopLayout] handleWindowNew called");
+      try {
+        await invoke("create_new_window", {});
+      } catch (e) {
+        console.error("Failed to create new window:", e);
+      }
+    };
+    
+    // View menu handlers
+    const handleViewExplorer = () => { setSidebarTab("files"); setSidebarCollapsed(false); };
+    const handleViewSearch = () => { setSidebarTab("search"); setSidebarCollapsed(false); };
+    const handleViewGit = () => { setSidebarTab("git"); setSidebarCollapsed(false); };
+    const handleViewExtensions = () => { setSidebarTab("extensions"); setSidebarCollapsed(false); };
+    const handleSidebarToggle = () => { setSidebarCollapsed(!sidebarCollapsed()); };
+    
+    // Edit menu handlers
+    const handleUndo = () => document.execCommand("undo");
+    const handleRedo = () => document.execCommand("redo");
+    const handleCut = () => document.execCommand("cut");
+    const handleCopy = () => document.execCommand("copy");
+    const handlePaste = () => document.execCommand("paste");
+    const handleSelectAll = () => document.execCommand("selectAll");
+    
+    // Help menu handlers
+    const handleHelpDocs = () => {
+      window.open("https://docs.cortex.dev", "_blank");
+    };
+    
+    // Register all event listeners
+    window.addEventListener("folder:open", handleFolderOpen);
+    window.addEventListener("file:open", handleFileOpen);
+    window.addEventListener("file:new", handleFileNew);
+    window.addEventListener("file:save", handleFileSave);
+    window.addEventListener("file:save-all", handleFileSaveAll);
+    window.addEventListener("file:close", handleFileClose);
+    window.addEventListener("folder:close", handleFolderClose);
+    window.addEventListener("window:new", handleWindowNew);
+    window.addEventListener("view:explorer", handleViewExplorer);
+    window.addEventListener("view:search", handleViewSearch);
+    window.addEventListener("view:git", handleViewGit);
+    window.addEventListener("view:extensions", handleViewExtensions);
+    window.addEventListener("sidebar:toggle", handleSidebarToggle);
+    window.addEventListener("edit:undo", handleUndo);
+    window.addEventListener("edit:redo", handleRedo);
+    window.addEventListener("edit:cut", handleCut);
+    window.addEventListener("edit:copy", handleCopy);
+    window.addEventListener("edit:paste", handlePaste);
+    window.addEventListener("selection:select-all", handleSelectAll);
+    window.addEventListener("help:docs", handleHelpDocs);
+
     onCleanup(() => {
       window.removeEventListener("viewmode:change", handleModeChange as EventListener);
       window.removeEventListener("chat:toggle", handleChatToggle);
+      window.removeEventListener("folder:open", handleFolderOpen);
+      window.removeEventListener("file:open", handleFileOpen);
+      window.removeEventListener("file:new", handleFileNew);
+      window.removeEventListener("file:save", handleFileSave);
+      window.removeEventListener("file:save-all", handleFileSaveAll);
+      window.removeEventListener("file:close", handleFileClose);
+      window.removeEventListener("folder:close", handleFolderClose);
+      window.removeEventListener("window:new", handleWindowNew);
+      window.removeEventListener("view:explorer", handleViewExplorer);
+      window.removeEventListener("view:search", handleViewSearch);
+      window.removeEventListener("view:git", handleViewGit);
+      window.removeEventListener("view:extensions", handleViewExtensions);
+      window.removeEventListener("sidebar:toggle", handleSidebarToggle);
+      window.removeEventListener("edit:undo", handleUndo);
+      window.removeEventListener("edit:redo", handleRedo);
+      window.removeEventListener("edit:cut", handleCut);
+      window.removeEventListener("edit:copy", handleCopy);
+      window.removeEventListener("edit:paste", handlePaste);
+      window.removeEventListener("selection:select-all", handleSelectAll);
+      window.removeEventListener("help:docs", handleHelpDocs);
     });
   });
 
@@ -546,8 +779,9 @@ export function FigmaDesktopLayout(props: ParentProps) {
     if (appWindow) await appWindow.close();
   };
 
-  // Mode change handler
+  // Mode change handler - carousel handles animation automatically
   const handleModeChange = (newMode: ViewMode) => {
+    if (mode() === newMode) return;
     setMode(newMode);
     if (newMode === "vibe") {
       setChatState("home");
@@ -636,10 +870,28 @@ export function FigmaDesktopLayout(props: ParentProps) {
     position: "relative",
   });
 
-  const contentStyle = (): JSX.CSSProperties => ({
-    display: "flex",
+  // Carousel container - clips overflow to show only one page
+  const carouselContainerStyle = (): JSX.CSSProperties => ({
     flex: "1",
     overflow: "hidden",
+    position: "relative",
+  });
+
+  // Carousel slider - holds both pages side by side
+  const carouselSliderStyle = (): JSX.CSSProperties => ({
+    display: "flex",
+    width: "200%",
+    height: "100%",
+    transform: mode() === "ide" ? "translateX(-50%)" : "translateX(0)",
+    transition: "transform 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+  });
+
+  // Each page = 50% of slider = 100% of visible container
+  const carouselPageStyle = (): JSX.CSSProperties => ({
+    width: "50%",
+    height: "100%",
+    display: "flex",
+    "flex-shrink": "0",
   });
 
   // Sidebar as "card" style per Figma design (Rectangle 23503)
@@ -700,148 +952,205 @@ export function FigmaDesktopLayout(props: ParentProps) {
         onMenuSelect={setActiveMenuLabel}
       />
 
-      {/* Main Content Area - Activity Bar + Content + StatusBar always visible */}
+      {/* Main Content Area - Carousel for Vibe/IDE */}
       <main style={mainStyle()}>
-        {/* Activity Bar - 40px width, only in IDE mode */}
-        <Show when={mode() === "ide"}>
-          <FigmaActivityBar
-            activeId={sidebarCollapsed() ? null : sidebarTab()}
-            onItemClick={handleNavItemClick}
-          />
-        </Show>
+        {/* Carousel Container */}
+        <div style={carouselContainerStyle()}>
+          {/* Carousel Slider - slides between Vibe and IDE */}
+          <div style={carouselSliderStyle()}>
+            
+            {/* Page 1: Vibe Mode - 3 Column Layout (Conductor style) */}
+            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--figma-bg-primary, #131217)" }}>
+              {/* Left: Agent Sidebar */}
+              <FigmaAgentSidebar
+                projectName={projectName()}
+                agents={agents()}
+                selectedConversationId={selectedConversationId()}
+                onConversationSelect={(agentId, convId) => {
+                  setSelectedAgentId(agentId);
+                  setSelectedConversationId(convId);
+                }}
+                onAgentToggle={(agentId) => {
+                  setAgents(prev => prev.map(a => 
+                    a.id === agentId ? { ...a, isExpanded: !a.isExpanded } : a
+                  ));
+                }}
+                onNewWorkspace={() => {
+                  // TODO: Create new agent workspace
+                }}
+              />
+              
+              {/* Center: Conversation View */}
+              <FigmaConversationView
+                conversationTitle={
+                  agents().flatMap(a => a.conversations).find(c => c.id === selectedConversationId())?.title || "New Conversation"
+                }
+                branchName={agents().find(a => a.id === selectedAgentId)?.branch}
+                status="in_progress"
+                messages={vibeMessages()}
+                inputValue={chatInput()}
+                onInputChange={setChatInput}
+                onSubmit={handleChatSubmit}
+                isProcessing={isChatProcessing()}
+                modelName="Claude 3.5 Sonnet"
+              />
+              
+              {/* Right: Changes Panel with Terminal */}
+              <FigmaChangesPanel
+                changes={fileChanges()}
+                terminalOutput={terminalOutput()}
+                branchName={projectName()}
+                onFileClick={(path) => {
+                  handleFileSelect(path);
+                }}
+                onRunCommand={(cmd) => {
+                  setTerminalOutput(prev => [...prev, `$ ${cmd}`, "Running..."]);
+                }}
+                onRun={() => {
+                  setTerminalOutput(prev => [...prev, "$ npm run dev", "Starting..."]);
+                }}
+              />
+            </div>
 
-        {/* Content Area */}
-        <div style={contentStyle()}>
-          {/* Sidebar - Only in IDE mode */}
-          <Show when={mode() === "ide" && !sidebarCollapsed()}>
-            <aside style={sidebarStyle()}>
-              {/* Sidebar Content based on active tab */}
-              <Show when={sidebarTab() === "files"}>
-                <Suspense fallback={<SidebarSkeleton />}>
-                  <RealFileExplorer
-                    rootPath={projectPath()}
-                    onFileSelect={handleFileSelect}
+            {/* Page 2: IDE Mode */}
+            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--figma-bg-primary, #131217)" }}>
+              {/* Activity Bar - 40px width */}
+              <FigmaActivityBar
+                activeId={sidebarCollapsed() ? null : sidebarTab()}
+                onItemClick={handleNavItemClick}
+              />
+
+              {/* IDE Content Area */}
+              <div style={{ display: "flex", flex: "1", overflow: "hidden" }}>
+                {/* Sidebar */}
+                <Show when={!sidebarCollapsed()}>
+                  <aside style={sidebarStyle()}>
+                    <Show when={sidebarTab() === "files"}>
+                      <Show 
+                        when={projectPath() && projectPath() !== "."} 
+                        fallback={<EmptyExplorer onOpenFolder={() => window.dispatchEvent(new CustomEvent("folder:open"))} />}
+                      >
+                        <Suspense fallback={<SidebarSkeleton />}>
+                          <RealFileExplorer
+                            rootPath={projectPath()}
+                            onFileSelect={handleFileSelect}
+                          />
+                        </Suspense>
+                      </Show>
+                    </Show>
+                    
+                    <Show when={sidebarTab() === "search"}>
+                      <FigmaSearchPanel />
+                    </Show>
+                    
+                    <Show when={sidebarTab() === "git"}>
+                      <FigmaGitPanel />
+                    </Show>
+                    
+                    <Show when={sidebarTab() === "debug"}>
+                      <FigmaDebugPanel />
+                    </Show>
+                    
+                    <Show when={sidebarTab() === "extensions"}>
+                      <FigmaExtensionsPanel />
+                    </Show>
+                    
+                    <Show when={sidebarTab() === "agents"}>
+                      <Suspense fallback={<SidebarSkeleton />}>
+                        <AgentPanel />
+                      </Suspense>
+                    </Show>
+                    
+                    <Show when={sidebarTab() === "factory"}>
+                      <Suspense fallback={<SidebarSkeleton />}>
+                        <AgentFactory />
+                      </Suspense>
+                    </Show>
+                  </aside>
+
+                  {/* Resize Handle */}
+                  <div
+                    style={{
+                      width: "4px",
+                      cursor: "col-resize",
+                      background: "transparent",
+                      transition: "background 150ms",
+                    }}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setIsResizing(true);
+                      const startX = e.clientX;
+                      const startWidth = sidebarWidth();
+                      
+                      const onMouseMove = (e: MouseEvent) => {
+                        const delta = startX - e.clientX;
+                        setSidebarWidth(Math.max(200, Math.min(600, startWidth - delta)));
+                      };
+                      
+                      const onMouseUp = () => {
+                        setIsResizing(false);
+                        document.removeEventListener("mousemove", onMouseMove);
+                        document.removeEventListener("mouseup", onMouseUp);
+                      };
+                      
+                      document.addEventListener("mousemove", onMouseMove);
+                      document.addEventListener("mouseup", onMouseUp);
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.background = "var(--figma-accent-primary, #BFFF00)";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.background = "transparent";
+                    }}
                   />
-                </Suspense>
-              </Show>
-              
-              <Show when={sidebarTab() === "search"}>
-                <Suspense fallback={<SidebarSkeleton />}>
-                  <SearchSidebar />
-                </Suspense>
-              </Show>
-              
-              <Show when={sidebarTab() === "git"}>
-                <Suspense fallback={<SidebarSkeleton />}>
-                  <GitPanel />
-                </Suspense>
-              </Show>
-              
-              <Show when={sidebarTab() === "debug"}>
-                <Suspense fallback={<SidebarSkeleton />}>
-                  <DebuggerPanel />
-                </Suspense>
-              </Show>
-              
-              <Show when={sidebarTab() === "extensions"}>
-                <Suspense fallback={<SidebarSkeleton />}>
-                  <ExtensionsPanel />
-                </Suspense>
-              </Show>
-              
-              <Show when={sidebarTab() === "agents"}>
-                <Suspense fallback={<SidebarSkeleton />}>
-                  <AgentPanel />
-                </Suspense>
-              </Show>
-              
-              <Show when={sidebarTab() === "factory"}>
-                <Suspense fallback={<SidebarSkeleton />}>
-                  <AgentFactory />
-                </Suspense>
-              </Show>
-            </aside>
+                </Show>
 
-            {/* Resize Handle */}
-            <div
-              style={{
-                width: "4px",
-                cursor: "col-resize",
-                background: "transparent",
-                transition: "background 150ms",
-              }}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                setIsResizing(true);
-                const startX = e.clientX;
-                const startWidth = sidebarWidth();
-                
-                const onMouseMove = (e: MouseEvent) => {
-                  const delta = startX - e.clientX;
-                  setSidebarWidth(Math.max(200, Math.min(600, startWidth - delta)));
-                };
-                
-                const onMouseUp = () => {
-                  setIsResizing(false);
-                  document.removeEventListener("mousemove", onMouseMove);
-                  document.removeEventListener("mouseup", onMouseUp);
-                };
-                
-                document.addEventListener("mousemove", onMouseMove);
-                document.addEventListener("mouseup", onMouseUp);
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.background = "var(--figma-accent-primary, #BFFF00)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.background = "transparent";
-              }}
-            />
-          </Show>
-
-          {/* Main Content: Editor (always shown) */}
-          <div style={editorContainerStyle()}>
-              <Suspense fallback={
-                <div style={{
-                  flex: "1",
-                  display: "flex",
-                  "align-items": "center",
-                  "justify-content": "center",
-                  background: "var(--figma-bg-primary, #131217)",
-                }}>
-                  <div style={{
-                    width: "32px",
-                    height: "32px",
-                    border: "2px solid var(--figma-text-muted)",
-                    "border-top-color": "var(--figma-accent-primary, #BFFF00)",
-                    "border-radius": "50%",
-                    animation: "spin 0.8s linear infinite",
-                  }} />
+                {/* Editor */}
+                <div style={editorContainerStyle()}>
+                  <Suspense fallback={
+                    <div style={{
+                      flex: "1",
+                      display: "flex",
+                      "align-items": "center",
+                      "justify-content": "center",
+                      background: "var(--figma-bg-primary, #131217)",
+                    }}>
+                      <div style={{
+                        width: "32px",
+                        height: "32px",
+                        border: "2px solid var(--figma-text-muted)",
+                        "border-top-color": "var(--figma-accent-primary, #BFFF00)",
+                        "border-radius": "50%",
+                        animation: "spin 0.8s linear infinite",
+                      }} />
+                    </div>
+                  }>
+                    <EditorPanel />
+                  </Suspense>
                 </div>
-              }>
-                <EditorPanel />
-              </Suspense>
+              </div>
+
+              {/* Chat Panel Overlay in IDE mode - only show when expanded */}
+              <Show when={chatState() === "expanded"}>
+                <FigmaChatPanel
+                  state={chatState()}
+                  messages={chatMessages()}
+                  inputValue={chatInput()}
+                  onInputChange={setChatInput}
+                  onSubmit={handleChatSubmit}
+                  isProcessing={isChatProcessing()}
+                  modelName="Claude 3.5 Sonnet"
+                  style={{
+                    position: "absolute",
+                    right: "16px",
+                    bottom: "44px",
+                    "z-index": "100",
+                  }}
+                />
+              </Show>
+            </div>
           </div>
         </div>
-
-        {/* Chat Panel Overlay (IDE mode only, minimized/expanded) */}
-        <Show when={mode() === "ide" && chatState() !== "home"}>
-          <FigmaChatPanel
-            state={chatState()}
-            messages={chatMessages()}
-            inputValue={chatInput()}
-            onInputChange={setChatInput}
-            onSubmit={handleChatSubmit}
-            isProcessing={isChatProcessing()}
-            modelName="Claude 3.5 Sonnet"
-            style={{
-              position: "absolute",
-              right: "16px",
-              bottom: "44px",
-              "z-index": "100",
-            }}
-          />
-        </Show>
       </main>
 
       {/* Route children (dialogs, modals, pages) - only rendered in IDE mode, or always for dialogs */}

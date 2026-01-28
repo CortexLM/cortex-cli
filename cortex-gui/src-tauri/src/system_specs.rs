@@ -129,7 +129,7 @@ fn get_gpu_info() -> Option<String> {
     #[cfg(target_os = "windows")]
     {
         // On Windows, we can try to get GPU info from wmic
-        match std::process::Command::new("wmic")
+        match crate::process_utils::command("wmic")
             .args(["path", "win32_VideoController", "get", "name"])
             .output()
         {
@@ -149,7 +149,7 @@ fn get_gpu_info() -> Option<String> {
     #[cfg(target_os = "macos")]
     {
         // On macOS, use system_profiler
-        match std::process::Command::new("system_profiler")
+        match crate::process_utils::command("system_profiler")
             .args(["SPDisplaysDataType", "-json"])
             .output()
         {
@@ -173,7 +173,7 @@ fn get_gpu_info() -> Option<String> {
     #[cfg(target_os = "linux")]
     {
         // On Linux, try lspci for GPU info
-        match std::process::Command::new("lspci").output() {
+        match crate::process_utils::command("lspci").output() {
             Ok(output) => {
                 let stdout = String::from_utf8_lossy(&output.stdout);
                 stdout

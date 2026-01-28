@@ -86,7 +86,7 @@ impl StdioTransport {
         cwd: Option<&str>,
         env: Option<&std::collections::HashMap<String, String>>,
     ) -> Result<Self> {
-        let mut cmd = TokioCommand::new(command);
+        let mut cmd = crate::process_utils::async_command(command);
         cmd.args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

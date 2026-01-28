@@ -22,10 +22,9 @@ pub async fn terminate_cortex_process(pid: u32, force: bool) -> Result<(), Strin
 
     #[cfg(unix)]
     {
-        use std::process::Command;
-
         let signal = if force { "SIGKILL" } else { "SIGTERM" };
-        let result = Command::new("kill")
+        let _ = signal; // suppress unused warning
+        let result = crate::process_utils::command("kill")
             .args([if force { "-9" } else { "-15" }, &pid.to_string()])
             .output()
             .map_err(|e| format!("Failed to execute kill command: {}", e))?;
@@ -38,14 +37,12 @@ pub async fn terminate_cortex_process(pid: u32, force: bool) -> Result<(), Strin
 
     #[cfg(windows)]
     {
-        use std::process::Command;
-
         let result = if force {
-            Command::new("taskkill")
+            crate::process_utils::command("taskkill")
                 .args(["/F", "/PID", &pid.to_string()])
                 .output()
         } else {
-            Command::new("taskkill")
+            crate::process_utils::command("taskkill")
                 .args(["/PID", &pid.to_string()])
                 .output()
         };

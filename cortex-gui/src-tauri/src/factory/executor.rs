@@ -679,7 +679,7 @@ impl WorkflowExecutor {
         #[cfg(not(target_os = "windows"))]
         let (shell, flag) = ("sh", "-c");
 
-        let mut cmd = Command::new(shell);
+        let mut cmd = crate::process_utils::async_command(shell);
         cmd.arg(flag).arg(command);
         cmd.stdout(Stdio::piped());
         cmd.stderr(Stdio::piped());

@@ -118,7 +118,7 @@ impl WSLManager {
     pub fn is_available() -> bool {
         #[cfg(target_os = "windows")]
         {
-            Command::new("wsl")
+            crate::process_utils::command("wsl")
                 .arg("--status")
                 .output()
                 .map(|output| output.status.success())
@@ -142,7 +142,7 @@ impl WSLManager {
             }
 
             // Run wsl --list --quiet to get distribution names
-            let output = Command::new("wsl")
+            let output = crate::process_utils::command("wsl")
                 .args(["--list", "--quiet"])
                 .output()
                 .map_err(|e| WSLError::ExecutionFailed(e.to_string()))?;
@@ -170,7 +170,7 @@ impl WSLManager {
             );
 
             // Get default distro
-            let default_output = Command::new("wsl")
+            let default_output = crate::process_utils::command("wsl")
                 .args(["--list", "--verbose"])
                 .output()
                 .ok();
@@ -281,7 +281,7 @@ impl WSLManager {
             }
 
             // Get the home directory in WSL
-            let output = Command::new("wsl")
+            let output = crate::process_utils::command("wsl")
                 .args(["-d", distro_name, "--", "echo", "$HOME"])
                 .output()
                 .map_err(|e| WSLError::ExecutionFailed(e.to_string()))?;
@@ -334,7 +334,7 @@ impl WSLManager {
     ) -> Result<WSLCommandResult, WSLError> {
         #[cfg(target_os = "windows")]
         {
-            let mut cmd = Command::new("wsl");
+            let mut cmd = crate::process_utils::command("wsl");
             cmd.args(["-d", distro_name, "--"]);
 
             if let Some(cwd) = working_dir {
@@ -380,7 +380,7 @@ impl WSLManager {
             };
 
             // Use explorer to open the folder
-            Command::new("explorer")
+            crate::process_utils::command("explorer")
                 .arg(&windows_path)
                 .spawn()
                 .map_err(|e| WSLError::ExecutionFailed(e.to_string()))?;

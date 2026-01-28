@@ -32,6 +32,7 @@ mod lsp;
 mod mcp;
 mod notebook;
 mod process;
+mod process_utils;
 mod prompt_store;
 mod remote;
 mod repl;
@@ -1468,6 +1469,14 @@ pub fn run() {
             match event {
                 RunEvent::Ready => {
                     info!("Application ready");
+                }
+                RunEvent::WindowEvent { label, event: tauri::WindowEvent::Destroyed, .. } => {
+                    // Exit app when all windows are closed
+                    let windows = app.webview_windows();
+                    if windows.is_empty() || (windows.len() == 1 && windows.contains_key(&label)) {
+                        info!("All windows closed, exiting application");
+                        app.exit(0);
+                    }
                 }
                 RunEvent::ExitRequested { .. } => {
                     // Set exiting flag to preserve window sessions

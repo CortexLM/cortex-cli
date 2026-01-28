@@ -1675,7 +1675,7 @@ pub async fn fs_reveal_in_explorer(path: String) -> Result<(), String> {
 
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("explorer")
+        crate::process_utils::command("explorer")
             .args(["/select,", &path])
             .spawn()
             .map_err(|e| format!("Failed to open explorer: {}", e))?;
@@ -1683,7 +1683,7 @@ pub async fn fs_reveal_in_explorer(path: String) -> Result<(), String> {
 
     #[cfg(target_os = "macos")]
     {
-        std::process::Command::new("open")
+        crate::process_utils::command("open")
             .args(["-R", &path])
             .spawn()
             .map_err(|e| format!("Failed to open Finder: {}", e))?;
@@ -1696,7 +1696,7 @@ pub async fn fs_reveal_in_explorer(path: String) -> Result<(), String> {
             .map(|p| p.to_string_lossy().to_string())
             .unwrap_or(path.clone());
 
-        std::process::Command::new("xdg-open")
+        crate::process_utils::command("xdg-open")
             .arg(&parent)
             .spawn()
             .map_err(|e| format!("Failed to open file manager: {}", e))?;
@@ -2120,10 +2120,9 @@ fn try_ripgrep_search(
     max_results: usize,
 ) -> Option<ContentSearchResponse> {
     use std::collections::HashMap;
-    use std::process::Command;
 
     // Build the ripgrep command
-    let mut cmd = Command::new("rg");
+    let mut cmd = crate::process_utils::command("rg");
 
     // JSON output for parsing
     cmd.arg("--json");

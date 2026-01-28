@@ -224,8 +224,9 @@ export const FigmaThemeToggle: Component<FigmaThemeToggleProps> = (props) => {
 
 /**
  * FigmaModeToggle - Vibe/IDE mode toggle from Figma design
- * Figma: x:60, y:14, 75×28px pill toggle
- * Text dimensions: "Vibe" 27×17px, "IDE" 22×17px → ~12-13px font
+ * Figma node-id: 0:1712
+ * Container: #1a1b1f with border rgba(255,255,255,0.15), border-radius 8px
+ * Active state: Blue glow effect with sliding animation
  */
 export interface FigmaModeToggleProps {
   mode: "vibe" | "ide";
@@ -242,42 +243,75 @@ export const FigmaModeToggle: Component<FigmaModeToggleProps> = (props) => {
     "style",
   ]);
 
-  // Container: 75×28px with pill shape (border-radius: 14px = half of 28px height)
+  // Container style from Figma
   const containerStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "align-items": "center",
-    width: "75px",
-    height: "28px",
-    background: "var(--figma-bg-tertiary, #262626)",
-    "border-radius": "14px", // Pill shape (half of height)
+    position: "relative",
+    background: "#1a1b1f",
+    border: "1px solid rgba(255, 255, 255, 0.15)",
+    "border-radius": "8px",
     padding: "5px 8px",
-    gap: "2px",
+    gap: "8px",
     ...local.style,
   });
 
-  // Label style: 12px font per Figma text dimensions
-  const labelStyle = (isActive: boolean): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-    "font-size": "12px", // Per Figma: ~27px width for "Vibe" suggests 12px font
-    "font-weight": isActive ? "500" : "400",
-    color: isActive
-      ? "var(--figma-text-primary, #FFFFFF)"
-      : "var(--figma-text-muted, #808080)",
+  // Sliding indicator - moves behind active text
+  const indicatorStyle = (): JSX.CSSProperties => ({
+    position: "absolute",
+    height: "18px",
+    "border-radius": "4px",
+    transition: "all 250ms cubic-bezier(0.4, 0, 0.2, 1)",
+    "pointer-events": "none",
+    ...(local.mode === "ide" ? {
+      // IDE active - blue glow, positioned over IDE text
+      left: "calc(8px + 30px + 8px)", // padding + vibe width + gap
+      width: "28px",
+      background: "linear-gradient(180deg, rgba(97, 147, 255, 0.2) 21.21%, rgba(0, 48, 111, 0.2) 75.67%)",
+      border: "1px solid #90a3ff",
+      "box-shadow": "0px 0px 3px 0px rgba(144, 181, 255, 0.25), 0px 0px 25px 0px rgba(144, 181, 255, 0.25), inset 0px -4.5px 5px -4px #90afff, inset 0px -10px 12px -8px #90aaff, inset 0px -20px 30px -12px #0033ff, inset 0px 0px 5px 1px #90d4ff, inset 0px 0px 12px 0px #90c4ff, inset 0px 0px 30px 0px #0095ff",
+    } : {
+      // Vibe active - green glow, positioned over Vibe text
+      left: "8px", // just padding
+      width: "34px",
+      background: "linear-gradient(180deg, rgba(191, 255, 0, 0.2) 21.21%, rgba(48, 111, 0, 0.2) 75.67%)",
+      border: "1px solid #b2ff22",
+      "box-shadow": "0px 0px 3px 0px rgba(178, 255, 34, 0.25), 0px 0px 25px 0px rgba(178, 255, 34, 0.25), inset 0px -4.5px 5px -4px #b2ff22, inset 0px -10px 12px -8px #a8f520, inset 0px 0px 5px 1px #c4ff44",
+    }),
+  });
+
+  // Fixed text style - position doesn't change
+  const textStyle = (isVibe: boolean): JSX.CSSProperties => ({
+    "font-family": "'Inter', sans-serif",
+    "font-size": "14px",
+    "font-weight": "400",
+    "line-height": "18px",
     cursor: "pointer",
-    transition: "color var(--figma-transition-normal, 150ms ease)",
-    "line-height": "17px",
+    transition: "color 200ms ease",
+    "z-index": "1",
+    width: isVibe ? "30px" : "24px",
+    "text-align": "center",
+    color: isVibe
+      ? (local.mode === "vibe" ? "#d4ff88" : "#747577")
+      : (local.mode === "ide" ? "#9ccfff" : "#747577"),
   });
 
   return (
     <div class={local.class} style={containerStyle()} {...others}>
-      <span
-        style={labelStyle(local.mode === "vibe")}
+      {/* Sliding indicator */}
+      <div style={indicatorStyle()} />
+      
+      {/* Vibe text - fixed position */}
+      <span 
+        style={textStyle(true)} 
         onClick={() => local.onChange?.("vibe")}
       >
         Vibe
       </span>
-      <span
-        style={labelStyle(local.mode === "ide")}
+
+      {/* IDE text - fixed position */}
+      <span 
+        style={textStyle(false)} 
         onClick={() => local.onChange?.("ide")}
       >
         IDE

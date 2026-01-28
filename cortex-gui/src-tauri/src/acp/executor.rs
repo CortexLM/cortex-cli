@@ -120,7 +120,7 @@ async fn execute_command(
     let program = parts[0];
     let args: Vec<&str> = parts[1..].to_vec();
 
-    let mut cmd = Command::new(program);
+    let mut cmd = crate::process_utils::async_command(program);
     cmd.args(&args);
     cmd.stdin(Stdio::piped());
     cmd.stdout(Stdio::piped());
@@ -368,7 +368,7 @@ async fn execute_shell_command(
         .map(String::from)
         .or_else(|| sandbox.working_directory.clone());
 
-    let mut cmd = Command::new(command);
+    let mut cmd = crate::process_utils::async_command(command);
     cmd.args(&args);
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());

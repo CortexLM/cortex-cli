@@ -6,11 +6,13 @@ use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::Path;
-use std::process::Command;
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 use tauri::Emitter;
 use tracing::{error, info, warn};
+
+use crate::process_utils;
+use std::process::Command;
 
 // ============================================================================
 // Git Command Timeout Configuration
@@ -99,7 +101,7 @@ fn run_git_command_with_timeout(
 
 /// Execute a git command with timeout and return output (convenience function)
 fn git_command_with_timeout(args: &[&str], cwd: &Path) -> Result<std::process::Output, String> {
-    let mut cmd = Command::new("git");
+    let mut cmd = process_utils::command("git");
     cmd.args(args).current_dir(cwd);
     run_git_command_with_timeout(cmd, get_git_timeout())
 }
@@ -110,7 +112,7 @@ fn git_command_with_timeout_env(
     cwd: &Path,
     env_vars: &[(&str, &str)],
 ) -> Result<std::process::Output, String> {
-    let mut cmd = Command::new("git");
+    let mut cmd = process_utils::command("git");
     cmd.args(args).current_dir(cwd);
     for (key, value) in env_vars {
         cmd.env(key, value);
@@ -129,7 +131,7 @@ fn git_command_with_timeout_stdin(
     let timeout = get_git_timeout();
     let cmd_str = format!("git {:?}", args);
 
-    let mut child = Command::new("git")
+    let mut child = process_utils::command("git")
         .args(args)
         .current_dir(cwd)
         .stdin(std::process::Stdio::piped())
@@ -4571,7 +4573,7 @@ async fn git_clone_internal(
         );
 
         // Spawn git clone process
-        let mut child = Command::new("git")
+        let mut child = process_utils::command("git")
             .args(&args)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

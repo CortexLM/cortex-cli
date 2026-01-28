@@ -250,7 +250,7 @@ async fn discover_js_tests(path: &PathBuf, patterns: &[String]) -> Result<Vec<Te
 
 /// Discover Rust tests using cargo test --list
 async fn discover_cargo_tests(path: &PathBuf) -> Result<Vec<TestItem>, String> {
-    let output = TokioCommand::new("cargo")
+    let output = crate::process_utils::async_command("cargo")
         .args(["test", "--", "--list"])
         .current_dir(path)
         .output()
@@ -288,7 +288,7 @@ async fn discover_cargo_tests(path: &PathBuf) -> Result<Vec<TestItem>, String> {
 
 /// Discover Python tests using pytest --collect-only
 async fn discover_pytest_tests(path: &PathBuf) -> Result<Vec<TestItem>, String> {
-    let output = TokioCommand::new("pytest")
+    let output = crate::process_utils::async_command("pytest")
         .args(["--collect-only", "-q"])
         .current_dir(path)
         .output()
@@ -360,7 +360,7 @@ pub async fn testing_run(
         _ => return Err("Unknown framework".to_string()),
     };
 
-    let output = TokioCommand::new(command)
+    let output = crate::process_utils::async_command(command)
         .args(&args)
         .current_dir(&path)
         .output()
@@ -826,7 +826,7 @@ pub async fn testing_coverage(
     };
 
     // Run coverage command
-    let output = TokioCommand::new(command)
+    let output = crate::process_utils::async_command(command)
         .args(&args)
         .current_dir(&path_buf)
         .output()
@@ -1319,7 +1319,7 @@ pub async fn testing_run_single_test(
     let start_time = std::time::Instant::now();
 
     // Execute the command
-    let output = TokioCommand::new(&program)
+    let output = crate::process_utils::async_command(&program)
         .args(&args)
         .current_dir(&project_dir)
         .output()
@@ -1763,7 +1763,7 @@ pub async fn testing_run_streaming(
 
     // Spawn test process with streaming output
     tokio::spawn(async move {
-        let mut child = match TokioCommand::new(program)
+        let mut child = match crate::process_utils::async_command(program)
             .args(&args)
             .current_dir(&path)
             .stdout(Stdio::piped())

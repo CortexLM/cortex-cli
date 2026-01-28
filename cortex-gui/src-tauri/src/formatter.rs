@@ -6,8 +6,9 @@
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use tokio::process::Command;
 use tracing::{debug, error, info};
+
+use crate::process_utils;
 
 /// Supported formatter types
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -212,7 +213,7 @@ async fn check_prettier_available(
     working_dir: Option<&Path>,
 ) -> (bool, Option<String>, Option<String>) {
     // Try npx prettier first (project-local)
-    let npx_result = Command::new(if cfg!(windows) { "npx.cmd" } else { "npx" })
+    let npx_result = process_utils::async_command(if cfg!(windows) { "npx.cmd" } else { "npx" })
         .args(["prettier", "--version"])
         .current_dir(working_dir.unwrap_or(Path::new(".")))
         .stdout(Stdio::piped())
@@ -228,7 +229,7 @@ async fn check_prettier_available(
     }
 
     // Try global prettier
-    let global_result = Command::new(if cfg!(windows) {
+    let global_result = process_utils::async_command(if cfg!(windows) {
         "prettier.cmd"
     } else {
         "prettier"
@@ -384,7 +385,7 @@ async fn format_with_prettier(
     debug!("Running prettier with args: {:?}", args);
 
     // Run prettier via npx
-    let mut child = Command::new(if cfg!(windows) { "npx.cmd" } else { "npx" })
+    let mut child = process_utils::async_command(if cfg!(windows) { "npx.cmd" } else { "npx" })
         .args(&args)
         .current_dir(work_dir)
         .stdin(Stdio::piped())
@@ -439,7 +440,7 @@ async fn format_with_prettier(
 
 /// Format content using rustfmt
 async fn format_with_rustfmt(content: &str, _file_path: &Path) -> Result<FormatResult, String> {
-    let mut child = Command::new("rustfmt")
+    let mut child = process_utils::async_command("rustfmt")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -479,7 +480,7 @@ async fn format_with_rustfmt(content: &str, _file_path: &Path) -> Result<FormatR
 
 /// Format content using black (Python)
 async fn format_with_black(content: &str, _file_path: &Path) -> Result<FormatResult, String> {
-    let mut child = Command::new("black")
+    let mut child = process_utils::async_command("black")
         .args(["-", "--quiet"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -520,7 +521,7 @@ async fn format_with_black(content: &str, _file_path: &Path) -> Result<FormatRes
 
 /// Format content using gofmt
 async fn format_with_gofmt(content: &str, _file_path: &Path) -> Result<FormatResult, String> {
-    let mut child = Command::new("gofmt")
+    let mut child = process_utils::async_command("gofmt")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -560,7 +561,7 @@ async fn format_with_gofmt(content: &str, _file_path: &Path) -> Result<FormatRes
 
 /// Format content using clang-format (C/C++/ObjC)
 async fn format_with_clang_format(content: &str, file_path: &Path) -> Result<FormatResult, String> {
-    let mut child = Command::new("clang-format")
+    let mut child = process_utils::async_command("clang-format")
         .args(["--style=file", "--fallback-style=LLVM", "--assume-filename"])
         .arg(file_path.to_string_lossy().to_string())
         .stdin(Stdio::piped())
@@ -608,7 +609,7 @@ async fn format_with_biome(
 ) -> Result<FormatResult, String> {
     let work_dir = working_dir.unwrap_or(Path::new("."));
 
-    let mut child = Command::new(if cfg!(windows) { "npx.cmd" } else { "npx" })
+    let mut child = process_utils::async_command(if cfg!(windows) { "npx.cmd" } else { "npx" })
         .args([
             "@biomejs/biome",
             "format",
@@ -655,7 +656,7 @@ async fn format_with_biome(
 
 /// Format content using Deno (JavaScript/TypeScript/Markdown/JSON)
 async fn format_with_deno(content: &str, file_path: &Path) -> Result<FormatResult, String> {
-    let mut child = Command::new("deno")
+    let mut child = process_utils::async_command("deno")
         .args(["fmt", "-", "--ext"])
         .arg(
             file_path
@@ -848,7 +849,7 @@ pub async fn formatter_check_available(
     });
 
     // Check rustfmt
-    let rustfmt_result = Command::new("rustfmt")
+    let rustfmt_result = process_utils::async_command("rustfmt")
         .arg("--version")
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -882,7 +883,7 @@ pub async fn formatter_check_available(
     }
 
     // Check black
-    let black_result = Command::new("black")
+    let black_result = process_utils::async_command("black")
         .arg("--version")
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -916,7 +917,7 @@ pub async fn formatter_check_available(
     }
 
     // Check gofmt
-    let gofmt_result = Command::new("gofmt")
+    let gofmt_result = process_utils::async_command("gofmt")
         .arg("-h") // gofmt doesn't have --version, use -h
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
@@ -936,7 +937,7 @@ pub async fn formatter_check_available(
     });
 
     // Check biome
-    let biome_result = Command::new(if cfg!(windows) { "npx.cmd" } else { "npx" })
+    let biome_result = process_utils::async_command(if cfg!(windows) { "npx.cmd" } else { "npx" })
         .args(["@biomejs/biome", "--version"])
         .current_dir(work_dir.unwrap_or(Path::new(".")))
         .stdout(Stdio::piped())
@@ -971,7 +972,7 @@ pub async fn formatter_check_available(
     }
 
     // Check clang-format
-    let clang_format_result = Command::new("clang-format")
+    let clang_format_result = process_utils::async_command("clang-format")
         .arg("--version")
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -1005,7 +1006,7 @@ pub async fn formatter_check_available(
     }
 
     // Check deno
-    let deno_result = Command::new("deno")
+    let deno_result = process_utils::async_command("deno")
         .arg("--version")
         .stdout(Stdio::piped())
         .stderr(Stdio::null())

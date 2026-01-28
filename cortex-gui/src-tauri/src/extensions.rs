@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Stdio};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager};
 use tracing::{error, info, warn};
@@ -500,7 +500,7 @@ impl ExtensionHost {
             ));
         }
 
-        let mut child = Command::new("node")
+        let mut child = crate::process_utils::command("node")
             .arg(host_script)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -1219,7 +1219,7 @@ async fn clone_extension_from_git(
     let target_dir = target_dir.to_path_buf();
 
     tokio::task::spawn_blocking(move || {
-        let output = std::process::Command::new("git")
+        let output = crate::process_utils::command("git")
             .args([
                 "clone",
                 "--depth",

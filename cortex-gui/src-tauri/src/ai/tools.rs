@@ -304,7 +304,7 @@ impl Tool for RunCommandTool {
             .get("timeout_ms")
             .and_then(|v| v.as_u64())
             .unwrap_or(30000);
-        let mut c = Command::new(cmd);
+        let mut c = crate::process_utils::async_command(cmd);
         c.args(&cmd_args)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());

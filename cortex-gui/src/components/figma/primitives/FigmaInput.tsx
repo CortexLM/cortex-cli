@@ -216,18 +216,18 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     "style",
   ]);
 
-  // Container: 697×127px per Figma - VISIBLE CARD with dark background
+  // Container: Figma node 0:341 - #1a1b1f bg, border rgba(255,255,255,0.15), rounded 16px
   const containerStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "flex-direction": "column",
     width: "100%",
-    "max-width": "697px", // Figma exact
+    "max-width": "697px",
     "min-width": "345px",
-    padding: "24px", // (127 - 14 - 32 - gaps) / 2 ≈ 24px vertical padding
-    background: "#262626", // Visible card background per Figma screenshot
-    "border-radius": "16px", // Figma: rounded-rectangle with 16px radius
-    border: "1px solid rgba(255,255,255,0.1)",
-    gap: "24px", // Gap between input row and action bar
+    padding: "24px",
+    background: "#1a1b1f", // Figma: Prompt Input Background
+    "border-radius": "16px",
+    border: "1px solid rgba(255, 255, 255, 0.15)",
+    gap: "24px",
     ...local.style,
   });
 
@@ -251,21 +251,20 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     "line-height": "14px",
   });
 
-  // Send button: 32×32px per Figma
+  // Send button: Figma node 0:355 - 32×32px, #b2ff22 bg, rounded 16px
   const sendButtonStyle = (): JSX.CSSProperties => ({
     width: "32px",
     height: "32px",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    background: local.isProcessing
-      ? "var(--figma-error, #EF4444)"
-      : "var(--figma-accent-primary, #BFFF00)",
-    "border-radius": "var(--figma-radius-sm, 4px)",
-    border: "none",
+    background: local.isProcessing ? "#EF4444" : "#b2ff22",
+    "border-radius": "16px", // Figma: fully rounded
+    border: "1px solid rgba(255, 255, 255, 0.16)",
     cursor: "pointer",
     "flex-shrink": "0",
-    transition: "background var(--figma-transition-fast, 100ms ease)",
+    transition: "background 100ms ease",
+    padding: "8px",
   });
 
   const actionBarStyle = (): JSX.CSSProperties => ({
@@ -294,6 +293,7 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     transition: "color var(--figma-transition-fast, 100ms ease)",
   });
 
+  // Model selector: Figma node 0:352 - #747577 text, 14px
   const modelSelectorStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "align-items": "center",
@@ -302,8 +302,8 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     background: "transparent",
     border: "none",
     cursor: "pointer",
-    color: "var(--figma-text-secondary, #A0A0A0)",
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    color: "#747577",
+    "font-family": "'Inter', sans-serif",
     "font-size": "14px",
   });
 
@@ -334,11 +334,17 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
           onInput={(e) => local.onChange?.(e.currentTarget.value)}
           onKeyDown={handleKeyDown}
         />
+        {/* Send button: Figma node 0:355 */}
         <button style={sendButtonStyle()} onClick={handleSubmit}>
-          <FigmaIcon
-            name={local.isProcessing ? "stop" : "send"}
-            size={16}
-            color={local.isProcessing ? "#FFFFFF" : "#0D0D0D"}
+          <img 
+            src="/assets/send-icon.svg" 
+            alt="Send" 
+            style={{ 
+              width: "16px", 
+              height: "16px", 
+              transform: "rotate(180deg)",
+              filter: local.isProcessing ? "invert(1)" : "none",
+            }} 
           />
         </button>
       </div>
@@ -346,24 +352,26 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
       {/* Action Bar */}
       <div style={actionBarStyle()}>
         <div style={leftActionsStyle()}>
+          {/* Plus icon: Figma node 0:345 */}
           <button style={actionButtonStyle()} onClick={local.onPlusClick}>
-            <FigmaIcon name="plus" size={24} />
+            <FigmaIcon name="plus" size={20} color="#747577" />
           </button>
+          {/* Upload icon: Figma node 0:346 */}
           <button style={actionButtonStyle()} onClick={local.onUploadClick}>
-            <FigmaIcon name="upload" size={24} />
+            <FigmaIcon name="upload" size={20} color="#747577" />
           </button>
         </div>
 
+        {/* Model selector: Figma nodes 0:352, 0:353 */}
         <button style={modelSelectorStyle()} onClick={local.onModelClick}>
-          <FigmaIcon name="chevron-left" size={16} />
-          <span>{local.modelName || "claude-opus-4.5"}</span>
-          <Show when={local.modelIcon}>
-            <img
-              src={local.modelIcon}
-              alt="Model"
-              style={{ width: "16px", height: "16px", "border-radius": "2px" }}
-            />
-          </Show>
+          {/* Claude icon */}
+          <img 
+            src="/assets/claude-logo.svg" 
+            alt="" 
+            style={{ width: "16px", height: "16px" }} 
+          />
+          <span>{local.modelName || "Claude 3.5 Sonnet"}</span>
+          <FigmaIcon name="chevron-down" size={16} color="#747577" />
         </button>
       </div>
     </div>

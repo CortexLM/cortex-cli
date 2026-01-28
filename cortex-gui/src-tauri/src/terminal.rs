@@ -1100,10 +1100,8 @@ pub async fn list_listening_ports() -> Result<Vec<PortProcess>, String> {
 
 #[cfg(target_os = "windows")]
 fn get_process_on_port_windows(port: u16) -> Result<Option<PortProcess>, String> {
-    use std::process::Command;
-
     // Use netstat to find the process
-    let output = Command::new("netstat")
+    let output = crate::process_utils::command("netstat")
         .args(["-ano", "-p", "TCP"])
         .output()
         .map_err(|e| format!("Failed to run netstat: {}", e))?;
@@ -1144,7 +1142,7 @@ fn get_process_on_port_windows(port: u16) -> Result<Option<PortProcess>, String>
     }
 
     // Also check UDP
-    let output = Command::new("netstat")
+    let output = crate::process_utils::command("netstat")
         .args(["-ano", "-p", "UDP"])
         .output()
         .map_err(|e| format!("Failed to run netstat: {}", e))?;
@@ -1189,7 +1187,7 @@ fn get_process_info_windows(pid: u32) -> (String, String, String) {
     use std::process::Command;
 
     // Get process name using tasklist
-    let output = Command::new("tasklist")
+    let output = crate::process_utils::command("tasklist")
         .args(["/FI", &format!("PID eq {}", pid), "/FO", "CSV", "/NH"])
         .output();
 
@@ -1209,7 +1207,7 @@ fn get_process_info_windows(pid: u32) -> (String, String, String) {
     };
 
     // Try to get command line using wmic
-    let cmd_output = Command::new("wmic")
+    let cmd_output = crate::process_utils::command("wmic")
         .args([
             "process",
             "where",
@@ -1248,7 +1246,7 @@ fn list_listening_ports_windows() -> Result<Vec<PortProcess>, String> {
     let mut seen_ports: HashMap<u16, bool> = HashMap::new();
 
     // TCP listening ports
-    let output = Command::new("netstat")
+    let output = crate::process_utils::command("netstat")
         .args(["-ano", "-p", "TCP"])
         .output()
         .map_err(|e| format!("Failed to run netstat: {}", e))?;
@@ -1301,7 +1299,7 @@ fn get_process_on_port_unix(port: u16, _platform: &str) -> Result<Option<PortPro
     use std::process::Command;
 
     // Use lsof to find the process
-    let output = Command::new("lsof")
+    let output = crate::process_utils::command("lsof")
         .args(["-i", &format!(":{}", port), "-P", "-n"])
         .output()
         .map_err(|e| format!("Failed to run lsof: {}", e))?;
@@ -1331,7 +1329,7 @@ fn get_process_on_port_unix(port: u16, _platform: &str) -> Result<Option<PortPro
             };
 
             // Get full command line
-            let cmd_output = Command::new("ps")
+            let cmd_output = crate::process_utils::command("ps")
                 .args(["-p", &pid.to_string(), "-o", "command="])
                 .output();
 
@@ -1365,7 +1363,7 @@ fn list_listening_ports_unix(_platform: &str) -> Result<Vec<PortProcess>, String
     let mut seen_ports: HashMap<u16, bool> = HashMap::new();
 
     // Use lsof to list all listening ports
-    let output = Command::new("lsof")
+    let output = crate::process_utils::command("lsof")
         .args(["-i", "-P", "-n", "-sTCP:LISTEN"])
         .output()
         .map_err(|e| format!("Failed to run lsof: {}", e))?;
@@ -1395,7 +1393,7 @@ fn list_listening_ports_unix(_platform: &str) -> Result<Vec<PortProcess>, String
             seen_ports.insert(port, true);
 
             // Get full command line
-            let cmd_output = Command::new("ps")
+            let cmd_output = crate::process_utils::command("ps")
                 .args(["-p", &pid.to_string(), "-o", "command="])
                 .output();
 
@@ -1431,7 +1429,7 @@ fn kill_process_tree(pid: u32) -> Result<(), String> {
         use std::process::Command;
 
         // Use taskkill with /T to kill process tree
-        let output = Command::new("taskkill")
+        let output = crate::process_utils::command("taskkill")
             .args(["/F", "/T", "/PID", &pid.to_string()])
             .output()
             .map_err(|e| format!("Failed to run taskkill: {}", e))?;
@@ -1459,17 +1457,17 @@ fn kill_process_tree(pid: u32) -> Result<(), String> {
         let pgid = pid.to_string();
 
         // Try to kill the process group first (will kill all children)
-        let _ = Command::new("kill").args(["-TERM", "-", &pgid]).output();
+        let _ = crate::process_utils::command("kill").args(["-TERM", "-", &pgid]).output();
 
         // Also kill the process directly
-        let _ = Command::new("kill").args(["-TERM", &pgid]).output();
+        let _ = crate::process_utils::command("kill").args(["-TERM", &pgid]).output();
 
         // Wait briefly for processes to terminate
         std::thread::sleep(std::time::Duration::from_millis(100));
 
         // Force kill if still running
-        let _ = Command::new("kill").args(["-KILL", "-", &pgid]).output();
-        let _ = Command::new("kill").args(["-KILL", &pgid]).output();
+        let _ = crate::process_utils::command("kill").args(["-KILL", "-", &pgid]).output();
+        let _ = crate::process_utils::command("kill").args(["-KILL", &pgid]).output();
 
         Ok(())
     }
@@ -1481,7 +1479,7 @@ fn kill_process_by_pid(pid: u32) -> Result<(), String> {
     {
         use std::process::Command;
 
-        let output = Command::new("taskkill")
+        let output = crate::process_utils::command("taskkill")
             .args(["/F", "/PID", &pid.to_string()])
             .output()
             .map_err(|e| format!("Failed to run taskkill: {}", e))?;
@@ -1499,7 +1497,7 @@ fn kill_process_by_pid(pid: u32) -> Result<(), String> {
         use std::process::Command;
 
         // Try SIGTERM first
-        let output = Command::new("kill")
+        let output = crate::process_utils::command("kill")
             .args(["-15", &pid.to_string()])
             .output()
             .map_err(|e| format!("Failed to run kill: {}", e))?;
@@ -1509,19 +1507,19 @@ fn kill_process_by_pid(pid: u32) -> Result<(), String> {
             std::thread::sleep(std::time::Duration::from_millis(500));
 
             // Check if process still exists
-            let check = Command::new("kill").args(["-0", &pid.to_string()]).output();
+            let check = crate::process_utils::command("kill").args(["-0", &pid.to_string()]).output();
 
             if let Ok(out) = check {
                 if out.status.success() {
                     // Process still running, use SIGKILL
-                    let _ = Command::new("kill").args(["-9", &pid.to_string()]).output();
+                    let _ = crate::process_utils::command("kill").args(["-9", &pid.to_string()]).output();
                 }
             }
 
             Ok(())
         } else {
             // Try SIGKILL as fallback
-            let output = Command::new("kill")
+            let output = crate::process_utils::command("kill")
                 .args(["-9", &pid.to_string()])
                 .output()
                 .map_err(|e| format!("Failed to run kill -9: {}", e))?;

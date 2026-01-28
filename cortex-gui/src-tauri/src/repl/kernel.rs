@@ -68,9 +68,9 @@ impl KernelManager {
 
     fn check_executable(name: &str) -> Option<String> {
         #[cfg(windows)]
-        let check_cmd = Command::new("where").arg(name).output();
+        let check_cmd = crate::process_utils::command("where").arg(name).output();
         #[cfg(not(windows))]
-        let check_cmd = Command::new("which").arg(name).output();
+        let check_cmd = crate::process_utils::command("which").arg(name).output();
 
         match check_cmd {
             Ok(output) if output.status.success() => String::from_utf8(output.stdout)
@@ -134,7 +134,7 @@ impl KernelManager {
             .as_ref()
             .ok_or("Python executable not found")?;
 
-        let mut child = Command::new(executable)
+        let mut child = crate::process_utils::command(executable)
             .args(["-u", "-i", "-q"])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -200,7 +200,7 @@ impl KernelManager {
             .as_ref()
             .ok_or("Node executable not found")?;
 
-        let mut child = Command::new(executable)
+        let mut child = crate::process_utils::command(executable)
             .args(["--interactive"])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

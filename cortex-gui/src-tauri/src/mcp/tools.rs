@@ -363,7 +363,7 @@ async fn capture_linux_screenshot<R: Runtime>(
     use std::process::Command;
 
     // Try gnome-screenshot first (most common on GNOME desktops)
-    if let Ok(status) = Command::new("gnome-screenshot")
+    if let Ok(status) = crate::process_utils::command("gnome-screenshot")
         .args(["-w", "-f", output_path])
         .status()
     {
@@ -373,21 +373,21 @@ async fn capture_linux_screenshot<R: Runtime>(
     }
 
     // Try scrot (common lightweight option)
-    if let Ok(status) = Command::new("scrot").args(["-u", output_path]).status() {
+    if let Ok(status) = crate::process_utils::command("scrot").args(["-u", output_path]).status() {
         if status.success() {
             return Ok(());
         }
     }
 
     // Try maim (another common option) - capture full screen since we can't get window handle
-    if let Ok(status) = Command::new("maim").args([output_path]).status() {
+    if let Ok(status) = crate::process_utils::command("maim").args([output_path]).status() {
         if status.success() {
             return Ok(());
         }
     }
 
     // Try import from ImageMagick
-    if let Ok(status) = Command::new("import")
+    if let Ok(status) = crate::process_utils::command("import")
         .args(["-window", "root", output_path])
         .status()
     {
@@ -397,7 +397,7 @@ async fn capture_linux_screenshot<R: Runtime>(
     }
 
     // Try spectacle (KDE)
-    if let Ok(status) = Command::new("spectacle")
+    if let Ok(status) = crate::process_utils::command("spectacle")
         .args(["-b", "-n", "-o", output_path])
         .status()
     {

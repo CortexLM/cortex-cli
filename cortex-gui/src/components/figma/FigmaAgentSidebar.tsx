@@ -1,0 +1,278 @@
+/**
+ * FigmaAgentSidebar - Agent Factory Tree for Vibe mode
+ * Shows hierarchical view of agents and their conversations
+ */
+
+import { Component, For, Show, createSignal, JSX } from "solid-js";
+
+export interface Conversation {
+  id: string;
+  title: string;
+  status: "active" | "completed" | "error";
+  changesCount?: number;
+}
+
+export interface Agent {
+  id: string;
+  name: string;
+  branch: string;
+  status: "running" | "idle" | "completed" | "error";
+  conversations: Conversation[];
+  isExpanded?: boolean;
+}
+
+export interface FigmaAgentSidebarProps {
+  projectName?: string;
+  agents: Agent[];
+  selectedConversationId?: string;
+  onConversationSelect?: (agentId: string, conversationId: string) => void;
+  onAgentToggle?: (agentId: string) => void;
+  onNewWorkspace?: () => void;
+  class?: string;
+  style?: JSX.CSSProperties;
+}
+
+export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
+  const containerStyle = (): JSX.CSSProperties => ({
+    width: "240px",
+    height: "100%",
+    background: "#131217",
+    "border-right": "1px solid rgba(255,255,255,0.08)",
+    display: "flex",
+    "flex-direction": "column",
+    overflow: "hidden",
+    ...props.style,
+  });
+
+  const headerStyle = (): JSX.CSSProperties => ({
+    padding: "12px 16px",
+    display: "flex",
+    "align-items": "center",
+    gap: "8px",
+    "border-bottom": "1px solid rgba(255,255,255,0.08)",
+  });
+
+  const projectIconStyle = (): JSX.CSSProperties => ({
+    width: "20px",
+    height: "20px",
+    background: "#1a1b1f",
+    "border-radius": "4px",
+    display: "flex",
+    "align-items": "center",
+    "justify-content": "center",
+    "font-size": "12px",
+  });
+
+  const projectNameStyle = (): JSX.CSSProperties => ({
+    flex: "1",
+    "font-family": "'Inter', sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    color: "#ffffff",
+    overflow: "hidden",
+    "text-overflow": "ellipsis",
+    "white-space": "nowrap",
+  });
+
+  const treeContainerStyle = (): JSX.CSSProperties => ({
+    flex: "1",
+    overflow: "auto",
+    padding: "8px 0",
+  });
+
+  const agentItemStyle = (isActive: boolean): JSX.CSSProperties => ({
+    display: "flex",
+    "align-items": "center",
+    gap: "8px",
+    padding: "8px 16px",
+    cursor: "pointer",
+    background: isActive ? "rgba(178,255,34,0.1)" : "transparent",
+    transition: "background 100ms",
+  });
+
+  const agentIconStyle = (status: Agent["status"]): JSX.CSSProperties => ({
+    width: "18px",
+    height: "18px",
+    "border-radius": "4px",
+    display: "flex",
+    "align-items": "center",
+    "justify-content": "center",
+    "font-size": "10px",
+    background: status === "running" ? "#b2ff22" : 
+                status === "error" ? "#ef4444" : 
+                status === "completed" ? "#22c55e" : "#1a1b1f",
+    color: status === "running" || status === "completed" ? "#000" : "#fff",
+  });
+
+  const agentNameStyle = (): JSX.CSSProperties => ({
+    flex: "1",
+    "font-family": "'Inter', sans-serif",
+    "font-size": "13px",
+    color: "#ffffff",
+    overflow: "hidden",
+    "text-overflow": "ellipsis",
+    "white-space": "nowrap",
+  });
+
+  const branchBadgeStyle = (): JSX.CSSProperties => ({
+    "font-family": "'JetBrains Mono', monospace",
+    "font-size": "10px",
+    color: "#747577",
+    background: "#1a1b1f",
+    padding: "2px 6px",
+    "border-radius": "4px",
+  });
+
+  const conversationItemStyle = (isSelected: boolean): JSX.CSSProperties => ({
+    display: "flex",
+    "align-items": "center",
+    gap: "8px",
+    padding: "6px 16px 6px 40px",
+    cursor: "pointer",
+    background: isSelected ? "rgba(178,255,34,0.15)" : "transparent",
+    "border-left": isSelected ? "2px solid #b2ff22" : "2px solid transparent",
+    transition: "all 100ms",
+  });
+
+  const conversationIconStyle = (status: Conversation["status"]): JSX.CSSProperties => ({
+    width: "14px",
+    height: "14px",
+    display: "flex",
+    "align-items": "center",
+    "justify-content": "center",
+    "font-size": "10px",
+    color: status === "error" ? "#ef4444" : 
+           status === "completed" ? "#22c55e" : "#747577",
+  });
+
+  const conversationTitleStyle = (): JSX.CSSProperties => ({
+    flex: "1",
+    "font-family": "'Inter', sans-serif",
+    "font-size": "12px",
+    color: "#b0b0b0",
+    overflow: "hidden",
+    "text-overflow": "ellipsis",
+    "white-space": "nowrap",
+  });
+
+  const changesBadgeStyle = (): JSX.CSSProperties => ({
+    "font-family": "'JetBrains Mono', monospace",
+    "font-size": "10px",
+    color: "#b2ff22",
+    background: "rgba(178,255,34,0.15)",
+    padding: "1px 4px",
+    "border-radius": "3px",
+  });
+
+  const newWorkspaceStyle = (): JSX.CSSProperties => ({
+    display: "flex",
+    "align-items": "center",
+    gap: "8px",
+    padding: "8px 16px",
+    cursor: "pointer",
+    color: "#747577",
+    "font-family": "'Inter', sans-serif",
+    "font-size": "13px",
+    transition: "color 100ms",
+  });
+
+  const chevronStyle = (isExpanded: boolean): JSX.CSSProperties => ({
+    width: "12px",
+    height: "12px",
+    display: "flex",
+    "align-items": "center",
+    "justify-content": "center",
+    transition: "transform 150ms",
+    transform: isExpanded ? "rotate(90deg)" : "rotate(0deg)",
+    color: "#747577",
+  });
+
+  return (
+    <div class={props.class} style={containerStyle()}>
+      {/* Header */}
+      <div style={headerStyle()}>
+        <div style={projectIconStyle()}>🏠</div>
+        <span style={projectNameStyle()}>{props.projectName || "Home"}</span>
+      </div>
+
+      {/* Agent Tree */}
+      <div style={treeContainerStyle()}>
+        <For each={props.agents}>
+          {(agent) => (
+            <>
+              {/* Agent Item */}
+              <div
+                style={agentItemStyle(false)}
+                onClick={() => props.onAgentToggle?.(agent.id)}
+                onMouseEnter={(e) => {
+                  if (!agent.isExpanded) {
+                    (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!agent.isExpanded) {
+                    (e.currentTarget as HTMLElement).style.background = "transparent";
+                  }
+                }}
+              >
+                <div style={chevronStyle(agent.isExpanded || false)}>
+                  <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor">
+                    <path d="M2 1L6 4L2 7V1Z" />
+                  </svg>
+                </div>
+                <div style={agentIconStyle(agent.status)}>🤖</div>
+                <span style={agentNameStyle()}>{agent.name}</span>
+                <span style={branchBadgeStyle()}>{agent.branch}</span>
+              </div>
+
+              {/* Conversations */}
+              <Show when={agent.isExpanded}>
+                <For each={agent.conversations}>
+                  {(conv) => (
+                    <div
+                      style={conversationItemStyle(props.selectedConversationId === conv.id)}
+                      onClick={() => props.onConversationSelect?.(agent.id, conv.id)}
+                      onMouseEnter={(e) => {
+                        if (props.selectedConversationId !== conv.id) {
+                          (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.03)";
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (props.selectedConversationId !== conv.id) {
+                          (e.currentTarget as HTMLElement).style.background = "transparent";
+                        }
+                      }}
+                    >
+                      <div style={conversationIconStyle(conv.status)}>💬</div>
+                      <span style={conversationTitleStyle()}>{conv.title}</span>
+                      <Show when={conv.changesCount && conv.changesCount > 0}>
+                        <span style={changesBadgeStyle()}>+{conv.changesCount}</span>
+                      </Show>
+                    </div>
+                  )}
+                </For>
+              </Show>
+            </>
+          )}
+        </For>
+
+        {/* New Workspace Button */}
+        <div
+          style={newWorkspaceStyle()}
+          onClick={props.onNewWorkspace}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.color = "#ffffff";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.color = "#747577";
+          }}
+        >
+          <span>+</span>
+          <span>New workspace</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default FigmaAgentSidebar;

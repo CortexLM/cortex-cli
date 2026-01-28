@@ -227,12 +227,12 @@ async fn run_single_task(
 
     // Build the command
     let mut cmd = if cfg!(target_os = "windows") {
-        let mut c = Command::new("cmd");
+        let mut c = crate::process_utils::async_command("cmd");
         c.arg("/C")
             .arg(format!("{} {}", command, task.args.join(" ")));
         c
     } else {
-        let mut c = Command::new("sh");
+        let mut c = crate::process_utils::async_command("sh");
         c.arg("-c")
             .arg(format!("{} {}", command, task.args.join(" ")));
         c

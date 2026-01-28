@@ -82,11 +82,8 @@ if ('requestIdleCallback' in window) {
 // Pages are lazy-loaded to reduce initial bundle size.
 // Each page chunk is loaded on-demand when the route is accessed.
 
-// Home page - routing hub that redirects to welcome or session
+// Home page - routing hub that redirects to session
 const Home = lazy(() => import("./pages/Home"));
-
-// Welcome page - shown when no project is open (OpenCode-style)
-const Welcome = lazy(() => import("./pages/Welcome"));
 
 // Session page - only loaded when user navigates to a session
 // Uses dynamic import with explicit chunk name for better caching
@@ -170,14 +167,7 @@ requestAnimationFrame(() => {
 render(
   () => (
     <Router root={AppShell}>
-      {/* Welcome page - standalone without IDE Layout */}
-      <Route path="/welcome" component={() => (
-        <Suspense fallback={<MinimalFallback />}>
-          <Welcome />
-        </Suspense>
-      )} />
-      
-      {/* Main routes with full IDE Layout */}
+      {/* All routes use FigmaDesktopLayout */}
       <Route path="*all" component={(props) => (
         <Suspense fallback={<MinimalFallback />}>
           <Layout>{props.children}</Layout>
@@ -185,6 +175,7 @@ render(
       )}>
         <Route path="/" component={Home} />
         <Route path="/index.html" component={Home} />
+        <Route path="/welcome" component={Home} />
         <Route path="/session/:id?" component={Session} />
       </Route>
     </Router>
