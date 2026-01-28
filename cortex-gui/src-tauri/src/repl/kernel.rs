@@ -380,6 +380,14 @@ impl KernelManager {
         self.kernels.values().map(|k| k.info.clone()).collect()
     }
 
+    /// Shutdown all running kernels
+    pub fn shutdown_all(&mut self) {
+        let kernel_ids: Vec<String> = self.kernels.keys().cloned().collect();
+        for kernel_id in kernel_ids {
+            let _ = self.shutdown(&kernel_id);
+        }
+    }
+
     /// Get variables from a Python kernel
     pub fn get_variables(&mut self, kernel_id: &str) -> Result<Vec<Variable>, String> {
         let kernel = self
