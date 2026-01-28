@@ -135,71 +135,8 @@ impl Transport for StdioTransport {
     }
 }
 
-/// HTTP transport for remote MCP servers
-pub struct HttpTransport {
-    endpoint: String,
-    headers: HashMap<String, String>,
-    client: reqwest::blocking::Client,
-}
-
-impl HttpTransport {
-    pub fn new(endpoint: &str, headers: HashMap<String, String>) -> Result<Self> {
-        let client = reqwest::blocking::Client::builder()
-            .timeout(std::time::Duration::from_secs(60))
-            .build()
-            .context("Failed to create HTTP client")?;
-
-        Ok(Self {
-            endpoint: endpoint.to_string(),
-            headers,
-            client,
-        })
-    }
-}
-
-impl Transport for HttpTransport {
-    fn send(&mut self, _message: &str) -> Result<()> {
-        // HTTP transport requires request/response pattern, not separate send/receive.
-        // Use the `request()` method instead for HTTP transport.
-        Err(anyhow!(
-            "HttpTransport does not support separate send(). Use request() method instead."
-        ))
-    }
-
-    fn receive(&mut self) -> Result<String> {
-        // HTTP transport requires request/response pattern, not separate send/receive.
-        // Use the `request()` method instead for HTTP transport.
-        Err(anyhow!(
-            "HttpTransport does not support separate receive(). Use request() method instead."
-        ))
-    }
-}
-
-impl HttpTransport {
-    /// Make an HTTP request to the MCP server
-    pub fn request(&self, message: &str) -> Result<String> {
-        let mut request = self
-            .client
-            .post(&self.endpoint)
-            .header("Content-Type", "application/json");
-
-        for (key, value) in &self.headers {
-            request = request.header(key, value);
-        }
-
-        let response = request
-            .body(message.to_string())
-            .send()
-            .context("HTTP request failed")?;
-
-        let status = response.status();
-        if !status.is_success() {
-            return Err(anyhow::anyhow!("HTTP error: {}", status));
-        }
-
-        response.text().context("Failed to read response body")
-    }
-}
+// Note: Blocking HttpTransport has been removed in favor of AsyncHttpTransport
+// All HTTP communication should use the async variant to avoid blocking the Tauri runtime
 
 /// Async stdio transport for use with Tokio
 pub struct AsyncStdioTransport {
