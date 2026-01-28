@@ -73,7 +73,6 @@ use crate::runner::card_handler::CardHandler;
 use crate::runner::terminal::CortexTerminal;
 use crate::session::{
     CortexSession, ExportFormat, StoredToolCall, default_export_filename, export_session,
-    export_to_file,
 };
 use crate::views::tool_call::{ToolStatus, format_result_summary};
 use crate::views::{ApprovalView, QuestionClickZones, QuestionHit, QuestionPromptView};
@@ -5091,13 +5090,13 @@ impl EventLoop {
                         if let Some(fmt) = format {
                             match fmt.as_str() {
                                 "md" | "markdown" => {
-                                    let _ = self.handle_export(ExportFormat::Markdown);
+                                    let _ = self.handle_export(ExportFormat::Markdown).await;
                                 }
                                 "json" => {
-                                    let _ = self.handle_export(ExportFormat::Json);
+                                    let _ = self.handle_export(ExportFormat::Json).await;
                                 }
                                 "txt" | "text" => {
-                                    let _ = self.handle_export(ExportFormat::Text);
+                                    let _ = self.handle_export(ExportFormat::Text).await;
                                 }
                                 _ => {
                                     self.app_state
@@ -5206,7 +5205,7 @@ impl EventLoop {
                 self.handle_session_info();
             }
             "sessions:list" => {
-                self.handle_sessions_list();
+                self.handle_sessions_list().await;
             }
             "undo" => {
                 self.handle_undo().await;
@@ -5223,13 +5222,13 @@ impl EventLoop {
 
             // === EXPORT COMMANDS ===
             "export:markdown" => {
-                self.handle_export(ExportFormat::Markdown)?;
+                self.handle_export(ExportFormat::Markdown).await?;
             }
             "export:json" => {
-                self.handle_export(ExportFormat::Json)?;
+                self.handle_export(ExportFormat::Json).await?;
             }
             "export:text" => {
-                self.handle_export(ExportFormat::Text)?;
+                self.handle_export(ExportFormat::Text).await?;
             }
 
             // === FILE/CONTEXT COMMANDS ===
@@ -5268,15 +5267,15 @@ impl EventLoop {
                 self.handle_config_list();
             }
             "config:reload" => {
-                self.handle_config_reload();
+                self.handle_config_reload().await;
             }
 
             // === CUSTOM COMMANDS ===
             "commands:list" => {
-                self.handle_commands_list();
+                self.handle_commands_list().await;
             }
             "agents:list" => {
-                self.handle_agents_list();
+                self.handle_agents_list().await;
             }
             "init" => {
                 self.handle_init(false);
@@ -5300,9 +5299,9 @@ impl EventLoop {
                 } else if let Some(pattern) = cmd.strip_prefix("search:") {
                     self.handle_search(pattern).await;
                 } else if let Some(path) = cmd.strip_prefix("ls:") {
-                    self.handle_ls(path);
+                    self.handle_ls(path).await;
                 } else if let Some(path) = cmd.strip_prefix("tree:") {
-                    self.handle_tree(path);
+                    self.handle_tree(path).await;
                 } else if let Some(item) = cmd.strip_prefix("mention:") {
                     self.handle_mention(item);
                 } else if let Some(paths) = cmd.strip_prefix("images:add:") {
@@ -6466,14 +6465,29 @@ impl EventLoop {
         }
     }
 
-    /// Lists recent sessions.
-    fn handle_sessions_list(&mut self) {
-        match CortexSession::list_recent(10) {
-            Ok(sessions) => {
+    /// Lists recent sessions (async to avoid blocking the TUI).
+    async fn handle_sessions_list(&mut self) {
+        // Show loading indicator
+        self.add_system_message("Loading sessions...");
+
+        // Get current session ID for comparison
+        let current_id = self.cortex_session.as_ref().map(|s| s.id().to_string());
+
+        // Spawn blocking task for filesystem I/O
+        let result = tokio::task::spawn_blocking(move || CortexSession::list_recent(10)).await;
+
+        match result {
+            Ok(Ok(sessions)) => {
+                // Remove loading message by replacing it
+                if let Some(last_msg) = self.app_state.messages.last_mut() {
+                    if last_msg.content == "Loading sessions..." {
+                        self.app_state.messages.pop();
+                    }
+                }
+
                 if sessions.is_empty() {
                     self.add_system_message("No saved sessions found.");
                 } else {
-                    let current_id = self.cortex_session.as_ref().map(|s| s.id().to_string());
                     let mut output = format!("Recent Sessions ({}):\n", sessions.len());
 
                     for session in &sessions {
@@ -6502,41 +6516,86 @@ impl EventLoop {
                     self.add_system_message(&output);
                 }
             }
+            Ok(Err(e)) => {
+                // Remove loading message
+                if let Some(last_msg) = self.app_state.messages.last_mut() {
+                    if last_msg.content == "Loading sessions..." {
+                        self.app_state.messages.pop();
+                    }
+                }
+                self.add_system_message(&format!("Failed to list sessions: {}", e));
+            }
             Err(e) => {
+                // Remove loading message
+                if let Some(last_msg) = self.app_state.messages.last_mut() {
+                    if last_msg.content == "Loading sessions..." {
+                        self.app_state.messages.pop();
+                    }
+                }
                 self.add_system_message(&format!("Failed to list sessions: {}", e));
             }
         }
     }
 
-    /// Exports the current session to the specified format.
-    fn handle_export(&mut self, format: ExportFormat) -> Result<()> {
-        if let Some(ref session) = self.cortex_session {
-            let filename = default_export_filename(session, format);
-            let export_dir = dirs::document_dir()
-                .or_else(dirs::home_dir)
-                .unwrap_or_else(|| std::path::PathBuf::from("."));
-            let export_path = export_dir.join(&filename);
-
-            match export_to_file(session, format, &export_path) {
-                Ok(()) => {
-                    tracing::info!(
-                        path = %export_path.display(),
-                        format = %format.name(),
-                        "Session exported successfully"
-                    );
-                    self.add_system_message(&format!(
-                        "Session exported as {} to:\n{}",
-                        format.name(),
-                        export_path.display()
-                    ));
-                }
-                Err(e) => {
-                    tracing::error!(error = %e, "Export failed");
-                    self.add_system_message(&format!("Export failed: {}", e));
-                }
-            }
-        } else {
+    /// Exports the current session to the specified format (async to avoid blocking the TUI).
+    async fn handle_export(&mut self, format: ExportFormat) -> Result<()> {
+        let Some(session) = &self.cortex_session else {
             self.add_system_message("No active session to export.");
+            return Ok(());
+        };
+
+        // Generate filename and export content synchronously (fast, just string formatting)
+        let filename = default_export_filename(session, format);
+        let content = match export_session(session, format) {
+            Ok(c) => c,
+            Err(e) => {
+                self.add_system_message(&format!("Export failed: {}", e));
+                return Ok(());
+            }
+        };
+
+        let export_dir = dirs::document_dir()
+            .or_else(dirs::home_dir)
+            .unwrap_or_else(|| std::path::PathBuf::from("."));
+        let export_path = export_dir.join(&filename);
+
+        // Show loading indicator
+        self.add_system_message(&format!("Exporting session as {}...", format.name()));
+
+        let export_path_clone = export_path.clone();
+
+        // Spawn blocking task for filesystem I/O only
+        let result = tokio::task::spawn_blocking(move || std::fs::write(&export_path_clone, content))
+            .await;
+
+        // Remove loading message
+        if let Some(last_msg) = self.app_state.messages.last() {
+            if last_msg.content.starts_with("Exporting session as") {
+                self.app_state.messages.pop();
+            }
+        }
+
+        match result {
+            Ok(Ok(())) => {
+                tracing::info!(
+                    path = %export_path.display(),
+                    format = %format.name(),
+                    "Session exported successfully"
+                );
+                self.add_system_message(&format!(
+                    "Session exported as {} to:\n{}",
+                    format.name(),
+                    export_path.display()
+                ));
+            }
+            Ok(Err(e)) => {
+                tracing::error!(error = %e, "Export failed");
+                self.add_system_message(&format!("Export failed: {}", e));
+            }
+            Err(e) => {
+                tracing::error!(error = %e, "Export task failed");
+                self.add_system_message(&format!("Export failed: {}", e));
+            }
         }
 
         Ok(())
@@ -7393,13 +7452,13 @@ impl EventLoop {
                     }
                     "export" => match item_id.as_str() {
                         "markdown" => {
-                            let _ = self.handle_export(ExportFormat::Markdown);
+                            let _ = self.handle_export(ExportFormat::Markdown).await;
                         }
                         "json" => {
-                            let _ = self.handle_export(ExportFormat::Json);
+                            let _ = self.handle_export(ExportFormat::Json).await;
                         }
                         "txt" => {
-                            let _ = self.handle_export(ExportFormat::Text);
+                            let _ = self.handle_export(ExportFormat::Text).await;
                         }
                         _ => {}
                     },
@@ -8073,53 +8132,82 @@ impl EventLoop {
     async fn handle_search(&mut self, pattern: &str) {
         use std::process::Command;
 
-        self.add_system_message(&format!("Searching for: {}", pattern));
+        // Show loading indicator
+        self.add_system_message(&format!("Searching for: {}...", pattern));
+        let pattern_owned = pattern.to_string();
 
-        // Try ripgrep first, fall back to grep
-        let result = Command::new("rg")
-            .args(["--max-count", "20", "--line-number", pattern])
-            .output()
-            .or_else(|_| {
-                Command::new("grep")
-                    .args(["-rn", "--max-count=20", pattern, "."])
-                    .output()
-            });
+        // Spawn blocking task for process execution (Command::new().output() is blocking)
+        let result = tokio::task::spawn_blocking(move || -> Result<String, String> {
+            // Try ripgrep first, fall back to grep
+            let output = Command::new("rg")
+                .args(["--max-count", "20", "--line-number", &pattern_owned])
+                .output()
+                .or_else(|_| {
+                    Command::new("grep")
+                        .args(["-rn", "--max-count=20", &pattern_owned, "."])
+                        .output()
+                });
+
+            match output {
+                Ok(output) => {
+                    if output.status.success() {
+                        let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+                        if stdout.is_empty() {
+                            Err("No matches found.".to_string())
+                        } else {
+                            let lines: Vec<&str> = stdout.lines().take(20).collect();
+                            let mut msg = format!("Search results for '{}':\n\n", pattern_owned);
+                            for line in lines {
+                                msg.push_str(line);
+                                msg.push('\n');
+                            }
+                            Ok(msg)
+                        }
+                    } else {
+                        Err("No matches found.".to_string())
+                    }
+                }
+                Err(_) => Err("Search failed. Neither 'rg' nor 'grep' available.".to_string()),
+            }
+        })
+        .await;
+
+        // Remove loading message
+        if let Some(last_msg) = self.app_state.messages.last() {
+            if last_msg.content.starts_with("Searching for:") {
+                self.app_state.messages.pop();
+            }
+        }
 
         match result {
-            Ok(output) => {
-                if output.status.success() {
-                    let stdout = String::from_utf8_lossy(&output.stdout);
-                    if stdout.is_empty() {
-                        self.add_system_message("No matches found.");
-                    } else {
-                        let lines: Vec<&str> = stdout.lines().take(20).collect();
-                        let mut msg = format!("Search results for '{}':\n\n", pattern);
-                        for line in lines {
-                            msg.push_str(line);
-                            msg.push('\n');
-                        }
-                        self.add_system_message(&msg);
-                    }
-                } else {
-                    self.add_system_message("No matches found.");
-                }
+            Ok(Ok(msg)) => {
+                self.add_system_message(&msg);
             }
-            Err(_) => {
-                self.add_system_message("Search failed. Neither 'rg' nor 'grep' available.");
+            Ok(Err(msg)) => {
+                self.add_system_message(&msg);
+            }
+            Err(e) => {
+                self.add_system_message(&format!("Search failed: {}", e));
             }
         }
     }
 
-    /// Handles the /ls command - lists directory contents.
-    fn handle_ls(&mut self, path: &str) {
+    /// Handles the /ls command - lists directory contents (async to avoid blocking the TUI).
+    async fn handle_ls(&mut self, path: &str) {
         let target_path = if path.is_empty() || path == "." {
             std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."))
         } else {
             std::path::PathBuf::from(path)
         };
 
-        match std::fs::read_dir(&target_path) {
-            Ok(entries) => {
+        // Show loading indicator
+        self.add_system_message("Loading directory contents...");
+        let display_path = target_path.display().to_string();
+
+        // Spawn blocking task for filesystem I/O
+        let result = tokio::task::spawn_blocking(
+            move || -> Result<(Vec<String>, Vec<String>), std::io::Error> {
+                let entries = std::fs::read_dir(&target_path)?;
                 let mut dirs = Vec::new();
                 let mut files = Vec::new();
 
@@ -8134,8 +8222,21 @@ impl EventLoop {
 
                 dirs.sort();
                 files.sort();
+                Ok((dirs, files))
+            },
+        )
+        .await;
 
-                let mut output = format!("Contents of {}:\n\n", target_path.display());
+        // Remove loading message
+        if let Some(last_msg) = self.app_state.messages.last() {
+            if last_msg.content == "Loading directory contents..." {
+                self.app_state.messages.pop();
+            }
+        }
+
+        match result {
+            Ok(Ok((dirs, files))) => {
+                let mut output = format!("Contents of {}:\n\n", display_path);
 
                 if !dirs.is_empty() {
                     output.push_str("Directories:\n");
@@ -8163,72 +8264,99 @@ impl EventLoop {
 
                 self.add_system_message(&output);
             }
+            Ok(Err(e)) => {
+                self.add_system_message(&format!("Failed to list directory: {}", e));
+            }
             Err(e) => {
                 self.add_system_message(&format!("Failed to list directory: {}", e));
             }
         }
     }
 
-    /// Handles the /tree command - shows directory tree.
-    fn handle_tree(&mut self, path: &str) {
+    /// Handles the /tree command - shows directory tree (async to avoid blocking the TUI).
+    async fn handle_tree(&mut self, path: &str) {
         let target_path = if path.is_empty() || path == "." {
             std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."))
         } else {
             std::path::PathBuf::from(path)
         };
 
-        fn build_tree(
-            path: &std::path::Path,
-            prefix: &str,
-            depth: usize,
-            max_depth: usize,
-        ) -> String {
-            if depth > max_depth {
-                return String::new();
-            }
+        // Show loading indicator
+        self.add_system_message("Loading directory tree...");
+        let display_path = target_path.display().to_string();
 
-            let mut result = String::new();
+        // Spawn blocking task for filesystem I/O
+        let result = tokio::task::spawn_blocking(move || -> String {
+            fn build_tree(
+                path: &std::path::Path,
+                prefix: &str,
+                depth: usize,
+                max_depth: usize,
+            ) -> String {
+                if depth > max_depth {
+                    return String::new();
+                }
 
-            if let Ok(entries) = std::fs::read_dir(path) {
-                let mut items: Vec<_> = entries.flatten().collect();
-                items.sort_by_key(|e| e.file_name());
+                let mut result = String::new();
 
-                let count = items.len();
-                for (i, entry) in items.into_iter().enumerate() {
-                    let is_last = i == count - 1;
-                    let connector = if is_last { "└── " } else { "├── " };
-                    let name = entry.file_name().to_string_lossy().to_string();
+                if let Ok(entries) = std::fs::read_dir(path) {
+                    let mut items: Vec<_> = entries.flatten().collect();
+                    items.sort_by_key(|e| e.file_name());
 
-                    let is_dir = entry.file_type().map(|t| t.is_dir()).unwrap_or(false);
-                    let display_name = if is_dir { format!("{}/", name) } else { name };
+                    let count = items.len();
+                    for (i, entry) in items.into_iter().enumerate() {
+                        let is_last = i == count - 1;
+                        let connector = if is_last { "└── " } else { "├── " };
+                        let name = entry.file_name().to_string_lossy().to_string();
 
-                    result.push_str(&format!("{}{}{}\n", prefix, connector, display_name));
+                        let is_dir = entry.file_type().map(|t| t.is_dir()).unwrap_or(false);
+                        let display_name = if is_dir { format!("{}/", name) } else { name };
 
-                    if is_dir && depth < max_depth {
-                        let new_prefix =
-                            format!("{}{}", prefix, if is_last { "    " } else { "│   " });
-                        result.push_str(&build_tree(
-                            &entry.path(),
-                            &new_prefix,
-                            depth + 1,
-                            max_depth,
-                        ));
+                        result.push_str(&format!("{}{}{}\n", prefix, connector, display_name));
+
+                        if is_dir && depth < max_depth {
+                            let new_prefix =
+                                format!("{}{}", prefix, if is_last { "    " } else { "│   " });
+                            result.push_str(&build_tree(
+                                &entry.path(),
+                                &new_prefix,
+                                depth + 1,
+                                max_depth,
+                            ));
+                        }
                     }
                 }
+
+                result
             }
 
-            result
+            let mut output = format!("{}\n", target_path.display());
+            output.push_str(&build_tree(&target_path, "", 0, 3));
+
+            if output.lines().count() > 100 {
+                let truncated: String = output.lines().take(100).collect::<Vec<_>>().join("\n");
+                output = format!("{}\n... (truncated, showing first 100 entries)", truncated);
+            }
+
+            output
+        })
+        .await;
+
+        // Remove loading message
+        if let Some(last_msg) = self.app_state.messages.last() {
+            if last_msg.content == "Loading directory tree..." {
+                self.app_state.messages.pop();
+            }
         }
 
-        let mut output = format!("{}\n", target_path.display());
-        output.push_str(&build_tree(&target_path, "", 0, 3));
-
-        if output.lines().count() > 100 {
-            let truncated: String = output.lines().take(100).collect::<Vec<_>>().join("\n");
-            output = format!("{}\n... (truncated, showing first 100 entries)", truncated);
+        match result {
+            Ok(output) => {
+                self.add_system_message(&output);
+            }
+            Err(e) => {
+                self.add_system_message(&format!("Failed to build directory tree: {}", e));
+            }
         }
-
-        self.add_system_message(&output);
     }
 
     /// Handles the /mention command - adds a file or symbol reference.
@@ -8431,17 +8559,38 @@ impl EventLoop {
     // CUSTOM COMMANDS HANDLERS
     // ========================================================================
 
-    /// Handles the /commands command - lists all custom commands.
-    fn handle_commands_list(&mut self) {
+    /// Handles the /commands command - lists all custom commands (async to avoid blocking the TUI).
+    async fn handle_commands_list(&mut self) {
         use cortex_commands::builtin::CommandsCommand;
 
-        let cwd = std::env::current_dir().ok();
-        let cmd = CommandsCommand::new();
+        // Show loading indicator
+        self.add_system_message("Loading commands...");
 
-        match cmd.execute(cwd.as_deref()) {
-            Ok(result) => {
-                let output = cmd.format_result(&result);
+        let cwd = std::env::current_dir().ok();
+
+        // Spawn blocking task for filesystem I/O
+        let result = tokio::task::spawn_blocking(move || {
+            let cmd = CommandsCommand::new();
+            match cmd.execute(cwd.as_deref()) {
+                Ok(result) => Ok(cmd.format_result(&result)),
+                Err(e) => Err(format!("Failed to list commands: {}", e)),
+            }
+        })
+        .await;
+
+        // Remove loading message
+        if let Some(last_msg) = self.app_state.messages.last() {
+            if last_msg.content == "Loading commands..." {
+                self.app_state.messages.pop();
+            }
+        }
+
+        match result {
+            Ok(Ok(output)) => {
                 self.add_system_message(&output);
+            }
+            Ok(Err(e)) => {
+                self.add_system_message(&e);
             }
             Err(e) => {
                 self.add_system_message(&format!("Failed to list commands: {}", e));
@@ -8449,17 +8598,37 @@ impl EventLoop {
         }
     }
 
-    /// Handles the /agents command - lists all custom agents.
-    fn handle_agents_list(&mut self) {
+    /// Handles the /agents command - lists all custom agents (async to avoid blocking the TUI).
+    async fn handle_agents_list(&mut self) {
         use cortex_commands::builtin::AgentsCommand;
 
-        let cwd = std::env::current_dir().ok();
-        let cmd = AgentsCommand::new();
+        // Show loading indicator
+        self.add_system_message("Loading agents...");
 
-        match cmd.execute(cwd.as_deref()) {
-            Ok(result) => {
-                let output = cmd.format_result(&result);
+        // Run the blocking command execution in a separate thread
+        let result = tokio::task::spawn_blocking(move || {
+            let cwd = std::env::current_dir().ok();
+            let cmd = AgentsCommand::new();
+            match cmd.execute(cwd.as_deref()) {
+                Ok(result) => Ok(cmd.format_result(&result)),
+                Err(e) => Err(format!("Failed to list agents: {}", e)),
+            }
+        })
+        .await;
+
+        // Remove loading message
+        if let Some(last_msg) = self.app_state.messages.last() {
+            if last_msg.content == "Loading agents..." {
+                self.app_state.messages.pop();
+            }
+        }
+
+        match result {
+            Ok(Ok(output)) => {
                 self.add_system_message(&output);
+            }
+            Ok(Err(e)) => {
+                self.add_system_message(&e);
             }
             Err(e) => {
                 self.add_system_message(&format!("Failed to list agents: {}", e));
@@ -8642,11 +8811,25 @@ impl EventLoop {
     }
 
     /// Handles the /reload-config command - reloads configuration from disk (#2806).
-    fn handle_config_reload(&mut self) {
+    /// Async to avoid blocking the TUI during file I/O.
+    async fn handle_config_reload(&mut self) {
         use crate::providers::config::CortexConfig;
 
-        match CortexConfig::load() {
-            Ok(config) => {
+        // Show loading indicator
+        self.add_system_message("Reloading configuration...");
+
+        // Spawn blocking task for filesystem I/O
+        let result = tokio::task::spawn_blocking(move || CortexConfig::load()).await;
+
+        // Remove loading message
+        if let Some(last_msg) = self.app_state.messages.last() {
+            if last_msg.content == "Reloading configuration..." {
+                self.app_state.messages.pop();
+            }
+        }
+
+        match result {
+            Ok(Ok(config)) => {
                 // Update app state with reloaded config values
                 self.app_state.model = config.default_model.clone();
                 self.app_state.provider = config.default_provider.clone();
@@ -8662,6 +8845,9 @@ impl EventLoop {
                     "Configuration reloaded from disk.\n\n\
                      Note: Some settings may require a restart to take full effect.",
                 );
+            }
+            Ok(Err(e)) => {
+                self.add_system_message(&format!("Failed to reload config: {}", e));
             }
             Err(e) => {
                 self.add_system_message(&format!("Failed to reload config: {}", e));
