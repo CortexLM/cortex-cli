@@ -1,27 +1,34 @@
 //! Terminal utilities for the Cortex CLI.
 //!
-//! Provides color detection, terminal capability checks, and ANSI formatting.
+//! Provides color detection, terminal capability checks, ANSI formatting,
+//! and safe output functions that handle broken pipes gracefully.
+//!
+//! This module centralizes all terminal-related functionality to avoid
+//! duplication across command modules.
 
-use std::io::IsTerminal;
+use std::io::{self, IsTerminal, Write};
 
 /// Terminal colors for CLI output.
+///
+/// Provides cross-platform terminal color codes with automatic detection
+/// of terminal capabilities and respect for the NO_COLOR standard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TermColor {
-    /// Red color (errors)
+    /// Red color (errors, dangerous operations)
     Red,
-    /// Green color (success)
+    /// Green color (success, safe operations)
     Green,
-    /// Yellow color (warnings)
+    /// Yellow color (warnings, caution)
     Yellow,
-    /// Blue color (info)
+    /// Blue color (info, file operations)
     Blue,
-    /// Magenta color (highlights)
+    /// Magenta color (highlights, special items)
     Magenta,
-    /// Cyan color (accents)
+    /// Cyan color (accents, secondary info)
     Cyan,
-    /// White color (neutral)
+    /// White color (neutral, default text)
     White,
-    /// Reset to default
+    /// Reset to default terminal color
     Default,
 }
 
@@ -51,9 +58,35 @@ impl TermColor {
         }
     }
 
+    /// Get ANSI code only if colors should be shown on stderr.
+    #[inline]
+    pub fn code_if_tty_stderr(&self) -> &'static str {
+        if should_use_colors_stderr() {
+            self.ansi_code()
+        } else {
+            ""
+        }
+    }
+
     /// Format a string with this color, respecting terminal settings.
+    #[inline]
     pub fn format(&self, text: &str) -> String {
         if should_use_colors() {
+            format!(
+                "{}{}{}",
+                self.ansi_code(),
+                text,
+                TermColor::Default.ansi_code()
+            )
+        } else {
+            text.to_string()
+        }
+    }
+
+    /// Format a string with this color for stderr output.
+    #[inline]
+    pub fn format_stderr(&self, text: &str) -> String {
+        if should_use_colors_stderr() {
             format!(
                 "{}{}{}",
                 self.ansi_code(),
@@ -213,6 +246,148 @@ pub fn format_size(bytes: u64) -> String {
         format!("{:.1} KB", bytes as f64 / KB as f64)
     } else {
         format!("{} bytes", bytes)
+    }
+}
+
+// ============================================================================
+// Safe Output Functions (Handle broken pipe gracefully - Issue #1989)
+// ============================================================================
+
+/// Safely prints to stdout, ignoring broken pipe errors.
+///
+/// This prevents crashes when output is piped to commands like `head`
+/// that close their input stream early.
+///
+/// Returns `Ok(true)` if printed successfully, `Ok(false)` if pipe was closed.
+#[inline]
+pub fn safe_print(s: &str) -> io::Result<bool> {
+    match write!(io::stdout(), "{}", s) {
+        Ok(()) => match io::stdout().flush() {
+            Ok(()) => Ok(true),
+            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+            Err(e) => Err(e),
+        },
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+/// Safely prints a line to stdout, ignoring broken pipe errors.
+///
+/// This prevents crashes when output is piped to commands like `head`
+/// that close their input stream early.
+///
+/// Returns `Ok(true)` if printed successfully, `Ok(false)` if pipe was closed.
+#[inline]
+pub fn safe_println(s: &str) -> io::Result<bool> {
+    match writeln!(io::stdout(), "{}", s) {
+        Ok(()) => match io::stdout().flush() {
+            Ok(()) => Ok(true),
+            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+            Err(e) => Err(e),
+        },
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+/// Safely prints an empty line to stdout, ignoring broken pipe errors.
+#[inline]
+pub fn safe_println_empty() -> io::Result<bool> {
+    match writeln!(io::stdout()) {
+        Ok(()) => Ok(true),
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+/// Safely prints to stderr, ignoring broken pipe errors.
+#[inline]
+pub fn safe_eprint(s: &str) -> io::Result<bool> {
+    match write!(io::stderr(), "{}", s) {
+        Ok(()) => match io::stderr().flush() {
+            Ok(()) => Ok(true),
+            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+            Err(e) => Err(e),
+        },
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+/// Safely prints a line to stderr, ignoring broken pipe errors.
+#[inline]
+pub fn safe_eprintln(s: &str) -> io::Result<bool> {
+    match writeln!(io::stderr(), "{}", s) {
+        Ok(()) => match io::stderr().flush() {
+            Ok(()) => Ok(true),
+            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+            Err(e) => Err(e),
+        },
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+// ============================================================================
+// Tool Display Helpers (Centralized from run_cmd and exec_cmd)
+// ============================================================================
+
+/// Tool display information for formatted output.
+#[derive(Debug, Clone, Copy)]
+pub struct ToolDisplay {
+    /// Display name for the tool
+    pub name: &'static str,
+    /// Color to use for this tool type
+    pub color: TermColor,
+}
+
+/// Get standardized display information for a tool by name.
+///
+/// Returns consistent color coding and display names for tool calls
+/// across all CLI commands.
+pub fn get_tool_display(tool_name: &str) -> ToolDisplay {
+    match tool_name.to_lowercase().as_str() {
+        "todowrite" | "todoread" => ToolDisplay {
+            name: "Todo",
+            color: TermColor::Yellow,
+        },
+        "bash" | "execute" => ToolDisplay {
+            name: "Bash",
+            color: TermColor::Red,
+        },
+        "edit" | "multiedit" => ToolDisplay {
+            name: "Edit",
+            color: TermColor::Green,
+        },
+        "glob" => ToolDisplay {
+            name: "Glob",
+            color: TermColor::Blue,
+        },
+        "grep" => ToolDisplay {
+            name: "Grep",
+            color: TermColor::Blue,
+        },
+        "list" | "ls" => ToolDisplay {
+            name: "List",
+            color: TermColor::Blue,
+        },
+        "read" => ToolDisplay {
+            name: "Read",
+            color: TermColor::Cyan,
+        },
+        "write" | "create" => ToolDisplay {
+            name: "Write",
+            color: TermColor::Green,
+        },
+        "websearch" | "fetchurl" => ToolDisplay {
+            name: "Search",
+            color: TermColor::Magenta,
+        },
+        _ => ToolDisplay {
+            name: "Tool",
+            color: TermColor::White,
+        },
     }
 }
 

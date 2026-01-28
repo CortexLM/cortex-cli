@@ -261,106 +261,8 @@ pub struct RunCli {
     pub best_of: Option<u32>,
 }
 
-/// Tool display information for formatted output.
-struct ToolDisplay {
-    name: &'static str,
-    color: TermColor,
-}
-
-/// Terminal colors for output formatting.
-#[derive(Clone, Copy)]
-enum TermColor {
-    Red,
-    Green,
-    Yellow,
-    Blue,
-    Magenta,
-    Cyan,
-    White,
-    Default,
-}
-
-impl TermColor {
-    fn ansi_code(&self) -> &'static str {
-        match self {
-            TermColor::Red => "\x1b[1;31m",
-            TermColor::Green => "\x1b[1;32m",
-            TermColor::Yellow => "\x1b[1;33m",
-            TermColor::Blue => "\x1b[1;34m",
-            TermColor::Magenta => "\x1b[1;35m",
-            TermColor::Cyan => "\x1b[1;36m",
-            TermColor::White => "\x1b[1;37m",
-            TermColor::Default => "\x1b[0m",
-        }
-    }
-
-    /// Get ANSI code only if colors should be shown (stdout is a TTY and NO_COLOR is not set).
-    fn code_if_tty(&self) -> &'static str {
-        if should_use_colors() {
-            self.ansi_code()
-        } else {
-            ""
-        }
-    }
-}
-
-/// Check if colors should be used in output.
-/// Respects NO_COLOR environment variable and checks if stdout is a TTY.
-fn should_use_colors() -> bool {
-    // Respect NO_COLOR environment variable (https://no-color.org/)
-    if std::env::var("NO_COLOR").is_ok() {
-        return false;
-    }
-
-    // Check if stdout is a terminal
-    io::stdout().is_terminal()
-}
-
-/// Get tool display information.
-fn get_tool_display(tool_name: &str) -> ToolDisplay {
-    match tool_name.to_lowercase().as_str() {
-        "todowrite" | "todoread" => ToolDisplay {
-            name: "Todo",
-            color: TermColor::Yellow,
-        },
-        "bash" | "execute" => ToolDisplay {
-            name: "Bash",
-            color: TermColor::Red,
-        },
-        "edit" | "multiedit" => ToolDisplay {
-            name: "Edit",
-            color: TermColor::Green,
-        },
-        "glob" => ToolDisplay {
-            name: "Glob",
-            color: TermColor::Blue,
-        },
-        "grep" => ToolDisplay {
-            name: "Grep",
-            color: TermColor::Blue,
-        },
-        "list" | "ls" => ToolDisplay {
-            name: "List",
-            color: TermColor::Blue,
-        },
-        "read" => ToolDisplay {
-            name: "Read",
-            color: TermColor::Cyan,
-        },
-        "write" | "create" => ToolDisplay {
-            name: "Write",
-            color: TermColor::Green,
-        },
-        "websearch" | "fetchurl" => ToolDisplay {
-            name: "Search",
-            color: TermColor::Magenta,
-        },
-        _ => ToolDisplay {
-            name: "Tool",
-            color: TermColor::White,
-        },
-    }
-}
+// Re-use centralized terminal utilities from utils module
+use crate::utils::{TermColor, get_tool_display};
 
 /// File attachment information.
 #[derive(Debug, Clone, Serialize)]
@@ -550,62 +452,8 @@ impl RunCli {
     }
 }
 
-/// Sensitive system paths that should trigger a security warning.
-/// These files contain sensitive information that users may not want to send to AI providers.
-const SENSITIVE_PATHS: &[&str] = &[
-    "/etc/passwd",
-    "/etc/shadow",
-    "/etc/group",
-    "/etc/gshadow",
-    "/etc/sudoers",
-    "/etc/ssh/",
-    "/etc/ssl/",
-    "/etc/pki/",
-    "/.ssh/",
-    "/.gnupg/",
-    "/.aws/",
-    "/.azure/",
-    "/.gcloud/",
-    "/.kube/",
-    "/.docker/config.json",
-    "/.npmrc",
-    "/.pypirc",
-    "/.netrc",
-    "/.gitconfig",
-    "/id_rsa",
-    "/id_dsa",
-    "/id_ecdsa",
-    "/id_ed25519",
-    "/.env",
-    "/credentials",
-    "/secrets",
-    "/private",
-    "/token",
-];
-
-/// Check if a path appears to be a sensitive system file.
-fn is_sensitive_path(path: &Path) -> bool {
-    let path_str = path.to_string_lossy().to_lowercase();
-
-    for sensitive in SENSITIVE_PATHS {
-        if path_str.contains(&sensitive.to_lowercase()) {
-            return true;
-        }
-    }
-
-    // Also check for common sensitive file extensions
-    if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
-        let ext_lower = ext.to_lowercase();
-        if matches!(
-            ext_lower.as_str(),
-            "pem" | "key" | "crt" | "cer" | "pfx" | "p12"
-        ) {
-            return true;
-        }
-    }
-
-    false
-}
+// Use centralized sensitive path detection from utils module
+use crate::utils::is_sensitive_path;
 
 /// Validate that a file is safe to attach (not a device file, not too large).
 /// Also warns about sensitive system files that may contain private information.
@@ -936,7 +784,7 @@ impl RunCli {
             // Try to get the custom command registry
             if let Some(registry) = cortex_engine::try_custom_command_registry() {
                 // Try to execute the custom command
-                let ctx = cortex_engine::TemplateContext::new(message.clone()).with_cwd(
+                let ctx = cortex_engine::TemplateContext::new(message.to_string()).with_cwd(
                     std::env::current_dir()
                         .unwrap_or_default()
                         .to_string_lossy()
