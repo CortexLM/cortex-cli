@@ -291,7 +291,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     background: "var(--figma-border-default, rgba(255,255,255,0.1))",
   });
 
-  // Window controls - compact 120px (3 buttons × 40px)
+  // Window controls - Figma exact: 3 buttons × 56px = 168px
   const windowControlsStyle = (): JSX.CSSProperties => ({
     position: "absolute",
     right: "0",
@@ -302,9 +302,9 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     "-webkit-app-region": "no-drag",
   });
 
-  // Window button - compact 40×40px
+  // Window button - Figma exact: padding 16px + icon 24px = 56×40px
   const windowButtonStyle = (isClose: boolean = false): JSX.CSSProperties => ({
-    width: "40px",
+    width: "56px",
     height: "40px",
     display: "flex",
     "align-items": "center",
@@ -521,8 +521,8 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
         />
       </div>
 
-      {/* Separator before window controls */}
-      <div style={verticalSeparatorStyle(120)} />
+      {/* Separator before window controls - 168px (3 × 56px) */}
+      <div style={verticalSeparatorStyle(168)} />
 
       {/* Window Controls - 168px wide (3 × 56px) */}
       <div style={windowControlsStyle()}>
@@ -542,13 +542,13 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
               if (svg) (svg as SVGPathElement).style.stroke = "#747577";
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M6 12H18" stroke="#747577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
         </FigmaTooltip>
 
-        {/* Maximize - 56×53px with 24×24px icon */}
+        {/* Maximize - Figma: padding 16px, icon 24×24 */}
         <FigmaTooltip content="Maximize" position="bottom">
           <button
             style={windowButtonStyle()}
@@ -564,13 +564,13 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
               if (svg) (svg as SVGPathElement).style.stroke = "#747577";
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M8.5 5H14.0222C15.7646 5 16.6358 5 17.3013 5.33909C17.8867 5.63736 18.3626 6.1133 18.6609 6.6987C19 7.3642 19 8.23539 19 9.97778V15.5M7.48889 19H13.7889C14.6601 19 15.0957 19 15.4284 18.8305C15.7211 18.6813 15.9591 18.4433 16.1082 18.1507C16.2778 17.8179 16.2778 17.3823 16.2778 16.5111V10.2111C16.2778 9.33992 16.2778 8.90432 16.1082 8.57157C15.9591 8.27887 15.7211 8.0409 15.4284 7.89177C15.0957 7.72222 14.6601 7.72222 13.7889 7.72222H7.48889C6.6177 7.72222 6.1821 7.72222 5.84935 7.89177C5.55665 8.0409 5.31868 8.27887 5.16955 8.57157C5 8.90432 5 9.33992 5 10.2111V16.5111C5 17.3823 5 17.8179 5.16955 18.1507C5.31868 18.4433 5.55665 18.6813 5.84935 18.8305C6.1821 19 6.6177 19 7.48889 19Z" stroke="#747577" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
         </FigmaTooltip>
 
-        {/* Close - 56×53px with 24×24px icon */}
+        {/* Close - Figma: padding 16px, icon 24×24 */}
         <FigmaTooltip content="Close" position="bottom">
           <button
             style={windowButtonStyle(true)}
@@ -586,7 +586,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
               if (svg) (svg as SVGPathElement).style.stroke = "#747577";
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M18 6L6 18M6 6L18 18" stroke="#747577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
