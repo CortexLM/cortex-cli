@@ -268,22 +268,16 @@ jobs:
     name: Security Audit
     runs-on: blacksmith-4vcpu-ubuntu-2404
     permissions:
-      checks: write
       contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
       
-      - name: Cache cargo-audit (Blacksmith 4x faster cache)
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/bin/cargo-audit
-            ~/.cargo/advisory-db
-          key: cargo-audit-${{ runner.os }}
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
       
-      - uses: rustsec/audit-check@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions-rust-lang/audit@v1
+        name: Audit Rust Dependencies
 
   # ==========================================================================
   # Final status check (for branch protection) - lightweight - 4 vCPU
