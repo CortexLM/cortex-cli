@@ -270,6 +270,9 @@ jobs:
     permissions:
       contents: read
       issues: write
+    # Override global RUSTFLAGS - the -Zthreads flag is nightly-only and breaks cargo-audit installation on stable
+    env:
+      RUSTFLAGS: ""
     steps:
       - uses: actions/checkout@v4
       
