@@ -406,7 +406,8 @@ jobs:
   publish-r2:
     name: Publish to R2
     needs: [prepare, build-cli, release]
-    if: needs.prepare.outputs.build_cli == 'true' && needs.build-cli.result == 'success'
+    # Note: Only check outputs from prepare job; build-cli success is implied by needs
+    if: ${{ needs.prepare.outputs.build_cli == 'true' }}
     uses: ./.github/workflows/publish-r2.yml
     with:
       version: ${{ needs.prepare.outputs.version }}
