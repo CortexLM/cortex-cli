@@ -218,12 +218,14 @@ mod tests {
 
     #[test]
     fn test_env_override() {
+        // Use a cross-platform temp directory path for the test
+        let test_path = std::env::temp_dir().join("test-cortex");
         // SAFETY: This test runs in isolation and only modifies test-specific env vars
         unsafe {
-            std::env::set_var("CORTEX_HOME", "/tmp/test-cortex");
+            std::env::set_var("CORTEX_HOME", &test_path);
         }
         let dirs = AppDirs::new().unwrap();
-        assert_eq!(dirs.config_dir, PathBuf::from("/tmp/test-cortex"));
+        assert_eq!(dirs.config_dir, test_path);
         unsafe {
             std::env::remove_var("CORTEX_HOME");
         }
