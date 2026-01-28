@@ -171,6 +171,7 @@ impl Drop for SignalCleanupGuard {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serial_test::serial;
 
     fn reset_state() {
         release_signal_lock();
@@ -178,6 +179,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_try_acquire_signal_lock() {
         reset_state();
 
@@ -195,6 +197,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_signal_count() {
         reset_state();
 
@@ -211,6 +214,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_should_force_exit() {
         reset_state();
 
@@ -229,6 +233,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_cleanup_guard() {
         reset_state();
 
@@ -236,11 +241,15 @@ mod tests {
         {
             let guard = SignalCleanupGuard::try_new();
             assert!(guard.is_some());
-            assert!(guard.unwrap().owns_lock());
+            let guard = guard.unwrap();
+            assert!(guard.owns_lock());
 
             // While guard is alive, another should fail
             let guard2 = SignalCleanupGuard::try_new();
             assert!(guard2.is_none());
+
+            // Keep guard alive until end of scope
+            drop(guard);
         }
 
         // After guard is dropped, new guard should succeed
@@ -251,6 +260,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_safe_signal_handler() {
         reset_state();
 

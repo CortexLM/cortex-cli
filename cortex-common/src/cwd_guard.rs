@@ -306,9 +306,11 @@ pub fn validate_directory(dir: impl AsRef<Path>) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serial_test::serial;
     use tempfile::TempDir;
 
     #[test]
+    #[serial]
     fn test_cwd_guard_restores() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
@@ -326,6 +328,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_cwd_guard_restores_on_panic() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
@@ -341,6 +344,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_cwd_guard_disabled() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
@@ -359,6 +363,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_cwd_guard_restore_now() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
@@ -373,6 +378,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_in_directory() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
@@ -385,6 +391,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_in_directory_result() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
@@ -399,6 +406,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_save_current() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
