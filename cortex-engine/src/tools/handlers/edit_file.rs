@@ -314,9 +314,5 @@ pub fn diagnose_match(content: &str, search: &str) -> Vec<(&'static str, bool, f
 
 /// Truncate string for display in error messages
 fn truncate_for_display(s: &str, max_len: usize) -> String {
-    if s.len() <= max_len {
-        s.to_string()
-    } else {
-        format!("{}...", &s[..max_len.saturating_sub(3)])
-    }
+    cortex_common::truncate_for_display(s, max_len).into_owned()
 }

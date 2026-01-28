@@ -37,6 +37,8 @@ pub const MIN_TERMINAL_WIDTH: u16 = 40;
 /// assert_eq!(truncate_with_ellipsis("Test", 3), "...");
 /// ```
 pub fn truncate_with_ellipsis(text: &str, max_width: usize) -> String {
+    // Use unicode-aware width calculation for proper handling of
+    // CJK characters and other wide glyphs
     let text_width = UnicodeWidthStr::width(text);
 
     if text_width <= max_width {

@@ -214,11 +214,7 @@ impl fmt::Display for PermissionPrompt {
 
 /// Truncate a command for display.
 fn truncate_command(command: &str, max_len: usize) -> String {
-    if command.len() <= max_len {
-        command.to_string()
-    } else {
-        format!("{}...", &command[..max_len - 3])
-    }
+    cortex_common::truncate_command(command, max_len).into_owned()
 }
 
 /// Format a permission list for display.
@@ -325,9 +321,11 @@ mod tests {
     #[test]
     fn test_truncate_command() {
         assert_eq!(truncate_command("short", 10), "short");
+        // truncate_command tries to cut on word boundaries, so "this is a..." (12 chars)
+        // instead of "this is a ve..." (14 chars) because we look for last space
         assert_eq!(
             truncate_command("this is a very long command", 15),
-            "this is a ve..."
+            "this is a..."
         );
     }
 }
