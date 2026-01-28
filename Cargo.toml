@@ -122,14 +122,14 @@ repository = "https://github.com/CortexLM/cortex-cli"
 tokio = { version = "1.49", features = ["full"] }
 
 # Web framework (used by app-server)
-axum = { version = "0.8", features = ["macros", "ws"] }
+axum = { version = "0.8.8", features = ["macros", "ws"] }
 axum-extra = { version = "0.12", features = ["typed-header"] }
 tower = { version = "0.5", features = ["full"] }
 tower-http = { version = "0.6", features = ["cors", "trace", "timeout", "compression-gzip", "request-id"] }
 
 # Serialization
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
 simd-json = "0.14"
 toml = "0.8"
 
@@ -137,11 +137,11 @@ toml = "0.8"
 reqwest = { version = "0.13", features = ["json", "stream", "rustls", "cookies", "form", "multipart", "query"], default-features = false }
 
 # Error handling
-thiserror = "2.0"
+thiserror = "2.0.18"
 anyhow = "1.0"
 
 # Tracing & Observability
-tracing = "0.1"
+tracing = "0.1.44"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 tracing-opentelemetry = "0.31"
 opentelemetry = "0.31"
@@ -149,7 +149,7 @@ opentelemetry_sdk = { version = "0.31", features = ["rt-tokio"] }
 opentelemetry-otlp = { version = "0.31", features = ["tonic"] }
 
 # Utilities
-uuid = { version = "1.16", features = ["v4", "serde"] }
+uuid = { version = "1.20", features = ["v4", "serde"] }
 chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
 futures = "0.3"
@@ -157,7 +157,7 @@ bytes = "1.10"
 base64 = "0.22"
 rand = "0.9"
 sha2 = "0.10"
-regex = "1.11"
+regex = "1.12"
 lazy_static = "1.5"
 async-trait = "0.1"
 
@@ -292,7 +292,7 @@ libc = "0.2"
 starlark = "0.13"
 
 # CLI - MCP
-rmcp = { version = "0.9", default-features = false }
+rmcp = { version = "0.13", default-features = false }
 schemars = "0.8"
 
 # CLI - Utilities

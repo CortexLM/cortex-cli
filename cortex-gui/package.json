@@ -31,7 +31,7 @@
     "@tauri-apps/api": "^2.9.1",
     "@tauri-apps/plugin-clipboard-manager": "^2.3.2",
     "@tauri-apps/plugin-deep-link": "^2.4.6",
-    "@tauri-apps/plugin-dialog": "^2.5.0",
+    "@tauri-apps/plugin-dialog": "^2.6.0",
     "@tauri-apps/plugin-notification": "^2.3.3",
     "@tauri-apps/plugin-os": "^2.3.2",
     "@tauri-apps/plugin-process": "^2.3.1",
@@ -47,8 +47,8 @@
     "emmet": "^2.4.11",
     "marked": "^17.0.1",
     "monaco-editor": "^0.55.1",
-    "shiki": "^3.20.0",
-    "solid-icons": "^1.1.0",
+    "shiki": "^3.21.0",
+    "solid-icons": "^1.2.0",
     "solid-js": "^1.9.11"
   },
   "devDependencies": {
