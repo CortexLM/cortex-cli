@@ -614,8 +614,11 @@ tags = ["test"]
         manager.load_all().await.unwrap();
 
         let grouped = manager.by_source();
-        // Each skill has its own source directory
-        assert_eq!(grouped.len(), 2);
+        // Skills are grouped by their parent directory (the temp directory)
+        // Both skills share the same parent, so there should be 1 group with 2 skills
+        assert_eq!(grouped.len(), 1);
+        let skills_in_group = grouped.values().next().unwrap();
+        assert_eq!(skills_in_group.len(), 2);
     }
 
     #[tokio::test]

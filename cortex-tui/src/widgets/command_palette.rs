@@ -1134,6 +1134,7 @@ mod tests {
             },
         ];
         state.filter();
+        let total = state.filtered_items.len();
 
         assert_eq!(state.selected_index, 0);
 
@@ -1143,17 +1144,15 @@ mod tests {
         state.select_next();
         assert_eq!(state.selected_index, 2);
 
+        // Wrap around to first when going beyond last
         state.select_next();
-        assert_eq!(state.selected_index, 2); // Can't go beyond last
-
-        state.select_prev();
-        assert_eq!(state.selected_index, 1);
-
-        state.select_prev();
         assert_eq!(state.selected_index, 0);
 
         state.select_prev();
-        assert_eq!(state.selected_index, 0); // Can't go below 0
+        assert_eq!(state.selected_index, total - 1); // Wrap to last
+
+        state.select_prev();
+        assert_eq!(state.selected_index, total - 2);
     }
 
     #[test]

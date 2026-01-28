@@ -133,7 +133,7 @@ impl SkillContext {
     /// Checks if the skill has timed out.
     pub fn is_timed_out(&self) -> bool {
         if let Some(timeout) = self.skill.config.timeout {
-            self.started_at.elapsed().as_secs() > timeout
+            self.started_at.elapsed().as_secs() >= timeout
         } else {
             false
         }
