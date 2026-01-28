@@ -70,7 +70,7 @@ notify = { version = "6", default-features = false, features = ["macos_kqueue"] 
 base64 = "0.22"
 trash = "5"
 rayon = "1.10"
-lru = "0.12"
+lru = "0.16"
 dashmap = "6"
 
 # URL encoding
