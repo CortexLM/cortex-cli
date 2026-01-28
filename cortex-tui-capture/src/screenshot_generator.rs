@@ -998,15 +998,20 @@ impl ScreenshotGenerator {
     fn mock_empty_session(&self) -> String {
         r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
-│ Cortex AI Assistant                                              v0.1.0    │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│                        Welcome to Cortex!                                   │
-│                                                                             │
-│   Start a conversation by typing your message below.                        │
-│   Use /help to see available commands.                                      │
 │                                                                             │
 │                                                                             │
+│          %%#*##*****###@@            Welcome to Cortex                      │
+│      @%***+****+++#+**#%#@@@@        ─────────────────                      │
+│    @%*++*%#*+*+*#+++##*%%++@@@@                                             │
+│ @%***+**+++***+*#++*****%%@@%*%@@    Model: claude-sonnet-4-20250514        │
+│ %++****+##++*++*##******%@*#@%#@@@                                          │
+│@#*#*++++@#****+++++*##++##%%%*#@@@@  Type a message below to start.         │
+│%*++*+++***+*#*+++**++++**%@%#*%@@@@  Press Ctrl+K for command palette.      │
+│@**+**+**+#*#+++#*+###*#####@@@@@@@@  Press ? for help.                      │
+│ ##@@%@@#+#**###%@@%%%%#####%@@@@@@@                                         │
+│   @@@@ @@@@@#%@@@@@@%*+**#*#@@@@                                            │
+│           @@@@   @@%%@%%%%%%@@@                                             │
+│                     @##@@@@@@                                               │
 │                                                                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ > _                                                                         │
@@ -1309,7 +1314,7 @@ Filtering: "mod" matches 2 commands
 ╭─────────────────────────────────────────────────────────────────────────────╮
 │ > Analyze the project structure and suggest improvements                    │
 │                                                                             │
-│ ⠋ Thinking...                                                               │
+│ ✽ Thinking...                                                               │
 │                                                                             │
 │                                                                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
@@ -1346,7 +1351,7 @@ Filtering: "mod" matches 2 commands
 ╭─────────────────────────────────────────────────────────────────────────────╮
 │ > Run the tests and show me the results                                     │
 │                                                                             │
-│ ⠹ Running tests... (12s)                                                    │
+│ ✽ Working... (12s)                                                          │
 │                                                                             │
 │   ▸ cargo test --workspace                                                  │
 │                                                                             │
@@ -1400,24 +1405,24 @@ Filtering: "mod" matches 2 commands
     }
 
     fn mock_tool_running(&self) -> String {
+        // Tool spinner uses half-circle rotation: ◐ ◑ ◒ ◓
         r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
 │ > Run cargo build                                                           │
 │                                                                             │
-│ ┌─ Tool: execute ────────────────────────────────────────────── RUNNING ┐   │
-│ │  command: "cargo build --release"                                     │   │
-│ │                                                                       │   │
-│ │  ⠹ Running... (5s)                                                    │   │
-│ │                                                                       │   │
-│ │  Output:                                                              │   │
-│ │     Compiling cortex-core v0.1.0                                      │   │
-│ │     Compiling cortex-tui v0.1.0                                       │   │
-│ │     Building [=====>                    ] 23/89                        │   │
-│ └───────────────────────────────────────────────────────────────────────┘   │
+│ ◐ execute cargo build --release                                             │
+│   │ Compiling cortex-core v0.1.0                                            │
+│   │ Compiling cortex-tui v0.1.0                                             │
+│   │ Building [=====>                    ] 23/89                             │
 │                                                                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ > _                                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Esc to interrupt                                               [STREAMING] │
 ╰─────────────────────────────────────────────────────────────────────────────╯
+
+Tool spinner: ◐ ◑ ◒ ◓ (half-circle rotation)
+Status dots: ○ pending, ◐◑◒◓ running, ● completed/failed
 "#
         .to_string()
     }
@@ -1427,11 +1432,7 @@ Filtering: "mod" matches 2 commands
 ╭─────────────────────────────────────────────────────────────────────────────╮
 │ > Read the config file                                                      │
 │                                                                             │
-│ ┌─ Tool: read_file ─────────────────────────────────────────── COMPLETE ┐   │
-│ │  path: "config.toml"                                              ✓   │   │
-│ │                                                                       │   │
-│ │  [e] expand output                                                    │   │
-│ └───────────────────────────────────────────────────────────────────────┘   │
+│ ● read_file config.toml                                                     │
 │                                                                             │
 │ The configuration file contains the following settings:                     │
 │ - Database connection string                                                │
@@ -1440,7 +1441,11 @@ Filtering: "mod" matches 2 commands
 │                                                                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ > _                                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Enter submit · Ctrl+K palette · ? help                          [ASK MODE] │
 ╰─────────────────────────────────────────────────────────────────────────────╯
+
+Status: ● = completed (green), ○ = pending (yellow)
 "#
         .to_string()
     }
@@ -1519,18 +1524,20 @@ Filtering: "mod" matches 2 commands
 ╭─────────────────────────────────────────────────────────────────────────────╮
 │ > Analyze the codebase and run tests                                        │
 │                                                                             │
-│ ▶ read_file("src/lib.rs") ✓                                               │
-│ ┌─ Tool: execute ────────────────────────────────────────────── RUNNING ┐   │
-│ │  command: "cargo test"                                                │   │
-│ │  ⠹ Running... (8s)                                                    │   │
-│ └───────────────────────────────────────────────────────────────────────┘   │
-│ ○ write_file("ANALYSIS.md") pending                                         │
+│ ● read_file src/lib.rs                                                      │
+│ ◐ execute cargo test                                                        │
+│   │ Running... (8s)                                                         │
+│ ○ write_file ANALYSIS.md                                                    │
 │                                                                             │
 │ Running tests now. Once complete, I'll write the analysis...                │
 │                                                                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ > _                                                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Esc to interrupt                                               [STREAMING] │
 ╰─────────────────────────────────────────────────────────────────────────────╯
+
+Status: ● completed, ◐ running (animated), ○ pending
 "#
         .to_string()
     }
@@ -2214,8 +2221,9 @@ Scrollbar: █ = thumb position, ▓ = partial, ░ = track
     }
 
     fn mock_spinner_frame(&self, frame: u8) -> String {
-        let spinners = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-        let spinner = spinners[((frame as usize - 1) * 3) % spinners.len()];
+        // Cortex TUI uses "breathing" spinner: · ✢ ✻ ✽ ✻ ✢ (ping-pong)
+        let spinners = ["·", "✢", "✻", "✽", "✻", "✢"];
+        let spinner = spinners[((frame as usize - 1) * 2) % spinners.len()];
         format!(
             r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
@@ -2228,8 +2236,8 @@ Scrollbar: █ = thumb position, ▓ = partial, ░ = track
 │ > _                                                                         │
 ╰─────────────────────────────────────────────────────────────────────────────╯
 
-Spinner frames: ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏
-Current: {} (frame {}/10)
+Breathing spinner frames: · ✢ ✻ ✽ ✻ ✢ (ping-pong pattern)
+Current: {} (frame {}/6)
 "#,
             spinner, frame, spinner, frame
         )
@@ -2238,15 +2246,19 @@ Current: {} (frame {}/10)
     fn mock_brain_pulse(&self) -> String {
         r#"
 ╭─────────────────────────────────────────────────────────────────────────────╮
-│ > Think deeply about this problem                                           │
 │                                                                             │
-│    ╭───────╮                                                                │
-│    │  🧠   │  Thinking...                                                   │
-│    │ ∿∿∿∿  │  (pulse animation)                                            │
-│    ╰───────╯                                                                │
-│                                                                             │
-│ The brain icon pulses with a "breathing" effect to indicate active          │
-│ processing. The intensity varies smoothly over a 2-second cycle.           │
+│          %%#*##*****###@@            ✽ Thinking...                          │
+│      @%***+****+++#+**#%#@@@@                                               │
+│    @%*++*%#*+*+*#+++##*%%++@@@@      The brain ASCII art pulses with a      │
+│ @%***+**+++***+*#++*****%%@@%*%@@    radial wave animation.                 │
+│ %++****+##++*++*##******%@*#@%#@@@                                          │
+│@#*#*++++@#****+++++*##++##%%%*#@@@@  Characters cycle through:              │
+│%*++*+++***+*#*+++**++++**%@%#*%@@@@    . : - = + * #                        │
+│@**+**+**+#*#+++#*+###*#####@@@@@@@@                                         │
+│ ##@@%@@#+#**###%@@%%%%#####%@@@@@@@  Wave expands from center creating      │
+│   @@@@ @@@@@#%@@@@@@%*+**#*#@@@@     a "neural activity" effect.            │
+│           @@@@   @@%%@%%%%%%@@@                                             │
+│                     @##@@@@@@                                               │
 │                                                                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ > _                                                                         │

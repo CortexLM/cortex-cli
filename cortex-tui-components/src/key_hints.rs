@@ -47,7 +47,7 @@ impl KeyHintsBar {
     pub fn new() -> Self {
         Self {
             hints: Vec::new(),
-            separator: "  ".to_string(),
+            separator: " · ".to_string(), // Middle dot separator like main TUI
         }
     }
 
@@ -88,8 +88,8 @@ impl KeyHintsBar {
             if i > 0 {
                 width += self.separator.len();
             }
-            // Format: [key] description
-            width += 1 + hint.key.len() + 1 + 1 + hint.description.len();
+            // Format: key description (no brackets)
+            width += hint.key.len() + 1 + hint.description.len();
         }
         width
     }
@@ -102,7 +102,8 @@ impl KeyHintsBar {
         let mut current_width = 0;
 
         for hint in &self.hints {
-            let hint_width = 1 + hint.key.len() + 1 + 1 + hint.description.len();
+            // No brackets: key + space + description
+            let hint_width = hint.key.len() + 1 + hint.description.len();
             let needed = if result.is_empty() {
                 hint_width
             } else {
@@ -145,15 +146,14 @@ impl Widget for KeyHintsBar {
         }
 
         let key_style = Style::default().fg(CYAN_PRIMARY).bg(SURFACE_1);
-        let bracket_style = Style::default().fg(TEXT_DIM).bg(SURFACE_1);
-        let desc_style = Style::default().fg(TEXT).bg(SURFACE_1);
+        let desc_style = Style::default().fg(TEXT_DIM).bg(SURFACE_1);
         let sep_style = Style::default().fg(TEXT_DIM).bg(SURFACE_1);
 
         let mut x = area.x + 1;
 
         for (i, hint) in hints.iter().enumerate() {
             if i > 0 {
-                // Separator
+                // Separator (middle dot style like main TUI)
                 for ch in self.separator.chars() {
                     if x < area.right() {
                         if let Some(cell) = buf.cell_mut((x, area.y)) {
@@ -164,15 +164,7 @@ impl Widget for KeyHintsBar {
                 }
             }
 
-            // Opening bracket
-            if x < area.right() {
-                if let Some(cell) = buf.cell_mut((x, area.y)) {
-                    cell.set_char('[').set_style(bracket_style);
-                }
-                x += 1;
-            }
-
-            // Key
+            // Key (no brackets, like main TUI)
             for ch in hint.key.chars() {
                 if x < area.right() {
                     if let Some(cell) = buf.cell_mut((x, area.y)) {
@@ -180,14 +172,6 @@ impl Widget for KeyHintsBar {
                     }
                     x += 1;
                 }
-            }
-
-            // Closing bracket
-            if x < area.right() {
-                if let Some(cell) = buf.cell_mut((x, area.y)) {
-                    cell.set_char(']').set_style(bracket_style);
-                }
-                x += 1;
             }
 
             // Space

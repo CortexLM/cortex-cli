@@ -18,24 +18,12 @@ use crate::mentions::FileMentionState;
 use cortex_core::style::{
     BORDER, CYAN_PRIMARY, PINK, SURFACE_0, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM, TEXT_MUTED, VOID,
 };
+use cortex_tui_components::borders::ROUNDED_BORDER;
 use ratatui::prelude::*;
-use ratatui::symbols::border::Set as BorderSet;
 use ratatui::widgets::{
     Block, Borders, Clear, Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget, Widget,
 };
 use std::path::Path;
-
-/// Custom rounded border set.
-const ROUNDED_BORDER: BorderSet = BorderSet {
-    top_left: "╭",
-    top_right: "╮",
-    bottom_left: "╰",
-    bottom_right: "╯",
-    horizontal_top: "─",
-    horizontal_bottom: "─",
-    vertical_left: "│",
-    vertical_right: "│",
-};
 
 // ============================================================
 // CONSTANTS

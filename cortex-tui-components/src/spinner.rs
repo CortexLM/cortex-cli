@@ -9,10 +9,18 @@ use ratatui::widgets::Widget;
 /// Spinner animation styles.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SpinnerStyle {
+    /// Breathing pattern used in streaming (default in Cortex TUI)
     #[default]
+    Breathing,
+    /// Half-circle rotation for tool execution
+    HalfCircle,
+    /// Classic braille dots
     Dots,
+    /// Simple line rotation
     Line,
+    /// Braille pattern
     Braille,
+    /// Block pattern
     Blocks,
 }
 
@@ -20,6 +28,10 @@ impl SpinnerStyle {
     /// Get the frames for this spinner style.
     pub fn frames(&self) -> &[&'static str] {
         match self {
+            // Breathing pattern: · → ✢ → ✻ → ✽ (ping-pong for fluid effect)
+            SpinnerStyle::Breathing => &["·", "✢", "✻", "✽", "✻", "✢"],
+            // Half-circle rotation for tools
+            SpinnerStyle::HalfCircle => &["◐", "◑", "◒", "◓"],
             SpinnerStyle::Dots => &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
             SpinnerStyle::Line => &["|", "/", "-", "\\"],
             SpinnerStyle::Braille => &["⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷"],

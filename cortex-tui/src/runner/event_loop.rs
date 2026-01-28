@@ -1632,9 +1632,13 @@ impl EventLoop {
                     }
                 } else {
                     // Not streaming - check for other animation states
+                    // Include brain animation on welcome screen (messages empty)
+                    let brain_animating = self.app_state.messages.is_empty()
+                        && self.app_state.view == AppView::Session;
                     needs_render = self.app_state.toasts.has_visible()
                         || self.app_state.has_active_tool_calls()
-                        || self.app_state.has_active_subagents();
+                        || self.app_state.has_active_subagents()
+                        || brain_animating;
                 }
 
                 // Render frame (respecting frame time to avoid over-rendering)

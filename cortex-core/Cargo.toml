@@ -24,9 +24,6 @@ tracing = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
-[target.'cfg(unix)'.dependencies]
-libc = "0.2"
-
 # Markdown rendering dependencies
 opentui-syntax = { workspace = true }
 opentui-text = { workspace = true }
@@ -36,6 +33,9 @@ ahash = { workspace = true }
 # Tree-sitter grammars (optional features)
 tree-sitter = { workspace = true }
 tree-sitter-bash = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [dev-dependencies]
 tokio-test = { workspace = true }

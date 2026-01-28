@@ -21,22 +21,10 @@ use cortex_core::style::{
     BORDER, BORDER_FOCUS, CYAN_PRIMARY, SURFACE_0, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM,
     TEXT_MUTED, VOID,
 };
+use cortex_tui_components::borders::ROUNDED_BORDER;
 use ratatui::prelude::*;
-use ratatui::symbols::border::Set as BorderSet;
 use ratatui::widgets::{
     Block, Borders, Clear, Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget, Widget,
-};
-
-/// Custom rounded border set.
-const ROUNDED_BORDER: BorderSet = BorderSet {
-    top_left: "╭",
-    top_right: "╮",
-    bottom_left: "╰",
-    bottom_right: "╯",
-    horizontal_top: "─",
-    horizontal_bottom: "─",
-    vertical_left: "│",
-    vertical_right: "│",
 };
 
 // ============================================================

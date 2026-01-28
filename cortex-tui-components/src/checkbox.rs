@@ -99,7 +99,7 @@ impl Widget for &CheckboxGroup {
             }
 
             let is_focused = i == self.focused;
-            let checkbox = if item.checked { "[x]" } else { "[ ]" };
+            let checkbox = if item.checked { "[✓]" } else { "[ ]" };
 
             let style = if item.disabled {
                 Style::default().fg(TEXT_DIM)

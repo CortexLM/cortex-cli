@@ -113,6 +113,7 @@
 pub mod borders;
 pub mod card;
 pub mod checkbox;
+pub mod color_scheme;
 pub mod component;
 pub mod dropdown;
 pub mod focus;
@@ -125,6 +126,7 @@ pub mod panel;
 pub mod popup;
 pub mod radio;
 pub mod scroll;
+pub mod selection_list;
 pub mod selector;
 pub mod spinner;
 pub mod text;
@@ -139,6 +141,7 @@ pub mod prelude {
     pub use crate::borders::{BorderStyle, RoundedBorder};
     pub use crate::card::{Card, CardBuilder};
     pub use crate::checkbox::{CheckboxGroup, CheckboxItem};
+    pub use crate::color_scheme::ColorScheme;
     pub use crate::component::{Component, ComponentResult, FocusState};
     pub use crate::dropdown::{Dropdown, DropdownItem, DropdownPosition, DropdownState};
     pub use crate::focus::{FocusDirection, FocusManager};
@@ -151,10 +154,11 @@ pub mod prelude {
     pub use crate::popup::{Popup, PopupPosition};
     pub use crate::radio::{RadioGroup, RadioItem};
     pub use crate::scroll::{ScrollState, Scrollable};
+    pub use crate::selection_list::{SelectionItem, SelectionList, SelectionResult};
     pub use crate::selector::{SelectItem, SelectResult, Selector, SelectorState};
     pub use crate::spinner::{LoadingSpinner, SpinnerStyle};
     pub use crate::text::{StyledText, TextStyle};
-    pub use crate::toast::{Toast, ToastLevel, ToastManager};
+    pub use crate::toast::{Toast, ToastLevel, ToastManager, ToastPosition, ToastWidget};
 }
 
 // Re-export cortex-core style for convenience

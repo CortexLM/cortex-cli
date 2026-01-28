@@ -2338,6 +2338,7 @@ dependencies = [
  "cortex-protocol",
  "cortex-storage",
  "cortex-tui-capture",
+ "cortex-tui-components",
  "crossterm",
  "dirs 6.0.0",
  "hostname",
@@ -2420,6 +2421,7 @@ dependencies = [
  "tokio",
  "tokio-test",
  "tracing",
+ "windows-sys 0.59.0",
  "zip 2.4.2",
 ]
 

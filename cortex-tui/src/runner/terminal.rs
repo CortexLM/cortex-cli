@@ -507,7 +507,7 @@ fn init_terminal(options: &TerminalOptions) -> Result<()> {
         const STD_OUTPUT_HANDLE: u32 = -11i32 as u32;
         const ENABLE_VIRTUAL_TERMINAL_PROCESSING: u32 = 0x0004;
 
-        extern "system" {
+        unsafe extern "system" {
             fn GetStdHandle(nStdHandle: u32) -> *mut std::ffi::c_void;
             fn GetConsoleMode(hConsoleHandle: *mut std::ffi::c_void, lpMode: *mut u32) -> i32;
             fn SetConsoleMode(hConsoleHandle: *mut std::ffi::c_void, dwMode: u32) -> i32;

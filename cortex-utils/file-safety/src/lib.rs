@@ -140,7 +140,7 @@ pub fn validate_file_for_read_with_limit(path: &Path, max_size: u64) -> Result<(
         if path_upper.starts_with("\\\\.\\")
             || path_upper.starts_with("\\\\?\\")
             || matches!(
-                path_upper.trim_end_matches([':', '\\', '/']).as_str(),
+                path_upper.trim_end_matches([':', '\\', '/']),
                 "CON"
                     | "PRN"
                     | "AUX"

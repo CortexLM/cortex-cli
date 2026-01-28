@@ -306,6 +306,8 @@ fn preview_spinner() -> String {
     ascii.push_str("Loading indicators with various styles.\n\n");
 
     let styles = [
+        (SpinnerStyle::Breathing, "Breathing (default)"),
+        (SpinnerStyle::HalfCircle, "HalfCircle (tools)"),
         (SpinnerStyle::Dots, "Dots"),
         (SpinnerStyle::Line, "Line"),
         (SpinnerStyle::Braille, "Braille"),
@@ -319,7 +321,7 @@ fn preview_spinner() -> String {
 
         ascii.push_str(&format!("**{}:**\n", name));
         ascii.push_str("```\n");
-        ascii.push_str(&render_to_ascii(&spinner, 25, 1));
+        ascii.push_str(&render_to_ascii(&spinner, 35, 1));
         ascii.push_str("```\n\n");
     }
 

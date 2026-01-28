@@ -2,25 +2,13 @@
 
 use super::state::{InlineFormState, InteractiveItem, InteractiveState};
 use cortex_core::style::{CYAN_PRIMARY, SUCCESS, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED};
+use cortex_tui_components::borders::ROUNDED_BORDER;
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Layout, Rect},
     style::{Color, Modifier, Style},
-    symbols::border::Set as BorderSet,
     text::{Line, Span},
     widgets::{Block, Borders, Clear, Paragraph, Widget},
-};
-
-/// Custom rounded border set using our Unicode characters.
-const ROUNDED_BORDER: BorderSet = BorderSet {
-    top_left: "╭",
-    top_right: "╮",
-    bottom_left: "╰",
-    bottom_right: "╯",
-    horizontal_top: "─",
-    horizontal_bottom: "─",
-    vertical_left: "│",
-    vertical_right: "│",
 };
 
 /// Widget for rendering the interactive selection list.
