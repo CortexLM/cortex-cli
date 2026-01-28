@@ -3185,12 +3185,12 @@ export function FileExplorer(props: FileExplorerProps) {
               "font-size": "16px",
               "font-weight": "500",
               "line-height": "16px",
-              color: "var(--figma-text-primary)",
+              color: "var(--cortex-text-primary)",
             }}
           >
             {explorerTitle()}
           </span>
-          <Icon name="chevron-down" size={16} color="var(--figma-text-muted, var(--figma-text-inactive))" />
+          <Icon name="chevron-down" size={16} color="var(--cortex-text-muted, var(--cortex-text-inactive))" />
         </div>
 
         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
@@ -3207,7 +3207,7 @@ export function FileExplorer(props: FileExplorerProps) {
               border: "none",
               cursor: "pointer",
               padding: "0",
-              color: "var(--figma-text-muted, var(--figma-text-inactive))",
+              color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
             }}
           >
             <Icon name="magnifying-glass" size={16} />
@@ -3225,7 +3225,7 @@ export function FileExplorer(props: FileExplorerProps) {
               border: "none",
               cursor: "pointer",
               padding: "0",
-              color: "var(--figma-text-muted, var(--figma-text-inactive))",
+              color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
             }}
           >
             <Icon name="plus" size={16} />
@@ -3243,7 +3243,7 @@ export function FileExplorer(props: FileExplorerProps) {
               border: "none",
               cursor: "pointer",
               padding: "0",
-              color: "var(--figma-text-muted, var(--figma-text-inactive))",
+              color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
             }}
           >
             <Icon name="arrows-rotate" size={16} />
@@ -3261,7 +3261,7 @@ export function FileExplorer(props: FileExplorerProps) {
               border: "none",
               cursor: "pointer",
               padding: "0",
-              color: "var(--figma-text-muted, var(--figma-text-inactive))",
+              color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
             }}
           >
             <Icon name="chevrons-up" size={16} />
@@ -3330,7 +3330,7 @@ export function FileExplorer(props: FileExplorerProps) {
                   width: "16px",
                   height: "16px",
                   "margin-left": tokens.spacing.sm,
-                  "border-radius": "var(--figma-radius-full)",
+                  "border-radius": "var(--cortex-radius-full)",
                   "font-size": "14px",
                   color: tokens.colors.icon.default,
                   background: "transparent",
@@ -3452,3 +3452,4 @@ export function FileExplorer(props: FileExplorerProps) {
     </div>
   );
 }
+

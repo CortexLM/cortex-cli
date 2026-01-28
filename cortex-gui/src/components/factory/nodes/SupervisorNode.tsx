@@ -51,7 +51,7 @@ export interface SupervisorNodeProps {
 // Supervisor Node Color
 // ============================================================================
 
-const SUPERVISOR_COLOR = "var(--figma-error)"; // Red
+const SUPERVISOR_COLOR = "var(--cortex-error)"; // Red
 
 // ============================================================================
 // Supervisor Icon (Telescope/Eye)
@@ -139,7 +139,7 @@ function WatchedAgentBadge(props: WatchedAgentBadgeProps) {
         style={{
           width: "6px",
           height: "6px",
-          "border-radius": "var(--figma-radius-full)",
+          "border-radius": "var(--cortex-radius-full)",
           background: statusColor(),
         }}
       />
@@ -379,3 +379,4 @@ export function SupervisorNode(props: SupervisorNodeProps) {
 }
 
 export default SupervisorNode;
+

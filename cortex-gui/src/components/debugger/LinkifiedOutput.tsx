@@ -369,7 +369,7 @@ function LinkElement(props: {
       class="cursor-pointer hover:underline"
       style={{
         ...props.style,
-        color: props.link.type === "url" ? "var(--figma-info)" : "var(--figma-info)",
+        color: props.link.type === "url" ? "var(--cortex-info)" : "var(--cortex-info)",
       }}
       onClick={handleClick}
       title={
@@ -445,3 +445,4 @@ export function LinkifiedOutput(props: LinkifiedOutputProps) {
 }
 
 export default LinkifiedOutput;
+

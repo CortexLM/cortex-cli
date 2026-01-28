@@ -257,7 +257,7 @@ export function CallStackView() {
                     "align-self": "center",
                     "font-size": "0.8em",
                     background: "var(--debug-view-state-label-background)",
-                    "border-radius": "var(--figma-radius-sm)",
+                    "border-radius": "var(--cortex-radius-sm)",
                     padding: "1px 4px",
                   }}
                 >
@@ -320,7 +320,7 @@ export function CallStackView() {
                         <span 
                           class="label shrink-0" 
                           style={{ 
-                            color: "var(--figma-syntax-function)",
+                            color: "var(--cortex-syntax-function)",
                             flex: "1",
                             "flex-shrink": "0",
                             "min-width": "fit-content",
@@ -529,3 +529,4 @@ function CallStackContextMenu(props: CallStackContextMenuProps) {
     </div>
   );
 }
+

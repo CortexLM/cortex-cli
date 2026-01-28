@@ -167,7 +167,7 @@ function highlightMatch(text: string, start: number, end: number): JSX.Element {
       <span 
         style={{ 
           padding: "0 4px",
-          "border-radius": "var(--figma-radius-sm)",
+          "border-radius": "var(--cortex-radius-sm)",
           "font-weight": "600",
           background: "rgba(234, 179, 8, 0.4)",
           color: "var(--text-base)",
@@ -977,7 +977,7 @@ export function ProjectSearch() {
       style={{
         padding: "4px 8px",
         "font-size": "11px",
-        "border-radius": "var(--figma-radius-md)",
+        "border-radius": "var(--cortex-radius-md)",
         transition: "all 0.15s ease",
         "font-weight": "500",
         border: "none",
@@ -1062,7 +1062,7 @@ export function ProjectSearch() {
                     gap: "6px",
                     padding: "4px 8px",
                     "font-size": "11px",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     transition: "all 0.15s ease",
                     background: "var(--status-error)", 
                     color: "white",
@@ -1079,7 +1079,7 @@ export function ProjectSearch() {
               <button 
                 style={{ 
                   padding: "6px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   transition: "background 0.15s ease",
                   border: "none",
                   background: "transparent",
@@ -1105,7 +1105,7 @@ export function ProjectSearch() {
                     gap: "8px",
                     padding: "0 12px",
                     height: "36px",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     background: "var(--background-base)",
                     border: searchError() ? "1px solid var(--status-error)" : "1px solid transparent",
                   }}
@@ -1135,7 +1135,7 @@ export function ProjectSearch() {
                       style={{ 
                         "font-size": "10px",
                         padding: "2px 6px",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         background: "var(--surface-active)", 
                         color: "var(--text-weak)",
                         "white-space": "nowrap",
@@ -1185,7 +1185,7 @@ export function ProjectSearch() {
                   left: "12px",
                   right: "12px",
                   "margin-top": "4px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   overflow: "hidden",
                   "box-shadow": "0 10px 25px rgba(0, 0, 0, 0.3)",
                   "z-index": "10",
@@ -1217,7 +1217,7 @@ export function ProjectSearch() {
                       gap: "4px",
                       padding: "2px 6px",
                       "font-size": "10px",
-                      "border-radius": "var(--figma-radius-sm)",
+                      "border-radius": "var(--cortex-radius-sm)",
                       transition: "background 0.15s ease",
                       border: "none",
                       background: "transparent",
@@ -1284,7 +1284,7 @@ export function ProjectSearch() {
                   left: "12px",
                   right: "12px",
                   "margin-top": "4px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   overflow: "hidden",
                   "box-shadow": "0 10px 25px rgba(0, 0, 0, 0.3)",
                   "z-index": "10",
@@ -1372,7 +1372,7 @@ export function ProjectSearch() {
                   gap: "8px",
                   padding: "0 12px",
                   height: "36px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   "margin-top": "8px",
                   background: "var(--background-base)" 
                 }}
@@ -1443,7 +1443,7 @@ export function ProjectSearch() {
                   "justify-content": "center",
                   width: "28px",
                   height: "28px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   transition: "all 0.15s ease",
                   border: "none",
                   cursor: "pointer",
@@ -1468,7 +1468,7 @@ export function ProjectSearch() {
                     gap: "2px",
                     padding: "4px 8px",
                     "font-size": "11px",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     transition: "all 0.15s ease",
                     "font-weight": "500",
                     border: "none",
@@ -1488,7 +1488,7 @@ export function ProjectSearch() {
                       position: "absolute",
                       left: "0",
                       "margin-top": "4px",
-                      "border-radius": "var(--figma-radius-md)",
+                      "border-radius": "var(--cortex-radius-md)",
                       border: "1px solid var(--border-weak)",
                       "box-shadow": "0 10px 25px rgba(0, 0, 0, 0.3)",
                       "z-index": "20",
@@ -1535,7 +1535,7 @@ export function ProjectSearch() {
                   gap: "6px",
                   padding: "4px 8px",
                   "font-size": "11px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   transition: "all 0.15s ease",
                   "font-weight": "500",
                   border: "none",
@@ -1558,7 +1558,7 @@ export function ProjectSearch() {
                     gap: "4px",
                     padding: "4px 8px",
                     "font-size": "10px",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     transition: "background 0.15s ease",
                     border: "none",
                     cursor: "pointer",
@@ -1581,7 +1581,7 @@ export function ProjectSearch() {
                   "align-items": "center",
                   gap: "6px",
                   padding: "6px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   transition: "all 0.15s ease",
                   border: "none",
                   cursor: "pointer",
@@ -1609,7 +1609,7 @@ export function ProjectSearch() {
                   gap: "6px",
                   padding: "4px 8px",
                   "font-size": "11px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   transition: "all 0.15s ease",
                   border: "none",
                   cursor: "pointer",
@@ -1636,7 +1636,7 @@ export function ProjectSearch() {
                   style={{ 
                     display: "flex",
                     "align-items": "center",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     background: "var(--background-base)",
                   }}
                 >
@@ -1713,7 +1713,7 @@ export function ProjectSearch() {
                       right: "0",
                       top: "100%",
                       "margin-top": "2px",
-                      "border-radius": "var(--figma-radius-md)",
+                      "border-radius": "var(--cortex-radius-md)",
                       overflow: "hidden",
                       "box-shadow": "0 10px 25px rgba(0, 0, 0, 0.3)",
                       "z-index": "20",
@@ -1739,7 +1739,7 @@ export function ProjectSearch() {
                         style={{
                           padding: "2px 4px",
                           "font-size": "9px",
-                          "border-radius": "var(--figma-radius-sm)",
+                          "border-radius": "var(--cortex-radius-sm)",
                           border: "none",
                           background: "transparent",
                           cursor: "pointer",
@@ -1795,7 +1795,7 @@ export function ProjectSearch() {
                   style={{ 
                     display: "flex",
                     "align-items": "center",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     background: "var(--background-base)",
                   }}
                 >
@@ -1872,7 +1872,7 @@ export function ProjectSearch() {
                       right: "0",
                       top: "100%",
                       "margin-top": "2px",
-                      "border-radius": "var(--figma-radius-md)",
+                      "border-radius": "var(--cortex-radius-md)",
                       overflow: "hidden",
                       "box-shadow": "0 10px 25px rgba(0, 0, 0, 0.3)",
                       "z-index": "20",
@@ -1898,7 +1898,7 @@ export function ProjectSearch() {
                         style={{
                           padding: "2px 4px",
                           "font-size": "9px",
-                          "border-radius": "var(--figma-radius-sm)",
+                          "border-radius": "var(--cortex-radius-sm)",
                           border: "none",
                           background: "transparent",
                           cursor: "pointer",
@@ -1989,7 +1989,7 @@ export function ProjectSearch() {
                   "margin-left": "auto",
                   padding: "2px 8px",
                   "font-size": "10px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   transition: "background 0.15s ease",
                   border: "none",
                   cursor: "pointer",
@@ -2032,7 +2032,7 @@ export function ProjectSearch() {
                   style={{ 
                     padding: "4px 8px",
                     "font-size": "11px",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     transition: "all 0.15s ease",
                     "font-weight": "500",
                     border: "none",
@@ -2105,7 +2105,7 @@ export function ProjectSearch() {
                           style={{
                             padding: "2px 6px",
                             "font-size": "10px",
-                            "border-radius": "var(--figma-radius-sm)",
+                            "border-radius": "var(--cortex-radius-sm)",
                             transition: "background 0.15s ease",
                             border: "none",
                             cursor: "pointer",
@@ -2136,7 +2136,7 @@ export function ProjectSearch() {
                         </button>
                       </Show>
                       <span 
-                        style={{ "font-size": "10px", padding: "2px 6px", "border-radius": "var(--figma-radius-md)", "font-family": "'JetBrains Mono', monospace", background: "var(--surface-active)", color: "var(--text-weak)" }}
+                        style={{ "font-size": "10px", padding: "2px 6px", "border-radius": "var(--cortex-radius-md)", "font-family": "'JetBrains Mono', monospace", background: "var(--surface-active)", color: "var(--text-weak)" }}
                       >
                         {result.matches.length}
                       </span>
@@ -2369,7 +2369,7 @@ export function ProjectSearch() {
                     style={{ 
                       "font-size": "10px", 
                       padding: "2px 6px", 
-                      "border-radius": "var(--figma-radius-md)", 
+                      "border-radius": "var(--cortex-radius-md)", 
                       "font-family": "'JetBrains Mono', monospace",
                       background: "var(--surface-raised)", 
                       color: "var(--text-weak)",
@@ -2422,7 +2422,7 @@ export function ProjectSearch() {
                           style={{ 
                             "font-size": "10px", 
                             padding: "2px 6px", 
-                            "border-radius": "var(--figma-radius-md)", 
+                            "border-radius": "var(--cortex-radius-md)", 
                             "font-family": "'JetBrains Mono', monospace",
                             background: aiResult.similarity >= 0.7 
                               ? "var(--status-success-bg)" 
@@ -2443,7 +2443,7 @@ export function ProjectSearch() {
                           style={{ 
                             "font-size": "10px", 
                             padding: "2px 6px", 
-                            "border-radius": "var(--figma-radius-md)", 
+                            "border-radius": "var(--cortex-radius-md)", 
                             "font-family": "'JetBrains Mono', monospace",
                             background: "var(--surface-active)", 
                             color: "var(--text-weak)",
@@ -2512,3 +2512,4 @@ export function ProjectSearch() {
     </Show>
   );
 }
+

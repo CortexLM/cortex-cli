@@ -454,7 +454,7 @@ function ArrayItem(props: ArrayItemProps) {
                 border: "none",
                 "border-radius": tokens.radius.sm,
                 cursor: "pointer",
-                color: "var(--figma-text-primary)",
+                color: "var(--cortex-text-primary)",
               }}
               title="Save (Enter)"
             >
@@ -733,7 +733,7 @@ function EmptyState(props: EmptyStateProps) {
           "justify-content": "center",
           width: "48px",
           height: "48px",
-          "border-radius": "var(--figma-radius-full)",
+          "border-radius": "var(--cortex-radius-full)",
           background: tokens.colors.surface.panel,
           "margin-bottom": "12px",
         }}
@@ -1208,3 +1208,4 @@ export function createArraySettingValue<T = unknown>(
 // =============================================================================
 
 export default ArraySettingWidget;
+

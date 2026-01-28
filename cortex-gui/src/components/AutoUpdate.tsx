@@ -89,7 +89,7 @@ export function AutoUpdateDialog() {
             <div class="flex items-center gap-3">
               <div 
                 class="flex items-center justify-center w-10 h-10 rounded-full"
-                style={{ background: "var(--figma-info)" }}
+                style={{ background: "var(--cortex-info)" }}
               >
                 <Icon name="download" size={20} class="text-blue-400" />
               </div>
@@ -194,7 +194,7 @@ export function AutoUpdateDialog() {
                     <div 
                       class="h-full rounded-full transition-all duration-300"
                       style={{ 
-                        background: "linear-gradient(90deg, var(--figma-info), var(--figma-info))",
+                        background: "linear-gradient(90deg, var(--cortex-info), var(--cortex-info))",
                         width: `${downloadData()?.progress || 0}%` 
                       }}
                     />
@@ -342,11 +342,11 @@ export function AutoUpdateStatusBadge() {
   const badgeColor = createMemo(() => {
     switch (update.status.type) {
       case "UpdateAvailable":
-        return "var(--figma-info)";
+        return "var(--cortex-info)";
       case "Downloading":
-        return "var(--figma-warning)";
+        return "var(--cortex-warning)";
       case "RestartRequired":
-        return "var(--figma-success)";
+        return "var(--cortex-success)";
       default:
         return "#666";
     }
@@ -415,8 +415,8 @@ export function AutoUpdateMenuItem(props: { onClose?: () => void }) {
       disabled={update.status.type === "Downloading" || update.status.type === "Checking"}
       class="w-full flex items-center justify-between px-3 py-1.5 text-xs transition-colors"
       style={{
-        color: update.status.type === "UpdateAvailable" ? "var(--figma-info)" : 
-               update.status.type === "RestartRequired" ? "var(--figma-success)" : "var(--figma-text-primary)",
+        color: update.status.type === "UpdateAvailable" ? "var(--cortex-info)" : 
+               update.status.type === "RestartRequired" ? "var(--cortex-success)" : "var(--cortex-text-primary)",
         background: "transparent",
         cursor: update.status.type === "Downloading" || update.status.type === "Checking" ? "default" : "pointer",
       }}
@@ -449,3 +449,4 @@ export function AutoUpdateMenuItem(props: { onClose?: () => void }) {
 }
 
 export default AutoUpdateDialog;
+

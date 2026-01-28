@@ -248,7 +248,7 @@ function AgentConfig(props: AgentConfigProps) {
     height: "4px",
     appearance: "none",
     background: "var(--jb-canvas)",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     outline: "none",
   };
 
@@ -1079,3 +1079,4 @@ export function Inspector(props: InspectorProps) {
 }
 
 export default Inspector;
+

@@ -102,7 +102,7 @@ function VariableTypeIcon(props: { type?: string; kind?: string }) {
       case "symbol-number":
         return "var(--debug-token-expression-number)";
       case "symbol-boolean":
-        return "var(--figma-syntax-keyword)";
+        return "var(--cortex-syntax-keyword)";
       case "symbol-null":
         return "var(--text-muted)";
       case "symbol-array":
@@ -110,11 +110,11 @@ function VariableTypeIcon(props: { type?: string; kind?: string }) {
         return "var(--debug-token-expression-name)";
       case "symbol-function":
       case "symbol-method":
-        return "var(--figma-syntax-function)";
+        return "var(--cortex-syntax-function)";
       case "symbol-class":
-        return "var(--figma-syntax-function)";
+        return "var(--cortex-syntax-function)";
       case "symbol-interface":
-        return "var(--figma-syntax-function)";
+        return "var(--cortex-syntax-function)";
       case "symbol-property":
         return "var(--debug-token-expression-name)";
       default:
@@ -220,7 +220,7 @@ function TreeNode(props: TreeNodeProps) {
       return "var(--debug-token-expression-number)";
     }
     if (value === "true" || value === "false" || type.includes("bool")) {
-      return "var(--figma-syntax-keyword)";
+      return "var(--cortex-syntax-keyword)";
     }
     if (value === "null" || value === "undefined" || value === "None" || value === "nil") {
       return "var(--text-muted)";
@@ -507,7 +507,7 @@ export function DebugHoverWidget(props: DebugHoverWidgetProps) {
       return "var(--debug-token-expression-number)";
     }
     if (value === "true" || value === "false" || type.includes("bool")) {
-      return "var(--figma-syntax-keyword)";
+      return "var(--cortex-syntax-keyword)";
     }
     if (value === "null" || value === "undefined" || value === "None" || value === "nil") {
       return "var(--text-muted)";
@@ -837,3 +837,4 @@ export function useDebugHover() {
 }
 
 export default DebugHoverWidget;
+

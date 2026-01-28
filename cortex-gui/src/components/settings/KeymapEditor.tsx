@@ -678,7 +678,7 @@ function KeybindingDisplay(props: KeybindingDisplayProps) {
             </Show>
             <kbd 
               class="keybinding-code strong px-2 py-0.5 text-xs font-mono rounded border border-border bg-background-tertiary"
-              style={{ padding: "1px 4px", "background-color": "rgba(128, 128, 128, 0.17)", "border-radius": "var(--figma-radius-sm)" }}
+              style={{ padding: "1px 4px", "background-color": "rgba(128, 128, 128, 0.17)", "border-radius": "var(--cortex-radius-sm)" }}
             >
               {formatKeystroke(keystroke)}
             </kbd>
@@ -690,3 +690,4 @@ function KeybindingDisplay(props: KeybindingDisplayProps) {
 }
 
 export default KeymapEditor;
+

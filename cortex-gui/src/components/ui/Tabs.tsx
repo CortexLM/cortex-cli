@@ -59,7 +59,7 @@ export function TabList(props: TabListProps) {
     gap: "2px",
     background: "var(--surface-card)",
     padding: "4px",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     "border-bottom": "1px solid var(--border-default)",
     "flex-shrink": "0",
     ...local.style,
@@ -114,7 +114,7 @@ export function Tab(props: TabProps) {
         ? "var(--surface-hover)" 
         : "transparent",
     border: "none",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     cursor: local.disabled ? "not-allowed" : "pointer",
     opacity: local.disabled ? "0.5" : "1",
     transition: "background 150ms ease, color 150ms ease",
@@ -181,3 +181,4 @@ export function TabPanel(props: TabPanelProps) {
     </Show>
   );
 }
+

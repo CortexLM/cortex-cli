@@ -1,13 +1,13 @@
 /**
- * FigmaIcon - Pixel-perfect icon wrapper for Figma design system
+ * CortexIcon - Pixel-perfect icon wrapper for Cortex UI Design System
  * Uses the existing Icon component with Font Awesome Pro icons
  */
 
 import { Component, JSX, splitProps } from "solid-js";
 import { Icon } from "../../ui/Icon";
 
-// Icon size tokens from Figma specs
-export const FIGMA_ICON_SIZES = {
+// Icon size tokens from Cortex UI specs
+export const CORTEX_ICON_SIZES = {
   xs: 12,
   sm: 16,
   md: 20,
@@ -17,11 +17,11 @@ export const FIGMA_ICON_SIZES = {
   "3xl": 48,
 } as const;
 
-export type FigmaIconSize = keyof typeof FIGMA_ICON_SIZES | number;
+export type CortexIconSize = keyof typeof CORTEX_ICON_SIZES | number;
 
-export interface FigmaIconProps {
+export interface CortexIconProps {
   name: string;
-  size?: FigmaIconSize;
+  size?: CortexIconSize;
   color?: string;
   class?: string;
   style?: JSX.CSSProperties;
@@ -125,7 +125,7 @@ const ICON_NAME_MAP: Record<string, string> = {
   "help-circle": "circle-question",
 };
 
-export const FigmaIcon: Component<FigmaIconProps> = (props) => {
+export const CortexIcon: Component<CortexIconProps> = (props) => {
   const [local] = splitProps(props, [
     "name",
     "size",
@@ -137,7 +137,7 @@ export const FigmaIcon: Component<FigmaIconProps> = (props) => {
 
   const getSize = (): number => {
     if (typeof local.size === "number") return local.size;
-    return FIGMA_ICON_SIZES[local.size || "md"];
+    return CORTEX_ICON_SIZES[local.size || "md"];
   };
 
   const getIconName = (): string => {
@@ -150,7 +150,7 @@ export const FigmaIcon: Component<FigmaIconProps> = (props) => {
     height: `${getSize()}px`,
     color: local.color || "currentColor",
     "flex-shrink": "0",
-    transition: "color var(--figma-transition-normal, 150ms ease)",
+    transition: "color var(--cortex-transition-normal, 150ms ease)",
     ...local.style,
   });
 
@@ -166,4 +166,6 @@ export const FigmaIcon: Component<FigmaIconProps> = (props) => {
   );
 };
 
-export default FigmaIcon;
+export default CortexIcon;
+
+

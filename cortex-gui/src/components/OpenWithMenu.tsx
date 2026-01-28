@@ -29,13 +29,13 @@ import { Text } from "@/components/ui";
 
 const CONTEXT_MENU_COLORS = {
   shadowColor: "rgba(0, 0, 0, 0.36)",
-  borderColor: "var(--figma-bg-active)",
-  foregroundColor: "var(--figma-text-primary)",
+  borderColor: "var(--cortex-bg-active)",
+  foregroundColor: "var(--cortex-text-primary)",
   backgroundColor: "var(--ui-panel-bg-lighter)",
-  selectionForegroundColor: "var(--figma-text-primary)",
-  selectionBackgroundColor: "var(--figma-bg-active)",
+  selectionForegroundColor: "var(--cortex-text-primary)",
+  selectionBackgroundColor: "var(--cortex-bg-active)",
   selectionBorderColor: "transparent",
-  separatorColor: "var(--figma-bg-active)",
+  separatorColor: "var(--cortex-bg-active)",
 };
 
 const CONTEXT_MENU_TIMINGS = {
@@ -49,7 +49,7 @@ const CONTEXT_MENU_STYLES = {
     maxWidth: "320px",
     background: CONTEXT_MENU_COLORS.backgroundColor,
     border: `1px solid ${CONTEXT_MENU_COLORS.borderColor}`,
-    borderRadius: "var(--figma-radius-md)",
+    borderRadius: "var(--cortex-radius-md)",
     boxShadow: `0 2px 8px ${CONTEXT_MENU_COLORS.shadowColor}`,
     padding: "4px 0",
     zIndex: 2575,
@@ -403,7 +403,7 @@ export function OpenWithMenu(props: OpenWithMenuProps) {
                       }}
                     >
                       <Show when={item.isDefault}>
-                        <Icon name="check" size={14} style={{ color: "var(--figma-success)" }} />
+                        <Icon name="check" size={14} style={{ color: "var(--cortex-success)" }} />
                       </Show>
                     </span>
 
@@ -495,18 +495,18 @@ export function OpenWithMenu(props: OpenWithMenuProps) {
                 "align-items": "center",
                 "justify-content": "center",
                 border: `1px solid ${
-                  rememberChoice() ? "var(--figma-info)" : "rgba(204, 204, 204, 0.4)"
+                  rememberChoice() ? "var(--cortex-info)" : "rgba(204, 204, 204, 0.4)"
                 }`,
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background: rememberChoice()
-                  ? "var(--figma-info)"
+                  ? "var(--cortex-info)"
                   : "transparent",
                 "flex-shrink": "0",
                 "margin-left": "16px",
               }}
             >
               <Show when={rememberChoice()}>
-                <Icon name="check" size={10} style={{ color: "var(--figma-text-primary)" }} />
+                <Icon name="check" size={10} style={{ color: "var(--cortex-text-primary)" }} />
               </Show>
             </span>
 
@@ -705,3 +705,4 @@ export function getOpenWithMenuItems(
 
   return items;
 }
+

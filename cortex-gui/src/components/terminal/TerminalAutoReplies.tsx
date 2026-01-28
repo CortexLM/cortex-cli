@@ -646,8 +646,8 @@ export function AutoReplyManager(props: AutoReplyManagerProps) {
           "border-bottom": "1px solid rgba(245, 158, 11, 0.2)",
         }}
       >
-        <Icon name="triangle-exclamation" class="h-4 w-4" style={{ color: "var(--figma-warning)" }} />
-        <Text size="xs" style={{ color: "var(--figma-warning)" }}>
+        <Icon name="triangle-exclamation" class="h-4 w-4" style={{ color: "var(--cortex-warning)" }} />
+        <Text size="xs" style={{ color: "var(--cortex-warning)" }}>
           Auto-replies can be dangerous. Never auto-reply to password prompts or
           destructive operations without careful consideration.
         </Text>
@@ -742,3 +742,4 @@ export function AutoReplyManager(props: AutoReplyManagerProps) {
 
 export { STORAGE_KEY as AUTO_REPLY_STORAGE_KEY };
 export default AutoReplyManager;
+

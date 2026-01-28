@@ -369,8 +369,8 @@ function ThemeCard(props: ThemeCardProps) {
               width: "20px",
               height: "20px",
               background: "var(--jb-btn-primary-bg)",
-              color: "var(--figma-text-primary)",
-              "border-radius": "var(--figma-radius-full)",
+              color: "var(--cortex-text-primary)",
+              "border-radius": "var(--cortex-radius-full)",
               "margin-left": "auto",
             }}>
               <svg style={{ width: "12px", height: "12px" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -392,15 +392,15 @@ function ThemeCard(props: ThemeCardProps) {
           gap: "6px",
           padding: "6px 12px",
           background: "var(--cortex-accent)",
-          color: "var(--figma-text-primary)",
+          color: "var(--cortex-text-primary)",
           "font-size": "12px",
           "font-weight": "500",
         }}>
           <span style={{
             width: "6px",
             height: "6px",
-            background: "var(--figma-bg-primary)",
-            "border-radius": "var(--figma-radius-full)",
+            background: "var(--cortex-bg-primary)",
+            "border-radius": "var(--cortex-radius-full)",
             animation: "blink 1s ease-in-out infinite",
           }} />
           <span>Previewing...</span>
@@ -649,7 +649,7 @@ export function ThemePreview() {
 
         .theme-preview-mini-sidebar-item {
           height: 6px;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
         }
 
         .theme-preview-mini-main {
@@ -670,7 +670,7 @@ export function ThemePreview() {
         .theme-preview-mini-tab {
           width: 20px;
           height: 8px;
-          border-radius: var(--figma-radius-sm) 2px 0 0;
+          border-radius: var(--cortex-radius-sm) 2px 0 0;
         }
 
         .theme-preview-mini-tab-active {
@@ -685,7 +685,7 @@ export function ThemePreview() {
         .theme-preview-mini-btn {
           width: 16px;
           height: 6px;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
           border: 1px solid transparent;
         }
 
@@ -698,7 +698,7 @@ export function ThemePreview() {
         .theme-preview-mini-badge {
           width: 8px;
           height: 4px;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
         }
 
         /* Mini Code Preview */
@@ -739,7 +739,7 @@ export function ThemePreview() {
           height: 8.4px;
           overflow: hidden;
           padding: 0 2px;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
         }
 
         /* Card content */
@@ -848,3 +848,4 @@ export function ThemePreview() {
 }
 
 export default ThemePreview;
+

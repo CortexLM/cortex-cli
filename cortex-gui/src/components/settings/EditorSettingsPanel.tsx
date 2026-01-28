@@ -63,7 +63,7 @@ function SettingRowWithOverride(props: {
               style={{
                 width: "6px",
                 height: "6px",
-                "border-radius": "var(--figma-radius-full)",
+                "border-radius": "var(--cortex-radius-full)",
                 background: "var(--jb-border-focus)",
                 "flex-shrink": "0",
               }}
@@ -891,3 +891,4 @@ export function EditorSettingsPanel(props: EditorSettingsPanelProps) {
     </div>
   );
 }
+

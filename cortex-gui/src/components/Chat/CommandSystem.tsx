@@ -283,7 +283,7 @@ export function CommandPalette(props: CommandPaletteProps) {
             <div
               class="flex items-center gap-2 px-3 py-1.5 cursor-pointer text-sm"
               style={{
-                background: index() === selectedIndex() ? "var(--figma-bg-hover)" : "transparent",
+                background: index() === selectedIndex() ? "var(--cortex-bg-hover)" : "transparent",
               }}
               onClick={() => props.onSelect(cmd)}
               onMouseEnter={() => setSelectedIndex(index())}
@@ -304,3 +304,4 @@ export function CommandPalette(props: CommandPaletteProps) {
 }
 
 export default { COMMANDS, parseCommand, findCommand, getCommandSuggestions, CommandPalette };
+

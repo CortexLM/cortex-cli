@@ -46,7 +46,7 @@ const neonGridStyles = {
   cellBase: {
     width: "10px",
     height: "10px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     background: "var(--neon-color)",
     opacity: "0.3",
     "box-shadow": "0 0 8px var(--neon-glow), 0 0 12px var(--neon-glow)",
@@ -187,7 +187,7 @@ const styles = {
     padding: "8px 12px",
     background: "var(--surface-input)",
     border: "1px solid var(--border-default)",
-    "border-radius": "var(--figma-radius-lg)",
+    "border-radius": "var(--cortex-radius-lg)",
     color: "var(--text-primary)",
     "font-size": "14px",
     "font-family": "inherit",
@@ -230,7 +230,7 @@ const styles = {
   avatarBase: {
     width: "24px",
     height: "24px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
@@ -241,20 +241,20 @@ const styles = {
   userCard: {
     background: "var(--surface-input)",
     border: "1px solid var(--border-default)",
-    "border-radius": "var(--figma-radius-lg)",
+    "border-radius": "var(--cortex-radius-lg)",
   } as const,
   
   assistantCard: {
     background: "var(--surface-card)",
     border: "1px solid var(--border-default)",
-    "border-radius": "var(--figma-radius-lg)",
+    "border-radius": "var(--cortex-radius-lg)",
   } as const,
   
   errorCard: {
     "margin-top": "12px",
     background: "var(--state-error-bg, rgba(220, 53, 69, 0.1))",
     border: "1px solid var(--state-error-muted, rgba(220, 53, 69, 0.3))",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
   } as const,
 };
 
@@ -715,7 +715,7 @@ export function ChatPanel() {
               background: "var(--text-placeholder)",
               color: "var(--text-title)",
               opacity: (!inputValue().trim() || isLoading()) ? "0.5" : "1",
-              "border-radius": "var(--figma-radius-lg)",
+              "border-radius": "var(--cortex-radius-lg)",
             }}
           >
             <Icon name="paper-plane" style={styles.sendIcon} />
@@ -745,3 +745,4 @@ export function ChatPanel() {
 }
 
 export default ChatPanel;
+

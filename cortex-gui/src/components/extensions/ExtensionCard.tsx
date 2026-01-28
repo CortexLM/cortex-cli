@@ -186,7 +186,7 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
                 style={{
                   "font-size": "10px",
                   padding: "1px 4px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "background-color": enabled()
                     ? "rgba(34, 197, 94, 0.2)"
                     : "rgba(239, 68, 68, 0.2)",
@@ -204,7 +204,7 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
                 style={{
                   "font-size": "10px",
                   padding: "1px 4px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "background-color": "rgba(59, 130, 246, 0.2)",
                   color: tokens.colors.semantic.info,
                   display: "flex",
@@ -288,7 +288,7 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
                   overflow: "hidden",
                   "text-overflow": "ellipsis",
                   "background-color": tokens.colors.semantic.info,
-                  color: "var(--figma-text-primary)",
+                  color: "var(--cortex-text-primary)",
                   opacity: isUpdating() ? 0.7 : 1,
                   display: "flex",
                   "align-items": "center",
@@ -352,7 +352,7 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
                 "background-color": confirmingUninstall()
                   ? tokens.colors.semantic.error
                   : tokens.colors.surface.canvas,
-                color: "var(--figma-text-primary)",
+                color: "var(--cortex-text-primary)",
               }}
             >
               {confirmingUninstall() ? "Confirm" : "Uninstall"}
@@ -589,3 +589,4 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
     </Card>
   );
 };
+

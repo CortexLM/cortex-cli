@@ -1,10 +1,10 @@
 /**
- * FigmaConversationView - Chat conversation view for Vibe mode
+ * CortexConversationView - Chat conversation view for Vibe mode
  * Shows messages with Conductor-style formatting
  */
 
 import { Component, For, Show, createSignal, JSX } from "solid-js";
-import { FigmaPromptInput } from "./primitives/FigmaInput";
+import { CortexPromptInput } from "./primitives/CortexInput";
 
 export interface ToolCall {
   name: string;
@@ -21,7 +21,7 @@ export interface Message {
   codeBlocks?: { language: string; code: string }[];
 }
 
-export interface FigmaConversationViewProps {
+export interface CortexConversationViewProps {
   conversationTitle?: string;
   branchName?: string;
   status?: "in_progress" | "ready_to_merge" | "merged" | "error";
@@ -39,12 +39,12 @@ export interface FigmaConversationViewProps {
   style?: JSX.CSSProperties;
 }
 
-export const FigmaConversationView: Component<FigmaConversationViewProps> = (props) => {
+export const CortexConversationView: Component<CortexConversationViewProps> = (props) => {
   const containerStyle = (): JSX.CSSProperties => ({
     flex: "1",
     display: "flex",
     "flex-direction": "column",
-    background: "var(--figma-bg-secondary)",
+    background: "var(--cortex-bg-secondary)",
     overflow: "hidden",
     ...props.style,
   });
@@ -65,10 +65,10 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     padding: "8px 12px",
     "font-family": "'Inter', sans-serif",
     "font-size": "13px",
-    color: isActive ? "var(--figma-text-primary)" : "var(--figma-text-inactive)",
+    color: isActive ? "var(--cortex-text-primary)" : "var(--cortex-text-inactive)",
     background: "transparent",
     border: "none",
-    "border-bottom": isActive ? "2px solid var(--figma-accent-primary)" : "2px solid transparent",
+    "border-bottom": isActive ? "2px solid var(--cortex-accent-primary)" : "2px solid transparent",
     cursor: "pointer",
     transition: "all 100ms",
     "margin-bottom": "-1px",
@@ -77,7 +77,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
   const addTabStyle = (): JSX.CSSProperties => ({
     padding: "8px",
     "font-size": "14px",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     background: "transparent",
     border: "none",
     cursor: "pointer",
@@ -93,34 +93,34 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
   const branchBadgeStyle = (): JSX.CSSProperties => ({
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "11px",
-    color: "var(--figma-accent-primary)",
+    color: "var(--cortex-accent-primary)",
     background: "rgba(178,255,34,0.15)",
     padding: "3px 8px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
   });
 
-  const statusBadgeStyle = (status: FigmaConversationViewProps["status"]): JSX.CSSProperties => ({
+  const statusBadgeStyle = (status: CortexConversationViewProps["status"]): JSX.CSSProperties => ({
     "font-family": "'Inter', sans-serif",
     "font-size": "11px",
     padding: "4px 10px",
-    "border-radius": "var(--figma-radius-lg)",
+    "border-radius": "var(--cortex-radius-lg)",
     background: status === "ready_to_merge" ? "rgba(34,197,94,0.15)" :
                 status === "merged" ? "rgba(59,130,246,0.15)" :
                 status === "error" ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.08)",
-    color: status === "ready_to_merge" ? "var(--figma-success)" :
-           status === "merged" ? "var(--figma-info)" :
-           status === "error" ? "var(--figma-error)" : "var(--figma-text-inactive)",
+    color: status === "ready_to_merge" ? "var(--cortex-success)" :
+           status === "merged" ? "var(--cortex-info)" :
+           status === "error" ? "var(--cortex-error)" : "var(--cortex-text-inactive)",
   });
 
   const mergeButtonStyle = (): JSX.CSSProperties => ({
     padding: "6px 14px",
-    background: "var(--figma-success)",
+    background: "var(--cortex-success)",
     border: "none",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
     "font-weight": "500",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     cursor: "pointer",
     display: "flex",
     "align-items": "center",
@@ -144,10 +144,10 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
 
   const messageStyle = (role: Message["role"], isError?: boolean): JSX.CSSProperties => ({
     padding: "12px 16px",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     background: isError ? "rgba(239,68,68,0.1)" :
-                role === "user" ? "var(--figma-bg-primary)" :
-                role === "assistant" ? "var(--figma-bg-primary)" : "rgba(255,255,255,0.05)",
+                role === "user" ? "var(--cortex-bg-primary)" :
+                role === "assistant" ? "var(--cortex-bg-primary)" : "rgba(255,255,255,0.05)",
     border: isError ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(255,255,255,0.08)",
   });
 
@@ -155,7 +155,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     "font-family": "'Inter', sans-serif",
     "font-size": "14px",
     "line-height": "1.6",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "white-space": "pre-wrap",
   });
 
@@ -165,17 +165,17 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     gap: "8px",
     padding: "8px 12px",
     background: "rgba(255,255,255,0.03)",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     "margin-top": "8px",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     cursor: "pointer",
   });
 
   const codeBlockStyle = (): JSX.CSSProperties => ({
-    background: "var(--figma-bg-secondary)",
-    "border-radius": "var(--figma-radius-md)",
+    background: "var(--cortex-bg-secondary)",
+    "border-radius": "var(--cortex-radius-md)",
     padding: "12px",
     "margin-top": "8px",
     overflow: "auto",
@@ -185,15 +185,15 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
     "line-height": "1.5",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "white-space": "pre",
   });
 
   const codeHighlightStyle = (): JSX.CSSProperties => ({
     background: "rgba(178,255,34,0.2)",
-    color: "var(--figma-accent-primary)",
+    color: "var(--cortex-accent-primary)",
     padding: "1px 4px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     "font-family": "'JetBrains Mono', monospace",
   });
 
@@ -202,7 +202,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     "border-top": "1px solid rgba(255,255,255,0.08)",
   });
 
-  const getStatusText = (status: FigmaConversationViewProps["status"]) => {
+  const getStatusText = (status: CortexConversationViewProps["status"]) => {
     switch (status) {
       case "ready_to_merge": return "Ready to merge";
       case "merged": return "Merged";
@@ -297,7 +297,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
 
       {/* Input */}
       <div style={inputContainerStyle()}>
-        <FigmaPromptInput
+        <CortexPromptInput
           value={props.inputValue}
           placeholder="Send a prompt or run a command..."
           onChange={props.onInputChange}
@@ -311,4 +311,6 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
   );
 };
 
-export default FigmaConversationView;
+export default CortexConversationView;
+
+

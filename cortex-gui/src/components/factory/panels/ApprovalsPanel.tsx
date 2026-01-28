@@ -79,10 +79,10 @@ export interface ApprovalsPanelProps {
 // =============================================================================
 
 const RISK_CONFIG: Record<RiskLevel, { label: string; color: string; variant: "default" | "primary" | "success" | "warning" | "error" }> = {
-  low: { label: "Low Risk", color: "var(--figma-success)", variant: "success" },
-  medium: { label: "Medium Risk", color: "var(--figma-warning)", variant: "warning" },
-  high: { label: "High Risk", color: "var(--figma-warning)", variant: "warning" },
-  critical: { label: "Critical", color: "var(--figma-error)", variant: "error" },
+  low: { label: "Low Risk", color: "var(--cortex-success)", variant: "success" },
+  medium: { label: "Medium Risk", color: "var(--cortex-warning)", variant: "warning" },
+  high: { label: "High Risk", color: "var(--cortex-warning)", variant: "warning" },
+  critical: { label: "Critical", color: "var(--cortex-error)", variant: "error" },
 };
 
 // =============================================================================
@@ -700,3 +700,4 @@ export function ApprovalsPanel(props: ApprovalsPanelProps) {
 }
 
 export default ApprovalsPanel;
+

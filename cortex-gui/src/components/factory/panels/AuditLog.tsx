@@ -82,10 +82,10 @@ const DECISION_CONFIG: Record<AuditDecision, { label: string; variant: "default"
 };
 
 const RISK_CONFIG: Record<RiskLevel, { label: string; color: string; variant: "default" | "primary" | "success" | "warning" | "error" }> = {
-  low: { label: "Low", color: "var(--figma-success)", variant: "success" },
-  medium: { label: "Medium", color: "var(--figma-warning)", variant: "warning" },
-  high: { label: "High", color: "var(--figma-warning)", variant: "warning" },
-  critical: { label: "Critical", color: "var(--figma-error)", variant: "error" },
+  low: { label: "Low", color: "var(--cortex-success)", variant: "success" },
+  medium: { label: "Medium", color: "var(--cortex-warning)", variant: "warning" },
+  high: { label: "High", color: "var(--cortex-warning)", variant: "warning" },
+  critical: { label: "Critical", color: "var(--cortex-error)", variant: "error" },
 };
 
 const ACTION_TYPE_LABELS: Record<ActionType, string> = {
@@ -883,3 +883,4 @@ export function AuditLog(props: AuditLogProps) {
 }
 
 export default AuditLog;
+

@@ -194,31 +194,31 @@ function getSymbolIcon(kind: CallHierarchySymbolKind): JSX.Element {
     case "module":
     case "namespace":
     case "package":
-      return <Icon name="box" size={16} class="flex-shrink-0" style={{ color: "var(--figma-warning)" }} />;
+      return <Icon name="box" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-warning)" }} />;
     case "class":
     case "struct":
-      return <Icon name="box" size={16} class="flex-shrink-0" style={{ color: "var(--figma-warning)" }} />;
+      return <Icon name="box" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-warning)" }} />;
     case "method":
     case "constructor":
-      return <Icon name="code" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="code" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-info)" }} />;
     case "property":
     case "field":
-      return <Icon name="key" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="key" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-info)" }} />;
     case "enum":
     case "enumMember":
-      return <Icon name="hashtag" size={16} class="flex-shrink-0" style={{ color: "var(--figma-error)" }} />;
+      return <Icon name="hashtag" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-error)" }} />;
     case "interface":
-      return <Icon name="font" size={16} class="flex-shrink-0" style={{ color: "var(--figma-success)" }} />;
+      return <Icon name="font" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-success)" }} />;
     case "function":
-      return <Icon name="bolt" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="bolt" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-info)" }} />;
     case "variable":
-      return <Icon name="anchor" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="anchor" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-info)" }} />;
     case "constant":
-      return <Icon name="database" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="database" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-info)" }} />;
     case "typeParameter":
-      return <Icon name="font" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="font" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-info)" }} />;
     case "event":
-      return <Icon name="code-merge" size={16} class="flex-shrink-0" style={{ color: "var(--figma-warning)" }} />;
+      return <Icon name="code-merge" size={16} class="flex-shrink-0" style={{ color: "var(--cortex-warning)" }} />;
     default:
       return <Icon name="code" size={16} class="flex-shrink-0" style={{ color: "var(--text-weak)" }} />;
   }
@@ -1478,7 +1478,7 @@ export function CallHierarchyView(props: CallHierarchyViewProps) {
 
               <Show when={error()}>
                 <div class="flex flex-col items-center justify-center py-12 gap-2">
-                  <span class="text-sm" style={{ color: "var(--text-error, var(--figma-error))" }}>
+                  <span class="text-sm" style={{ color: "var(--text-error, var(--cortex-error))" }}>
                     {error()}
                   </span>
                   <button
@@ -1773,3 +1773,4 @@ export function CallHierarchyPanel() {
 }
 
 export default CallHierarchyView;
+

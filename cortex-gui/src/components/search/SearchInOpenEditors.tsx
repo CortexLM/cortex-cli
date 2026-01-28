@@ -311,7 +311,7 @@ export function SearchInOpenEditors(props: SearchInOpenEditorsProps) {
         <span 
           style={{ 
             padding: "0 2px",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             "font-weight": "600",
             background: "rgba(234, 179, 8, 0.4)",
             color: "var(--text-base)",
@@ -335,7 +335,7 @@ export function SearchInOpenEditors(props: SearchInOpenEditorsProps) {
       style={{
         padding: "4px 8px",
         "font-size": "11px",
-        "border-radius": "var(--figma-radius-md)",
+        "border-radius": "var(--cortex-radius-md)",
         transition: "all 0.15s ease",
         "font-weight": "500",
         border: "none",
@@ -402,7 +402,7 @@ export function SearchInOpenEditors(props: SearchInOpenEditorsProps) {
             <button 
               style={{ 
                 padding: "6px",
-                "border-radius": "var(--figma-radius-md)",
+                "border-radius": "var(--cortex-radius-md)",
                 transition: "background 0.15s ease",
                 border: "none",
                 background: "transparent",
@@ -424,7 +424,7 @@ export function SearchInOpenEditors(props: SearchInOpenEditorsProps) {
                 gap: "8px",
                 padding: "0 12px",
                 height: "36px",
-                "border-radius": "var(--figma-radius-md)",
+                "border-radius": "var(--cortex-radius-md)",
                 background: "var(--background-base)",
                 border: searchError() ? "1px solid var(--status-error)" : "1px solid transparent",
               }}
@@ -482,7 +482,7 @@ export function SearchInOpenEditors(props: SearchInOpenEditorsProps) {
                 <button
                   style={{
                     padding: "4px",
-                    "border-radius": "var(--figma-radius-sm)",
+                    "border-radius": "var(--cortex-radius-sm)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -497,7 +497,7 @@ export function SearchInOpenEditors(props: SearchInOpenEditorsProps) {
                 <button
                   style={{
                     padding: "4px",
-                    "border-radius": "var(--figma-radius-sm)",
+                    "border-radius": "var(--cortex-radius-sm)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -583,7 +583,7 @@ export function SearchInOpenEditors(props: SearchInOpenEditorsProps) {
                     <span style={{ "font-size": "12px", "font-weight": "500", color: "var(--text-base)", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
                       {group.fileName}
                     </span>
-                    <span style={{ "margin-left": "auto", "font-size": "10px", padding: "2px 6px", "border-radius": "var(--figma-radius-md)", "font-family": "'JetBrains Mono', monospace", background: "var(--surface-active)", color: "var(--text-weak)" }}>
+                    <span style={{ "margin-left": "auto", "font-size": "10px", padding: "2px 6px", "border-radius": "var(--cortex-radius-md)", "font-family": "'JetBrains Mono', monospace", background: "var(--surface-active)", color: "var(--text-weak)" }}>
                       {group.matches.length}
                     </span>
                   </button>
@@ -723,3 +723,4 @@ export function useSearchInOpenEditors() {
 }
 
 export default SearchInOpenEditors;
+

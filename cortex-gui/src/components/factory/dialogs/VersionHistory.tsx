@@ -217,7 +217,7 @@ function VersionRow(props: VersionRowProps) {
     "justify-content": "center",
     width: "32px",
     height: "32px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     background: props.version.isCurrent
       ? "var(--jb-border-focus)"
       : props.version.isAutoSave
@@ -226,7 +226,7 @@ function VersionRow(props: VersionRowProps) {
           ? "rgba(233, 170, 70, 0.2)"
           : "var(--jb-surface-panel)",
     color: props.version.isCurrent
-      ? "var(--figma-text-primary)"
+      ? "var(--cortex-text-primary)"
       : props.version.isAutoSave
         ? "var(--jb-text-muted-color)"
         : props.version.isTagged
@@ -707,3 +707,4 @@ export function VersionHistory(props: VersionHistoryProps) {
 }
 
 export default VersionHistory;
+

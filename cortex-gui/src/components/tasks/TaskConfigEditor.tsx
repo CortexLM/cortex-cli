@@ -241,8 +241,8 @@ export function TaskConfigEditor() {
             style={{ "border-color": "var(--border-base)" }}
           >
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded flex items-center justify-center" style={{ background: "var(--figma-info)20" }}>
-                <Icon name="play" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
+              <div class="w-8 h-8 rounded flex items-center justify-center" style={{ background: "var(--cortex-info)20" }}>
+                <Icon name="play" class="w-4 h-4" style={{ color: "var(--cortex-info)" }} />
               </div>
               <div>
                 <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>
@@ -269,7 +269,7 @@ export function TaskConfigEditor() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "basic" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "basic" ? "2px solid var(--figma-info)" : "2px solid transparent",
+                "border-bottom": activeTab() === "basic" ? "2px solid var(--cortex-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("basic")}
             >
@@ -280,7 +280,7 @@ export function TaskConfigEditor() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "advanced" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "advanced" ? "2px solid var(--figma-info)" : "2px solid transparent",
+                "border-bottom": activeTab() === "advanced" ? "2px solid var(--cortex-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("advanced")}
             >
@@ -292,7 +292,7 @@ export function TaskConfigEditor() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "presentation" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "presentation" ? "2px solid var(--figma-info)" : "2px solid transparent",
+                "border-bottom": activeTab() === "presentation" ? "2px solid var(--cortex-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("presentation")}
             >
@@ -303,7 +303,7 @@ export function TaskConfigEditor() {
               style={{
                 "border-radius": "0",
                 color: activeTab() === "dependencies" ? "var(--text-strong)" : "var(--text-weak)",
-                "border-bottom": activeTab() === "dependencies" ? "2px solid var(--figma-info)" : "2px solid transparent",
+                "border-bottom": activeTab() === "dependencies" ? "2px solid var(--cortex-info)" : "2px solid transparent",
               }}
               onClick={() => setActiveTab("dependencies")}
             >
@@ -345,8 +345,8 @@ export function TaskConfigEditor() {
                             gap: "4px",
                             padding: "12px",
                             height: "auto",
-                            background: type() === option.value ? "var(--figma-info)20" : "var(--surface-raised)",
-                            border: type() === option.value ? "1px solid var(--figma-info)" : "1px solid var(--border-base)",
+                            background: type() === option.value ? "var(--cortex-info)20" : "var(--surface-raised)",
+                            border: type() === option.value ? "1px solid var(--cortex-info)" : "1px solid var(--border-base)",
                           }}
                           onClick={() => setType(option.value)}
                         >
@@ -382,7 +382,7 @@ export function TaskConfigEditor() {
                       size="sm"
                       onClick={addArg}
                       icon={<Icon name="plus" class="w-3 h-3" />}
-                      style={{ color: "var(--figma-info)" }}
+                      style={{ color: "var(--cortex-info)" }}
                     >
                       Add
                     </Button>
@@ -451,7 +451,7 @@ export function TaskConfigEditor() {
                       style={{
                         background: "var(--jb-input-bg)",
                         border: "var(--jb-input-border)",
-                        "accent-color": "var(--figma-info)",
+                        "accent-color": "var(--cortex-info)",
                       }}
                     />
                     <Text variant="body" style={{ color: "var(--text-base)" }}>
@@ -470,11 +470,11 @@ export function TaskConfigEditor() {
                       style={{
                         background: "var(--jb-input-bg)",
                         border: "var(--jb-input-border)",
-                        "accent-color": "var(--figma-success)",
+                        "accent-color": "var(--cortex-success)",
                       }}
                     />
                     <div class="flex items-center gap-1.5">
-                      <Icon name="eye" class="w-3.5 h-3.5" style={{ color: "var(--figma-success)" }} />
+                      <Icon name="eye" class="w-3.5 h-3.5" style={{ color: "var(--cortex-success)" }} />
                       <Text variant="body" style={{ color: "var(--text-base)" }}>
                         Background/Watch task (runs indefinitely)
                       </Text>
@@ -543,7 +543,7 @@ export function TaskConfigEditor() {
                       size="sm"
                       onClick={addEnvVar}
                       icon={<Icon name="plus" class="w-3 h-3" />}
-                      style={{ color: "var(--figma-info)" }}
+                      style={{ color: "var(--cortex-info)" }}
                     >
                       Add
                     </Button>
@@ -594,10 +594,10 @@ export function TaskConfigEditor() {
                           class="flex items-center gap-2 px-2 py-1.5 rounded text-left text-xs"
                           style={{
                             background: problemMatchers().includes(matcher)
-                              ? "var(--figma-info)20"
+                              ? "var(--cortex-info)20"
                               : "var(--surface-raised)",
                             border: problemMatchers().includes(matcher)
-                              ? "1px solid var(--figma-info)"
+                              ? "1px solid var(--cortex-info)"
                               : "1px solid var(--border-base)",
                             color: "var(--text-base)",
                           }}
@@ -613,7 +613,7 @@ export function TaskConfigEditor() {
                             class="w-3 h-3 rounded-sm flex items-center justify-center shrink-0"
                             style={{
                               background: problemMatchers().includes(matcher)
-                                ? "var(--figma-info)"
+                                ? "var(--cortex-info)"
                                 : "var(--surface-hover)",
                             }}
                           >
@@ -639,7 +639,7 @@ export function TaskConfigEditor() {
             <Show when={activeTab() === "presentation"}>
               <div class="space-y-4">
                 <div class="flex items-start gap-2 p-3 rounded" style={{ background: "var(--surface-raised)" }}>
-                  <Icon name="terminal" class="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--figma-info)" }} />
+                  <Icon name="terminal" class="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--cortex-info)" }} />
                   <p class="text-xs" style={{ color: "var(--text-weak)" }}>
                     Configure how the task terminal is displayed when the task runs.
                     These settings match VS Code's task presentation options.
@@ -700,7 +700,7 @@ export function TaskConfigEditor() {
                       style={{
                         background: "var(--jb-input-bg)",
                         border: "var(--jb-input-border)",
-                        "accent-color": "var(--figma-info)",
+                        "accent-color": "var(--cortex-info)",
                       }}
                     />
                     <Text variant="body" style={{ color: "var(--text-base)" }}>
@@ -718,7 +718,7 @@ export function TaskConfigEditor() {
                       style={{
                         background: "var(--jb-input-bg)",
                         border: "var(--jb-input-border)",
-                        "accent-color": "var(--figma-info)",
+                        "accent-color": "var(--cortex-info)",
                       }}
                     />
                     <Text variant="body" style={{ color: "var(--text-base)" }}>
@@ -733,7 +733,7 @@ export function TaskConfigEditor() {
             <Show when={activeTab() === "dependencies"}>
               <div class="space-y-4">
                 <div class="flex items-start gap-2 p-3 rounded" style={{ background: "var(--surface-raised)" }}>
-                  <Icon name="circle-info" class="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--figma-info)" }} />
+                  <Icon name="circle-info" class="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--cortex-info)" }} />
                   <p class="text-xs" style={{ color: "var(--text-weak)" }}>
                     Dependencies are tasks that will be executed before this task runs.
                     They will run in the order listed.
@@ -750,7 +750,7 @@ export function TaskConfigEditor() {
                       size="sm"
                       onClick={addDependency}
                       icon={<Icon name="plus" class="w-3 h-3" />}
-                      style={{ color: "var(--figma-info)" }}
+                      style={{ color: "var(--cortex-info)" }}
                     >
                       Add
                     </Button>
@@ -821,7 +821,7 @@ export function TaskConfigEditor() {
               variant="primary"
               onClick={handleSave}
               icon={<Icon name="floppy-disk" class="w-4 h-4" />}
-              style={{ background: "var(--figma-info)" }}
+              style={{ background: "var(--cortex-info)" }}
             >
               Save
             </Button>
@@ -831,4 +831,5 @@ export function TaskConfigEditor() {
     </Show>
   );
 }
+
 

@@ -166,16 +166,16 @@ export function DebugConsole() {
     switch (type?.toLowerCase()) {
       case "method":
       case "function":
-        return "var(--figma-info)"; // Purple
+        return "var(--cortex-info)"; // Purple
       case "variable":
-        return "var(--figma-info)"; // Blue
+        return "var(--cortex-info)"; // Blue
       case "property":
       case "field":
-        return "var(--figma-success)"; // Green
+        return "var(--cortex-success)"; // Green
       case "class":
-        return "var(--figma-warning)"; // Yellow
+        return "var(--cortex-warning)"; // Yellow
       case "keyword":
-        return "var(--figma-error)"; // Pink
+        return "var(--cortex-error)"; // Pink
       default:
         return "var(--text-weak)";
     }
@@ -281,11 +281,11 @@ export function DebugConsole() {
       case "stdout":
         return "var(--text-base)";
       case "stderr":
-        return "var(--figma-error)";
+        return "var(--cortex-error)";
       case "console":
-        return "var(--figma-info)";
+        return "var(--cortex-info)";
       case "important":
-        return "var(--figma-warning)";
+        return "var(--cortex-warning)";
       default:
         return "var(--text-weak)";
     }
@@ -379,7 +379,7 @@ export function DebugConsole() {
               onChange={() => setShowStderr(!showStderr())}
               class="w-3 h-3"
             />
-            <span style={{ color: "var(--figma-error)" }}>stderr</span>
+            <span style={{ color: "var(--cortex-error)" }}>stderr</span>
           </label>
           <label class="flex items-center gap-1 cursor-pointer">
             <input
@@ -388,7 +388,7 @@ export function DebugConsole() {
               onChange={() => setShowConsole(!showConsole())}
               class="w-3 h-3"
             />
-            <span style={{ color: "var(--figma-info)" }}>console</span>
+            <span style={{ color: "var(--cortex-info)" }}>console</span>
           </label>
         </div>
       </div>
@@ -524,7 +524,7 @@ export function DebugConsole() {
           class="flex items-center gap-2 px-2 py-1.5 border-t"
           style={{ "border-color": "var(--border-weak)" }}
         >
-          <span class="text-xs" style={{ color: "var(--figma-info)" }}>
+          <span class="text-xs" style={{ color: "var(--cortex-info)" }}>
             {">"}</span>
           <input
             ref={inputRef}
@@ -554,3 +554,4 @@ export function DebugConsole() {
     </div>
   );
 }
+

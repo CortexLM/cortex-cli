@@ -52,8 +52,8 @@ export function SelectionBox(props: SelectionBoxProps) {
       width: `${r.width}px`,
       height: `${r.height}px`,
       background: "var(--accent-muted, rgba(59, 130, 246, 0.15))",
-      border: "1px solid var(--accent-primary, var(--figma-info))",
-      "border-radius": "var(--figma-radius-sm)",
+      border: "1px solid var(--accent-primary, var(--cortex-info))",
+      "border-radius": "var(--cortex-radius-sm)",
       "pointer-events": "none",
       "z-index": "1000",
       ...props.style,
@@ -94,3 +94,4 @@ export function isNodeInSelection(
 }
 
 export default SelectionBox;
+

@@ -184,7 +184,7 @@ export function ToolCard(props: ToolCardProps) {
               style={{
                 width: "8px",
                 height: "8px",
-                "border-radius": "var(--figma-radius-full)",
+                "border-radius": "var(--cortex-radius-full)",
                 background: "var(--jb-text-muted-color)",
                 opacity: "0.5",
               }}
@@ -359,3 +359,4 @@ export function ToolCard(props: ToolCardProps) {
 }
 
 export default ToolCard;
+

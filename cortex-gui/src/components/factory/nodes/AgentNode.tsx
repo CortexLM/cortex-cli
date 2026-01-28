@@ -127,7 +127,7 @@ function StepProgress(props: StepProgressProps) {
             width: "100%",
             height: "3px",
             background: "rgba(255, 255, 255, 0.1)",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             overflow: "hidden",
           }}
         >
@@ -341,3 +341,4 @@ export function AgentNode(props: AgentNodeProps) {
 }
 
 export default AgentNode;
+

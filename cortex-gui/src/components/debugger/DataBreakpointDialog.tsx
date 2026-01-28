@@ -115,7 +115,7 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
                     gap: "8px",
                     padding: "8px 12px",
                     background: accessType() === option.value ? "var(--surface-hover)" : "var(--surface-sunken)",
-                    "border-radius": "var(--figma-radius-sm)",
+                    "border-radius": "var(--cortex-radius-sm)",
                     cursor: "pointer",
                     border: accessType() === option.value ? "1px solid var(--border-focus)" : "1px solid transparent",
                     transition: "all 0.15s ease",
@@ -164,8 +164,8 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
         <div style={{ 
           padding: "10px 12px", 
           background: "var(--surface-sunken)", 
-          "border-radius": "var(--figma-radius-sm)",
-          "border-left": "3px solid var(--figma-warning)",
+          "border-radius": "var(--cortex-radius-sm)",
+          "border-left": "3px solid var(--cortex-warning)",
         }}>
           <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "4px", "font-weight": "500" }}>
             Note
@@ -186,7 +186,7 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
           <div style={{
             width: "12px",
             height: "12px",
-            background: "var(--figma-error)",
+            background: "var(--cortex-error)",
             transform: "rotate(45deg)",
             display: "flex",
             "align-items": "center",
@@ -195,8 +195,8 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
             <div style={{
               width: "4px",
               height: "4px",
-              background: "var(--figma-bg-primary)",
-              "border-radius": "var(--figma-radius-full)",
+              background: "var(--cortex-bg-primary)",
+              "border-radius": "var(--cortex-radius-full)",
             }} />
           </div>
           <Text variant="muted" size="xs">
@@ -207,3 +207,4 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
     </Modal>
   );
 }
+

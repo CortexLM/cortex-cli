@@ -143,7 +143,7 @@ export function DebugToolbar(props: DebugToolbarProps = {}) {
           ...baseStyle,
           "z-index": "2520",
           "padding-left": "2px",
-          "border-radius": "var(--figma-radius-md)",
+          "border-radius": "var(--cortex-radius-md)",
         };
       case "docked":
         // Docked in panel header - no border-radius, full width
@@ -161,7 +161,7 @@ export function DebugToolbar(props: DebugToolbarProps = {}) {
           "z-index": "2550",
           "padding-left": "8px",
           "padding-right": "8px",
-          "border-radius": "var(--figma-radius-md)",
+          "border-radius": "var(--cortex-radius-md)",
           position: "fixed",
           top: "4px",
           left: "50%",
@@ -348,7 +348,7 @@ export function DebugToolbar(props: DebugToolbarProps = {}) {
           class="action-item w-7 h-7 flex items-center justify-center rounded transition-colors hover:bg-[var(--surface-raised)]"
           style={{
             ...actionButtonStyle,
-            color: "var(--debug-icon-hot-reload-foreground, var(--figma-warning))",
+            color: "var(--debug-icon-hot-reload-foreground, var(--cortex-warning))",
           }}
           title="Hot Reload - Restart with updated code (Ctrl+Shift+F9)"
         >
@@ -371,3 +371,4 @@ export function DebugToolbar(props: DebugToolbarProps = {}) {
     </div>
   );
 }
+

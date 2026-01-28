@@ -92,12 +92,12 @@ export function TerminalFind(props: TerminalFindProps) {
     regex: useRegex(),
     incremental: true,
     decorations: {
-      matchBackground: "var(--figma-info)44",
-      matchBorder: "var(--figma-info)88",
-      matchOverviewRuler: "var(--figma-info)",
-      activeMatchBackground: "var(--figma-warning)66",
-      activeMatchBorder: "var(--figma-warning)",
-      activeMatchColorOverviewRuler: "var(--figma-warning)",
+      matchBackground: "var(--cortex-info)44",
+      matchBorder: "var(--cortex-info)88",
+      matchOverviewRuler: "var(--cortex-info)",
+      activeMatchBackground: "var(--cortex-warning)66",
+      activeMatchBorder: "var(--cortex-warning)",
+      activeMatchColorOverviewRuler: "var(--cortex-warning)",
     },
   });
 
@@ -576,3 +576,4 @@ export function getPersistedSearchQuery(): string {
 }
 
 export default TerminalFind;
+

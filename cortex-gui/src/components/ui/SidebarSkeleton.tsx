@@ -20,7 +20,7 @@ export function SidebarSkeleton() {
   const headerStyle: JSX.CSSProperties = {
     height: "20px",
     width: "60%",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -39,7 +39,7 @@ export function SidebarSkeleton() {
   const iconStyle: JSX.CSSProperties = {
     width: "16px",
     height: "16px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -50,7 +50,7 @@ export function SidebarSkeleton() {
   const expandIconStyle: JSX.CSSProperties = {
     width: "12px",
     height: "12px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -61,7 +61,7 @@ export function SidebarSkeleton() {
   const textStyle: JSX.CSSProperties = {
     height: "12px",
     flex: "1",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -71,7 +71,7 @@ export function SidebarSkeleton() {
   const actionButtonStyle: JSX.CSSProperties = {
     width: "16px",
     height: "16px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
@@ -134,3 +134,4 @@ export function SidebarSkeleton() {
 }
 
 export default SidebarSkeleton;
+

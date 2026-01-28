@@ -101,32 +101,32 @@ const SYMBOL_ICONS: Record<SymbolKind, string> = {
 };
 
 const SYMBOL_COLORS: Record<SymbolKind, string> = {
-  file: "var(--figma-text-primary)",
-  module: "var(--figma-text-primary)",
-  namespace: "var(--figma-syntax-function)",
-  package: "var(--figma-syntax-function)",
-  class: "var(--figma-syntax-function)",
-  method: "var(--figma-syntax-function)",
-  property: "var(--figma-syntax-variable)",
-  field: "var(--figma-syntax-variable)",
-  constructor: "var(--figma-syntax-function)",
-  enum: "var(--figma-syntax-function)",
-  interface: "var(--figma-syntax-function)",
-  function: "var(--figma-syntax-function)",
-  variable: "var(--figma-syntax-variable)",
-  constant: "var(--figma-info)",
-  string: "var(--figma-syntax-string)",
-  number: "var(--figma-syntax-number)",
-  boolean: "var(--figma-syntax-keyword)",
-  array: "var(--figma-text-primary)",
-  object: "var(--figma-text-primary)",
-  key: "var(--figma-syntax-variable)",
-  null: "var(--figma-syntax-keyword)",
-  enumMember: "var(--figma-info)",
-  struct: "var(--figma-syntax-function)",
-  event: "var(--figma-syntax-function)",
-  operator: "var(--figma-text-primary)",
-  typeParameter: "var(--figma-syntax-function)",
+  file: "var(--cortex-text-primary)",
+  module: "var(--cortex-text-primary)",
+  namespace: "var(--cortex-syntax-function)",
+  package: "var(--cortex-syntax-function)",
+  class: "var(--cortex-syntax-function)",
+  method: "var(--cortex-syntax-function)",
+  property: "var(--cortex-syntax-variable)",
+  field: "var(--cortex-syntax-variable)",
+  constructor: "var(--cortex-syntax-function)",
+  enum: "var(--cortex-syntax-function)",
+  interface: "var(--cortex-syntax-function)",
+  function: "var(--cortex-syntax-function)",
+  variable: "var(--cortex-syntax-variable)",
+  constant: "var(--cortex-info)",
+  string: "var(--cortex-syntax-string)",
+  number: "var(--cortex-syntax-number)",
+  boolean: "var(--cortex-syntax-keyword)",
+  array: "var(--cortex-text-primary)",
+  object: "var(--cortex-text-primary)",
+  key: "var(--cortex-syntax-variable)",
+  null: "var(--cortex-syntax-keyword)",
+  enumMember: "var(--cortex-info)",
+  struct: "var(--cortex-syntax-function)",
+  event: "var(--cortex-syntax-function)",
+  operator: "var(--cortex-text-primary)",
+  typeParameter: "var(--cortex-syntax-function)",
 };
 
 // ============================================================================
@@ -339,7 +339,7 @@ function BreadcrumbsPicker(props: BreadcrumbsPickerProps) {
         "max-height": "350px",
         background: "var(--jb-panel)",
         border: "1px solid var(--jb-border-divider)",
-        "border-radius": "var(--figma-radius-md)",
+        "border-radius": "var(--cortex-radius-md)",
         "box-shadow": "0 4px 16px rgba(0, 0, 0, 0.36)",
         "z-index": "1000",
         overflow: "hidden",
@@ -362,7 +362,7 @@ function BreadcrumbsPicker(props: BreadcrumbsPickerProps) {
             gap: "8px",
             padding: "4px 8px",
             background: "var(--jb-surface-base)",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             border: "1px solid var(--jb-border-divider)",
           }}
         >
@@ -455,7 +455,7 @@ function BreadcrumbsPicker(props: BreadcrumbsPickerProps) {
                         />
                       }
                     >
-                      <Icon name="folder" style={{ width: "16px", height: "16px", "flex-shrink": "0", color: "var(--figma-warning)" }} />
+                      <Icon name="folder" style={{ width: "16px", height: "16px", "flex-shrink": "0", color: "var(--cortex-warning)" }} />
                     </Show>
                     <span
                       style={{
@@ -505,7 +505,7 @@ function BreadcrumbsPicker(props: BreadcrumbsPickerProps) {
                         "justify-content": "center",
                         "font-size": "10px",
                         "font-weight": "600",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         background: "var(--jb-surface-base)",
                         color: SYMBOL_COLORS[symbolItem.kind] || "var(--jb-text-muted-color)",
                       }}
@@ -1121,7 +1121,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
                       padding: "0 4px",
                       height: "100%",
                       cursor: "pointer",
-                      "border-radius": "var(--figma-radius-sm)",
+                      "border-radius": "var(--cortex-radius-sm)",
                       "white-space": "nowrap",
                       background: (dropdownOpen() === index() || (isFocused() && focusedIndex() === index())) 
                         ? "var(--jb-bg-hover)" 
@@ -1139,7 +1139,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
                   >
                     <Show when={breadcrumbsSettings().icons}>
                       <Show when={segment.isFile} fallback={
-                        <Icon name="folder" style={{ width: "16px", height: "16px", "flex-shrink": "0", color: "var(--figma-warning)" }} />
+                        <Icon name="folder" style={{ width: "16px", height: "16px", "flex-shrink": "0", color: "var(--cortex-warning)" }} />
                       }>
                         <img 
                           src={getFileIconPath(segment.name)} 
@@ -1207,7 +1207,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
                       "padding-right": index() === symbolPath().length - 1 ? "8px" : "4px",
                       height: "100%",
                       cursor: "pointer",
-                      "border-radius": "var(--figma-radius-sm)",
+                      "border-radius": "var(--cortex-radius-sm)",
                       "white-space": "nowrap",
                       background: (dropdownOpen() === "symbol" && index() === symbolPath().length - 1) || 
                                   (isFocused() && focusedIndex() === globalIndex)
@@ -1234,7 +1234,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
                           "justify-content": "center",
                           "font-size": "10px",
                           "font-weight": "600",
-                          "border-radius": "var(--figma-radius-sm)",
+                          "border-radius": "var(--cortex-radius-sm)",
                           background: "var(--jb-surface-base)",
                           color: SYMBOL_COLORS[symbol.kind] || "var(--jb-text-muted-color)",
                         }}
@@ -1331,7 +1331,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
               "min-width": "180px",
               background: "var(--jb-panel)",
               border: "1px solid var(--jb-border-divider)",
-              "border-radius": "var(--figma-radius-md)",
+              "border-radius": "var(--cortex-radius-md)",
               "box-shadow": "0 4px 16px rgba(0, 0, 0, 0.36)",
               padding: "4px 0",
               "z-index": "1000",
@@ -1421,3 +1421,4 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
 }
 
 export default Breadcrumbs;
+

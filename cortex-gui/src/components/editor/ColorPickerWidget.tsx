@@ -477,20 +477,20 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
         .color-picker-widget {
           width: 240px;
           padding: 12px;
-          background: var(--vscode-editor-background, var(--figma-bg-primary));
-          border: 1px solid var(--vscode-widget-border, var(--figma-bg-active));
-          border-radius: var(--figma-radius-md);
+          background: var(--vscode-editor-background, var(--cortex-bg-primary));
+          border: 1px solid var(--vscode-widget-border, var(--cortex-bg-active));
+          border-radius: var(--cortex-radius-md);
           box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
           font-family: var(--vscode-font-family, system-ui);
           font-size: 12px;
-          color: var(--vscode-foreground, var(--figma-text-primary));
+          color: var(--vscode-foreground, var(--cortex-text-primary));
         }
 
         .sv-picker {
           position: relative;
           width: 100%;
           height: 160px;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
           cursor: crosshair;
           overflow: hidden;
         }
@@ -522,16 +522,16 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
         .hue-slider {
           position: relative;
           height: 12px;
-          border-radius: var(--figma-radius-md);
+          border-radius: var(--cortex-radius-md);
           background: linear-gradient(
             to right,
-            var(--figma-error),
-            var(--figma-warning),
-            var(--figma-success),
-            var(--figma-info),
-            var(--figma-info),
-            var(--figma-info),
-            var(--figma-error)
+            var(--cortex-error),
+            var(--cortex-warning),
+            var(--cortex-success),
+            var(--cortex-info),
+            var(--cortex-info),
+            var(--cortex-info),
+            var(--cortex-error)
           );
           cursor: pointer;
         }
@@ -539,11 +539,11 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
         .alpha-slider {
           position: relative;
           height: 12px;
-          border-radius: var(--figma-radius-md);
-          background-image: linear-gradient(45deg, var(--figma-text-inactive) 25%, transparent 25%),
-            linear-gradient(-45deg, var(--figma-text-inactive) 25%, transparent 25%),
-            linear-gradient(45deg, transparent 75%, var(--figma-text-inactive) 75%),
-            linear-gradient(-45deg, transparent 75%, var(--figma-text-inactive) 75%);
+          border-radius: var(--cortex-radius-md);
+          background-image: linear-gradient(45deg, var(--cortex-text-inactive) 25%, transparent 25%),
+            linear-gradient(-45deg, var(--cortex-text-inactive) 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, var(--cortex-text-inactive) 75%),
+            linear-gradient(-45deg, transparent 75%, var(--cortex-text-inactive) 75%);
           background-size: 8px 8px;
           background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
           cursor: pointer;
@@ -552,7 +552,7 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
         .alpha-slider-gradient {
           position: absolute;
           inset: 0;
-          border-radius: var(--figma-radius-md);
+          border-radius: var(--cortex-radius-md);
         }
 
         .slider-cursor {
@@ -584,12 +584,12 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
         .color-preview {
           width: 36px;
           height: 24px;
-          border-radius: var(--figma-radius-sm);
-          border: 1px solid var(--vscode-widget-border, var(--figma-bg-active));
-          background-image: linear-gradient(45deg, var(--figma-text-inactive) 25%, transparent 25%),
-            linear-gradient(-45deg, var(--figma-text-inactive) 25%, transparent 25%),
-            linear-gradient(45deg, transparent 75%, var(--figma-text-inactive) 75%),
-            linear-gradient(-45deg, transparent 75%, var(--figma-text-inactive) 75%);
+          border-radius: var(--cortex-radius-sm);
+          border: 1px solid var(--vscode-widget-border, var(--cortex-bg-active));
+          background-image: linear-gradient(45deg, var(--cortex-text-inactive) 25%, transparent 25%),
+            linear-gradient(-45deg, var(--cortex-text-inactive) 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, var(--cortex-text-inactive) 75%),
+            linear-gradient(-45deg, transparent 75%, var(--cortex-text-inactive) 75%);
           background-size: 8px 8px;
           background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
           position: relative;
@@ -599,7 +599,7 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
           content: "";
           position: absolute;
           inset: 0;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
           background: inherit;
           background-image: none;
         }
@@ -607,8 +607,8 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
         .color-preview-original {
           width: 36px;
           height: 12px;
-          border-radius: var(--figma-radius-sm);
-          border: 1px solid var(--vscode-widget-border, var(--figma-bg-active));
+          border-radius: var(--cortex-radius-sm);
+          border: 1px solid var(--vscode-widget-border, var(--cortex-bg-active));
           cursor: pointer;
           opacity: 0.8;
         }
@@ -625,10 +625,10 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
 
         .format-toggle {
           padding: 4px 8px;
-          background: var(--vscode-button-secondaryBackground, var(--figma-bg-hover));
+          background: var(--vscode-button-secondaryBackground, var(--cortex-bg-hover));
           border: 1px solid var(--vscode-button-border, transparent);
-          border-radius: var(--figma-radius-sm);
-          color: var(--vscode-button-secondaryForeground, var(--figma-text-primary));
+          border-radius: var(--cortex-radius-sm);
+          color: var(--vscode-button-secondaryForeground, var(--cortex-text-primary));
           font-size: 10px;
           font-weight: 600;
           cursor: pointer;
@@ -636,34 +636,34 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
         }
 
         .format-toggle:hover {
-          background: var(--vscode-button-secondaryHoverBackground, var(--figma-bg-active));
+          background: var(--vscode-button-secondaryHoverBackground, var(--cortex-bg-active));
         }
 
         .color-input {
           flex: 1;
           padding: 4px 8px;
-          background: var(--vscode-input-background, var(--figma-bg-hover));
-          border: 1px solid var(--vscode-input-border, var(--figma-bg-hover));
-          border-radius: var(--figma-radius-sm);
-          color: var(--vscode-input-foreground, var(--figma-text-primary));
+          background: var(--vscode-input-background, var(--cortex-bg-hover));
+          border: 1px solid var(--vscode-input-border, var(--cortex-bg-hover));
+          border-radius: var(--cortex-radius-sm);
+          color: var(--vscode-input-foreground, var(--cortex-text-primary));
           font-family: monospace;
           font-size: 11px;
           outline: none;
         }
 
         .color-input:focus {
-          border-color: var(--vscode-focusBorder, var(--figma-info));
+          border-color: var(--vscode-focusBorder, var(--cortex-info));
         }
 
         .color-presentations {
           margin-top: 12px;
           padding-top: 8px;
-          border-top: 1px solid var(--vscode-widget-border, var(--figma-bg-active));
+          border-top: 1px solid var(--vscode-widget-border, var(--cortex-bg-active));
         }
 
         .presentations-label {
           font-size: 11px;
-          color: var(--vscode-descriptionForeground, var(--figma-text-inactive));
+          color: var(--vscode-descriptionForeground, var(--cortex-text-inactive));
           margin-bottom: 4px;
         }
 
@@ -675,17 +675,17 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
 
         .presentation-item {
           padding: 2px 6px;
-          background: var(--vscode-badge-background, var(--figma-bg-active));
+          background: var(--vscode-badge-background, var(--cortex-bg-active));
           border: none;
-          border-radius: var(--figma-radius-sm);
-          color: var(--vscode-badge-foreground, var(--figma-text-primary));
+          border-radius: var(--cortex-radius-sm);
+          color: var(--vscode-badge-foreground, var(--cortex-text-primary));
           font-family: monospace;
           font-size: 10px;
           cursor: pointer;
         }
 
         .presentation-item:hover {
-          background: var(--vscode-button-secondaryHoverBackground, var(--figma-bg-active));
+          background: var(--vscode-button-secondaryHoverBackground, var(--cortex-bg-active));
         }
 
         .color-picker-actions {
@@ -699,27 +699,27 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
         .action-apply {
           padding: 4px 12px;
           border: none;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
           font-size: 12px;
           cursor: pointer;
         }
 
         .action-cancel {
-          background: var(--vscode-button-secondaryBackground, var(--figma-bg-hover));
-          color: var(--vscode-button-secondaryForeground, var(--figma-text-primary));
+          background: var(--vscode-button-secondaryBackground, var(--cortex-bg-hover));
+          color: var(--vscode-button-secondaryForeground, var(--cortex-text-primary));
         }
 
         .action-cancel:hover {
-          background: var(--vscode-button-secondaryHoverBackground, var(--figma-bg-active));
+          background: var(--vscode-button-secondaryHoverBackground, var(--cortex-bg-active));
         }
 
         .action-apply {
-          background: var(--vscode-button-background, var(--figma-info));
-          color: var(--vscode-button-foreground, var(--figma-text-primary));
+          background: var(--vscode-button-background, var(--cortex-info));
+          color: var(--vscode-button-foreground, var(--cortex-text-primary));
         }
 
         .action-apply:hover {
-          background: var(--vscode-button-hoverBackground, var(--figma-info));
+          background: var(--vscode-button-hoverBackground, var(--cortex-info));
         }
       `}</style>
     </div>
@@ -727,3 +727,4 @@ export function ColorPickerWidget(props: ColorPickerWidgetProps) {
 }
 
 export default ColorPickerWidget;
+

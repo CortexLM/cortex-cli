@@ -423,7 +423,7 @@ export function CloneRepositoryDialog(props: CloneRepositoryDialogProps) {
               style={{
                 height: "4px",
                 background: tokens.colors.border.default,
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 overflow: "hidden",
               }}
             >
@@ -434,7 +434,7 @@ export function CloneRepositoryDialog(props: CloneRepositoryDialogProps) {
                   background: props.progress?.stage === "error" 
                     ? tokens.colors.semantic.error 
                     : tokens.colors.semantic.primary,
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   transition: "width 0.2s ease-out",
                 }}
               />
@@ -499,3 +499,4 @@ export function CloneRepositoryDialog(props: CloneRepositoryDialogProps) {
 }
 
 export default CloneRepositoryDialog;
+

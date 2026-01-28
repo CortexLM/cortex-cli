@@ -204,10 +204,10 @@ function ImagePanel(props: {
           class="absolute inset-0 pointer-events-none"
           style={{
             "background-image": `
-              linear-gradient(45deg, var(--figma-bg-hover) 25%, transparent 25%),
-              linear-gradient(-45deg, var(--figma-bg-hover) 25%, transparent 25%),
-              linear-gradient(45deg, transparent 75%, var(--figma-bg-hover) 75%),
-              linear-gradient(-45deg, transparent 75%, var(--figma-bg-hover) 75%)
+              linear-gradient(45deg, var(--cortex-bg-hover) 25%, transparent 25%),
+              linear-gradient(-45deg, var(--cortex-bg-hover) 25%, transparent 25%),
+              linear-gradient(45deg, transparent 75%, var(--cortex-bg-hover) 75%),
+              linear-gradient(-45deg, transparent 75%, var(--cortex-bg-hover) 75%)
             `,
             "background-size": "20px 20px",
             "background-position": "0 0, 0 10px, 10px -10px, -10px 0px",
@@ -471,7 +471,7 @@ export function ImageViewer(props: ImageViewerProps) {
             onClick={copyImage}
             class="p-1.5 rounded transition-colors hover:bg-[var(--surface-raised)] relative"
             style={{ 
-              color: copyStatus() === "success" ? "var(--figma-success)" : 
+              color: copyStatus() === "success" ? "var(--cortex-success)" : 
                      copyStatus() === "error" ? "var(--error)" : 
                      "var(--text-weak)"
             }}
@@ -568,3 +568,4 @@ export function ImageViewer(props: ImageViewerProps) {
 }
 
 export default ImageViewer;
+

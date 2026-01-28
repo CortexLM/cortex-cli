@@ -251,7 +251,7 @@ const cortex_SETTINGS_SCHEMA = {
         accentColor: {
           type: "string",
           description: "Accent color (hex)",
-          default: "var(--figma-info)",
+          default: "var(--cortex-info)",
           pattern: "^#[0-9a-fA-F]{6}$"
         },
         uiFontFamily: {
@@ -1278,3 +1278,4 @@ export function JsonSettingsEditor(props: JsonSettingsEditorProps) {
 }
 
 export default JsonSettingsEditor;
+

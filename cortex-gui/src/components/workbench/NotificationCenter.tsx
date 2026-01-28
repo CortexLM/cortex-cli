@@ -760,7 +760,7 @@ export const NotificationCenter: Component<NotificationCenterProps> = (props) =>
  *   padding: 12px 16px;
  *   background: var(--vscode-notifications-background);
  *   border: 1px solid var(--vscode-notifications-border);
- *   border-radius: var(--figma-radius-sm);
+ *   border-radius: var(--cortex-radius-sm);
  *   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
  *   min-width: 320px;
  *   max-width: 450px;
@@ -790,3 +790,4 @@ export const NotificationCenter: Component<NotificationCenterProps> = (props) =>
 export default NotificationCenter;
 export { Toast, ToastContainer, NotificationItem, NotificationPanel, NotificationSettings };
 export type { NotificationCenterProps, ToastProps, NotificationItemProps };
+

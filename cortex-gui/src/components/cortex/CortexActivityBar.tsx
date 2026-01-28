@@ -1,5 +1,5 @@
 /**
- * FigmaActivityBar - Pixel-perfect activity bar matching Figma design
+ * CortexActivityBar - Pixel-perfect activity bar matching Figma design
  * Figma node 1579:54342: x:8, y:69, 40×480px
  * 
  * Structure:
@@ -10,7 +10,7 @@
  */
 
 import { Component, JSX, splitProps, createSignal, For, Show } from "solid-js";
-import { FigmaIcon, FigmaTooltip, FigmaToggle } from "./primitives";
+import { CortexIcon, CortexTooltip, CortexToggle } from "./primitives";
 
 export interface ActivityBarItem {
   id: string;
@@ -19,7 +19,7 @@ export interface ActivityBarItem {
   badge?: number;
 }
 
-export interface FigmaActivityBarProps {
+export interface CortexActivityBarProps {
   items?: ActivityBarItem[];
   activeId?: string | null;
   onItemClick?: (id: string) => void;
@@ -49,7 +49,7 @@ const DEFAULT_ITEMS: ActivityBarItem[] = [
   { id: "themes", icon: "paintbrush", label: "Themes" },
 ];
 
-export const FigmaActivityBar: Component<FigmaActivityBarProps> = (props) => {
+export const CortexActivityBar: Component<CortexActivityBarProps> = (props) => {
   const [local, others] = splitProps(props, [
     "items",
     "activeId",
@@ -75,9 +75,9 @@ export const FigmaActivityBar: Component<FigmaActivityBarProps> = (props) => {
     "margin-left": "8px", // Figma: x:8
     "margin-top": "8px", // Gap from titlebar (y:69 - titlebar 58 = 11, rounded to 8)
     "margin-bottom": "8px",
-    background: "var(--figma-bg-primary)", // Card background per Figma
-    "border-radius": "var(--figma-radius-lg)", // Rounded card corners
-    border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    background: "var(--cortex-bg-primary)", // Card background per Figma
+    "border-radius": "var(--cortex-radius-lg)", // Rounded card corners
+    border: "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
     padding: "0",
     "flex-shrink": "0",
     ...local.style,
@@ -101,7 +101,7 @@ export const FigmaActivityBar: Component<FigmaActivityBarProps> = (props) => {
     "align-items": "center",
     padding: "4px",
     gap: "12px",
-    "border-top": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    "border-top": "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
   });
 
   // Hide scrollbar
@@ -138,7 +138,7 @@ export const FigmaActivityBar: Component<FigmaActivityBarProps> = (props) => {
 
           {/* Toggle (if enabled) */}
           <Show when={local.showToggle}>
-            <FigmaToggle
+            <CortexToggle
               checked={local.toggleValue}
               onChange={local.onToggleChange}
               size="sm"
@@ -171,12 +171,12 @@ const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
     width: "32px",
     height: "32px",
     background: props.isActive || isHovered()
-      ? "var(--figma-bg-hover, rgba(255,255,255,0.05))"
+      ? "var(--cortex-bg-hover, rgba(255,255,255,0.05))"
       : "transparent",
     border: "none",
-    "border-radius": "var(--figma-radius-md, 8px)",
+    "border-radius": "var(--cortex-radius-md, 8px)",
     cursor: "pointer",
-    transition: "all var(--figma-transition-fast, 100ms ease)",
+    transition: "all var(--cortex-transition-fast, 100ms ease)",
     padding: "0",
   });
 
@@ -186,16 +186,16 @@ const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
     top: "6px",
     bottom: "6px",
     width: "2px",
-    background: "var(--figma-accent-primary, var(--figma-accent-primary))",
-    "border-radius": "var(--figma-radius-sm)",
+    background: "var(--cortex-accent-primary, var(--cortex-accent-primary))",
+    "border-radius": "var(--cortex-radius-sm)",
     opacity: props.isActive ? "1" : "0",
-    transition: "opacity var(--figma-transition-fast, 100ms ease)",
+    transition: "opacity var(--cortex-transition-fast, 100ms ease)",
   });
 
   const iconColor = () => {
-    if (props.isActive) return "var(--figma-accent-primary, var(--figma-accent-primary))";
-    if (isHovered()) return "var(--figma-accent-primary, var(--figma-accent-primary))";
-    return "var(--figma-text-muted, var(--figma-text-inactive))";
+    if (props.isActive) return "var(--cortex-accent-primary, var(--cortex-accent-primary))";
+    if (isHovered()) return "var(--cortex-accent-primary, var(--cortex-accent-primary))";
+    return "var(--cortex-text-muted, var(--cortex-text-inactive))";
   };
 
   const badgeStyle = (): JSX.CSSProperties => ({
@@ -208,17 +208,17 @@ const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     padding: "0 4px",
-    background: "var(--figma-accent-primary, var(--figma-accent-primary))",
-    color: "var(--figma-accent-text, var(--figma-bg-secondary))",
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    background: "var(--cortex-accent-primary, var(--cortex-accent-primary))",
+    color: "var(--cortex-accent-text, var(--cortex-bg-secondary))",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "9px",
     "font-weight": "600",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     "line-height": "1",
   });
 
   return (
-    <FigmaTooltip content={props.item.label} position="right">
+    <CortexTooltip content={props.item.label} position="right">
       <button
         style={buttonStyle()}
         onClick={props.onClick}
@@ -231,11 +231,11 @@ const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
         <div style={activeIndicatorStyle()} />
 
         {/* Icon */}
-        <FigmaIcon
+        <CortexIcon
           name={props.item.icon}
           size={20}
           color={iconColor()}
-          style={{ transition: "color var(--figma-transition-fast, 100ms ease)" }}
+          style={{ transition: "color var(--cortex-transition-fast, 100ms ease)" }}
         />
 
         {/* Badge */}
@@ -245,7 +245,7 @@ const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
           </span>
         </Show>
       </button>
-    </FigmaTooltip>
+    </CortexTooltip>
   );
 };
 
@@ -264,22 +264,22 @@ const AvatarButton: Component<AvatarButtonProps> = (props) => {
   const buttonStyle = (): JSX.CSSProperties => ({
     width: "32px",
     height: "32px",
-    "border-radius": "var(--figma-radius-full)",
-    background: "var(--figma-bg-tertiary, var(--figma-bg-hover))",
+    "border-radius": "var(--cortex-radius-full)",
+    background: "var(--cortex-bg-tertiary, var(--cortex-bg-hover))",
     border: isHovered()
-      ? "2px solid var(--figma-accent-primary, var(--figma-accent-primary))"
-      : "2px solid var(--figma-border-default, rgba(255,255,255,0.2))",
+      ? "2px solid var(--cortex-accent-primary, var(--cortex-accent-primary))"
+      : "2px solid var(--cortex-border-default, rgba(255,255,255,0.2))",
     cursor: "pointer",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
     overflow: "hidden",
-    transition: "border-color var(--figma-transition-fast, 100ms ease)",
+    transition: "border-color var(--cortex-transition-fast, 100ms ease)",
     padding: "0",
   });
 
   return (
-    <FigmaTooltip content="Account" position="right">
+    <CortexTooltip content="Account" position="right">
       <button
         style={buttonStyle()}
         onClick={props.onClick}
@@ -290,10 +290,10 @@ const AvatarButton: Component<AvatarButtonProps> = (props) => {
         <Show
           when={props.avatarUrl}
           fallback={
-            <FigmaIcon
+            <CortexIcon
               name="user"
               size={18}
-              color="var(--figma-text-muted, var(--figma-text-inactive))"
+              color="var(--cortex-text-muted, var(--cortex-text-inactive))"
             />
           }
         >
@@ -308,8 +308,10 @@ const AvatarButton: Component<AvatarButtonProps> = (props) => {
           />
         </Show>
       </button>
-    </FigmaTooltip>
+    </CortexTooltip>
   );
 };
 
-export default FigmaActivityBar;
+export default CortexActivityBar;
+
+

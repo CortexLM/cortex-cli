@@ -89,7 +89,7 @@ export function SpecPlanDialog(props: SpecPlanDialogProps) {
   const stepNumberStyle: JSX.CSSProperties = {
     width: "24px",
     height: "24px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     background: "var(--surface-hover)",
     display: "flex",
     "align-items": "center",
@@ -323,3 +323,4 @@ export function SpecPlanDialog(props: SpecPlanDialogProps) {
     </Modal>
   );
 }
+

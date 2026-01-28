@@ -486,7 +486,7 @@ const CommandCenter: Component<CommandCenterProps> = (props) => {
             "font-size": "10px",
             "font-family": tokens.typography.fontFamily.code,
             background: "rgba(255, 255, 255, 0.08)",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             color: tokens.colors.text.muted,
           }}
         >
@@ -716,3 +716,4 @@ export function useCustomTitleBar(): boolean {
 
 export type { TitleBarStyle };
 export default TitleBar;
+

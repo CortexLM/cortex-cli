@@ -12,7 +12,7 @@
  * - Context menu integration
  * 
  * VS Code Specifications:
- * - Light bulb: 3 color variants (standard var(--figma-warning), auto-fix var(--figma-info), AI accent)
+ * - Light bulb: 3 color variants (standard var(--cortex-warning), auto-fix var(--cortex-info), AI accent)
  * - Rename widget: z-index 100 (highest)
  * - Parameter hints: z-index 39, max-width 440px
  * - Suggest widget: z-index 40
@@ -1142,9 +1142,9 @@ export function LanguageTools(props: LanguageToolsProps) {
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            /* Standard light bulb color: var(--figma-warning) */
-            color: "var(--editor-lightbulb-foreground, var(--figma-warning))",
-            "border-radius": "var(--figma-radius-sm)",
+            /* Standard light bulb color: var(--cortex-warning) */
+            color: "var(--editor-lightbulb-foreground, var(--cortex-warning))",
+            "border-radius": "var(--cortex-radius-sm)",
             transition: "background-color 150ms",
           }}
           onClick={openMenu}
@@ -1170,7 +1170,7 @@ export function LanguageTools(props: LanguageToolsProps) {
             "max-height": "400px",
             display: "flex",
             "flex-direction": "column",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             "border-style": "solid",
             "border-width": "1px",
             "border-color": "var(--border-weak)",
@@ -1341,7 +1341,7 @@ export function LanguageTools(props: LanguageToolsProps) {
           {/* Error message */}
           <Show when={state.error}>
             <div class="px-3 py-2 border-t" style={{ "border-color": "var(--border-weak)" }}>
-              <p class="text-xs" style={{ color: "var(--figma-error)" }}>
+              <p class="text-xs" style={{ color: "var(--cortex-error)" }}>
                 {state.error}
               </p>
             </div>
@@ -1369,7 +1369,7 @@ export function LanguageTools(props: LanguageToolsProps) {
             left: `${contextMenuPosition()!.x}px`,
             top: `${contextMenuPosition()!.y}px`,
             "min-width": "200px",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             "border-style": "solid",
             "border-width": "1px",
             "border-color": "var(--border-weak)",
@@ -1449,7 +1449,7 @@ function ActionItem(props: ActionItemProps) {
       <span
         class="flex-shrink-0"
         style={{
-          color: props.action.isPreferred ? "var(--figma-syntax-function)" : "var(--text-weak)",
+          color: props.action.isPreferred ? "var(--cortex-syntax-function)" : "var(--text-weak)",
         }}
       >
         <Icon />
@@ -1467,7 +1467,7 @@ function ActionItem(props: ActionItemProps) {
       <Show when={props.action.isPreferred}>
         <span
           class="text-xs px-1.5 py-0.5 rounded"
-          style={{ background: "var(--figma-syntax-function)20", color: "var(--figma-syntax-function)" }}
+          style={{ background: "var(--cortex-syntax-function)20", color: "var(--cortex-syntax-function)" }}
         >
           Preferred
         </span>
@@ -1593,9 +1593,9 @@ function PreviewPanel(props: PreviewPanelProps) {
                           : "transparent",
                     color:
                       line.type === "add"
-                        ? "var(--figma-success)"
+                        ? "var(--cortex-success)"
                         : line.type === "remove"
-                          ? "var(--figma-error)"
+                          ? "var(--cortex-error)"
                           : "var(--text-base)",
                   }}
                 >
@@ -1651,5 +1651,6 @@ function PreviewPanel(props: PreviewPanelProps) {
     </div>
   );
 }
+
 
 

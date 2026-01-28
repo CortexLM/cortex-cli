@@ -243,9 +243,9 @@ export function ConflictResolver(props: ConflictResolverProps) {
                         background: hunk.resolution === "ours" ? "rgba(46, 160, 67, 0.2)" :
                                    hunk.resolution === "theirs" ? "rgba(56, 139, 253, 0.2)" :
                                    "rgba(136, 87, 219, 0.2)",
-                        color: hunk.resolution === "ours" ? "var(--figma-success)" :
-                               hunk.resolution === "theirs" ? "var(--figma-info)" :
-                               "var(--figma-info)"
+                        color: hunk.resolution === "ours" ? "var(--cortex-success)" :
+                               hunk.resolution === "theirs" ? "var(--cortex-info)" :
+                               "var(--cortex-info)"
                       }}
                     >
                       {hunk.resolution}
@@ -272,7 +272,7 @@ export function ConflictResolver(props: ConflictResolverProps) {
                       class={`flex items-center gap-1.5 px-3 py-1.5 rounded text-sm transition-colors ${
                         hunk().resolved && hunk().resolution === "ours" ? "ring-2 ring-green-500" : ""
                       }`}
-                      style={{ background: "rgba(46, 160, 67, 0.2)", color: "var(--figma-success)" }}
+                      style={{ background: "rgba(46, 160, 67, 0.2)", color: "var(--cortex-success)" }}
                       onClick={() => resolveHunk(hunk().id, "ours")}
                     >
                       <Icon name="arrow-left" class="w-4 h-4" />
@@ -282,7 +282,7 @@ export function ConflictResolver(props: ConflictResolverProps) {
                       class={`flex items-center gap-1.5 px-3 py-1.5 rounded text-sm transition-colors ${
                         hunk().resolved && hunk().resolution === "theirs" ? "ring-2 ring-blue-500" : ""
                       }`}
-                      style={{ background: "rgba(56, 139, 253, 0.2)", color: "var(--figma-info)" }}
+                      style={{ background: "rgba(56, 139, 253, 0.2)", color: "var(--cortex-info)" }}
                       onClick={() => resolveHunk(hunk().id, "theirs")}
                     >
                       Accept {hunk().theirsLabel}
@@ -292,7 +292,7 @@ export function ConflictResolver(props: ConflictResolverProps) {
                       class={`flex items-center gap-1.5 px-3 py-1.5 rounded text-sm transition-colors ${
                         hunk().resolved && hunk().resolution === "both" ? "ring-2 ring-purple-500" : ""
                       }`}
-                      style={{ background: "rgba(136, 87, 219, 0.2)", color: "var(--figma-info)" }}
+                      style={{ background: "rgba(136, 87, 219, 0.2)", color: "var(--cortex-info)" }}
                       onClick={() => resolveHunk(hunk().id, "both")}
                     >
                       <Icon name="code-merge" class="w-4 h-4" />
@@ -328,7 +328,7 @@ export function ConflictResolver(props: ConflictResolverProps) {
                           class="sticky top-0 px-4 py-2 font-sans text-xs font-medium border-b"
                           style={{
                             background: "rgba(46, 160, 67, 0.1)",
-                            color: "var(--figma-success)",
+                            color: "var(--cortex-success)",
                             "border-color": "var(--border-weak)"
                           }}
                         >
@@ -354,7 +354,7 @@ export function ConflictResolver(props: ConflictResolverProps) {
                           class="sticky top-0 px-4 py-2 font-sans text-xs font-medium border-b"
                           style={{
                             background: "rgba(56, 139, 253, 0.1)",
-                            color: "var(--figma-info)",
+                            color: "var(--cortex-info)",
                             "border-color": "var(--border-weak)"
                           }}
                         >
@@ -381,7 +381,7 @@ export function ConflictResolver(props: ConflictResolverProps) {
                       {/* Ours section */}
                       <div
                         class="px-4 py-2 font-sans text-xs font-medium rounded-t"
-                        style={{ background: "rgba(46, 160, 67, 0.1)", color: "var(--figma-success)" }}
+                        style={{ background: "rgba(46, 160, 67, 0.1)", color: "var(--cortex-success)" }}
                       >
                         {hunk().oursLabel} (Current)
                       </div>
@@ -408,7 +408,7 @@ export function ConflictResolver(props: ConflictResolverProps) {
                       {/* Theirs section */}
                       <div
                         class="px-4 py-2 font-sans text-xs font-medium rounded-t"
-                        style={{ background: "rgba(56, 139, 253, 0.1)", color: "var(--figma-info)" }}
+                        style={{ background: "rgba(56, 139, 253, 0.1)", color: "var(--cortex-info)" }}
                       >
                         {hunk().theirsLabel} (Incoming)
                       </div>
@@ -431,7 +431,7 @@ export function ConflictResolver(props: ConflictResolverProps) {
                     <div class="border-t mt-4" style={{ "border-color": "var(--border-weak)" }}>
                       <div
                         class="px-4 py-2 font-sans text-xs font-medium"
-                        style={{ background: "rgba(136, 87, 219, 0.1)", color: "var(--figma-info)" }}
+                        style={{ background: "rgba(136, 87, 219, 0.1)", color: "var(--cortex-info)" }}
                       >
                         Resolution Preview
                       </div>
@@ -543,3 +543,4 @@ export function ConflictResolver(props: ConflictResolverProps) {
 }
 
 export default ConflictResolver;
+

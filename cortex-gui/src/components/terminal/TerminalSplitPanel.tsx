@@ -632,7 +632,7 @@ export function TerminalSplitPanel(props: TerminalSplitPanelProps) {
                 background: tokens.colors.accent.primary,
                 border: "none",
                 "border-radius": tokens.radius.md,
-                color: "var(--figma-text-primary)",
+                color: "var(--cortex-text-primary)",
                 cursor: "pointer",
                 "font-size": "13px",
               }}
@@ -648,3 +648,4 @@ export function TerminalSplitPanel(props: TerminalSplitPanelProps) {
 }
 
 export default TerminalSplitPanel;
+

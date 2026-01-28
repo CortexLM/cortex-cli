@@ -336,7 +336,7 @@ export function SectionHeader(props: SectionHeaderProps) {
   const h1Style: JSX.CSSProperties = {
     "font-size": "18px",
     "font-weight": "600",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "margin-bottom": "16px",
     "margin-top": "24px",
   };
@@ -345,7 +345,7 @@ export function SectionHeader(props: SectionHeaderProps) {
   const h2Style: JSX.CSSProperties = {
     "font-size": "15px",
     "font-weight": "600",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "margin-bottom": "12px",
     "margin-top": "20px",
   };
@@ -354,7 +354,7 @@ export function SectionHeader(props: SectionHeaderProps) {
   const h3Style: JSX.CSSProperties = {
     "font-size": "13px",
     "font-weight": "600",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "margin-bottom": "8px",
     "margin-top": "16px",
   };
@@ -385,7 +385,7 @@ export function SectionHeader(props: SectionHeaderProps) {
           ...getHeaderStyle(),
         }}>
           <Show when={props.icon}>
-            <span style={{ display: "flex", color: "var(--figma-text-inactive)" }}>{props.icon}</span>
+            <span style={{ display: "flex", color: "var(--cortex-text-inactive)" }}>{props.icon}</span>
           </Show>
           <Text as="h3" weight="semibold" style={{ 
             margin: 0, 
@@ -397,7 +397,7 @@ export function SectionHeader(props: SectionHeaderProps) {
           </Text>
         </div>
         <Show when={props.description}>
-          <Text variant="muted" size="sm" style={{ margin: 0, color: "var(--figma-text-inactive)" }}>
+          <Text variant="muted" size="sm" style={{ margin: 0, color: "var(--cortex-text-inactive)" }}>
             {props.description}
           </Text>
         </Show>
@@ -430,14 +430,14 @@ export function FormGroup(props: FormGroupProps) {
   const labelStyle: JSX.CSSProperties = {
     "font-size": "13px",
     "font-weight": "500",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "margin-bottom": "6px",
     display: "block",
   };
 
   const descriptionStyle: JSX.CSSProperties = {
     "font-size": "12px",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     "margin-top": "4px",
     "line-height": "1.4",
   };
@@ -492,9 +492,9 @@ interface OptionCardProps {
 
 export function OptionCard(props: OptionCardProps) {
   const optionCardStyle: JSX.CSSProperties = {
-    background: "var(--figma-bg-hover)",
+    background: "var(--cortex-bg-hover)",
     border: "1px solid rgba(107, 114, 142, 0.3)",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     padding: "16px",
     cursor: props.disabled ? "not-allowed" : "pointer",
     transition: "border-color 150ms ease, background 150ms ease",
@@ -506,8 +506,8 @@ export function OptionCard(props: OptionCardProps) {
 
   const selectedCardStyle: JSX.CSSProperties = {
     ...optionCardStyle,
-    background: "var(--figma-bg-primary)",
-    border: "1px solid var(--figma-text-inactive)",
+    background: "var(--cortex-bg-primary)",
+    border: "1px solid var(--cortex-text-inactive)",
   };
 
   return (
@@ -532,9 +532,9 @@ export function OptionCard(props: OptionCardProps) {
           height: "20px",
           "align-items": "center",
           "justify-content": "center",
-          "border-radius": "var(--figma-radius-full)",
-          border: props.selected ? "1px solid var(--figma-text-inactive)" : "1px solid rgba(107, 114, 142, 0.4)",
-          background: props.selected ? "var(--figma-text-inactive)" : "transparent",
+          "border-radius": "var(--cortex-radius-full)",
+          border: props.selected ? "1px solid var(--cortex-text-inactive)" : "1px solid rgba(107, 114, 142, 0.4)",
+          background: props.selected ? "var(--cortex-text-inactive)" : "transparent",
           "flex-shrink": "0",
         }}
       >
@@ -547,14 +547,14 @@ export function OptionCard(props: OptionCardProps) {
       <div style={{ flex: "1", display: "flex", "flex-direction": "column", gap: tokens.spacing.sm }}>
         <div style={{ display: "flex", "align-items": "center", gap: tokens.spacing.md }}>
           <Show when={props.icon}>
-            <span style={{ display: "flex", color: "var(--figma-text-inactive)" }}>{props.icon}</span>
+            <span style={{ display: "flex", color: "var(--cortex-text-inactive)" }}>{props.icon}</span>
           </Show>
-          <Text weight="medium" size="sm" style={{ color: "var(--figma-text-primary)" }}>
+          <Text weight="medium" size="sm" style={{ color: "var(--cortex-text-primary)" }}>
             {props.title}
           </Text>
         </div>
         <Show when={props.description}>
-          <Text variant="muted" size="xs" style={{ color: "var(--figma-text-inactive)" }}>
+          <Text variant="muted" size="xs" style={{ color: "var(--cortex-text-inactive)" }}>
             {props.description}
           </Text>
         </Show>
@@ -580,14 +580,14 @@ export function Kbd(props: KbdProps) {
     "justify-content": "center",
     "min-width": "24px",
     height: "22px",
-    background: "var(--figma-bg-primary)",
+    background: "var(--cortex-bg-primary)",
     border: "1px solid rgba(107, 114, 142, 0.4)",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     padding: "2px 6px",
     "font-family": "var(--jb-font-code)",
     "font-size": "11px",
     "font-weight": "500",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
   };
 
   return (
@@ -615,23 +615,23 @@ export function InfoBox(props: InfoBoxProps) {
   const infoBoxStyles: Record<string, { background: string; "border-left": string; color: string }> = {
     info: {
       background: "rgba(124, 133, 168, 0.15)",
-      "border-left": "3px solid var(--figma-text-inactive)",
-      color: "var(--figma-text-inactive)",
+      "border-left": "3px solid var(--cortex-text-inactive)",
+      color: "var(--cortex-text-inactive)",
     },
     warning: {
       background: "rgba(245, 158, 11, 0.15)",
-      "border-left": "3px solid var(--figma-warning)",
-      color: "var(--figma-warning)",
+      "border-left": "3px solid var(--cortex-warning)",
+      color: "var(--cortex-warning)",
     },
     error: {
       background: "rgba(239, 68, 68, 0.15)",
-      "border-left": "3px solid var(--figma-error)",
-      color: "var(--figma-error)",
+      "border-left": "3px solid var(--cortex-error)",
+      color: "var(--cortex-error)",
     },
     success: {
       background: "rgba(34, 197, 94, 0.15)",
-      "border-left": "3px solid var(--figma-success)",
-      color: "var(--figma-success)",
+      "border-left": "3px solid var(--cortex-success)",
+      color: "var(--cortex-success)",
     },
   };
   
@@ -645,7 +645,7 @@ export function InfoBox(props: InfoBoxProps) {
         background: styles().background,
         "border-left": styles()["border-left"],
         border: "none",
-        "border-radius": "var(--figma-radius-sm)",
+        "border-radius": "var(--cortex-radius-sm)",
       }}
     >
       <Show when={props.title}>
@@ -656,8 +656,9 @@ export function InfoBox(props: InfoBoxProps) {
           {props.title}
         </Text>
       </Show>
-      <div style={{ color: "var(--figma-text-primary)" }}>{props.children}</div>
+      <div style={{ color: "var(--cortex-text-primary)" }}>{props.children}</div>
     </Card>
   );
 }
+
 

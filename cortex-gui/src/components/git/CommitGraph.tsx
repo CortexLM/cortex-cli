@@ -48,9 +48,9 @@ interface GraphNode {
 }
 
 const GRAPH_COLORS = [
-  "var(--figma-info)", "var(--figma-success)", "var(--figma-warning)", "var(--figma-info)",
-  "var(--figma-error)", "var(--figma-error)", "var(--figma-info)", "var(--figma-success)",
-  "var(--figma-warning)", "var(--figma-info)", "var(--figma-error)", "var(--figma-success)"
+  "var(--cortex-info)", "var(--cortex-success)", "var(--cortex-warning)", "var(--cortex-info)",
+  "var(--cortex-error)", "var(--cortex-error)", "var(--cortex-info)", "var(--cortex-success)",
+  "var(--cortex-warning)", "var(--cortex-info)", "var(--cortex-error)", "var(--cortex-success)"
 ];
 
 /** Props for CommitRow component */
@@ -417,11 +417,11 @@ export function CommitGraph(props: CommitGraphProps) {
         case "head":
           return { background: "var(--accent-primary)", color: "white" };
         case "branch":
-          return { background: "rgba(63, 185, 80, 0.2)", color: "var(--figma-success)" };
+          return { background: "rgba(63, 185, 80, 0.2)", color: "var(--cortex-success)" };
         case "remote":
-          return { background: "rgba(136, 87, 219, 0.2)", color: "var(--figma-info)" };
+          return { background: "rgba(136, 87, 219, 0.2)", color: "var(--cortex-info)" };
         case "tag":
-          return { background: "rgba(240, 136, 62, 0.2)", color: "var(--figma-warning)" };
+          return { background: "rgba(240, 136, 62, 0.2)", color: "var(--cortex-warning)" };
         default:
           return { background: "var(--surface-active)", color: "var(--text-weak)" };
       }
@@ -718,3 +718,4 @@ export function CommitGraph(props: CommitGraphProps) {
 }
 
 export default CommitGraph;
+

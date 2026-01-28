@@ -4,7 +4,7 @@
  * VS Code Inline Completions Specifications:
  * - Ghost text: font-style italic, opacity 0.7
  * - z-index: 39 for inline suggestions hints
- * - Inline edit border-radius: var(--figma-radius-sm)
+ * - Inline edit border-radius: var(--cortex-radius-sm)
  */
 import { createSignal, createMemo, onMount, onCleanup } from "solid-js";
 import { useEditor } from "@/context/EditorContext";
@@ -190,3 +190,4 @@ export function PredictionStatusIndicator(props: {
     </button>
   );
 }
+

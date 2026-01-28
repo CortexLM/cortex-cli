@@ -56,9 +56,9 @@ export interface TimelineViewProps {
  */
 function getAvatarColor(name: string): string {
   const colors = [
-    "var(--figma-info)", "var(--figma-success)", "var(--figma-warning)", "var(--figma-info)",
-    "var(--figma-error)", "var(--figma-error)", "var(--figma-info)", "var(--figma-success)",
-    "var(--figma-warning)", "var(--figma-info)", "var(--figma-error)", "var(--figma-success)"
+    "var(--cortex-info)", "var(--cortex-success)", "var(--cortex-warning)", "var(--cortex-info)",
+    "var(--cortex-error)", "var(--cortex-error)", "var(--cortex-info)", "var(--cortex-success)",
+    "var(--cortex-warning)", "var(--cortex-info)", "var(--cortex-error)", "var(--cortex-success)"
   ];
   const hash = name.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return colors[hash % colors.length];
@@ -273,17 +273,17 @@ export function TimelineView(props: TimelineViewProps) {
    * Get accent color for timeline item
    */
   const getItemAccentColor = (item: TimelineItem): string => {
-    if (item.type === "git") return "var(--figma-info)";
+    if (item.type === "git") return "var(--cortex-info)";
     const trigger = item.localEntry?.trigger;
     switch (trigger) {
       case "save":
-        return "var(--figma-success)";
+        return "var(--cortex-success)";
       case "external":
-        return "var(--figma-warning)";
+        return "var(--cortex-warning)";
       case "periodic":
-        return "var(--figma-info)";
+        return "var(--cortex-info)";
       default:
-        return "var(--figma-text-inactive)";
+        return "var(--cortex-text-inactive)";
     }
   };
 
@@ -1007,3 +1007,4 @@ export function TimelineButton(props: { filePath: string; onClick: () => void })
 }
 
 export default TimelineView;
+

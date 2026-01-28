@@ -1,15 +1,15 @@
 /**
- * FigmaTooltip - Pixel-perfect tooltip component for Figma design system
+ * CortexTooltip - Pixel-perfect tooltip component for Cortex UI Design System
  */
 
 import { Component, JSX, splitProps, createSignal, Show, onCleanup } from "solid-js";
 import { Portal } from "solid-js/web";
 
-export type FigmaTooltipPosition = "top" | "bottom" | "left" | "right";
+export type CortexTooltipPosition = "top" | "bottom" | "left" | "right";
 
-export interface FigmaTooltipProps {
+export interface CortexTooltipProps {
   content: string | JSX.Element;
-  position?: FigmaTooltipPosition;
+  position?: CortexTooltipPosition;
   delay?: number;
   disabled?: boolean;
   class?: string;
@@ -17,7 +17,7 @@ export interface FigmaTooltipProps {
   children: JSX.Element;
 }
 
-export const FigmaTooltip: Component<FigmaTooltipProps> = (props) => {
+export const CortexTooltip: Component<CortexTooltipProps> = (props) => {
   const [local, others] = splitProps(props, [
     "content",
     "position",
@@ -40,14 +40,14 @@ export const FigmaTooltip: Component<FigmaTooltipProps> = (props) => {
     position: "fixed",
     left: `${tooltipPos().x}px`,
     top: `${tooltipPos().y}px`,
-    "z-index": "var(--figma-z-tooltip, 700)",
+    "z-index": "var(--cortex-z-tooltip, 700)",
     padding: "6px 10px",
-    background: "var(--figma-tooltip-bg, var(--figma-bg-elevated))",
-    border: "1px solid var(--figma-tooltip-border, rgba(255,255,255,0.1))",
-    "border-radius": "var(--figma-tooltip-radius, 4px)",
-    "box-shadow": "var(--figma-tooltip-shadow, 0 4px 6px rgba(0,0,0,0.3))",
-    color: "var(--figma-tooltip-text, var(--figma-text-primary))",
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    background: "var(--cortex-tooltip-bg, var(--cortex-bg-elevated))",
+    border: "1px solid var(--cortex-tooltip-border, rgba(255,255,255,0.1))",
+    "border-radius": "var(--cortex-tooltip-radius, 4px)",
+    "box-shadow": "var(--cortex-tooltip-shadow, 0 4px 6px rgba(0,0,0,0.3))",
+    color: "var(--cortex-tooltip-text, var(--cortex-text-primary))",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "12px",
     "line-height": "1.4",
     "white-space": "nowrap",
@@ -132,4 +132,6 @@ export const FigmaTooltip: Component<FigmaTooltipProps> = (props) => {
   );
 };
 
-export default FigmaTooltip;
+export default CortexTooltip;
+
+

@@ -669,7 +669,7 @@ Guidelines for generating agents:
                   class="px-3 py-2 rounded text-xs"
                   style={{ 
                     background: "rgba(239, 68, 68, 0.1)",
-                    color: "var(--figma-error)"
+                    color: "var(--cortex-error)"
                   }}
                 >
                   {aiError()}
@@ -935,3 +935,4 @@ Guidelines for generating agents:
     </Show>
   );
 }
+

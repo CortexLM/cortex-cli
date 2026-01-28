@@ -1,7 +1,7 @@
 /**
  * Session Page - Simplified version for Figma design
  * 
- * This page is rendered inside FigmaDesktopLayout.
+ * This page is rendered inside CortexDesktopLayout.
  * The layout handles mode switching (Vibe/IDE), so this page
  * should NOT have its own mode management.
  * 
@@ -87,7 +87,7 @@ export default function Session() {
   };
 
   // This component only renders dialogs and modals
-  // The main UI is handled by FigmaDesktopLayout
+  // The main UI is handled by CortexDesktopLayout
   return (
     <>
       {/* Approval Dialog */}
@@ -182,3 +182,4 @@ export default function Session() {
     </>
   );
 }
+

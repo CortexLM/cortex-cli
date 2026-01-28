@@ -31,7 +31,7 @@ export function ListItem(props: ListItemProps) {
     "align-items": "center",
     gap: "8px",
     padding: "6px 12px",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     background: local.selected ? "var(--surface-active)" : "transparent",
     color: local.selected ? "var(--text-title)" : "var(--text-primary)",
     cursor: local.disabled ? "not-allowed" : local.onClick ? "pointer" : "default",
@@ -164,3 +164,4 @@ export function ListGroup(props: ListGroupProps) {
     </div>
   );
 }
+

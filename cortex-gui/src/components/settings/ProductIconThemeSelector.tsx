@@ -510,7 +510,7 @@ export function ProductIconThemeSelector() {
           padding: 0.25rem 0.5rem;
           background: var(--color-primary);
           color: white;
-          border-radius: var(--figma-radius-full);
+          border-radius: var(--cortex-radius-full);
           text-transform: uppercase;
           letter-spacing: 0.025em;
         }
@@ -754,3 +754,4 @@ export function ProductIconThemeSelector() {
     </div>
   );
 }
+

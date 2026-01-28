@@ -26,32 +26,32 @@ type SymbolKind =
 
 // Symbol icons by kind with colors (same as OutlinePanel)
 const symbolIcons: Record<SymbolKind, { icon: string; color: string }> = {
-  file: { icon: "code", color: "var(--figma-text-inactive)" },
-  module: { icon: "m", color: "var(--figma-warning)" },
-  namespace: { icon: "n", color: "var(--figma-info)" },
-  package: { icon: "p", color: "var(--figma-warning)" },
-  class: { icon: "c", color: "var(--figma-warning)" },
-  method: { icon: "function", color: "var(--figma-info)" },
-  property: { icon: "box", color: "var(--figma-info)" },
-  field: { icon: "f", color: "var(--figma-info)" },
-  constructor: { icon: "lambda", color: "var(--figma-info)" },
-  enum: { icon: "e", color: "var(--figma-warning)" },
-  interface: { icon: "i", color: "var(--figma-success)" },
-  function: { icon: "function", color: "var(--figma-info)" },
-  variable: { icon: "v", color: "var(--figma-info)" },
-  constant: { icon: "k", color: "var(--figma-info)" },
-  string: { icon: "s", color: "var(--figma-success)" },
-  number: { icon: "hashtag", color: "var(--figma-success)" },
-  boolean: { icon: "toggle-on", color: "var(--figma-success)" },
-  array: { icon: "brackets-square", color: "var(--figma-warning)" },
-  object: { icon: "brackets-curly", color: "var(--figma-warning)" },
-  key: { icon: "k", color: "var(--figma-info)" },
-  null: { icon: "circle-dot", color: "var(--figma-text-inactive)" },
-  enumMember: { icon: "hashtag", color: "var(--figma-info)" },
-  struct: { icon: "s", color: "var(--figma-warning)" },
-  event: { icon: "circle-dot", color: "var(--figma-error)" },
-  operator: { icon: "o", color: "var(--figma-text-inactive)" },
-  typeParameter: { icon: "t", color: "var(--figma-success)" },
+  file: { icon: "code", color: "var(--cortex-text-inactive)" },
+  module: { icon: "m", color: "var(--cortex-warning)" },
+  namespace: { icon: "n", color: "var(--cortex-info)" },
+  package: { icon: "p", color: "var(--cortex-warning)" },
+  class: { icon: "c", color: "var(--cortex-warning)" },
+  method: { icon: "function", color: "var(--cortex-info)" },
+  property: { icon: "box", color: "var(--cortex-info)" },
+  field: { icon: "f", color: "var(--cortex-info)" },
+  constructor: { icon: "lambda", color: "var(--cortex-info)" },
+  enum: { icon: "e", color: "var(--cortex-warning)" },
+  interface: { icon: "i", color: "var(--cortex-success)" },
+  function: { icon: "function", color: "var(--cortex-info)" },
+  variable: { icon: "v", color: "var(--cortex-info)" },
+  constant: { icon: "k", color: "var(--cortex-info)" },
+  string: { icon: "s", color: "var(--cortex-success)" },
+  number: { icon: "hashtag", color: "var(--cortex-success)" },
+  boolean: { icon: "toggle-on", color: "var(--cortex-success)" },
+  array: { icon: "brackets-square", color: "var(--cortex-warning)" },
+  object: { icon: "brackets-curly", color: "var(--cortex-warning)" },
+  key: { icon: "k", color: "var(--cortex-info)" },
+  null: { icon: "circle-dot", color: "var(--cortex-text-inactive)" },
+  enumMember: { icon: "hashtag", color: "var(--cortex-info)" },
+  struct: { icon: "s", color: "var(--cortex-warning)" },
+  event: { icon: "circle-dot", color: "var(--cortex-error)" },
+  operator: { icon: "o", color: "var(--cortex-text-inactive)" },
+  typeParameter: { icon: "t", color: "var(--cortex-success)" },
 };
 
 // Map LSP symbol kind number to our SymbolKind type
@@ -545,7 +545,7 @@ export function WorkspaceSymbolPicker() {
           top: "12vh",
           background: "var(--ui-panel-bg)",
           border: "1px solid rgba(255, 255, 255, 0.08)",
-          "border-radius": "var(--figma-radius-md)",
+          "border-radius": "var(--cortex-radius-md)",
           "box-shadow": "0 8px 32px rgba(0, 0, 0, 0.5)",
         }}
         role="dialog"
@@ -556,7 +556,7 @@ export function WorkspaceSymbolPicker() {
         <div class="quick-input-header">
           <div class="quick-input-filter">
             <div class="quick-input-box">
-              <div class="monaco-inputbox" style={{ "border-radius": "var(--figma-radius-sm)", display: "flex", "align-items": "center", gap: "8px" }}>
+              <div class="monaco-inputbox" style={{ "border-radius": "var(--cortex-radius-sm)", display: "flex", "align-items": "center", gap: "8px" }}>
                 <Icon name="magnifying-glass" style={{ width: "16px", height: "16px", color: "var(--jb-text-muted-color)", "flex-shrink": "0" }} />
                 <input
                   ref={inputRef}
@@ -578,7 +578,7 @@ export function WorkspaceSymbolPicker() {
                       height: "14px", 
                       border: "2px solid var(--jb-text-muted-color)",
                       "border-top-color": "transparent",
-                      "border-radius": "var(--figma-radius-full)",
+                      "border-radius": "var(--cortex-radius-full)",
                       animation: "spin 1s linear infinite",
                       "flex-shrink": "0",
                     }} 
@@ -650,9 +650,9 @@ export function WorkspaceSymbolPicker() {
                 <Show when={!isLoading() && !query()}>
                   <div style={{ "margin-top": "12px", "font-size": "11px", color: "var(--jb-text-muted-color)" }}>
                     <p style={{ "margin-bottom": "4px" }}>Filter by type:</p>
-                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "var(--figma-radius-sm)" }}>:</code> Classes/Types</p>
-                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "var(--figma-radius-sm)" }}>@</code> Functions/Methods</p>
-                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "var(--figma-radius-sm)" }}>#</code> Variables/Constants</p>
+                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "var(--cortex-radius-sm)" }}>:</code> Classes/Types</p>
+                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "var(--cortex-radius-sm)" }}>@</code> Functions/Methods</p>
+                    <p><code style={{ background: "var(--jb-surface-hover)", padding: "2px 4px", "border-radius": "var(--cortex-radius-sm)" }}>#</code> Variables/Constants</p>
                   </div>
                 </Show>
               </div>
@@ -776,7 +776,7 @@ export function WorkspaceSymbolPicker() {
                 style={{ 
                   background: "var(--jb-surface-selected)", 
                   padding: "1px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "10px",
                 }}
               >
@@ -803,3 +803,4 @@ export function WorkspaceSymbolPicker() {
     </Show>
   );
 }
+

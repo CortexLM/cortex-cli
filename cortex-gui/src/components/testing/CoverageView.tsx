@@ -1142,7 +1142,7 @@ function CoverageLoadingState() {
           height: "32px",
           border: "3px solid var(--border-weak)",
           "border-top-color": "var(--accent)",
-          "border-radius": "var(--figma-radius-full)",
+          "border-radius": "var(--cortex-radius-full)",
           animation: "spin 1s linear infinite",
         }}
       />
@@ -1180,7 +1180,7 @@ function CoverageErrorState(props: CoverageErrorStateProps) {
         style={{
           width: "48px",
           height: "48px",
-          "border-radius": "var(--figma-radius-full)",
+          "border-radius": "var(--cortex-radius-full)",
           background: "rgba(239, 113, 119, 0.15)",
           display: "flex",
           "align-items": "center",
@@ -1227,7 +1227,7 @@ function CoverageEmptyState() {
         style={{
           width: "48px",
           height: "48px",
-          "border-radius": "var(--figma-radius-full)",
+          "border-radius": "var(--cortex-radius-full)",
           background: "var(--surface-raised)",
           display: "flex",
           "align-items": "center",
@@ -1245,5 +1245,6 @@ function CoverageEmptyState() {
     </div>
   );
 }
+
 
 

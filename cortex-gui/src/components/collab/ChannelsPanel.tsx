@@ -318,7 +318,7 @@ function ChannelItem(props: ChannelItemProps) {
         <Badge 
           variant="primary"
           size="sm"
-          style={{ "margin-left": "auto", "border-radius": "var(--figma-radius-full)" }}
+          style={{ "margin-left": "auto", "border-radius": "var(--cortex-radius-full)" }}
         >
           {props.channel.unreadCount > 99 ? "99+" : props.channel.unreadCount}
         </Badge>
@@ -1638,10 +1638,11 @@ export function ChannelsStatus(props: ChannelsStatusProps) {
     >
       <Icon name="hashtag" class="w-4 h-4" style={{ color: totalUnread() > 0 ? "var(--jb-border-focus)" : "var(--jb-text-muted-color)" }} />
       <Show when={totalUnread() > 0}>
-        <Badge variant="primary" size="sm" style={{ "border-radius": "var(--figma-radius-full)" }}>
+        <Badge variant="primary" size="sm" style={{ "border-radius": "var(--cortex-radius-full)" }}>
           {totalUnread() > 99 ? "99+" : totalUnread()}
         </Badge>
       </Show>
     </button>
   );
 }
+

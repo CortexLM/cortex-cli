@@ -1,5 +1,5 @@
 /**
- * FigmaDesktopLayout - Production layout connecting Figma components to Cortex contexts
+ * CortexDesktopLayout - Production layout connecting Figma components to Cortex contexts
  * 
  * This replaces the old Layout.tsx with pixel-perfect Figma design implementation.
  * Connects to: EditorContext, SDKContext, TerminalsContext, SettingsContext, etc.
@@ -23,22 +23,22 @@ import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { invoke } from "@tauri-apps/api/core";
 
 // Figma Components
-import FigmaTitleBar from "./FigmaTitleBar";
-import FigmaActivityBar from "./FigmaActivityBar";
-import FigmaChatPanel, { ChatPanelState, ChatMessage } from "./FigmaChatPanel";
-import { FigmaAgentSidebar, Agent } from "./FigmaAgentSidebar";
-import { FigmaChangesPanel, FileChange } from "./FigmaChangesPanel";
-import { FigmaConversationView, Message } from "./FigmaConversationView";
+import CortexTitleBar from "./cortexTitleBar";
+import CortexActivityBar from "./cortexActivityBar";
+import CortexChatPanel, { ChatPanelState, ChatMessage } from "./cortexChatPanel";
+import { CortexAgentSidebar, Agent } from "./cortexAgentSidebar";
+import { CortexChangesPanel, FileChange } from "./cortexChangesPanel";
+import { CortexConversationView, Message } from "./cortexConversationView";
 
 // Existing Contexts
 import { useEditor } from "@/context/EditorContext";
 import { useSDK } from "@/context/SDKContext";
 
 // Figma-styled sidebar panels
-import { FigmaGitPanel } from "./FigmaGitPanel";
-import { FigmaSearchPanel } from "./FigmaSearchPanel";
-import { FigmaDebugPanel } from "./FigmaDebugPanel";
-import { FigmaExtensionsPanel } from "./FigmaExtensionsPanel";
+import { CortexGitPanel } from "./cortexGitPanel";
+import { CortexSearchPanel } from "./cortexSearchPanel";
+import { CortexDebugPanel } from "./cortexDebugPanel";
+import { CortexExtensionsPanel } from "./cortexExtensionsPanel";
 
 // Lazy load heavy panels
 const AgentPanel = lazy(() => import("@/components/ai/AgentPanel").then(m => ({ default: m.AgentPanel })));
@@ -109,14 +109,14 @@ function SidebarSkeleton() {
       display: "flex",
       "align-items": "center",
       "justify-content": "center",
-      color: "var(--figma-text-muted, var(--figma-text-inactive))",
+      color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     }}>
       <div style={{
         width: "24px",
         height: "24px",
         border: "2px solid currentColor",
         "border-top-color": "transparent",
-        "border-radius": "var(--figma-radius-full)",
+        "border-radius": "var(--cortex-radius-full)",
         animation: "spin 0.8s linear infinite",
       }} />
     </div>
@@ -137,7 +137,7 @@ function EmptyExplorer(props: { onOpenFolder: () => void }) {
       "justify-content": "center",
       padding: "24px",
       gap: "16px",
-      color: "var(--figma-text-inactive)",
+      color: "var(--cortex-text-inactive)",
     }}>
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
@@ -154,13 +154,13 @@ function EmptyExplorer(props: { onOpenFolder: () => void }) {
         onClick={props.onOpenFolder}
         style={{
           padding: "8px 16px",
-          background: "var(--figma-accent-primary)",
+          background: "var(--cortex-accent-primary)",
           border: "none",
-          "border-radius": "var(--figma-radius-md)",
+          "border-radius": "var(--cortex-radius-md)",
           "font-family": "'Inter', sans-serif",
           "font-size": "13px",
           "font-weight": "500",
-          color: "var(--figma-text-primary)",
+          color: "var(--cortex-text-primary)",
           cursor: "pointer",
         }}
       >
@@ -174,7 +174,7 @@ function EmptyExplorer(props: { onOpenFolder: () => void }) {
 // Figma Menu Dropdown - Hamburger menu with Figma theme styling
 // ============================================================================
 
-interface FigmaMenuDropdownProps {
+interface CortexMenuDropdownProps {
   onClose: () => void;
   activeMenu?: string | null;
   onMenuChange?: (menu: string | null) => void;
@@ -188,7 +188,7 @@ interface MenuItem {
   icon?: string;
 }
 
-function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
+function CortexMenuDropdown(props: CortexMenuDropdownProps) {
   // Use external activeMenu if provided, otherwise use local state
   const [localActiveMenu, setLocalActiveMenu] = createSignal<string | null>(props.activeMenu || null);
   const activeMenu = () => props.activeMenu !== undefined ? props.activeMenu : localActiveMenu();
@@ -340,9 +340,9 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
           display: "flex",
           "align-items": "flex-start",
           gap: "2px",
-          background: "var(--figma-bg-primary)",
-          "border-radius": "var(--figma-radius-md, 8px)",
-          border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+          background: "var(--cortex-bg-primary)",
+          "border-radius": "var(--cortex-radius-md, 8px)",
+          border: "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
           padding: "6px",
           "box-shadow": "0 4px 24px rgba(0,0,0,0.5)",
         }}
@@ -358,23 +358,23 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                   height: "28px",
                   padding: "0 12px",
                   "font-size": "13px",
-                  "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+                  "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
                   "font-weight": "400",
                   color: activeMenu() === menu.label 
-                    ? "var(--figma-accent-primary, var(--figma-accent-primary))" 
-                    : "var(--figma-text-secondary, var(--figma-text-secondary))",
+                    ? "var(--cortex-accent-primary, var(--cortex-accent-primary))" 
+                    : "var(--cortex-text-secondary, var(--cortex-text-secondary))",
                   background: activeMenu() === menu.label 
                     ? "rgba(191, 255, 0, 0.1)" 
                     : "transparent",
                   border: "none",
-                  "border-radius": "var(--figma-radius-sm, 6px)",
+                  "border-radius": "var(--cortex-radius-sm, 6px)",
                   cursor: "pointer",
                   transition: "all 100ms ease",
                   "white-space": "nowrap",
                 }}
                 onMouseEnter={(e) => {
                   if (activeMenu() !== menu.label) {
-                    (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, var(--figma-text-primary))";
+                    (e.currentTarget as HTMLElement).style.color = "var(--cortex-text-primary, var(--cortex-text-primary))";
                     (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
                   }
                   // If any menu is open, switch to this one on hover
@@ -384,7 +384,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                 }}
                 onMouseLeave={(e) => {
                   if (activeMenu() !== menu.label) {
-                    (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, var(--figma-text-secondary))";
+                    (e.currentTarget as HTMLElement).style.color = "var(--cortex-text-secondary, var(--cortex-text-secondary))";
                     (e.currentTarget as HTMLElement).style.background = "transparent";
                   }
                 }}
@@ -400,9 +400,9 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                     top: "calc(100% + 4px)",
                     left: "0",
                     "min-width": "220px",
-                    background: "var(--figma-bg-primary)",
-                    "border-radius": "var(--figma-radius-md, 8px)",
-                    border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+                    background: "var(--cortex-bg-primary)",
+                    "border-radius": "var(--cortex-radius-md, 8px)",
+                    border: "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
                     padding: "6px 0",
                     "box-shadow": "0 8px 32px rgba(0,0,0,0.5)",
                     "z-index": "1",
@@ -416,7 +416,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                           <div 
                             style={{ 
                               height: "1px", 
-                              background: "var(--figma-border-default, rgba(255,255,255,0.1))",
+                              background: "var(--cortex-border-default, rgba(255,255,255,0.1))",
                               margin: "6px 0",
                             }} 
                           />
@@ -432,9 +432,9 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                             height: "28px",
                             padding: "0 12px",
                             "font-size": "13px",
-                            "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+                            "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
                             "font-weight": "400",
-                            color: "var(--figma-text-secondary, var(--figma-text-secondary))",
+                            color: "var(--cortex-text-secondary, var(--cortex-text-secondary))",
                             background: "transparent",
                             border: "none",
                             cursor: "pointer",
@@ -442,11 +442,11 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                             "text-align": "left",
                           }}
                           onMouseEnter={(e) => {
-                            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, var(--figma-text-primary))";
+                            (e.currentTarget as HTMLElement).style.color = "var(--cortex-text-primary, var(--cortex-text-primary))";
                             (e.currentTarget as HTMLElement).style.background = "rgba(191, 255, 0, 0.1)";
                           }}
                           onMouseLeave={(e) => {
-                            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, var(--figma-text-secondary))";
+                            (e.currentTarget as HTMLElement).style.color = "var(--cortex-text-secondary, var(--cortex-text-secondary))";
                             (e.currentTarget as HTMLElement).style.background = "transparent";
                           }}
                         >
@@ -455,7 +455,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                             <span 
                               style={{ 
                                 "font-size": "11px",
-                                color: "var(--figma-text-muted, var(--figma-text-inactive))",
+                                color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
                                 "font-family": "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace",
                               }}
                             >
@@ -480,7 +480,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
 // Main Layout Component
 // ============================================================================
 
-export function FigmaDesktopLayout(props: ParentProps) {
+export function CortexDesktopLayout(props: ParentProps) {
   // Contexts
   const editor = useEditor();
   const sdk = useSDK();
@@ -683,7 +683,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     };
     
     const handleWindowNew = async () => {
-      console.log("[FigmaDesktopLayout] handleWindowNew called");
+      console.log("[CortexDesktopLayout] handleWindowNew called");
       try {
         await invoke("create_new_window", {});
       } catch (e) {
@@ -847,7 +847,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
         setChatState("expanded");
       }
     } catch (e) {
-      console.error("[FigmaDesktopLayout] Failed to send message:", e);
+      console.error("[CortexDesktopLayout] Failed to send message:", e);
     }
   };
 
@@ -857,10 +857,10 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "flex-direction": "column",
     width: "100vw",
     height: "100vh",
-    background: "var(--figma-bg-primary)",
+    background: "var(--cortex-bg-primary)",
     overflow: "hidden",
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-    color: "var(--figma-text-primary, var(--figma-text-primary))",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
+    color: "var(--cortex-text-primary, var(--cortex-text-primary))",
   });
 
   const mainStyle = (): JSX.CSSProperties => ({
@@ -906,9 +906,9 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "flex-shrink": "0",
     overflow: "hidden",
     transition: isResizing() ? "none" : "width 150ms ease, opacity 150ms ease",
-    background: "var(--figma-bg-primary)",
-    "border-radius": "var(--figma-radius-lg)",
-    border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    background: "var(--cortex-bg-primary)",
+    "border-radius": "var(--cortex-radius-lg)",
+    border: "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
     opacity: sidebarCollapsed() ? "0" : "1",
     display: "flex",
     "flex-direction": "column",
@@ -928,15 +928,15 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "margin-bottom": "8px",
     "margin-left": "12px", // 12px gap from sidebar
     "margin-right": "8px", // 8px from right edge
-    background: "var(--figma-bg-primary)",
-    "border-radius": "var(--figma-radius-lg)",
-    border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    background: "var(--cortex-bg-primary)",
+    "border-radius": "var(--cortex-radius-lg)",
+    border: "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
   });
 
   return (
     <div style={rootStyle()}>
       {/* Title Bar - 53px height (Figma exact) */}
-      <FigmaTitleBar
+      <CortexTitleBar
         appName={projectName()}
         currentPage={activeFile()?.name || "Home"}
         isDraft={activeFile()?.modified}
@@ -960,9 +960,9 @@ export function FigmaDesktopLayout(props: ParentProps) {
           <div style={carouselSliderStyle()}>
             
             {/* Page 1: Vibe Mode - 3 Column Layout (Conductor style) */}
-            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--figma-bg-primary)" }}>
+            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--cortex-bg-primary)" }}>
               {/* Left: Agent Sidebar */}
-              <FigmaAgentSidebar
+              <CortexAgentSidebar
                 projectName={projectName()}
                 agents={agents()}
                 selectedConversationId={selectedConversationId()}
@@ -981,7 +981,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
               />
               
               {/* Center: Conversation View */}
-              <FigmaConversationView
+              <CortexConversationView
                 conversationTitle={
                   agents().flatMap(a => a.conversations).find(c => c.id === selectedConversationId())?.title || "New Conversation"
                 }
@@ -996,7 +996,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
               />
               
               {/* Right: Changes Panel with Terminal */}
-              <FigmaChangesPanel
+              <CortexChangesPanel
                 changes={fileChanges()}
                 terminalOutput={terminalOutput()}
                 branchName={projectName()}
@@ -1013,9 +1013,9 @@ export function FigmaDesktopLayout(props: ParentProps) {
             </div>
 
             {/* Page 2: IDE Mode */}
-            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--figma-bg-primary)" }}>
+            <div style={{ ...carouselPageStyle(), display: "flex", background: "var(--cortex-bg-primary)" }}>
               {/* Activity Bar - 40px width */}
-              <FigmaActivityBar
+              <CortexActivityBar
                 activeId={sidebarCollapsed() ? null : sidebarTab()}
                 onItemClick={handleNavItemClick}
               />
@@ -1040,19 +1040,19 @@ export function FigmaDesktopLayout(props: ParentProps) {
                     </Show>
                     
                     <Show when={sidebarTab() === "search"}>
-                      <FigmaSearchPanel />
+                      <CortexSearchPanel />
                     </Show>
                     
                     <Show when={sidebarTab() === "git"}>
-                      <FigmaGitPanel />
+                      <CortexGitPanel />
                     </Show>
                     
                     <Show when={sidebarTab() === "debug"}>
-                      <FigmaDebugPanel />
+                      <CortexDebugPanel />
                     </Show>
                     
                     <Show when={sidebarTab() === "extensions"}>
-                      <FigmaExtensionsPanel />
+                      <CortexExtensionsPanel />
                     </Show>
                     
                     <Show when={sidebarTab() === "agents"}>
@@ -1097,7 +1097,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
                       document.addEventListener("mouseup", onMouseUp);
                     }}
                     onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.background = "var(--figma-accent-primary, var(--figma-accent-primary))";
+                      (e.currentTarget as HTMLElement).style.background = "var(--cortex-accent-primary, var(--cortex-accent-primary))";
                     }}
                     onMouseLeave={(e) => {
                       (e.currentTarget as HTMLElement).style.background = "transparent";
@@ -1113,14 +1113,14 @@ export function FigmaDesktopLayout(props: ParentProps) {
                       display: "flex",
                       "align-items": "center",
                       "justify-content": "center",
-                      background: "var(--figma-bg-primary)",
+                      background: "var(--cortex-bg-primary)",
                     }}>
                       <div style={{
                         width: "32px",
                         height: "32px",
-                        border: "2px solid var(--figma-text-muted)",
-                        "border-top-color": "var(--figma-accent-primary, var(--figma-accent-primary))",
-                        "border-radius": "var(--figma-radius-full)",
+                        border: "2px solid var(--cortex-text-muted)",
+                        "border-top-color": "var(--cortex-accent-primary, var(--cortex-accent-primary))",
+                        "border-radius": "var(--cortex-radius-full)",
                         animation: "spin 0.8s linear infinite",
                       }} />
                     </div>
@@ -1132,7 +1132,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
 
               {/* Chat Panel Overlay in IDE mode - only show when expanded */}
               <Show when={chatState() === "expanded"}>
-                <FigmaChatPanel
+                <CortexChatPanel
                   state={chatState()}
                   messages={chatMessages()}
                   inputValue={chatInput()}
@@ -1161,5 +1161,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
   );
 }
 
-export default FigmaDesktopLayout;
+export default CortexDesktopLayout;
+
+
 

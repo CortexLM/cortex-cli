@@ -92,7 +92,7 @@ function RadioItem(props: RadioItemProps) {
     "justify-content": "center",
     width: "18px",
     height: "18px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     border: props.selected
       ? "none"
       : `1px solid ${focused() ? "var(--border-focus)" : "var(--border-default)"}`,
@@ -109,8 +109,8 @@ function RadioItem(props: RadioItemProps) {
   const dotStyle: JSX.CSSProperties = {
     width: "6px",
     height: "6px",
-    "border-radius": "var(--figma-radius-full)",
-    background: "var(--figma-text-primary, var(--figma-text-primary))",
+    "border-radius": "var(--cortex-radius-full)",
+    background: "var(--cortex-text-primary, var(--cortex-text-primary))",
   };
 
   const labelContainerStyle: JSX.CSSProperties = {
@@ -198,3 +198,4 @@ export function Radio(props: RadioProps) {
     />
   );
 }
+

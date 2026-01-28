@@ -42,10 +42,10 @@ function BreakpointIcon(props: {
     // Enabled colors by type
     switch (props.type) {
       case "standard": return "var(--debug-icon-breakpoint-foreground)";
-      case "conditional": return "var(--figma-warning)"; // Orange
+      case "conditional": return "var(--cortex-warning)"; // Orange
       case "function": return "var(--debug-icon-breakpoint-foreground)";
-      case "data": return "var(--figma-info)"; // Purple
-      case "log": return "var(--figma-info)"; // Blue
+      case "data": return "var(--cortex-info)"; // Purple
+      case "log": return "var(--cortex-info)"; // Blue
     }
   };
 
@@ -412,11 +412,11 @@ export function BreakpointsView() {
   const getAccessTypeColor = (accessType: DataBreakpointAccessType): string => {
     switch (accessType) {
       case "read":
-        return "var(--figma-success)"; // green
+        return "var(--cortex-success)"; // green
       case "write":
-        return "var(--figma-error)"; // red
+        return "var(--cortex-error)"; // red
       case "readWrite":
-        return "var(--figma-info)"; // purple
+        return "var(--cortex-info)"; // purple
     }
   };
 
@@ -691,7 +691,7 @@ export function BreakpointsView() {
                             style={{
                               width: "14px",
                               height: "14px",
-                              color: bp.enabled ? "var(--figma-success)" : "var(--figma-text-inactive)",
+                              color: bp.enabled ? "var(--cortex-success)" : "var(--cortex-text-inactive)",
                             }}
                             title={bp.enabled ? "Triggered breakpoint (active)" : "Triggered breakpoint (waiting for trigger)"}
                           >
@@ -710,9 +710,9 @@ export function BreakpointsView() {
                               style={{
                                 "margin-left": "0.5em",
                                 padding: "0 4px",
-                                "border-radius": "var(--figma-radius-sm)",
-                                background: "var(--figma-error)20",
-                                color: "var(--figma-error)",
+                                "border-radius": "var(--cortex-radius-sm)",
+                                background: "var(--cortex-error)20",
+                                color: "var(--cortex-error)",
                                 "font-size": "10px",
                               }}
                               title={`Inline breakpoint at column ${bp.column}`}
@@ -727,7 +727,7 @@ export function BreakpointsView() {
                               style={{ 
                                 opacity: "0.7",
                                 "margin-left": "0.9em",
-                                color: "var(--figma-warning)",
+                                color: "var(--cortex-warning)",
                               }}
                             >
                               when: {bp.condition}
@@ -739,7 +739,7 @@ export function BreakpointsView() {
                               style={{ 
                                 opacity: "0.7",
                                 "margin-left": "0.9em",
-                                color: "var(--figma-info)",
+                                color: "var(--cortex-info)",
                               }}
                               title={bp.logMessage}
                             >
@@ -762,7 +762,7 @@ export function BreakpointsView() {
                               style={{ 
                                 opacity: "0.7",
                                 "margin-left": "0.9em",
-                                color: "var(--figma-warning)",
+                                color: "var(--cortex-warning)",
                               }}
                             >
                               {bp.message}
@@ -774,9 +774,9 @@ export function BreakpointsView() {
                               style={{
                                 "margin-left": "0.5em",
                                 padding: "0 4px",
-                                "border-radius": "var(--figma-radius-sm)",
-                                background: "var(--figma-success)20",
-                                color: "var(--figma-success)",
+                                "border-radius": "var(--cortex-radius-sm)",
+                                background: "var(--cortex-success)20",
+                                color: "var(--cortex-success)",
                                 "font-size": "10px",
                               }}
                               title={`Break when hit count ${bp.hitCondition}`}
@@ -794,9 +794,9 @@ export function BreakpointsView() {
                                   style={{
                                     "margin-left": "0.5em",
                                     padding: "0 4px",
-                                    "border-radius": "var(--figma-radius-sm)",
-                                    background: bp.enabled ? "var(--figma-success)20" : "var(--figma-text-inactive)20",
-                                    color: bp.enabled ? "var(--figma-success)" : "var(--figma-text-inactive)",
+                                    "border-radius": "var(--cortex-radius-sm)",
+                                    background: bp.enabled ? "var(--cortex-success)20" : "var(--cortex-text-inactive)20",
+                                    color: bp.enabled ? "var(--cortex-success)" : "var(--cortex-text-inactive)",
                                     "font-size": "10px",
                                     display: "inline-flex",
                                     "align-items": "center",
@@ -880,7 +880,7 @@ export function BreakpointsView() {
                               e.stopPropagation();
                               handleEditHitCount(bp);
                             }}
-                            style={{ opacity: "0", color: bp.hitCondition ? "var(--figma-success)" : undefined }}
+                            style={{ opacity: "0", color: bp.hitCondition ? "var(--cortex-success)" : undefined }}
                             class="group-hover:opacity-100"
                             tooltip="Edit hit count condition"
                           >
@@ -900,7 +900,7 @@ export function BreakpointsView() {
                                 handleShowTriggeredByPicker(bp);
                               }
                             }}
-                            style={{ opacity: "0", color: bp.triggeredBy ? "var(--figma-success)" : undefined }}
+                            style={{ opacity: "0", color: bp.triggeredBy ? "var(--cortex-success)" : undefined }}
                             class="group-hover:opacity-100"
                             tooltip={bp.triggeredBy ? "Clear triggered by (make independent)" : "Set triggered by (make dependent on another breakpoint)"}
                           >
@@ -971,14 +971,14 @@ export function BreakpointsView() {
                                 if (e.key === "Escape") handleCancelLogMessageEdit();
                               }}
                               placeholder="Log message (e.g., Value is {x})"
-                              style={{ flex: "1", border: "1px solid var(--figma-info)" }}
+                              style={{ flex: "1", border: "1px solid var(--cortex-info)" }}
                               autofocus
                             />
                             <Button
                               variant="primary"
                               size="sm"
                               onClick={handleSaveLogMessage}
-                              style={{ background: "var(--figma-info)" }}
+                              style={{ background: "var(--cortex-info)" }}
                             >
                               Save
                             </Button>
@@ -1007,7 +1007,7 @@ export function BreakpointsView() {
                               style={{
                                 background: "var(--surface-sunken)",
                                 color: "var(--text-base)",
-                                border: "1px solid var(--figma-success)",
+                                border: "1px solid var(--cortex-success)",
                               }}
                             >
                               <option value="=">=</option>
@@ -1027,7 +1027,7 @@ export function BreakpointsView() {
                               placeholder="e.g., 5"
                               style={{
                                 flex: "1",
-                                border: "1px solid var(--figma-success)",
+                                border: "1px solid var(--cortex-success)",
                                 "max-width": "80px",
                               }}
                               autofocus
@@ -1036,7 +1036,7 @@ export function BreakpointsView() {
                               variant="primary"
                               size="sm"
                               onClick={handleSaveHitCount}
-                              style={{ background: "var(--figma-success)" }}
+                              style={{ background: "var(--cortex-success)" }}
                             >
                               Save
                             </Button>
@@ -1387,7 +1387,7 @@ export function BreakpointsView() {
                     <div class="flex-1 min-w-0 truncate" title={bp.name}>
                       <Text>{bp.name}</Text>
                       <Show when={bp.condition}>
-                        <Text variant="muted" style={{ "margin-left": "0.5rem", opacity: "0.7", color: "var(--figma-warning)" }}>
+                        <Text variant="muted" style={{ "margin-left": "0.5rem", opacity: "0.7", color: "var(--cortex-warning)" }}>
                           when: {bp.condition}
                         </Text>
                       </Show>
@@ -1511,7 +1511,7 @@ export function BreakpointsView() {
                 variant="primary"
                 size="sm"
                 onClick={handleAddDataBreakpoint}
-                style={{ background: "var(--figma-info)" }}
+                style={{ background: "var(--cortex-info)" }}
               >
                 Add
               </Button>
@@ -1580,7 +1580,7 @@ export function BreakpointsView() {
                     </Text>
                   </Show>
                   <Show when={bp.verified === false}>
-                    <Text variant="muted" size="xs" style={{ "margin-left": "0.25rem", "font-style": "italic", color: "var(--figma-warning)" }}>
+                    <Text variant="muted" size="xs" style={{ "margin-left": "0.25rem", "font-style": "italic", color: "var(--cortex-warning)" }}>
                       (unverified)
                     </Text>
                   </Show>
@@ -1658,7 +1658,7 @@ export function BreakpointsView() {
                     <IconButton
                       size="sm"
                       onClick={() => handleToggleExceptionBreakpoint(eb)}
-                      style={{ color: eb.enabled ? "var(--figma-warning)" : undefined }}
+                      style={{ color: eb.enabled ? "var(--cortex-warning)" : undefined }}
                       tooltip={eb.enabled ? "Disable exception breakpoint" : "Enable exception breakpoint"}
                     >
                       <Show
@@ -1672,7 +1672,7 @@ export function BreakpointsView() {
                       >
                         <div
                           class="w-3.5 h-3.5 rounded flex items-center justify-center"
-                          style={{ background: "var(--figma-warning)" }}
+                          style={{ background: "var(--cortex-warning)" }}
                         >
                           <Icon name="check" style={{ width: "10px", height: "10px", color: "white" }} />
                         </div>
@@ -1694,7 +1694,7 @@ export function BreakpointsView() {
                       <Show when={eb.condition}>
                         <div
                           class="text-xs truncate"
-                          style={{ color: "var(--figma-info)" }}
+                          style={{ color: "var(--cortex-info)" }}
                           title={`Condition: ${eb.condition}`}
                         >
                           when: {eb.condition}
@@ -1737,14 +1737,14 @@ export function BreakpointsView() {
                             if (e.key === "Escape") handleCancelExceptionConditionEdit();
                           }}
                           placeholder="Enter condition"
-                          style={{ flex: "1", border: "1px solid var(--figma-info)" }}
+                          style={{ flex: "1", border: "1px solid var(--cortex-info)" }}
                           autofocus
                         />
                         <Button
                           variant="primary"
                           size="sm"
                           onClick={handleSaveExceptionCondition}
-                          style={{ background: "var(--figma-info)" }}
+                          style={{ background: "var(--cortex-info)" }}
                         >
                           Save
                         </Button>
@@ -1834,7 +1834,7 @@ export function BreakpointsView() {
                               </Text>
                               <Text variant="muted" size="xs" as="div">
                                 Line {bp.line}{bp.column !== undefined ? `:${bp.column}` : ""}
-                                {bp.condition && <Text style={{ "margin-left": "0.25rem", color: "var(--figma-warning)" }}>• conditional</Text>}
+                                {bp.condition && <Text style={{ "margin-left": "0.25rem", color: "var(--cortex-warning)" }}>• conditional</Text>}
                               </Text>
                             </div>
                           </Button>
@@ -1929,4 +1929,5 @@ export function BreakpointsView() {
     </div>
   );
 }
+
 

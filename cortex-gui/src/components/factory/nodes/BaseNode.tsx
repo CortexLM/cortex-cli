@@ -135,7 +135,7 @@ function StatusIndicator(props: StatusIndicatorProps) {
         right: "-2px",
         width: "10px",
         height: "10px",
-        "border-radius": "var(--figma-radius-full)",
+        "border-radius": "var(--cortex-radius-full)",
         background: statusColor(),
         border: "2px solid var(--ui-panel-bg)",
         display: props.status === "idle" ? "none" : "flex",
@@ -636,3 +636,4 @@ export function BaseNodeContainer(props: BaseNodeContainerProps) {
 }
 
 export default BaseNodeContainer;
+

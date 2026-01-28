@@ -36,32 +36,32 @@ interface SymbolEntry {
 
 // Symbol icons by kind with colors
 const symbolIcons: Record<SymbolKind, { icon: string; color: string }> = {
-  file: { icon: "code", color: "var(--figma-text-inactive)" },
-  module: { icon: "m", color: "var(--figma-warning)" },
-  namespace: { icon: "n", color: "var(--figma-info)" },
-  package: { icon: "p", color: "var(--figma-warning)" },
-  class: { icon: "c", color: "var(--figma-warning)" },
-  method: { icon: "function", color: "var(--figma-info)" },
-  property: { icon: "box", color: "var(--figma-info)" },
-  field: { icon: "f", color: "var(--figma-info)" },
-  constructor: { icon: "lambda", color: "var(--figma-info)" },
-  enum: { icon: "e", color: "var(--figma-warning)" },
-  interface: { icon: "i", color: "var(--figma-success)" },
-  function: { icon: "function", color: "var(--figma-info)" },
-  variable: { icon: "v", color: "var(--figma-info)" },
-  constant: { icon: "k", color: "var(--figma-info)" },
-  string: { icon: "s", color: "var(--figma-success)" },
-  number: { icon: "hashtag", color: "var(--figma-success)" },
-  boolean: { icon: "toggle-on", color: "var(--figma-success)" },
-  array: { icon: "brackets-square", color: "var(--figma-warning)" },
-  object: { icon: "brackets-curly", color: "var(--figma-warning)" },
-  key: { icon: "k", color: "var(--figma-info)" },
-  null: { icon: "circle-dot", color: "var(--figma-text-inactive)" },
-  enumMember: { icon: "hashtag", color: "var(--figma-info)" },
-  struct: { icon: "s", color: "var(--figma-warning)" },
-  event: { icon: "circle-dot", color: "var(--figma-error)" },
-  operator: { icon: "o", color: "var(--figma-text-inactive)" },
-  typeParameter: { icon: "t", color: "var(--figma-success)" },
+  file: { icon: "code", color: "var(--cortex-text-inactive)" },
+  module: { icon: "m", color: "var(--cortex-warning)" },
+  namespace: { icon: "n", color: "var(--cortex-info)" },
+  package: { icon: "p", color: "var(--cortex-warning)" },
+  class: { icon: "c", color: "var(--cortex-warning)" },
+  method: { icon: "function", color: "var(--cortex-info)" },
+  property: { icon: "box", color: "var(--cortex-info)" },
+  field: { icon: "f", color: "var(--cortex-info)" },
+  constructor: { icon: "lambda", color: "var(--cortex-info)" },
+  enum: { icon: "e", color: "var(--cortex-warning)" },
+  interface: { icon: "i", color: "var(--cortex-success)" },
+  function: { icon: "function", color: "var(--cortex-info)" },
+  variable: { icon: "v", color: "var(--cortex-info)" },
+  constant: { icon: "k", color: "var(--cortex-info)" },
+  string: { icon: "s", color: "var(--cortex-success)" },
+  number: { icon: "hashtag", color: "var(--cortex-success)" },
+  boolean: { icon: "toggle-on", color: "var(--cortex-success)" },
+  array: { icon: "brackets-square", color: "var(--cortex-warning)" },
+  object: { icon: "brackets-curly", color: "var(--cortex-warning)" },
+  key: { icon: "k", color: "var(--cortex-info)" },
+  null: { icon: "circle-dot", color: "var(--cortex-text-inactive)" },
+  enumMember: { icon: "hashtag", color: "var(--cortex-info)" },
+  struct: { icon: "s", color: "var(--cortex-warning)" },
+  event: { icon: "circle-dot", color: "var(--cortex-error)" },
+  operator: { icon: "o", color: "var(--cortex-text-inactive)" },
+  typeParameter: { icon: "t", color: "var(--cortex-success)" },
 };
 
 // Map LSP symbol kind number to our SymbolKind type
@@ -827,7 +827,7 @@ export function FileFinder() {
           "max-width": "calc(100vw - 32px)",
           "z-index": "2550",
           background: "var(--ui-panel-bg)",
-          "border-radius": "var(--figma-radius-md)",
+          "border-radius": "var(--cortex-radius-md)",
           "box-shadow": "0 8px 32px rgba(0, 0, 0, 0.5)",
           border: "1px solid rgba(255, 255, 255, 0.08)",
           overflow: "hidden",
@@ -884,7 +884,7 @@ export function FileFinder() {
                 height: "16px", 
                 border: "2px solid var(--jb-text-muted-color)",
                 "border-top-color": "transparent",
-                "border-radius": "var(--figma-radius-full)",
+                "border-radius": "var(--cortex-radius-full)",
                 animation: "spin 1s linear infinite",
                 "flex-shrink": "0",
               }} 
@@ -931,7 +931,7 @@ export function FileFinder() {
             </Show>
             <Show when={!editorState.activeFileId}>
               <span style={{ 
-                color: "var(--figma-warning)", 
+                color: "var(--cortex-warning)", 
                 "font-size": "12px",
               }}>
                 (no file open)
@@ -972,7 +972,7 @@ export function FileFinder() {
             </Show>
             <Show when={!currentFilePath()}>
               <span style={{ 
-                color: "var(--figma-warning)", 
+                color: "var(--cortex-warning)", 
                 "font-size": "12px",
               }}>
                 (no file open)
@@ -1244,7 +1244,7 @@ export function FileFinder() {
                           "white-space": "nowrap",
                           background: "var(--jb-canvas)",
                           padding: "2px 6px",
-                          "border-radius": "var(--figma-radius-sm)",
+                          "border-radius": "var(--cortex-radius-sm)",
                         }}
                       >
                         {getSymbolKindLabel(symbol.kind)}
@@ -1288,7 +1288,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1299,7 +1299,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1317,7 +1317,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1325,7 +1325,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1336,7 +1336,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1347,7 +1347,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1366,7 +1366,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1374,7 +1374,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1385,7 +1385,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1396,7 +1396,7 @@ export function FileFinder() {
                 <kbd style={{ 
                   background: "var(--ui-panel-bg)", 
                   padding: "2px 6px", 
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "11px",
                   color: "var(--jb-text-muted-color)",
                   border: "1px solid var(--jb-border-default)",
@@ -1460,3 +1460,4 @@ export function FileFinder() {
     </Show>
   );
 }
+

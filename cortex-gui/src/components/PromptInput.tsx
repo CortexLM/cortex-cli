@@ -502,7 +502,7 @@ export function PromptInput() {
                   style={{ 
                     width: "6px", 
                     height: "6px", 
-                    "border-radius": "var(--figma-radius-full)",
+                    "border-radius": "var(--cortex-radius-full)",
                     background: "var(--jb-border-focus)",
                     animation: "pulse 2s infinite",
                   }}
@@ -559,3 +559,4 @@ export function PromptInput() {
     </div>
   );
 }
+

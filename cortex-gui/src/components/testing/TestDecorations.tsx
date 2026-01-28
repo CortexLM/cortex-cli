@@ -30,11 +30,11 @@ const TEST_CLASSES = {
 
 // Status colors
 const STATUS_COLORS = {
-  passed: "var(--figma-success)",
-  failed: "var(--figma-error)",
-  skipped: "var(--figma-warning)",
-  running: "var(--figma-info)",
-  pending: "var(--figma-text-inactive)",
+  passed: "var(--cortex-success)",
+  failed: "var(--cortex-error)",
+  skipped: "var(--cortex-warning)",
+  running: "var(--cortex-info)",
+  pending: "var(--cortex-text-inactive)",
 } as const;
 
 /**
@@ -460,3 +460,4 @@ export function useTestDecorations(
 }
 
 export default TestDecorations;
+

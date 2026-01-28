@@ -152,7 +152,7 @@ export function MultiLineSearchInput(props: MultiLineSearchInputProps) {
         padding: isExpanded() ? "8px 12px" : "0 12px",
         height: isExpanded() ? "auto" : "36px",
         "min-height": "36px",
-        "border-radius": "var(--figma-radius-md)",
+        "border-radius": "var(--cortex-radius-md)",
         background: "var(--background-base)",
         border: props.error ? "1px solid var(--status-error)" : "1px solid transparent",
         transition: "height 0.15s ease, min-height 0.15s ease",
@@ -208,7 +208,7 @@ export function MultiLineSearchInput(props: MultiLineSearchInputProps) {
                   gap: "4px",
                   padding: "2px 6px",
                   "font-size": "10px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "var(--surface-active)",
                   color: "var(--text-weak)",
                   border: "none",
@@ -296,3 +296,4 @@ export function MultiLineSearchInput(props: MultiLineSearchInputProps) {
 }
 
 export default MultiLineSearchInput;
+

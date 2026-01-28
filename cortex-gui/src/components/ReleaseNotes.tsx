@@ -22,7 +22,7 @@ const RELEASE_SECTIONS: ReleaseSection[] = [
     id: "breaking",
     title: "Breaking Changes",
     icon: "triangle-exclamation",
-    color: "var(--figma-error)",
+    color: "var(--cortex-error)",
     bgColor: "rgba(248, 113, 113, 0.1)",
     borderColor: "rgba(248, 113, 113, 0.3)",
     keywords: ["breaking", "breaking change", "breaking changes", "⚠️", "BREAKING"],
@@ -31,7 +31,7 @@ const RELEASE_SECTIONS: ReleaseSection[] = [
     id: "features",
     title: "New Features",
     icon: "gift",
-    color: "var(--figma-success)",
+    color: "var(--cortex-success)",
     bgColor: "rgba(74, 222, 128, 0.1)",
     borderColor: "rgba(74, 222, 128, 0.3)",
     keywords: ["feature", "features", "new", "added", "✨", "🎉", "feat"],
@@ -40,7 +40,7 @@ const RELEASE_SECTIONS: ReleaseSection[] = [
     id: "improvements",
     title: "Improvements",
     icon: "bolt",
-    color: "var(--figma-info)",
+    color: "var(--cortex-info)",
     bgColor: "rgba(96, 165, 250, 0.1)",
     borderColor: "rgba(96, 165, 250, 0.3)",
     keywords: ["improve", "improvement", "improvements", "enhanced", "enhancement", "perf", "performance", "⚡"],
@@ -49,7 +49,7 @@ const RELEASE_SECTIONS: ReleaseSection[] = [
     id: "fixes",
     title: "Bug Fixes",
     icon: "circle-exclamation",
-    color: "var(--figma-warning)",
+    color: "var(--cortex-warning)",
     bgColor: "rgba(251, 191, 36, 0.1)",
     borderColor: "rgba(251, 191, 36, 0.3)",
     keywords: ["fix", "fixes", "fixed", "bug", "bugs", "bugfix", "🐛", "🔧"],
@@ -58,7 +58,7 @@ const RELEASE_SECTIONS: ReleaseSection[] = [
     id: "docs",
     title: "Documentation",
     icon: "book-open",
-    color: "var(--figma-info)",
+    color: "var(--cortex-info)",
     bgColor: "rgba(167, 139, 250, 0.1)",
     borderColor: "rgba(167, 139, 250, 0.3)",
     keywords: ["doc", "docs", "documentation", "readme", "📚", "📖"],
@@ -67,7 +67,7 @@ const RELEASE_SECTIONS: ReleaseSection[] = [
     id: "other",
     title: "Other Changes",
     icon: "screwdriver-wrench",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     bgColor: "rgba(148, 163, 184, 0.1)",
     borderColor: "rgba(148, 163, 184, 0.3)",
     keywords: [],
@@ -295,7 +295,7 @@ export function ReleaseNotes() {
         <div 
           class="w-full max-w-2xl max-h-[85vh] rounded-xl shadow-2xl flex flex-col overflow-hidden"
           style={{
-            background: "var(--background-secondary, var(--figma-bg-primary))",
+            background: "var(--background-secondary, var(--cortex-bg-primary))",
             border: "1px solid var(--border, #333)",
           }}
         >
@@ -308,7 +308,7 @@ export function ReleaseNotes() {
               <div 
                 class="flex items-center justify-center w-10 h-10 rounded-full"
                 style={{ 
-                  background: "linear-gradient(135deg, var(--figma-info) 0%, var(--figma-info) 100%)",
+                  background: "linear-gradient(135deg, var(--cortex-info) 0%, var(--cortex-info) 100%)",
                   "box-shadow": "0 4px 12px rgba(79, 70, 229, 0.3)",
                 }}
               >
@@ -320,7 +320,7 @@ export function ReleaseNotes() {
                   <Show when={update.releaseNotesVersion}>
                     <span 
                       class="text-sm font-mono px-2 py-0.5 rounded"
-                      style={{ background: "rgba(79, 70, 229, 0.2)", color: "var(--figma-info)" }}
+                      style={{ background: "rgba(79, 70, 229, 0.2)", color: "var(--cortex-info)" }}
                     >
                       v{update.releaseNotesVersion}
                     </span>
@@ -416,7 +416,7 @@ export function ReleaseNotesButton(props: { onClose?: () => void }) {
       onClick={handleClick}
       class="w-full flex items-center gap-2 px-3 py-1.5 text-xs transition-colors"
       style={{
-        color: "var(--figma-text-primary)",
+        color: "var(--cortex-text-primary)",
         background: "transparent",
       }}
       onMouseEnter={(e) => {
@@ -433,3 +433,4 @@ export function ReleaseNotesButton(props: { onClose?: () => void }) {
 }
 
 export default ReleaseNotes;
+

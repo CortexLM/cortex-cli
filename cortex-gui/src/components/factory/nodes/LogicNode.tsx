@@ -54,7 +54,7 @@ export interface LogicNodeProps {
 // Logic Node Color
 // ============================================================================
 
-const LOGIC_COLOR = "var(--figma-info)"; // Purple
+const LOGIC_COLOR = "var(--cortex-info)"; // Purple
 
 // ============================================================================
 // Logic Icon (Diamond)
@@ -440,3 +440,4 @@ export function LogicNode(props: LogicNodeProps) {
 }
 
 export default LogicNode;
+

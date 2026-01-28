@@ -198,9 +198,9 @@ export function RulesEditor() {
             <div class="flex items-center gap-3">
               <div
                 class="w-8 h-8 rounded flex items-center justify-center"
-                style={{ background: "var(--figma-info)20" }}
+                style={{ background: "var(--cortex-info)20" }}
               >
-                <Icon name="book-open" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
+                <Icon name="book-open" class="w-4 h-4" style={{ color: "var(--cortex-info)" }} />
               </div>
               <div>
                 <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>
@@ -246,7 +246,7 @@ export function RulesEditor() {
               class="px-4 py-3 border-b text-xs"
               style={{
                 "border-color": "var(--border-base)",
-                background: "var(--figma-info)10",
+                background: "var(--cortex-info)10",
                 color: "var(--text-base)",
               }}
             >
@@ -285,7 +285,7 @@ export function RulesEditor() {
             <Show when={getFieldError("general")}>
               <div
                 class="flex items-center gap-2 p-3 rounded text-sm"
-                style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
+                style={{ background: "var(--cortex-error)20", color: "var(--cortex-error)" }}
               >
                 <Icon name="circle-exclamation" class="w-4 h-4 shrink-0" />
                 {getFieldError("general")}
@@ -417,7 +417,7 @@ export function RulesEditor() {
                   {(tag) => (
                     <span
                       class="flex items-center gap-1 px-2 py-0.5 rounded text-xs"
-                      style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}
+                      style={{ background: "var(--cortex-info)20", color: "var(--cortex-info)" }}
                     >
                       <Icon name="hashtag" class="w-3 h-3" />
                       {tag}
@@ -497,7 +497,7 @@ When writing TypeScript code:
                 error={getFieldError("content")}
                 style={{
                   background: "var(--ui-panel-bg)",
-                  color: "var(--figma-text-primary)",
+                  color: "var(--cortex-text-primary)",
                   "line-height": "1.5",
                 }}
               />
@@ -516,7 +516,7 @@ When writing TypeScript code:
                   class="w-full px-3 py-2 rounded text-sm font-mono overflow-x-auto"
                   style={{
                     background: "var(--ui-panel-bg)",
-                    color: "var(--figma-syntax-variable)",
+                    color: "var(--cortex-syntax-variable)",
                     border: "1px solid var(--border-base)",
                     "white-space": "pre-wrap",
                     "min-height": "80px",
@@ -525,9 +525,9 @@ When writing TypeScript code:
                   }}
                 >
                   <Show when={name()}>
-                    <div style={{ color: "var(--figma-syntax-keyword)" }}>## {name()}</div>
+                    <div style={{ color: "var(--cortex-syntax-keyword)" }}>## {name()}</div>
                     <Show when={description()}>
-                      <div style={{ color: "var(--figma-syntax-comment)" }}>// {description()}</div>
+                      <div style={{ color: "var(--cortex-syntax-comment)" }}>// {description()}</div>
                     </Show>
                     <br />
                   </Show>
@@ -571,3 +571,4 @@ When writing TypeScript code:
     </Show>
   );
 }
+

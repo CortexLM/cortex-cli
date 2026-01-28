@@ -14,20 +14,20 @@
   --tab-sizing-current-width: 120px;
   --last-tab-margin-right: 0px;
   
-  /* Tab Colors - Figma Design System
+  /* Tab Colors - Cortex UI Design System
      Active tab = #1A1B1F (merges with editor)
      Inactive tabs = transparent on #0D0D0D tab bar background */
-  --tab-active-background: var(--figma-bg-secondary, #1A1B1F);
-  --tab-unfocused-active-background: var(--figma-bg-secondary, #1A1B1F);
+  --tab-active-background: var(--cortex-bg-secondary, #1A1B1F);
+  --tab-unfocused-active-background: var(--cortex-bg-secondary, #1A1B1F);
   --tab-inactive-background: transparent;
   --tab-unfocused-inactive-background: transparent;
   --tab-hover-background: rgba(255, 255, 255, 0.05);
-  --tab-active-foreground: var(--figma-text-primary, #FFFFFF);
-  --tab-unfocused-active-foreground: var(--figma-text-muted, #808080);
-  --tab-inactive-foreground: var(--figma-text-muted, #808080);
-  --tab-unfocused-inactive-foreground: var(--figma-text-muted, #808080);
-  --tab-selected-background: var(--figma-bg-secondary, #1A1B1F);
-  --tab-selected-foreground: var(--figma-text-primary, #FFFFFF);
+  --tab-active-foreground: var(--cortex-text-primary, #FFFFFF);
+  --tab-unfocused-active-foreground: var(--cortex-text-muted, #808080);
+  --tab-inactive-foreground: var(--cortex-text-muted, #808080);
+  --tab-unfocused-inactive-foreground: var(--cortex-text-muted, #808080);
+  --tab-selected-background: var(--cortex-bg-secondary, #1A1B1F);
+  --tab-selected-foreground: var(--cortex-text-primary, #FFFFFF);
   
   /* Tab Borders - JetBrains New UI: NO visible borders on tabs
      Active tab has rounded top corners, flat bottom to merge with editor */
@@ -170,8 +170,8 @@
 /* Active Tab - Figma design: NO border, merges with editor */
 .tab.active {
   height: var(--editor-group-tab-height);
-  background-color: var(--figma-bg-secondary, #1A1B1F) !important;
-  color: var(--figma-text-primary, #FFFFFF);
+  background-color: var(--cortex-bg-secondary, #1A1B1F) !important;
+  color: var(--cortex-text-primary, #FFFFFF);
   border-radius: 0;
   border: none;
   z-index: 10;
@@ -1264,3 +1264,4 @@
     border-right: 1px solid var(--jb-border-divider);
   }
 }
+

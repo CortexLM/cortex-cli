@@ -709,7 +709,7 @@ export function QuickPick<T = unknown>(props: QuickPickProps<T>) {
                 "border-radius": "var(--jb-radius-sm)",
                 border: isPicked() ? "none" : "1px solid var(--jb-border-default)",
                 background: isPicked() ? "var(--jb-btn-primary-bg)" : "transparent",
-                color: "var(--figma-text-primary)",
+                color: "var(--cortex-text-primary)",
                 "flex-shrink": "0",
                 "margin-right": "6px",
               }}
@@ -1080,3 +1080,4 @@ export function QuickPick<T = unknown>(props: QuickPickProps<T>) {
 }
 
 export default QuickPick;
+

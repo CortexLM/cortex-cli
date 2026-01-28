@@ -154,14 +154,14 @@ const DEFAULT_TOOLS = [
 ];
 
 const PRESET_COLORS = [
-  "var(--figma-info)", // Blue
-  "var(--figma-success)", // Green
-  "var(--figma-error)", // Red
-  "var(--figma-info)", // Purple
-  "var(--figma-warning)", // Orange
-  "var(--figma-success)", // Teal
-  "var(--figma-error)", // Pink
-  "var(--figma-text-inactive)", // Gray
+  "var(--cortex-info)", // Blue
+  "var(--cortex-success)", // Green
+  "var(--cortex-error)", // Red
+  "var(--cortex-info)", // Purple
+  "var(--cortex-warning)", // Orange
+  "var(--cortex-success)", // Teal
+  "var(--cortex-error)", // Pink
+  "var(--cortex-text-inactive)", // Gray
 ];
 
 const PRESET_ICONS = [
@@ -180,7 +180,7 @@ const DEFAULT_CONFIG: AgentConfig = {
   displayName: "",
   description: "",
   mode: "primary",
-  color: "var(--figma-info)",
+  color: "var(--cortex-info)",
   icon: "robot",
   provider: "openai",
   model: "gpt-4o",
@@ -316,7 +316,7 @@ function ColorPicker(props: ColorPickerProps) {
         <Input
           value={props.value}
           onInput={(e) => props.onChange(e.currentTarget.value)}
-          placeholder="var(--figma-accent-text)"
+          placeholder="var(--cortex-accent-text)"
           style={{ flex: "1", "font-family": "var(--jb-font-mono)", "font-size": "12px" }}
         />
       </div>
@@ -352,7 +352,7 @@ function IconSelector(props: IconSelectorProps) {
     width: "60px",
     height: "56px",
     background: isSelected ? "var(--jb-btn-primary-bg)" : "var(--jb-surface-active)",
-    color: isSelected ? "var(--figma-text-primary)" : "var(--jb-text-body-color)",
+    color: isSelected ? "var(--cortex-text-primary)" : "var(--jb-text-body-color)",
     border: "none",
     "border-radius": "var(--jb-radius-sm)",
     cursor: "pointer",
@@ -666,7 +666,7 @@ function Slider(props: SliderProps) {
     height: "4px",
     appearance: "none",
     background: "var(--jb-surface-active)",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     outline: "none",
     cursor: "pointer",
   };
@@ -1228,3 +1228,4 @@ export function AgentBuilder(props: AgentBuilderProps) {
 }
 
 export default AgentBuilder;
+

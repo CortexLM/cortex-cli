@@ -116,29 +116,29 @@ function getSymbolIcon(kind: SymbolKind): JSX.Element {
     case "module":
     case "namespace":
     case "package":
-      return <Icon name="box" {...iconProps} style={{ color: "var(--figma-warning)" }} />;
+      return <Icon name="box" {...iconProps} style={{ color: "var(--cortex-warning)" }} />;
     case "class":
     case "struct":
-      return <Icon name="cube" {...iconProps} style={{ color: "var(--figma-warning)" }} />;
+      return <Icon name="cube" {...iconProps} style={{ color: "var(--cortex-warning)" }} />;
     case "method":
     case "constructor":
-      return <Icon name="code" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="code" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     case "property":
     case "field":
-      return <Icon name="key" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="key" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     case "enum":
     case "enumMember":
-      return <Icon name="hashtag" {...iconProps} style={{ color: "var(--figma-error)" }} />;
+      return <Icon name="hashtag" {...iconProps} style={{ color: "var(--cortex-error)" }} />;
     case "interface":
-      return <Icon name="circle-nodes" {...iconProps} style={{ color: "var(--figma-success)" }} />;
+      return <Icon name="circle-nodes" {...iconProps} style={{ color: "var(--cortex-success)" }} />;
     case "function":
-      return <Icon name="bolt" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="bolt" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     case "variable":
-      return <Icon name="anchor" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="anchor" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     case "constant":
-      return <Icon name="database" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="database" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     case "typeParameter":
-      return <Icon name="circle-nodes" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="circle-nodes" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     default:
       return <Icon name="file" {...iconProps} style={{ color: "var(--text-weak)" }} />;
   }
@@ -729,7 +729,7 @@ export function ProjectSymbols() {
             position: "relative",
             width: "800px",
             "max-height": "600px",
-            "border-radius": "var(--figma-radius-md)",
+            "border-radius": "var(--cortex-radius-md)",
             "box-shadow": "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
             overflow: "hidden",
             display: "flex",
@@ -770,7 +770,7 @@ export function ProjectSymbols() {
                 style={{
                   "font-size": "12px",
                   padding: "2px 6px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "var(--background-base)",
                   color: "var(--text-weak)",
                 }}
@@ -795,7 +795,7 @@ export function ProjectSymbols() {
                     style={{
                       padding: "4px 8px",
                       "font-size": "12px",
-                      "border-radius": "var(--figma-radius-md)",
+                      "border-radius": "var(--cortex-radius-md)",
                       "white-space": "nowrap",
                       transition: "all 0.15s ease",
                       border: "none",
@@ -897,7 +897,7 @@ export function ProjectSymbols() {
                       style={{
                         "font-size": "12px",
                         padding: "2px 6px",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         "flex-shrink": "0",
                         background: "var(--surface-base)",
                         color: "var(--text-weak)",
@@ -1004,3 +1004,4 @@ export function ProjectSymbols() {
     </Show>
   );
 }
+

@@ -143,14 +143,14 @@ function ThemeCard(props: ThemeCardProps) {
             right: "8px",
             width: "20px",
             height: "20px",
-            "border-radius": "var(--figma-radius-full)",
+            "border-radius": "var(--cortex-radius-full)",
             background: "var(--jb-btn-primary-bg)",
             display: "flex",
             "align-items": "center",
             "justify-content": "center",
           }}
         >
-          <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--figma-text-primary)" }} />
+          <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--cortex-text-primary)" }} />
         </div>
       </Show>
 
@@ -349,3 +349,4 @@ export function IconThemeSelector() {
     </div>
   );
 }
+

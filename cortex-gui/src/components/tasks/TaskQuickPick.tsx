@@ -187,7 +187,7 @@ export function TaskQuickPick() {
       result.push({
         label: "Recent",
         iconName: "clock",
-        color: "var(--figma-warning)",
+        color: "var(--cortex-warning)",
         tasks: groups.recent.slice(0, 5),
       });
     }
@@ -195,7 +195,7 @@ export function TaskQuickPick() {
       result.push({
         label: "Build",
         iconName: "wrench",
-        color: "var(--figma-info)",
+        color: "var(--cortex-info)",
         tasks: groups.build,
       });
     }
@@ -203,7 +203,7 @@ export function TaskQuickPick() {
       result.push({
         label: "Test",
         iconName: "check",
-        color: "var(--figma-success)",
+        color: "var(--cortex-success)",
         tasks: groups.test,
       });
     }
@@ -211,7 +211,7 @@ export function TaskQuickPick() {
       result.push({
         label: "Run",
         iconName: "play",
-        color: "var(--figma-info)",
+        color: "var(--cortex-info)",
         tasks: groups.run,
       });
     }
@@ -219,7 +219,7 @@ export function TaskQuickPick() {
       result.push({
         label: "Other",
         iconName: "bolt",
-        color: "var(--figma-text-inactive)",
+        color: "var(--cortex-text-inactive)",
         tasks: groups.other,
       });
     }
@@ -296,15 +296,15 @@ export function TaskQuickPick() {
   const getTaskTypeIcon = (type: string) => {
     switch (type) {
       case "npm":
-        return <Icon name="box" class="w-4 h-4" style={{ color: "var(--figma-error)" }} />;
+        return <Icon name="box" class="w-4 h-4" style={{ color: "var(--cortex-error)" }} />;
       case "yarn":
-        return <Icon name="box" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />;
+        return <Icon name="box" class="w-4 h-4" style={{ color: "var(--cortex-info)" }} />;
       case "cargo":
-        return <Icon name="box" class="w-4 h-4" style={{ color: "var(--figma-warning)" }} />;
+        return <Icon name="box" class="w-4 h-4" style={{ color: "var(--cortex-warning)" }} />;
       case "docker":
-        return <Icon name="server" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />;
+        return <Icon name="server" class="w-4 h-4" style={{ color: "var(--cortex-info)" }} />;
       case "make":
-        return <Icon name="code" class="w-4 h-4" style={{ color: "var(--figma-text-inactive)" }} />;
+        return <Icon name="code" class="w-4 h-4" style={{ color: "var(--cortex-text-inactive)" }} />;
       case "shell":
       case "process":
       default:
@@ -316,15 +316,15 @@ export function TaskQuickPick() {
   const getGroupColor = (group: TaskGroup | undefined) => {
     switch (group) {
       case "build":
-        return "var(--figma-info)";
+        return "var(--cortex-info)";
       case "test":
-        return "var(--figma-success)";
+        return "var(--cortex-success)";
       case "run":
-        return "var(--figma-info)";
+        return "var(--cortex-info)";
       case "clean":
-        return "var(--figma-warning)";
+        return "var(--cortex-warning)";
       case "deploy":
-        return "var(--figma-error)";
+        return "var(--cortex-error)";
       default:
         return "var(--text-weak)";
     }
@@ -359,7 +359,7 @@ export function TaskQuickPick() {
             class="flex items-center gap-3 px-4 py-3 border-b shrink-0"
             style={{ "border-color": "var(--border-weak)" }}
           >
-            <Icon name="play" class="w-5 h-5 shrink-0" style={{ color: "var(--figma-info)" }} />
+            <Icon name="play" class="w-5 h-5 shrink-0" style={{ color: "var(--cortex-info)" }} />
             <input
               ref={inputRef}
               type="text"
@@ -377,9 +377,9 @@ export function TaskQuickPick() {
               class="flex items-center gap-1.5 px-2 py-1 rounded text-xs transition-colors"
               style={{
                 background: runInTerminal()
-                  ? "var(--figma-info)20"
+                  ? "var(--cortex-info)20"
                   : "var(--surface-hover)",
-                color: runInTerminal() ? "var(--figma-info)" : "var(--text-weak)",
+                color: runInTerminal() ? "var(--cortex-info)" : "var(--text-weak)",
               }}
               title="Toggle run mode (Tab)"
             >
@@ -441,7 +441,7 @@ export function TaskQuickPick() {
                       tasks.openConfigEditor();
                     }}
                     class="text-xs px-3 py-1.5 rounded"
-                    style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}
+                    style={{ background: "var(--cortex-info)20", color: "var(--cortex-info)" }}
                   >
                     <Icon name="plus" class="w-3 h-3 inline mr-1" />
                     Create a task
@@ -632,8 +632,8 @@ function TaskPickerItem(props: TaskPickerItemProps) {
         {text.slice(0, index)}
         <span
           style={{
-            background: "var(--figma-warning)40",
-            "border-radius": "var(--figma-radius-sm)",
+            background: "var(--cortex-warning)40",
+            "border-radius": "var(--cortex-radius-sm)",
             padding: "0 1px",
           }}
         >
@@ -679,7 +679,7 @@ function TaskPickerItem(props: TaskPickerItemProps) {
           <Show when={props.item.task.isDefault}>
             <span
               class="text-[10px] px-1 rounded shrink-0"
-              style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}
+              style={{ background: "var(--cortex-info)20", color: "var(--cortex-info)" }}
             >
               default
             </span>
@@ -688,7 +688,7 @@ function TaskPickerItem(props: TaskPickerItemProps) {
           <Show when={props.item.task.isBackground}>
             <span
               class="text-[10px] px-1 rounded shrink-0 flex items-center gap-0.5"
-              style={{ background: "var(--figma-success)20", color: "var(--figma-success)" }}
+              style={{ background: "var(--cortex-success)20", color: "var(--cortex-success)" }}
             >
               <Icon name="eye" class="w-2.5 h-2.5" />
               watch
@@ -752,7 +752,7 @@ function TaskPickerItem(props: TaskPickerItemProps) {
       <Show when={props.isSelected}>
         <div class="flex items-center gap-1.5 shrink-0">
           <Show when={props.runInTerminal}>
-            <Icon name="terminal" class="w-3 h-3" style={{ color: "var(--figma-info)" }} />
+            <Icon name="terminal" class="w-3 h-3" style={{ color: "var(--cortex-info)" }} />
           </Show>
           <kbd
             class="text-xs px-1.5 py-0.5 rounded"
@@ -771,3 +771,4 @@ function TaskPickerItem(props: TaskPickerItemProps) {
 
 // Export for use in index.ts
 import type { JSX } from "solid-js";
+

@@ -32,10 +32,10 @@ function MicrosoftIcon(props: { class?: string }) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect x="1" y="1" width="9" height="9" fill="var(--figma-error)" />
-      <rect x="11" y="1" width="9" height="9" fill="var(--figma-success)" />
-      <rect x="1" y="11" width="9" height="9" fill="var(--figma-info)" />
-      <rect x="11" y="11" width="9" height="9" fill="var(--figma-warning)" />
+      <rect x="1" y="1" width="9" height="9" fill="var(--cortex-error)" />
+      <rect x="11" y="1" width="9" height="9" fill="var(--cortex-success)" />
+      <rect x="1" y="11" width="9" height="9" fill="var(--cortex-info)" />
+      <rect x="11" y="11" width="9" height="9" fill="var(--cortex-warning)" />
     </svg>
   );
 }
@@ -805,3 +805,4 @@ export function TunnelStatusBar(props: { tunnel: TunnelInfo | null; onCopy?: () 
     </Show>
   );
 }
+

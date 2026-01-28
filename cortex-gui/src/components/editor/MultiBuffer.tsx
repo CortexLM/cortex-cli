@@ -101,7 +101,7 @@ function EditorGroupPanel(props: EditorGroupPanelProps) {
         outline: props.isActive ? "2px solid var(--accent)" : "none",
         "outline-offset": "-2px",
         // Figma design: Container background for tab bar area
-        background: "var(--figma-bg-primary, var(--figma-bg-secondary))",
+        background: "var(--cortex-bg-primary, var(--cortex-bg-secondary))",
       }}
       onClick={props.onActivate}
       onDragOver={handleDragOver}
@@ -702,3 +702,4 @@ export function MultiBuffer() {
 }
 
 export default MultiBuffer;
+

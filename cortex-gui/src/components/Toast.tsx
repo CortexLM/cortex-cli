@@ -215,7 +215,7 @@ const getIconName = () => {
           </div>
         </div>
 
-        {/* Progress bar - VS Code spec: 2px height, var(--figma-info) blue */}
+        {/* Progress bar - VS Code spec: 2px height, var(--cortex-info) blue */}
         <Show when={props.duration > 0}>
           <div style={{
             position: "absolute",
@@ -242,3 +242,4 @@ const getIconName = () => {
 }
 
 export default Toast;
+

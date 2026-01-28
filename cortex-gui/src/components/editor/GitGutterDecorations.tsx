@@ -355,9 +355,9 @@ const GUTTER_DECORATION_CLASSES = {
 
 /** Overview ruler colors for each change type */
 const OVERVIEW_RULER_COLORS = {
-  added: "var(--figma-syntax-function)",    // Green
-  modified: "var(--figma-syntax-keyword)", // Blue
-  deleted: "var(--figma-error)",  // Red
+  added: "var(--cortex-syntax-function)",    // Green
+  modified: "var(--cortex-syntax-keyword)", // Blue
+  deleted: "var(--cortex-error)",  // Red
 } as const;
 
 /**
@@ -837,9 +837,9 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
           left: `${menu.x}px`,
           top: `${menu.y}px`,
           "z-index": 10000,
-          background: "var(--surface-raised, var(--figma-bg-primary))",
-          border: "1px solid var(--border-weak, var(--figma-bg-hover))",
-          "border-radius": "var(--figma-radius-sm)",
+          background: "var(--surface-raised, var(--cortex-bg-primary))",
+          border: "1px solid var(--border-weak, var(--cortex-bg-hover))",
+          "border-radius": "var(--cortex-radius-sm)",
           "box-shadow": "0 2px 8px rgba(0, 0, 0, 0.3)",
           "min-width": "160px",
           overflow: "hidden",
@@ -856,17 +856,17 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
             padding: "6px 12px",
             border: "none",
             background: "transparent",
-            color: "var(--text-base, var(--figma-text-primary))",
+            color: "var(--text-base, var(--cortex-text-primary))",
             "font-size": "13px",
             "text-align": "left",
             cursor: "pointer",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, var(--figma-bg-hover))")}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, var(--cortex-bg-hover))")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           onClick={() => handleContextMenuAction("stage-hunk")}
           disabled={isOperating()}
         >
-          <span style={{ color: "var(--figma-syntax-function)" }}>+</span>
+          <span style={{ color: "var(--cortex-syntax-function)" }}>+</span>
           Stage Hunk
         </button>
         <button
@@ -879,20 +879,20 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
             padding: "6px 12px",
             border: "none",
             background: "transparent",
-            color: "var(--text-base, var(--figma-text-primary))",
+            color: "var(--text-base, var(--cortex-text-primary))",
             "font-size": "13px",
             "text-align": "left",
             cursor: "pointer",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, var(--figma-bg-hover))")}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, var(--cortex-bg-hover))")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           onClick={() => handleContextMenuAction("unstage-hunk")}
           disabled={isOperating()}
         >
-          <span style={{ color: "var(--figma-syntax-keyword)" }}>−</span>
+          <span style={{ color: "var(--cortex-syntax-keyword)" }}>−</span>
           Unstage Hunk
         </button>
-        <div style={{ height: "1px", background: "var(--border-weak, var(--figma-bg-hover))", margin: "4px 0" }} />
+        <div style={{ height: "1px", background: "var(--border-weak, var(--cortex-bg-hover))", margin: "4px 0" }} />
         <button
           class="git-gutter-menu-item"
           style={{
@@ -903,12 +903,12 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
             padding: "6px 12px",
             border: "none",
             background: "transparent",
-            color: "var(--figma-error)",
+            color: "var(--cortex-error)",
             "font-size": "13px",
             "text-align": "left",
             cursor: "pointer",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, var(--figma-bg-hover))")}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, var(--cortex-bg-hover))")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           onClick={() => handleContextMenuAction("revert-hunk")}
           disabled={isOperating()}
@@ -925,3 +925,4 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
 }
 
 export default GitGutterDecorations;
+

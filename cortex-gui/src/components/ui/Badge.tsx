@@ -1,8 +1,8 @@
 /**
- * Badge - Figma Design System Badge Component
+ * Badge - Cortex UI Design System Badge Component
  * 
- * Figma specs:
- * - Default accent: var(--figma-accent-primary) bg, var(--figma-accent-text) text
+ * Cortex UI specs:
+ * - Default accent: var(--cortex-accent-primary) bg, var(--cortex-accent-text) text
  * - Border radius: pill (9999px)
  * - Padding: 2px 6px (sm), 2px 8px (md)
  */
@@ -27,28 +27,28 @@ export function Badge(props: BadgeProps) {
 
   const variantStyles: Record<string, JSX.CSSProperties> = {
     default: {
-      background: "var(--figma-bg-hover)",
-      color: "var(--figma-text-primary)",
+      background: "var(--cortex-bg-hover)",
+      color: "var(--cortex-text-primary)",
     },
     accent: {
-      background: "var(--figma-accent-primary)",
-      color: "var(--figma-accent-text)",
+      background: "var(--cortex-accent-primary)",
+      color: "var(--cortex-accent-text)",
     },
     success: {
-      background: "var(--figma-success-bg)",
-      color: "var(--figma-success)",
+      background: "var(--cortex-success-bg)",
+      color: "var(--cortex-success)",
     },
     warning: {
-      background: "var(--figma-warning-bg)",
-      color: "var(--figma-warning)",
+      background: "var(--cortex-warning-bg)",
+      color: "var(--cortex-warning)",
     },
     error: {
-      background: "var(--figma-error-bg)",
-      color: "var(--figma-error)",
+      background: "var(--cortex-error-bg)",
+      color: "var(--cortex-error)",
     },
     muted: {
-      background: "var(--figma-bg-primary)",
-      color: "var(--figma-text-inactive)",
+      background: "var(--cortex-bg-primary)",
+      color: "var(--cortex-text-inactive)",
     },
   };
 
@@ -56,7 +56,7 @@ export function Badge(props: BadgeProps) {
     display: "inline-flex",
     "align-items": "center",
     "justify-content": "center",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     "font-weight": "500",
     "white-space": "nowrap",
     "flex-shrink": "0",
@@ -87,17 +87,17 @@ export function StatusDot(props: StatusDotProps) {
   };
 
   const colorMap: Record<string, string> = {
-    idle: "var(--figma-bg-active)",
-    active: "var(--figma-accent-primary)",
-    success: "var(--figma-success)",
-    warning: "var(--figma-warning)",
-    error: "var(--figma-error)",
+    idle: "var(--cortex-bg-active)",
+    active: "var(--cortex-accent-primary)",
+    success: "var(--cortex-success)",
+    warning: "var(--cortex-warning)",
+    error: "var(--cortex-error)",
   };
 
   const style: JSX.CSSProperties = {
     width: sizeMap[size()],
     height: sizeMap[size()],
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     background: colorMap[props.status],
     "flex-shrink": "0",
     ...props.style,
@@ -105,3 +105,4 @@ export function StatusDot(props: StatusDotProps) {
 
   return <span style={style} />;
 }
+

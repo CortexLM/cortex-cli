@@ -1,5 +1,5 @@
 /**
- * FigmaCodeEditor - Pixel-perfect code editor shell matching Figma design
+ * CortexCodeEditor - Pixel-perfect code editor shell matching Figma design
  * Dimensions: 1146×882px
  * 
  * Structure:
@@ -11,7 +11,7 @@
  */
 
 import { Component, JSX, splitProps, createSignal, For, Show } from "solid-js";
-import { FigmaIcon, FigmaTooltip } from "./primitives";
+import { CortexIcon, CortexTooltip } from "./primitives";
 
 export interface EditorTab {
   id: string;
@@ -21,7 +21,7 @@ export interface EditorTab {
   isActive?: boolean;
 }
 
-export interface FigmaCodeEditorProps {
+export interface CortexCodeEditorProps {
   tabs?: EditorTab[];
   activeTabId?: string | null;
   onTabClick?: (id: string) => void;
@@ -46,7 +46,7 @@ const SAMPLE_TABS: EditorTab[] = [
   { id: "3", name: "build.rs", icon: "file-code" },
 ];
 
-export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
+export const CortexCodeEditor: Component<CortexCodeEditorProps> = (props) => {
   const [local, others] = splitProps(props, [
     "tabs",
     "activeTabId",
@@ -74,7 +74,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
     "flex-direction": "column",
     width: "100%",
     height: "100%",
-    background: "var(--figma-bg-primary)",
+    background: "var(--cortex-bg-primary)",
     overflow: "hidden",
     ...local.style,
   });
@@ -85,7 +85,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
     "align-items": "flex-end",
     height: "47px",
     background: "transparent",
-    "border-bottom": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    "border-bottom": "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
     "flex-shrink": "0",
     "overflow-x": "auto",
     "overflow-y": "hidden",
@@ -97,7 +97,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
     display: "flex",
     "flex-direction": "column",
     overflow: "hidden",
-    background: "var(--figma-bg-secondary)",
+    background: "var(--cortex-bg-secondary)",
   });
 
   // Bottom status bar - height: 34px
@@ -107,8 +107,8 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
     "justify-content": "space-between",
     height: "34px",
     padding: "0 8px",
-    background: "var(--figma-bg-primary)",
-    "border-top": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    background: "var(--cortex-bg-primary)",
+    "border-top": "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
     "flex-shrink": "0",
   });
 
@@ -129,9 +129,9 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
   });
 
   const statusTextStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "12px",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     "white-space": "nowrap",
   });
 
@@ -151,7 +151,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
         </For>
         
         {/* New tab button */}
-        <FigmaTooltip content="New Tab" position="bottom">
+        <CortexTooltip content="New Tab" position="bottom">
           <button
             style={{
               width: "32px",
@@ -162,13 +162,13 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
               background: "transparent",
               border: "none",
               cursor: "pointer",
-              color: "var(--figma-text-muted, var(--figma-text-inactive))",
+              color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
             }}
             onClick={local.onNewTab}
           >
-            <FigmaIcon name="plus" size={16} />
+            <CortexIcon name="plus" size={16} />
           </button>
-        </FigmaTooltip>
+        </CortexTooltip>
       </div>
 
       {/* Editor Content (Monaco slot) */}
@@ -201,18 +201,18 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
               background: "transparent",
               border: "none",
               cursor: "pointer",
-              color: "var(--figma-text-muted, var(--figma-text-inactive))",
+              color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
               "flex-shrink": "0",
             }}
             onClick={local.onNewTab}
           >
-            <FigmaIcon name="plus" size={14} />
+            <CortexIcon name="plus" size={14} />
           </button>
         </div>
 
         <div style={statusRightStyle()}>
           {/* Run button */}
-          <FigmaTooltip content="Run" position="top">
+          <CortexTooltip content="Run" position="top">
             <button
               style={{
                 display: "flex",
@@ -221,14 +221,14 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
-                color: "var(--figma-text-muted, var(--figma-text-inactive))",
+                color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
                 padding: "4px",
               }}
               onClick={local.onRunClick}
             >
-              <FigmaIcon name="play" size={16} />
+              <CortexIcon name="play" size={16} />
             </button>
-          </FigmaTooltip>
+          </CortexTooltip>
 
           {/* Cursor position */}
           <span style={statusTextStyle()}>
@@ -282,9 +282,9 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
     height: props.isActive ? "47px" : "46px",
     padding: "0 16px 0 24px",
     background: props.isActive
-      ? "var(--figma-bg-tertiary, var(--figma-bg-hover))"
+      ? "var(--cortex-bg-tertiary, var(--cortex-bg-hover))"
       : isHovered()
-      ? "var(--figma-bg-hover, rgba(255,255,255,0.03))"
+      ? "var(--cortex-bg-hover, rgba(255,255,255,0.03))"
       : "transparent",
     border: "none",
     "border-bottom": props.isActive
@@ -300,16 +300,16 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
     height: "16px",
     "flex-shrink": "0",
     color: props.isActive
-      ? "var(--figma-accent-primary, var(--figma-accent-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
+      ? "var(--cortex-accent-primary, var(--cortex-accent-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
   });
 
   const textStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "14px",
     color: props.isActive
-      ? "var(--figma-text-primary, var(--figma-text-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
+      ? "var(--cortex-text-primary, var(--cortex-text-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
     "white-space": "nowrap",
   });
 
@@ -320,14 +320,14 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     background: isCloseHovered()
-      ? "var(--figma-bg-hover, rgba(255,255,255,0.1))"
+      ? "var(--cortex-bg-hover, rgba(255,255,255,0.1))"
       : "transparent",
     border: "none",
-    "border-radius": "var(--figma-radius-sm, 4px)",
+    "border-radius": "var(--cortex-radius-sm, 4px)",
     cursor: "pointer",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     opacity: isHovered() || props.isActive ? "1" : "0",
-    transition: "opacity var(--figma-transition-fast, 100ms ease)",
+    transition: "opacity var(--cortex-transition-fast, 100ms ease)",
     "flex-shrink": "0",
   });
 
@@ -335,8 +335,8 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
   const modifiedDotStyle = (): JSX.CSSProperties => ({
     width: "6px",
     height: "6px",
-    "border-radius": "var(--figma-radius-full)",
-    background: "var(--figma-text-muted, var(--figma-text-inactive))",
+    "border-radius": "var(--cortex-radius-full)",
+    background: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     "flex-shrink": "0",
   });
 
@@ -349,7 +349,7 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
     >
       {/* File icon */}
       <div style={iconStyle()}>
-        <FigmaIcon name={props.tab.icon || "file"} size={16} />
+        <CortexIcon name={props.tab.icon || "file"} size={16} />
       </div>
 
       {/* File name */}
@@ -369,7 +369,7 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
           onMouseEnter={() => setIsCloseHovered(true)}
           onMouseLeave={() => setIsCloseHovered(false)}
         >
-          <FigmaIcon name="x" size={12} />
+          <CortexIcon name="x" size={12} />
         </button>
       </Show>
     </button>
@@ -394,28 +394,28 @@ const MiniTabButton: Component<MiniTabButtonProps> = (props) => {
     gap: "4px",
     padding: "4px 8px",
     background: props.isActive
-      ? "var(--figma-bg-tertiary, var(--figma-bg-hover))"
+      ? "var(--cortex-bg-tertiary, var(--cortex-bg-hover))"
       : isHovered()
-      ? "var(--figma-bg-hover, rgba(255,255,255,0.05))"
+      ? "var(--cortex-bg-hover, rgba(255,255,255,0.05))"
       : "transparent",
     border: "none",
-    "border-radius": "var(--figma-radius-sm, 4px)",
+    "border-radius": "var(--cortex-radius-sm, 4px)",
     cursor: "pointer",
     "flex-shrink": "0",
   });
 
   const iconStyle = (): JSX.CSSProperties => ({
     color: props.isActive
-      ? "var(--figma-accent-primary, var(--figma-accent-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
+      ? "var(--cortex-accent-primary, var(--cortex-accent-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
   });
 
   const textStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "11px",
     color: props.isActive
-      ? "var(--figma-text-primary, var(--figma-text-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
+      ? "var(--cortex-text-primary, var(--cortex-text-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
     "white-space": "nowrap",
     "max-width": "100px",
     overflow: "hidden",
@@ -429,7 +429,7 @@ const MiniTabButton: Component<MiniTabButtonProps> = (props) => {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <FigmaIcon name={props.tab.icon || "file"} size={12} style={iconStyle()} />
+      <CortexIcon name={props.tab.icon || "file"} size={12} style={iconStyle()} />
       <span style={textStyle()}>{props.tab.name}</span>
     </button>
   );
@@ -446,17 +446,19 @@ const EditorPlaceholder: Component = () => {
     "flex-direction": "column",
     "align-items": "center",
     "justify-content": "center",
-    background: "var(--figma-bg-secondary)",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
+    background: "var(--cortex-bg-secondary)",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     gap: "16px",
   });
 
   return (
     <div style={containerStyle()}>
-      <FigmaIcon name="file-code" size={48} />
+      <CortexIcon name="file-code" size={48} />
       <span style={{ "font-size": "14px" }}>No file selected</span>
     </div>
   );
 };
 
-export default FigmaCodeEditor;
+export default CortexCodeEditor;
+
+

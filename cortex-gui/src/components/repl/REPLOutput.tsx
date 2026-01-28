@@ -11,7 +11,7 @@ function TextOutput(props: { content: string; isError?: boolean }) {
     <pre
       class="font-mono text-sm whitespace-pre-wrap break-all"
       style={{
-        color: props.isError ? "var(--figma-error)" : "var(--text-base)",
+        color: props.isError ? "var(--cortex-error)" : "var(--text-base)",
         margin: 0,
         padding: "4px 0",
       }}
@@ -49,7 +49,7 @@ function ImageOutput(props: { mimeType: string; data: string }) {
       style={{
         "max-width": "100%",
         height: "auto",
-        "border-radius": "var(--figma-radius-sm)",
+        "border-radius": "var(--cortex-radius-sm)",
       }}
     />
   );
@@ -63,7 +63,7 @@ function JsonOutput(props: { data: Record<string, unknown> }) {
         color: "var(--text-base)",
         background: "var(--surface-raised)",
         padding: "8px",
-        "border-radius": "var(--figma-radius-sm)",
+        "border-radius": "var(--cortex-radius-sm)",
         overflow: "auto",
         margin: 0,
       }}
@@ -78,7 +78,7 @@ function ErrorOutput(props: { name: string; message: string; traceback: string[]
     <div class="error-output">
       <div
         class="font-mono text-sm font-semibold mb-1"
-        style={{ color: "var(--figma-error)" }}
+        style={{ color: "var(--cortex-error)" }}
       >
         {props.name}: {props.message}
       </div>
@@ -86,7 +86,7 @@ function ErrorOutput(props: { name: string; message: string; traceback: string[]
         <pre
           class="font-mono text-xs"
           style={{
-            color: "var(--figma-error)",
+            color: "var(--cortex-error)",
             margin: 0,
             "white-space": "pre-wrap",
           }}
@@ -167,3 +167,4 @@ export function REPLOutputList(props: REPLOutputListProps) {
     </Show>
   );
 }
+

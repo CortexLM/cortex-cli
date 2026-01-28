@@ -104,7 +104,7 @@ const styles = {
   stepDot: {
     width: "8px",
     height: "8px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     background: tokens.colors.border.default,
     transition: "all 0.2s ease",
   } as JSX.CSSProperties,
@@ -949,3 +949,4 @@ export function RemoteDebugWizard(props: RemoteDebugWizardProps) {
 }
 
 export default RemoteDebugWizard;
+

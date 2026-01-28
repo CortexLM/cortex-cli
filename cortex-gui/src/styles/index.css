@@ -22,8 +22,8 @@
 /* Design tokens define all CSS custom properties - MUST come after Tailwind */
 @import "./design-tokens.css";
 
-/* Figma design system tokens - pixel-perfect UI from Figma */
-@import "./figma-tokens.css";
+/* Cortex UI Design System tokens - pixel-perfect UI from Figma */
+@import "./cortex-tokens.css";
 
 /* Base styles use design tokens - MUST come after design-tokens */
 @import "./base.css";
@@ -1307,3 +1307,5 @@ button.btn-vscode,
   opacity: 0;
   pointer-events: none;
 }
+
+

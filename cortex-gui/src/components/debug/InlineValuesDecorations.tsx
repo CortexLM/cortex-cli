@@ -91,7 +91,7 @@ const INLINE_VALUE_CLASS_TYPE = "cortex-inline-value-type";
 function getAdditionalStyles(): string {
   return `
     .${INLINE_VALUE_CLASS} {
-      color: var(--figma-syntax-comment);
+      color: var(--cortex-syntax-comment);
       font-style: italic;
       font-family: var(--font-mono, 'Consolas', 'Monaco', monospace);
       font-size: 0.9em;
@@ -102,41 +102,41 @@ function getAdditionalStyles(): string {
     }
     
     .${INLINE_VALUE_CLASS_TYPE} {
-      color: var(--figma-syntax-keyword);
+      color: var(--cortex-syntax-keyword);
       font-style: normal;
       opacity: 0.7;
     }
     
     /* Dark theme */
     .monaco-editor.vs-dark .${INLINE_VALUE_CLASS} {
-      color: var(--figma-syntax-comment);
+      color: var(--cortex-syntax-comment);
     }
     .monaco-editor.vs-dark .${INLINE_VALUE_CLASS_TYPE} {
-      color: var(--figma-syntax-keyword);
+      color: var(--cortex-syntax-keyword);
     }
     
     /* Light theme */
     .monaco-editor.vs .${INLINE_VALUE_CLASS} {
-      color: var(--figma-success);
+      color: var(--cortex-success);
     }
     .monaco-editor.vs .${INLINE_VALUE_CLASS_TYPE} {
-      color: var(--figma-info);
+      color: var(--cortex-info);
     }
     
     /* High contrast theme */
     .monaco-editor.hc-black .${INLINE_VALUE_CLASS} {
-      color: var(--figma-success);
+      color: var(--cortex-success);
     }
     .monaco-editor.hc-black .${INLINE_VALUE_CLASS_TYPE} {
-      color: var(--figma-syntax-variable);
+      color: var(--cortex-syntax-variable);
     }
     
     /* High contrast light theme */
     .monaco-editor.hc-light .${INLINE_VALUE_CLASS} {
-      color: var(--figma-success);
+      color: var(--cortex-success);
     }
     .monaco-editor.hc-light .${INLINE_VALUE_CLASS_TYPE} {
-      color: var(--figma-info);
+      color: var(--cortex-info);
     }
   `;
 }
@@ -655,3 +655,4 @@ export {
   createDocumentAdapter,
   createDecoration,
 };
+

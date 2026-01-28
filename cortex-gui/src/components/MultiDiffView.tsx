@@ -357,9 +357,9 @@ export function MultiDiffView(props: MultiDiffViewProps) {
       case "deleted":
         return <Icon name="file-circle-minus" class="w-4 h-4" style={{ color: "var(--cortex-error)" }} />;
       case "renamed":
-        return <Icon name="file" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />;
+        return <Icon name="file" class="w-4 h-4" style={{ color: "var(--cortex-info)" }} />;
       default:
-        return <Icon name="file" class="w-4 h-4" style={{ color: "var(--figma-warning)" }} />;
+        return <Icon name="file" class="w-4 h-4" style={{ color: "var(--cortex-warning)" }} />;
     }
   };
 
@@ -383,9 +383,9 @@ export function MultiDiffView(props: MultiDiffViewProps) {
       case "deleted":
         return { color: "var(--cortex-error)", bg: "rgba(248, 81, 73, 0.15)" };
       case "renamed":
-        return { color: "var(--figma-info)", bg: "rgba(163, 113, 247, 0.15)" };
+        return { color: "var(--cortex-info)", bg: "rgba(163, 113, 247, 0.15)" };
       default:
-        return { color: "var(--figma-warning)", bg: "rgba(227, 179, 65, 0.15)" };
+        return { color: "var(--cortex-warning)", bg: "rgba(227, 179, 65, 0.15)" };
     }
   };
 
@@ -901,7 +901,7 @@ export function MultiDiffView(props: MultiDiffViewProps) {
                                   class="px-4 py-1 sticky top-0"
                                   style={{
                                     background: "rgba(56, 139, 253, 0.1)",
-                                    color: "var(--figma-info)",
+                                    color: "var(--cortex-info)",
                                   }}
                                 >
                                   {hunk.header}
@@ -983,3 +983,4 @@ export function MultiDiffView(props: MultiDiffViewProps) {
 }
 
 export default MultiDiffView;
+

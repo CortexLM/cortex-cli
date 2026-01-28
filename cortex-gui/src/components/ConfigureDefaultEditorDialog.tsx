@@ -289,10 +289,10 @@ export function ConfigureDefaultEditorDialog(
                     style={{
                       "font-family": "var(--jb-font-mono)",
                       "font-size": "13px",
-                      color: "var(--figma-warning)",
+                      color: "var(--cortex-warning)",
                       background: "rgba(251, 191, 36, 0.1)",
                       padding: "2px 8px",
-                      "border-radius": "var(--figma-radius-sm)",
+                      "border-radius": "var(--cortex-radius-sm)",
                     }}
                   >
                     {props.pattern}
@@ -388,7 +388,7 @@ export function ConfigureDefaultEditorDialog(
                             style={{
                               width: "18px",
                               height: "18px",
-                              "border-radius": "var(--figma-radius-full)",
+                              "border-radius": "var(--cortex-radius-full)",
                               border: isSelected()
                                 ? "none"
                                 : "2px solid var(--jb-border-default)",
@@ -407,8 +407,8 @@ export function ConfigureDefaultEditorDialog(
                                 style={{
                                   width: "6px",
                                   height: "6px",
-                                  "border-radius": "var(--figma-radius-full)",
-                                  background: "var(--figma-bg-primary)",
+                                  "border-radius": "var(--cortex-radius-full)",
+                                  background: "var(--cortex-bg-primary)",
                                 }}
                               />
                             </Show>
@@ -419,7 +419,7 @@ export function ConfigureDefaultEditorDialog(
                             style={{
                               width: "28px",
                               height: "28px",
-                              "border-radius": "var(--figma-radius-md)",
+                              "border-radius": "var(--cortex-radius-md)",
                               background: "var(--jb-surface-bg)",
                               display: "flex",
                               "align-items": "center",
@@ -504,9 +504,9 @@ export function ConfigureDefaultEditorDialog(
                   <Icon
                     name="circle-exclamation"
                     size={16}
-                    style={{ color: "var(--figma-error)" }}
+                    style={{ color: "var(--cortex-error)" }}
                   />
-                  <Text size="sm" style={{ color: "var(--figma-error)" }}>
+                  <Text size="sm" style={{ color: "var(--cortex-error)" }}>
                     No editors available for this file type
                   </Text>
                 </div>
@@ -677,3 +677,4 @@ export function ConfigureDefaultEditorDialogContainer(
     />
   );
 }
+

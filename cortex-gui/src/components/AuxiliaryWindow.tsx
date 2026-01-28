@@ -74,7 +74,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
         "justify-content": "space-between",
         height: "32px",
         padding: "0 8px",
-        background: "var(--color-bg-secondary, var(--figma-bg-primary))",
+        background: "var(--color-bg-secondary, var(--cortex-bg-primary))",
         "border-bottom": "1px solid var(--color-border, #333)",
         "-webkit-app-region": "drag",
         "user-select": "none",
@@ -112,7 +112,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
             border: "none",
             padding: "4px 8px",
             cursor: "pointer",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             color: "var(--color-text-secondary, #888)",
             "font-size": "11px",
           }}
@@ -134,7 +134,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
             border: "none",
             padding: "4px 8px",
             cursor: "pointer",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             color: "var(--color-text-secondary, #888)",
           }}
           onMouseEnter={(e) => {
@@ -155,7 +155,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
             border: "none",
             padding: "4px 8px",
             cursor: "pointer",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             color: "var(--color-text-secondary, #888)",
           }}
           onMouseEnter={(e) => {
@@ -176,11 +176,11 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
             border: "none",
             padding: "4px 8px",
             cursor: "pointer",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             color: "var(--color-text-secondary, #888)",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "var(--figma-error)";
+            e.currentTarget.style.background = "var(--cortex-error)";
             e.currentTarget.style.color = "white";
           }}
           onMouseLeave={(e) => {
@@ -252,8 +252,8 @@ const LoadingContent: Component = () => {
           width: "32px",
           height: "32px",
           border: "2px solid var(--color-border, #333)",
-          "border-top-color": "var(--color-primary, var(--figma-info))",
-          "border-radius": "var(--figma-radius-full)",
+          "border-top-color": "var(--color-primary, var(--cortex-info))",
+          "border-radius": "var(--cortex-radius-full)",
           animation: "spin 1s linear infinite",
         }}
       />
@@ -542,7 +542,7 @@ export const AuxiliaryWindow: Component<AuxiliaryWindowProps> = (props) => {
         "flex-direction": "column",
         height: "100vh",
         width: "100vw",
-        background: "var(--color-bg, var(--figma-bg-primary))",
+        background: "var(--color-bg, var(--cortex-bg-primary))",
         color: "var(--color-text, #ccc)",
         overflow: "hidden",
         ...props.style,
@@ -760,3 +760,4 @@ export function useDragDetach(options: UseDragDetachOptions): DragDetachHandlers
 }
 
 export default AuxiliaryWindow;
+

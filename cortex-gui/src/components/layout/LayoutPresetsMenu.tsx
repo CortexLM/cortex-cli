@@ -35,7 +35,7 @@ const styles = {
     gap: "6px",
     padding: "4px 8px",
     border: "1px solid var(--jb-border-default)",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     background: "var(--jb-background-secondary)",
     color: "var(--jb-text-primary)",
     cursor: "pointer",
@@ -57,7 +57,7 @@ const styles = {
     "max-width": "300px",
     background: "var(--jb-background-secondary)",
     border: "1px solid var(--jb-border-default)",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.3)",
     "z-index": "1000",
     overflow: "hidden",
@@ -122,7 +122,7 @@ const styles = {
 
   itemDelete: {
     padding: "2px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     opacity: "0",
     transition: "opacity 0.1s ease",
   } as JSX.CSSProperties,
@@ -142,7 +142,7 @@ const styles = {
     flex: "1",
     padding: "4px 8px",
     border: "1px solid var(--jb-border-default)",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     background: "var(--jb-background-primary)",
     color: "var(--jb-text-primary)",
     "font-size": "12px",
@@ -156,7 +156,7 @@ const styles = {
   saveButton: {
     padding: "4px 8px",
     border: "none",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     background: "var(--jb-accent)",
     color: "white",
     "font-size": "11px",
@@ -401,3 +401,4 @@ export function LayoutPresetsMenu(props: LayoutPresetsMenuProps) {
 }
 
 export default LayoutPresetsMenu;
+

@@ -216,8 +216,8 @@ function DefaultFallback(props: DefaultFallbackProps) {
       "flex-direction": "column",
       "align-items": "center",
       "justify-content": "center",
-      background: "var(--vscode-editor-background, var(--cortex-bg-base, var(--figma-bg-secondary)))",
-      color: "var(--vscode-editor-foreground, var(--cortex-text-base, var(--figma-text-primary)))",
+      background: "var(--vscode-editor-background, var(--cortex-bg-base, var(--cortex-bg-secondary)))",
+      color: "var(--vscode-editor-foreground, var(--cortex-text-base, var(--cortex-text-primary)))",
     };
 
     switch (props.variant) {
@@ -231,7 +231,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
         return {
           ...base,
           padding: "24px",
-          "border-radius": "var(--figma-radius-md)",
+          "border-radius": "var(--cortex-radius-md)",
         };
       case "full":
         return {
@@ -244,8 +244,8 @@ function DefaultFallback(props: DefaultFallbackProps) {
         return {
           ...base,
           padding: "12px",
-          "border-radius": "var(--figma-radius-sm)",
-          border: "1px solid var(--vscode-editorError-foreground, var(--figma-error))",
+          "border-radius": "var(--cortex-radius-sm)",
+          border: "1px solid var(--vscode-editorError-foreground, var(--cortex-error))",
         };
       case "panel":
       default:
@@ -283,7 +283,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
             "justify-content": "center",
             width: "48px",
             height: "48px",
-            "border-radius": "var(--figma-radius-full)",
+            "border-radius": "var(--cortex-radius-full)",
             background: "rgba(244, 71, 71, 0.15)",
             "margin-bottom": "16px",
           }}
@@ -292,7 +292,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
             name="triangle-exclamation"
             size={24}
             style={{ 
-              color: "var(--vscode-editorError-foreground, var(--figma-error))" 
+              color: "var(--vscode-editorError-foreground, var(--cortex-error))" 
             }} 
           />
         </div>
@@ -340,10 +340,10 @@ function DefaultFallback(props: DefaultFallbackProps) {
               "align-items": "center",
               gap: "6px",
               padding: "6px 12px",
-              background: "var(--vscode-button-background, var(--figma-info))",
+              background: "var(--vscode-button-background, var(--cortex-info))",
               color: "var(--vscode-button-foreground, #fff)",
               border: "none",
-              "border-radius": "var(--figma-radius-sm)",
+              "border-radius": "var(--cortex-radius-sm)",
               "font-size": "12px",
               cursor: isRetrying() ? "wait" : "pointer",
               opacity: isRetrying() ? "0.7" : "1",
@@ -351,11 +351,11 @@ function DefaultFallback(props: DefaultFallbackProps) {
             }}
             onMouseEnter={(e) => {
               if (!isRetrying()) {
-                e.currentTarget.style.background = "var(--vscode-button-hoverBackground, var(--figma-info))";
+                e.currentTarget.style.background = "var(--vscode-button-hoverBackground, var(--cortex-info))";
               }
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "var(--vscode-button-background, var(--figma-info))";
+              e.currentTarget.style.background = "var(--vscode-button-background, var(--cortex-info))";
             }}
           >
 <Icon 
@@ -377,19 +377,19 @@ function DefaultFallback(props: DefaultFallbackProps) {
                 "align-items": "center",
                 gap: "6px",
                 padding: "6px 12px",
-                background: "var(--vscode-button-secondaryBackground, var(--figma-bg-hover))",
-                color: "var(--vscode-button-secondaryForeground, var(--figma-text-primary))",
+                background: "var(--vscode-button-secondaryBackground, var(--cortex-bg-hover))",
+                color: "var(--vscode-button-secondaryForeground, var(--cortex-text-primary))",
                 border: "none",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 "font-size": "12px",
                 cursor: "pointer",
                 transition: "background 150ms",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "var(--vscode-button-secondaryHoverBackground, var(--figma-bg-active))";
+                e.currentTarget.style.background = "var(--vscode-button-secondaryHoverBackground, var(--cortex-bg-active))";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "var(--vscode-button-secondaryBackground, var(--figma-bg-hover))";
+                e.currentTarget.style.background = "var(--vscode-button-secondaryBackground, var(--cortex-bg-hover))";
               }}
             >
               <Icon name="flag" size={14} />
@@ -407,7 +407,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
             gap: "4px",
             padding: "4px 8px",
             background: "transparent",
-            color: "var(--vscode-textLink-foreground, var(--figma-info))",
+            color: "var(--vscode-textLink-foreground, var(--cortex-info))",
             border: "none",
             "font-size": "11px",
             cursor: "pointer",
@@ -459,22 +459,22 @@ function DefaultFallback(props: DefaultFallbackProps) {
                   padding: "2px 6px",
                   background: "transparent",
                   color: "var(--vscode-descriptionForeground, #888)",
-                  border: "1px solid var(--vscode-input-border, var(--figma-bg-hover))",
-                  "border-radius": "var(--figma-radius-sm)",
+                  border: "1px solid var(--vscode-input-border, var(--cortex-bg-hover))",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "10px",
                   cursor: "pointer",
                   transition: "border-color 150ms",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "var(--vscode-focusBorder, var(--figma-info))";
+                  e.currentTarget.style.borderColor = "var(--vscode-focusBorder, var(--cortex-info))";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "var(--vscode-input-border, var(--figma-bg-hover))";
+                  e.currentTarget.style.borderColor = "var(--vscode-input-border, var(--cortex-bg-hover))";
                 }}
               >
 {copied() ? (
                   <>
-                    <Icon name="check" size={10} style={{ color: "var(--figma-success)" }} />
+                    <Icon name="check" size={10} style={{ color: "var(--cortex-success)" }} />
                     Copied
                   </>
                 ) : (
@@ -489,9 +489,9 @@ function DefaultFallback(props: DefaultFallbackProps) {
               style={{
                 margin: "0",
                 padding: "12px",
-                background: "var(--vscode-textCodeBlock-background, var(--figma-bg-primary))",
-                border: "1px solid var(--vscode-input-border, var(--figma-bg-hover))",
-                "border-radius": "var(--figma-radius-sm)",
+                background: "var(--vscode-textCodeBlock-background, var(--cortex-bg-primary))",
+                border: "1px solid var(--vscode-input-border, var(--cortex-bg-hover))",
+                "border-radius": "var(--cortex-radius-sm)",
                 "font-size": "10px",
                 "font-family": "var(--vscode-editor-font-family, 'Consolas', monospace)",
                 "text-align": "left",
@@ -499,7 +499,7 @@ function DefaultFallback(props: DefaultFallbackProps) {
                 "word-break": "break-word",
                 "max-height": "200px",
                 overflow: "auto",
-                color: "var(--vscode-editor-foreground, var(--figma-text-primary))",
+                color: "var(--vscode-editor-foreground, var(--cortex-text-primary))",
               }}
             >
               {errorText()}
@@ -689,8 +689,8 @@ export function CompactFallback(props: CompactFallbackProps) {
         padding: "12px",
         height: "100%",
         "min-height": "80px",
-        background: "var(--vscode-editor-background, var(--figma-bg-secondary))",
-        color: "var(--vscode-editor-foreground, var(--figma-text-primary))",
+        background: "var(--vscode-editor-background, var(--cortex-bg-secondary))",
+        color: "var(--vscode-editor-foreground, var(--cortex-text-primary))",
       }}
     >
       <div
@@ -705,7 +705,7 @@ export function CompactFallback(props: CompactFallbackProps) {
           name="triangle-exclamation"
           size={16}
           style={{
-            color: "var(--vscode-editorError-foreground, var(--figma-error))",
+            color: "var(--vscode-editorError-foreground, var(--cortex-error))",
           }}
         />
         <span style={{ "font-size": "12px" }}>
@@ -719,10 +719,10 @@ export function CompactFallback(props: CompactFallbackProps) {
           "align-items": "center",
           gap: "4px",
           padding: "4px 8px",
-          background: "var(--vscode-button-background, var(--figma-info))",
+          background: "var(--vscode-button-background, var(--cortex-info))",
           color: "var(--vscode-button-foreground, #fff)",
           border: "none",
-          "border-radius": "var(--figma-radius-sm)",
+          "border-radius": "var(--cortex-radius-sm)",
           "font-size": "11px",
           cursor: "pointer",
         }}
@@ -763,3 +763,4 @@ export function withErrorBoundary<P extends object>(
 // ============================================================================
 
 export type { DefaultFallbackProps, CompactFallbackProps };
+

@@ -5,7 +5,7 @@ interface SearchResult {
   matches: { line: number; content: string; matchStart: number; matchEnd: number }[];
 }
 
-export const FigmaSearchPanel: Component = () => {
+export const CortexSearchPanel: Component = () => {
   const [searchQuery, setSearchQuery] = createSignal("");
   const [replaceQuery, setReplaceQuery] = createSignal("");
   const [caseSensitive, setCaseSensitive] = createSignal(false);
@@ -57,21 +57,21 @@ export const FigmaSearchPanel: Component = () => {
       display: "flex",
       "flex-direction": "column",
       height: "100%",
-      background: "var(--figma-bg-secondary)",
-      color: "var(--figma-text-primary)",
+      background: "var(--cortex-bg-secondary)",
+      color: "var(--cortex-text-primary)",
       "font-family": "'SF Pro Text', -apple-system, sans-serif",
       "font-size": "13px",
     }}>
       {/* Header */}
       <div style={{
         padding: "12px 16px",
-        "border-bottom": "1px solid var(--figma-bg-hover)",
+        "border-bottom": "1px solid var(--cortex-bg-hover)",
       }}>
         <span style={{ "font-weight": "500" }}>Search</span>
       </div>
 
       {/* Search Input */}
-      <div style={{ padding: "12px 16px", "border-bottom": "1px solid var(--figma-bg-hover)" }}>
+      <div style={{ padding: "12px 16px", "border-bottom": "1px solid var(--cortex-bg-hover)" }}>
         <div style={{ position: "relative", "margin-bottom": "8px" }}>
           <input
             type="text"
@@ -81,10 +81,10 @@ export const FigmaSearchPanel: Component = () => {
             placeholder="Search"
             style={{
               width: "100%",
-              background: "var(--figma-bg-primary)",
-              border: "1px solid var(--figma-bg-hover)",
-              "border-radius": "var(--figma-radius-sm)",
-              color: "var(--figma-text-primary)",
+              background: "var(--cortex-bg-primary)",
+              border: "1px solid var(--cortex-bg-hover)",
+              "border-radius": "var(--cortex-radius-sm)",
+              color: "var(--cortex-text-primary)",
               padding: "8px 80px 8px 32px",
               "font-size": "13px",
               outline: "none",
@@ -94,7 +94,7 @@ export const FigmaSearchPanel: Component = () => {
             width="16"
             height="16"
             viewBox="0 0 16 16"
-            fill="var(--figma-text-inactive)"
+            fill="var(--cortex-text-inactive)"
             style={{ position: "absolute", left: "8px", top: "50%", transform: "translateY(-50%)" }}
           >
             <path d="M11.7 10.3c.9-1.2 1.4-2.6 1.4-4.2 0-3.9-3.1-7-7-7S-.1 2.2-.1 6.1s3.1 7 7 7c1.6 0 3.1-.5 4.2-1.4l3.8 3.8.7-.7-3.9-3.5zM6.9 12c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6z"/>
@@ -118,7 +118,7 @@ export const FigmaSearchPanel: Component = () => {
           style={{
             background: "transparent",
             border: "none",
-            color: "var(--figma-text-inactive)",
+            color: "var(--cortex-text-inactive)",
             cursor: "pointer",
             padding: "4px 0",
             "font-size": "12px",
@@ -147,10 +147,10 @@ export const FigmaSearchPanel: Component = () => {
             placeholder="Replace"
             style={{
               width: "100%",
-              background: "var(--figma-bg-primary)",
-              border: "1px solid var(--figma-bg-hover)",
-              "border-radius": "var(--figma-radius-sm)",
-              color: "var(--figma-text-primary)",
+              background: "var(--cortex-bg-primary)",
+              border: "1px solid var(--cortex-bg-hover)",
+              "border-radius": "var(--cortex-radius-sm)",
+              color: "var(--cortex-text-primary)",
               padding: "8px",
               "font-size": "13px",
               outline: "none",
@@ -167,13 +167,13 @@ export const FigmaSearchPanel: Component = () => {
       {/* Results */}
       <div style={{ flex: 1, overflow: "auto" }}>
         <Show when={isSearching()}>
-          <div style={{ padding: "16px", color: "var(--figma-text-inactive)", "text-align": "center" }}>
+          <div style={{ padding: "16px", color: "var(--cortex-text-inactive)", "text-align": "center" }}>
             Searching...
           </div>
         </Show>
 
         <Show when={!isSearching() && results().length > 0}>
-          <div style={{ padding: "8px 16px", color: "var(--figma-text-inactive)", "font-size": "12px", "border-bottom": "1px solid var(--figma-bg-hover)" }}>
+          <div style={{ padding: "8px 16px", color: "var(--cortex-text-inactive)", "font-size": "12px", "border-bottom": "1px solid var(--cortex-bg-hover)" }}>
             {totalMatches()} results in {results().length} files
           </div>
           <For each={results()}>
@@ -194,7 +194,7 @@ export const FigmaSearchPanel: Component = () => {
                     width="12"
                     height="12"
                     viewBox="0 0 16 16"
-                    fill="var(--figma-text-inactive)"
+                    fill="var(--cortex-text-inactive)"
                     style={{
                       transform: expandedFiles().has(result.file) ? "rotate(90deg)" : "rotate(0deg)",
                       transition: "transform 0.15s",
@@ -202,13 +202,13 @@ export const FigmaSearchPanel: Component = () => {
                   >
                     <path d="M6 4l4 4-4 4V4z"/>
                   </svg>
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="var(--figma-text-inactive)">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="var(--cortex-text-inactive)">
                     <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/>
                   </svg>
                   <span style={{ flex: 1, overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
                     {result.file.split("/").pop()}
                   </span>
-                  <span style={{ color: "var(--figma-text-inactive)", "font-size": "12px" }}>
+                  <span style={{ color: "var(--cortex-text-inactive)", "font-size": "12px" }}>
                     {result.matches.length}
                   </span>
                 </div>
@@ -227,10 +227,10 @@ export const FigmaSearchPanel: Component = () => {
                         }}
                         class="search-match-row"
                       >
-                        <span style={{ color: "var(--figma-text-inactive)", "margin-right": "8px" }}>{match.line}</span>
+                        <span style={{ color: "var(--cortex-text-inactive)", "margin-right": "8px" }}>{match.line}</span>
                         <span>
                           {match.content.slice(0, match.matchStart)}
-                          <span style={{ background: "var(--figma-accent-primary)", color: "var(--figma-accent-text)", "border-radius": "var(--figma-radius-sm)" }}>
+                          <span style={{ background: "var(--cortex-accent-primary)", color: "var(--cortex-accent-text)", "border-radius": "var(--cortex-radius-sm)" }}>
                             {match.content.slice(match.matchStart, match.matchEnd)}
                           </span>
                           {match.content.slice(match.matchEnd)}
@@ -245,7 +245,7 @@ export const FigmaSearchPanel: Component = () => {
         </Show>
 
         <Show when={!isSearching() && results().length === 0 && searchQuery()}>
-          <div style={{ padding: "16px", color: "var(--figma-text-inactive)", "text-align": "center" }}>
+          <div style={{ padding: "16px", color: "var(--cortex-text-inactive)", "text-align": "center" }}>
             No results found
           </div>
         </Show>
@@ -265,11 +265,11 @@ const ToggleButton: Component<{ active: boolean; onClick: () => void; title: str
     title={props.title}
     style={{
       background: props.active ? "rgba(178,255,34,0.2)" : "transparent",
-      border: props.active ? "1px solid var(--figma-accent-primary)" : "1px solid transparent",
-      color: props.active ? "var(--figma-accent-primary)" : "var(--figma-text-inactive)",
+      border: props.active ? "1px solid var(--cortex-accent-primary)" : "1px solid transparent",
+      color: props.active ? "var(--cortex-accent-primary)" : "var(--cortex-text-inactive)",
       cursor: "pointer",
       padding: "2px 4px",
-      "border-radius": "var(--figma-radius-sm)",
+      "border-radius": "var(--cortex-radius-sm)",
       "font-size": "11px",
       "font-family": "monospace",
     }}
@@ -280,13 +280,15 @@ const ToggleButton: Component<{ active: boolean; onClick: () => void; title: str
 
 const actionBtnStyle = {
   flex: 1,
-  background: "var(--figma-bg-hover)",
+  background: "var(--cortex-bg-hover)",
   border: "none",
-  color: "var(--figma-text-primary)",
+  color: "var(--cortex-text-primary)",
   padding: "6px",
-  "border-radius": "var(--figma-radius-sm)",
+  "border-radius": "var(--cortex-radius-sm)",
   cursor: "pointer",
   "font-size": "12px",
 };
 
-export default FigmaSearchPanel;
+export default CortexSearchPanel;
+
+

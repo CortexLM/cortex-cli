@@ -337,7 +337,7 @@ export function TriggerNode(props: TriggerNodeProps) {
             left: "8px",
             width: "8px",
             height: "8px",
-            "border-radius": "var(--figma-radius-full)",
+            "border-radius": "var(--cortex-radius-full)",
             background: TRIGGER_COLOR,
             animation: "trigger-blink 1s ease-in-out infinite",
           }}
@@ -355,3 +355,4 @@ export function TriggerNode(props: TriggerNodeProps) {
 }
 
 export default TriggerNode;
+

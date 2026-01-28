@@ -90,7 +90,7 @@ const Home = lazy(() => import("./pages/Home"));
 const Session = lazy(() => import("./pages/Session"));
 
 // Layout component - Figma pixel-perfect design (replaces old Layout.tsx)
-const Layout = lazy(() => import("@/components/figma/FigmaDesktopLayout").then(m => ({ default: m.FigmaDesktopLayout })));
+const Layout = lazy(() => import("@/components/cortex/CortexDesktopLayout").then(m => ({ default: m.CortexDesktopLayout })));
 
 // ============================================================================
 // INITIAL RENDER OPTIMIZATION: Minimal Fallback
@@ -167,7 +167,7 @@ requestAnimationFrame(() => {
 render(
   () => (
     <Router root={AppShell}>
-      {/* All routes use FigmaDesktopLayout */}
+      {/* All routes use CortexDesktopLayout */}
       <Route path="*all" component={(props) => (
         <Suspense fallback={<MinimalFallback />}>
           <Layout>{props.children}</Layout>
@@ -182,3 +182,4 @@ render(
   ),
   document.getElementById("root")!
 );
+

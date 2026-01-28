@@ -61,23 +61,23 @@ export function WatchView() {
   };
 
   const getValueColor = (watch: WatchExpression) => {
-    if (watch.error) return "var(--figma-error)";
+    if (watch.error) return "var(--cortex-error)";
     if (!watch.result) return "var(--text-weak)";
 
     const type = watch.type?.toLowerCase() || "";
     const value = watch.result;
 
     if (type.includes("string") || value.startsWith('"') || value.startsWith("'")) {
-      return "var(--figma-syntax-string)";
+      return "var(--cortex-syntax-string)";
     }
     if (type.includes("number") || /^-?\d+\.?\d*$/.test(value)) {
-      return "var(--figma-syntax-number)";
+      return "var(--cortex-syntax-number)";
     }
     if (value === "true" || value === "false") {
-      return "var(--figma-syntax-keyword)";
+      return "var(--cortex-syntax-keyword)";
     }
     if (value === "null" || value === "undefined") {
-      return "var(--figma-text-inactive)";
+      return "var(--cortex-text-inactive)";
     }
     return "var(--text-base)";
   };
@@ -163,7 +163,7 @@ export function WatchView() {
                     class="flex-1 min-w-0 flex items-center gap-1 cursor-text"
                     onDblClick={() => handleStartEdit(watch)}
                   >
-                    <span class="shrink-0" style={{ color: "var(--figma-syntax-variable)" }}>{watch.expression}</span>
+                    <span class="shrink-0" style={{ color: "var(--cortex-syntax-variable)" }}>{watch.expression}</span>
                     <span class="shrink-0" style={{ color: "var(--text-weak)" }}>=</span>
                     <span class="truncate" style={{ color: getValueColor(watch) }}>
                       <Show
@@ -228,3 +228,4 @@ export function WatchView() {
     </div>
   );
 }
+

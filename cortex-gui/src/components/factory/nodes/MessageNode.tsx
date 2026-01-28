@@ -47,7 +47,7 @@ export interface MessageNodeProps {
 // Message Node Color
 // ============================================================================
 
-const MESSAGE_COLOR = "var(--figma-info)"; // Cyan
+const MESSAGE_COLOR = "var(--cortex-info)"; // Cyan
 
 // ============================================================================
 // Message Icon (Chat Bubble)
@@ -380,3 +380,4 @@ export function MessageNode(props: MessageNodeProps) {
 }
 
 export default MessageNode;
+

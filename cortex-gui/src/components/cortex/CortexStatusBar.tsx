@@ -1,5 +1,5 @@
 /**
- * FigmaStatusBar - Pixel-perfect status bar matching Figma design
+ * CortexStatusBar - Pixel-perfect status bar matching Figma design
  * Dimensions: Full width × 28px (Figma: x:8, y:930, 249×28px in Home mode)
  * 
  * Structure per Figma (node 0:196):
@@ -10,7 +10,7 @@
  */
 
 import { Component, JSX, splitProps, createSignal, Show, For } from "solid-js";
-import { FigmaIcon, FigmaTooltip } from "./primitives";
+import { CortexIcon, CortexTooltip } from "./primitives";
 
 export interface StatusBarItem {
   id: string;
@@ -19,7 +19,7 @@ export interface StatusBarItem {
   onClick?: () => void;
 }
 
-export interface FigmaStatusBarProps {
+export interface CortexStatusBarProps {
   projectType?: string;
   projectName?: string;
   leftItems?: StatusBarItem[];
@@ -37,7 +37,7 @@ const DEFAULT_RIGHT_ITEMS: StatusBarItem[] = [
   { id: "info", icon: "info", label: "Notifications" },
 ];
 
-export const FigmaStatusBar: Component<FigmaStatusBarProps> = (props) => {
+export const CortexStatusBar: Component<CortexStatusBarProps> = (props) => {
   const [local, others] = splitProps(props, [
     "projectType",
     "projectName",
@@ -57,9 +57,9 @@ export const FigmaStatusBar: Component<FigmaStatusBarProps> = (props) => {
     "justify-content": "space-between",
     width: "100%",
     height: "28px",
-    background: "var(--figma-bg-primary)",
+    background: "var(--cortex-bg-primary)",
     padding: "0 8px",
-    "border-top": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    "border-top": "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
     "flex-shrink": "0",
     ...local.style,
   });
@@ -139,11 +139,11 @@ const StatusBarProjectIndicator: Component<StatusBarProjectIndicatorProps> = (pr
     gap: "4px",
     cursor: "pointer",
     padding: "2px 4px",
-    "border-radius": "var(--figma-radius-sm, 4px)",
+    "border-radius": "var(--cortex-radius-sm, 4px)",
     background: isHovered()
-      ? "var(--figma-bg-hover, rgba(255,255,255,0.05))"
+      ? "var(--cortex-bg-hover, rgba(255,255,255,0.05))"
       : "transparent",
-    transition: "background var(--figma-transition-fast, 100ms ease)",
+    transition: "background var(--cortex-transition-fast, 100ms ease)",
   });
 
   const iconStyle = (): JSX.CSSProperties => ({
@@ -153,19 +153,19 @@ const StatusBarProjectIndicator: Component<StatusBarProjectIndicatorProps> = (pr
     "align-items": "center",
     "justify-content": "center",
     color: isHovered()
-      ? "var(--figma-text-primary, var(--figma-text-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
-    transition: "color var(--figma-transition-fast, 100ms ease)",
+      ? "var(--cortex-text-primary, var(--cortex-text-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
+    transition: "color var(--cortex-transition-fast, 100ms ease)",
   });
 
   const textStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "12px",
     "line-height": "17px",
     color: isHovered()
-      ? "var(--figma-text-primary, var(--figma-text-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
-    transition: "color var(--figma-transition-fast, 100ms ease)",
+      ? "var(--cortex-text-primary, var(--cortex-text-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
+    transition: "color var(--cortex-transition-fast, 100ms ease)",
   });
 
   // Get icon based on project type
@@ -185,7 +185,7 @@ const StatusBarProjectIndicator: Component<StatusBarProjectIndicatorProps> = (pr
   };
 
   return (
-    <FigmaTooltip content={`${props.type || "Docker"} Project`} position="top">
+    <CortexTooltip content={`${props.type || "Docker"} Project`} position="top">
       <div
         style={containerStyle()}
         onClick={props.onClick}
@@ -193,13 +193,13 @@ const StatusBarProjectIndicator: Component<StatusBarProjectIndicatorProps> = (pr
         onMouseLeave={() => setIsHovered(false)}
       >
         <div style={iconStyle()}>
-          <FigmaIcon name={getProjectIcon(props.type)} size={13} />
+          <CortexIcon name={getProjectIcon(props.type)} size={13} />
         </div>
         <span style={textStyle()}>
           {props.name || `${props.type || "Docker"} Project`}
         </span>
       </div>
-    </FigmaTooltip>
+    </CortexTooltip>
   );
 };
 
@@ -227,13 +227,13 @@ const StatusBarIconButton: Component<StatusBarIconButtonProps> = (props) => {
     cursor: "pointer",
     padding: "0",
     color: isHovered()
-      ? "var(--figma-text-primary, var(--figma-text-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
-    transition: "color var(--figma-transition-fast, 100ms ease)",
+      ? "var(--cortex-text-primary, var(--cortex-text-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
+    transition: "color var(--cortex-transition-fast, 100ms ease)",
   });
 
   return (
-    <FigmaTooltip content={props.label} position="top">
+    <CortexTooltip content={props.label} position="top">
       <button
         style={buttonStyle()}
         onClick={props.onClick}
@@ -241,10 +241,12 @@ const StatusBarIconButton: Component<StatusBarIconButtonProps> = (props) => {
         onMouseLeave={() => setIsHovered(false)}
         aria-label={props.label}
       >
-        <FigmaIcon name={props.icon} size={16} />
+        <CortexIcon name={props.icon} size={16} />
       </button>
-    </FigmaTooltip>
+    </CortexTooltip>
   );
 };
 
-export default FigmaStatusBar;
+export default CortexStatusBar;
+
+

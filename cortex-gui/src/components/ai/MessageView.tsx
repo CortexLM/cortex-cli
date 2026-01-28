@@ -9,17 +9,17 @@ import { tokens } from "@/design-system/tokens";
 // New Color Palette
 // ============================================================================
 const palette = {
-  canvas: "var(--figma-bg-hover)",
-  panel: "var(--figma-bg-active)",
-  inputCard: "var(--figma-bg-active)",
+  canvas: "var(--cortex-bg-hover)",
+  panel: "var(--cortex-bg-active)",
+  inputCard: "var(--cortex-bg-active)",
   border: "rgba(107, 114, 142, 0.4)",
   borderSubtle: "rgba(107, 114, 142, 0.3)",
-  textTitle: "var(--figma-text-primary)",
-  textBody: "var(--figma-text-primary)",
-  textMuted: "var(--figma-text-inactive)",
-  accent: "var(--figma-text-inactive)",
-  outputBg: "var(--figma-bg-hover)",
-  outputText: "var(--figma-text-secondary)",
+  textTitle: "var(--cortex-text-primary)",
+  textBody: "var(--cortex-text-primary)",
+  textMuted: "var(--cortex-text-inactive)",
+  accent: "var(--cortex-text-inactive)",
+  outputBg: "var(--cortex-bg-hover)",
+  outputText: "var(--cortex-text-secondary)",
 };
 
 // ============================================================================
@@ -31,7 +31,7 @@ function getSnakeDelay(index: number): number {
 }
 
 function NeonGridLoader() {
-  const neonColor = "var(--figma-info)";
+  const neonColor = "var(--cortex-info)";
   const glowColor = "rgba(0, 217, 255, 0.6)";
   
   return (
@@ -47,7 +47,7 @@ function NeonGridLoader() {
           style={{
             width: "10px",
             height: "10px",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             background: neonColor,
             opacity: "0.3",
             "box-shadow": `0 0 8px ${glowColor}, 0 0 12px ${glowColor}`,
@@ -115,7 +115,7 @@ function getTextContent(message: Message): string {
 // User message style
 const userMessageStyle: JSX.CSSProperties = {
   background: palette.inputCard,
-  "border-radius": "var(--figma-radius-lg)",
+  "border-radius": "var(--cortex-radius-lg)",
   padding: "12px 16px",
   color: palette.textBody,
   "max-width": "80%",
@@ -156,7 +156,7 @@ export function MessageView(props: MessageViewProps) {
   const avatarStyle: JSX.CSSProperties = {
     width: "24px",
     height: "24px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
@@ -343,7 +343,7 @@ interface ToolCallViewProps {
 const toolCardStyle: JSX.CSSProperties = {
   background: palette.panel,
   border: `1px solid ${palette.borderSubtle}`,
-  "border-radius": "var(--figma-radius-md)",
+  "border-radius": "var(--cortex-radius-md)",
   padding: "12px",
   "margin-top": "8px",
 };
@@ -360,15 +360,15 @@ const toolHeaderStyle: JSX.CSSProperties = {
 
 // Tool status styles
 const statusStyles = {
-  running: { color: "var(--figma-text-inactive)" },
-  completed: { color: "var(--figma-success)" },
-  error: { color: "var(--figma-error)" },
+  running: { color: "var(--cortex-text-inactive)" },
+  completed: { color: "var(--cortex-success)" },
+  error: { color: "var(--cortex-error)" },
 };
 
 // Tool output style
 const outputStyle: JSX.CSSProperties = {
   background: palette.outputBg,
-  "border-radius": "var(--figma-radius-md)",
+  "border-radius": "var(--cortex-radius-md)",
   padding: "8px 12px",
   "font-family": "var(--jb-font-code)",
   "font-size": "12px",
@@ -610,3 +610,4 @@ export function DateSeparator(props: DateSeparatorProps) {
 }
 
 export default MessageView;
+

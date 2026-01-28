@@ -1,5 +1,5 @@
 /**
- * FigmaLayout - Complete layout assembling all Figma components
+ * CortexLayout - Complete layout assembling all Figma components
  * 
  * Layout Structure:
  * ┌─────────────────────────────────────────────────────┐
@@ -26,15 +26,15 @@
  */
 
 import { Component, JSX, splitProps, Show } from "solid-js";
-import FigmaTitleBar from "./FigmaTitleBar";
-import FigmaActivityBar from "./FigmaActivityBar";
-import FigmaFileExplorer from "./FigmaFileExplorer";
-import FigmaCodeEditor from "./FigmaCodeEditor";
-import FigmaChatPanel, { ChatPanelState, ChatMessage } from "./FigmaChatPanel";
-// FigmaStatusBar removed
+import CortexTitleBar from "./cortexTitleBar";
+import CortexActivityBar from "./cortexActivityBar";
+import CortexFileExplorer from "./cortexFileExplorer";
+import CortexCodeEditor from "./cortexCodeEditor";
+import CortexChatPanel, { ChatPanelState, ChatMessage } from "./cortexChatPanel";
+// CortexStatusBar removed
 import { TreeItemData } from "./primitives";
 
-export interface FigmaLayoutProps {
+export interface CortexLayoutProps {
   // TitleBar props
   appName?: string;
   currentPage?: string;
@@ -104,7 +104,7 @@ export interface FigmaLayoutProps {
   style?: JSX.CSSProperties;
 }
 
-export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
+export const CortexLayout: Component<CortexLayoutProps> = (props) => {
   const [local, others] = splitProps(props, [
     "appName",
     "currentPage",
@@ -163,10 +163,10 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
     "flex-direction": "column",
     width: "100vw",
     height: "100vh",
-    background: "var(--figma-bg-primary)",
+    background: "var(--cortex-bg-primary)",
     overflow: "hidden",
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-    color: "var(--figma-text-primary, var(--figma-text-primary))",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
+    color: "var(--cortex-text-primary, var(--cortex-text-primary))",
     ...local.style,
   });
 
@@ -196,7 +196,7 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
   return (
     <div class={local.class} style={rootStyle()} {...others}>
       {/* Title Bar */}
-      <FigmaTitleBar
+      <CortexTitleBar
         appName={local.appName}
         currentPage={local.currentPage}
         isDraft={local.isDraft}
@@ -212,7 +212,7 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
       {/* Main Content */}
       <main style={mainContentStyle()}>
         {/* Activity Bar */}
-        <FigmaActivityBar
+        <CortexActivityBar
           activeId={local.activeNavId}
           onItemClick={local.onNavItemClick}
           avatarUrl={local.avatarUrl}
@@ -223,7 +223,7 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
         <div style={contentAreaStyle()}>
           {/* File Explorer (conditionally shown) */}
           <Show when={showExplorer()}>
-            <FigmaFileExplorer
+            <CortexFileExplorer
               title={local.explorerTitle}
               items={local.explorerItems}
               selectedId={local.selectedFileId}
@@ -239,7 +239,7 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
           <Show
             when={mode() === "ide" || chatState() !== "home"}
             fallback={
-              <FigmaChatPanel
+              <CortexChatPanel
                 state="home"
                 messages={local.chatMessages}
                 inputValue={local.chatInputValue}
@@ -254,7 +254,7 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
             }
           >
             <div style={editorContainerStyle()}>
-              <FigmaCodeEditor
+              <CortexCodeEditor
                 tabs={local.editorTabs}
                 activeTabId={local.activeTabId}
                 onTabClick={local.onTabClick}
@@ -265,14 +265,14 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
                 language={local.language}
               >
                 {local.editorContent}
-              </FigmaCodeEditor>
+              </CortexCodeEditor>
             </div>
           </Show>
         </div>
 
         {/* Chat Panel Overlay (minimized or expanded in IDE mode) */}
         <Show when={mode() === "ide" && chatState() !== "home"}>
-          <FigmaChatPanel
+          <CortexChatPanel
             state={chatState()}
             messages={local.chatMessages}
             inputValue={local.chatInputValue}
@@ -291,4 +291,6 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
   );
 };
 
-export default FigmaLayout;
+export default CortexLayout;
+
+

@@ -31,8 +31,8 @@ function getSnakeDelay(index: number): number {
 
 function NeonGridLoader() {
   // Simple white/gray loader - subtle and minimal
-  const dotColor = "var(--text-muted, var(--figma-text-secondary))";
-  const dotColorActive = "var(--text-secondary, var(--figma-text-primary))";
+  const dotColor = "var(--text-muted, var(--cortex-text-secondary))";
+  const dotColorActive = "var(--text-secondary, var(--cortex-text-primary))";
   
   return (
     <div style={{
@@ -47,7 +47,7 @@ function NeonGridLoader() {
           style={{
             width: "4px",
             height: "4px",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             background: dotColor,
             opacity: "0.4",
             animation: `gridPulse 1.2s ease-in-out infinite`,
@@ -108,7 +108,7 @@ interface AgentMessageProps {
 // User message style
 const userMessageStyle: JSX.CSSProperties = {
   background: palette.inputCard,
-  "border-radius": "var(--figma-radius-lg)",
+  "border-radius": "var(--cortex-radius-lg)",
   padding: "12px 16px",
   color: palette.textBody,
   "max-width": "80%",
@@ -258,3 +258,4 @@ export function AgentMessage(props: AgentMessageProps) {
     </div>
   );
 }
+

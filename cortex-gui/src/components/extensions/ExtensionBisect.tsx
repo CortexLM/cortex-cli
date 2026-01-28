@@ -216,7 +216,7 @@ export const ExtensionBisect: Component<ExtensionBisectProps> = (props) => {
             display: "flex",
             "align-items": "center",
             "justify-content": "center",
-            color: "var(--figma-text-primary)",
+            color: "var(--cortex-text-primary)",
             transition: "background-color 0.2s ease",
           }}
         >
@@ -327,7 +327,7 @@ export const ExtensionBisect: Component<ExtensionBisectProps> = (props) => {
                 "border-radius": tokens.radius.md,
                 border: "none",
                 "background-color": tokens.colors.semantic.primary,
-                color: "var(--figma-text-primary)",
+                color: "var(--cortex-text-primary)",
                 "font-size": "13px",
                 "font-weight": 600,
                 cursor: isLoading() ? "not-allowed" : "pointer",
@@ -593,7 +593,7 @@ export const ExtensionBisect: Component<ExtensionBisectProps> = (props) => {
                   "border-radius": tokens.radius.md,
                   border: "none",
                   "background-color": tokens.colors.semantic.primary,
-                  color: "var(--figma-text-primary)",
+                  color: "var(--cortex-text-primary)",
                   "font-size": "13px",
                   "font-weight": 500,
                   cursor: isLoading() ? "not-allowed" : "pointer",
@@ -662,7 +662,7 @@ export const ExtensionBisect: Component<ExtensionBisectProps> = (props) => {
               style={{
                 width: "48px",
                 height: "48px",
-                "border-radius": "var(--figma-radius-full)",
+                "border-radius": "var(--cortex-radius-full)",
                 "background-color": `${tokens.colors.semantic.success}20`,
                 display: "flex",
                 "align-items": "center",
@@ -702,7 +702,7 @@ export const ExtensionBisect: Component<ExtensionBisectProps> = (props) => {
                 "border-radius": tokens.radius.md,
                 border: "none",
                 "background-color": tokens.colors.semantic.primary,
-                color: "var(--figma-text-primary)",
+                color: "var(--cortex-text-primary)",
                 "font-size": "13px",
                 "font-weight": 500,
                 cursor: isLoading() ? "not-allowed" : "pointer",
@@ -796,3 +796,4 @@ export const ExtensionBisectIndicator: Component<{
 };
 
 export default ExtensionBisect;
+

@@ -159,7 +159,7 @@ function Sash(props: SashProps) {
       ? tokens.colors.accent.primary
       : tokens.colors.border.default,
     transition: "background 150ms ease",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
   });
 
   return (
@@ -636,3 +636,4 @@ export function SplitButton(props: SplitButtonProps) {
 }
 
 export default TerminalSplitView;
+

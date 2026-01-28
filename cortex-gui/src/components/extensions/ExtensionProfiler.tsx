@@ -281,7 +281,7 @@ export const ExtensionProfiler: Component<ExtensionProfilerProps> = (props) => {
         style={{
           width: "8px",
           height: "8px",
-          "border-radius": "var(--figma-radius-full)",
+          "border-radius": "var(--cortex-radius-full)",
           "background-color": colors[status],
           "flex-shrink": 0,
         }}
@@ -861,3 +861,4 @@ export const ExtensionProfiler: Component<ExtensionProfilerProps> = (props) => {
 };
 
 export default ExtensionProfiler;
+

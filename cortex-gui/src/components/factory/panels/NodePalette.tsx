@@ -509,7 +509,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "TypeCheck",
     description: "Run TypeScript type checker (tsc --noEmit)",
     icon: "typescript",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       command: "tsc --noEmit",
       configPath: "tsconfig.json",
@@ -523,7 +523,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Build Project",
     description: "Build TypeScript project",
     icon: "build",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       command: "tsc",
       outDir: "dist",
@@ -537,7 +537,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "ESLint",
     description: "Run ESLint on TypeScript files",
     icon: "lint",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       command: "eslint",
       pattern: "src/**/*.{ts,tsx}",
@@ -551,7 +551,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Run Tests",
     description: "Execute test suite (Jest, Vitest, etc.)",
     icon: "test",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       runner: "vitest",
       coverage: false,
@@ -565,7 +565,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Prettier",
     description: "Format code with Prettier",
     icon: "code",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       command: "prettier --write",
       pattern: "src/**/*.{ts,tsx,js,jsx}" 
@@ -578,7 +578,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Analyze Imports",
     description: "Analyze and organize imports",
     icon: "module",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       removeUnused: true,
       sortImports: true 
@@ -591,7 +591,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Generate Types",
     description: "Generate TypeScript types from schema",
     icon: "type",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       source: "api",
       outputPath: "src/types/generated.ts" 
@@ -604,7 +604,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Extract Interface",
     description: "Extract interface from implementation",
     icon: "interface",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       filePath: "",
       className: "" 
@@ -617,7 +617,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Refactor Component",
     description: "Refactor React/Solid component",
     icon: "component",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       componentPath: "",
       action: "extract-logic" 
@@ -630,7 +630,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Package Audit",
     description: "Audit npm packages for vulnerabilities",
     icon: "package",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       command: "npm audit",
       fix: false 
@@ -643,7 +643,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Bundle Analyzer",
     description: "Analyze bundle size and composition",
     icon: "package",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       bundler: "vite",
       outputPath: "bundle-report.html" 
@@ -656,7 +656,7 @@ const NODE_DEFINITIONS: NodeDefinition[] = [
     label: "Dead Code Detection",
     description: "Find unused exports and dead code",
     icon: "function",
-    color: "var(--node-typescript, var(--figma-info))",
+    color: "var(--node-typescript, var(--cortex-info))",
     defaultConfig: { 
       pattern: "src/**/*.ts",
       reportOnly: true 
@@ -1041,3 +1041,4 @@ export function NodePalette(props: NodePaletteProps) {
 }
 
 export default NodePalette;
+

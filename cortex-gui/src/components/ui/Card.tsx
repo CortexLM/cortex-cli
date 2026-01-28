@@ -1,11 +1,11 @@
 /**
- * Card - Figma Design System Card Component
- * Uses Figma tokens for consistent styling across the app
+ * Card - Cortex UI Design System Card Component
+ * Uses Cortex UI tokens for consistent styling across the app
  * 
- * Figma specs:
- * - Background: var(--figma-bg-primary) (--figma-bg-primary)
- * - Border: rgba(255,255,255,0.15) (--figma-border-default)
- * - Border radius: 16px (--figma-radius-xl) or 12px (--figma-radius-lg)
+ * Cortex UI specs:
+ * - Background: var(--cortex-bg-primary) (--cortex-bg-primary)
+ * - Border: rgba(255,255,255,0.15) (--cortex-border-default)
+ * - Border radius: 16px (--cortex-radius-xl) or 12px (--cortex-radius-lg)
  */
 import { JSX, splitProps, ParentProps } from "solid-js";
 
@@ -44,37 +44,37 @@ export function Card(props: CardProps) {
 
   const paddingMap: Record<string, string> = {
     none: "0",
-    sm: "var(--figma-space-2)",   // 8px
-    md: "var(--figma-space-3)",   // 12px
-    lg: "var(--figma-space-4)",   // 16px
+    sm: "var(--cortex-space-2)",   // 8px
+    md: "var(--cortex-space-3)",   // 12px
+    lg: "var(--cortex-space-4)",   // 16px
   };
 
   const radiusMap: Record<string, string> = {
-    sm: "var(--figma-radius-sm)",   // 4px
-    md: "var(--figma-radius-md)",   // 8px
-    lg: "var(--figma-radius-lg)",   // 12px
-    xl: "var(--figma-radius-xl)",   // 16px
+    sm: "var(--cortex-radius-sm)",   // 4px
+    md: "var(--cortex-radius-md)",   // 8px
+    lg: "var(--cortex-radius-lg)",   // 12px
+    xl: "var(--cortex-radius-xl)",   // 16px
   };
 
   const baseStyle: JSX.CSSProperties = {
     "border-radius": radiusMap[radius()],
     padding: paddingMap[padding()],
-    transition: "background var(--figma-transition-fast), border-color var(--figma-transition-fast)",
+    transition: "background var(--cortex-transition-fast), border-color var(--cortex-transition-fast)",
   };
 
   const variantStyles: Record<string, JSX.CSSProperties> = {
     default: {
-      background: "var(--figma-bg-primary)",
-      border: "1px solid var(--figma-border-default)",
+      background: "var(--cortex-bg-primary)",
+      border: "1px solid var(--cortex-border-default)",
     },
     elevated: {
-      background: "var(--figma-bg-elevated)",
-      border: "1px solid var(--figma-border-default)",
-      "box-shadow": "var(--figma-elevation-2)",
+      background: "var(--cortex-bg-elevated)",
+      border: "1px solid var(--cortex-border-default)",
+      "box-shadow": "var(--cortex-elevation-2)",
     },
     outlined: {
       background: "transparent",
-      border: "1px solid var(--figma-border-default)",
+      border: "1px solid var(--cortex-border-default)",
     },
     flat: {
       background: "transparent",
@@ -91,16 +91,16 @@ export function Card(props: CardProps) {
 
   const handleMouseEnter = (e: MouseEvent) => {
     if (local.onClick || local.hoverable) {
-      (e.currentTarget as HTMLElement).style.background = "var(--figma-bg-hover)";
-      (e.currentTarget as HTMLElement).style.borderColor = "var(--figma-border-hover)";
+      (e.currentTarget as HTMLElement).style.background = "var(--cortex-bg-hover)";
+      (e.currentTarget as HTMLElement).style.borderColor = "var(--cortex-border-hover)";
     }
   };
 
   const handleMouseLeave = (e: MouseEvent) => {
     if (local.onClick || local.hoverable) {
-      const bg = variantStyles[variant()].background || "var(--figma-bg-primary)";
+      const bg = variantStyles[variant()].background || "var(--cortex-bg-primary)";
       (e.currentTarget as HTMLElement).style.background = bg as string;
-      (e.currentTarget as HTMLElement).style.borderColor = "var(--figma-border-default)";
+      (e.currentTarget as HTMLElement).style.borderColor = "var(--cortex-border-default)";
     }
   };
 
@@ -126,3 +126,5 @@ export function Card(props: CardProps) {
     </div>
   );
 }
+
+

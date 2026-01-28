@@ -15,10 +15,10 @@ import { useDebug, StepInTarget } from "@/context/DebugContext";
 // VS Code-style menu colors
 const MENU_COLORS = {
   background: "var(--ui-panel-bg-lighter)",
-  border: "var(--figma-bg-active)",
-  foreground: "var(--figma-text-primary)",
-  selectionBackground: "var(--figma-bg-active)",
-  selectionForeground: "var(--figma-text-primary)",
+  border: "var(--cortex-bg-active)",
+  foreground: "var(--cortex-text-primary)",
+  selectionBackground: "var(--cortex-bg-active)",
+  selectionForeground: "var(--cortex-text-primary)",
   shadow: "rgba(0, 0, 0, 0.36)",
 };
 
@@ -168,7 +168,7 @@ export function StepInTargetsMenu(props: StepInTargetsMenuProps) {
             "max-width": "400px",
             background: MENU_COLORS.background,
             border: `1px solid ${MENU_COLORS.border}`,
-            "border-radius": "var(--figma-radius-md)",
+            "border-radius": "var(--cortex-radius-md)",
             "box-shadow": `0 2px 8px ${MENU_COLORS.shadow}`,
             "z-index": "2575",
           }}
@@ -328,3 +328,4 @@ export function StepInTargetsMenuGlobal() {
     />
   );
 }
+

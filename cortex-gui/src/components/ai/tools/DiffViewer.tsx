@@ -205,7 +205,7 @@ export function DiffViewer(props: DiffViewerProps) {
                 onClick={() => setViewMode("unified")}
                 style={{
                   padding: "4px 8px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   border: "none",
                   background: viewMode() === "unified" ? "var(--vscode-toolbar-activeBackground)" : "transparent",
                   color: viewMode() === "unified" ? "var(--vscode-foreground)" : "var(--vscode-descriptionForeground)",
@@ -220,7 +220,7 @@ export function DiffViewer(props: DiffViewerProps) {
                 onClick={() => setViewMode("split")}
                 style={{
                   padding: "4px 8px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   border: "none",
                   background: viewMode() === "split" ? "var(--vscode-toolbar-activeBackground)" : "transparent",
                   color: viewMode() === "split" ? "var(--vscode-foreground)" : "var(--vscode-descriptionForeground)",
@@ -256,7 +256,7 @@ export function DiffViewer(props: DiffViewerProps) {
                   "align-items": "center",
                   gap: "4px",
                   padding: "4px 10px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   border: "1px solid var(--vscode-chat-linesRemovedForeground)",
                   background: "transparent",
                   color: "var(--vscode-chat-linesRemovedForeground)",
@@ -277,10 +277,10 @@ export function DiffViewer(props: DiffViewerProps) {
                   "align-items": "center",
                   gap: "4px",
                   padding: "4px 10px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   border: "none",
                   background: "var(--vscode-chat-linesAddedForeground)",
-                  color: "var(--figma-text-primary)",
+                  color: "var(--cortex-text-primary)",
                   cursor: "pointer",
                   "font-size": "var(--vscode-chat-font-size-body-xs)",
                   "font-weight": "500",
@@ -408,7 +408,7 @@ function UnifiedDiffView(props: UnifiedDiffViewProps) {
                       onClick={() => props.onRejectHunk!(hunkState.index)}
                       style={{
                         padding: "2px 6px",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         border: "1px solid var(--vscode-chat-linesRemovedForeground)",
                         background: "transparent",
                         color: "var(--vscode-chat-linesRemovedForeground)",
@@ -425,10 +425,10 @@ function UnifiedDiffView(props: UnifiedDiffViewProps) {
                       onClick={() => props.onAcceptHunk!(hunkState.index)}
                       style={{
                         padding: "2px 6px",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         border: "none",
                         background: "var(--vscode-chat-linesAddedForeground)",
-                        color: "var(--figma-text-primary)",
+                        color: "var(--cortex-text-primary)",
                         cursor: "pointer",
                         "font-size": "10px",
                       }}
@@ -604,7 +604,7 @@ function SplitDiffView(props: SplitDiffViewProps) {
                       onClick={() => props.onRejectHunk!(hunkState.index)}
                       style={{
                         padding: "2px 6px",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         border: "1px solid var(--vscode-chat-linesRemovedForeground)",
                         background: "transparent",
                         color: "var(--vscode-chat-linesRemovedForeground)",
@@ -621,10 +621,10 @@ function SplitDiffView(props: SplitDiffViewProps) {
                       onClick={() => props.onAcceptHunk!(hunkState.index)}
                       style={{
                         padding: "2px 6px",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         border: "none",
                         background: "var(--vscode-chat-linesAddedForeground)",
-                        color: "var(--figma-text-primary)",
+                        color: "var(--cortex-text-primary)",
                         cursor: "pointer",
                         "font-size": "10px",
                       }}
@@ -730,3 +730,4 @@ function SplitDiffView(props: SplitDiffViewProps) {
 }
 
 export default DiffViewer;
+

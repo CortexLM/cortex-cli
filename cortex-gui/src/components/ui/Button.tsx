@@ -1,10 +1,10 @@
 /**
- * Button - Figma Design System Button Component
+ * Button - Cortex UI Design System Button Component
  * 
- * Figma specs:
- * - Primary: var(--figma-accent-primary) bg, var(--figma-accent-text) text
- * - Secondary: transparent bg, var(--figma-text-primary) text, rgba(255,255,255,0.15) border
- * - Border radius: 8px (--figma-radius-md)
+ * Cortex UI specs:
+ * - Primary: var(--cortex-accent-primary) bg, var(--cortex-accent-text) text
+ * - Secondary: transparent bg, var(--cortex-text-primary) text, rgba(255,255,255,0.15) border
+ * - Border radius: 8px (--cortex-radius-md)
  */
 import { JSX, splitProps, Show } from "solid-js";
 
@@ -36,13 +36,13 @@ export function Button(props: ButtonProps) {
     "align-items": "center",
     "justify-content": "center",
     gap: "6px",
-    "font-family": "var(--figma-font-sans)",
-    "font-size": "var(--figma-text-sm)",
+    "font-family": "var(--cortex-font-sans)",
+    "font-size": "var(--cortex-text-sm)",
     "font-weight": "500",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     cursor: local.disabled || local.loading ? "not-allowed" : "pointer",
     opacity: local.disabled ? "0.5" : "1",
-    transition: "all var(--figma-transition-fast)",
+    transition: "all var(--cortex-transition-fast)",
     "white-space": "nowrap",
     "flex-shrink": "0",
   };
@@ -55,23 +55,23 @@ export function Button(props: ButtonProps) {
 
   const variantStyles: Record<string, JSX.CSSProperties> = {
     primary: {
-      background: "var(--figma-accent-primary)",
-      color: "var(--figma-accent-text)",
+      background: "var(--cortex-accent-primary)",
+      color: "var(--cortex-accent-text)",
       border: "none",
     },
     secondary: {
       background: "transparent",
-      color: "var(--figma-text-primary)",
-      border: "1px solid var(--figma-border-default)",
+      color: "var(--cortex-text-primary)",
+      border: "1px solid var(--cortex-border-default)",
     },
     ghost: {
       background: "transparent",
-      color: "var(--figma-text-primary)",
+      color: "var(--cortex-text-primary)",
       border: "none",
     },
     danger: {
-      background: "var(--figma-error)",
-      color: "var(--figma-text-primary)",
+      background: "var(--cortex-error)",
+      color: "var(--cortex-text-primary)",
       border: "none",
     },
   };
@@ -87,11 +87,11 @@ export function Button(props: ButtonProps) {
     if (!local.disabled && !local.loading) {
       const el = e.currentTarget as HTMLElement;
       if (variant() === "primary") {
-        el.style.background = "var(--figma-accent-hover)";
+        el.style.background = "var(--cortex-accent-hover)";
       } else if (variant() === "secondary" || variant() === "ghost") {
-        el.style.background = "var(--figma-bg-hover)";
+        el.style.background = "var(--cortex-bg-hover)";
       } else if (variant() === "danger") {
-        el.style.background = "var(--figma-error-hover)";
+        el.style.background = "var(--cortex-error-hover)";
       }
     }
   };
@@ -105,9 +105,9 @@ export function Button(props: ButtonProps) {
     if (!local.disabled && !local.loading) {
       const el = e.currentTarget as HTMLElement;
       if (variant() === "primary") {
-        el.style.background = "var(--figma-accent-pressed)";
+        el.style.background = "var(--cortex-accent-pressed)";
       } else if (variant() === "secondary" || variant() === "ghost") {
-        el.style.background = "var(--figma-bg-active)";
+        el.style.background = "var(--cortex-bg-active)";
       }
     }
   };
@@ -116,9 +116,9 @@ export function Button(props: ButtonProps) {
     if (!local.disabled && !local.loading) {
       const el = e.currentTarget as HTMLElement;
       if (variant() === "primary") {
-        el.style.background = "var(--figma-accent-hover)";
+        el.style.background = "var(--cortex-accent-hover)";
       } else if (variant() === "secondary" || variant() === "ghost") {
-        el.style.background = "var(--figma-bg-hover)";
+        el.style.background = "var(--cortex-bg-hover)";
       }
     }
   };
@@ -175,3 +175,5 @@ function LoadingSpinner() {
     </svg>
   );
 }
+
+

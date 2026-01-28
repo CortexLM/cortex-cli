@@ -11,11 +11,11 @@ function ExecutionIndicator(props: { count: number | null; status: CellStatus })
   const indicatorColor = () => {
     switch (props.status) {
       case "running":
-        return "var(--figma-warning)";
+        return "var(--cortex-warning)";
       case "success":
-        return "var(--figma-success)";
+        return "var(--cortex-success)";
       case "error":
-        return "var(--figma-error)";
+        return "var(--cortex-error)";
       default:
         return "var(--text-muted)";
     }
@@ -85,8 +85,8 @@ export function REPLCell(props: REPLCellProps) {
       class="repl-cell group"
       style={{
         background: isActive() ? "var(--surface-hover)" : "transparent",
-        "border-left": isActive() ? "2px solid var(--figma-info)" : "2px solid transparent",
-        "border-radius": "var(--figma-radius-sm)",
+        "border-left": isActive() ? "2px solid var(--cortex-info)" : "2px solid transparent",
+        "border-radius": "var(--cortex-radius-sm)",
         padding: "8px",
         "margin-bottom": "8px",
         transition: "all 0.15s ease",
@@ -103,8 +103,8 @@ export function REPLCell(props: REPLCellProps) {
             class="relative"
             style={{
               background: "var(--surface-base)",
-              border: isFocused() ? "1px solid var(--figma-info)" : "1px solid var(--border-base)",
-              "border-radius": "var(--figma-radius-sm)",
+              border: isFocused() ? "1px solid var(--cortex-info)" : "1px solid var(--border-base)",
+              "border-radius": "var(--cortex-radius-sm)",
               overflow: "hidden",
             }}
           >
@@ -155,9 +155,9 @@ export function REPLCell(props: REPLCellProps) {
             title={isRunning() ? "Interrupt (Shift+Enter)" : "Run (Shift+Enter)"}
           >
             <Show when={isRunning()} fallback={
-              <Icon name="play" class="w-4 h-4" style={{ color: "var(--figma-success)" }} />
+              <Icon name="play" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
             }>
-              <Icon name="stop" class="w-4 h-4" style={{ color: "var(--figma-error)" }} />
+              <Icon name="stop" class="w-4 h-4" style={{ color: "var(--cortex-error)" }} />
             </Show>
           </button>
           
@@ -169,7 +169,7 @@ export function REPLCell(props: REPLCellProps) {
             <Show when={copied()} fallback={
               <Icon name="copy" class="w-4 h-4" style={{ color: "var(--text-weak)" }} />
             }>
-              <Icon name="check" class="w-4 h-4" style={{ color: "var(--figma-success)" }} />
+              <Icon name="check" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
             </Show>
           </button>
 
@@ -188,7 +188,7 @@ export function REPLCell(props: REPLCellProps) {
             class="p-1.5 rounded hover:bg-[var(--surface-hover)]"
             title="Delete cell"
           >
-            <Icon name="trash" class="w-4 h-4" style={{ color: "var(--figma-error)" }} />
+            <Icon name="trash" class="w-4 h-4" style={{ color: "var(--cortex-error)" }} />
           </button>
         </div>
       </div>
@@ -203,3 +203,4 @@ export function REPLCell(props: REPLCellProps) {
     </div>
   );
 }
+

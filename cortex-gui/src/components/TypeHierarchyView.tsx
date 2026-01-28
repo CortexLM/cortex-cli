@@ -120,21 +120,21 @@ function getTypeIcon(kind: TypeKind): JSX.Element {
 
   switch (kind) {
     case "class":
-      return <Icon name="box" {...iconProps} style={{ color: "var(--figma-warning)" }} />;
+      return <Icon name="box" {...iconProps} style={{ color: "var(--cortex-warning)" }} />;
     case "abstract":
-      return <Icon name="box" {...iconProps} style={{ color: "var(--figma-warning)", opacity: 0.7 }} />;
+      return <Icon name="box" {...iconProps} style={{ color: "var(--cortex-warning)", opacity: 0.7 }} />;
     case "interface":
-      return <Icon name="font" {...iconProps} style={{ color: "var(--figma-success)" }} />;
+      return <Icon name="font" {...iconProps} style={{ color: "var(--cortex-success)" }} />;
     case "type":
-      return <Icon name="font" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="font" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     case "enum":
-      return <Icon name="hashtag" {...iconProps} style={{ color: "var(--figma-error)" }} />;
+      return <Icon name="hashtag" {...iconProps} style={{ color: "var(--cortex-error)" }} />;
     case "struct":
-      return <Icon name="box" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="box" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     case "trait":
-      return <Icon name="font" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="font" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     case "protocol":
-      return <Icon name="font" {...iconProps} style={{ color: "var(--figma-info)" }} />;
+      return <Icon name="font" {...iconProps} style={{ color: "var(--cortex-info)" }} />;
     default:
       return <Icon name="code" {...iconProps} style={{ color: "var(--text-weak)" }} />;
   }
@@ -819,7 +819,7 @@ function TypeHierarchyNode(props: TypeHierarchyNodeProps) {
                 height: "10px",
                 border: "1.5px solid var(--text-weak)",
                 "border-top-color": "transparent",
-                "border-radius": "var(--figma-radius-full)",
+                "border-radius": "var(--cortex-radius-full)",
               }}
             />
           </Show>
@@ -844,7 +844,7 @@ function TypeHierarchyNode(props: TypeHierarchyNodeProps) {
           {props.direction === "up" ? (
             <Icon name="arrow-up" class="w-3 h-3" style={{ color: "var(--accent-primary)" }} />
           ) : (
-            <Icon name="arrow-down" class="w-3 h-3" style={{ color: "var(--figma-success)" }} />
+            <Icon name="arrow-down" class="w-3 h-3" style={{ color: "var(--cortex-success)" }} />
           )}
         </span>
 
@@ -870,7 +870,7 @@ function TypeHierarchyNode(props: TypeHierarchyNodeProps) {
           style={{
             "font-size": "10px",
             padding: "1px 4px",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             background: "var(--surface-base)",
             color: "var(--text-weak)",
             "margin-left": "auto",
@@ -1360,7 +1360,7 @@ export function TypeHierarchyView() {
                   style={{
                     background:
                       viewMode() === "subtypes" || viewMode() === "both"
-                        ? "var(--figma-success)"
+                        ? "var(--cortex-success)"
                         : "transparent",
                     color:
                       viewMode() === "subtypes" || viewMode() === "both"
@@ -1419,7 +1419,7 @@ export function TypeHierarchyView() {
                     height: "24px",
                     border: "2px solid var(--border-weak)",
                     "border-top-color": "var(--accent-primary)",
-                    "border-radius": "var(--figma-radius-full)",
+                    "border-radius": "var(--cortex-radius-full)",
                   }}
                 />
                 <span
@@ -1537,7 +1537,7 @@ export function TypeHierarchyView() {
                 >
                   <span
                     class="text-xs font-medium uppercase tracking-wide"
-                    style={{ color: "var(--figma-success)" }}
+                    style={{ color: "var(--cortex-success)" }}
                   >
                   <Icon
                       name="arrow-down"
@@ -1610,7 +1610,7 @@ export function TypeHierarchyView() {
                   style={{
                     background: "var(--background-base)",
                     padding: "1px 4px",
-                    "border-radius": "var(--figma-radius-sm)",
+                    "border-radius": "var(--cortex-radius-sm)",
                     "margin-right": "4px",
                   }}
                 >
@@ -1623,7 +1623,7 @@ export function TypeHierarchyView() {
                   style={{
                     background: "var(--background-base)",
                     padding: "1px 4px",
-                    "border-radius": "var(--figma-radius-sm)",
+                    "border-radius": "var(--cortex-radius-sm)",
                     "margin-right": "4px",
                   }}
                 >
@@ -1637,7 +1637,7 @@ export function TypeHierarchyView() {
                 style={{
                   background: "var(--background-base)",
                   padding: "1px 4px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                 }}
               >
                 Ctrl+Shift+H
@@ -1672,3 +1672,4 @@ export function TypeHierarchyView() {
 }
 
 export default TypeHierarchyView;
+

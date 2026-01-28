@@ -50,41 +50,41 @@ interface AnsiStyle {
 }
 
 const ANSI_COLORS: Record<number, string> = {
-  30: "var(--figma-bg-primary)", // Black
-  31: "var(--figma-error)", // Red
-  32: "var(--figma-success)", // Green
-  33: "var(--figma-warning)", // Yellow
-  34: "var(--figma-info)", // Blue
-  35: "var(--figma-info)", // Magenta
-  36: "var(--figma-success)", // Cyan
-  37: "var(--figma-text-primary)", // White
-  90: "var(--figma-text-inactive)", // Bright Black
-  91: "var(--figma-error)", // Bright Red
-  92: "var(--figma-success)", // Bright Green
-  93: "var(--figma-warning)", // Bright Yellow
-  94: "var(--figma-info)", // Bright Blue
-  95: "var(--figma-info)", // Bright Magenta
-  96: "var(--figma-success)", // Bright Cyan
-  97: "var(--figma-text-primary)", // Bright White
+  30: "var(--cortex-bg-primary)", // Black
+  31: "var(--cortex-error)", // Red
+  32: "var(--cortex-success)", // Green
+  33: "var(--cortex-warning)", // Yellow
+  34: "var(--cortex-info)", // Blue
+  35: "var(--cortex-info)", // Magenta
+  36: "var(--cortex-success)", // Cyan
+  37: "var(--cortex-text-primary)", // White
+  90: "var(--cortex-text-inactive)", // Bright Black
+  91: "var(--cortex-error)", // Bright Red
+  92: "var(--cortex-success)", // Bright Green
+  93: "var(--cortex-warning)", // Bright Yellow
+  94: "var(--cortex-info)", // Bright Blue
+  95: "var(--cortex-info)", // Bright Magenta
+  96: "var(--cortex-success)", // Bright Cyan
+  97: "var(--cortex-text-primary)", // Bright White
 };
 
 const ANSI_BG_COLORS: Record<number, string> = {
-  40: "var(--figma-bg-primary)",
-  41: "var(--figma-error)",
-  42: "var(--figma-success)",
-  43: "var(--figma-warning)",
-  44: "var(--figma-info)",
-  45: "var(--figma-info)",
-  46: "var(--figma-success)",
-  47: "var(--figma-text-primary)",
-  100: "var(--figma-text-inactive)",
-  101: "var(--figma-error)",
-  102: "var(--figma-success)",
-  103: "var(--figma-warning)",
-  104: "var(--figma-info)",
-  105: "var(--figma-info)",
-  106: "var(--figma-success)",
-  107: "var(--figma-text-primary)",
+  40: "var(--cortex-bg-primary)",
+  41: "var(--cortex-error)",
+  42: "var(--cortex-success)",
+  43: "var(--cortex-warning)",
+  44: "var(--cortex-info)",
+  45: "var(--cortex-info)",
+  46: "var(--cortex-success)",
+  47: "var(--cortex-text-primary)",
+  100: "var(--cortex-text-inactive)",
+  101: "var(--cortex-error)",
+  102: "var(--cortex-success)",
+  103: "var(--cortex-warning)",
+  104: "var(--cortex-info)",
+  105: "var(--cortex-info)",
+  106: "var(--cortex-success)",
+  107: "var(--cortex-text-primary)",
 };
 
 function parseAnsi(text: string): AnsiSegment[] {
@@ -301,7 +301,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
                   border: "none",
                   color: "var(--vscode-errorForeground)",
                   cursor: "pointer",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                 }}
                 title="Stop execution"
               >
@@ -324,7 +324,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
                 border: "none",
                 color: copied() ? "var(--vscode-chat-linesAddedForeground)" : "var(--vscode-descriptionForeground)",
                 cursor: "pointer",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
               }}
               title={copied() ? "Copied!" : "Copy command and output"}
             >
@@ -349,7 +349,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
                   border: "none",
                   color: "var(--vscode-descriptionForeground)",
                   cursor: "pointer",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                 }}
                 title={collapsed() ? "Expand output" : "Collapse output"}
               >
@@ -447,7 +447,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
                   "justify-content": "center",
                   "min-width": "20px",
                   padding: "2px 6px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "var(--vscode-chat-font-size-body-xs)",
                   "font-weight": "500",
                   background: props.exitCode === 0 ? "rgba(74, 222, 128, 0.15)" : "rgba(248, 113, 113, 0.15)",
@@ -486,7 +486,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
           }
           .terminal-output::-webkit-scrollbar-thumb {
             background: var(--vscode-scrollbarSlider-background);
-            border-radius: var(--figma-radius-sm);
+            border-radius: var(--cortex-radius-sm);
           }
           .terminal-output::-webkit-scrollbar-thumb:hover {
             background: var(--vscode-scrollbarSlider-hoverBackground);
@@ -498,3 +498,4 @@ export function TerminalViewer(props: TerminalViewerProps) {
 }
 
 export default TerminalViewer;
+

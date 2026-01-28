@@ -31,18 +31,18 @@ const PROFILE_ICONS: Record<TerminalProfileIcon, { iconName: string; label: stri
 
 // Available profile colors
 const PROFILE_COLORS = [
-  { hex: "var(--figma-info)", name: "Indigo" },
-  { hex: "var(--figma-success)", name: "Green" },
-  { hex: "var(--figma-warning)", name: "Amber" },
-  { hex: "var(--figma-error)", name: "Red" },
-  { hex: "var(--figma-info)", name: "Violet" },
-  { hex: "var(--figma-info)", name: "Cyan" },
-  { hex: "var(--figma-error)", name: "Pink" },
-  { hex: "var(--figma-success)", name: "Lime" },
-  { hex: "var(--figma-warning)", name: "Orange" },
-  { hex: "var(--figma-info)", name: "Teal" },
-  { hex: "var(--figma-text-inactive)", name: "Slate" },
-  { hex: "var(--figma-info)", name: "Purple" },
+  { hex: "var(--cortex-info)", name: "Indigo" },
+  { hex: "var(--cortex-success)", name: "Green" },
+  { hex: "var(--cortex-warning)", name: "Amber" },
+  { hex: "var(--cortex-error)", name: "Red" },
+  { hex: "var(--cortex-info)", name: "Violet" },
+  { hex: "var(--cortex-info)", name: "Cyan" },
+  { hex: "var(--cortex-error)", name: "Pink" },
+  { hex: "var(--cortex-success)", name: "Lime" },
+  { hex: "var(--cortex-warning)", name: "Orange" },
+  { hex: "var(--cortex-info)", name: "Teal" },
+  { hex: "var(--cortex-text-inactive)", name: "Slate" },
+  { hex: "var(--cortex-info)", name: "Purple" },
 ];
 
 // Available icon types
@@ -83,7 +83,7 @@ function ProfileEditor(props: ProfileEditorProps) {
   const [path, setPath] = createSignal(props.profile?.path ?? "");
   const [args, setArgs] = createSignal(props.profile?.args?.join(" ") ?? "");
   const [icon, setIcon] = createSignal<TerminalProfileIcon>(props.profile?.icon ?? "terminal");
-  const [color, setColor] = createSignal(props.profile?.color ?? "var(--figma-info)");
+  const [color, setColor] = createSignal(props.profile?.color ?? "var(--cortex-info)");
   const [envVars, setEnvVars] = createSignal<Array<{ key: string; value: string }>>(
     props.profile?.env
       ? Object.entries(props.profile.env).map(([key, value]) => ({ key, value }))
@@ -318,7 +318,7 @@ function ProfileEditor(props: ProfileEditorProps) {
                           <Icon name={iconTypeName} class="w-4 h-4" style={{ color: color() }} />
                           <span class="flex-1 text-left">{PROFILE_ICONS[iconType].label}</span>
                           <Show when={icon() === iconType}>
-                            <Icon name="check" class="w-3.5 h-3.5" style={{ color: "var(--figma-success)" }} />
+                            <Icon name="check" class="w-3.5 h-3.5" style={{ color: "var(--cortex-success)" }} />
                           </Show>
                         </button>
                       );
@@ -404,7 +404,7 @@ function ProfileEditor(props: ProfileEditorProps) {
                           setColor(val);
                         }
                       }}
-                      placeholder="var(--figma-accent-text)"
+                      placeholder="var(--cortex-accent-text)"
                       class="flex-1 px-2 py-1 rounded border font-mono text-xs"
                       style={{
                         background: "var(--surface-raised)",
@@ -691,7 +691,7 @@ export function TerminalProfilePicker(props: TerminalProfilePickerProps) {
               <button
                 onClick={() => handleDeleteProfile(profile)}
                 class="p-1 rounded hover:bg-[var(--surface-raised)]"
-                style={{ color: "var(--figma-error)" }}
+                style={{ color: "var(--cortex-error)" }}
                 title="Delete Profile"
               >
                 <Icon name="trash" class="w-3.5 h-3.5" />
@@ -863,3 +863,4 @@ export function TerminalProfilePicker(props: TerminalProfilePickerProps) {
 }
 
 export default TerminalProfilePicker;
+

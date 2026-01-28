@@ -1,12 +1,12 @@
 /**
- * FigmaInput - Pixel-perfect input component for Figma design system
+ * CortexInput - Pixel-perfect input component for Cortex UI Design System
  * Used in chat prompt and other input fields
  */
 
 import { Component, JSX, splitProps, createSignal, Show } from "solid-js";
-import { FigmaIcon } from "./FigmaIcon";
+import { CortexIcon } from "./cortexIcon";
 
-export interface FigmaInputProps {
+export interface CortexInputProps {
   value?: string;
   placeholder?: string;
   onChange?: (value: string) => void;
@@ -33,7 +33,7 @@ const SIZE_SPECS = {
   lg: { height: 48, padding: 16, fontSize: 16, iconSize: 18 },
 };
 
-export const FigmaInput: Component<FigmaInputProps> = (props) => {
+export const CortexInput: Component<CortexInputProps> = (props) => {
   const [local] = splitProps(props, [
     "value",
     "placeholder",
@@ -67,15 +67,15 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
     "min-height": local.multiline ? `${specs().height}px` : undefined,
     padding: `${local.multiline ? specs().padding : 0}px ${specs().padding}px`,
     background: isFocused()
-      ? "var(--figma-input-bg-focus, var(--figma-bg-hover))"
-      : "var(--figma-input-bg, var(--figma-bg-hover))",
+      ? "var(--cortex-input-bg-focus, var(--cortex-bg-hover))"
+      : "var(--cortex-input-bg, var(--cortex-bg-hover))",
     border: local.error
-      ? "1px solid var(--figma-input-border-error, var(--figma-error))"
+      ? "1px solid var(--cortex-input-border-error, var(--cortex-error))"
       : isFocused()
-      ? "1px solid var(--figma-input-border-focus, var(--figma-accent-primary))"
-      : "1px solid var(--figma-input-border, rgba(255,255,255,0.1))",
-    "border-radius": "var(--figma-input-radius, 8px)",
-    transition: "all var(--figma-transition-normal, 150ms ease)",
+      ? "1px solid var(--cortex-input-border-focus, var(--cortex-accent-primary))"
+      : "1px solid var(--cortex-input-border, rgba(255,255,255,0.1))",
+    "border-radius": "var(--cortex-input-radius, 8px)",
+    transition: "all var(--cortex-transition-normal, 150ms ease)",
     opacity: local.disabled ? "0.5" : "1",
     cursor: local.disabled ? "not-allowed" : "text",
     ...local.style,
@@ -87,8 +87,8 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
     background: "transparent",
     border: "none",
     outline: "none",
-    color: "var(--figma-input-text, var(--figma-text-primary))",
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    color: "var(--cortex-input-text, var(--cortex-text-primary))",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": `${specs().fontSize}px`,
     "line-height": local.multiline ? "1.5" : "1",
     resize: local.multiline ? "vertical" : "none",
@@ -96,9 +96,9 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
 
   const iconStyle = (clickable: boolean): JSX.CSSProperties => ({
     "flex-shrink": "0",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     cursor: clickable ? "pointer" : "default",
-    transition: "color var(--figma-transition-fast, 100ms ease)",
+    transition: "color var(--cortex-transition-fast, 100ms ease)",
   });
 
   const handleInput = (e: InputEvent) => {
@@ -126,7 +126,7 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
   return (
     <div class={local.class} style={containerStyle()}>
       <Show when={local.leftIcon}>
-        <FigmaIcon
+        <CortexIcon
           name={local.leftIcon!}
           size={specs().iconSize}
           style={iconStyle(false)}
@@ -162,7 +162,7 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
       )}
 
       <Show when={local.rightIcon}>
-        <FigmaIcon
+        <CortexIcon
           name={local.rightIcon!}
           size={specs().iconSize}
           style={iconStyle(!!local.onRightIconClick)}
@@ -174,16 +174,16 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
 };
 
 /**
- * FigmaPromptInput - Specialized chat prompt input matching Figma design
+ * CortexPromptInput - Specialized chat prompt input matching Figma design
  * Figma node 1579:54517: x:432, y:559, 697×127px
- * - Card background: var(--figma-bg-hover) (visible dark card)
- * - border-radius: var(--figma-radius-xl) (rounded corners)
+ * - Card background: var(--cortex-bg-hover) (visible dark card)
+ * - border-radius: var(--cortex-radius-xl) (rounded corners)
  * - Placeholder: x:456, y:583, 259×14px
  * - Plus/Upload icons: x:456, y:642, 60×24px (24×24 icons)
- * - Send Button: x:1113, y:606, 32×32px (lime var(--figma-accent-primary))
+ * - Send Button: x:1113, y:606, 32×32px (lime var(--cortex-accent-primary))
  * - Model Selector: x:1113, y:670, 171×32px
  */
-export interface FigmaPromptInputProps {
+export interface CortexPromptInputProps {
   value?: string;
   placeholder?: string;
   onChange?: (value: string) => void;
@@ -199,7 +199,7 @@ export interface FigmaPromptInputProps {
   style?: JSX.CSSProperties;
 }
 
-export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
+export const CortexPromptInput: Component<CortexPromptInputProps> = (props) => {
   const [local, others] = splitProps(props, [
     "value",
     "placeholder",
@@ -216,7 +216,7 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     "style",
   ]);
 
-  // Container: Figma node 0:341 - var(--figma-bg-primary) bg, border rgba(255,255,255,0.15), rounded 16px
+  // Container: Figma node 0:341 - var(--cortex-bg-primary) bg, border rgba(255,255,255,0.15), rounded 16px
   const containerStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "flex-direction": "column",
@@ -224,8 +224,8 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     "max-width": "697px",
     "min-width": "345px",
     padding: "24px",
-    background: "var(--figma-bg-primary)", // Figma: Prompt Input Background
-    "border-radius": "var(--figma-radius-xl)",
+    background: "var(--cortex-bg-primary)", // Figma: Prompt Input Background
+    "border-radius": "var(--cortex-radius-xl)",
     border: "1px solid rgba(255, 255, 255, 0.15)",
     gap: "24px",
     ...local.style,
@@ -245,21 +245,21 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     background: "transparent",
     border: "none",
     outline: "none",
-    color: "var(--figma-text-primary, var(--figma-text-primary))",
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    color: "var(--cortex-text-primary, var(--cortex-text-primary))",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "14px",
     "line-height": "14px",
   });
 
-  // Send button: Figma node 0:355 - 32×32px, var(--figma-accent-primary) bg, rounded 16px
+  // Send button: Figma node 0:355 - 32×32px, var(--cortex-accent-primary) bg, rounded 16px
   const sendButtonStyle = (): JSX.CSSProperties => ({
     width: "32px",
     height: "32px",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    background: local.isProcessing ? "var(--figma-error)" : "var(--figma-accent-primary)",
-    "border-radius": "var(--figma-radius-xl)", // Figma: fully rounded
+    background: local.isProcessing ? "var(--cortex-error)" : "var(--cortex-accent-primary)",
+    "border-radius": "var(--cortex-radius-xl)", // Figma: fully rounded
     border: "1px solid rgba(255, 255, 255, 0.16)",
     cursor: "pointer",
     "flex-shrink": "0",
@@ -289,11 +289,11 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     background: "transparent",
     border: "none",
     cursor: "pointer",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
-    transition: "color var(--figma-transition-fast, 100ms ease)",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
+    transition: "color var(--cortex-transition-fast, 100ms ease)",
   });
 
-  // Model selector: Figma node 0:352 - var(--figma-text-inactive) text, 14px
+  // Model selector: Figma node 0:352 - var(--cortex-text-inactive) text, 14px
   const modelSelectorStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "align-items": "center",
@@ -302,7 +302,7 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     background: "transparent",
     border: "none",
     cursor: "pointer",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     "font-family": "'Inter', sans-serif",
     "font-size": "14px",
   });
@@ -354,11 +354,11 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
         <div style={leftActionsStyle()}>
           {/* Plus icon: Figma node 0:345 */}
           <button style={actionButtonStyle()} onClick={local.onPlusClick}>
-            <FigmaIcon name="plus" size={20} color="var(--figma-text-inactive)" />
+            <CortexIcon name="plus" size={20} color="var(--cortex-text-inactive)" />
           </button>
           {/* Upload icon: Figma node 0:346 */}
           <button style={actionButtonStyle()} onClick={local.onUploadClick}>
-            <FigmaIcon name="upload" size={20} color="var(--figma-text-inactive)" />
+            <CortexIcon name="upload" size={20} color="var(--cortex-text-inactive)" />
           </button>
         </div>
 
@@ -371,11 +371,13 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
             style={{ width: "16px", height: "16px" }} 
           />
           <span>{local.modelName || "Claude 3.5 Sonnet"}</span>
-          <FigmaIcon name="chevron-down" size={16} color="var(--figma-text-inactive)" />
+          <CortexIcon name="chevron-down" size={16} color="var(--cortex-text-inactive)" />
         </button>
       </div>
     </div>
   );
 };
 
-export default FigmaInput;
+export default CortexInput;
+
+

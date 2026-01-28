@@ -40,8 +40,8 @@ const styles = {
     display: "flex",
     "flex-direction": "column",
     height: "100%",
-    "background-color": "var(--vscode-editor-background, var(--figma-bg-primary))",
-    color: "var(--vscode-editor-foreground, var(--figma-text-primary))",
+    "background-color": "var(--vscode-editor-background, var(--cortex-bg-primary))",
+    color: "var(--vscode-editor-foreground, var(--cortex-text-primary))",
     "font-family": "var(--vscode-font-family, 'Segoe UI', sans-serif)",
     "font-size": "13px",
   } as JSX.CSSProperties,
@@ -51,7 +51,7 @@ const styles = {
     "align-items": "center",
     gap: "8px",
     padding: "8px 12px",
-    "border-bottom": "1px solid var(--vscode-panel-border, var(--figma-bg-hover))",
+    "border-bottom": "1px solid var(--vscode-panel-border, var(--cortex-bg-hover))",
     "flex-wrap": "wrap",
   } as JSX.CSSProperties,
 
@@ -67,10 +67,10 @@ const styles = {
   searchInput: {
     width: "100%",
     padding: "6px 32px 6px 8px",
-    border: "1px solid var(--vscode-input-border, var(--figma-bg-hover))",
-    "border-radius": "var(--figma-radius-sm)",
-    "background-color": "var(--vscode-input-background, var(--figma-bg-hover))",
-    color: "var(--vscode-input-foreground, var(--figma-text-primary))",
+    border: "1px solid var(--vscode-input-border, var(--cortex-bg-hover))",
+    "border-radius": "var(--cortex-radius-sm)",
+    "background-color": "var(--vscode-input-background, var(--cortex-bg-hover))",
+    color: "var(--vscode-input-foreground, var(--cortex-text-primary))",
     "font-size": "13px",
     outline: "none",
   } as JSX.CSSProperties,
@@ -91,17 +91,17 @@ const styles = {
   filterButton: {
     padding: "4px 8px",
     border: "1px solid transparent",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     "background-color": "transparent",
-    color: "var(--vscode-foreground, var(--figma-text-primary))",
+    color: "var(--vscode-foreground, var(--cortex-text-primary))",
     cursor: "pointer",
     "font-size": "12px",
     transition: "background-color 0.1s",
   } as JSX.CSSProperties,
 
   filterButtonActive: {
-    "background-color": "var(--vscode-button-background, var(--figma-info))",
-    color: "var(--vscode-button-foreground, var(--figma-text-primary))",
+    "background-color": "var(--vscode-button-background, var(--cortex-info))",
+    color: "var(--vscode-button-foreground, var(--cortex-text-primary))",
   } as JSX.CSSProperties,
 
   tableContainer: {
@@ -118,7 +118,7 @@ const styles = {
   tableHeader: {
     position: "sticky",
     top: "0",
-    "background-color": "var(--vscode-editorWidget-background, var(--figma-bg-primary))",
+    "background-color": "var(--vscode-editorWidget-background, var(--cortex-bg-primary))",
     "z-index": "1",
   } as JSX.CSSProperties,
 
@@ -126,7 +126,7 @@ const styles = {
     padding: "8px 12px",
     "text-align": "left",
     "font-weight": "600",
-    "border-bottom": "1px solid var(--vscode-panel-border, var(--figma-bg-hover))",
+    "border-bottom": "1px solid var(--vscode-panel-border, var(--cortex-bg-hover))",
     cursor: "pointer",
     "user-select": "none",
     "white-space": "nowrap",
@@ -159,17 +159,17 @@ const styles = {
   } as JSX.CSSProperties,
 
   trHover: {
-    "background-color": "var(--vscode-list-hoverBackground, var(--figma-bg-hover))",
+    "background-color": "var(--vscode-list-hoverBackground, var(--cortex-bg-hover))",
   } as JSX.CSSProperties,
 
   trSelected: {
-    "background-color": "var(--vscode-list-activeSelectionBackground, var(--figma-bg-active))",
-    color: "var(--vscode-list-activeSelectionForeground, var(--figma-text-primary))",
+    "background-color": "var(--vscode-list-activeSelectionBackground, var(--cortex-bg-active))",
+    color: "var(--vscode-list-activeSelectionForeground, var(--cortex-text-primary))",
   } as JSX.CSSProperties,
 
   td: {
     padding: "6px 12px",
-    "border-bottom": "1px solid var(--vscode-panel-border, var(--figma-bg-hover))",
+    "border-bottom": "1px solid var(--vscode-panel-border, var(--cortex-bg-hover))",
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
@@ -201,15 +201,15 @@ const styles = {
     display: "inline-flex",
     "align-items": "center",
     padding: "2px 6px",
-    "background-color": "var(--vscode-badge-background, var(--figma-bg-active))",
-    color: "var(--vscode-badge-foreground, var(--figma-text-primary))",
-    "border-radius": "var(--figma-radius-sm)",
+    "background-color": "var(--vscode-badge-background, var(--cortex-bg-active))",
+    color: "var(--vscode-badge-foreground, var(--cortex-text-primary))",
+    "border-radius": "var(--cortex-radius-sm)",
     "font-family": "var(--vscode-editor-font-family, monospace)",
     "font-size": "12px",
   } as JSX.CSSProperties,
 
   conflictIndicator: {
-    color: "var(--vscode-errorForeground, var(--figma-error))",
+    color: "var(--vscode-errorForeground, var(--cortex-error))",
     "font-size": "14px",
     cursor: "help",
   } as JSX.CSSProperties,
@@ -222,24 +222,24 @@ const styles = {
 
   sourceBadge: {
     padding: "2px 6px",
-    "border-radius": "var(--figma-radius-lg)",
+    "border-radius": "var(--cortex-radius-lg)",
     "font-size": "11px",
     "text-transform": "capitalize",
   } as JSX.CSSProperties,
 
   sourceBadgeDefault: {
-    "background-color": "var(--vscode-textBlockQuote-background, var(--figma-bg-hover))",
-    color: "var(--vscode-textBlockQuote-border, var(--figma-text-inactive))",
+    "background-color": "var(--vscode-textBlockQuote-background, var(--cortex-bg-hover))",
+    color: "var(--vscode-textBlockQuote-border, var(--cortex-text-inactive))",
   } as JSX.CSSProperties,
 
   sourceBadgeUser: {
-    "background-color": "var(--vscode-gitDecoration-modifiedResourceForeground, var(--figma-warning))",
-    color: "var(--vscode-editor-background, var(--figma-bg-primary))",
+    "background-color": "var(--vscode-gitDecoration-modifiedResourceForeground, var(--cortex-warning))",
+    color: "var(--vscode-editor-background, var(--cortex-bg-primary))",
   } as JSX.CSSProperties,
 
   sourceBadgeExtension: {
-    "background-color": "var(--vscode-gitDecoration-untrackedResourceForeground, var(--figma-success))",
-    color: "var(--vscode-editor-background, var(--figma-bg-primary))",
+    "background-color": "var(--vscode-gitDecoration-untrackedResourceForeground, var(--cortex-success))",
+    color: "var(--vscode-editor-background, var(--cortex-bg-primary))",
   } as JSX.CSSProperties,
 
   whenCell: {
@@ -257,9 +257,9 @@ const styles = {
   actionButton: {
     padding: "4px 8px",
     border: "none",
-    "border-radius": "var(--figma-radius-sm)",
-    "background-color": "var(--vscode-button-secondaryBackground, var(--figma-bg-hover))",
-    color: "var(--vscode-button-secondaryForeground, var(--figma-text-primary))",
+    "border-radius": "var(--cortex-radius-sm)",
+    "background-color": "var(--vscode-button-secondaryBackground, var(--cortex-bg-hover))",
+    color: "var(--vscode-button-secondaryForeground, var(--cortex-text-primary))",
     cursor: "pointer",
     "font-size": "12px",
     display: "flex",
@@ -268,13 +268,13 @@ const styles = {
   } as JSX.CSSProperties,
 
   primaryButton: {
-    "background-color": "var(--vscode-button-background, var(--figma-info))",
-    color: "var(--vscode-button-foreground, var(--figma-text-primary))",
+    "background-color": "var(--vscode-button-background, var(--cortex-info))",
+    color: "var(--vscode-button-foreground, var(--cortex-text-primary))",
   } as JSX.CSSProperties,
 
   dangerButton: {
-    "background-color": "var(--vscode-errorForeground, var(--figma-error))",
-    color: "var(--vscode-editor-background, var(--figma-bg-primary))",
+    "background-color": "var(--vscode-errorForeground, var(--cortex-error))",
+    color: "var(--vscode-editor-background, var(--cortex-bg-primary))",
   } as JSX.CSSProperties,
 
   // Edit Modal Styles
@@ -292,9 +292,9 @@ const styles = {
   } as JSX.CSSProperties,
 
   modal: {
-    "background-color": "var(--vscode-editorWidget-background, var(--figma-bg-primary))",
-    border: "1px solid var(--vscode-editorWidget-border, var(--figma-bg-active))",
-    "border-radius": "var(--figma-radius-sm)",
+    "background-color": "var(--vscode-editorWidget-background, var(--cortex-bg-primary))",
+    border: "1px solid var(--vscode-editorWidget-border, var(--cortex-bg-active))",
+    "border-radius": "var(--cortex-radius-sm)",
     padding: "16px",
     "min-width": "400px",
     "max-width": "600px",
@@ -306,7 +306,7 @@ const styles = {
     "font-weight": "600",
     "margin-bottom": "16px",
     "padding-bottom": "8px",
-    "border-bottom": "1px solid var(--vscode-panel-border, var(--figma-bg-hover))",
+    "border-bottom": "1px solid var(--vscode-panel-border, var(--cortex-bg-hover))",
   } as JSX.CSSProperties,
 
   modalField: {
@@ -323,10 +323,10 @@ const styles = {
   modalInput: {
     width: "100%",
     padding: "6px 8px",
-    border: "1px solid var(--vscode-input-border, var(--figma-bg-hover))",
-    "border-radius": "var(--figma-radius-sm)",
-    "background-color": "var(--vscode-input-background, var(--figma-bg-hover))",
-    color: "var(--vscode-input-foreground, var(--figma-text-primary))",
+    border: "1px solid var(--vscode-input-border, var(--cortex-bg-hover))",
+    "border-radius": "var(--cortex-radius-sm)",
+    "background-color": "var(--vscode-input-background, var(--cortex-bg-hover))",
+    color: "var(--vscode-input-foreground, var(--cortex-text-primary))",
     "font-size": "13px",
     "font-family": "var(--vscode-editor-font-family, monospace)",
     outline: "none",
@@ -340,17 +340,17 @@ const styles = {
     gap: "8px",
     width: "100%",
     padding: "12px",
-    border: "2px dashed var(--vscode-input-border, var(--figma-bg-hover))",
-    "border-radius": "var(--figma-radius-sm)",
-    "background-color": "var(--vscode-input-background, var(--figma-bg-hover))",
-    color: "var(--vscode-input-foreground, var(--figma-text-primary))",
+    border: "2px dashed var(--vscode-input-border, var(--cortex-bg-hover))",
+    "border-radius": "var(--cortex-radius-sm)",
+    "background-color": "var(--vscode-input-background, var(--cortex-bg-hover))",
+    color: "var(--vscode-input-foreground, var(--cortex-text-primary))",
     cursor: "pointer",
     "font-size": "13px",
     transition: "border-color 0.2s, background-color 0.2s",
   } as JSX.CSSProperties,
 
   recordButtonRecording: {
-    "border-color": "var(--vscode-errorForeground, var(--figma-error))",
+    "border-color": "var(--vscode-errorForeground, var(--cortex-error))",
     "background-color": "rgba(244, 135, 113, 0.1)",
   } as JSX.CSSProperties,
 
@@ -365,9 +365,9 @@ const styles = {
 
   recordedKey: {
     padding: "4px 8px",
-    "background-color": "var(--vscode-badge-background, var(--figma-bg-active))",
-    color: "var(--vscode-badge-foreground, var(--figma-text-primary))",
-    "border-radius": "var(--figma-radius-sm)",
+    "background-color": "var(--vscode-badge-background, var(--cortex-bg-active))",
+    color: "var(--vscode-badge-foreground, var(--cortex-text-primary))",
+    "border-radius": "var(--cortex-radius-sm)",
     "font-family": "var(--vscode-editor-font-family, monospace)",
     "font-size": "12px",
   } as JSX.CSSProperties,
@@ -378,7 +378,7 @@ const styles = {
     gap: "8px",
     "margin-top": "16px",
     "padding-top": "12px",
-    "border-top": "1px solid var(--vscode-panel-border, var(--figma-bg-hover))",
+    "border-top": "1px solid var(--vscode-panel-border, var(--cortex-bg-hover))",
   } as JSX.CSSProperties,
 
   conflictWarning: {
@@ -387,11 +387,11 @@ const styles = {
     gap: "8px",
     padding: "8px 12px",
     "background-color": "rgba(244, 135, 113, 0.1)",
-    border: "1px solid var(--vscode-errorForeground, var(--figma-error))",
-    "border-radius": "var(--figma-radius-sm)",
+    border: "1px solid var(--vscode-errorForeground, var(--cortex-error))",
+    "border-radius": "var(--cortex-radius-sm)",
     "margin-top": "8px",
     "font-size": "12px",
-    color: "var(--vscode-errorForeground, var(--figma-error))",
+    color: "var(--vscode-errorForeground, var(--cortex-error))",
   } as JSX.CSSProperties,
 
   emptyState: {
@@ -413,7 +413,7 @@ const styles = {
     "align-items": "center",
     "justify-content": "space-between",
     padding: "6px 12px",
-    "border-top": "1px solid var(--vscode-panel-border, var(--figma-bg-hover))",
+    "border-top": "1px solid var(--vscode-panel-border, var(--cortex-bg-hover))",
     "font-size": "12px",
     opacity: "0.8",
   } as JSX.CSSProperties,
@@ -1015,7 +1015,7 @@ export function KeybindingsEditor() {
         </span>
         <span>
           {conflictsMap().size > 0 && (
-            <span style={{ color: "var(--vscode-errorForeground, var(--figma-error))" }}>
+            <span style={{ color: "var(--vscode-errorForeground, var(--cortex-error))" }}>
               {"\u26A0"} {conflictsMap().size} conflict(s) detected
             </span>
           )}
@@ -1071,8 +1071,8 @@ export function KeybindingsEditor() {
                     style={{
                       width: "8px",
                       height: "8px",
-                      "border-radius": "var(--figma-radius-full)",
-                      "background-color": "var(--vscode-errorForeground, var(--figma-error))",
+                      "border-radius": "var(--cortex-radius-full)",
+                      "background-color": "var(--vscode-errorForeground, var(--cortex-error))",
                       animation: "pulse 1s infinite",
                     }}
                   />
@@ -1161,3 +1161,4 @@ export function KeybindingsEditor() {
 }
 
 export default KeybindingsEditor;
+

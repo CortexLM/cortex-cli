@@ -167,7 +167,7 @@ export function LLMSelector(props: LLMSelectorProps) {
                                 <span class="text-[10px] rounded bg-blue-500/20 px-1 text-blue-400">Vision</span>
                               </Show>
                               <Show when={model.supportsThinking}>
-                                <span class="text-[10px] rounded bg-[var(--figma-info)]/20 px-1 text-[var(--figma-info)]">Thinking</span>
+                                <span class="text-[10px] rounded bg-[var(--cortex-info)]/20 px-1 text-[var(--cortex-info)]">Thinking</span>
                               </Show>
                             </div>
                             <Show when={model.description}>
@@ -227,3 +227,4 @@ export function ModelChip(props: { model?: LLMModel }) {
     </div>
   );
 }
+

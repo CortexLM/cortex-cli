@@ -40,8 +40,8 @@ const MODES: ModeConfig[] = [
     label: "Spec",
     icon: "file-lines",
     description: "Create implementation plans",
-    bgColor: "color-mix(in srgb, var(--figma-info) 15%, transparent)",
-    textColor: "var(--figma-info)",
+    bgColor: "color-mix(in srgb, var(--cortex-info) 15%, transparent)",
+    textColor: "var(--cortex-info)",
   },
 ];
 
@@ -195,3 +195,4 @@ export function ModeIndicator(props: ModeIndicatorProps) {
     </div>
   );
 }
+

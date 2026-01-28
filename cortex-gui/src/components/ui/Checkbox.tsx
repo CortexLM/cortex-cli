@@ -59,7 +59,7 @@ export function Checkbox(props: CheckboxProps) {
     "justify-content": "center",
     width: "18px",
     height: "18px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     border: isChecked() || isIndeterminate()
       ? "none"
       : `1px solid ${focused() ? "var(--border-focus)" : "var(--border-default)"}`,
@@ -68,7 +68,7 @@ export function Checkbox(props: CheckboxProps) {
       : hovered() && !local.disabled
         ? "var(--surface-hover)"
         : "transparent",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "flex-shrink": "0",
     transition: "background 150ms ease, border 150ms ease",
     "box-shadow": focused() ? "0 0 0 2px var(--accent-muted)" : "none",
@@ -153,3 +153,4 @@ export function Checkbox(props: CheckboxProps) {
     </div>
   );
 }
+

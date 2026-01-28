@@ -73,8 +73,8 @@ const SampleButton: Component<{
 }> = (props) => {
   const baseStyles = "inline-flex items-center justify-center rounded-md font-medium transition-colors";
   const variants = {
-    primary: "bg-[var(--figma-info)] text-white hover:bg-[var(--figma-info)]",
-    secondary: "bg-[var(--ui-panel-bg-lighter)] text-white hover:bg-[var(--figma-bg-hover)]",
+    primary: "bg-[var(--cortex-info)] text-white hover:bg-[var(--cortex-info)]",
+    secondary: "bg-[var(--ui-panel-bg-lighter)] text-white hover:bg-[var(--cortex-bg-hover)]",
     ghost: "bg-transparent hover:bg-[var(--ui-panel-bg-lighter)]",
   };
   const sizes = {
@@ -108,8 +108,8 @@ const SampleInput: Component<{
       class="h-10 px-3 rounded-md text-sm transition-colors outline-none"
       style={{
         background: "var(--ui-panel-bg)",
-        border: `1px solid ${props.error ? "var(--figma-error)" : "var(--ui-panel-bg-lighter)"}`,
-        color: "var(--figma-text-primary)",
+        border: `1px solid ${props.error ? "var(--cortex-error)" : "var(--ui-panel-bg-lighter)"}`,
+        color: "var(--cortex-text-primary)",
         opacity: props.disabled ? "0.5" : "1",
       }}
     />
@@ -130,10 +130,10 @@ const SampleCard: Component<{
         "box-shadow": props.elevated ? "0 8px 24px rgba(0,0,0,0.3)" : "none",
       }}
     >
-      <h3 class="text-sm font-semibold" style={{ color: "var(--figma-text-primary)" }}>
+      <h3 class="text-sm font-semibold" style={{ color: "var(--cortex-text-primary)" }}>
         {props.title || "Card Title"}
       </h3>
-      <p class="mt-1 text-xs" style={{ color: "var(--figma-text-inactive)" }}>
+      <p class="mt-1 text-xs" style={{ color: "var(--cortex-text-inactive)" }}>
         {props.description || "Card description goes here."}
       </p>
     </div>
@@ -145,11 +145,11 @@ const SampleBadge: Component<{
   children?: JSX.Element;
 }> = (props) => {
   const colors = {
-    default: { bg: "var(--ui-panel-bg-lighter)", text: "var(--figma-text-primary)" },
-    success: { bg: "rgba(34, 197, 94, 0.15)", text: "var(--figma-success)" },
-    warning: { bg: "rgba(245, 158, 11, 0.15)", text: "var(--figma-warning)" },
-    error: { bg: "rgba(239, 68, 68, 0.15)", text: "var(--figma-error)" },
-    info: { bg: "rgba(59, 130, 246, 0.15)", text: "var(--figma-info)" },
+    default: { bg: "var(--ui-panel-bg-lighter)", text: "var(--cortex-text-primary)" },
+    success: { bg: "rgba(34, 197, 94, 0.15)", text: "var(--cortex-success)" },
+    warning: { bg: "rgba(245, 158, 11, 0.15)", text: "var(--cortex-warning)" },
+    error: { bg: "rgba(239, 68, 68, 0.15)", text: "var(--cortex-error)" },
+    info: { bg: "rgba(59, 130, 246, 0.15)", text: "var(--cortex-info)" },
   };
   const variant = props.variant || "default";
 
@@ -169,10 +169,10 @@ const SampleAlert: Component<{
   message?: string;
 }> = (props) => {
   const colors = {
-    info: { bg: "rgba(59, 130, 246, 0.1)", border: "var(--figma-info)", text: "var(--figma-info)" },
-    success: { bg: "rgba(34, 197, 94, 0.1)", border: "var(--figma-success)", text: "var(--figma-success)" },
-    warning: { bg: "rgba(245, 158, 11, 0.1)", border: "var(--figma-warning)", text: "var(--figma-warning)" },
-    error: { bg: "rgba(239, 68, 68, 0.1)", border: "var(--figma-error)", text: "var(--figma-error)" },
+    info: { bg: "rgba(59, 130, 246, 0.1)", border: "var(--cortex-info)", text: "var(--cortex-info)" },
+    success: { bg: "rgba(34, 197, 94, 0.1)", border: "var(--cortex-success)", text: "var(--cortex-success)" },
+    warning: { bg: "rgba(245, 158, 11, 0.1)", border: "var(--cortex-warning)", text: "var(--cortex-warning)" },
+    error: { bg: "rgba(239, 68, 68, 0.1)", border: "var(--cortex-error)", text: "var(--cortex-error)" },
   };
   const variant = props.variant || "info";
 
@@ -187,7 +187,7 @@ const SampleAlert: Component<{
       <div class="font-medium text-sm" style={{ color: colors[variant].text }}>
         {props.title || "Alert Title"}
       </div>
-      <div class="mt-1 text-xs" style={{ color: "var(--figma-text-inactive)" }}>
+      <div class="mt-1 text-xs" style={{ color: "var(--cortex-text-inactive)" }}>
         {props.message || "This is an alert message."}
       </div>
     </div>
@@ -201,7 +201,7 @@ const SampleAvatar: Component<{
 }> = (props) => {
   const sizes = { sm: 32, md: 40, lg: 56 };
   const size = sizes[props.size || "md"];
-  const statusColors = { online: "var(--figma-success)", offline: "var(--figma-text-inactive)", away: "var(--figma-warning)" };
+  const statusColors = { online: "var(--cortex-success)", offline: "var(--cortex-text-inactive)", away: "var(--cortex-warning)" };
 
   return (
     <div class="relative inline-flex">
@@ -210,8 +210,8 @@ const SampleAvatar: Component<{
         style={{
           width: `${size}px`,
           height: `${size}px`,
-          background: "linear-gradient(135deg, var(--figma-info), var(--figma-info))",
-          color: "var(--figma-text-primary)",
+          background: "linear-gradient(135deg, var(--cortex-info), var(--cortex-info))",
+          color: "var(--cortex-text-primary)",
           "font-size": `${size / 2.5}px`,
         }}
       >
@@ -224,7 +224,7 @@ const SampleAvatar: Component<{
             width: `${size / 4}px`,
             height: `${size / 4}px`,
             background: statusColors[props.status!],
-            "border-color": "var(--figma-bg-secondary)",
+            "border-color": "var(--cortex-bg-secondary)",
             bottom: "0",
             right: "0",
           }}
@@ -248,19 +248,19 @@ const SampleSwitch: Component<{
     >
       <div
         class="relative w-10 h-5 rounded-full transition-colors"
-        style={{ background: isChecked() ? "var(--figma-info)" : "var(--figma-bg-hover)" }}
+        style={{ background: isChecked() ? "var(--cortex-info)" : "var(--cortex-bg-hover)" }}
         onClick={() => !props.disabled && setIsChecked(!isChecked())}
       >
         <div
           class="absolute top-0.5 w-4 h-4 rounded-full transition-transform"
           style={{
-            background: "var(--figma-bg-primary)",
+            background: "var(--cortex-bg-primary)",
             transform: isChecked() ? "translateX(22px)" : "translateX(2px)",
           }}
         />
       </div>
       <Show when={props.label}>
-        <span class="text-sm" style={{ color: "var(--figma-text-primary)" }}>
+        <span class="text-sm" style={{ color: "var(--cortex-text-primary)" }}>
           {props.label}
         </span>
       </Show>
@@ -288,8 +288,8 @@ const SampleTooltip: Component<{
           class="absolute z-50 px-2 py-1 text-xs rounded whitespace-nowrap"
           style={{
             background: "var(--ui-panel-bg)",
-            border: "1px solid var(--figma-bg-hover)",
-            color: "var(--figma-text-primary)",
+            border: "1px solid var(--cortex-bg-hover)",
+            color: "var(--cortex-text-primary)",
             bottom: props.position === "top" ? "calc(100% + 8px)" : undefined,
             top: props.position === "bottom" ? "calc(100% + 8px)" : undefined,
             left: "50%",
@@ -310,10 +310,10 @@ const SampleProgress: Component<{
 }> = (props) => {
   const value = Math.min(100, Math.max(0, props.value || 50));
   const colors = {
-    default: "var(--figma-info)",
-    success: "var(--figma-success)",
-    warning: "var(--figma-warning)",
-    error: "var(--figma-error)",
+    default: "var(--cortex-info)",
+    success: "var(--cortex-success)",
+    warning: "var(--cortex-warning)",
+    error: "var(--cortex-error)",
   };
 
   return (
@@ -331,7 +331,7 @@ const SampleProgress: Component<{
         />
       </div>
       <Show when={props.showLabel}>
-        <div class="mt-1 text-xs text-right" style={{ color: "var(--figma-text-inactive)" }}>
+        <div class="mt-1 text-xs text-right" style={{ color: "var(--cortex-text-inactive)" }}>
           {value}%
         </div>
       </Show>
@@ -346,7 +346,7 @@ const SampleSkeleton: Component<{
 }> = (props) => {
   const variant = props.variant || "text";
   const styles: JSX.CSSProperties = {
-    background: "linear-gradient(90deg, var(--ui-panel-bg-lighter) 25%, var(--figma-bg-hover) 50%, var(--ui-panel-bg-lighter) 75%)",
+    background: "linear-gradient(90deg, var(--ui-panel-bg-lighter) 25%, var(--cortex-bg-hover) 50%, var(--ui-panel-bg-lighter) 75%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s infinite",
   };
@@ -647,15 +647,15 @@ export function ComponentPreview() {
       if (!ctx) return;
 
       // Fill background
-      ctx.fillStyle = isDark() ? "var(--figma-bg-secondary)" : "var(--figma-text-primary)";
+      ctx.fillStyle = isDark() ? "var(--cortex-bg-secondary)" : "var(--cortex-text-primary)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Draw component info
       ctx.scale(2, 2);
-      ctx.fillStyle = isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)";
+      ctx.fillStyle = isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)";
       ctx.font = "14px system-ui";
       ctx.fillText(selectedComponent()?.name || "Component", 20, 30);
-      ctx.fillStyle = isDark() ? "var(--figma-text-inactive)" : "var(--figma-text-inactive)";
+      ctx.fillStyle = isDark() ? "var(--cortex-text-inactive)" : "var(--cortex-text-inactive)";
       ctx.font = "12px system-ui";
       ctx.fillText(new Date().toISOString(), 20, 50);
 
@@ -693,10 +693,10 @@ export function ComponentPreview() {
 
   // Status badge colors
   const statusColors: Record<string, { bg: string; text: string }> = {
-    stable: { bg: "rgba(34, 197, 94, 0.15)", text: "var(--figma-success)" },
-    beta: { bg: "rgba(59, 130, 246, 0.15)", text: "var(--figma-info)" },
-    deprecated: { bg: "rgba(239, 68, 68, 0.15)", text: "var(--figma-error)" },
-    wip: { bg: "rgba(245, 158, 11, 0.15)", text: "var(--figma-warning)" },
+    stable: { bg: "rgba(34, 197, 94, 0.15)", text: "var(--cortex-success)" },
+    beta: { bg: "rgba(59, 130, 246, 0.15)", text: "var(--cortex-info)" },
+    deprecated: { bg: "rgba(239, 68, 68, 0.15)", text: "var(--cortex-error)" },
+    wip: { bg: "rgba(245, 158, 11, 0.15)", text: "var(--cortex-warning)" },
   };
 
   return (
@@ -719,49 +719,49 @@ export function ComponentPreview() {
           <div
             class="flex-1 flex overflow-hidden m-4 rounded-xl"
             style={{
-              background: isDark() ? "var(--figma-bg-secondary)" : "var(--figma-text-primary)",
-              border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+              background: isDark() ? "var(--cortex-bg-secondary)" : "var(--cortex-text-primary)",
+              border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
             }}
           >
             {/* Left sidebar - Component list */}
             <div
               class="w-72 flex flex-col border-r shrink-0"
-              style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
+              style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)" }}
             >
               {/* Header */}
               <div
                 class="h-14 flex items-center justify-between px-4 border-b shrink-0"
-                style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
+                style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)" }}
               >
-                <span class="font-semibold" style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}>
+                <span class="font-semibold" style={{ color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)" }}>
                   Component Preview
                 </span>
                 <button
                   onClick={() => setIsOpen(false)}
                   class="p-1.5 rounded hover:bg-opacity-10 hover:bg-white transition-colors"
-                  style={{ color: isDark() ? "var(--figma-text-inactive)" : "var(--figma-text-inactive)" }}
+                  style={{ color: isDark() ? "var(--cortex-text-inactive)" : "var(--cortex-text-inactive)" }}
                 >
                   <Icon name="xmark" class="w-[18px] h-[18px]" />
                 </button>
               </div>
 
               {/* Search */}
-              <div class="p-3 border-b" style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}>
+              <div class="p-3 border-b" style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)" }}>
                 <div
                   class="flex items-center gap-2 px-3 h-9 rounded-lg"
                   style={{
-                    background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
-                    border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+                    background: isDark() ? "var(--ui-panel-bg)" : "var(--cortex-text-primary)",
+                    border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
                   }}
                 >
-                  <Icon name="magnifying-glass" class="w-3.5 h-3.5" style={{ color: "var(--figma-text-inactive)" }} />
+                  <Icon name="magnifying-glass" class="w-3.5 h-3.5" style={{ color: "var(--cortex-text-inactive)" }} />
                   <input
                     type="text"
                     placeholder="Search components..."
                     value={searchQuery()}
                     onInput={(e) => setSearchQuery(e.currentTarget.value)}
                     class="flex-1 bg-transparent text-sm outline-none"
-                    style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
+                    style={{ color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)" }}
                   />
                 </div>
               </div>
@@ -775,7 +775,7 @@ export function ComponentPreview() {
                       <button
                         onClick={() => toggleCategory(category)}
                         class="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium uppercase tracking-wider rounded hover:bg-opacity-5 hover:bg-white transition-colors"
-                        style={{ color: "var(--figma-text-inactive)" }}
+                        style={{ color: "var(--cortex-text-inactive)" }}
                       >
                         <Show
                           when={expandedCategories().has(category)}
@@ -802,9 +802,9 @@ export function ComponentPreview() {
                                     selectedComponent()?.id === comp.id
                                       ? isDark()
                                         ? "var(--ui-panel-bg)"
-                                        : "var(--figma-text-primary)"
+                                        : "var(--cortex-text-primary)"
                                       : "transparent",
-                                  color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                                  color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                                 }}
                               >
                                 <span class="flex-1 truncate">{comp.name}</span>
@@ -829,7 +829,7 @@ export function ComponentPreview() {
                 </For>
 
                 <Show when={filteredComponents().length === 0}>
-                  <div class="p-4 text-center text-sm" style={{ color: "var(--figma-text-inactive)" }}>
+                  <div class="p-4 text-center text-sm" style={{ color: "var(--cortex-text-inactive)" }}>
                     No components found
                   </div>
                 </Show>
@@ -839,8 +839,8 @@ export function ComponentPreview() {
               <div
                 class="px-4 py-3 text-xs border-t"
                 style={{
-                  color: "var(--figma-text-inactive)",
-                  "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)",
+                  color: "var(--cortex-text-inactive)",
+                  "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)",
                 }}
               >
                 {componentRegistry.length} components • {getCategories().length} categories
@@ -852,15 +852,15 @@ export function ComponentPreview() {
               {/* Toolbar */}
               <div
                 class="h-14 flex items-center justify-between px-4 border-b shrink-0"
-                style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
+                style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)" }}
               >
                 <div class="flex items-center gap-2">
                   {/* Viewport selector */}
                   <div
                     class="flex items-center rounded-lg overflow-hidden"
                     style={{
-                      background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
-                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+                      background: isDark() ? "var(--ui-panel-bg)" : "var(--cortex-text-primary)",
+                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
                     }}
                   >
                     <For each={viewportPresets}>
@@ -873,9 +873,9 @@ export function ComponentPreview() {
                               selectedViewport().name === preset.name
                                 ? isDark()
                                   ? "var(--ui-panel-bg-lighter)"
-                                  : "var(--figma-text-primary)"
+                                  : "var(--cortex-text-primary)"
                                 : "transparent",
-                            color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                            color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                           }}
                           title={preset.name}
                         >
@@ -886,7 +886,7 @@ export function ComponentPreview() {
                   </div>
 
                   <Show when={selectedViewport().width > 0}>
-                    <span class="text-xs" style={{ color: "var(--figma-text-inactive)" }}>
+                    <span class="text-xs" style={{ color: "var(--cortex-text-inactive)" }}>
                       {selectedViewport().width} × {selectedViewport().height}
                     </span>
                   </Show>
@@ -897,16 +897,16 @@ export function ComponentPreview() {
                   <div
                     class="flex items-center rounded-lg overflow-hidden"
                     style={{
-                      background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
-                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+                      background: isDark() ? "var(--ui-panel-bg)" : "var(--cortex-text-primary)",
+                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
                     }}
                   >
                     <button
                       onClick={() => setTheme("light")}
                       class="p-2 transition-colors"
                       style={{
-                        background: theme() === "light" ? (isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)") : "transparent",
-                        color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                        background: theme() === "light" ? (isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)") : "transparent",
+                        color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                       }}
                       title="Light theme"
                     >
@@ -916,8 +916,8 @@ export function ComponentPreview() {
                       onClick={() => setTheme("dark")}
                       class="p-2 transition-colors"
                       style={{
-                        background: theme() === "dark" ? (isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)") : "transparent",
-                        color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                        background: theme() === "dark" ? (isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)") : "transparent",
+                        color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                       }}
                       title="Dark theme"
                     >
@@ -930,9 +930,9 @@ export function ComponentPreview() {
                     onClick={resetProps}
                     class="p-2 rounded-lg transition-colors"
                     style={{
-                      background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
-                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
-                      color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                      background: isDark() ? "var(--ui-panel-bg)" : "var(--cortex-text-primary)",
+                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
+                      color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                     }}
                     title="Reset to defaults"
                   >
@@ -944,9 +944,9 @@ export function ComponentPreview() {
                     onClick={exportSnapshot}
                     class="p-2 rounded-lg transition-colors"
                     style={{
-                      background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
-                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
-                      color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                      background: isDark() ? "var(--ui-panel-bg)" : "var(--cortex-text-primary)",
+                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
+                      color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                     }}
                     title="Export snapshot"
                   >
@@ -964,7 +964,7 @@ export function ComponentPreview() {
                     fallback={
                       <div
                         class="h-full flex flex-col items-center justify-center"
-                        style={{ color: "var(--figma-text-inactive)" }}
+                        style={{ color: "var(--cortex-text-inactive)" }}
                       >
                         <Icon name="eye" class="w-12 h-12 opacity-30 mb-4" />
                         <div class="text-lg font-medium mb-2">Select a component</div>
@@ -979,7 +979,7 @@ export function ComponentPreview() {
                           <div class="flex items-center gap-3 mb-2">
                             <h2
                               class="text-xl font-semibold"
-                              style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
+                              style={{ color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)" }}
                             >
                               {comp().name}
                             </h2>
@@ -996,7 +996,7 @@ export function ComponentPreview() {
                             </Show>
                           </div>
                           <Show when={comp().description}>
-                            <p class="text-sm" style={{ color: "var(--figma-text-inactive)" }}>
+                            <p class="text-sm" style={{ color: "var(--cortex-text-inactive)" }}>
                               {comp().description}
                             </p>
                           </Show>
@@ -1007,8 +1007,8 @@ export function ComponentPreview() {
                           id="component-preview-canvas"
                           class="rounded-xl overflow-hidden"
                           style={{
-                            background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
-                            border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+                            background: isDark() ? "var(--ui-panel-bg)" : "var(--cortex-text-primary)",
+                            border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
                             width:
                               selectedViewport().width > 0
                                 ? `${selectedViewport().width}px`
@@ -1039,7 +1039,7 @@ export function ComponentPreview() {
                           <button
                             onClick={() => setShowCode(!showCode())}
                             class="flex items-center gap-2 text-sm font-medium mb-2"
-                            style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
+                            style={{ color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)" }}
                           >
                             <Icon name="code" class="w-3.5 h-3.5" />
                             Code
@@ -1051,13 +1051,13 @@ export function ComponentPreview() {
                             <div
                               class="relative rounded-lg overflow-hidden"
                               style={{
-                                background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
-                                border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+                                background: isDark() ? "var(--ui-panel-bg)" : "var(--cortex-text-primary)",
+                                border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
                               }}
                             >
                               <pre
                                 class="p-4 text-sm font-mono overflow-x-auto"
-                                style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
+                                style={{ color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)" }}
                               >
                                 {generateCodeSnippet()}
                               </pre>
@@ -1065,13 +1065,13 @@ export function ComponentPreview() {
                                 onClick={copyCode}
                                 class="absolute top-2 right-2 p-2 rounded transition-colors"
                                 style={{
-                                  background: isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)",
-                                  color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                                  background: isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)",
+                                  color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                                 }}
                                 title="Copy code"
                               >
                                 <Show when={copiedCode()} fallback={<Icon name="copy" class="w-3.5 h-3.5" />}>
-                                  <Icon name="check" class="w-3.5 h-3.5" style={{ color: "var(--figma-success)" }} />
+                                  <Icon name="check" class="w-3.5 h-3.5" style={{ color: "var(--cortex-success)" }} />
                                 </Show>
                               </button>
                             </div>
@@ -1086,13 +1086,13 @@ export function ComponentPreview() {
                 <Show when={selectedComponent()?.props?.length}>
                   <div
                     class="w-72 border-l overflow-y-auto shrink-0"
-                    style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
+                    style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)" }}
                   >
                     <div
                       class="px-4 py-3 border-b font-medium text-sm"
                       style={{
-                        "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)",
-                        color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                        "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)",
+                        color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                       }}
                     >
                       Props
@@ -1103,7 +1103,7 @@ export function ComponentPreview() {
                           <div>
                             <label
                               class="block text-xs font-medium mb-1.5"
-                              style={{ color: "var(--figma-text-inactive)" }}
+                              style={{ color: "var(--cortex-text-inactive)" }}
                             >
                               {prop.name}
                               <Show when={prop.description}>
@@ -1122,7 +1122,7 @@ export function ComponentPreview() {
                                 />
                                 <span
                                   class="text-sm"
-                                  style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
+                                  style={{ color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)" }}
                                 >
                                   {componentProps()[prop.name] ? "true" : "false"}
                                 </span>
@@ -1137,9 +1137,9 @@ export function ComponentPreview() {
                                 onInput={(e) => updateProp(prop.name, e.currentTarget.value)}
                                 class="w-full h-8 px-2 text-sm rounded outline-none"
                                 style={{
-                                  background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
-                                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
-                                  color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                                  background: isDark() ? "var(--ui-panel-bg)" : "var(--cortex-text-primary)",
+                                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
+                                  color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                                 }}
                               />
                             </Show>
@@ -1159,7 +1159,7 @@ export function ComponentPreview() {
                                 />
                                 <span
                                   class="text-sm w-10 text-right"
-                                  style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
+                                  style={{ color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)" }}
                                 >
                                   {componentProps()[prop.name] as number}
                                 </span>
@@ -1173,9 +1173,9 @@ export function ComponentPreview() {
                                 onChange={(e) => updateProp(prop.name, e.currentTarget.value)}
                                 class="w-full h-8 px-2 text-sm rounded outline-none cursor-pointer"
                                 style={{
-                                  background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
-                                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
-                                  color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
+                                  background: isDark() ? "var(--ui-panel-bg)" : "var(--cortex-text-primary)",
+                                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--cortex-text-primary)"}`,
+                                  color: isDark() ? "var(--cortex-text-primary)" : "var(--cortex-bg-secondary)",
                                 }}
                               >
                                 <For each={prop.options}>
@@ -1188,7 +1188,7 @@ export function ComponentPreview() {
                             <Show when={prop.type === "color"}>
                               <input
                                 type="color"
-                                value={(componentProps()[prop.name] as string) || "var(--figma-accent-text)"}
+                                value={(componentProps()[prop.name] as string) || "var(--cortex-accent-text)"}
                                 onChange={(e) => updateProp(prop.name, e.currentTarget.value)}
                                 class="w-full h-8 rounded cursor-pointer"
                               />
@@ -1215,3 +1215,4 @@ export function openComponentPreview(): void {
 
 // Export types and registry function
 export type { ComponentMeta, PropDefinition };
+

@@ -101,13 +101,13 @@ export interface LiveMonitorProps {
 // =============================================================================
 
 const STATUS_CONFIG: Record<AgentStatus, { color: string; label: string; variant: "default" | "primary" | "success" | "warning" | "error" }> = {
-  idle: { color: "var(--figma-text-inactive)", label: "Idle", variant: "default" },
-  running: { color: "var(--figma-info)", label: "Running", variant: "primary" },
-  waiting: { color: "var(--figma-warning)", label: "Waiting", variant: "warning" },
-  paused: { color: "var(--figma-info)", label: "Paused", variant: "primary" },
-  completed: { color: "var(--figma-success)", label: "Completed", variant: "success" },
-  failed: { color: "var(--figma-error)", label: "Failed", variant: "error" },
-  cancelled: { color: "var(--figma-text-inactive)", label: "Cancelled", variant: "default" },
+  idle: { color: "var(--cortex-text-inactive)", label: "Idle", variant: "default" },
+  running: { color: "var(--cortex-info)", label: "Running", variant: "primary" },
+  waiting: { color: "var(--cortex-warning)", label: "Waiting", variant: "warning" },
+  paused: { color: "var(--cortex-info)", label: "Paused", variant: "primary" },
+  completed: { color: "var(--cortex-success)", label: "Completed", variant: "success" },
+  failed: { color: "var(--cortex-error)", label: "Failed", variant: "error" },
+  cancelled: { color: "var(--cortex-text-inactive)", label: "Cancelled", variant: "default" },
 };
 
 // =============================================================================
@@ -273,13 +273,13 @@ function AgentCard(props: AgentCardProps) {
   const stepIconStyle = (step: AgentStep): JSX.CSSProperties => ({
     width: "12px",
     height: "12px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     background: step.status === "completed" 
-      ? "var(--figma-success)" 
+      ? "var(--cortex-success)" 
       : step.status === "failed"
-        ? "var(--figma-error)"
+        ? "var(--cortex-error)"
         : step.status === "running"
-          ? "var(--figma-info)"
+          ? "var(--cortex-info)"
           : "var(--jb-border-default)",
     "flex-shrink": "0",
   });
@@ -309,7 +309,7 @@ function AgentCard(props: AgentCardProps) {
           style={{
             width: "8px",
             height: "8px",
-            "border-radius": "var(--figma-radius-full)",
+            "border-radius": "var(--cortex-radius-full)",
             background: statusConfig().color,
             "flex-shrink": "0",
             animation: props.agent.status === "running" ? "pulse 2s infinite" : "none",
@@ -328,7 +328,7 @@ function AgentCard(props: AgentCardProps) {
           <Show when={props.agent.currentActivity}>
             <div style={activityStyle}>
               <Show when={props.agent.currentTool}>
-                <span style={{ color: "var(--figma-success)" }}>[{props.agent.currentTool}]</span>{" "}
+                <span style={{ color: "var(--cortex-success)" }}>[{props.agent.currentTool}]</span>{" "}
               </Show>
               {props.agent.currentActivity}
             </div>
@@ -471,12 +471,12 @@ function AgentCard(props: AgentCardProps) {
               {(step) => (
                 <div style={stepStyle(step)}>
                   <div style={stepIconStyle(step)} />
-                  <span style={{ "font-family": "var(--jb-font-mono)", color: "var(--figma-success)" }}>{step.type}</span>
+                  <span style={{ "font-family": "var(--jb-font-mono)", color: "var(--cortex-success)" }}>{step.type}</span>
                   <span style={{ flex: "1", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
                     {step.name}
                   </span>
                   <Show when={step.status === "running"}>
-                    <span style={{ color: "var(--figma-info)" }}>Running...</span>
+                    <span style={{ color: "var(--cortex-info)" }}>Running...</span>
                   </Show>
                 </div>
               )}
@@ -698,3 +698,4 @@ export function LiveMonitor(props: LiveMonitorProps) {
 }
 
 export default LiveMonitor;
+

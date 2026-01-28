@@ -91,12 +91,12 @@ export interface TemplateGalleryProps {
 // =============================================================================
 
 const CATEGORY_CONFIG: Record<TemplateCategory, { label: string; color: string }> = {
-  "code-quality": { label: "Code Quality", color: "var(--figma-success)" },
-  security: { label: "Security", color: "var(--figma-error)" },
-  documentation: { label: "Documentation", color: "var(--figma-info)" },
-  testing: { label: "Testing", color: "var(--figma-warning)" },
-  devops: { label: "DevOps", color: "var(--figma-info)" },
-  custom: { label: "Custom", color: "var(--figma-text-secondary)" },
+  "code-quality": { label: "Code Quality", color: "var(--cortex-success)" },
+  security: { label: "Security", color: "var(--cortex-error)" },
+  documentation: { label: "Documentation", color: "var(--cortex-info)" },
+  testing: { label: "Testing", color: "var(--cortex-warning)" },
+  devops: { label: "DevOps", color: "var(--cortex-info)" },
+  custom: { label: "Custom", color: "var(--cortex-text-secondary)" },
 };
 
 const COMPLEXITY_CONFIG: Record<TemplateComplexity, { label: string; variant: "success" | "warning" | "error" }> = {
@@ -257,7 +257,7 @@ function TemplateCard(props: TemplateCardProps) {
       <Show when={props.template.isFeatured || props.template.downloads}>
         <div style={{ display: "flex", "align-items": "center", gap: "8px", "font-size": "10px", color: "var(--jb-text-muted-color)", "margin-bottom": "8px" }}>
           <Show when={props.template.isFeatured}>
-            <span style={{ display: "flex", "align-items": "center", gap: "3px", color: "var(--figma-warning)" }}>
+            <span style={{ display: "flex", "align-items": "center", gap: "3px", color: "var(--cortex-warning)" }}>
               <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
                 <path d="M5 0l1.5 3 3.5.5-2.5 2.5.5 3.5L5 7.5 2 9.5l.5-3.5L0 3.5 3.5 3 5 0z" />
               </svg>
@@ -665,3 +665,4 @@ export function TemplateGallery(props: TemplateGalleryProps) {
 }
 
 export default TemplateGallery;
+

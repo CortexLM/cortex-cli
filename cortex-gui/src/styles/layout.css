@@ -959,8 +959,8 @@ html:fullscreen .window-resizer {
 
 /* Active tab - Figma design: NO border, merges with editor */
 .tab.active {
-  background: var(--figma-bg-secondary, #1A1B1F) !important;
-  color: var(--figma-text-primary, #FFFFFF) !important;
+  background: var(--cortex-bg-secondary, #1A1B1F) !important;
+  color: var(--cortex-text-primary, #FFFFFF) !important;
   border-radius: 0;
   border: none !important;
   box-shadow: none;
@@ -1152,3 +1152,4 @@ html:fullscreen .window-resizer {
   border: none !important;
   border-radius: var(--jb-floating-panel-radius, 8px);
 }
+

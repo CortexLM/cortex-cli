@@ -74,7 +74,7 @@ export function NotificationCenterButton(props: NotificationCenterButtonProps) {
             "text-align": "center",
             background: tokens.colors.semantic.primary,
             color: "white",
-            "border-radius": "var(--figma-radius-full)",
+            "border-radius": "var(--cortex-radius-full)",
             "pointer-events": "none",
           }}
         >
@@ -603,7 +603,7 @@ function NotificationItem(props: NotificationItemProps) {
             style={{
               width: "6px",
               height: "6px",
-              "border-radius": "var(--figma-radius-full)",
+              "border-radius": "var(--cortex-radius-full)",
               background: tokens.colors.semantic.primary,
               "flex-shrink": 0,
               "margin-top": "7px",
@@ -616,3 +616,4 @@ function NotificationItem(props: NotificationItemProps) {
 }
 
 export default NotificationCenter;
+

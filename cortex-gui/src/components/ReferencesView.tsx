@@ -122,11 +122,11 @@ function getReferenceKindIcon(kind: ReferenceKind): JSX.Element {
 
   switch (kind) {
     case "write":
-      return <Icon name="pen-to-square" {...iconProps} style={{ color: "var(--figma-warning)" }} title="Write reference" />;
+      return <Icon name="pen-to-square" {...iconProps} style={{ color: "var(--cortex-warning)" }} title="Write reference" />;
     case "declaration":
-      return <Icon name="file" {...iconProps} style={{ color: "var(--figma-success)" }} title="Declaration" />;
+      return <Icon name="file" {...iconProps} style={{ color: "var(--cortex-success)" }} title="Declaration" />;
     case "read":
-      return <Icon name="eye" {...iconProps} style={{ color: "var(--figma-info)" }} title="Read reference" />;
+      return <Icon name="eye" {...iconProps} style={{ color: "var(--cortex-info)" }} title="Read reference" />;
     default:
       return <Icon name="eye" {...iconProps} style={{ color: "var(--text-weak)" }} title="Reference" />;
   }
@@ -145,7 +145,7 @@ function highlightMatch(text: string, start: number, end: number): JSX.Element {
       <span
         style={{ 
           padding: "0 2px",
-          "border-radius": "var(--figma-radius-sm)",
+          "border-radius": "var(--cortex-radius-sm)",
           "font-weight": "500",
           background: "var(--accent-primary)", 
           color: "white" 
@@ -713,7 +713,7 @@ export function ReferencesView() {
         gap: "6px",
         padding: "4px 8px",
         "font-size": "11px",
-        "border-radius": "var(--figma-radius-md)",
+        "border-radius": "var(--cortex-radius-md)",
         transition: "all 0.15s ease",
         border: "none",
         cursor: "pointer",
@@ -730,7 +730,7 @@ export function ReferencesView() {
         style={{ 
           "font-size": "10px",
           padding: "0 4px",
-          "border-radius": "var(--figma-radius-sm)",
+          "border-radius": "var(--cortex-radius-sm)",
           background: "var(--background-base)" 
         }}
       >
@@ -787,7 +787,7 @@ export function ReferencesView() {
                 <button
                   style={{
                     padding: "4px",
-                    "border-radius": "var(--figma-radius-sm)",
+                    "border-radius": "var(--cortex-radius-sm)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -815,7 +815,7 @@ export function ReferencesView() {
                 <button
                   style={{
                     padding: "6px",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -833,7 +833,7 @@ export function ReferencesView() {
                 <button
                   style={{
                     padding: "6px",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     border: "none",
                     background: "transparent",
                     cursor: "pointer",
@@ -850,7 +850,7 @@ export function ReferencesView() {
               <button
                 style={{
                   padding: "6px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   border: "none",
                   background: "transparent",
                   cursor: "pointer",
@@ -915,7 +915,7 @@ export function ReferencesView() {
                           style={{
                             "font-size": "11px",
                             padding: "2px 6px",
-                            "border-radius": "var(--figma-radius-md)",
+                            "border-radius": "var(--cortex-radius-md)",
                             background: "var(--surface-active)",
                             color: "var(--text-weak)",
                           }}
@@ -950,7 +950,7 @@ export function ReferencesView() {
                   gap: "8px",
                   padding: "0 12px",
                   height: "36px",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   background: "var(--background-base)"
                 }}
               >
@@ -984,7 +984,7 @@ export function ReferencesView() {
                       style={{
                         padding: "4px 8px",
                         "font-size": "11px",
-                        "border-radius": "var(--figma-radius-md)",
+                        "border-radius": "var(--cortex-radius-md)",
                         "white-space": "nowrap",
                         transition: "all 0.15s ease",
                         border: "none",
@@ -1010,7 +1010,7 @@ export function ReferencesView() {
                   <KindToggle
                     active={showReadRefs()}
                     onClick={() => setShowReadRefs(!showReadRefs())}
-                    icon={<Icon name="eye" style={{ width: "12px", height: "12px", color: "var(--figma-info)" }} />}
+                    icon={<Icon name="eye" style={{ width: "12px", height: "12px", color: "var(--cortex-info)" }} />}
                     label="Read"
                     count={
                       currentSearch()!.fileGroups.reduce(
@@ -1023,7 +1023,7 @@ export function ReferencesView() {
                   <KindToggle
                     active={showWriteRefs()}
                     onClick={() => setShowWriteRefs(!showWriteRefs())}
-                    icon={<Icon name="pen-to-square" style={{ width: "12px", height: "12px", color: "var(--figma-warning)" }} />}
+                    icon={<Icon name="pen-to-square" style={{ width: "12px", height: "12px", color: "var(--cortex-warning)" }} />}
                     label="Write"
                     count={
                       currentSearch()!.fileGroups.reduce(
@@ -1036,7 +1036,7 @@ export function ReferencesView() {
                   <KindToggle
                     active={showDeclarations()}
                     onClick={() => setShowDeclarations(!showDeclarations())}
-                    icon={<Icon name="file" style={{ width: "12px", height: "12px", color: "var(--figma-success)" }} />}
+                    icon={<Icon name="file" style={{ width: "12px", height: "12px", color: "var(--cortex-success)" }} />}
                     label="Declaration"
                     count={
                       currentSearch()!.fileGroups.reduce(
@@ -1101,7 +1101,7 @@ export function ReferencesView() {
                     <kbd
                       style={{
                         padding: "2px 6px",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         "font-size": "11px",
                         "font-family": "'JetBrains Mono', monospace",
                         background: "var(--surface-active)"
@@ -1210,7 +1210,7 @@ export function ReferencesView() {
                             "margin-left": "auto",
                             "font-size": "10px",
                             padding: "2px 6px",
-                            "border-radius": "var(--figma-radius-md)",
+                            "border-radius": "var(--cortex-radius-md)",
                             "font-family": "'JetBrains Mono', monospace",
                             "flex-shrink": "0",
                             background: "var(--surface-active)",
@@ -1296,7 +1296,7 @@ export function ReferencesView() {
                                     style={{
                                       "flex-shrink": "0",
                                       padding: "4px",
-                                      "border-radius": "var(--figma-radius-sm)",
+                                      "border-radius": "var(--cortex-radius-sm)",
                                       opacity: "0",
                                       transition: "all 0.15s ease",
                                       border: "none",
@@ -1376,3 +1376,4 @@ export function triggerFindReferences(
 export function toggleReferencesView() {
   window.dispatchEvent(new CustomEvent("references:toggle"));
 }
+

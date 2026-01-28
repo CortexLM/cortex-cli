@@ -35,31 +35,31 @@ import { Icon } from "./Icon";
 
 const JB_COLORS = {
   // Container
-  background: "var(--figma-bg-hover, var(--figma-bg-hover))",
-  backgroundHover: "var(--figma-bg-hover, var(--figma-bg-hover))",
-  border: "var(--figma-bg-active)",
+  background: "var(--cortex-bg-hover, var(--cortex-bg-hover))",
+  backgroundHover: "var(--cortex-bg-hover, var(--cortex-bg-hover))",
+  border: "var(--cortex-bg-active)",
   shadow: "0 4px 12px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25)",
   
   // Text
-  foreground: "var(--figma-text-secondary)",
-  foregroundHover: "var(--figma-text-primary, var(--figma-text-primary))",
-  shortcut: "var(--figma-text-inactive)",
-  disabled: "var(--figma-bg-active)",
-  header: "var(--figma-info)",
+  foreground: "var(--cortex-text-secondary)",
+  foregroundHover: "var(--cortex-text-primary, var(--cortex-text-primary))",
+  shortcut: "var(--cortex-text-inactive)",
+  disabled: "var(--cortex-bg-active)",
+  header: "var(--cortex-info)",
   
   // Hover state
-  hoverBg: "var(--figma-bg-hover)",
+  hoverBg: "var(--cortex-bg-hover)",
   
   // Separator
-  separator: "var(--figma-bg-hover)",
+  separator: "var(--cortex-bg-hover)",
   
   // Icon colors
-  iconDefault: "var(--figma-text-inactive)",
-  iconYellow: "var(--figma-warning)",
-  iconBlue: "var(--figma-info)",
-  iconGreen: "var(--figma-success)",
-  iconRed: "var(--figma-error)",
-  iconOrange: "var(--figma-warning)",
+  iconDefault: "var(--cortex-text-inactive)",
+  iconYellow: "var(--cortex-warning)",
+  iconBlue: "var(--cortex-info)",
+  iconGreen: "var(--cortex-success)",
+  iconRed: "var(--cortex-error)",
+  iconOrange: "var(--cortex-warning)",
 } as const;
 
 // =============================================================================
@@ -71,7 +71,7 @@ const JB_STYLES = {
     minWidth: "200px",
     maxWidth: "340px",
     padding: "5px 0",
-    borderRadius: "var(--figma-radius-md)",
+    borderRadius: "var(--cortex-radius-md)",
     fontSize: "13px",
     fontWeight: "450",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
@@ -813,3 +813,4 @@ export const ContextMenuPresets = {
 };
 
 export default ContextMenu;
+

@@ -30,8 +30,8 @@ const ICON_COLORS: Record<NotificationVariant, string> = {
   warning: "var(--cortex-warning)",
   success: "var(--cortex-success)",
   update_available: "var(--jb-border-focus)",
-  collaboration_invite: "var(--figma-info)",
-  mention: "var(--figma-info)",
+  collaboration_invite: "var(--cortex-info)",
+  mention: "var(--cortex-info)",
   build_result: "var(--jb-text-body-color)",
   info: "var(--jb-border-focus)",
 };
@@ -288,3 +288,4 @@ export function Notification(props: NotificationProps) {
 }
 
 export default Notification;
+

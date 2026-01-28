@@ -21,23 +21,23 @@ export function Skeleton(props: SkeletonProps) {
     background: "linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-highlight) 50%, var(--skeleton-base) 100%)",
     "background-size": "200% 100%",
     animation: "shimmer 1.5s ease-in-out infinite",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
   };
 
   // Text skeleton variant
   const textStyle: JSX.CSSProperties = {
     height: "14px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
   };
 
   // Circle skeleton variant (avatar)
   const circleStyle: JSX.CSSProperties = {
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
   };
 
   // Rectangle skeleton variant (card/image)
   const rectangleStyle: JSX.CSSProperties = {
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
   };
 
   // Get variant-specific styles
@@ -90,3 +90,4 @@ export function Skeleton(props: SkeletonProps) {
 }
 
 export default Skeleton;
+

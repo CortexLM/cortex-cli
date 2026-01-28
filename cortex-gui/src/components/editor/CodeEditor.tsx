@@ -1055,9 +1055,9 @@ let coverageDecorations: string[] = [];
 
 /** Coverage decoration colors */
 const COVERAGE_COLORS = {
-  covered: "var(--figma-syntax-function)",    // Green - line is fully covered
-  uncovered: "var(--figma-error)",  // Red - line is not covered
-  partial: "var(--figma-warning)",    // Yellow - line has partial branch coverage
+  covered: "var(--cortex-syntax-function)",    // Green - line is fully covered
+  uncovered: "var(--cortex-error)",  // Red - line is not covered
+  partial: "var(--cortex-warning)",    // Yellow - line has partial branch coverage
 } as const;
 
 /** Coverage glyph margin classes */
@@ -2676,12 +2676,12 @@ function setupLinkedEditing(
       options: {
         className: "linked-editing-range",
         // Use border styling for visual indication
-        borderColor: "var(--figma-info)",
+        borderColor: "var(--cortex-info)",
         // Different styling for current vs matched tag
         inlineClassName: index === 0 ? "linked-editing-current" : "linked-editing-matched",
         // Show in overview ruler
         overviewRuler: {
-          color: "var(--figma-info)80",
+          color: "var(--cortex-info)80",
           position: monaco.editor.OverviewRulerLane.Center,
         },
       },
@@ -5933,8 +5933,8 @@ const commandMap: Record<string, string> = {
       class="flex-1 flex flex-col overflow-hidden relative transition-all duration-300"
       style={{ 
         // Figma design: Editor background must match active tab for seamless fusion
-        background: "var(--figma-bg-secondary, var(--figma-bg-primary))",
-        "box-shadow": agentActive() ? "inset 0 0 0 2px var(--figma-warning)" : "none", // Orange border when agent is active
+        background: "var(--cortex-bg-secondary, var(--cortex-bg-primary))",
+        "box-shadow": agentActive() ? "inset 0 0 0 2px var(--cortex-warning)" : "none", // Orange border when agent is active
       }}
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
@@ -5947,8 +5947,8 @@ const commandMap: Record<string, string> = {
           class="absolute inset-0 pointer-events-none z-50 animate-pulse"
           style={{
             "box-shadow": "inset 0 0 20px rgba(249, 115, 22, 0.3)",
-            "border": "2px solid var(--jb-color-warning, var(--figma-warning))",
-            "border-radius": "var(--figma-radius-sm)",
+            "border": "2px solid var(--jb-color-warning, var(--cortex-warning))",
+            "border-radius": "var(--cortex-radius-sm)",
           }}
         />
       </Show>
@@ -5958,15 +5958,15 @@ const commandMap: Record<string, string> = {
           class="absolute inset-0 pointer-events-none z-40 flex items-center justify-center"
           style={{
             "background": "rgba(99, 102, 241, 0.15)",
-            "border": "2px dashed var(--jb-border-focus, var(--figma-info))",
-            "border-radius": "var(--figma-radius-sm)",
+            "border": "2px dashed var(--jb-border-focus, var(--cortex-info))",
+            "border-radius": "var(--cortex-radius-sm)",
           }}
         >
           <div 
             class="px-4 py-2 rounded-lg"
             style={{
               "background": "var(--jb-panel)",
-              "border": "1px solid var(--jb-border-focus, var(--figma-info))",
+              "border": "1px solid var(--jb-border-focus, var(--cortex-info))",
               "color": "var(--jb-text-body-color)",
               "font-size": "var(--jb-text-body-size, 14px)",
             }}
@@ -6142,3 +6142,4 @@ const commandMap: Record<string, string> = {
     </div>
   );
 }
+

@@ -44,7 +44,7 @@ export function PasswordPrompt(props: PasswordPromptProps) {
     height: "64px",
     margin: "0 auto 16px",
     background: "var(--surface-hover)",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     color: "var(--text-muted)",
   };
 
@@ -109,3 +109,4 @@ export function PasswordPrompt(props: PasswordPromptProps) {
     </div>
   );
 }
+

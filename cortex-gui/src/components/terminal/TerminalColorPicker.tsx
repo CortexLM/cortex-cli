@@ -15,7 +15,7 @@
  * Usage:
  *   <TerminalColorPicker
  *     open={showColorPicker()}
- *     currentColor="var(--figma-info)"
+ *     currentColor="var(--cortex-info)"
  *     onColorSelect={(color) => handleColorChange(color)}
  *     onCancel={() => setShowColorPicker(false)}
  *   />
@@ -35,14 +35,14 @@ import { Icon } from "../ui/Icon";
 
 /** Preset terminal tab colors matching VS Code defaults */
 export const PRESET_COLORS = [
-  { name: "Red", hex: "var(--figma-error)" },
-  { name: "Orange", hex: "var(--figma-warning)" },
-  { name: "Yellow", hex: "var(--figma-warning)" },
-  { name: "Green", hex: "var(--figma-success)" },
-  { name: "Cyan", hex: "var(--figma-info)" },
-  { name: "Blue", hex: "var(--figma-info)" },
-  { name: "Purple", hex: "var(--figma-info)" },
-  { name: "Pink", hex: "var(--figma-error)" },
+  { name: "Red", hex: "var(--cortex-error)" },
+  { name: "Orange", hex: "var(--cortex-warning)" },
+  { name: "Yellow", hex: "var(--cortex-warning)" },
+  { name: "Green", hex: "var(--cortex-success)" },
+  { name: "Cyan", hex: "var(--cortex-info)" },
+  { name: "Blue", hex: "var(--cortex-info)" },
+  { name: "Purple", hex: "var(--cortex-info)" },
+  { name: "Pink", hex: "var(--cortex-error)" },
 ];
 
 // =============================================================================
@@ -122,7 +122,7 @@ export function TerminalColorPicker(props: TerminalColorPickerProps) {
       setSelectedColor(normalizeHexColor(colorToCheck));
       setCustomError(undefined);
     } else {
-      setCustomError("Invalid hex color (e.g., var(--figma-warning))");
+      setCustomError("Invalid hex color (e.g., var(--cortex-warning))");
     }
   };
 
@@ -234,7 +234,7 @@ export function TerminalColorPicker(props: TerminalColorPickerProps) {
         label="Custom color (hex)"
         value={customColor()}
         onInput={handleCustomInput}
-        placeholder="var(--figma-warning)"
+        placeholder="var(--cortex-warning)"
         error={customError()}
         style={{ width: "100%" }}
       />
@@ -251,3 +251,4 @@ export function TerminalColorPicker(props: TerminalColorPickerProps) {
 }
 
 export default TerminalColorPicker;
+

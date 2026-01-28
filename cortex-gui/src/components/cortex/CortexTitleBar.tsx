@@ -1,5 +1,5 @@
 /**
- * FigmaTitleBar - Pixel-perfect title bar matching Figma design
+ * CortexTitleBar - Pixel-perfect title bar matching Figma design
  * Dimensions: Full width × 53px height (per Figma node 0:138)
  * 
  * Elements (Figma exact positions):
@@ -13,9 +13,9 @@
  */
 
 import { Component, JSX, splitProps, Show, createSignal, For } from "solid-js";
-import { FigmaIcon, FigmaModeToggle, FigmaThemeToggle, FigmaTooltip } from "./primitives";
+import { CortexIcon, CortexModeToggle, CortexThemeToggle, CortexTooltip } from "./primitives";
 
-export interface FigmaTitleBarProps {
+export interface CortexTitleBarProps {
   appName?: string;
   currentPage?: string;
   isDraft?: boolean;
@@ -117,19 +117,19 @@ const CortexLogo: Component<{ size?: number }> = (props) => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <path d="M22.5293 13.416L26.9454 13.4167L32.0016 22.1533H27.5855L22.5293 13.416Z" fill="var(--figma-accent-primary)"/>
-      <path d="M19.2225 17.5391L21.4295 13.7241L26.4863 22.4613L24.2786 26.2764L19.2225 17.5391Z" fill="var(--figma-accent-primary)"/>
-      <path d="M19.2225 27.3857L21.4316 23.5707L23.6386 27.3843L21.4309 31.1993L19.2225 27.3857Z" fill="var(--figma-accent-primary)"/>
-      <path d="M26.6635 31.997L31.7203 23.2598H27.3049L22.248 31.997H26.6635Z" fill="var(--figma-accent-primary)"/>
-      <path d="M8.00781 17.8477H12.4218L17.4787 26.5849L13.0626 26.5842L8.00781 17.8477Z" fill="var(--figma-accent-primary)"/>
-      <path d="M13.5195 17.5403L15.7272 13.7246L20.7834 22.4619L18.575 26.2769L13.5195 17.5403Z" fill="var(--figma-accent-primary)"/>
-      <path d="M16.3691 12.6178L18.5768 8.80273L20.7853 12.6164L18.5776 16.4314L16.3691 12.6178Z" fill="var(--figma-accent-primary)"/>
-      <path d="M13.3426 8.00195L8.28711 16.7399L12.7011 16.7385L17.758 8.00195H13.3426Z" fill="var(--figma-accent-primary)"/>
+      <path d="M22.5293 13.416L26.9454 13.4167L32.0016 22.1533H27.5855L22.5293 13.416Z" fill="var(--cortex-accent-primary)"/>
+      <path d="M19.2225 17.5391L21.4295 13.7241L26.4863 22.4613L24.2786 26.2764L19.2225 17.5391Z" fill="var(--cortex-accent-primary)"/>
+      <path d="M19.2225 27.3857L21.4316 23.5707L23.6386 27.3843L21.4309 31.1993L19.2225 27.3857Z" fill="var(--cortex-accent-primary)"/>
+      <path d="M26.6635 31.997L31.7203 23.2598H27.3049L22.248 31.997H26.6635Z" fill="var(--cortex-accent-primary)"/>
+      <path d="M8.00781 17.8477H12.4218L17.4787 26.5849L13.0626 26.5842L8.00781 17.8477Z" fill="var(--cortex-accent-primary)"/>
+      <path d="M13.5195 17.5403L15.7272 13.7246L20.7834 22.4619L18.575 26.2769L13.5195 17.5403Z" fill="var(--cortex-accent-primary)"/>
+      <path d="M16.3691 12.6178L18.5768 8.80273L20.7853 12.6164L18.5776 16.4314L16.3691 12.6178Z" fill="var(--cortex-accent-primary)"/>
+      <path d="M13.3426 8.00195L8.28711 16.7399L12.7011 16.7385L17.758 8.00195H13.3426Z" fill="var(--cortex-accent-primary)"/>
     </svg>
   );
 };
 
-export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
+export const CortexTitleBar: Component<CortexTitleBarProps> = (props) => {
   const [local, others] = splitProps(props, [
     "appName",
     "currentPage",
@@ -181,7 +181,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     "align-items": "center",
     width: "100%",
     height: "40px",
-    background: "var(--figma-bg-primary)",
+    background: "var(--cortex-bg-primary)",
     position: "relative",
     "-webkit-app-region": "drag",
     "user-select": "none",
@@ -222,16 +222,16 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
   });
 
   const breadcrumbTextStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "13px",
     "line-height": "13px",
-    color: "var(--figma-text-secondary, var(--figma-text-secondary))",
+    color: "var(--cortex-text-secondary, var(--cortex-text-secondary))",
   });
 
   const separatorStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "16px",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     margin: "0 4px",
   });
 
@@ -242,17 +242,17 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     gap: "2px",
     height: "20px",
     padding: "2px 8px",
-    background: "var(--figma-accent-primary, var(--figma-accent-primary))",
-    "border-radius": "var(--figma-radius-sm, 4px)",
+    background: "var(--cortex-accent-primary, var(--cortex-accent-primary))",
+    "border-radius": "var(--cortex-radius-sm, 4px)",
     "margin-left": "8px",
     "-webkit-app-region": "no-drag",
     cursor: "pointer",
   });
 
   const draftTextStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "12px",
-    color: "var(--figma-bg-secondary)",
+    color: "var(--cortex-bg-secondary)",
   });
 
   // Hamburger menu button - compact
@@ -266,7 +266,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     background: isMenuHovered() ? "rgba(255,255,255,0.05)" : "transparent",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     border: "none",
     cursor: "pointer",
     "-webkit-app-region": "no-drag",
@@ -288,7 +288,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     top: "0",
     width: "1px",
     height: "40px",
-    background: "var(--figma-border-default, rgba(255,255,255,0.1))",
+    background: "var(--cortex-border-default, rgba(255,255,255,0.1))",
   });
 
   // Window controls - Figma exact: 3 buttons × 56px = 168px
@@ -310,14 +310,14 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     background: isClose && isCloseHovered()
-      ? "var(--figma-error, var(--figma-error))"
+      ? "var(--cortex-error, var(--cortex-error))"
       : "transparent",
     border: "none",
     cursor: "pointer",
     color: isClose && isCloseHovered()
-      ? "var(--figma-text-primary)"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
-    transition: "all var(--figma-transition-fast, 100ms ease)",
+      ? "var(--cortex-text-primary)"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
+    transition: "all var(--cortex-transition-fast, 100ms ease)",
   });
 
   // Bottom horizontal separator - Line 1216: x:8, y:53 (at bottom of 53px header)
@@ -327,7 +327,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     bottom: "0",
     width: "calc(100% - 8px)",
     height: "1px",
-    background: "var(--figma-border-default, rgba(255,255,255,0.1))",
+    background: "var(--cortex-border-default, rgba(255,255,255,0.1))",
   });
 
 
@@ -341,7 +341,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
 
       {/* Mode Toggle (Vibe/IDE) */}
       <div style={modeToggleContainerStyle()}>
-        <FigmaModeToggle
+        <CortexModeToggle
           mode={local.mode || "vibe"}
           onChange={local.onModeChange}
         />
@@ -353,16 +353,16 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
         fallback={
           <>
             {/* Hamburger Menu - Click to expand inline menus */}
-            <FigmaTooltip content="Menu" position="bottom">
+            <CortexTooltip content="Menu" position="bottom">
               <button
                 style={hamburgerStyle()}
                 onClick={local.onMenuToggle}
                 onMouseEnter={() => setIsMenuHovered(true)}
                 onMouseLeave={() => setIsMenuHovered(false)}
               >
-                <FigmaIcon name="menu" size={20} color="var(--figma-text-muted, var(--figma-text-inactive))" />
+                <CortexIcon name="menu" size={20} color="var(--cortex-text-muted, var(--cortex-text-inactive))" />
               </button>
-            </FigmaTooltip>
+            </CortexTooltip>
 
             {/* Breadcrumbs */}
             <div style={breadcrumbContainerStyle()}>
@@ -378,7 +378,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
               <Show when={local.isDraft !== false}>
                 <div style={draftBadgeStyle()}>
                   <span style={draftTextStyle()}>Draft</span>
-                  <FigmaIcon name="chevron-down" size={16} color="var(--figma-bg-secondary)" />
+                  <CortexIcon name="chevron-down" size={16} color="var(--cortex-bg-secondary)" />
                 </div>
               </Show>
             </div>
@@ -405,16 +405,16 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
                     height: "28px",
                     padding: "0 12px",
                     "font-size": "13px",
-                    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+                    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
                     "font-weight": "400",
                     color: local.activeMenu === label 
-                      ? "var(--figma-accent-primary, var(--figma-accent-primary))" 
-                      : "var(--figma-text-secondary, var(--figma-text-secondary))",
+                      ? "var(--cortex-accent-primary, var(--cortex-accent-primary))" 
+                      : "var(--cortex-text-secondary, var(--cortex-text-secondary))",
                     background: local.activeMenu === label 
                       ? "rgba(191, 255, 0, 0.1)" 
                       : "transparent",
                     border: "none",
-                    "border-radius": "var(--figma-radius-md)",
+                    "border-radius": "var(--cortex-radius-md)",
                     cursor: "pointer",
                     transition: "all 100ms ease",
                     "white-space": "nowrap",
@@ -432,8 +432,8 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
                       left: "0",
                       "padding-top": "8px",
                       "max-width": "280px",
-                      background: "var(--figma-bg-primary)",
-                      "border-radius": "var(--figma-radius-md)",
+                      background: "var(--cortex-bg-primary)",
+                      "border-radius": "var(--cortex-radius-md)",
                       border: "1px solid rgba(255,255,255,0.1)",
                       padding: "6px 0",
                       "box-shadow": "0 8px 32px rgba(0,0,0,0.5)",
@@ -464,23 +464,23 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
                               border: "none",
                               cursor: "pointer",
                               "font-size": "13px",
-                              "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-                              color: "var(--figma-text-secondary, var(--figma-text-secondary))",
+                              "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
+                              color: "var(--cortex-text-secondary, var(--cortex-text-secondary))",
                               "text-align": "left",
                             }}
                             onMouseEnter={(e) => {
                               (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
-                              (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, var(--figma-text-primary))";
+                              (e.currentTarget as HTMLElement).style.color = "var(--cortex-text-primary, var(--cortex-text-primary))";
                             }}
                             onMouseLeave={(e) => {
                               (e.currentTarget as HTMLElement).style.background = "transparent";
-                              (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, var(--figma-text-secondary))";
+                              (e.currentTarget as HTMLElement).style.color = "var(--cortex-text-secondary, var(--cortex-text-secondary))";
                             }}
                           >
                             <span>{item.label}</span>
                             <Show when={item.shortcut}>
                               <span style={{ 
-                                color: "var(--figma-text-muted, var(--figma-text-inactive))", 
+                                color: "var(--cortex-text-muted, var(--cortex-text-inactive))", 
                                 "font-size": "12px",
                                 "margin-left": "24px",
                               }}>
@@ -515,7 +515,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
 
       {/* Theme Toggle */}
       <div style={themeToggleContainerStyle()}>
-        <FigmaThemeToggle
+        <CortexThemeToggle
           isDark={local.isDarkMode ?? true}
           onChange={local.onThemeChange}
         />
@@ -527,70 +527,70 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
       {/* Window Controls - 168px wide (3 × 56px) */}
       <div style={windowControlsStyle()}>
         {/* Minimize - 56×53px with 24×24px icon */}
-        <FigmaTooltip content="Minimize" position="bottom">
+        <CortexTooltip content="Minimize" position="bottom">
           <button
             style={windowButtonStyle()}
             onClick={local.onMinimize}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.background = "var(--figma-bg-hover, rgba(255,255,255,0.05))";
+              (e.currentTarget as HTMLElement).style.background = "var(--cortex-bg-hover, rgba(255,255,255,0.05))";
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-primary)";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--cortex-text-primary)";
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.background = "transparent";
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-inactive)";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--cortex-text-inactive)";
             }}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M6 12H18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-        </FigmaTooltip>
+        </CortexTooltip>
 
         {/* Maximize - Figma: padding 16px, icon 24×24 */}
-        <FigmaTooltip content="Maximize" position="bottom">
+        <CortexTooltip content="Maximize" position="bottom">
           <button
             style={windowButtonStyle()}
             onClick={local.onMaximize}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.background = "var(--figma-bg-hover, rgba(255,255,255,0.05))";
+              (e.currentTarget as HTMLElement).style.background = "var(--cortex-bg-hover, rgba(255,255,255,0.05))";
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-primary)";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--cortex-text-primary)";
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.background = "transparent";
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-inactive)";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--cortex-text-inactive)";
             }}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M8.5 5H14.0222C15.7646 5 16.6358 5 17.3013 5.33909C17.8867 5.63736 18.3626 6.1133 18.6609 6.6987C19 7.3642 19 8.23539 19 9.97778V15.5M7.48889 19H13.7889C14.6601 19 15.0957 19 15.4284 18.8305C15.7211 18.6813 15.9591 18.4433 16.1082 18.1507C16.2778 17.8179 16.2778 17.3823 16.2778 16.5111V10.2111C16.2778 9.33992 16.2778 8.90432 16.1082 8.57157C15.9591 8.27887 15.7211 8.0409 15.4284 7.89177C15.0957 7.72222 14.6601 7.72222 13.7889 7.72222H7.48889C6.6177 7.72222 6.1821 7.72222 5.84935 7.89177C5.55665 8.0409 5.31868 8.27887 5.16955 8.57157C5 8.90432 5 9.33992 5 10.2111V16.5111C5 17.3823 5 17.8179 5.16955 18.1507C5.31868 18.4433 5.55665 18.6813 5.84935 18.8305C6.1821 19 6.6177 19 7.48889 19Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-        </FigmaTooltip>
+        </CortexTooltip>
 
         {/* Close - Figma: padding 16px, icon 24×24 */}
-        <FigmaTooltip content="Close" position="bottom">
+        <CortexTooltip content="Close" position="bottom">
           <button
             style={windowButtonStyle(true)}
             onClick={local.onClose}
             onMouseEnter={(e) => {
               setIsCloseHovered(true);
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-primary)";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--cortex-text-primary)";
             }}
             onMouseLeave={(e) => {
               setIsCloseHovered(false);
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-inactive)";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--cortex-text-inactive)";
             }}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-        </FigmaTooltip>
+        </CortexTooltip>
       </div>
 
       {/* Bottom Separator */}
@@ -599,4 +599,6 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
   );
 };
 
-export default FigmaTitleBar;
+export default CortexTitleBar;
+
+

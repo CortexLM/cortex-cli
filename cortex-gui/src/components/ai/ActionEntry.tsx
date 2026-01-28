@@ -175,7 +175,7 @@ function getActionColor(type: AgentActionType): string {
       return "var(--vscode-chat-linesRemovedForeground)";
     case "terminal_command":
     case "terminal_output":
-      return "var(--vscode-terminal-ansiCyan, var(--figma-info))";
+      return "var(--vscode-terminal-ansiCyan, var(--cortex-info))";
     case "thinking":
       return "var(--vscode-notificationsInfoIcon-foreground)";
     case "tool_start":
@@ -400,3 +400,4 @@ export function ActionEntry(props: ActionEntryProps) {
 }
 
 export default ActionEntry;
+

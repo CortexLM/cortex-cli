@@ -177,7 +177,7 @@ function SettingsTreeItem(props: {
             "text-align": "left",
             "gap": "8px",
             "height": "32px",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             "margin-bottom": "2px",
             "justify-content": "flex-start",
           }}
@@ -262,7 +262,7 @@ function SettingSourceBadge(props: { source: SettingSource; hasOverride?: boolea
     if (props.source === "workspace") {
       return {
         background: "rgba(168, 85, 247, 0.2)",
-        color: "var(--figma-info)",
+        color: "var(--cortex-info)",
         border: "1px solid rgba(168, 85, 247, 0.3)",
       };
     }
@@ -690,7 +690,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     "font-size": "var(--jb-text-muted-size)",
                     "font-weight": "500",
                     opacity: hasWorkspace() ? "1" : "0.5",
-                    background: settingsScope() === "workspace" ? "var(--figma-info)" : "transparent",
+                    background: settingsScope() === "workspace" ? "var(--cortex-info)" : "transparent",
                     color: settingsScope() === "workspace" ? "#fff" : "var(--jb-text-muted-color)",
                   }}
                   title={hasWorkspace() 
@@ -714,7 +714,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       "border-radius": "var(--jb-radius-sm)",
                       "font-size": "var(--jb-text-muted-size)",
                       "font-weight": "500",
-                      background: settingsScope() === "folder" ? "var(--figma-success)" : "transparent",
+                      background: settingsScope() === "folder" ? "var(--cortex-success)" : "transparent",
                       color: settingsScope() === "folder" ? "#fff" : "var(--jb-text-muted-color)",
                     }}
                     title="Folder Settings ({folder}/.cortex/settings.json)"
@@ -737,7 +737,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     padding: "4px 12px",
                     "font-size": "var(--jb-text-muted-size)",
                     "font-weight": "500",
-                    color: "var(--figma-success)",
+                    color: "var(--cortex-success)",
                   }}
                 >
                   <For each={workspaceFolders()}>
@@ -807,7 +807,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 icon={showJsonView() ? <Icon name="gear" style={{ width: "14px", height: "14px" }} /> : <Icon name="file-lines" style={{ width: "14px", height: "14px" }} />}
                 style={showJsonView() ? {
                   background: "rgba(234, 179, 8, 0.2)",
-                  color: "var(--figma-warning)",
+                  color: "var(--cortex-warning)",
                   border: "1px solid rgba(234, 179, 8, 0.3)",
                 } : {}}
                 title={showJsonView() ? "Switch to GUI Settings" : "Open Settings (JSON)"}
@@ -841,8 +841,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
               "border-bottom": "1px solid rgba(168, 85, 247, 0.2)",
             }}>
               <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-                <Icon name="folder" style={{ width: "12px", height: "12px", color: "var(--figma-info)" }} />
-                <Text size="xs" style={{ color: "var(--figma-info)" }}>
+                <Icon name="folder" style={{ width: "12px", height: "12px", color: "var(--cortex-info)" }} />
+                <Text size="xs" style={{ color: "var(--cortex-info)" }}>
                   Editing workspace settings for <strong>{workspaceName()}</strong>
                 </Text>
                 <Text size="xs" style={{ color: "rgba(168, 85, 247, 0.6)" }}>
@@ -860,8 +860,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
               "border-bottom": "1px solid rgba(16, 185, 129, 0.2)",
             }}>
               <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-                <Icon name="folder" style={{ width: "12px", height: "12px", color: "var(--figma-success)" }} />
-                <Text size="xs" style={{ color: "var(--figma-success)" }}>
+                <Icon name="folder" style={{ width: "12px", height: "12px", color: "var(--cortex-success)" }} />
+                <Text size="xs" style={{ color: "var(--cortex-success)" }}>
                   Editing folder settings for <strong>{workspaceFolders().find(f => f.path === selectedFolder())?.name || selectedFolder()}</strong>
                 </Text>
                 <Text size="xs" style={{ color: "rgba(16, 185, 129, 0.6)" }}>
@@ -918,7 +918,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     "font-weight": "500",
                     "justify-content": "flex-start",
                     background: showModifiedOnly() ? "rgba(234, 179, 8, 0.2)" : "transparent",
-                    color: showModifiedOnly() ? "var(--figma-warning)" : "var(--jb-text-muted-color)",
+                    color: showModifiedOnly() ? "var(--cortex-warning)" : "var(--jb-text-muted-color)",
                     border: showModifiedOnly() ? "1px solid rgba(234, 179, 8, 0.3)" : "1px solid transparent",
                   }}
                   title={showModifiedOnly() ? "Show all settings" : "Show only modified settings"}
@@ -930,7 +930,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       size="sm" 
                       style={showModifiedOnly() ? {
                         background: "rgba(234, 179, 8, 0.3)",
-                        color: "var(--figma-warning)",
+                        color: "var(--cortex-warning)",
                       } : {}}
                     >
                       {totalModifiedCount()}
@@ -1006,8 +1006,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
                                   right: "-4px",
                                   width: "8px",
                                   height: "8px",
-                                  "border-radius": "var(--figma-radius-full)",
-                                  background: "var(--figma-info)",
+                                  "border-radius": "var(--cortex-radius-full)",
+                                  background: "var(--cortex-info)",
                                 }} />
                               </Show>
                             </div>
@@ -1024,7 +1024,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       variant="ghost"
                       size="sm"
                       icon={<Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />}
-                      style={{ color: "var(--figma-info)" }}
+                      style={{ color: "var(--cortex-info)" }}
                     >
                       Reset to user theme
                     </UIButton>
@@ -1057,8 +1057,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
                           right: "8px",
                           width: "8px",
                           height: "8px",
-                          "border-radius": "var(--figma-radius-full)",
-                          background: "var(--figma-info)",
+                          "border-radius": "var(--cortex-radius-full)",
+                          background: "var(--cortex-info)",
                         }} />
                       </Show>
                     </div>
@@ -1071,7 +1071,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       variant="ghost"
                       size="sm"
                       icon={<Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />}
-                      style={{ color: "var(--figma-info)" }}
+                      style={{ color: "var(--cortex-info)" }}
                     >
                       Reset to user setting
                     </UIButton>
@@ -1090,13 +1090,13 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       </div>
                       <Show when={hasWorkspace()}>
                         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-                          <Text size="xs" style={{ width: "64px", color: "var(--figma-info)" }}>Workspace:</Text>
+                          <Text size="xs" style={{ width: "64px", color: "var(--cortex-info)" }}>Workspace:</Text>
                           <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>.cortex/settings.json</Text>
                         </div>
                       </Show>
                       <Show when={isMultiRoot()}>
                         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-                          <Text size="xs" style={{ width: "64px", color: "var(--figma-success)" }}>Folder:</Text>
+                          <Text size="xs" style={{ width: "64px", color: "var(--cortex-success)" }}>Folder:</Text>
                           <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>{"{folder}"}/.cortex/settings.json</Text>
                         </div>
                       </Show>
@@ -1148,7 +1148,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                         variant="ghost"
                         size="sm"
                       icon={<Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />}
-                      style={{ color: "var(--figma-info)", "margin-top": "8px" }}
+                      style={{ color: "var(--cortex-info)", "margin-top": "8px" }}
                     >
                       Reset to user setting
                     </UIButton>
@@ -1179,7 +1179,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       variant="ghost"
                       size="sm"
                       icon={<Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />}
-                      style={{ color: "var(--figma-info)" }}
+                      style={{ color: "var(--cortex-info)" }}
                     >
                       Reset to user setting
                     </UIButton>
@@ -1236,12 +1236,12 @@ export function SettingsDialog(props: SettingsDialogProps) {
                               height: "20px",
                               "align-items": "center",
                               "justify-content": "center",
-                              "border-radius": "var(--figma-radius-full)",
+                              "border-radius": "var(--cortex-radius-full)",
                               border: state.config.sandboxMode === mode.value ? "1px solid var(--jb-border-focus)" : "1px solid var(--jb-border-default)",
                               background: state.config.sandboxMode === mode.value ? "var(--jb-btn-primary-bg)" : "transparent",
                             }}>
                               <Show when={state.config.sandboxMode === mode.value}>
-                                <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--figma-text-primary)" }} />
+                                <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--cortex-text-primary)" }} />
                               </Show>
                             </div>
                             <div>
@@ -1281,12 +1281,12 @@ export function SettingsDialog(props: SettingsDialogProps) {
                               height: "20px",
                               "align-items": "center",
                               "justify-content": "center",
-                              "border-radius": "var(--figma-radius-full)",
+                              "border-radius": "var(--cortex-radius-full)",
                               border: state.config.approvalMode === mode.value ? "1px solid var(--jb-border-focus)" : "1px solid var(--jb-border-default)",
                               background: state.config.approvalMode === mode.value ? "var(--jb-btn-primary-bg)" : "transparent",
                             }}>
                               <Show when={state.config.approvalMode === mode.value}>
-                                <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--figma-text-primary)" }} />
+                                <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--cortex-text-primary)" }} />
                               </Show>
                             </div>
                             <div>
@@ -1342,8 +1342,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
                           right: "8px",
                           width: "8px",
                           height: "8px",
-                          "border-radius": "var(--figma-radius-full)",
-                          background: "var(--figma-info)",
+                          "border-radius": "var(--cortex-radius-full)",
+                          background: "var(--cortex-info)",
                         }} />
                       </Show>
                     </div>
@@ -1780,12 +1780,12 @@ export function SettingsDialog(props: SettingsDialogProps) {
                         height: "20px",
                         "align-items": "center",
                         "justify-content": "center",
-                        "border-radius": "var(--figma-radius-full)",
+                        "border-radius": "var(--cortex-radius-full)",
                         border: supermaven.state.enabled ? "1px solid var(--jb-border-focus)" : "1px solid var(--jb-border-default)",
                         background: supermaven.state.enabled ? "var(--jb-btn-primary-bg)" : "transparent",
                       }}>
                         <Show when={supermaven.state.enabled}>
-                          <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--figma-text-primary)" }} />
+                          <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--cortex-text-primary)" }} />
                         </Show>
                       </div>
                       <div style={{ flex: "1" }}>
@@ -1848,4 +1848,5 @@ export function SettingsDialog(props: SettingsDialogProps) {
 
 // Re-export helper components for use in sub-panels
 export { SettingSourceBadge, WorkspaceOverrideIndicator, SettingRow };
+
 

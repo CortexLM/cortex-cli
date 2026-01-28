@@ -71,7 +71,7 @@ export const ExtensionProfilerCommands: Component = () => {
           style={{
             width: "min(900px, 90vw)",
             height: "min(700px, 85vh)",
-            "border-radius": "var(--figma-radius-md)",
+            "border-radius": "var(--cortex-radius-md)",
             overflow: "hidden",
             "box-shadow": "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
           }}
@@ -84,3 +84,4 @@ export const ExtensionProfilerCommands: Component = () => {
 };
 
 export default ExtensionProfilerCommands;
+

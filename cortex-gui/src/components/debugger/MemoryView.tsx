@@ -535,12 +535,12 @@ export function MemoryView() {
               }`}
               style={{
                 color: changed
-                  ? "var(--figma-warning)"
+                  ? "var(--cortex-warning)"
                   : isMatch
-                  ? "var(--figma-success)"
+                  ? "var(--cortex-success)"
                   : "var(--text-base)",
                 background: isMatch ? "rgba(34, 197, 94, 0.2)" : "transparent",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
               }}
               onClick={() => state.supportsWrite && startEdit(offset, byte)}
               title={state.supportsWrite ? "Click to edit" : ""}
@@ -815,7 +815,7 @@ export function MemoryView() {
           class="shrink-0 flex items-center gap-2 px-2 py-1.5 text-xs"
           style={{
             background: "rgba(239, 68, 68, 0.1)",
-            color: "var(--figma-error)",
+            color: "var(--cortex-error)",
           }}
         >
           <Icon name="circle-exclamation" size="md" />
@@ -907,7 +907,7 @@ export function MemoryView() {
                       class="shrink-0"
                       style={{
                         width: addressFormat() === "hex" ? "160px" : "180px",
-                        color: "var(--figma-text-inactive)",
+                        color: "var(--cortex-text-inactive)",
                       }}
                     >
                       {formatAddress(row.address, addressFormat())}
@@ -921,7 +921,7 @@ export function MemoryView() {
                       class="shrink-0 text-right tracking-wider"
                       style={{
                         width: `${bytesPerRow() * 8 + 8}px`,
-                        color: "var(--figma-text-inactive)",
+                        color: "var(--cortex-text-inactive)",
                       }}
                     >
                       {row.bytes.map((byte, idx) => {
@@ -934,10 +934,10 @@ export function MemoryView() {
                           <span
                             style={{
                               color: changed
-                                ? "var(--figma-warning)"
+                                ? "var(--cortex-warning)"
                                 : isMatch
-                                ? "var(--figma-success)"
-                                : "var(--figma-text-inactive)",
+                                ? "var(--cortex-success)"
+                                : "var(--cortex-text-inactive)",
                               background: isMatch
                                 ? "rgba(34, 197, 94, 0.2)"
                                 : "transparent",
@@ -973,7 +973,7 @@ export function MemoryView() {
             <Show when={state.supportsWrite}>
               <span
                 class="flex items-center gap-1"
-                style={{ color: "var(--figma-success)" }}
+                style={{ color: "var(--cortex-success)" }}
               >
                 <Icon name="pen" size="xs" />
                 Writable
@@ -982,7 +982,7 @@ export function MemoryView() {
             <Show when={state.previousData.length > 0}>
               <span
                 class="flex items-center gap-1"
-                style={{ color: "var(--figma-warning)" }}
+                style={{ color: "var(--cortex-warning)" }}
               >
                 Changed bytes highlighted
               </span>
@@ -1019,3 +1019,4 @@ export function useMemoryViewFromVariable() {
     clearTarget,
   };
 }
+

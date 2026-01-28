@@ -216,10 +216,10 @@ export function SVGPreview(props: SVGPreviewProps) {
       ],
       colors: {
         "editor.background": "var(--ui-panel-bg)",
-        "editor.foreground": "var(--figma-text-primary)",
-        "editor.lineHighlightBackground": "var(--figma-bg-hover)",
-        "editor.selectionBackground": "var(--figma-info-bg)",
-        "editorLineNumber.foreground": "var(--figma-bg-active)",
+        "editor.foreground": "var(--cortex-text-primary)",
+        "editor.lineHighlightBackground": "var(--cortex-bg-hover)",
+        "editor.selectionBackground": "var(--cortex-info-bg)",
+        "editorLineNumber.foreground": "var(--cortex-bg-active)",
       },
     });
     
@@ -394,7 +394,7 @@ export function SVGPreview(props: SVGPreviewProps) {
   const getBackgroundStyle = (): JSX.CSSProperties => {
     switch (state.background) {
       case "white":
-        return { background: "var(--figma-text-primary)" };
+        return { background: "var(--cortex-text-primary)" };
       case "dark":
         return { background: "var(--ui-panel-bg)" };
       case "transparent":
@@ -403,14 +403,14 @@ export function SVGPreview(props: SVGPreviewProps) {
       default:
         return {
           background: `
-            linear-gradient(45deg, var(--figma-bg-hover) 25%, transparent 25%),
-            linear-gradient(-45deg, var(--figma-bg-hover) 25%, transparent 25%),
-            linear-gradient(45deg, transparent 75%, var(--figma-bg-hover) 75%),
-            linear-gradient(-45deg, transparent 75%, var(--figma-bg-hover) 75%)
+            linear-gradient(45deg, var(--cortex-bg-hover) 25%, transparent 25%),
+            linear-gradient(-45deg, var(--cortex-bg-hover) 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, var(--cortex-bg-hover) 75%),
+            linear-gradient(-45deg, transparent 75%, var(--cortex-bg-hover) 75%)
           `,
           "background-size": "20px 20px",
           "background-position": "0 0, 0 10px, 10px -10px, -10px 0px",
-          "background-color": "var(--figma-bg-primary)",
+          "background-color": "var(--cortex-bg-primary)",
         };
     }
   };
@@ -628,7 +628,7 @@ export function SVGPreview(props: SVGPreviewProps) {
                 class="p-4 text-center"
                 style={{ 
                   background: "rgba(220, 38, 38, 0.1)",
-                  color: "var(--figma-error)",
+                  color: "var(--cortex-error)",
                 }}
               >
                 <p class="text-sm font-medium">Invalid SVG</p>
@@ -717,7 +717,7 @@ export function SVGPreview(props: SVGPreviewProps) {
                         <span style={{ color: "var(--text-weak)" }}>{key}=</span>
                         <span 
                           class="font-mono break-all"
-                          style={{ color: "var(--figma-syntax-string)" }}
+                          style={{ color: "var(--cortex-syntax-string)" }}
                         >
                           "{value}"
                         </span>
@@ -754,12 +754,12 @@ function ElementTree(props: ElementTreeProps) {
               color: props.selectedId === element.id ? "var(--text-base)" : "var(--text-weak)",
             }}
           >
-            <span style={{ color: "var(--figma-syntax-keyword)" }}>&lt;{element.tag}</span>
+            <span style={{ color: "var(--cortex-syntax-keyword)" }}>&lt;{element.tag}</span>
             <Show when={element.attributes.id}>
               <span style={{ color: "var(--text-weaker)" }}> id=</span>
-              <span style={{ color: "var(--figma-syntax-string)" }}>"{element.attributes.id}"</span>
+              <span style={{ color: "var(--cortex-syntax-string)" }}>"{element.attributes.id}"</span>
             </Show>
-            <span style={{ color: "var(--figma-syntax-keyword)" }}>&gt;</span>
+            <span style={{ color: "var(--cortex-syntax-keyword)" }}>&gt;</span>
           </button>
         )}
       </For>
@@ -783,3 +783,4 @@ export function shouldShowSVGPreview(filePath: string | null | undefined): boole
 }
 
 export default SVGPreview;
+

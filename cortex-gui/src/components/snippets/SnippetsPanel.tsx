@@ -189,7 +189,7 @@ export function SnippetsPanel() {
 
   const getLanguageIcon = (_language: string, isGlobal: boolean) => {
     if (isGlobal) {
-      return <Icon name="globe" class="w-4 h-4" style={{ color: "var(--figma-success)" }} />;
+      return <Icon name="globe" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />;
     }
     return <Icon name="folder" class="w-4 h-4" style={{ color: "var(--text-weak)" }} />;
   };
@@ -220,9 +220,9 @@ export function SnippetsPanel() {
             <div class="flex items-center gap-3">
               <div
                 class="w-8 h-8 rounded flex items-center justify-center"
-                style={{ background: "var(--figma-info)20" }}
+                style={{ background: "var(--cortex-info)20" }}
               >
-                <Icon name="code" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
+                <Icon name="code" class="w-4 h-4" style={{ color: "var(--cortex-info)" }} />
               </div>
               <div>
                 <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>
@@ -481,7 +481,7 @@ export function SnippetsPanel() {
                 style={{ "border-color": "var(--border-base)" }}
               >
                 <div class="flex items-center gap-3">
-                  <Icon name="upload" class="w-5 h-5" style={{ color: "var(--figma-info)" }} />
+                  <Icon name="upload" class="w-5 h-5" style={{ color: "var(--cortex-info)" }} />
                   <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>
                     Import Snippets
                   </h2>
@@ -565,7 +565,7 @@ export function SnippetsPanel() {
                     class="w-full font-mono resize-none"
                     style={{
                       background: "var(--ui-panel-bg)",
-                      color: "var(--figma-text-primary)",
+                      color: "var(--cortex-text-primary)",
                     }}
                   />
                 </div>
@@ -575,8 +575,8 @@ export function SnippetsPanel() {
                   <div
                     class="p-3 rounded text-sm"
                     style={{
-                      background: importResult()!.errors.length > 0 ? "var(--figma-error)20" : "var(--figma-success)20",
-                      color: importResult()!.errors.length > 0 ? "var(--figma-error)" : "var(--figma-success)",
+                      background: importResult()!.errors.length > 0 ? "var(--cortex-error)20" : "var(--cortex-success)20",
+                      color: importResult()!.errors.length > 0 ? "var(--cortex-error)" : "var(--cortex-success)",
                     }}
                   >
                     <p class="font-medium">
@@ -654,8 +654,8 @@ function SnippetItem(props: SnippetItemProps) {
         <div
           class="shrink-0 px-2 py-0.5 rounded text-xs font-mono"
           style={{
-            background: "var(--figma-info)20",
-            color: "var(--figma-info)",
+            background: "var(--cortex-info)20",
+            color: "var(--cortex-info)",
           }}
         >
           {props.snippet.prefix}
@@ -711,7 +711,7 @@ function SnippetItem(props: SnippetItemProps) {
           class="mx-3 mb-2 p-2 rounded text-xs font-mono overflow-x-auto"
           style={{
             background: "var(--ui-panel-bg)",
-            color: "var(--figma-text-primary)",
+            color: "var(--cortex-text-primary)",
             border: "1px solid var(--border-base)",
             "white-space": "pre-wrap",
             "max-height": "120px",
@@ -723,3 +723,4 @@ function SnippetItem(props: SnippetItemProps) {
     </div>
   );
 }
+

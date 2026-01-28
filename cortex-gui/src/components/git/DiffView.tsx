@@ -1052,7 +1052,7 @@ function SplitDiffView(props: DiffViewHunkProps) {
                     : isStaged()
                     ? "rgba(46, 160, 67, 0.15)"
                     : "rgba(56, 139, 253, 0.1)",
-                  color: "var(--figma-info)",
+                  color: "var(--cortex-info)",
                 }}
               >
                 <span class="font-mono text-xs">{hunk.header}</span>
@@ -1062,7 +1062,7 @@ function SplitDiffView(props: DiffViewHunkProps) {
                   <Show when={isStaged()}>
                     <span 
                       class="text-xs px-1.5 py-0.5 rounded"
-                      style={{ background: "rgba(46, 160, 67, 0.3)", color: "var(--figma-success)" }}
+                      style={{ background: "rgba(46, 160, 67, 0.3)", color: "var(--cortex-success)" }}
                     >
                       <Icon name="check" class="w-3 h-3 inline-block mr-1" />
                       Staged
@@ -1077,7 +1077,7 @@ function SplitDiffView(props: DiffViewHunkProps) {
                           class="flex items-center gap-1 px-2 py-0.5 text-xs rounded transition-all hover:scale-105"
                           style={{
                             background: isStaging() ? "rgba(46, 160, 67, 0.4)" : "rgba(46, 160, 67, 0.2)",
-                            color: "var(--figma-success)",
+                            color: "var(--cortex-success)",
                             cursor: isStaging() ? "wait" : "pointer",
                           }}
                           onClick={(e) => {
@@ -1100,7 +1100,7 @@ function SplitDiffView(props: DiffViewHunkProps) {
                         class="flex items-center gap-1 px-2 py-0.5 text-xs rounded transition-all hover:scale-105"
                         style={{
                           background: isStaging() ? "rgba(248, 81, 73, 0.4)" : "rgba(248, 81, 73, 0.2)",
-                          color: "var(--figma-error)",
+                          color: "var(--cortex-error)",
                           cursor: isStaging() ? "wait" : "pointer",
                         }}
                         onClick={(e) => {
@@ -1200,9 +1200,9 @@ function getLineBackground(type: string) {
 function getLineColor(type: string) {
   switch (type) {
     case "addition":
-      return "var(--figma-success)";
+      return "var(--cortex-success)";
     case "deletion":
-      return "var(--figma-error)";
+      return "var(--cortex-error)";
     default:
       return "var(--text-base)";
   }
@@ -1218,3 +1218,4 @@ function getLinePrefix(type: string) {
       return " ";
   }
 }
+

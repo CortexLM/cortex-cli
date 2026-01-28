@@ -184,7 +184,7 @@ export function SearchResultsViewer(props: SearchResultsViewerProps) {
                 color: "var(--vscode-chat-slashCommandForeground)",
                 background: "var(--vscode-chat-slashCommandBackground)",
                 padding: "2px 8px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 overflow: "hidden",
                 "text-overflow": "ellipsis",
                 "white-space": "nowrap",
@@ -203,7 +203,7 @@ export function SearchResultsViewer(props: SearchResultsViewerProps) {
                 "align-items": "center",
                 gap: "4px",
                 padding: "2px 8px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background: "var(--vscode-editor-background)",
                 color: "var(--vscode-descriptionForeground)",
                 "font-size": "var(--vscode-chat-font-size-body-xs)",
@@ -218,7 +218,7 @@ export function SearchResultsViewer(props: SearchResultsViewerProps) {
                 "align-items": "center",
                 gap: "4px",
                 padding: "2px 8px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background: "var(--vscode-editor-background)",
                 color: "var(--vscode-descriptionForeground)",
                 "font-size": "var(--vscode-chat-font-size-body-xs)",
@@ -347,7 +347,7 @@ export function SearchResultsViewer(props: SearchResultsViewerProps) {
                     <span
                       style={{
                         padding: "2px 6px",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         background: "var(--vscode-chat-slashCommandBackground)",
                         color: "var(--vscode-chat-slashCommandForeground)",
                         "font-size": "10px",
@@ -364,7 +364,7 @@ export function SearchResultsViewer(props: SearchResultsViewerProps) {
                         }}
                         style={{
                           padding: "2px 4px",
-                          "border-radius": "var(--figma-radius-sm)",
+                          "border-radius": "var(--cortex-radius-sm)",
                           color: "var(--vscode-descriptionForeground)",
                           cursor: "pointer",
                         }}
@@ -422,7 +422,7 @@ export function SearchResultsViewer(props: SearchResultsViewerProps) {
                                   style={{
                                     background: "var(--vscode-editor-findMatchHighlightBackground, rgba(234, 179, 8, 0.3))",
                                     color: "var(--vscode-foreground)",
-                                    "border-radius": "var(--figma-radius-sm)",
+                                    "border-radius": "var(--cortex-radius-sm)",
                                     padding: "0 2px",
                                   }}
                                 >
@@ -481,7 +481,7 @@ export function SearchResultsViewer(props: SearchResultsViewerProps) {
           }
           .search-results-list::-webkit-scrollbar-thumb {
             background: var(--vscode-scrollbarSlider-background);
-            border-radius: var(--figma-radius-sm);
+            border-radius: var(--cortex-radius-sm);
           }
         `}</style>
       </div>
@@ -492,7 +492,7 @@ export function SearchResultsViewer(props: SearchResultsViewerProps) {
 function optionBadgeStyle() {
   return {
     padding: "2px 6px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     background: "var(--vscode-editor-background)",
     color: "var(--vscode-descriptionForeground)",
     "font-size": "10px",
@@ -501,3 +501,4 @@ function optionBadgeStyle() {
 }
 
 export default SearchResultsViewer;
+

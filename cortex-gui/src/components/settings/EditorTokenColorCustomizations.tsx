@@ -132,7 +132,7 @@ function SimpleTokenColorRow(props: {
         <div class="token-color-swatch-wrapper">
           <input
             type="color"
-            value={props.currentValue?.slice(0, 7) || "var(--figma-text-primary)"}
+            value={props.currentValue?.slice(0, 7) || "var(--cortex-text-primary)"}
             onInput={handleColorInput}
             class="token-color-native-input"
             title={`Pick color for ${props.tokenType.label}`}
@@ -307,7 +307,7 @@ function TextMateRuleEditor(props: {
               <div class="textmate-rule-color-input">
                 <input
                   type="color"
-                  value={foreground() || "var(--figma-text-primary)"}
+                  value={foreground() || "var(--cortex-text-primary)"}
                   onInput={(e) => setForeground(e.currentTarget.value)}
                 />
                 <input
@@ -324,7 +324,7 @@ function TextMateRuleEditor(props: {
               <div class="textmate-rule-color-input">
                 <input
                   type="color"
-                  value={background() || "var(--figma-accent-text)"}
+                  value={background() || "var(--cortex-accent-text)"}
                   onInput={(e) => setBackground(e.currentTarget.value)}
                 />
                 <input
@@ -378,7 +378,7 @@ function AddTextMateRuleDialog(props: {
 }) {
   const [name, setName] = createSignal("");
   const [scopeText, setScopeText] = createSignal("");
-  const [foreground, setForeground] = createSignal("var(--figma-text-primary)");
+  const [foreground, setForeground] = createSignal("var(--cortex-text-primary)");
   const [fontStyle, setFontStyle] = createSignal<TokenFontStyle>("");
 
   const handleAdd = () => {
@@ -400,7 +400,7 @@ function AddTextMateRuleDialog(props: {
     // Reset form
     setName("");
     setScopeText("");
-    setForeground("var(--figma-text-primary)");
+    setForeground("var(--cortex-text-primary)");
     setFontStyle("");
     props.onClose();
   };
@@ -843,7 +843,7 @@ export function EditorTokenColorCustomizations() {
                     <p>Paste your token customizations JSON:</p>
                     <textarea
                       class="token-dialog-textarea"
-                      placeholder='{"comments": "var(--figma-syntax-comment)", "keywords": "var(--figma-syntax-keyword)"}'
+                      placeholder='{"comments": "var(--cortex-syntax-comment)", "keywords": "var(--cortex-syntax-keyword)"}'
                       value={importText()}
                       onInput={(e) => setImportText(e.currentTarget.value)}
                       rows={10}
@@ -979,7 +979,7 @@ export function EditorTokenColorCustomizations() {
           font-size: 0.625rem;
           padding: 0.125rem 0.375rem;
           background: rgba(255, 255, 255, 0.2);
-          border-radius: var(--figma-radius-full);
+          border-radius: var(--cortex-radius-full);
         }
 
         .token-action-buttons {
@@ -1022,7 +1022,7 @@ export function EditorTokenColorCustomizations() {
           padding: 0.125rem 0.375rem;
           background: var(--color-background-tertiary);
           color: var(--color-foreground-muted);
-          border-radius: var(--figma-radius-full);
+          border-radius: var(--cortex-radius-full);
         }
 
         .token-tab.active .token-tab-badge {
@@ -1110,7 +1110,7 @@ export function EditorTokenColorCustomizations() {
           font-family: monospace;
           font-size: 0.875rem;
           font-weight: 600;
-          background: var(--color-editor-background, var(--figma-bg-secondary));
+          background: var(--color-editor-background, var(--cortex-bg-secondary));
           border-radius: 0.25rem;
         }
 
@@ -1399,7 +1399,7 @@ export function EditorTokenColorCustomizations() {
 
         .token-preview-code {
           padding: 0.75rem;
-          background: var(--color-editor-background, var(--figma-bg-secondary));
+          background: var(--color-editor-background, var(--cortex-bg-secondary));
           border-radius: 0.375rem;
           overflow-x: auto;
         }
@@ -1410,7 +1410,7 @@ export function EditorTokenColorCustomizations() {
           font-size: 0.75rem;
           line-height: 1.5;
           white-space: pre;
-          color: var(--color-editor-foreground, var(--figma-text-primary));
+          color: var(--color-editor-foreground, var(--cortex-text-primary));
         }
 
         /* Dialog */
@@ -1513,3 +1513,4 @@ export function EditorTokenColorCustomizations() {
     </div>
   );
 }
+

@@ -66,11 +66,11 @@ function getToolchainLabel(kind: ToolchainKind) {
 function getToolchainColor(kind: ToolchainKind) {
   switch (kind) {
     case "node":
-      return "var(--figma-success)";
+      return "var(--cortex-success)";
     case "python":
-      return "var(--figma-info)";
+      return "var(--cortex-info)";
     case "rust":
-      return "var(--figma-warning)";
+      return "var(--cortex-warning)";
   }
 }
 
@@ -552,3 +552,4 @@ export function ToolchainSelectorModal() {
     </Show>
   );
 }
+

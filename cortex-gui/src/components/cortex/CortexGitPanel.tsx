@@ -8,15 +8,15 @@ interface FileItem {
 }
 
 const statusColors: Record<string, string> = {
-  M: "var(--figma-warning)",
-  A: "var(--figma-success)",
-  D: "var(--figma-error)",
-  R: "var(--figma-info)",
-  U: "var(--figma-warning)",
-  "?": "var(--figma-text-inactive)",
+  M: "var(--cortex-warning)",
+  A: "var(--cortex-success)",
+  D: "var(--cortex-error)",
+  R: "var(--cortex-info)",
+  U: "var(--cortex-warning)",
+  "?": "var(--cortex-text-inactive)",
 };
 
-export const FigmaGitPanel: Component = () => {
+export const CortexGitPanel: Component = () => {
   let multiRepo: ReturnType<typeof useMultiRepo> | null = null;
   try {
     multiRepo = useMultiRepo();
@@ -65,8 +65,8 @@ export const FigmaGitPanel: Component = () => {
       display: "flex",
       "flex-direction": "column",
       height: "100%",
-      background: "var(--figma-bg-secondary)",
-      color: "var(--figma-text-primary)",
+      background: "var(--cortex-bg-secondary)",
+      color: "var(--cortex-text-primary)",
       "font-family": "'SF Pro Text', -apple-system, sans-serif",
       "font-size": "13px",
     }}>
@@ -76,16 +76,16 @@ export const FigmaGitPanel: Component = () => {
         "align-items": "center",
         "justify-content": "space-between",
         padding: "12px 16px",
-        "border-bottom": "1px solid var(--figma-bg-hover)",
+        "border-bottom": "1px solid var(--cortex-bg-hover)",
       }}>
         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
           <span style={{ "font-weight": "500" }}>Source Control</span>
           <Show when={stagedFiles().length + unstagedFiles().length > 0}>
             <span style={{
-              background: "var(--figma-accent-primary)",
-              color: "var(--figma-accent-text)",
+              background: "var(--cortex-accent-primary)",
+              color: "var(--cortex-accent-text)",
               padding: "2px 6px",
-              "border-radius": "var(--figma-radius-lg)",
+              "border-radius": "var(--cortex-radius-lg)",
               "font-size": "11px",
               "font-weight": "600",
             }}>
@@ -108,17 +108,17 @@ export const FigmaGitPanel: Component = () => {
       </div>
 
       {/* Commit Input */}
-      <div style={{ padding: "12px 16px", "border-bottom": "1px solid var(--figma-bg-hover)" }}>
+      <div style={{ padding: "12px 16px", "border-bottom": "1px solid var(--cortex-bg-hover)" }}>
         <textarea
           value={commitMessage()}
           onInput={(e) => setCommitMessage(e.currentTarget.value)}
           placeholder="Message (press Ctrl+Enter to commit)"
           style={{
             width: "100%",
-            background: "var(--figma-bg-primary)",
-            border: "1px solid var(--figma-bg-hover)",
-            "border-radius": "var(--figma-radius-sm)",
-            color: "var(--figma-text-primary)",
+            background: "var(--cortex-bg-primary)",
+            border: "1px solid var(--cortex-bg-hover)",
+            "border-radius": "var(--cortex-radius-sm)",
+            color: "var(--cortex-text-primary)",
             padding: "8px",
             "font-size": "13px",
             resize: "vertical",
@@ -136,10 +136,10 @@ export const FigmaGitPanel: Component = () => {
             width: "100%",
             "margin-top": "8px",
             padding: "8px",
-            background: stagedFiles().length > 0 && commitMessage().trim() ? "var(--figma-accent-primary)" : "var(--figma-bg-hover)",
-            color: stagedFiles().length > 0 && commitMessage().trim() ? "var(--figma-bg-secondary)" : "var(--figma-text-inactive)",
+            background: stagedFiles().length > 0 && commitMessage().trim() ? "var(--cortex-accent-primary)" : "var(--cortex-bg-hover)",
+            color: stagedFiles().length > 0 && commitMessage().trim() ? "var(--cortex-bg-secondary)" : "var(--cortex-text-inactive)",
             border: "none",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             "font-weight": "500",
             cursor: stagedFiles().length > 0 && commitMessage().trim() ? "pointer" : "not-allowed",
           }}
@@ -210,11 +210,11 @@ export const FigmaGitPanel: Component = () => {
       {/* Footer - Branch info */}
       <div style={{
         padding: "8px 16px",
-        "border-top": "1px solid var(--figma-bg-hover)",
+        "border-top": "1px solid var(--cortex-bg-hover)",
         display: "flex",
         "align-items": "center",
         gap: "8px",
-        color: "var(--figma-text-inactive)",
+        color: "var(--cortex-text-inactive)",
         "font-size": "12px",
       }}>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
@@ -229,10 +229,10 @@ export const FigmaGitPanel: Component = () => {
 const iconBtnStyle = {
   background: "transparent",
   border: "none",
-  color: "var(--figma-text-inactive)",
+  color: "var(--cortex-text-inactive)",
   cursor: "pointer",
   padding: "4px",
-  "border-radius": "var(--figma-radius-sm)",
+  "border-radius": "var(--cortex-radius-sm)",
   display: "flex",
   "align-items": "center",
   "justify-content": "center",
@@ -248,7 +248,7 @@ interface SectionProps {
 }
 
 const Section: Component<SectionProps> = (props) => (
-  <div style={{ "border-bottom": "1px solid var(--figma-bg-hover)" }}>
+  <div style={{ "border-bottom": "1px solid var(--cortex-bg-hover)" }}>
     <div
       onClick={props.onToggle}
       style={{
@@ -263,7 +263,7 @@ const Section: Component<SectionProps> = (props) => (
         width="12"
         height="12"
         viewBox="0 0 16 16"
-        fill="var(--figma-text-inactive)"
+        fill="var(--cortex-text-inactive)"
         style={{
           transform: props.expanded ? "rotate(90deg)" : "rotate(0deg)",
           transition: "transform 0.15s",
@@ -272,11 +272,11 @@ const Section: Component<SectionProps> = (props) => (
       >
         <path d="M6 4l4 4-4 4V4z"/>
       </svg>
-      <span style={{ flex: 1, "font-size": "12px", "text-transform": "uppercase", color: "var(--figma-text-inactive)" }}>
+      <span style={{ flex: 1, "font-size": "12px", "text-transform": "uppercase", color: "var(--cortex-text-inactive)" }}>
         {props.title}
       </span>
       <Show when={props.count > 0}>
-        <span style={{ color: "var(--figma-text-inactive)", "margin-right": "8px", "font-size": "12px" }}>
+        <span style={{ color: "var(--cortex-text-inactive)", "margin-right": "8px", "font-size": "12px" }}>
           {props.count}
         </span>
       </Show>
@@ -327,7 +327,7 @@ const FileRow: Component<FileRowProps> = (props) => {
       <span style={{ flex: 1, overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
         {fileName()}
         <Show when={dirPath()}>
-          <span style={{ color: "var(--figma-text-inactive)", "margin-left": "8px", "font-size": "12px" }}>
+          <span style={{ color: "var(--cortex-text-inactive)", "margin-left": "8px", "font-size": "12px" }}>
             {dirPath()}
           </span>
         </Show>
@@ -363,4 +363,6 @@ const FileRow: Component<FileRowProps> = (props) => {
   );
 };
 
-export default FigmaGitPanel;
+export default CortexGitPanel;
+
+

@@ -29,9 +29,9 @@ const COVERAGE_CLASSES = {
 
 // Colors for overview ruler
 const COVERAGE_COLORS = {
-  covered: "var(--figma-success)",    // Green
-  uncovered: "var(--figma-error)",  // Red
-  partial: "var(--figma-warning)",    // Yellow
+  covered: "var(--cortex-success)",    // Green
+  uncovered: "var(--cortex-error)",  // Red
+  partial: "var(--cortex-warning)",    // Yellow
 } as const;
 
 /**
@@ -109,19 +109,19 @@ function injectCoverageStyles(): void {
       background-color: ${COVERAGE_COLORS.covered};
       width: 4px !important;
       margin-left: 3px;
-      border-radius: var(--figma-radius-sm);
+      border-radius: var(--cortex-radius-sm);
     }
     .${COVERAGE_CLASSES.uncoveredGutter} {
       background-color: ${COVERAGE_COLORS.uncovered};
       width: 4px !important;
       margin-left: 3px;
-      border-radius: var(--figma-radius-sm);
+      border-radius: var(--cortex-radius-sm);
     }
     .${COVERAGE_CLASSES.partialGutter} {
       background-color: ${COVERAGE_COLORS.partial};
       width: 4px !important;
       margin-left: 3px;
-      border-radius: var(--figma-radius-sm);
+      border-radius: var(--cortex-radius-sm);
     }
     
     /* Ensure glyph margin is visible when coverage is shown */
@@ -270,3 +270,4 @@ export function useCoverageOverlay(
 }
 
 export default TestCoverageOverlay;
+

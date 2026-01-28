@@ -233,7 +233,7 @@ const GridCellView: Component<GridCellViewProps> = (props) => {
       case "bottom":
         return <div style={{ ...indicatorStyle, left: "0", bottom: "0", width: "100%", height: "50%" }} />;
       case "center":
-        return <div style={{ ...indicatorStyle, inset: "8px", "border-radius": "var(--figma-radius-sm)" }} />;
+        return <div style={{ ...indicatorStyle, inset: "8px", "border-radius": "var(--cortex-radius-sm)" }} />;
     }
   };
 
@@ -472,3 +472,4 @@ export const EditorGrid: Component<EditorGridProps> = (props) => {
 export { GridSash } from "./GridSash";
 
 export default EditorGrid;
+

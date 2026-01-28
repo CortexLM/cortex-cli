@@ -93,27 +93,27 @@
 
 /* Webkit scrollbar */
 .figma-scrollbar::-webkit-scrollbar {
-  width: var(--figma-scrollbar-width, 8px);
-  height: var(--figma-scrollbar-width, 8px);
+  width: var(--cortex-scrollbar-width, 8px);
+  height: var(--cortex-scrollbar-width, 8px);
 }
 
 .figma-scrollbar::-webkit-scrollbar-track {
-  background: var(--figma-scrollbar-track, transparent);
+  background: var(--cortex-scrollbar-track, transparent);
 }
 
 .figma-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--figma-scrollbar-thumb, var(--figma-bg-active));
-  border-radius: var(--figma-scrollbar-radius, 9999px);
+  background: var(--cortex-scrollbar-thumb, var(--cortex-bg-active));
+  border-radius: var(--cortex-scrollbar-radius, 9999px);
 }
 
 .figma-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--figma-scrollbar-thumb-hover, var(--figma-bg-active));
+  background: var(--cortex-scrollbar-thumb-hover, var(--cortex-bg-active));
 }
 
 /* Firefox scrollbar */
 .figma-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--figma-scrollbar-thumb, var(--figma-bg-active)) var(--figma-scrollbar-track, transparent);
+  scrollbar-color: var(--cortex-scrollbar-thumb, var(--cortex-bg-active)) var(--cortex-scrollbar-track, transparent);
 }
 
 /* Hide scrollbar but keep functionality */
@@ -132,7 +132,7 @@
 
 /* Focus visible for keyboard navigation */
 .figma-focus-visible:focus-visible {
-  outline: 2px solid var(--figma-accent-primary, var(--figma-accent-primary));
+  outline: 2px solid var(--cortex-accent-primary, var(--cortex-accent-primary));
   outline-offset: 2px;
 }
 
@@ -148,25 +148,25 @@
 .figma-transition-colors {
   transition-property: color, background-color, border-color;
   transition-timing-function: ease;
-  transition-duration: var(--figma-duration-normal, 150ms);
+  transition-duration: var(--cortex-duration-normal, 150ms);
 }
 
 .figma-transition-transform {
   transition-property: transform;
   transition-timing-function: ease;
-  transition-duration: var(--figma-duration-normal, 150ms);
+  transition-duration: var(--cortex-duration-normal, 150ms);
 }
 
 .figma-transition-opacity {
   transition-property: opacity;
   transition-timing-function: ease;
-  transition-duration: var(--figma-duration-normal, 150ms);
+  transition-duration: var(--cortex-duration-normal, 150ms);
 }
 
 .figma-transition-all {
   transition-property: all;
   transition-timing-function: ease;
-  transition-duration: var(--figma-duration-normal, 150ms);
+  transition-duration: var(--cortex-duration-normal, 150ms);
 }
 
 /* =============================================================================
@@ -200,8 +200,8 @@
    ============================================================================= */
 
 ::selection {
-  background: var(--figma-accent-muted, rgba(191, 255, 0, 0.3));
-  color: var(--figma-text-primary, var(--figma-text-primary));
+  background: var(--cortex-accent-muted, rgba(191, 255, 0, 0.3));
+  color: var(--cortex-text-primary, var(--cortex-text-primary));
 }
 
 /* =============================================================================
@@ -223,13 +223,13 @@
 .figma-skeleton {
   background: linear-gradient(
     90deg,
-    var(--figma-skeleton-base, var(--figma-bg-hover)) 0%,
-    var(--figma-skeleton-highlight, var(--figma-bg-hover)) 50%,
-    var(--figma-skeleton-base, var(--figma-bg-hover)) 100%
+    var(--cortex-skeleton-base, var(--cortex-bg-hover)) 0%,
+    var(--cortex-skeleton-highlight, var(--cortex-bg-hover)) 50%,
+    var(--cortex-skeleton-base, var(--cortex-bg-hover)) 100%
   );
   background-size: 200% 100%;
   animation: figma-shimmer 1.5s infinite;
-  border-radius: var(--figma-radius-sm, 4px);
+  border-radius: var(--cortex-radius-sm, 4px);
 }
 
 /* =============================================================================
@@ -263,7 +263,7 @@
 
 .figma-tree-actions {
   opacity: 0;
-  transition: opacity var(--figma-duration-fast, 100ms) ease;
+  transition: opacity var(--cortex-duration-fast, 100ms) ease;
 }
 
 /* =============================================================================
@@ -285,7 +285,7 @@
 
 .figma-chat-messages {
   scrollbar-width: thin;
-  scrollbar-color: var(--figma-scrollbar-thumb, var(--figma-bg-active)) transparent;
+  scrollbar-color: var(--cortex-scrollbar-thumb, var(--cortex-bg-active)) transparent;
 }
 
 .figma-chat-messages::-webkit-scrollbar {
@@ -297,8 +297,8 @@
 }
 
 .figma-chat-messages::-webkit-scrollbar-thumb {
-  background: var(--figma-scrollbar-thumb, var(--figma-bg-active));
-  border-radius: var(--figma-radius-sm);
+  background: var(--cortex-scrollbar-thumb, var(--cortex-bg-active));
+  border-radius: var(--cortex-radius-sm);
 }
 
 /* =============================================================================
@@ -306,17 +306,17 @@
    ============================================================================= */
 
 .figma-editor-content {
-  font-family: var(--figma-font-mono, 'JetBrains Mono', monospace);
+  font-family: var(--cortex-font-mono, 'JetBrains Mono', monospace);
   font-size: 16px;
   line-height: 24px;
   tab-size: 2;
 }
 
 .figma-line-number {
-  font-family: var(--figma-font-mono, 'JetBrains Mono', monospace);
+  font-family: var(--cortex-font-mono, 'JetBrains Mono', monospace);
   font-size: 16px;
   line-height: 24px;
-  color: var(--figma-text-muted, var(--figma-text-inactive));
+  color: var(--cortex-text-muted, var(--cortex-text-inactive));
   text-align: right;
   user-select: none;
 }
@@ -348,3 +348,4 @@
     border-width: 2px;
   }
 }
+

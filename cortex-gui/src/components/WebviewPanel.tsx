@@ -372,7 +372,7 @@ export function WebviewPanel(props: WebviewPanelProps) {
                 class="w-12 h-12 rounded-full flex items-center justify-center"
                 style={{ background: "rgba(239, 68, 68, 0.1)" }}
               >
-                <Icon name="xmark" class="w-6 h-6" style={{ color: "var(--figma-error)" }} />
+                <Icon name="xmark" class="w-6 h-6" style={{ color: "var(--cortex-error)" }} />
               </div>
               <span class="text-sm font-medium" style={{ color: "var(--text-base)" }}>
                 Failed to load content
@@ -556,3 +556,4 @@ export function WebviewPanelContainer(props: WebviewPanelContainerProps) {
 }
 
 export default WebviewPanel;
+

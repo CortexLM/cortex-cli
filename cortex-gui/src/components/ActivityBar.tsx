@@ -211,7 +211,7 @@ function ActivityBarItemComponent(props: ActivityBarItemProps) {
           height: "44px",
           border: "none",
           background: props.isActive ? "rgba(255, 255, 255, 0.12)" : "transparent",
-          color: props.isActive ? "var(--figma-text-primary)" : tokens.colors.icon.inactive,
+          color: props.isActive ? "var(--cortex-text-primary)" : tokens.colors.icon.inactive,
           opacity: props.isDragging ? "0.5" : props.isActive ? "1" : "0.7",
           cursor: "pointer",
           "border-radius": tokens.radius.sm,
@@ -230,7 +230,7 @@ function ActivityBarItemComponent(props: ActivityBarItemProps) {
               bottom: "8px",
               width: "2px",
               background: tokens.colors.semantic.primary,
-              "border-radius": "var(--figma-radius-sm)",
+              "border-radius": "var(--cortex-radius-sm)",
             }}
           />
         </Show>
@@ -255,10 +255,10 @@ function ActivityBarItemComponent(props: ActivityBarItemProps) {
               "justify-content": "center",
               padding: "0 4px",
               background: tokens.colors.semantic.primary,
-              color: "var(--figma-text-primary)",
+              color: "var(--cortex-text-primary)",
               "font-size": "10px",
               "font-weight": "600",
-              "border-radius": "var(--figma-radius-md)",
+              "border-radius": "var(--cortex-radius-md)",
               "line-height": "1",
             }}
           >
@@ -302,7 +302,7 @@ function ActivityBarItemComponent(props: ActivityBarItemProps) {
                     "margin-left": tokens.spacing.md,
                     padding: `2px ${tokens.spacing.sm}`,
                     background: tokens.colors.semantic.primary,
-                    color: "var(--figma-text-primary)",
+                    color: "var(--cortex-text-primary)",
                     "font-size": tokens.typography.fontSize.sm,
                     "border-radius": tokens.radius.sm,
                   }}
@@ -842,7 +842,7 @@ export function ActivityBar(props: ActivityBarProps) {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = "rgba(255, 255, 255, 0.08)";
-                e.currentTarget.style.color = "var(--figma-text-primary)";
+                e.currentTarget.style.color = "var(--cortex-text-primary)";
                 e.currentTarget.style.opacity = "1";
               }}
               onMouseLeave={(e) => {
@@ -878,7 +878,7 @@ export function ActivityBar(props: ActivityBarProps) {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = "rgba(255, 255, 255, 0.08)";
-                e.currentTarget.style.color = "var(--figma-text-primary)";
+                e.currentTarget.style.color = "var(--cortex-text-primary)";
                 e.currentTarget.style.opacity = "1";
               }}
               onMouseLeave={(e) => {
@@ -914,3 +914,4 @@ export function ActivityBar(props: ActivityBarProps) {
 // =============================================================================
 
 export default ActivityBar;
+

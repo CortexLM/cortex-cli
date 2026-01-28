@@ -105,7 +105,7 @@ function BreadcrumbItemComponent(props: BreadcrumbItemComponentProps) {
     "align-items": "center",
     gap: "4px",
     padding: "4px 6px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     color: props.isLast ? "var(--text-title)" : (hovered() && isClickable() ? "var(--text-primary)" : "var(--text-muted)"),
     background: hovered() && isClickable() ? "var(--surface-hover)" : "transparent",
     cursor: props.isLast ? "default" : (isClickable() ? "pointer" : "default"),
@@ -168,7 +168,7 @@ function BreadcrumbEllipsis(props: { onClick: () => void }) {
     "align-items": "center",
     "justify-content": "center",
     padding: "4px 6px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     color: "var(--text-muted)",
     background: hovered() ? "var(--surface-hover)" : "transparent",
     cursor: "pointer",
@@ -188,3 +188,4 @@ function BreadcrumbEllipsis(props: { onClick: () => void }) {
     </button>
   );
 }
+

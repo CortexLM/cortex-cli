@@ -1,5 +1,5 @@
 /**
- * FigmaFileExplorer - Pixel-perfect file explorer matching Figma design
+ * CortexFileExplorer - Pixel-perfect file explorer matching Figma design
  * Dimensions: 317×882px
  * 
  * Structure:
@@ -9,9 +9,9 @@
  */
 
 import { Component, JSX, splitProps, createSignal, For } from "solid-js";
-import { FigmaIcon, FigmaTooltip, FigmaTreeItem, TreeItemData } from "./primitives";
+import { CortexIcon, CortexTooltip, CortexTreeItem, TreeItemData } from "./primitives";
 
-export interface FigmaFileExplorerProps {
+export interface CortexFileExplorerProps {
   title?: string;
   items?: TreeItemData[];
   selectedId?: string | null;
@@ -67,7 +67,7 @@ const SAMPLE_TREE_DATA: TreeItemData[] = [
   { id: "22", name: "hyperparameters.md", type: "file", icon: "file-text" },
 ];
 
-export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
+export const CortexFileExplorer: Component<CortexFileExplorerProps> = (props) => {
   const [local, others] = splitProps(props, [
     "title",
     "items",
@@ -99,8 +99,8 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
     "flex-direction": "column",
     width: "317px",
     height: "100%",
-    background: "var(--figma-bg-primary)",
-    "border-radius": "var(--figma-radius-sm, 4px)",
+    background: "var(--cortex-bg-primary)",
+    "border-radius": "var(--cortex-radius-sm, 4px)",
     overflow: "hidden",
     "flex-shrink": "0",
     ...local.style,
@@ -124,10 +124,10 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
   });
 
   const titleTextStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "12px",
     "font-weight": "600",
-    color: "var(--figma-text-secondary, var(--figma-text-secondary))",
+    color: "var(--cortex-text-secondary, var(--cortex-text-secondary))",
     "text-transform": "uppercase",
     "letter-spacing": "0.5px",
   });
@@ -154,7 +154,7 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
     "justify-content": "space-between",
     padding: "5.5px 8px",
     height: "28px",
-    "border-top": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    "border-top": "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
     "flex-shrink": "0",
   });
 
@@ -173,10 +173,10 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
   });
 
   const footerTextStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "12px",
     "line-height": "17px",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
   });
 
   const handleSelect = (item: TreeItemData) => {
@@ -207,7 +207,7 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
       <header style={headerStyle()}>
         <div style={titleSectionStyle()}>
           <span style={titleTextStyle()}>{local.title || "Project"}</span>
-          <FigmaIcon name="chevron-down" size={16} color="var(--figma-text-muted, var(--figma-text-inactive))" />
+          <CortexIcon name="chevron-down" size={16} color="var(--cortex-text-muted, var(--cortex-text-inactive))" />
         </div>
 
         <div style={actionsStyle()}>
@@ -222,7 +222,7 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
       <div style={treeContainerStyle()}>
         <For each={items()}>
           {(item) => (
-            <FigmaTreeItem
+            <CortexTreeItem
               item={item}
               level={0}
               isSelected={selectedId() === item.id}
@@ -238,7 +238,7 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
       {/* Footer */}
       <footer style={footerStyle()}>
         <div style={footerLeftStyle()}>
-          <FigmaIcon name="container" size={15} color="var(--figma-text-muted, var(--figma-text-inactive))" />
+          <CortexIcon name="container" size={15} color="var(--cortex-text-muted, var(--cortex-text-inactive))" />
           <span style={footerTextStyle()}>
             {local.projectName || `${local.projectType || "Docker"} Project`}
           </span>
@@ -279,13 +279,13 @@ const ExplorerActionButton: Component<ExplorerActionButtonProps> = (props) => {
     cursor: "pointer",
     padding: "0",
     color: isHovered()
-      ? "var(--figma-text-primary, var(--figma-text-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
-    transition: "color var(--figma-transition-fast, 100ms ease)",
+      ? "var(--cortex-text-primary, var(--cortex-text-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
+    transition: "color var(--cortex-transition-fast, 100ms ease)",
   });
 
   return (
-    <FigmaTooltip content={props.label} position="bottom">
+    <CortexTooltip content={props.label} position="bottom">
       <button
         style={buttonStyle()}
         onClick={props.onClick}
@@ -293,9 +293,9 @@ const ExplorerActionButton: Component<ExplorerActionButtonProps> = (props) => {
         onMouseLeave={() => setIsHovered(false)}
         aria-label={props.label}
       >
-        <FigmaIcon name={props.icon} size={16} />
+        <CortexIcon name={props.icon} size={16} />
       </button>
-    </FigmaTooltip>
+    </CortexTooltip>
   );
 };
 
@@ -323,13 +323,13 @@ const ExplorerFooterButton: Component<ExplorerFooterButtonProps> = (props) => {
     cursor: "pointer",
     padding: "0",
     color: isHovered()
-      ? "var(--figma-text-primary, var(--figma-text-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
-    transition: "color var(--figma-transition-fast, 100ms ease)",
+      ? "var(--cortex-text-primary, var(--cortex-text-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
+    transition: "color var(--cortex-transition-fast, 100ms ease)",
   });
 
   return (
-    <FigmaTooltip content={props.label} position="top">
+    <CortexTooltip content={props.label} position="top">
       <button
         style={buttonStyle()}
         onClick={props.onClick}
@@ -337,10 +337,12 @@ const ExplorerFooterButton: Component<ExplorerFooterButtonProps> = (props) => {
         onMouseLeave={() => setIsHovered(false)}
         aria-label={props.label}
       >
-        <FigmaIcon name={props.icon} size={16} />
+        <CortexIcon name={props.icon} size={16} />
       </button>
-    </FigmaTooltip>
+    </CortexTooltip>
   );
 };
 
-export default FigmaFileExplorer;
+export default CortexFileExplorer;
+
+

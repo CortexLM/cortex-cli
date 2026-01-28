@@ -606,7 +606,7 @@ export function SSHConnectionManager(props: SSHConnectionManagerProps) {
                         style={{
                           width: "10px",
                           height: "10px",
-                          "border-radius": "var(--figma-radius-full)",
+                          "border-radius": "var(--cortex-radius-full)",
                           "background-color":
                             typeof session.status === "string" &&
                             session.status === "connected"
@@ -824,7 +824,7 @@ export function SSHConnectionManager(props: SSHConnectionManagerProps) {
                           style={{
                             width: "10px",
                             height: "10px",
-                            "border-radius": "var(--figma-radius-full)",
+                            "border-radius": "var(--cortex-radius-full)",
                             "background-color": statusColor(status),
                           }}
                         />
@@ -1126,3 +1126,4 @@ export function SSHConnectionManager(props: SSHConnectionManagerProps) {
 }
 
 export default SSHConnectionManager;
+

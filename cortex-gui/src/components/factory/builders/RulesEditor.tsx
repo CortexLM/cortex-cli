@@ -86,7 +86,7 @@ export interface TestResult {
 const RISK_LEVELS: { value: RiskLevel; label: string; color: string }[] = [
   { value: "low", label: "Low", color: "var(--cortex-success)" },
   { value: "medium", label: "Medium", color: "var(--cortex-warning)" },
-  { value: "high", label: "High", color: "var(--figma-warning)" },
+  { value: "high", label: "High", color: "var(--cortex-warning)" },
   { value: "critical", label: "Critical", color: "var(--cortex-error)" },
 ];
 
@@ -338,7 +338,7 @@ function RuleItem(props: RuleItemProps) {
           <span style={{ 
             width: "8px", 
             height: "8px", 
-            "border-radius": "var(--figma-radius-full)", 
+            "border-radius": "var(--cortex-radius-full)", 
             background: getRiskColor(props.rule.riskLevel),
           }} title={`Risk: ${props.rule.riskLevel}`} />
         </div>
@@ -1144,3 +1144,4 @@ export function RulesEditor(props: RulesEditorProps) {
 }
 
 export default RulesEditor;
+

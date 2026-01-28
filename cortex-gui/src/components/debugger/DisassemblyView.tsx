@@ -74,30 +74,30 @@ function InstructionRow(props: InstructionRowProps) {
 
     // Jump/branch instructions - blue
     if (/^(jmp|je|jne|jz|jnz|jg|jge|jl|jle|ja|jae|jb|jbe|jc|jnc|jo|jno|js|jns|jp|jnp|call|ret|retn|loop|loope|loopne|loopz|loopnz)$/i.test(mnemonic)) {
-      return "var(--figma-syntax-keyword)";
+      return "var(--cortex-syntax-keyword)";
     }
     // Move/load/store instructions - cyan
     if (/^(mov|movzx|movsx|lea|push|pop|xchg|ldr|str|ldp|stp|adr|adrp)$/i.test(mnemonic)) {
-      return "var(--figma-syntax-function)";
+      return "var(--cortex-syntax-function)";
     }
     // Arithmetic instructions - green
     if (/^(add|sub|mul|div|inc|dec|neg|imul|idiv|adc|sbb|cmp|test)$/i.test(mnemonic)) {
-      return "var(--figma-syntax-number)";
+      return "var(--cortex-syntax-number)";
     }
     // Logic/bit instructions - orange
     if (/^(and|or|xor|not|shl|shr|sal|sar|rol|ror|rcl|rcr|bt|bts|btr|btc|bsf|bsr)$/i.test(mnemonic)) {
-      return "var(--figma-syntax-string)";
+      return "var(--cortex-syntax-string)";
     }
     // Nop/padding - gray
     if (/^(nop|int3|hlt|ud2)$/i.test(mnemonic)) {
-      return "var(--figma-text-inactive)";
+      return "var(--cortex-text-inactive)";
     }
     // System/privileged instructions - red
     if (/^(syscall|sysret|int|iret|cli|sti|in|out)$/i.test(mnemonic)) {
-      return "var(--figma-error)";
+      return "var(--cortex-error)";
     }
     // Default - yellow
-    return "var(--figma-syntax-function)";
+    return "var(--cortex-syntax-function)";
   };
 
   const handleDoubleClick = () => {
@@ -114,7 +114,7 @@ function InstructionRow(props: InstructionRowProps) {
           ? "var(--surface-raised)"
           : "transparent",
         "border-left": props.isCurrentInstruction
-          ? "2px solid var(--figma-warning)"
+          ? "2px solid var(--cortex-warning)"
           : "2px solid transparent",
       }}
       onMouseEnter={() => setHovered(true)}
@@ -141,7 +141,7 @@ function InstructionRow(props: InstructionRowProps) {
           <div
             class="w-3 h-3 rounded-full"
             style={{
-              background: props.isBreakpointVerified ? "var(--figma-error)" : "var(--figma-text-inactive)",
+              background: props.isBreakpointVerified ? "var(--cortex-error)" : "var(--cortex-text-inactive)",
             }}
           />
         </Show>
@@ -150,7 +150,7 @@ function InstructionRow(props: InstructionRowProps) {
       {/* Current instruction pointer indicator */}
       <div
         class="w-5 flex items-center justify-center shrink-0"
-        style={{ color: props.isCurrentInstruction ? "var(--figma-warning)" : "transparent" }}
+        style={{ color: props.isCurrentInstruction ? "var(--cortex-warning)" : "transparent" }}
       >
         <Show when={props.isCurrentInstruction}>
           <Icon name="arrow-right" size="sm" />
@@ -160,7 +160,7 @@ function InstructionRow(props: InstructionRowProps) {
       {/* Address column */}
       <div
         class="w-32 shrink-0 pr-2 text-right select-text"
-        style={{ color: "var(--figma-text-inactive)" }}
+        style={{ color: "var(--cortex-text-inactive)" }}
         title={props.instruction.address}
       >
         {formatAddress(props.instruction.address, props.useHex)}
@@ -170,7 +170,7 @@ function InstructionRow(props: InstructionRowProps) {
       <Show when={props.instruction.instructionBytes}>
         <div
           class="w-28 shrink-0 pr-2 select-text overflow-hidden"
-          style={{ color: "var(--figma-syntax-comment)" }}
+          style={{ color: "var(--cortex-syntax-comment)" }}
           title={props.instruction.instructionBytes}
         >
           {formatBytes(props.instruction.instructionBytes, props.useHex)}
@@ -181,7 +181,7 @@ function InstructionRow(props: InstructionRowProps) {
       <Show when={props.instruction.symbol}>
         <div
           class="shrink-0 pr-2"
-          style={{ color: "var(--figma-syntax-keyword)" }}
+          style={{ color: "var(--cortex-syntax-keyword)" }}
         >
           &lt;{props.instruction.symbol}&gt;
         </div>
@@ -460,7 +460,7 @@ export function DisassemblyView() {
           onClick={handleStepInstruction}
           disabled={!debug.state.isPaused}
           class={iconButtonClass}
-          style={{ color: debug.state.isPaused ? "var(--figma-success)" : "var(--text-weak)" }}
+          style={{ color: debug.state.isPaused ? "var(--cortex-success)" : "var(--text-weak)" }}
           title="Step Instruction (single assembly instruction)"
         >
           <Icon name="angles-right" size="md" />
@@ -606,7 +606,7 @@ export function DisassemblyView() {
                   class="flex items-center gap-2 p-3 rounded text-sm"
                   style={{
                     background: "rgba(239, 68, 68, 0.1)",
-                    color: "var(--figma-error)",
+                    color: "var(--cortex-error)",
                     border: "1px solid rgba(239, 68, 68, 0.3)",
                   }}
                 >
@@ -734,3 +734,4 @@ export function DisassemblyView() {
     </div>
   );
 }
+

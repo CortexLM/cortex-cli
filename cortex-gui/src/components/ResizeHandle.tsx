@@ -196,7 +196,7 @@ export function ResizeHandle(props: ResizeHandleProps) {
     position: "absolute",
     width: "8px",
     height: "8px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     background: "var(--jb-border-focus)",
     cursor: "nwse-resize",
     ...(isHorizontal()
@@ -241,3 +241,4 @@ export function ResizeHandle(props: ResizeHandleProps) {
 }
 
 export default ResizeHandle;
+

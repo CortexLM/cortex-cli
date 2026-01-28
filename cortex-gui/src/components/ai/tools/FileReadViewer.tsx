@@ -221,7 +221,7 @@ export function FileReadViewer(props: FileReadViewerProps) {
                   "align-items": "center",
                   gap: "4px",
                   padding: "2px 8px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "var(--vscode-chat-slashCommandBackground)",
                   color: "var(--vscode-chat-slashCommandForeground)",
                   "font-size": "var(--vscode-chat-font-size-body-xs)",
@@ -237,7 +237,7 @@ export function FileReadViewer(props: FileReadViewerProps) {
               <span
                 style={{
                   padding: "2px 8px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "var(--vscode-editor-background)",
                   color: "var(--vscode-descriptionForeground)",
                   "font-size": "var(--vscode-chat-font-size-body-xs)",
@@ -263,7 +263,7 @@ export function FileReadViewer(props: FileReadViewerProps) {
                 border: "none",
                 color: copied() ? "var(--vscode-chat-linesAddedForeground)" : "var(--vscode-descriptionForeground)",
                 cursor: "pointer",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
               }}
               title={copied() ? "Copied!" : "Copy content"}
             >
@@ -282,7 +282,7 @@ export function FileReadViewer(props: FileReadViewerProps) {
                   "align-items": "center",
                   gap: "4px",
                   padding: "4px 8px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "transparent",
                   border: "1px solid var(--vscode-chat-requestBorder)",
                   color: "var(--vscode-descriptionForeground)",
@@ -428,7 +428,7 @@ export function FileReadViewer(props: FileReadViewerProps) {
                 onClick={props.onViewFull}
                 style={{
                   padding: "2px 8px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "transparent",
                   border: "1px solid var(--vscode-notificationsWarningIcon-foreground)",
                   color: "var(--vscode-notificationsWarningIcon-foreground)",
@@ -465,7 +465,7 @@ export function FileReadViewer(props: FileReadViewerProps) {
           }
           .file-content::-webkit-scrollbar-thumb {
             background: var(--vscode-scrollbarSlider-background);
-            border-radius: var(--figma-radius-sm);
+            border-radius: var(--cortex-radius-sm);
           }
           .shiki-container pre {
             margin: 0 !important;
@@ -488,3 +488,4 @@ export function FileReadViewer(props: FileReadViewerProps) {
 }
 
 export default FileReadViewer;
+

@@ -90,11 +90,11 @@ export function RunConfigDialog() {
 
   const getGroupColor = (group: string | undefined) => {
     switch (group) {
-      case "build": return "var(--figma-info)";
-      case "test": return "var(--figma-success)";
-      case "run": return "var(--figma-info)";
-      case "clean": return "var(--figma-warning)";
-      case "deploy": return "var(--figma-error)";
+      case "build": return "var(--cortex-info)";
+      case "test": return "var(--cortex-success)";
+      case "run": return "var(--cortex-info)";
+      case "clean": return "var(--cortex-warning)";
+      case "deploy": return "var(--cortex-error)";
       default: return "var(--text-weak)";
     }
   };
@@ -119,7 +119,7 @@ export function RunConfigDialog() {
             class="flex items-center gap-3 px-4 py-3 border-b"
             style={{ "border-color": "var(--border-weak)" }}
           >
-            <Icon name="play" class="w-5 h-5 shrink-0" style={{ color: "var(--figma-info)" }} />
+            <Icon name="play" class="w-5 h-5 shrink-0" style={{ color: "var(--cortex-info)" }} />
             <input
               ref={inputRef}
               type="text"
@@ -154,7 +154,7 @@ export function RunConfigDialog() {
                     tasks.openConfigEditor();
                   }}
                   class="text-sm px-3 py-1.5 rounded"
-                  style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}
+                  style={{ background: "var(--cortex-info)20", color: "var(--cortex-info)" }}
                 >
                   Create a new task
                 </button>
@@ -188,7 +188,7 @@ export function RunConfigDialog() {
                       <Show when={task.isDefault}>
                         <span 
                           class="text-[10px] px-1 rounded shrink-0"
-                          style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}
+                          style={{ background: "var(--cortex-info)20", color: "var(--cortex-info)" }}
                         >
                           default
                         </span>
@@ -333,7 +333,7 @@ export function QuickRunInput() {
         <button
           onClick={handleSubmit}
           class="p-1.5 rounded"
-          style={{ background: "var(--figma-info)", color: "white" }}
+          style={{ background: "var(--cortex-info)", color: "white" }}
         >
           <Icon name="play" class="w-3.5 h-3.5" />
         </button>
@@ -350,3 +350,4 @@ export function QuickRunInput() {
     </Show>
   );
 }
+

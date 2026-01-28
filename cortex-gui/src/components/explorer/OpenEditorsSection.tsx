@@ -36,7 +36,7 @@ const OpenEditorItem: Component<{
               style={{
                 width: "8px",
                 height: "8px",
-                "border-radius": "var(--figma-radius-full)",
+                "border-radius": "var(--cortex-radius-full)",
                 background: "var(--cortex-primary)",
                 "flex-shrink": "0",
               }}
@@ -177,3 +177,4 @@ export const OpenEditorsSection: Component = () => {
     </Card>
   );
 };
+

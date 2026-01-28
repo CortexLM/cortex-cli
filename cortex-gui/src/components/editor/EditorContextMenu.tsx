@@ -31,13 +31,13 @@ interface IContextMenuStyles {
 // VS Code context menu color theme - exact VS Code specs
 const CONTEXT_MENU_COLORS: IContextMenuStyles = {
   shadowColor: "rgba(0, 0, 0, 0.36)",
-  borderColor: "var(--figma-bg-active)",
-  foregroundColor: "var(--figma-text-primary)",
+  borderColor: "var(--cortex-bg-active)",
+  foregroundColor: "var(--cortex-text-primary)",
   backgroundColor: "var(--ui-panel-bg-lighter)",
-  selectionForegroundColor: "var(--figma-text-primary)",
-  selectionBackgroundColor: "var(--figma-bg-active)",
+  selectionForegroundColor: "var(--cortex-text-primary)",
+  selectionBackgroundColor: "var(--cortex-bg-active)",
   selectionBorderColor: "transparent",
-  separatorColor: "var(--figma-bg-active)",
+  separatorColor: "var(--cortex-bg-active)",
   scrollbarShadow: "rgba(0, 0, 0, 0.3)",
   scrollbarSliderBackground: "rgba(121, 121, 121, 0.4)",
   scrollbarSliderHoverBackground: "rgba(100, 100, 100, 0.7)",
@@ -59,7 +59,7 @@ const CONTEXT_MENU_STYLES = {
     minWidth: "160px",               // VS Code: 160px min-width
     background: CONTEXT_MENU_COLORS.backgroundColor,
     border: `1px solid ${CONTEXT_MENU_COLORS.borderColor}`,
-    borderRadius: "var(--figma-radius-md)",             // VS Code: 6px border-radius for menu
+    borderRadius: "var(--cortex-radius-md)",             // VS Code: 6px border-radius for menu
     boxShadow: `0 2px 8px ${CONTEXT_MENU_COLORS.shadowColor}`,  // VS Code shadow spec
     padding: "4px 0",                // VS Code: 4px 0 padding
     zIndex: 2575,                    // VS Code: z-index 2575
@@ -657,3 +657,4 @@ export function useEditorContextMenu() {
     hideMenu,
   };
 }
+

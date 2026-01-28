@@ -1,5 +1,5 @@
 /**
- * FigmaAgentSidebar - Agent Factory Tree for Vibe mode
+ * CortexAgentSidebar - Agent Factory Tree for Vibe mode
  * Shows hierarchical view of agents and their conversations
  */
 
@@ -21,7 +21,7 @@ export interface Agent {
   isExpanded?: boolean;
 }
 
-export interface FigmaAgentSidebarProps {
+export interface CortexAgentSidebarProps {
   projectName?: string;
   agents: Agent[];
   selectedConversationId?: string;
@@ -32,11 +32,11 @@ export interface FigmaAgentSidebarProps {
   style?: JSX.CSSProperties;
 }
 
-export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
+export const CortexAgentSidebar: Component<CortexAgentSidebarProps> = (props) => {
   const containerStyle = (): JSX.CSSProperties => ({
     width: "240px",
     height: "100%",
-    background: "var(--figma-bg-secondary)",
+    background: "var(--cortex-bg-secondary)",
     "border-right": "1px solid rgba(255,255,255,0.08)",
     display: "flex",
     "flex-direction": "column",
@@ -55,8 +55,8 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   const projectIconStyle = (): JSX.CSSProperties => ({
     width: "20px",
     height: "20px",
-    background: "var(--figma-bg-primary)",
-    "border-radius": "var(--figma-radius-sm)",
+    background: "var(--cortex-bg-primary)",
+    "border-radius": "var(--cortex-radius-sm)",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
@@ -68,7 +68,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     "font-family": "'Inter', sans-serif",
     "font-size": "14px",
     "font-weight": "500",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
@@ -93,14 +93,14 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   const agentIconStyle = (status: Agent["status"]): JSX.CSSProperties => ({
     width: "18px",
     height: "18px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
     "font-size": "10px",
-    background: status === "running" ? "var(--figma-accent-primary)" : 
-                status === "error" ? "var(--figma-error)" : 
-                status === "completed" ? "var(--figma-success)" : "var(--figma-bg-primary)",
+    background: status === "running" ? "var(--cortex-accent-primary)" : 
+                status === "error" ? "var(--cortex-error)" : 
+                status === "completed" ? "var(--cortex-success)" : "var(--cortex-bg-primary)",
     color: status === "running" || status === "completed" ? "#000" : "#fff",
   });
 
@@ -108,7 +108,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     flex: "1",
     "font-family": "'Inter', sans-serif",
     "font-size": "13px",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
@@ -117,10 +117,10 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   const branchBadgeStyle = (): JSX.CSSProperties => ({
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "10px",
-    color: "var(--figma-text-inactive)",
-    background: "var(--figma-bg-primary)",
+    color: "var(--cortex-text-inactive)",
+    background: "var(--cortex-bg-primary)",
     padding: "2px 6px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
   });
 
   const conversationItemStyle = (isSelected: boolean): JSX.CSSProperties => ({
@@ -130,7 +130,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     padding: "6px 16px 6px 40px",
     cursor: "pointer",
     background: isSelected ? "rgba(178,255,34,0.15)" : "transparent",
-    "border-left": isSelected ? "2px solid var(--figma-accent-primary)" : "2px solid transparent",
+    "border-left": isSelected ? "2px solid var(--cortex-accent-primary)" : "2px solid transparent",
     transition: "all 100ms",
   });
 
@@ -141,15 +141,15 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     "font-size": "10px",
-    color: status === "error" ? "var(--figma-error)" : 
-           status === "completed" ? "var(--figma-success)" : "var(--figma-text-inactive)",
+    color: status === "error" ? "var(--cortex-error)" : 
+           status === "completed" ? "var(--cortex-success)" : "var(--cortex-text-inactive)",
   });
 
   const conversationTitleStyle = (): JSX.CSSProperties => ({
     flex: "1",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
-    color: "var(--figma-text-secondary)",
+    color: "var(--cortex-text-secondary)",
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
@@ -158,10 +158,10 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   const changesBadgeStyle = (): JSX.CSSProperties => ({
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "10px",
-    color: "var(--figma-accent-primary)",
+    color: "var(--cortex-accent-primary)",
     background: "rgba(178,255,34,0.15)",
     padding: "1px 4px",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
   });
 
   const newWorkspaceStyle = (): JSX.CSSProperties => ({
@@ -170,7 +170,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     gap: "8px",
     padding: "8px 16px",
     cursor: "pointer",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     "font-family": "'Inter', sans-serif",
     "font-size": "13px",
     transition: "color 100ms",
@@ -184,7 +184,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     "justify-content": "center",
     transition: "transform 150ms",
     transform: isExpanded ? "rotate(90deg)" : "rotate(0deg)",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
   });
 
   return (
@@ -261,10 +261,10 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
           style={newWorkspaceStyle()}
           onClick={props.onNewWorkspace}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary)";
+            (e.currentTarget as HTMLElement).style.color = "var(--cortex-text-primary)";
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-inactive)";
+            (e.currentTarget as HTMLElement).style.color = "var(--cortex-text-inactive)";
           }}
         >
           <span>+</span>
@@ -275,4 +275,6 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   );
 };
 
-export default FigmaAgentSidebar;
+export default CortexAgentSidebar;
+
+

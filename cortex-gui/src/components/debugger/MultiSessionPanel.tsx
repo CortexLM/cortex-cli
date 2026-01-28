@@ -209,7 +209,7 @@ const styles = {
     "min-width": "16px",
     height: "16px",
     padding: "0 4px",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     "font-size": "10px",
     "font-weight": "600",
     background: tokens.colors.semantic.primary,
@@ -508,3 +508,4 @@ export function MultiSessionPanel(props: MultiSessionPanelProps) {
 }
 
 export default MultiSessionPanel;
+

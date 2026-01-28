@@ -150,18 +150,18 @@ async function initMonaco(): Promise<typeof Monaco> {
     ],
     colors: {
       "editor.background": "var(--ui-panel-bg)",
-      "editor.foreground": "var(--figma-text-primary)",
-      "editor.lineHighlightBackground": "var(--figma-bg-hover)",
-      "editor.selectionBackground": "var(--figma-info-bg)",
-      "editor.inactiveSelectionBackground": "var(--figma-bg-hover)",
-      "editorCursor.foreground": "var(--figma-text-secondary)",
-      "editorLineNumber.foreground": "var(--figma-bg-active)",
-      "editorLineNumber.activeForeground": "var(--figma-text-primary)",
-      "editorIndentGuide.background1": "var(--figma-bg-active)",
-      "editorIndentGuide.activeBackground1": "var(--figma-text-inactive)",
-      "editor.selectionHighlightBackground": "var(--figma-info)26",
-      "editorBracketMatch.background": "var(--figma-success)1a",
-      "editorBracketMatch.border": "var(--figma-text-inactive)",
+      "editor.foreground": "var(--cortex-text-primary)",
+      "editor.lineHighlightBackground": "var(--cortex-bg-hover)",
+      "editor.selectionBackground": "var(--cortex-info-bg)",
+      "editor.inactiveSelectionBackground": "var(--cortex-bg-hover)",
+      "editorCursor.foreground": "var(--cortex-text-secondary)",
+      "editorLineNumber.foreground": "var(--cortex-bg-active)",
+      "editorLineNumber.activeForeground": "var(--cortex-text-primary)",
+      "editorIndentGuide.background1": "var(--cortex-bg-active)",
+      "editorIndentGuide.activeBackground1": "var(--cortex-text-inactive)",
+      "editor.selectionHighlightBackground": "var(--cortex-info)26",
+      "editorBracketMatch.background": "var(--cortex-success)1a",
+      "editorBracketMatch.border": "var(--cortex-text-inactive)",
     },
   });
 
@@ -305,7 +305,7 @@ function ImageOutput(props: { mimeType: string; data: string }) {
       style={{
         "max-width": "100%",
         height: "auto",
-        "border-radius": "var(--figma-radius-sm)",
+        "border-radius": "var(--cortex-radius-sm)",
         "margin-top": "8px",
       }}
     />
@@ -333,7 +333,7 @@ function JsonOutput(props: { data: unknown }) {
         color: "var(--text-base)",
         background: "var(--surface-raised)",
         padding: "8px",
-        "border-radius": "var(--figma-radius-sm)",
+        "border-radius": "var(--cortex-radius-sm)",
         overflow: "auto",
         margin: "4px 0",
       }}
@@ -356,7 +356,7 @@ function ErrorOutput(props: { name: string; message: string; traceback: string[]
         <pre
           class="font-mono text-code-sm"
           style={{
-            color: "var(--figma-error)",
+            color: "var(--cortex-error)",
             margin: 0,
             "white-space": "pre-wrap",
             "word-break": "break-all",
@@ -675,7 +675,7 @@ function CodeCellEditor(props: CodeCellEditorProps) {
           style={{
             height: "60px",
             background: "var(--ui-panel-bg)",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
           }}
         >
           <Icon
@@ -690,7 +690,7 @@ function CodeCellEditor(props: CodeCellEditorProps) {
         style={{
           display: isLoading() ? "none" : "block",
           "min-height": "60px",
-          "border-radius": "var(--figma-radius-sm)",
+          "border-radius": "var(--cortex-radius-sm)",
           overflow: "hidden",
         }}
       />
@@ -743,7 +743,7 @@ function MarkdownCellEditor(props: MarkdownCellEditorProps) {
             class="markdown-preview cursor-pointer p-3"
             style={{
               "min-height": "40px",
-              "border-radius": "var(--figma-radius-sm)",
+              "border-radius": "var(--cortex-radius-sm)",
               background: "transparent",
             }}
             onClick={() => props.onToggleEdit()}
@@ -779,7 +779,7 @@ function MarkdownCellEditor(props: MarkdownCellEditorProps) {
             background: "var(--surface-base)",
             color: "var(--text-base)",
             border: "1px solid var(--accent)",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             "min-height": "80px",
           }}
           placeholder="Enter markdown..."
@@ -824,7 +824,7 @@ function RawCellEditor(props: RawCellEditorProps) {
         background: "var(--surface-base)",
         color: "var(--text-base)",
         border: "1px solid var(--border-base)",
-        "border-radius": "var(--figma-radius-sm)",
+        "border-radius": "var(--cortex-radius-sm)",
         "min-height": "60px",
       }}
       placeholder="Raw cell content..."
@@ -1110,7 +1110,7 @@ function NotebookCellComponent(props: NotebookCellComponentProps) {
         "border-left": props.isActive
           ? "3px solid var(--accent)"
           : "3px solid transparent",
-        "border-radius": "var(--figma-radius-sm)",
+        "border-radius": "var(--cortex-radius-sm)",
         padding: "8px",
         "margin-bottom": "4px",
         transition: "all 0.15s ease",
@@ -2755,3 +2755,4 @@ export function createEmptyNotebook(language: string = "python"): string {
 
   return JSON.stringify(notebook, null, 1);
 }
+

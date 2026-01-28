@@ -26,13 +26,13 @@ function TreeNode(props: TreeNodeProps) {
   };
 
   const typeColor = () => {
-    if (props.variable.isFunction) return "var(--figma-info)";
-    if (props.variable.isArray) return "var(--figma-error)";
-    if (props.variable.isObject) return "var(--figma-warning)";
-    if (props.variable.valueType === "string") return "var(--figma-success)";
-    if (props.variable.valueType === "number" || props.variable.valueType.includes("int") || props.variable.valueType.includes("float")) return "var(--figma-info)";
-    if (props.variable.valueType === "boolean") return "var(--figma-info)";
-    if (props.variable.valueType === "null" || props.variable.valueType === "undefined") return "var(--figma-text-inactive)";
+    if (props.variable.isFunction) return "var(--cortex-info)";
+    if (props.variable.isArray) return "var(--cortex-error)";
+    if (props.variable.isObject) return "var(--cortex-warning)";
+    if (props.variable.valueType === "string") return "var(--cortex-success)";
+    if (props.variable.valueType === "number" || props.variable.valueType.includes("int") || props.variable.valueType.includes("float")) return "var(--cortex-info)";
+    if (props.variable.valueType === "boolean") return "var(--cortex-info)";
+    if (props.variable.valueType === "null" || props.variable.valueType === "undefined") return "var(--cortex-text-inactive)";
     return "var(--text-weak)";
   };
 
@@ -157,11 +157,11 @@ function VariableRow(props: VariableRowProps) {
   };
 
   const typeColor = () => {
-    if (props.variable.is_function) return "var(--figma-info)";
-    if (props.variable.is_module) return "var(--figma-warning)";
-    if (props.variable.value_type.includes("str")) return "var(--figma-success)";
-    if (props.variable.value_type.includes("int") || props.variable.value_type.includes("float")) return "var(--figma-info)";
-    if (props.variable.value_type.includes("list") || props.variable.value_type.includes("dict")) return "var(--figma-error)";
+    if (props.variable.is_function) return "var(--cortex-info)";
+    if (props.variable.is_module) return "var(--cortex-warning)";
+    if (props.variable.value_type.includes("str")) return "var(--cortex-success)";
+    if (props.variable.value_type.includes("int") || props.variable.value_type.includes("float")) return "var(--cortex-info)";
+    if (props.variable.value_type.includes("list") || props.variable.value_type.includes("dict")) return "var(--cortex-error)";
     return "var(--text-weak)";
   };
 
@@ -387,7 +387,7 @@ export function VariableInspector() {
       <Show when={copyFeedback()}>
         <div
           class="mx-3 mt-2 px-2 py-1 text-xs rounded text-center"
-          style={{ background: "var(--figma-success)20", color: "var(--figma-success)" }}
+          style={{ background: "var(--cortex-success)20", color: "var(--cortex-success)" }}
         >
           Copied "{copyFeedback()}" to clipboard
         </div>
@@ -488,3 +488,4 @@ export function VariableInspector() {
     </div>
   );
 }
+

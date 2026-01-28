@@ -128,7 +128,7 @@ export function SessionTurn(props: SessionTurnProps) {
                 style={{ 
                   width: "6px", 
                   height: "6px", 
-                  "border-radius": "var(--figma-radius-full)", 
+                  "border-radius": "var(--cortex-radius-full)", 
                   background: "var(--jb-text-muted-color)",
                   animation: "pulse 2s infinite",
                 }} 
@@ -141,3 +141,4 @@ export function SessionTurn(props: SessionTurnProps) {
     </div>
   );
 }
+

@@ -788,21 +788,21 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
   const getCategoryColor = (category: ErrorCategory): string => {
     switch (category) {
       case "permission_denied":
-        return "var(--figma-warning)"; // amber
+        return "var(--cortex-warning)"; // amber
       case "file_not_found":
-        return "var(--figma-info)"; // blue
+        return "var(--cortex-info)"; // blue
       case "git_error":
-        return "var(--figma-warning)"; // orange
+        return "var(--cortex-warning)"; // orange
       case "npm_error":
       case "yarn_error":
-        return "var(--figma-error)"; // red
+        return "var(--cortex-error)"; // red
       case "python_error":
-        return "var(--figma-success)"; // green
+        return "var(--cortex-success)"; // green
       case "network_error":
-        return "var(--figma-info)"; // violet
+        return "var(--cortex-info)"; // violet
       case "command_not_found":
       default:
-        return "var(--figma-warning)"; // yellow
+        return "var(--cortex-warning)"; // yellow
     }
   };
 
@@ -859,7 +859,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
           style={{
             background: showQuickFix() ? "var(--surface-raised)" : "rgba(234, 179, 8, 0.15)",
             border: "1px solid rgba(234, 179, 8, 0.3)",
-            color: "var(--figma-warning)",
+            color: "var(--cortex-warning)",
           }}
           onClick={() => {
             setShowQuickFix(!showQuickFix());
@@ -889,7 +889,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
             <span 
               class="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold rounded-full"
               style={{
-                background: "var(--figma-error)",
+                background: "var(--cortex-error)",
                 color: "white",
               }}
             >
@@ -920,7 +920,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
                 <svg 
                   viewBox="0 0 24 24" 
                   fill="none" 
-                  stroke="var(--figma-warning)" 
+                  stroke="var(--cortex-warning)" 
                   stroke-width="2" 
                   stroke-linecap="round" 
                   stroke-linejoin="round"
@@ -999,7 +999,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
                               class="text-[10px] px-1 rounded"
                               style={{ 
                                 background: "rgba(34, 197, 94, 0.15)",
-                                color: "var(--figma-success)",
+                                color: "var(--cortex-success)",
                               }}
                             >
                               learned
@@ -1052,7 +1052,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
                                     ? "rgba(34, 197, 94, 0.15)" 
                                     : "var(--surface-raised)",
                                   color: fix.isLearned 
-                                    ? "var(--figma-success)" 
+                                    ? "var(--cortex-success)" 
                                     : "var(--text-weaker)",
                                 }}
                               >
@@ -1177,3 +1177,4 @@ export function detectErrorFromLine(line: string): DetectedError | null {
 }
 
 export default TerminalQuickFix;
+

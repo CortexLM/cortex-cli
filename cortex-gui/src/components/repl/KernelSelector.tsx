@@ -6,21 +6,21 @@ function StatusBadge(props: { status: KernelStatus }) {
   const statusConfig = () => {
     switch (props.status) {
       case "idle":
-        return { color: "var(--figma-success)", bg: "var(--figma-success)20", label: "Idle" };
+        return { color: "var(--cortex-success)", bg: "var(--cortex-success)20", label: "Idle" };
       case "busy":
-        return { color: "var(--figma-warning)", bg: "var(--figma-warning)20", label: "Busy" };
+        return { color: "var(--cortex-warning)", bg: "var(--cortex-warning)20", label: "Busy" };
       case "starting":
-        return { color: "var(--figma-info)", bg: "var(--figma-info)20", label: "Starting" };
+        return { color: "var(--cortex-info)", bg: "var(--cortex-info)20", label: "Starting" };
       case "restarting":
-        return { color: "var(--figma-info)", bg: "var(--figma-info)20", label: "Restarting" };
+        return { color: "var(--cortex-info)", bg: "var(--cortex-info)20", label: "Restarting" };
       case "shuttingdown":
-        return { color: "var(--figma-text-inactive)", bg: "var(--figma-text-inactive)20", label: "Stopping" };
+        return { color: "var(--cortex-text-inactive)", bg: "var(--cortex-text-inactive)20", label: "Stopping" };
       case "shutdown":
-        return { color: "var(--figma-text-inactive)", bg: "var(--figma-text-inactive)20", label: "Stopped" };
+        return { color: "var(--cortex-text-inactive)", bg: "var(--cortex-text-inactive)20", label: "Stopped" };
       case "error":
-        return { color: "var(--figma-error)", bg: "var(--figma-error)20", label: "Error" };
+        return { color: "var(--cortex-error)", bg: "var(--cortex-error)20", label: "Error" };
       default:
-        return { color: "var(--figma-text-inactive)", bg: "var(--figma-text-inactive)20", label: "Unknown" };
+        return { color: "var(--cortex-text-inactive)", bg: "var(--cortex-text-inactive)20", label: "Unknown" };
     }
   };
 
@@ -111,7 +111,7 @@ export function KernelSelector() {
           style={{
             background: "var(--surface-raised)",
             border: "1px solid var(--border-base)",
-            "border-radius": "var(--figma-radius-md)",
+            "border-radius": "var(--cortex-radius-md)",
             "box-shadow": "0 8px 24px rgba(0,0,0,0.4)",
           }}
         >
@@ -139,7 +139,7 @@ export function KernelSelector() {
                   <button
                     onClick={handleStopKernel}
                     class="px-2 py-1 text-xs rounded hover:bg-[var(--surface-hover)]"
-                    style={{ color: "var(--figma-error)", border: "1px solid var(--border-base)" }}
+                    style={{ color: "var(--cortex-error)", border: "1px solid var(--border-base)" }}
                   >
                     Stop
                   </button>
@@ -163,7 +163,7 @@ export function KernelSelector() {
                 >
                   <div class="flex items-center gap-2">
                     <Show when={kernel.id === state.activeKernelId}>
-                      <Icon name="check" class="w-4 h-4" style={{ color: "var(--figma-success)" }} />
+                      <Icon name="check" class="w-4 h-4" style={{ color: "var(--cortex-success)" }} />
                     </Show>
                     <span style={{ color: "var(--text-base)" }}>{kernel.spec.display_name}</span>
                   </div>
@@ -216,10 +216,10 @@ export function KernelSelector() {
                     <div
                       class="w-8 h-8 rounded flex items-center justify-center"
                       style={{
-                        background: spec.language === "python" ? "var(--figma-info)20" : "var(--figma-warning)20",
+                        background: spec.language === "python" ? "var(--cortex-info)20" : "var(--cortex-warning)20",
                       }}
                     >
-                      <span style={{ color: spec.language === "python" ? "var(--figma-info)" : "var(--figma-warning)" }}>
+                      <span style={{ color: spec.language === "python" ? "var(--cortex-info)" : "var(--cortex-warning)" }}>
                         {spec.language === "python" ? "🐍" : "JS"}
                       </span>
                     </div>
@@ -249,3 +249,4 @@ export function KernelSelector() {
     </div>
   );
 }
+

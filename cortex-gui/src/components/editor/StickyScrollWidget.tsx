@@ -605,8 +605,8 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
             left: 0;
             right: 0;
             z-index: 10;
-            background: var(--vscode-editorStickyScroll-background, var(--vscode-editor-background, var(--figma-bg-primary)));
-            border-bottom: 1px solid var(--vscode-editorStickyScroll-border, var(--vscode-editorWidget-border, var(--figma-bg-active)));
+            background: var(--vscode-editorStickyScroll-background, var(--vscode-editor-background, var(--cortex-bg-primary)));
+            border-bottom: 1px solid var(--vscode-editorStickyScroll-border, var(--vscode-editorWidget-border, var(--cortex-bg-active)));
             font-family: var(--sticky-font-family);
             font-size: var(--sticky-font-size);
             line-height: var(--sticky-line-height);
@@ -637,7 +637,7 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            color: var(--vscode-editorStickyScroll-foreground, var(--vscode-editor-foreground, var(--figma-text-primary)));
+            color: var(--vscode-editorStickyScroll-foreground, var(--vscode-editor-foreground, var(--cortex-text-primary)));
             background: transparent;
             transition: background-color 0.1s ease;
           }
@@ -654,7 +654,7 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
           .sticky-scroll-line-number {
             min-width: 40px;
             margin-right: 8px;
-            color: var(--vscode-editorLineNumber-foreground, var(--figma-text-inactive));
+            color: var(--vscode-editorLineNumber-foreground, var(--cortex-text-inactive));
             font-variant-numeric: tabular-nums;
             text-align: right;
             opacity: 0;
@@ -688,12 +688,12 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
           /* Light theme adjustments */
           @media (prefers-color-scheme: light) {
             .sticky-scroll-widget {
-              background: var(--vscode-editorStickyScroll-background, var(--vscode-editor-background, var(--figma-text-primary)));
-              border-bottom-color: var(--vscode-editorStickyScroll-border, var(--vscode-editorWidget-border, var(--figma-text-primary)));
+              background: var(--vscode-editorStickyScroll-background, var(--vscode-editor-background, var(--cortex-text-primary)));
+              border-bottom-color: var(--vscode-editorStickyScroll-border, var(--vscode-editorWidget-border, var(--cortex-text-primary)));
             }
             
             .sticky-scroll-line {
-              color: var(--vscode-editorStickyScroll-foreground, var(--vscode-editor-foreground, var(--figma-bg-hover)));
+              color: var(--vscode-editorStickyScroll-foreground, var(--vscode-editor-foreground, var(--cortex-bg-hover)));
             }
             
             .sticky-scroll-line:hover,
@@ -702,7 +702,7 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
             }
             
             .sticky-scroll-line-number {
-              color: var(--vscode-editorLineNumber-foreground, var(--figma-text-inactive));
+              color: var(--vscode-editorLineNumber-foreground, var(--cortex-text-inactive));
             }
             
             .sticky-scroll-shadow {
@@ -716,12 +716,12 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
           
           /* When VSCode theme variables are not available, support basic light class */
           .theme-light .sticky-scroll-widget {
-            background: var(--figma-text-primary);
-            border-bottom-color: var(--figma-text-primary);
+            background: var(--cortex-text-primary);
+            border-bottom-color: var(--cortex-text-primary);
           }
           
           .theme-light .sticky-scroll-line {
-            color: var(--figma-bg-hover);
+            color: var(--cortex-bg-hover);
           }
           
           .theme-light .sticky-scroll-line:hover {
@@ -729,7 +729,7 @@ export function StickyScrollWidget(props: StickyScrollWidgetProps) {
           }
           
           .theme-light .sticky-scroll-line-number {
-            color: var(--figma-text-inactive);
+            color: var(--cortex-text-inactive);
           }
           
           .theme-light .sticky-scroll-shadow {
@@ -776,3 +776,4 @@ export default StickyScrollWidget;
 
 // Export types for external use
 export type { StickyScrollLine, StickyScrollState };
+

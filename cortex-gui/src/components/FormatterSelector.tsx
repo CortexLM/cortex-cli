@@ -433,7 +433,7 @@ export function FormatterStatusBarItem(props: FormatterStatusBarItemProps) {
                         style={{
                           "font-size": "9px",
                           padding: "1px 4px",
-                          "border-radius": "var(--figma-radius-sm)",
+                          "border-radius": "var(--cortex-radius-sm)",
                           background: "rgba(59, 130, 246, 0.2)",
                           color: "rgb(147, 197, 253)",
                         }}
@@ -704,3 +704,4 @@ export function useFormatterPrompt() {
     handleDismiss,
   };
 }
+

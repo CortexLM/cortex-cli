@@ -1161,7 +1161,7 @@ export function SearchSidebar() {
               background: "transparent",
               cursor: "pointer",
               color: tokens.colors.text.muted,
-              "border-radius": "var(--figma-radius-sm)",
+              "border-radius": "var(--cortex-radius-sm)",
               "flex-shrink": "0",
             }}
             title={showReplace() ? "Hide Replace" : "Show Replace"}
@@ -1794,3 +1794,4 @@ export function SearchSidebar() {
     </div>
   );
 }
+

@@ -1,11 +1,11 @@
 /**
- * Input - Figma Design System Input Component
+ * Input - Cortex UI Design System Input Component
  * 
- * Figma specs:
- * - Background: var(--figma-bg-primary) (--figma-bg-primary)
- * - Border: rgba(255,255,255,0.15) (--figma-border-default)
- * - Focus border: var(--figma-accent-primary) (--figma-accent-primary)
- * - Border radius: 8px (--figma-radius-md)
+ * Cortex UI specs:
+ * - Background: var(--cortex-bg-primary) (--cortex-bg-primary)
+ * - Border: rgba(255,255,255,0.15) (--cortex-border-default)
+ * - Focus border: var(--cortex-accent-primary) (--cortex-accent-primary)
+ * - Border radius: 8px (--cortex-radius-md)
  */
 import { JSX, splitProps, Show, createSignal } from "solid-js";
 
@@ -41,7 +41,7 @@ export function Input(props: InputProps) {
   const labelStyle: JSX.CSSProperties = {
     "font-size": "13px",
     "font-weight": "600",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "margin-bottom": "6px",
   };
 
@@ -55,18 +55,18 @@ export function Input(props: InputProps) {
     width: "100%",
     height: "32px",
     padding: local.icon ? "8px 12px 8px 36px" : local.iconRight ? "8px 36px 8px 12px" : "8px 12px",
-    background: "var(--figma-bg-primary)",
+    background: "var(--cortex-bg-primary)",
     border: local.error 
-      ? "1px solid var(--figma-error)" 
+      ? "1px solid var(--cortex-error)" 
       : isFocused() 
-        ? "2px solid var(--figma-accent-primary)"
-        : "1px solid var(--figma-border-default)",
-    "border-radius": "var(--figma-radius-md)",
-    color: "var(--figma-text-primary)",
-    "font-family": "var(--figma-font-sans)",
+        ? "2px solid var(--cortex-accent-primary)"
+        : "1px solid var(--cortex-border-default)",
+    "border-radius": "var(--cortex-radius-md)",
+    color: "var(--cortex-text-primary)",
+    "font-family": "var(--cortex-font-sans)",
     "font-size": "13px",
     outline: "none",
-    transition: "border-color var(--figma-transition-fast)",
+    transition: "border-color var(--cortex-transition-fast)",
     ...local.style,
   });
 
@@ -75,7 +75,7 @@ export function Input(props: InputProps) {
     left: "12px",
     width: "16px",
     height: "16px",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     "pointer-events": "none",
   };
 
@@ -84,19 +84,19 @@ export function Input(props: InputProps) {
     right: "12px",
     width: "16px",
     height: "16px",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     "pointer-events": "none",
   };
 
   const hintStyle: JSX.CSSProperties = {
     "font-size": "11px",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     "margin-top": "4px",
   };
 
   const errorStyle: JSX.CSSProperties = {
     "font-size": "11px",
-    color: "var(--figma-error)",
+    color: "var(--cortex-error)",
     "margin-top": "4px",
   };
 
@@ -144,7 +144,7 @@ export function Input(props: InputProps) {
 }
 
 /**
- * Textarea - Figma Design System Textarea Component
+ * Textarea - Cortex UI Design System Textarea Component
  */
 export interface TextareaProps extends Omit<JSX.TextareaHTMLAttributes<HTMLTextAreaElement>, "style"> {
   label?: string;
@@ -174,7 +174,7 @@ export function Textarea(props: TextareaProps) {
   const labelStyle: JSX.CSSProperties = {
     "font-size": "13px",
     "font-weight": "600",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "margin-bottom": "6px",
   };
 
@@ -182,31 +182,31 @@ export function Textarea(props: TextareaProps) {
     width: "100%",
     "min-height": "80px",
     padding: "8px 12px",
-    background: "var(--figma-bg-primary)",
+    background: "var(--cortex-bg-primary)",
     border: local.error 
-      ? "1px solid var(--figma-error)" 
+      ? "1px solid var(--cortex-error)" 
       : isFocused() 
-        ? "2px solid var(--figma-accent-primary)"
-        : "1px solid var(--figma-border-default)",
-    "border-radius": "var(--figma-radius-md)",
-    color: "var(--figma-text-primary)",
-    "font-family": "var(--figma-font-sans)",
+        ? "2px solid var(--cortex-accent-primary)"
+        : "1px solid var(--cortex-border-default)",
+    "border-radius": "var(--cortex-radius-md)",
+    color: "var(--cortex-text-primary)",
+    "font-family": "var(--cortex-font-sans)",
     "font-size": "13px",
     outline: "none",
     resize: "vertical",
-    transition: "border-color var(--figma-transition-fast)",
+    transition: "border-color var(--cortex-transition-fast)",
     ...local.style,
   });
 
   const hintStyle: JSX.CSSProperties = {
     "font-size": "11px",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     "margin-top": "4px",
   };
 
   const errorStyle: JSX.CSSProperties = {
     "font-size": "11px",
-    color: "var(--figma-error)",
+    color: "var(--cortex-error)",
     "margin-top": "4px",
   };
 
@@ -244,3 +244,5 @@ export function Textarea(props: TextareaProps) {
     </div>
   );
 }
+
+

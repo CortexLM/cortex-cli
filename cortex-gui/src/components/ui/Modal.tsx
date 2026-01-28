@@ -1,10 +1,10 @@
 /**
- * Modal - Figma Design System Modal Component
+ * Modal - Cortex UI Design System Modal Component
  * 
- * Figma specs:
- * - Background: var(--figma-bg-primary) (--figma-bg-primary)
- * - Border: rgba(255,255,255,0.15) (--figma-border-default)
- * - Border radius: 16px (--figma-radius-xl)
+ * Cortex UI specs:
+ * - Background: var(--cortex-bg-primary) (--cortex-bg-primary)
+ * - Border: rgba(255,255,255,0.15) (--cortex-border-default)
+ * - Border radius: 16px (--cortex-radius-xl)
  * - Overlay: rgba(0,0,0,0.6)
  */
 import { JSX, splitProps, Show, onMount, onCleanup } from "solid-js";
@@ -75,16 +75,16 @@ export function Modal(props: ModalProps) {
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    background: "var(--figma-bg-overlay)",
+    background: "var(--cortex-bg-overlay)",
     "backdrop-filter": "blur(4px)",
-    "z-index": "var(--figma-z-modal)",
+    "z-index": "var(--cortex-z-modal)",
   };
 
   const modalStyle = (): JSX.CSSProperties => ({
-    background: "var(--figma-bg-primary)",
-    border: "1px solid var(--figma-border-default)",
-    "border-radius": "var(--figma-radius-xl)",
-    "box-shadow": "var(--figma-elevation-4)",
+    background: "var(--cortex-bg-primary)",
+    border: "1px solid var(--cortex-border-default)",
+    "border-radius": "var(--cortex-radius-xl)",
+    "box-shadow": "var(--cortex-elevation-4)",
     display: "flex",
     "flex-direction": "column",
     "max-height": "80vh",
@@ -98,14 +98,14 @@ export function Modal(props: ModalProps) {
     "align-items": "center",
     "justify-content": "space-between",
     padding: "16px 20px",
-    "border-bottom": "1px solid var(--figma-border-default)",
+    "border-bottom": "1px solid var(--cortex-border-default)",
     "flex-shrink": "0",
   };
 
   const titleStyle: JSX.CSSProperties = {
     "font-size": "16px",
     "font-weight": "600",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     margin: "0",
   };
 
@@ -117,10 +117,10 @@ export function Modal(props: ModalProps) {
     height: "28px",
     background: "transparent",
     border: "none",
-    "border-radius": "var(--figma-radius-sm)",
-    color: "var(--figma-text-inactive)",
+    "border-radius": "var(--cortex-radius-sm)",
+    color: "var(--cortex-text-inactive)",
     cursor: "pointer",
-    transition: "background var(--figma-transition-fast)",
+    transition: "background var(--cortex-transition-fast)",
   };
 
   const contentStyle: JSX.CSSProperties = {
@@ -135,7 +135,7 @@ export function Modal(props: ModalProps) {
     "justify-content": "flex-end",
     gap: "8px",
     padding: "16px 20px",
-    "border-top": "1px solid var(--figma-border-default)",
+    "border-top": "1px solid var(--cortex-border-default)",
     "flex-shrink": "0",
   };
 
@@ -150,7 +150,7 @@ export function Modal(props: ModalProps) {
                 <button
                   style={closeButtonStyle}
                   onClick={local.onClose}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--figma-bg-hover)")}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--cortex-bg-hover)")}
                   onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                   aria-label="Close"
                 >
@@ -170,3 +170,5 @@ export function Modal(props: ModalProps) {
     </Show>
   );
 }
+
+

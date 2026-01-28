@@ -142,7 +142,7 @@ function IconContainer(props: IconContainerProps) {
         "justify-content": "center",
         width: "80px",
         height: "80px",
-        "border-radius": "var(--figma-radius-xl)",
+        "border-radius": "var(--cortex-radius-xl)",
         "margin-bottom": "16px",
         background: "var(--jb-surface-raised, var(--surface-raised))",
         color: "var(--jb-text-muted-color, var(--text-weak))",
@@ -400,7 +400,7 @@ export function ExplorerWelcome(props: ExplorerWelcomeProps) {
             onClick={props.onOpenFolder}
             style={{ 
               "justify-content": "flex-start",
-              color: "var(--jb-text-muted-color, var(--figma-text-inactive))",
+              color: "var(--jb-text-muted-color, var(--cortex-text-inactive))",
             }}
           >
             Open Folder...
@@ -414,7 +414,7 @@ export function ExplorerWelcome(props: ExplorerWelcomeProps) {
             onClick={props.onCloneRepo}
             style={{ 
               "justify-content": "flex-start",
-              color: "var(--jb-text-muted-color, var(--figma-text-inactive))",
+              color: "var(--jb-text-muted-color, var(--cortex-text-inactive))",
             }}
           >
             Clone Repository...
@@ -424,7 +424,7 @@ export function ExplorerWelcome(props: ExplorerWelcomeProps) {
 
       {/* Recent Workspaces - compact list */}
       <Show when={props.recentWorkspaces && props.recentWorkspaces.length > 0}>
-        <div style={{ "margin-top": "12px", "padding-top": "8px", "border-top": "1px solid var(--jb-border-divider, var(--figma-bg-hover))" }}>
+        <div style={{ "margin-top": "12px", "padding-top": "8px", "border-top": "1px solid var(--jb-border-divider, var(--cortex-bg-hover))" }}>
           <div 
             style={{ 
               "font-size": "10px",
@@ -433,7 +433,7 @@ export function ExplorerWelcome(props: ExplorerWelcomeProps) {
               "font-weight": "500",
               padding: "0 8px",
               "margin-bottom": "4px",
-              color: "var(--jb-text-muted-color, var(--figma-text-inactive))" 
+              color: "var(--jb-text-muted-color, var(--cortex-text-inactive))" 
             }}
           >
             Recent
@@ -449,7 +449,7 @@ export function ExplorerWelcome(props: ExplorerWelcomeProps) {
                   title={recent.path}
                   style={{ 
                     "justify-content": "flex-start",
-                    color: "var(--jb-text-muted-color, var(--figma-text-inactive))",
+                    color: "var(--jb-text-muted-color, var(--cortex-text-inactive))",
                   }}
                 >
                   <span style={{ overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>{recent.name}</span>
@@ -586,3 +586,4 @@ export function CustomWelcomeView(props: CustomWelcomeViewProps) {
 
 // Re-export types for consumers
 export type { TipItem };
+

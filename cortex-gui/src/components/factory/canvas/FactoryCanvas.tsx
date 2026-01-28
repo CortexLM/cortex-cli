@@ -786,10 +786,10 @@ export function FactoryCanvas(props: FactoryCanvasProps) {
             width: `${node.width}px`,
             height: `${node.height}px`,
             background: node.selected
-              ? "var(--jb-surface-selected, var(--figma-bg-hover))"
-              : "var(--ui-panel-bg, var(--figma-bg-secondary))",
+              ? "var(--jb-surface-selected, var(--cortex-bg-hover))"
+              : "var(--ui-panel-bg, var(--cortex-bg-secondary))",
             border: node.selected
-              ? "2px solid var(--accent-primary, var(--figma-info))"
+              ? "2px solid var(--accent-primary, var(--cortex-info))"
               : "1px solid var(--jb-border-default, rgba(255, 255, 255, 0.08))",
             "border-radius": "var(--jb-radius-lg, 12px)",
             "box-shadow": node.selected
@@ -809,8 +809,8 @@ export function FactoryCanvas(props: FactoryCanvasProps) {
               "border-bottom": "1px solid var(--jb-border-default)",
               "font-size": "12px",
               "font-weight": "600",
-              color: "var(--jb-text-body-color, var(--figma-text-secondary))",
-              background: "var(--jb-surface-hover, var(--figma-bg-hover))",
+              color: "var(--jb-text-body-color, var(--cortex-text-secondary))",
+              background: "var(--jb-surface-hover, var(--cortex-bg-hover))",
               "border-radius": "var(--jb-radius-lg, 12px) var(--jb-radius-lg, 12px) 0 0",
             }}
           >
@@ -823,7 +823,7 @@ export function FactoryCanvas(props: FactoryCanvasProps) {
               flex: "1",
               padding: "8px 12px",
               "font-size": "11px",
-              color: "var(--jb-text-muted-color, var(--figma-text-inactive))",
+              color: "var(--jb-text-muted-color, var(--cortex-text-inactive))",
             }}
           >
             {node.id}
@@ -846,9 +846,9 @@ export function FactoryCanvas(props: FactoryCanvasProps) {
                   top: `${((index() + 1) * node.height) / ((node.inputs?.length ?? 0) + 1) - 6}px`,
                   width: "12px",
                   height: "12px",
-                  "border-radius": "var(--figma-radius-full)",
-                  background: "var(--jb-panel, var(--figma-bg-secondary))",
-                  border: "2px solid var(--accent-primary, var(--figma-info))",
+                  "border-radius": "var(--cortex-radius-full)",
+                  background: "var(--jb-panel, var(--cortex-bg-secondary))",
+                  border: "2px solid var(--accent-primary, var(--cortex-info))",
                   cursor: "crosshair",
                 }}
               />
@@ -872,9 +872,9 @@ export function FactoryCanvas(props: FactoryCanvasProps) {
                   top: `${((index() + 1) * node.height) / ((node.outputs?.length ?? 0) + 1) - 6}px`,
                   width: "12px",
                   height: "12px",
-                  "border-radius": "var(--figma-radius-full)",
-                  background: "var(--accent-primary, var(--figma-info))",
-                  border: "2px solid var(--jb-panel, var(--figma-bg-secondary))",
+                  "border-radius": "var(--cortex-radius-full)",
+                  background: "var(--accent-primary, var(--cortex-info))",
+                  border: "2px solid var(--jb-panel, var(--cortex-bg-secondary))",
                   cursor: "crosshair",
                 }}
               />
@@ -950,7 +950,7 @@ export function FactoryCanvas(props: FactoryCanvasProps) {
     width: "100%",
     height: "100%",
     overflow: "hidden",
-    background: "var(--jb-canvas, var(--figma-bg-secondary))",
+    background: "var(--jb-canvas, var(--cortex-bg-secondary))",
     "user-select": "none",
     cursor: isPanning() ? "grabbing" : isConnecting() ? "crosshair" : "default",
     outline: "none",
@@ -1114,3 +1114,4 @@ export function FactoryCanvas(props: FactoryCanvasProps) {
 }
 
 export default FactoryCanvas;
+

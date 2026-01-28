@@ -191,7 +191,7 @@ const matchCountStyle: JSX.CSSProperties = {
   color: "var(--jb-text-muted-color)",
   background: "var(--jb-surface-raised)",
   padding: "1px 6px",
-  "border-radius": "var(--figma-radius-lg)",
+  "border-radius": "var(--cortex-radius-lg)",
 };
 
 const matchesContainerStyle: JSX.CSSProperties = {
@@ -227,7 +227,7 @@ const matchTextStyle: JSX.CSSProperties = {
 const highlightStyle: JSX.CSSProperties = {
   background: "var(--jb-accent-bg)",
   color: "var(--jb-accent-text)",
-  "border-radius": "var(--figma-radius-sm)",
+  "border-radius": "var(--cortex-radius-sm)",
   padding: "0 2px",
 };
 
@@ -816,3 +816,4 @@ export function createSearchEditorState(
 }
 
 export default SearchEditor;
+

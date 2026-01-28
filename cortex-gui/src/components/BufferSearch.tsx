@@ -671,7 +671,7 @@ export function BufferSearch() {
           width: multilineMode() ? "480px" : "419px",
           height: showReplace() || multilineMode() ? "auto" : "auto",
           background: "var(--ui-panel-bg)",
-          "border-radius": "var(--figma-radius-md)",
+          "border-radius": "var(--cortex-radius-md)",
           "box-shadow": "0 4px 16px rgba(0, 0, 0, 0.3)",
           border: "1px solid rgba(255, 255, 255, 0.08)",
           overflow: "hidden",
@@ -690,7 +690,7 @@ export function BufferSearch() {
                 class="flex-1 flex items-center gap-2 px-3 h-[32px] rounded-md"
                 style={{ 
                   background: "var(--jb-canvas)",
-                  border: searchError() ? "1px solid var(--figma-error)" : "1px solid transparent",
+                  border: searchError() ? "1px solid var(--cortex-error)" : "1px solid transparent",
                 }}
               >
                 <Icon name="magnifying-glass" size={16} class="shrink-0" style={{ color: "var(--jb-text-muted-color)" }} />
@@ -746,7 +746,7 @@ export function BufferSearch() {
               padding: "2px 0 0 2px",
               "line-height": "23px",
               color: searchError() 
-                ? "var(--figma-error)" 
+                ? "var(--cortex-error)" 
                 : matches().length > 0 
                   ? "var(--jb-text-body-color)" 
                   : "var(--jb-text-muted-color)" 
@@ -763,7 +763,7 @@ export function BufferSearch() {
                 width: "16px",
                 height: "16px",
                 padding: "3px",
-                "border-radius": "var(--figma-radius-md)",
+                "border-radius": "var(--cortex-radius-md)",
                 "margin-left": "3px",
                 display: "flex",
                 "align-items": "center",
@@ -785,7 +785,7 @@ export function BufferSearch() {
                 width: "16px",
                 height: "16px",
                 padding: "3px",
-                "border-radius": "var(--figma-radius-md)",
+                "border-radius": "var(--cortex-radius-md)",
                 "margin-left": "3px",
                 display: "flex",
                 "align-items": "center",
@@ -813,7 +813,7 @@ export function BufferSearch() {
               width: "20px",
               height: "20px",
               padding: "3px",
-              "border-radius": "var(--figma-radius-sm)",
+              "border-radius": "var(--cortex-radius-sm)",
               display: "flex",
               "align-items": "center",
               "justify-content": "center",
@@ -1008,3 +1008,4 @@ export function BufferSearch() {
     </Show>
   );
 }
+

@@ -115,25 +115,25 @@ export interface ApprovalDialogProps {
 const RISK_CONFIG: Record<RiskLevel, { label: string; color: string; bgColor: string; description: string }> = {
   low: {
     label: "Low Risk",
-    color: "var(--figma-success)",
+    color: "var(--cortex-success)",
     bgColor: "rgba(89, 168, 105, 0.15)",
     description: "Safe to approve automatically",
   },
   medium: {
     label: "Medium Risk",
-    color: "var(--figma-warning)",
+    color: "var(--cortex-warning)",
     bgColor: "rgba(233, 170, 70, 0.15)",
     description: "Review recommended before approval",
   },
   high: {
     label: "High Risk",
-    color: "var(--figma-warning)",
+    color: "var(--cortex-warning)",
     bgColor: "rgba(204, 120, 50, 0.15)",
     description: "Careful review required",
   },
   critical: {
     label: "Critical",
-    color: "var(--figma-error)",
+    color: "var(--cortex-error)",
     bgColor: "rgba(247, 84, 100, 0.15)",
     description: "May require escalation",
   },
@@ -260,7 +260,7 @@ function RiskIndicator(props: RiskIndicatorProps) {
                 style={{
                   width: "8px",
                   height: "8px",
-                  "border-radius": "var(--figma-radius-full)",
+                  "border-radius": "var(--cortex-radius-full)",
                   background: active ? config().color : "var(--jb-surface-active)",
                 }}
               />
@@ -461,9 +461,9 @@ export function ApprovalDialog(props: ApprovalDialogProps) {
     "justify-content": "center",
     width: "40px",
     height: "40px",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     background: "var(--jb-border-focus)",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
   };
 
   const contextStyle: JSX.CSSProperties = {
@@ -758,3 +758,4 @@ export function ApprovalDialog(props: ApprovalDialogProps) {
 }
 
 export default ApprovalDialog;
+

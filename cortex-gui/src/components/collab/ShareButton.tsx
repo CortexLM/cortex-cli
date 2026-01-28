@@ -141,7 +141,7 @@ export function ShareButton(props: ShareButtonProps) {
                 right: "-2px",
                 "min-width": "16px",
                 height: "16px",
-                "border-radius": "var(--figma-radius-full)",
+                "border-radius": "var(--cortex-radius-full)",
                 "font-size": "10px"
               }}
             >
@@ -366,3 +366,4 @@ export function ShareButton(props: ShareButtonProps) {
     </>
   );
 }
+

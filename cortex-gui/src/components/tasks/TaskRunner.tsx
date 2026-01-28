@@ -69,11 +69,11 @@ export function TaskRunner(props: TaskRunnerProps) {
 
   const getStatusColor = () => {
     switch (props.run.status) {
-      case "running": return "var(--figma-info)";
-      case "completed": return "var(--figma-success)";
-      case "failed": return "var(--figma-error)";
-      case "cancelled": return "var(--figma-warning)";
-      default: return "var(--figma-text-inactive)";
+      case "running": return "var(--cortex-info)";
+      case "completed": return "var(--cortex-success)";
+      case "failed": return "var(--cortex-error)";
+      case "cancelled": return "var(--cortex-warning)";
+      default: return "var(--cortex-text-inactive)";
     }
   };
 
@@ -283,9 +283,9 @@ function OutputLine(props: OutputLineProps) {
   };
 
   const getLineColor = () => {
-    if (isError()) return "var(--figma-error)";
-    if (isWarning()) return "var(--figma-warning)";
-    return "var(--figma-text-primary)";
+    if (isError()) return "var(--cortex-error)";
+    if (isWarning()) return "var(--cortex-warning)";
+    return "var(--cortex-text-primary)";
   };
 
   const highlightMatches = () => {
@@ -376,11 +376,11 @@ export function TaskOutputPanel(props: TaskOutputPanelProps) {
 
   const getStatusColor = () => {
     switch (props.run.status) {
-      case "running": return "var(--figma-info)";
-      case "completed": return "var(--figma-success)";
-      case "failed": return "var(--figma-error)";
-      case "cancelled": return "var(--figma-warning)";
-      default: return "var(--figma-text-inactive)";
+      case "running": return "var(--cortex-info)";
+      case "completed": return "var(--cortex-success)";
+      case "failed": return "var(--cortex-error)";
+      case "cancelled": return "var(--cortex-warning)";
+      default: return "var(--cortex-text-inactive)";
     }
   };
 
@@ -418,7 +418,7 @@ export function TaskOutputPanel(props: TaskOutputPanelProps) {
       >
         <For each={props.run.output}>
           {(line) => (
-            <div class="whitespace-pre-wrap break-all" style={{ color: "var(--figma-text-primary)" }}>
+            <div class="whitespace-pre-wrap break-all" style={{ color: "var(--cortex-text-primary)" }}>
               {line}
             </div>
           )}
@@ -427,3 +427,4 @@ export function TaskOutputPanel(props: TaskOutputPanelProps) {
     </div>
   );
 }
+

@@ -150,7 +150,7 @@ function ThreadItem(props: ThreadItemProps) {
         "max-height": "48px",
         padding: "0 12px",
         cursor: "pointer",
-        "border-radius": "var(--figma-radius-sm)",
+        "border-radius": "var(--cortex-radius-sm)",
         "border-left": props.isActive ? "2px solid var(--accent-primary)" : "2px solid transparent",
         background: props.isActive
           ? "var(--surface-raised)"
@@ -246,7 +246,7 @@ function ThreadItem(props: ThreadItemProps) {
               border: "none",
               cursor: "pointer",
               color: "var(--text-weak)",
-              "border-radius": "var(--figma-radius-sm)",
+              "border-radius": "var(--cortex-radius-sm)",
               padding: "0",
               "flex-shrink": "0",
               transition: "background 150ms ease, color 150ms ease",
@@ -349,7 +349,7 @@ export function ThreadList(props: ThreadListProps) {
             gap: "8px",
             padding: "6px 10px",
             background: "var(--surface-base)",
-            "border-radius": "var(--figma-radius-md)",
+            "border-radius": "var(--cortex-radius-md)",
             border: "1px solid var(--border-weak)",
           }}
         >
@@ -394,7 +394,7 @@ export function ThreadList(props: ThreadListProps) {
             background: "var(--accent-primary)",
             color: "var(--text-on-accent, white)",
             border: "none",
-            "border-radius": "var(--figma-radius-md)",
+            "border-radius": "var(--cortex-radius-md)",
             cursor: "pointer",
             "font-size": "12px",
             "font-weight": "500",
@@ -520,3 +520,4 @@ export function ThreadList(props: ThreadListProps) {
 }
 
 export default ThreadList;
+

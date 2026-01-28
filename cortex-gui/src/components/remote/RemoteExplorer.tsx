@@ -101,7 +101,7 @@ function RemoteFileTreeNode(props: {
             <Icon
               name="folder"
               class="w-3.5 h-3.5"
-              style={{ color: isExpanded() ? "var(--figma-warning)" : "var(--figma-warning)" }}
+              style={{ color: isExpanded() ? "var(--cortex-warning)" : "var(--cortex-warning)" }}
             />
           </Show>
         </span>
@@ -373,3 +373,4 @@ export function RemoteExplorer(props: RemoteExplorerProps) {
     </div>
   );
 }
+

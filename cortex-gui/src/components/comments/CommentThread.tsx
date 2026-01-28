@@ -55,16 +55,16 @@ function getInitials(name: string): string {
 
 function getAvatarColor(userId: string): string {
   const colors = [
-    "var(--figma-warning)",
-    "var(--figma-success)",
-    "var(--figma-info)",
-    "var(--figma-info)",
-    "var(--figma-error)",
-    "var(--figma-info)",
-    "var(--figma-warning)",
-    "var(--figma-error)",
-    "var(--figma-info)",
-    "var(--figma-info)",
+    "var(--cortex-warning)",
+    "var(--cortex-success)",
+    "var(--cortex-info)",
+    "var(--cortex-info)",
+    "var(--cortex-error)",
+    "var(--cortex-info)",
+    "var(--cortex-warning)",
+    "var(--cortex-error)",
+    "var(--cortex-info)",
+    "var(--cortex-info)",
   ];
   const hash = userId.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return colors[hash % colors.length];
@@ -624,3 +624,4 @@ export function CommentThread(props: CommentThreadProps) {
     </div>
   );
 }
+

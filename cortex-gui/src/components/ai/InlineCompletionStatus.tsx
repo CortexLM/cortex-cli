@@ -473,7 +473,7 @@ function ShortcutRow(props: ShortcutRowProps) {
                   padding: "1px 4px",
                   background: tokens.colors.surface.popup,
                   border: `1px solid ${tokens.colors.border.divider}`,
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   "font-size": "10px",
                   "font-family": "var(--jb-font-mono)",
                 }}
@@ -499,3 +499,4 @@ function ShortcutRow(props: ShortcutRowProps) {
 // ============================================================================
 
 export default InlineCompletionStatusIndicator;
+

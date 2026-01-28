@@ -31,7 +31,7 @@ const statusStyles = {
 // User message style
 const userMessageStyle: JSX.CSSProperties = {
   background: palette.inputCard,
-  "border-radius": "var(--figma-radius-lg)",
+  "border-radius": "var(--cortex-radius-lg)",
   padding: "12px 16px",
   color: palette.textBody,
   "max-width": "80%",
@@ -68,7 +68,7 @@ export function ChatMessage(props: ChatMessageProps) {
     height: "24px",
     "align-items": "center",
     "justify-content": "center",
-    "border-radius": "var(--figma-radius-full)",
+    "border-radius": "var(--cortex-radius-full)",
     "flex-shrink": "0",
   };
 
@@ -196,7 +196,7 @@ interface ToolCallCardProps {
 const toolCardStyle: JSX.CSSProperties = {
   background: palette.panel,
   border: `1px solid ${palette.borderSubtle}`,
-  "border-radius": "var(--figma-radius-md)",
+  "border-radius": "var(--cortex-radius-md)",
   padding: "12px",
   "margin-top": "8px",
 };
@@ -214,7 +214,7 @@ const toolHeaderStyle: JSX.CSSProperties = {
 // Tool output style
 const outputStyle: JSX.CSSProperties = {
   background: palette.outputBg,
-  "border-radius": "var(--figma-radius-md)",
+  "border-radius": "var(--cortex-radius-md)",
   padding: "8px 12px",
   "font-family": "var(--jb-font-code)",
   "font-size": "12px",
@@ -398,3 +398,4 @@ function formatTime(timestamp: number): string {
     minute: "2-digit",
   });
 }
+

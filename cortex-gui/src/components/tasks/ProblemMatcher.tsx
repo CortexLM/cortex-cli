@@ -136,7 +136,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
           <Show when={counts().error > 0}>
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded"
-              style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
+              style={{ background: "var(--cortex-error)20", color: "var(--cortex-error)" }}
             >
               <Icon name="circle-exclamation" class="w-3 h-3" />
               {counts().error}
@@ -145,7 +145,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
           <Show when={counts().warning > 0}>
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded"
-              style={{ background: "var(--figma-warning)20", color: "var(--figma-warning)" }}
+              style={{ background: "var(--cortex-warning)20", color: "var(--cortex-warning)" }}
             >
               <Icon name="triangle-exclamation" class="w-3 h-3" />
               {counts().warning}
@@ -154,7 +154,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
           <Show when={counts().info > 0}>
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded"
-              style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}
+              style={{ background: "var(--cortex-info)20", color: "var(--cortex-info)" }}
             >
               <Icon name="circle-info" class="w-3 h-3" />
               {counts().info}
@@ -201,7 +201,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
                   <Show when={group.errorCount > 0}>
                     <span
                       class="text-[10px] px-1 rounded"
-                      style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
+                      style={{ background: "var(--cortex-error)20", color: "var(--cortex-error)" }}
                     >
                       {group.errorCount}
                     </span>
@@ -209,7 +209,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
                   <Show when={group.warningCount > 0}>
                     <span
                       class="text-[10px] px-1 rounded"
-                      style={{ background: "var(--figma-warning)20", color: "var(--figma-warning)" }}
+                      style={{ background: "var(--cortex-warning)20", color: "var(--cortex-warning)" }}
                     >
                       {group.warningCount}
                     </span>
@@ -246,13 +246,13 @@ function DiagnosticItem(props: DiagnosticItemProps) {
   const getSeverityIcon = () => {
     switch (props.diagnostic.severity) {
       case "error":
-        return <Icon name="circle-exclamation" class="w-3.5 h-3.5" style={{ color: "var(--figma-error)" }} />;
+        return <Icon name="circle-exclamation" class="w-3.5 h-3.5" style={{ color: "var(--cortex-error)" }} />;
       case "warning":
-        return <Icon name="triangle-exclamation" class="w-3.5 h-3.5" style={{ color: "var(--figma-warning)" }} />;
+        return <Icon name="triangle-exclamation" class="w-3.5 h-3.5" style={{ color: "var(--cortex-warning)" }} />;
       case "info":
-        return <Icon name="circle-info" class="w-3.5 h-3.5" style={{ color: "var(--figma-info)" }} />;
+        return <Icon name="circle-info" class="w-3.5 h-3.5" style={{ color: "var(--cortex-info)" }} />;
       case "hint":
-        return <Icon name="circle-info" class="w-3.5 h-3.5" style={{ color: "var(--figma-info)" }} />;
+        return <Icon name="circle-info" class="w-3.5 h-3.5" style={{ color: "var(--cortex-info)" }} />;
     }
   };
 
@@ -442,8 +442,8 @@ export function TaskProblemsPanel(props: TaskProblemsPanelProps) {
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded cursor-pointer"
               style={{
-                background: severityFilter().has("error") ? "var(--figma-error)30" : "var(--figma-error)10",
-                color: "var(--figma-error)",
+                background: severityFilter().has("error") ? "var(--cortex-error)30" : "var(--cortex-error)10",
+                color: "var(--cortex-error)",
               }}
               onClick={() => toggleSeverity("error")}
             >
@@ -455,8 +455,8 @@ export function TaskProblemsPanel(props: TaskProblemsPanelProps) {
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded cursor-pointer"
               style={{
-                background: severityFilter().has("warning") ? "var(--figma-warning)30" : "var(--figma-warning)10",
-                color: "var(--figma-warning)",
+                background: severityFilter().has("warning") ? "var(--cortex-warning)30" : "var(--cortex-warning)10",
+                color: "var(--cortex-warning)",
               }}
               onClick={() => toggleSeverity("warning")}
             >
@@ -568,7 +568,7 @@ function FileProblemsGroup(props: FileProblemsGroupProps) {
         <Show when={props.group.errorCount > 0}>
           <span
             class="text-[10px] px-1 rounded"
-            style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
+            style={{ background: "var(--cortex-error)20", color: "var(--cortex-error)" }}
           >
             {props.group.errorCount}
           </span>
@@ -576,7 +576,7 @@ function FileProblemsGroup(props: FileProblemsGroupProps) {
         <Show when={props.group.warningCount > 0}>
           <span
             class="text-[10px] px-1 rounded"
-            style={{ background: "var(--figma-warning)20", color: "var(--figma-warning)" }}
+            style={{ background: "var(--cortex-warning)20", color: "var(--cortex-warning)" }}
           >
             {props.group.warningCount}
           </span>
@@ -656,10 +656,10 @@ export function ProblemMatcherSelector(props: ProblemMatcherSelectorProps) {
               class="flex items-center gap-2 px-2 py-1.5 rounded text-left"
               style={{
                 background: props.value.includes(matcher)
-                  ? "var(--figma-info)20"
+                  ? "var(--cortex-info)20"
                   : "var(--surface-raised)",
                 border: props.value.includes(matcher)
-                  ? "1px solid var(--figma-info)"
+                  ? "1px solid var(--cortex-info)"
                   : "1px solid var(--border-base)",
                 color: "var(--text-base)",
               }}
@@ -669,7 +669,7 @@ export function ProblemMatcherSelector(props: ProblemMatcherSelectorProps) {
                 class="w-3 h-3 rounded-sm flex items-center justify-center"
                 style={{
                   background: props.value.includes(matcher)
-                    ? "var(--figma-info)"
+                    ? "var(--cortex-info)"
                     : "var(--surface-hover)",
                 }}
               >
@@ -732,3 +732,4 @@ export {
   FileProblemsGroup,
   getRelativePath,
 };
+

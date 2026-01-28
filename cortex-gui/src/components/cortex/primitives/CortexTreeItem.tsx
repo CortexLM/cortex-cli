@@ -1,10 +1,10 @@
 /**
- * FigmaTreeItem - Tree view item component for FileExplorer
- * Matches Figma specs: 16px row height, proper indentation
+ * CortexTreeItem - Tree view item component for FileExplorer
+ * Matches Cortex UI specs: 16px row height, proper indentation
  */
 
 import { Component, JSX, splitProps, createSignal, Show, For } from "solid-js";
-import { FigmaIcon } from "./FigmaIcon";
+import { CortexIcon } from "./cortexIcon";
 
 export interface TreeItemData {
   id: string;
@@ -15,7 +15,7 @@ export interface TreeItemData {
   isExpanded?: boolean;
 }
 
-export interface FigmaTreeItemProps {
+export interface CortexTreeItemProps {
   item: TreeItemData;
   level?: number;
   isSelected?: boolean;
@@ -27,7 +27,7 @@ export interface FigmaTreeItemProps {
   style?: JSX.CSSProperties;
 }
 
-// Figma specs for file icons
+// Cortex UI specs for file icons
 const FILE_ICON_MAP: Record<string, string> = {
   // Folders by type
   "folder-default": "folder",
@@ -70,7 +70,7 @@ const getFileIcon = (name: string, type: "file" | "folder", customIcon?: string)
   return FILE_ICON_MAP[ext] || "file";
 };
 
-export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
+export const CortexTreeItem: Component<CortexTreeItemProps> = (props) => {
   const [local, others] = splitProps(props, [
     "item",
     "level",
@@ -87,7 +87,7 @@ export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
   const level = () => local.level || 0;
   const hasChildren = () => local.item.type === "folder" && local.item.children && local.item.children.length > 0;
 
-  // Figma specs: 24px per indent level
+  // Cortex UI specs: 24px per indent level
   const indentPx = () => level() * 24;
 
   const rowStyle = (): JSX.CSSProperties => ({
@@ -99,11 +99,11 @@ export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
     gap: "4px",
     cursor: "pointer",
     background: local.isSelected
-      ? "var(--figma-accent-muted, rgba(191,255,0,0.1))"
+      ? "var(--cortex-accent-muted, rgba(191,255,0,0.1))"
       : isHovered()
-      ? "var(--figma-bg-hover, rgba(255,255,255,0.05))"
+      ? "var(--cortex-bg-hover, rgba(255,255,255,0.05))"
       : "transparent",
-    transition: "background var(--figma-transition-fast, 100ms ease)",
+    transition: "background var(--cortex-transition-fast, 100ms ease)",
     ...local.style,
   });
 
@@ -113,9 +113,9 @@ export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     transform: local.isExpanded ? "rotate(0deg)" : "rotate(-90deg)",
-    transition: "transform var(--figma-transition-fast, 100ms ease)",
+    transition: "transform var(--cortex-transition-fast, 100ms ease)",
     opacity: hasChildren() ? "1" : "0",
     visibility: hasChildren() ? "visible" : "hidden",
   });
@@ -125,17 +125,17 @@ export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
     height: "16px",
     "flex-shrink": "0",
     color: local.item.type === "folder"
-      ? "var(--figma-accent-primary, var(--figma-accent-primary))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
+      ? "var(--cortex-accent-primary, var(--cortex-accent-primary))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
   });
 
   const textStyle = (): JSX.CSSProperties => ({
     flex: "1",
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "14px",
     color: local.isSelected
-      ? "var(--figma-text-primary, var(--figma-text-primary))"
-      : "var(--figma-text-secondary, var(--figma-text-secondary))",
+      ? "var(--cortex-text-primary, var(--cortex-text-primary))"
+      : "var(--cortex-text-secondary, var(--cortex-text-secondary))",
     "white-space": "nowrap",
     overflow: "hidden",
     "text-overflow": "ellipsis",
@@ -181,12 +181,12 @@ export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
       >
         {/* Chevron for folders */}
         <div style={chevronStyle()} onClick={handleChevronClick}>
-          <FigmaIcon name="chevron-down" size={12} />
+          <CortexIcon name="chevron-down" size={12} />
         </div>
 
         {/* File/Folder Icon */}
         <div style={iconStyle()}>
-          <FigmaIcon
+          <CortexIcon
             name={local.isExpanded && local.item.type === "folder" ? "folder-open" : icon()}
             size={16}
           />
@@ -200,7 +200,7 @@ export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
       <Show when={local.isExpanded && hasChildren()}>
         <For each={local.item.children}>
           {(child) => (
-            <FigmaTreeItem
+            <CortexTreeItem
               item={child}
               level={level() + 1}
               isSelected={false}
@@ -231,7 +231,7 @@ export const IndentGuide: Component<IndentGuideProps> = (props) => {
     left: `${8 + props.level * 24 + 8}px`, // 8px padding + level indent + 8px to center in chevron
     width: "1px",
     height: `${props.height}px`,
-    background: "var(--figma-border-default, rgba(255,255,255,0.1))",
+    background: "var(--cortex-border-default, rgba(255,255,255,0.1))",
     "pointer-events": "none",
     ...props.style,
   });
@@ -239,4 +239,6 @@ export const IndentGuide: Component<IndentGuideProps> = (props) => {
   return <div style={guideStyle()} />;
 };
 
-export default FigmaTreeItem;
+export default CortexTreeItem;
+
+

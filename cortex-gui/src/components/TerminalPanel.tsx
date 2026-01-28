@@ -2746,7 +2746,7 @@ export function TerminalPanel() {
         }
         .xterm-viewport::-webkit-scrollbar-thumb {
           background: var(--vscode-scrollbarSlider-background, var(--jb-scrollbar-thumb));
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
         }
         .xterm-viewport::-webkit-scrollbar-thumb:hover {
           background: var(--vscode-scrollbarSlider-hoverBackground, var(--jb-scrollbar-thumb-hover));
@@ -3037,3 +3037,4 @@ function _SplitTerminalView(props: SplitTerminalViewProps) {
     </div>
   );
 }
+

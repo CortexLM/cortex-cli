@@ -315,7 +315,7 @@ export function PeekReferences(props: PeekReferencesProps) {
           isWholeLine: true,
           className: "peek-reference-highlight-line",
           overviewRuler: {
-            color: "var(--figma-info)",
+            color: "var(--cortex-info)",
             position: props.monaco.editor.OverviewRulerLane.Full,
           },
         },
@@ -802,3 +802,4 @@ export function hidePeekReferences() {
 }
 
 export default PeekReferences;
+

@@ -300,7 +300,7 @@ export function ScreencastMode() {
                   padding: "8px 16px",
                   "background-color": "rgba(30, 30, 30, 0.85)",
                   "backdrop-filter": "blur(8px)",
-                  "border-radius": "var(--figma-radius-md)",
+                  "border-radius": "var(--cortex-radius-md)",
                   "box-shadow": "0 2px 8px rgba(0, 0, 0, 0.4)",
                   opacity: fading() ? "0" : "1",
                   transform: fading() ? "translateY(10px) scale(0.95)" : "translateY(0) scale(1)",
@@ -333,11 +333,11 @@ export function ScreencastMode() {
                           "background-color": press.type === "mouse" 
                             ? "rgba(100, 149, 237, 0.3)" 
                             : "rgba(255, 255, 255, 0.1)",
-                          "border-radius": "var(--figma-radius-sm)",
+                          "border-radius": "var(--cortex-radius-sm)",
                           "font-family": "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
                           "font-size": `${fontSize()}px`,
                           "font-weight": "500",
-                          color: "var(--figma-text-primary)",
+                          color: "var(--cortex-text-primary)",
                           "text-shadow": "0 1px 2px rgba(0, 0, 0, 0.3)",
                           border: "1px solid rgba(255, 255, 255, 0.15)",
                         }}
@@ -357,3 +357,4 @@ export function ScreencastMode() {
 }
 
 export default ScreencastMode;
+

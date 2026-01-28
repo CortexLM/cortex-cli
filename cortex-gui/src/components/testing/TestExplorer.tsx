@@ -101,13 +101,13 @@ function getStatusIcon(status: TestStatus, size: string = "w-3.5 h-3.5") {
 export function getStatusColor(status: TestStatus): string {
   switch (status) {
     case "passed":
-      return "var(--figma-success)";
+      return "var(--cortex-success)";
     case "failed":
-      return "var(--figma-error)";
+      return "var(--cortex-error)";
     case "skipped":
-      return "var(--figma-warning)";
+      return "var(--cortex-warning)";
     case "running":
-      return "var(--figma-info)";
+      return "var(--cortex-info)";
     case "pending":
     default:
       return "var(--text-weaker)";
@@ -1254,7 +1254,7 @@ export function TestExplorer(props: TestExplorerProps) {
           justify-content: center;
           width: 22px;
           height: 22px;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
           color: var(--text-weak);
           background: transparent;
           border: none;
@@ -1278,50 +1278,50 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-action--danger {
-          color: var(--figma-error);
+          color: var(--cortex-error);
         }
 
         .test-explorer-action--danger:hover {
           background: rgba(248, 113, 113, 0.15);
-          color: var(--figma-error);
+          color: var(--cortex-error);
         }
 
         .test-explorer-action--warning {
-          color: var(--figma-warning);
+          color: var(--cortex-warning);
         }
 
         .test-explorer-action--warning:hover {
           background: rgba(251, 191, 36, 0.15);
-          color: var(--figma-warning);
+          color: var(--cortex-warning);
         }
 
         .test-explorer-action--watch {
-          color: var(--figma-info);
+          color: var(--cortex-info);
           animation: watch-pulse 2s ease-in-out infinite;
         }
 
         .test-explorer-action--watch:hover {
           background: rgba(59, 130, 246, 0.15);
-          color: var(--figma-info);
+          color: var(--cortex-info);
         }
 
         .test-explorer-action--continuous {
-          color: var(--figma-success);
+          color: var(--cortex-success);
           animation: continuous-pulse 2s ease-in-out infinite;
         }
 
         .test-explorer-action--continuous:hover {
           background: rgba(34, 197, 94, 0.15);
-          color: var(--figma-success);
+          color: var(--cortex-success);
         }
 
         .test-explorer-action--coverage {
-          color: var(--figma-info);
+          color: var(--cortex-info);
         }
 
         .test-explorer-action--coverage:hover {
           background: rgba(168, 85, 247, 0.15);
-          color: var(--figma-info);
+          color: var(--cortex-info);
         }
 
         @keyframes continuous-pulse {
@@ -1374,7 +1374,7 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-watch-bar .test-explorer-status-indicator {
-          color: var(--figma-info);
+          color: var(--cortex-info);
         }
 
         .test-explorer-watch-bar .test-explorer-status-indicator svg {
@@ -1382,7 +1382,7 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-continuous-bar .test-explorer-status-indicator {
-          color: var(--figma-success);
+          color: var(--cortex-success);
         }
 
         .test-explorer-continuous-bar .test-explorer-status-indicator svg {
@@ -1390,7 +1390,7 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-coverage-bar .test-explorer-status-indicator {
-          color: var(--figma-info);
+          color: var(--cortex-info);
         }
 
         .test-explorer-status-time,
@@ -1409,7 +1409,7 @@ export function TestExplorer(props: TestExplorerProps) {
           width: 60px;
           height: 4px;
           background: rgba(255, 255, 255, 0.1);
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
           overflow: hidden;
         }
 
@@ -1419,15 +1419,15 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-coverage-fill--low {
-          background: var(--figma-error);
+          background: var(--cortex-error);
         }
 
         .test-explorer-coverage-fill--medium {
-          background: var(--figma-warning);
+          background: var(--cortex-warning);
         }
 
         .test-explorer-coverage-fill--high {
-          background: var(--figma-success);
+          background: var(--cortex-success);
         }
 
         .test-explorer-coverage-percent {
@@ -1451,7 +1451,7 @@ export function TestExplorer(props: TestExplorerProps) {
           padding: 4px 0;
           background: var(--surface-raised);
           border: 1px solid var(--border-base);
-          border-radius: var(--figma-radius-md);
+          border-radius: var(--cortex-radius-md);
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
           z-index: 100;
         }
@@ -1498,12 +1498,12 @@ export function TestExplorer(props: TestExplorerProps) {
           padding: 4px 8px;
           background: var(--input-background, var(--surface-sunken));
           border: 1px solid var(--input-border, var(--border-weak));
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
           transition: border-color 0.1s ease;
         }
 
         .test-explorer-search-wrapper:focus-within {
-          border-color: var(--figma-info);
+          border-color: var(--cortex-info);
         }
 
         .test-explorer-search-wrapper svg:first-child {
@@ -1573,15 +1573,15 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-summary-stat--passed {
-          color: var(--figma-success);
+          color: var(--cortex-success);
         }
 
         .test-summary-stat--failed {
-          color: var(--figma-error);
+          color: var(--cortex-error);
         }
 
         .test-summary-stat--skipped {
-          color: var(--figma-warning);
+          color: var(--cortex-warning);
         }
 
         .test-explorer-summary-duration {
@@ -1609,7 +1609,7 @@ export function TestExplorer(props: TestExplorerProps) {
 
         .test-explorer-content::-webkit-scrollbar-thumb {
           background: transparent;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
         }
 
         .test-explorer-content:hover::-webkit-scrollbar-thumb {
@@ -1721,7 +1721,7 @@ export function TestExplorer(props: TestExplorerProps) {
           font-weight: 500;
           color: var(--text-weaker);
           background: var(--surface-raised);
-          border-radius: var(--figma-radius-lg);
+          border-radius: var(--cortex-radius-lg);
         }
 
         .test-item-duration {
@@ -1750,7 +1750,7 @@ export function TestExplorer(props: TestExplorerProps) {
           justify-content: center;
           width: 18px;
           height: 18px;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
           color: var(--text-weak);
           background: transparent;
           border: none;
@@ -1773,7 +1773,7 @@ export function TestExplorer(props: TestExplorerProps) {
           align-items: center;
           gap: 4px;
           padding: 2px 6px;
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
           font-size: 11px;
           color: var(--text-weak);
           background: transparent;
@@ -1796,11 +1796,12 @@ export function TestExplorer(props: TestExplorerProps) {
           color: var(--text-weaker);
         }
 
-        .text-green-400 { color: var(--figma-success); }
-        .text-red-400 { color: var(--figma-error); }
-        .text-yellow-400 { color: var(--figma-warning); }
-        .text-blue-400 { color: var(--figma-info); }
+        .text-green-400 { color: var(--cortex-success); }
+        .text-red-400 { color: var(--cortex-error); }
+        .text-yellow-400 { color: var(--cortex-warning); }
+        .text-blue-400 { color: var(--cortex-info); }
       `}</style>
     </div>
   );
 }
+

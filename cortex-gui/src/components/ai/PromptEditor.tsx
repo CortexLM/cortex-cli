@@ -187,9 +187,9 @@ export function PromptEditor() {
             <div class="flex items-center gap-3">
               <div
                 class="w-8 h-8 rounded flex items-center justify-center"
-                style={{ background: "var(--figma-info)20" }}
+                style={{ background: "var(--cortex-info)20" }}
               >
-                <Icon name="message" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
+                <Icon name="message" class="w-4 h-4" style={{ color: "var(--cortex-info)" }} />
               </div>
               <div>
                 <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>
@@ -226,7 +226,7 @@ export function PromptEditor() {
               class="px-4 py-3 border-b text-xs"
               style={{
                 "border-color": "var(--border-base)",
-                background: "var(--figma-info)10",
+                background: "var(--cortex-info)10",
                 color: "var(--text-base)",
               }}
             >
@@ -244,7 +244,7 @@ export function PromptEditor() {
                       class="px-2 py-1 rounded text-xs font-mono hover:bg-[var(--surface-hover)]"
                       style={{
                         background: "var(--ui-panel-bg)",
-                        color: "var(--figma-syntax-variable)",
+                        color: "var(--cortex-syntax-variable)",
                       }}
                       title={item.description}
                     >
@@ -262,7 +262,7 @@ export function PromptEditor() {
             <Show when={getFieldError("general")}>
               <div
                 class="flex items-center gap-2 p-3 rounded text-sm"
-                style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
+                style={{ background: "var(--cortex-error)20", color: "var(--cortex-error)" }}
               >
                 <Icon name="circle-exclamation" class="w-4 h-4 shrink-0" />
                 {getFieldError("general")}
@@ -285,7 +285,7 @@ export function PromptEditor() {
                   background: "var(--surface-hover)",
                   color: "var(--text-base)",
                   border: getFieldError("title")
-                    ? "1px solid var(--figma-error)"
+                    ? "1px solid var(--cortex-error)"
                     : "1px solid var(--border-base)",
                   outline: "none",
                 }}
@@ -344,15 +344,15 @@ export function PromptEditor() {
                   onClick={() => setIsFavorite(!isFavorite())}
                   class="flex items-center gap-2 px-4 py-2 rounded text-sm"
                   style={{
-                    background: isFavorite() ? "var(--figma-warning)20" : "var(--surface-hover)",
-                    color: isFavorite() ? "var(--figma-warning)" : "var(--text-base)",
+                    background: isFavorite() ? "var(--cortex-warning)20" : "var(--surface-hover)",
+                    color: isFavorite() ? "var(--cortex-warning)" : "var(--text-base)",
                     border: "1px solid var(--border-base)",
                   }}
                 >
                   <Icon
                     name="star"
                     class="w-4 h-4"
-                    style={{ color: isFavorite() ? "var(--figma-warning)" : "currentColor" }}
+                    style={{ color: isFavorite() ? "var(--cortex-warning)" : "currentColor" }}
                   />
                   Favorite
                 </button>
@@ -377,8 +377,8 @@ export function PromptEditor() {
                     <span
                       class="flex items-center gap-1 px-2 py-0.5 rounded text-xs"
                       style={{
-                        background: "var(--figma-info)20",
-                        color: "var(--figma-info)",
+                        background: "var(--cortex-info)20",
+                        color: "var(--cortex-info)",
                       }}
                     >
                       {tag}
@@ -431,9 +431,9 @@ Please review the following code and provide feedback on:
                 class="w-full px-3 py-2 rounded text-sm font-mono resize-none"
                 style={{
                   background: "var(--ui-panel-bg)",
-                  color: "var(--figma-text-primary)",
+                  color: "var(--cortex-text-primary)",
                   border: getFieldError("content")
-                    ? "1px solid var(--figma-error)"
+                    ? "1px solid var(--cortex-error)"
                     : "1px solid var(--border-base)",
                   outline: "none",
                   "line-height": "1.5",
@@ -474,10 +474,10 @@ Please review the following code and provide feedback on:
                       return (
                         <span
                           style={{
-                            background: "var(--figma-info)20",
-                            color: "var(--figma-info)",
+                            background: "var(--cortex-info)20",
+                            color: "var(--cortex-info)",
                             padding: "0 4px",
-                            "border-radius": "var(--figma-radius-sm)",
+                            "border-radius": "var(--cortex-radius-sm)",
                           }}
                         >
                           {part}
@@ -510,7 +510,7 @@ Please review the following code and provide feedback on:
               onClick={handleSave}
               disabled={saving()}
               class="flex items-center gap-2 px-4 py-2 rounded text-sm font-medium disabled:opacity-50"
-              style={{ background: "var(--figma-info)", color: "white" }}
+              style={{ background: "var(--cortex-info)", color: "white" }}
             >
               <Icon name="floppy-disk" class="w-4 h-4" />
               {saving() ? "Saving..." : isEditing() ? "Save Changes" : "Create Prompt"}
@@ -521,3 +521,4 @@ Please review the following code and provide feedback on:
     </Show>
   );
 }
+

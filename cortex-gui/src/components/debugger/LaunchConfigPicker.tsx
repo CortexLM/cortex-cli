@@ -6,31 +6,31 @@ import { Icon } from "../ui/Icon";
 
 // Debug configuration type icons mapping
 const DEBUG_TYPE_ICONS: Record<string, { icon: string; color: string; label: string }> = {
-  node: { icon: "box", color: "var(--figma-success)", label: "Node.js" },
-  "node-terminal": { icon: "terminal", color: "var(--figma-success)", label: "Node.js Terminal" },
-  "pwa-node": { icon: "box", color: "var(--figma-success)", label: "Node.js" },
-  "pwa-chrome": { icon: "globe", color: "var(--figma-info)", label: "Chrome" },
-  "pwa-msedge": { icon: "globe", color: "var(--figma-info)", label: "Edge" },
-  chrome: { icon: "globe", color: "var(--figma-info)", label: "Chrome" },
-  firefox: { icon: "globe", color: "var(--figma-warning)", label: "Firefox" },
-  python: { icon: "code", color: "var(--figma-info)", label: "Python" },
-  debugpy: { icon: "code", color: "var(--figma-info)", label: "Python" },
-  go: { icon: "code", color: "var(--figma-info)", label: "Go" },
-  delve: { icon: "code", color: "var(--figma-info)", label: "Go (Delve)" },
-  lldb: { icon: "microchip", color: "var(--figma-error)", label: "LLDB" },
-  "lldb-dap": { icon: "microchip", color: "var(--figma-error)", label: "LLDB" },
-  cppdbg: { icon: "microchip", color: "var(--figma-info)", label: "C/C++" },
-  cppvsdbg: { icon: "microchip", color: "var(--figma-info)", label: "C/C++ (VS)" },
-  rust: { icon: "microchip", color: "var(--figma-warning)", label: "Rust" },
-  "codelldb": { icon: "microchip", color: "var(--figma-warning)", label: "CodeLLDB" },
-  java: { icon: "code", color: "var(--figma-warning)", label: "Java" },
-  kotlin: { icon: "code", color: "var(--figma-info)", label: "Kotlin" },
-  coreclr: { icon: "code", color: "var(--figma-info)", label: ".NET Core" },
-  clr: { icon: "code", color: "var(--figma-info)", label: ".NET" },
-  php: { icon: "code", color: "var(--figma-info)", label: "PHP" },
-  ruby: { icon: "code", color: "var(--figma-error)", label: "Ruby" },
-  dart: { icon: "code", color: "var(--figma-info)", label: "Dart" },
-  flutter: { icon: "code", color: "var(--figma-info)", label: "Flutter" },
+  node: { icon: "box", color: "var(--cortex-success)", label: "Node.js" },
+  "node-terminal": { icon: "terminal", color: "var(--cortex-success)", label: "Node.js Terminal" },
+  "pwa-node": { icon: "box", color: "var(--cortex-success)", label: "Node.js" },
+  "pwa-chrome": { icon: "globe", color: "var(--cortex-info)", label: "Chrome" },
+  "pwa-msedge": { icon: "globe", color: "var(--cortex-info)", label: "Edge" },
+  chrome: { icon: "globe", color: "var(--cortex-info)", label: "Chrome" },
+  firefox: { icon: "globe", color: "var(--cortex-warning)", label: "Firefox" },
+  python: { icon: "code", color: "var(--cortex-info)", label: "Python" },
+  debugpy: { icon: "code", color: "var(--cortex-info)", label: "Python" },
+  go: { icon: "code", color: "var(--cortex-info)", label: "Go" },
+  delve: { icon: "code", color: "var(--cortex-info)", label: "Go (Delve)" },
+  lldb: { icon: "microchip", color: "var(--cortex-error)", label: "LLDB" },
+  "lldb-dap": { icon: "microchip", color: "var(--cortex-error)", label: "LLDB" },
+  cppdbg: { icon: "microchip", color: "var(--cortex-info)", label: "C/C++" },
+  cppvsdbg: { icon: "microchip", color: "var(--cortex-info)", label: "C/C++ (VS)" },
+  rust: { icon: "microchip", color: "var(--cortex-warning)", label: "Rust" },
+  "codelldb": { icon: "microchip", color: "var(--cortex-warning)", label: "CodeLLDB" },
+  java: { icon: "code", color: "var(--cortex-warning)", label: "Java" },
+  kotlin: { icon: "code", color: "var(--cortex-info)", label: "Kotlin" },
+  coreclr: { icon: "code", color: "var(--cortex-info)", label: ".NET Core" },
+  clr: { icon: "code", color: "var(--cortex-info)", label: ".NET" },
+  php: { icon: "code", color: "var(--cortex-info)", label: "PHP" },
+  ruby: { icon: "code", color: "var(--cortex-error)", label: "Ruby" },
+  dart: { icon: "code", color: "var(--cortex-info)", label: "Dart" },
+  flutter: { icon: "code", color: "var(--cortex-info)", label: "Flutter" },
 };
 
 // Quick start templates for when no launch.json exists
@@ -53,7 +53,7 @@ const QUICK_START_TEMPLATES: QuickStartTemplate[] = [
     type: "node",
     request: "launch",
     icon: "box",
-    color: "var(--figma-success)",
+    color: "var(--cortex-success)",
     getConfig: (ws) => ({
       program: "${workspaceFolder}/index.js",
       console: "integratedTerminal",
@@ -67,7 +67,7 @@ const QUICK_START_TEMPLATES: QuickStartTemplate[] = [
     type: "node",
     request: "attach",
     icon: "box",
-    color: "var(--figma-success)",
+    color: "var(--cortex-success)",
     getConfig: () => ({
       port: 9229,
       restart: true,
@@ -80,7 +80,7 @@ const QUICK_START_TEMPLATES: QuickStartTemplate[] = [
     type: "python",
     request: "launch",
     icon: "code",
-    color: "var(--figma-info)",
+    color: "var(--cortex-info)",
     getConfig: () => ({
       program: "${file}",
       console: "integratedTerminal",
@@ -94,7 +94,7 @@ const QUICK_START_TEMPLATES: QuickStartTemplate[] = [
     type: "python",
     request: "launch",
     icon: "code",
-    color: "var(--figma-info)",
+    color: "var(--cortex-info)",
     getConfig: () => ({
       module: "mymodule",
       console: "integratedTerminal",
@@ -107,7 +107,7 @@ const QUICK_START_TEMPLATES: QuickStartTemplate[] = [
     type: "go",
     request: "launch",
     icon: "code",
-    color: "var(--figma-info)",
+    color: "var(--cortex-info)",
     getConfig: () => ({
       mode: "auto",
       program: "${fileDirname}",
@@ -120,7 +120,7 @@ const QUICK_START_TEMPLATES: QuickStartTemplate[] = [
     type: "lldb",
     request: "launch",
     icon: "microchip",
-    color: "var(--figma-warning)",
+    color: "var(--cortex-warning)",
     getConfig: (ws) => ({
       program: "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
       cwd: "${workspaceFolder}",
@@ -133,7 +133,7 @@ const QUICK_START_TEMPLATES: QuickStartTemplate[] = [
     type: "cppdbg",
     request: "launch",
     icon: "microchip",
-    color: "var(--figma-info)",
+    color: "var(--cortex-info)",
     getConfig: (ws) => ({
       program: "${workspaceFolder}/a.out",
       cwd: "${workspaceFolder}",
@@ -147,7 +147,7 @@ const QUICK_START_TEMPLATES: QuickStartTemplate[] = [
     type: "chrome",
     request: "launch",
     icon: "globe",
-    color: "var(--figma-info)",
+    color: "var(--cortex-info)",
     getConfig: () => ({
       url: "http://localhost:3000",
       webRoot: "${workspaceFolder}",
@@ -1143,12 +1143,12 @@ function AdvancedConfigModal(props: {
   const [postDebugTask, setPostDebugTask] = createSignal(props.initialConfig?.postDebugTask || "");
 
 const debugTypes = [
-    { id: "node", name: "Node.js", icon: "box", color: "var(--figma-success)" },
-    { id: "python", name: "Python", icon: "code", color: "var(--figma-info)" },
-    { id: "go", name: "Go", icon: "code", color: "var(--figma-info)" },
-    { id: "lldb", name: "LLDB (Rust/C++)", icon: "microchip", color: "var(--figma-warning)" },
-    { id: "cppdbg", name: "C/C++ (GDB)", icon: "microchip", color: "var(--figma-info)" },
-    { id: "chrome", name: "Chrome", icon: "globe", color: "var(--figma-info)" },
+    { id: "node", name: "Node.js", icon: "box", color: "var(--cortex-success)" },
+    { id: "python", name: "Python", icon: "code", color: "var(--cortex-info)" },
+    { id: "go", name: "Go", icon: "code", color: "var(--cortex-info)" },
+    { id: "lldb", name: "LLDB (Rust/C++)", icon: "microchip", color: "var(--cortex-warning)" },
+    { id: "cppdbg", name: "C/C++ (GDB)", icon: "microchip", color: "var(--cortex-info)" },
+    { id: "chrome", name: "Chrome", icon: "globe", color: "var(--cortex-info)" },
   ];
 
   const handleSave = () => {
@@ -1741,3 +1741,4 @@ function SnippetPickerModal(props: {
 }
 
 export default LaunchConfigPicker;
+

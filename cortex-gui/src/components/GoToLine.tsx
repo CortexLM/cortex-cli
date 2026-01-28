@@ -132,7 +132,7 @@ export function GoToLine() {
             "animation-duration": "150ms",
             "box-shadow": "0 8px 32px rgba(0, 0, 0, 0.5)",
             border: "1px solid rgba(255, 255, 255, 0.08)",
-            "border-radius": "var(--figma-radius-md)",
+            "border-radius": "var(--cortex-radius-md)",
           }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -155,7 +155,7 @@ export function GoToLine() {
               class="flex items-center gap-3 px-3 h-[40px] rounded-md transition-colors"
               style={{ 
                 background: "var(--jb-canvas)",
-                border: error() ? "1px solid var(--figma-error)" : "1px solid transparent",
+                border: error() ? "1px solid var(--cortex-error)" : "1px solid transparent",
               }}
             >
               <input
@@ -180,7 +180,7 @@ export function GoToLine() {
             </div>
             
             <Show when={error()}>
-              <p class="text-[11px] mt-2" style={{ color: "var(--figma-error)" }}>
+              <p class="text-[11px] mt-2" style={{ color: "var(--cortex-error)" }}>
                 {error()}
               </p>
             </Show>
@@ -264,3 +264,4 @@ export function GoToLine() {
     </Show>
   );
 }
+

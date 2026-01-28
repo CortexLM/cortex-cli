@@ -36,8 +36,8 @@ function getSnakeDelay(index: number): number {
 
 function NeonGridLoader() {
   // Simple white/gray loader - subtle and minimal
-  const dotColor = "var(--text-muted, var(--figma-text-secondary))";
-  const dotColorActive = "var(--text-secondary, var(--figma-text-primary))";
+  const dotColor = "var(--text-muted, var(--cortex-text-secondary))";
+  const dotColorActive = "var(--text-secondary, var(--cortex-text-primary))";
   
   return (
     <div style={{
@@ -52,7 +52,7 @@ function NeonGridLoader() {
           style={{
             width: "4px",
             height: "4px",
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
             background: dotColor,
             opacity: "0.4",
             animation: `gridPulse 1.2s ease-in-out infinite`,
@@ -268,7 +268,7 @@ const handleSubmit = async () => {
   const containerStyle: JSX.CSSProperties = {
     background: palette.inputCard,
     border: isFocused() ? `2px solid ${palette.accent}` : `1px solid ${palette.border}`,
-    "border-radius": "var(--figma-radius-lg)",
+    "border-radius": "var(--cortex-radius-lg)",
     padding: "12px 16px",
     margin: "16px",
     transition: "border-color 150ms ease",
@@ -293,7 +293,7 @@ const handleSubmit = async () => {
   const attachmentStyle: JSX.CSSProperties = {
     background: "var(--surface-hover)",
     border: "1px solid var(--border-default)",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     padding: "4px 8px",
     color: "var(--text-primary)",
     "font-size": "12px",
@@ -303,7 +303,7 @@ const handleSubmit = async () => {
   const suggestionsStyle: JSX.CSSProperties = {
     background: palette.inputCard,
     border: `1px solid ${palette.border}`,
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     "box-shadow": "0px 8px 24px rgba(0, 0, 0, 0.4)",
     "max-height": "200px",
     "overflow-y": "auto",
@@ -670,3 +670,4 @@ const handleSubmit = async () => {
     </div>
   );
 }
+

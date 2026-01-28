@@ -36,12 +36,12 @@ export function AgentCard(props: AgentCardProps) {
   const avatarStyle: JSX.CSSProperties = {
     width: "40px",
     height: "40px",
-    "border-radius": "var(--figma-radius-lg)",
+    "border-radius": "var(--cortex-radius-lg)",
     background: props.agent.color || "var(--accent-primary)",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "font-weight": "600",
     "font-size": "16px",
     "flex-shrink": "0",
@@ -258,3 +258,4 @@ export function AgentCard(props: AgentCardProps) {
     </Card>
   );
 }
+

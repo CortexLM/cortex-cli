@@ -103,15 +103,15 @@ export function LogpointDialog(props: LogpointDialogProps) {
         <div style={{ 
           padding: "10px 12px", 
           background: "var(--surface-sunken)", 
-          "border-radius": "var(--figma-radius-sm)",
-          "border-left": "3px solid var(--figma-info)",
+          "border-radius": "var(--cortex-radius-sm)",
+          "border-left": "3px solid var(--cortex-info)",
           "margin-bottom": "12px",
         }}>
           <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "6px", "font-weight": "500" }}>
             Variable Interpolation
           </Text>
           <Text variant="muted" size="xs" as="div">
-            Use <code style={{ background: "var(--surface-base)", padding: "1px 4px", "border-radius": "var(--figma-radius-sm)" }}>{"{expression}"}</code> to 
+            Use <code style={{ background: "var(--surface-base)", padding: "1px 4px", "border-radius": "var(--cortex-radius-sm)" }}>{"{expression}"}</code> to 
             evaluate and insert values:
           </Text>
           <ul style={{ margin: "6px 0 0 16px", "font-size": "11px", color: "var(--text-muted)" }}>
@@ -127,7 +127,7 @@ export function LogpointDialog(props: LogpointDialogProps) {
           <div style={{ 
             padding: "10px 12px", 
             background: "var(--surface-sunken)", 
-            "border-radius": "var(--figma-radius-sm)",
+            "border-radius": "var(--cortex-radius-sm)",
           }}>
             <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "4px" }}>
               Preview (expressions shown as placeholders):
@@ -154,8 +154,8 @@ export function LogpointDialog(props: LogpointDialogProps) {
           <div style={{
             width: "12px",
             height: "12px",
-            "border-radius": "var(--figma-radius-full)",
-            background: "var(--figma-warning)",
+            "border-radius": "var(--cortex-radius-full)",
+            background: "var(--cortex-warning)",
             display: "flex",
             "align-items": "center",
             "justify-content": "center",
@@ -163,8 +163,8 @@ export function LogpointDialog(props: LogpointDialogProps) {
             <div style={{
               width: "4px",
               height: "4px",
-              "border-radius": "var(--figma-radius-full)",
-              background: "var(--figma-bg-primary)",
+              "border-radius": "var(--cortex-radius-full)",
+              background: "var(--cortex-bg-primary)",
             }} />
           </div>
           <Text variant="muted" size="xs">
@@ -175,3 +175,4 @@ export function LogpointDialog(props: LogpointDialogProps) {
     </Modal>
   );
 }
+

@@ -735,11 +735,11 @@ function ActiveFiltersDisplay(props: {
 
   const getFilterColor = (filter: SettingFilter): string => {
     switch (filter.type) {
-      case "modified": return "var(--figma-warning)"; // Yellow
-      case "extension": return "var(--figma-info)"; // Blue
-      case "language": return "var(--figma-success)"; // Green
-      case "tag": return "var(--figma-info)"; // Purple
-      case "id": return "var(--figma-warning)"; // Orange
+      case "modified": return "var(--cortex-warning)"; // Yellow
+      case "extension": return "var(--cortex-info)"; // Blue
+      case "language": return "var(--cortex-success)"; // Green
+      case "tag": return "var(--cortex-info)"; // Purple
+      case "id": return "var(--cortex-warning)"; // Orange
       default: return tokens.colors.text.muted;
     }
   };
@@ -839,9 +839,9 @@ function SettingsScopeTabs(props: {
                 padding: "6px 12px",
                 background: isActive()
                   ? tab.scope === "folder"
-                    ? "var(--figma-success)" // Teal for folder
+                    ? "var(--cortex-success)" // Teal for folder
                     : tab.scope === "workspace"
-                      ? "var(--figma-info)" // Purple for workspace
+                      ? "var(--cortex-info)" // Purple for workspace
                       : tokens.colors.semantic.primary
                   : "transparent",
                 border: "none",
@@ -887,15 +887,15 @@ function SettingTagBadge(props: { tag: SettingTag }) {
   const getTagStyle = () => {
     switch (props.tag) {
       case "experimental":
-        return { bg: "rgba(234, 179, 8, 0.2)", color: "var(--figma-warning)", icon: "triangle-exclamation" };
+        return { bg: "rgba(234, 179, 8, 0.2)", color: "var(--cortex-warning)", icon: "triangle-exclamation" };
       case "preview":
-        return { bg: "rgba(59, 130, 246, 0.2)", color: "var(--figma-info)", icon: "circle-info" };
+        return { bg: "rgba(59, 130, 246, 0.2)", color: "var(--cortex-info)", icon: "circle-info" };
       case "deprecated":
-        return { bg: "rgba(239, 68, 68, 0.2)", color: "var(--figma-error)", icon: "triangle-exclamation" };
+        return { bg: "rgba(239, 68, 68, 0.2)", color: "var(--cortex-error)", icon: "triangle-exclamation" };
       case "advanced":
-        return { bg: "rgba(168, 85, 247, 0.2)", color: "var(--figma-info)", icon: "gear" };
+        return { bg: "rgba(168, 85, 247, 0.2)", color: "var(--cortex-info)", icon: "gear" };
       case "core":
-        return { bg: "rgba(34, 197, 94, 0.2)", color: "var(--figma-success)", icon: "check" };
+        return { bg: "rgba(34, 197, 94, 0.2)", color: "var(--cortex-success)", icon: "check" };
       default:
         return { bg: tokens.colors.surface.panel, color: tokens.colors.text.muted, icon: "tag" };
     }
@@ -1039,7 +1039,7 @@ function TocTreeItem(props: {
           <Show when={totalModifiedCount() > 0}>
             <Badge size="sm" style={{ 
               background: "rgba(234, 179, 8, 0.2)", 
-              color: "var(--figma-warning)",
+              color: "var(--cortex-warning)",
               "font-size": "10px",
               padding: "2px 6px",
             }}>
@@ -1098,7 +1098,7 @@ function BooleanRenderer(props: {
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: "var(--figma-info)",
+            color: "var(--cortex-info)",
             padding: "4px",
             display: "flex",
             "align-items": "center",
@@ -1160,7 +1160,7 @@ function StringRenderer(props: {
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: "var(--figma-info)",
+            color: "var(--cortex-info)",
             padding: "4px",
             display: "flex",
             "align-items": "center",
@@ -1247,7 +1247,7 @@ function NumberRenderer(props: {
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: "var(--figma-info)",
+            color: "var(--cortex-info)",
             padding: "4px",
             display: "flex",
             "align-items": "center",
@@ -1330,7 +1330,7 @@ function EnumRenderer(props: {
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: "var(--figma-info)",
+            color: "var(--cortex-info)",
             padding: "4px",
             display: "flex",
             "align-items": "center",
@@ -1451,7 +1451,7 @@ function ArrayRenderer(props: {
       {/* Reset buttons */}
       <div style={{ display: "flex", gap: "8px" }}>
         <Show when={props.hasOverride}>
-          <Button variant="ghost" size="sm" onClick={props.onReset} style={{ color: "var(--figma-info)" }}>
+          <Button variant="ghost" size="sm" onClick={props.onReset} style={{ color: "var(--cortex-info)" }}>
             <Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />
             Reset to user setting
           </Button>
@@ -1606,7 +1606,7 @@ function ObjectRenderer(props: {
       {/* Reset buttons */}
       <div style={{ display: "flex", gap: "8px" }}>
         <Show when={props.hasOverride}>
-          <Button variant="ghost" size="sm" onClick={props.onReset} style={{ color: "var(--figma-info)" }}>
+          <Button variant="ghost" size="sm" onClick={props.onReset} style={{ color: "var(--cortex-info)" }}>
             <Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />
             Reset to user setting
           </Button>
@@ -1895,7 +1895,7 @@ function SettingItem(props: {
               top: "0",
               bottom: "0",
               width: "2px",
-              background: hasOverride() ? "var(--figma-info)" : tokens.colors.semantic.primary,
+              background: hasOverride() ? "var(--cortex-info)" : tokens.colors.semantic.primary,
             }}
           />
         </Show>
@@ -1913,7 +1913,7 @@ function SettingItem(props: {
                   background: props.scope === "folder" 
                     ? "rgba(16, 185, 129, 0.2)" 
                     : "rgba(168, 85, 247, 0.2)", 
-                  color: props.scope === "folder" ? "var(--figma-success)" : "var(--figma-info)" 
+                  color: props.scope === "folder" ? "var(--cortex-success)" : "var(--cortex-info)" 
                 }}>
                   {props.scope === "folder" ? "Folder" : "Workspace"}
                 </Badge>
@@ -1922,7 +1922,7 @@ function SettingItem(props: {
                 <span style={{
                   width: "6px",
                   height: "6px",
-                  "border-radius": "var(--figma-radius-full)",
+                  "border-radius": "var(--cortex-radius-full)",
                   background: tokens.colors.semantic.primary,
                 }} title="Modified from default" />
               </Show>
@@ -1934,13 +1934,13 @@ function SettingItem(props: {
               </Show>
               {/* Extension badge */}
               <Show when={props.setting.extensionId}>
-                <Badge size="sm" style={{ background: "rgba(59, 130, 246, 0.2)", color: "var(--figma-info)" }}>
+                <Badge size="sm" style={{ background: "rgba(59, 130, 246, 0.2)", color: "var(--cortex-info)" }}>
                   {props.setting.extensionId}
                 </Badge>
               </Show>
               {/* Language badge */}
               <Show when={props.setting.languageOverride && props.setting.languageOverride.length > 0}>
-                <Badge size="sm" style={{ background: "rgba(34, 197, 94, 0.2)", color: "var(--figma-success)" }}>
+                <Badge size="sm" style={{ background: "rgba(34, 197, 94, 0.2)", color: "var(--cortex-success)" }}>
                   {props.setting.languageOverride!.join(", ")}
                 </Badge>
               </Show>
@@ -2321,8 +2321,8 @@ export function SettingsEditor(props: SettingsEditorProps) {
           }}
         >
           <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-            <Icon name="gear" style={{ width: "12px", height: "12px", color: "var(--figma-info)" }} />
-            <Text size="xs" style={{ color: "var(--figma-info)" }}>
+            <Icon name="gear" style={{ width: "12px", height: "12px", color: "var(--cortex-info)" }} />
+            <Text size="xs" style={{ color: "var(--cortex-info)" }}>
               Editing workspace settings for <strong>{workspaceName()}</strong>
             </Text>
             <Text size="xs" style={{ color: "rgba(168, 85, 247, 0.6)" }}>
@@ -2342,8 +2342,8 @@ export function SettingsEditor(props: SettingsEditorProps) {
           }}
         >
           <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-            <Icon name="folder" style={{ width: "12px", height: "12px", color: "var(--figma-success)" }} />
-            <Text size="xs" style={{ color: "var(--figma-success)" }}>
+            <Icon name="folder" style={{ width: "12px", height: "12px", color: "var(--cortex-success)" }} />
+            <Text size="xs" style={{ color: "var(--cortex-success)" }}>
               Editing folder settings for <strong>{currentFolderName()}</strong>
             </Text>
             <Text size="xs" style={{ color: "rgba(16, 185, 129, 0.6)" }}>
@@ -2386,7 +2386,7 @@ export function SettingsEditor(props: SettingsEditorProps) {
                 "border-radius": tokens.radius.sm,
                 "justify-content": "flex-start",
                 background: showModifiedOnly() ? "rgba(234, 179, 8, 0.2)" : "transparent",
-                color: showModifiedOnly() ? "var(--figma-warning)" : tokens.colors.text.secondary,
+                color: showModifiedOnly() ? "var(--cortex-warning)" : tokens.colors.text.secondary,
                 border: showModifiedOnly() ? "1px solid rgba(234, 179, 8, 0.3)" : "1px solid transparent",
               }}
             >
@@ -2397,7 +2397,7 @@ export function SettingsEditor(props: SettingsEditorProps) {
                   size="sm"
                   style={showModifiedOnly() ? {
                     background: "rgba(234, 179, 8, 0.3)",
-                    color: "var(--figma-warning)",
+                    color: "var(--cortex-warning)",
                   } : {}}
                 >
                   {totalModifiedCount()}
@@ -2483,3 +2483,4 @@ export function SettingsEditor(props: SettingsEditorProps) {
 }
 
 export default SettingsEditor;
+

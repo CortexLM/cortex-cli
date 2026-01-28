@@ -1,17 +1,17 @@
 /**
- * FigmaButton - Pixel-perfect button component for Figma design system
+ * CortexButton - Pixel-perfect button component for Cortex UI Design System
  * Supports primary (lime), secondary, ghost, and danger variants
  */
 
 import { Component, JSX, splitProps, Show } from "solid-js";
-import { FigmaIcon } from "./FigmaIcon";
+import { CortexIcon } from "./cortexIcon";
 
-export type FigmaButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-export type FigmaButtonSize = "xs" | "sm" | "md" | "lg";
+export type CortexButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type CortexButtonSize = "xs" | "sm" | "md" | "lg";
 
-export interface FigmaButtonProps {
-  variant?: FigmaButtonVariant;
-  size?: FigmaButtonSize;
+export interface CortexButtonProps {
+  variant?: CortexButtonVariant;
+  size?: CortexButtonSize;
   disabled?: boolean;
   loading?: boolean;
   icon?: string;
@@ -25,7 +25,7 @@ export interface FigmaButtonProps {
   title?: string;
 }
 
-const SIZE_STYLES: Record<FigmaButtonSize, JSX.CSSProperties> = {
+const SIZE_STYLES: Record<CortexButtonSize, JSX.CSSProperties> = {
   xs: {
     height: "24px", // Figma: Import Options buttons 24px height
     padding: "0 8px",
@@ -52,14 +52,14 @@ const SIZE_STYLES: Record<FigmaButtonSize, JSX.CSSProperties> = {
   },
 };
 
-const ICON_SIZES: Record<FigmaButtonSize, number> = {
+const ICON_SIZES: Record<CortexButtonSize, number> = {
   xs: 12,
   sm: 14,
   md: 16,
   lg: 18,
 };
 
-export const FigmaButton: Component<FigmaButtonProps> = (props) => {
+export const CortexButton: Component<CortexButtonProps> = (props) => {
   const [local, others] = splitProps(props, [
     "variant",
     "size",
@@ -85,12 +85,12 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     border: "1px solid transparent",
-    "border-radius": "var(--figma-radius-md, 8px)",
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "border-radius": "var(--cortex-radius-md, 8px)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-weight": "500",
     cursor: local.disabled ? "not-allowed" : "pointer",
     opacity: local.disabled ? "0.5" : "1",
-    transition: "all var(--figma-transition-normal, 150ms ease)",
+    transition: "all var(--cortex-transition-normal, 150ms ease)",
     "white-space": "nowrap",
     "user-select": "none",
     width: local.fullWidth ? "100%" : "auto",
@@ -102,27 +102,27 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
     switch (variant()) {
       case "primary":
         return {
-          background: "var(--figma-btn-primary-bg, var(--figma-accent-primary))",
-          color: "var(--figma-btn-primary-text, var(--figma-bg-secondary))",
-          border: "1px solid var(--figma-btn-primary-border, transparent)",
+          background: "var(--cortex-btn-primary-bg, var(--cortex-accent-primary))",
+          color: "var(--cortex-btn-primary-text, var(--cortex-bg-secondary))",
+          border: "1px solid var(--cortex-btn-primary-border, transparent)",
         };
       case "secondary":
         return {
-          background: "var(--figma-btn-secondary-bg, transparent)",
-          color: "var(--figma-btn-secondary-text, var(--figma-text-primary))",
-          border: "1px solid var(--figma-btn-secondary-border, rgba(255,255,255,0.1))",
+          background: "var(--cortex-btn-secondary-bg, transparent)",
+          color: "var(--cortex-btn-secondary-text, var(--cortex-text-primary))",
+          border: "1px solid var(--cortex-btn-secondary-border, rgba(255,255,255,0.1))",
         };
       case "ghost":
         return {
-          background: "var(--figma-btn-ghost-bg, transparent)",
-          color: "var(--figma-btn-ghost-text, var(--figma-text-primary))",
-          border: "1px solid var(--figma-btn-ghost-border, transparent)",
+          background: "var(--cortex-btn-ghost-bg, transparent)",
+          color: "var(--cortex-btn-ghost-text, var(--cortex-text-primary))",
+          border: "1px solid var(--cortex-btn-ghost-border, transparent)",
         };
       case "danger":
         return {
-          background: "var(--figma-btn-danger-bg, var(--figma-error))",
-          color: "var(--figma-btn-danger-text, var(--figma-text-primary))",
-          border: "1px solid var(--figma-btn-danger-border, transparent)",
+          background: "var(--cortex-btn-danger-bg, var(--cortex-error))",
+          color: "var(--cortex-btn-danger-text, var(--cortex-text-primary))",
+          border: "1px solid var(--cortex-btn-danger-border, transparent)",
         };
       default:
         return {};
@@ -135,16 +135,16 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
     
     switch (variant()) {
       case "primary":
-        target.style.background = "var(--figma-btn-primary-bg-hover, var(--figma-accent-primary))";
+        target.style.background = "var(--cortex-btn-primary-bg-hover, var(--cortex-accent-primary))";
         break;
       case "secondary":
-        target.style.background = "var(--figma-btn-secondary-bg-hover, rgba(255,255,255,0.05))";
+        target.style.background = "var(--cortex-btn-secondary-bg-hover, rgba(255,255,255,0.05))";
         break;
       case "ghost":
-        target.style.background = "var(--figma-btn-ghost-bg-hover, rgba(255,255,255,0.05))";
+        target.style.background = "var(--cortex-btn-ghost-bg-hover, rgba(255,255,255,0.05))";
         break;
       case "danger":
-        target.style.background = "var(--figma-btn-danger-bg-hover, var(--figma-error))";
+        target.style.background = "var(--cortex-btn-danger-bg-hover, var(--cortex-error))";
         break;
     }
   };
@@ -154,16 +154,16 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
     
     switch (variant()) {
       case "primary":
-        target.style.background = "var(--figma-btn-primary-bg, var(--figma-accent-primary))";
+        target.style.background = "var(--cortex-btn-primary-bg, var(--cortex-accent-primary))";
         break;
       case "secondary":
-        target.style.background = "var(--figma-btn-secondary-bg, transparent)";
+        target.style.background = "var(--cortex-btn-secondary-bg, transparent)";
         break;
       case "ghost":
-        target.style.background = "var(--figma-btn-ghost-bg, transparent)";
+        target.style.background = "var(--cortex-btn-ghost-bg, transparent)";
         break;
       case "danger":
-        target.style.background = "var(--figma-btn-danger-bg, var(--figma-error))";
+        target.style.background = "var(--cortex-btn-danger-bg, var(--cortex-error))";
         break;
     }
   };
@@ -192,14 +192,14 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
             height: `${ICON_SIZES[size()]}px`,
             border: "2px solid currentColor",
             "border-top-color": "transparent",
-            "border-radius": "var(--figma-radius-full)",
+            "border-radius": "var(--cortex-radius-full)",
             animation: "figma-spin 0.8s linear infinite",
           }}
         />
       </Show>
       
       <Show when={!local.loading && local.icon && iconPos() === "left"}>
-        <FigmaIcon name={local.icon!} size={ICON_SIZES[size()]} />
+        <CortexIcon name={local.icon!} size={ICON_SIZES[size()]} />
       </Show>
       
       <Show when={local.children}>
@@ -207,10 +207,12 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
       </Show>
       
       <Show when={!local.loading && local.icon && iconPos() === "right"}>
-        <FigmaIcon name={local.icon!} size={ICON_SIZES[size()]} />
+        <CortexIcon name={local.icon!} size={ICON_SIZES[size()]} />
       </Show>
     </button>
   );
 };
 
-export default FigmaButton;
+export default CortexButton;
+
+

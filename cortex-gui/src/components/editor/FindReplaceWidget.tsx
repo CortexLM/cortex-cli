@@ -459,11 +459,11 @@ export function FindReplaceWidget(props: FindReplaceWidgetProps) {
           className: isCurrentMatch ? DECORATION_CURRENT : DECORATION_MATCH,
           inlineClassName: isCurrentMatch ? "find-current-inline" : "find-match-inline",
           overviewRuler: {
-            color: isCurrentMatch ? "var(--figma-warning)" : "var(--figma-warning)",
+            color: isCurrentMatch ? "var(--cortex-warning)" : "var(--cortex-warning)",
             position: monaco.editor.OverviewRulerLane.Center,
           },
           minimap: {
-            color: isCurrentMatch ? "var(--figma-warning)" : "var(--figma-warning)",
+            color: isCurrentMatch ? "var(--cortex-warning)" : "var(--cortex-warning)",
             position: monaco.editor.MinimapPosition.Inline,
           },
           stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
@@ -1236,14 +1236,15 @@ export function FindReplaceWidget(props: FindReplaceWidgetProps) {
  * 
  * .find-match-inline {
  *   border: 1px solid rgba(255, 215, 0, 0.5);
- *   border-radius: var(--figma-radius-sm);
+ *   border-radius: var(--cortex-radius-sm);
  * }
  * 
  * .find-current-inline {
- *   border: 2px solid var(--figma-warning);
- *   border-radius: var(--figma-radius-sm);
+ *   border: 2px solid var(--cortex-warning);
+ *   border-radius: var(--cortex-radius-sm);
  *   box-shadow: 0 0 4px rgba(249, 230, 79, 0.5);
  * }
  */
 
 export default FindReplaceWidget;
+

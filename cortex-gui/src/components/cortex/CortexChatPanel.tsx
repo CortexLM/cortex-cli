@@ -1,5 +1,5 @@
 /**
- * FigmaChatPanel - Pixel-perfect chat panel matching Figma design
+ * CortexChatPanel - Pixel-perfect chat panel matching Figma design
  * 
  * 3 States:
  * 1. Home (Full Screen) - Logo + title + prompt input
@@ -8,7 +8,7 @@
  */
 
 import { Component, JSX, splitProps, Show, For } from "solid-js";
-import { FigmaIcon, FigmaButton, FigmaPromptInput } from "./primitives";
+import { CortexIcon, CortexButton, CortexPromptInput } from "./primitives";
 
 export type ChatPanelState = "home" | "minimized" | "expanded";
 
@@ -35,7 +35,7 @@ export interface ChatProgress {
   status: "pending" | "running" | "completed" | "error";
 }
 
-export interface FigmaChatPanelProps {
+export interface CortexChatPanelProps {
   state?: ChatPanelState;
   messages?: ChatMessage[];
   inputValue?: string;
@@ -71,7 +71,7 @@ const AnimatedLogo: Component<{ size?: number }> = (props) => {
   );
 };
 
-export const FigmaChatPanel: Component<FigmaChatPanelProps> = (props) => {
+export const CortexChatPanel: Component<CortexChatPanelProps> = (props) => {
   const [local] = splitProps(props, [
     "state",
     "messages",
@@ -116,7 +116,7 @@ export const FigmaChatPanel: Component<FigmaChatPanelProps> = (props) => {
  * HomeChat - Full screen home state (Vibe mode)
  * Figma node: 0:140
  */
-const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (props) => {
+const HomeChat: Component<Omit<CortexChatPanelProps, "state" | "messages">> = (props) => {
   const containerStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "flex-direction": "column",
@@ -124,7 +124,7 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
     "justify-content": "center",
     width: "100%",
     height: "100%",
-    background: "var(--figma-bg-secondary)",
+    background: "var(--cortex-bg-secondary)",
     gap: "8px",
     padding: "48px",
     position: "relative",
@@ -138,19 +138,19 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
     "font-size": "56px",
     "font-weight": "400",
     "font-style": "normal",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "text-align": "center",
     "line-height": "64px",
     "letter-spacing": "0px",
     "margin-top": "16px",
   });
 
-  // Subtitle: Figma node 0:330 - 20px, var(--figma-text-inactive)
+  // Subtitle: Figma node 0:330 - 20px, var(--cortex-text-inactive)
   const subtitleStyle = (): JSX.CSSProperties => ({
     "font-family": "'Inter', sans-serif",
     "font-size": "20px",
     "font-weight": "400",
-    color: "var(--figma-text-inactive)",
+    color: "var(--cortex-text-inactive)",
     "text-align": "center",
     "line-height": "24px",
     "margin-bottom": "24px",
@@ -171,13 +171,13 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
     gap: "7px",
     height: "24px",
     padding: "0 8px",
-    background: "var(--figma-bg-primary)",
+    background: "var(--cortex-bg-primary)",
     border: "1px solid rgba(255, 255, 255, 0.08)",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     cursor: "pointer",
     "font-family": "'Inter', sans-serif",
     "font-size": "14px",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     "line-height": "16px",
   });
 
@@ -193,7 +193,7 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
       <p style={subtitleStyle()}>Start a conversation or open a project</p>
 
       {/* Prompt Input */}
-      <FigmaPromptInput
+      <CortexPromptInput
         value={props.inputValue}
         placeholder="Send a prompt or run a command..."
         onChange={props.onInputChange}
@@ -229,21 +229,21 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
 /**
  * MinimizedChat - Bottom-left overlay (369×297px)
  */
-const MinimizedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => {
+const MinimizedChat: Component<Omit<CortexChatPanelProps, "state">> = (props) => {
   const containerStyle = (): JSX.CSSProperties => ({
     position: "absolute",
     left: "8px",
     bottom: "36px", // Above status bar
     width: "369px",
     height: "297px",
-    background: "var(--figma-bg-primary)",
-    "border-radius": "var(--figma-radius-lg, 12px)",
-    border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    background: "var(--cortex-bg-primary)",
+    "border-radius": "var(--cortex-radius-lg, 12px)",
+    border: "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
     display: "flex",
     "flex-direction": "column",
     padding: "12px",
     gap: "16px",
-    "box-shadow": "var(--figma-elevation-3, 0 8px 16px rgba(0,0,0,0.3))",
+    "box-shadow": "var(--cortex-elevation-3, 0 8px 16px rgba(0,0,0,0.3))",
     ...props.style,
   });
 
@@ -255,18 +255,18 @@ const MinimizedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => 
   });
 
   const titleStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "24px",
     "font-weight": "400",
     "font-style": "italic",
-    color: "var(--figma-text-primary, var(--figma-text-primary))",
+    color: "var(--cortex-text-primary, var(--cortex-text-primary))",
     "line-height": "32px",
   });
 
   const subtitleStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "14px",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     "line-height": "24px",
   });
 
@@ -282,7 +282,7 @@ const MinimizedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => 
       <div style={{ flex: "1" }} />
 
       {/* Prompt Input */}
-      <FigmaPromptInput
+      <CortexPromptInput
         value={props.inputValue}
         placeholder="Send a prompt or run a command..."
         onChange={props.onInputChange}
@@ -303,19 +303,19 @@ const MinimizedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => 
 /**
  * ExpandedChat - Chat with messages (agent working state)
  */
-const ExpandedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => {
+const ExpandedChat: Component<Omit<CortexChatPanelProps, "state">> = (props) => {
   const containerStyle = (): JSX.CSSProperties => ({
     position: "absolute",
     left: "8px",
     bottom: "36px",
     width: "369px",
     "max-height": "calc(100vh - 120px)",
-    background: "var(--figma-bg-primary)",
-    "border-radius": "var(--figma-radius-lg, 12px)",
-    border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    background: "var(--cortex-bg-primary)",
+    "border-radius": "var(--cortex-radius-lg, 12px)",
+    border: "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
     display: "flex",
     "flex-direction": "column",
-    "box-shadow": "var(--figma-elevation-3, 0 8px 16px rgba(0,0,0,0.3))",
+    "box-shadow": "var(--cortex-elevation-3, 0 8px 16px rgba(0,0,0,0.3))",
     overflow: "hidden",
     ...props.style,
   });
@@ -331,7 +331,7 @@ const ExpandedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => {
 
   const inputContainerStyle = (): JSX.CSSProperties => ({
     padding: "12px",
-    "border-top": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
+    "border-top": "1px solid var(--cortex-border-default, rgba(255,255,255,0.1))",
   });
 
   return (
@@ -345,7 +345,7 @@ const ExpandedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => {
 
       {/* Input */}
       <div style={inputContainerStyle()}>
-        <FigmaPromptInput
+        <CortexPromptInput
           value={props.inputValue}
           placeholder="Send a prompt or run a command..."
           onChange={props.onInputChange}
@@ -380,15 +380,15 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
     gap: "8px",
     padding: "12px",
     background: isUser()
-      ? "var(--figma-bg-tertiary, var(--figma-bg-hover))"
+      ? "var(--cortex-bg-tertiary, var(--cortex-bg-hover))"
       : "transparent",
-    "border-radius": "var(--figma-radius-md, 8px)",
+    "border-radius": "var(--cortex-radius-md, 8px)",
   });
 
   const contentStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "14px",
-    color: "var(--figma-text-primary, var(--figma-text-primary))",
+    color: "var(--cortex-text-primary, var(--cortex-text-primary))",
     "line-height": "1.5",
     "white-space": "pre-wrap",
   });
@@ -397,7 +397,7 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
     display: "flex",
     "align-items": "flex-start",
     gap: "8px",
-    color: "var(--figma-text-muted, var(--figma-text-inactive))",
+    color: "var(--cortex-text-muted, var(--cortex-text-inactive))",
     "font-size": "14px",
   });
 
@@ -409,9 +409,9 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
   });
 
   const actionLinkStyle = (): JSX.CSSProperties => ({
-    "font-family": "var(--figma-font-sans, Inter, sans-serif)",
+    "font-family": "var(--cortex-font-sans, Inter, sans-serif)",
     "font-size": "12px",
-    color: "var(--figma-accent-primary, var(--figma-accent-primary))",
+    color: "var(--cortex-accent-primary, var(--cortex-accent-primary))",
     cursor: "pointer",
     display: "flex",
     "align-items": "center",
@@ -427,10 +427,10 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
     gap: "8px",
     "font-size": "12px",
     color: status === "completed"
-      ? "var(--figma-success, var(--figma-success))"
+      ? "var(--cortex-success, var(--cortex-success))"
       : status === "error"
-      ? "var(--figma-error, var(--figma-error))"
-      : "var(--figma-text-muted, var(--figma-text-inactive))",
+      ? "var(--cortex-error, var(--cortex-error))"
+      : "var(--cortex-text-muted, var(--cortex-text-inactive))",
   });
 
   return (
@@ -438,7 +438,7 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
       {/* Thinking indicator */}
       <Show when={props.message.isThinking}>
         <div style={thinkingStyle()}>
-          <FigmaIcon name="star" size={16} color="var(--figma-accent-primary, var(--figma-accent-primary))" />
+          <CortexIcon name="star" size={16} color="var(--cortex-accent-primary, var(--cortex-accent-primary))" />
           <span>Thinking...</span>
         </div>
       </Show>
@@ -452,7 +452,7 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
           <For each={props.message.progress}>
             {(item) => (
               <div style={progressItemStyle(item.status)}>
-                <FigmaIcon
+                <CortexIcon
                   name={item.status === "completed" ? "check" : item.status === "error" ? "alert" : "star"}
                   size={14}
                 />
@@ -470,7 +470,7 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
             {(action) => (
               <button style={actionLinkStyle()} onClick={action.onClick}>
                 <Show when={action.icon}>
-                  <FigmaIcon name={action.icon!} size={12} />
+                  <CortexIcon name={action.icon!} size={12} />
                 </Show>
                 {action.label}
               </button>
@@ -482,4 +482,6 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
   );
 };
 
-export default FigmaChatPanel;
+export default CortexChatPanel;
+
+

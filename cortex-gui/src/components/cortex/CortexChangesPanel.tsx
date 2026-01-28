@@ -1,5 +1,5 @@
 /**
- * FigmaChangesPanel - Changes & Terminal panel for Vibe mode
+ * CortexChangesPanel - Changes & Terminal panel for Vibe mode
  * Split vertical: Changes on top, Terminal on bottom (Conductor style)
  */
 
@@ -12,7 +12,7 @@ export interface FileChange {
   status: "modified" | "added" | "deleted" | "renamed";
 }
 
-export interface FigmaChangesPanelProps {
+export interface CortexChangesPanelProps {
   changes: FileChange[];
   terminalOutput?: string[];
   branchName?: string;
@@ -23,7 +23,7 @@ export interface FigmaChangesPanelProps {
   style?: JSX.CSSProperties;
 }
 
-export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
+export const CortexChangesPanel: Component<CortexChangesPanelProps> = (props) => {
   const [terminalInput, setTerminalInput] = createSignal("");
   const [terminalHeight, setTerminalHeight] = createSignal(200);
   const [changesTab, setChangesTab] = createSignal<"changes" | "all_files">("changes");
@@ -32,7 +32,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
   const containerStyle = (): JSX.CSSProperties => ({
     width: "320px",
     height: "100%",
-    background: "var(--figma-bg-secondary)",
+    background: "var(--cortex-bg-secondary)",
     "border-left": "1px solid rgba(255,255,255,0.08)",
     display: "flex",
     "flex-direction": "column",
@@ -54,10 +54,10 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     padding: "8px 12px",
     "font-family": "'Inter', sans-serif",
     "font-size": "13px",
-    color: isActive ? "var(--figma-text-primary)" : "var(--figma-text-inactive)",
+    color: isActive ? "var(--cortex-text-primary)" : "var(--cortex-text-inactive)",
     background: "transparent",
     border: "none",
-    "border-bottom": isActive ? "2px solid var(--figma-accent-primary)" : "2px solid transparent",
+    "border-bottom": isActive ? "2px solid var(--cortex-accent-primary)" : "2px solid transparent",
     cursor: "pointer",
     transition: "all 100ms",
     "margin-bottom": "-1px",
@@ -68,10 +68,10 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
 
   const tabCountStyle = (): JSX.CSSProperties => ({
     "font-size": "11px",
-    background: "var(--figma-accent-primary)",
-    color: "var(--figma-text-primary)",
+    background: "var(--cortex-accent-primary)",
+    color: "var(--cortex-text-primary)",
     padding: "1px 5px",
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     "font-weight": "500",
   });
 
@@ -98,16 +98,16 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     "font-size": "12px",
-    color: status === "added" ? "var(--figma-success)" :
-           status === "deleted" ? "var(--figma-error)" :
-           status === "renamed" ? "var(--figma-info)" : "var(--figma-warning)",
+    color: status === "added" ? "var(--cortex-success)" :
+           status === "deleted" ? "var(--cortex-error)" :
+           status === "renamed" ? "var(--cortex-info)" : "var(--cortex-warning)",
   });
 
   const filePathStyle = (): JSX.CSSProperties => ({
     flex: "1",
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
-    color: "var(--figma-text-secondary)",
+    color: "var(--cortex-text-secondary)",
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
@@ -121,11 +121,11 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
   });
 
   const additionsStyle = (): JSX.CSSProperties => ({
-    color: "var(--figma-success)",
+    color: "var(--cortex-success)",
   });
 
   const deletionsStyle = (): JSX.CSSProperties => ({
-    color: "var(--figma-error)",
+    color: "var(--cortex-error)",
   });
 
   // Draggable divider
@@ -157,7 +157,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     padding: "6px 10px",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
-    color: isActive ? "var(--figma-text-primary)" : "var(--figma-text-inactive)",
+    color: isActive ? "var(--cortex-text-primary)" : "var(--cortex-text-inactive)",
     background: "transparent",
     border: "none",
     cursor: "pointer",
@@ -168,10 +168,10 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     padding: "4px 10px",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
     background: "transparent",
     border: "1px solid rgba(255,255,255,0.15)",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     cursor: "pointer",
     display: "flex",
     "align-items": "center",
@@ -182,18 +182,18 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     flex: "1",
     overflow: "auto",
     padding: "8px 12px",
-    background: "var(--figma-bg-secondary)",
+    background: "var(--cortex-bg-secondary)",
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
     "line-height": "1.5",
-    color: "var(--figma-text-secondary)",
+    color: "var(--cortex-text-secondary)",
   });
 
   const terminalLineStyle = (type?: "success" | "error" | "command" | "branch"): JSX.CSSProperties => ({
-    color: type === "success" ? "var(--figma-success)" :
-           type === "error" ? "var(--figma-error)" :
-           type === "command" ? "var(--figma-accent-primary)" :
-           type === "branch" ? "var(--figma-info)" : "var(--figma-text-secondary)",
+    color: type === "success" ? "var(--cortex-success)" :
+           type === "error" ? "var(--cortex-error)" :
+           type === "command" ? "var(--cortex-accent-primary)" :
+           type === "branch" ? "var(--cortex-info)" : "var(--cortex-text-secondary)",
     "white-space": "pre-wrap",
     "word-break": "break-all",
   });
@@ -202,7 +202,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     display: "flex",
     "align-items": "center",
     padding: "8px 12px",
-    background: "var(--figma-bg-secondary)",
+    background: "var(--cortex-bg-secondary)",
     "border-top": "1px solid rgba(255,255,255,0.08)",
     gap: "8px",
   });
@@ -210,7 +210,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
   const terminalPromptStyle = (): JSX.CSSProperties => ({
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
-    color: "var(--figma-accent-primary)",
+    color: "var(--cortex-accent-primary)",
   });
 
   const terminalInputStyle = (): JSX.CSSProperties => ({
@@ -220,7 +220,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     outline: "none",
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
-    color: "var(--figma-text-primary)",
+    color: "var(--cortex-text-primary)",
   });
 
   const getFileIcon = (status: FileChange["status"]) => {
@@ -312,7 +312,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
           <div style={{
             padding: "24px",
             "text-align": "center",
-            color: "var(--figma-text-inactive)",
+            color: "var(--cortex-text-inactive)",
             "font-size": "13px",
           }}>
             No changes yet
@@ -325,7 +325,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
         style={dividerStyle()}
         onMouseDown={handleDividerMouseDown}
         onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.background = "var(--figma-accent-primary)";
+          (e.currentTarget as HTMLElement).style.background = "var(--cortex-accent-primary)";
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.08)";
@@ -391,4 +391,6 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
   );
 };
 
-export default FigmaChangesPanel;
+export default CortexChangesPanel;
+
+

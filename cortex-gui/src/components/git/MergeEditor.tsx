@@ -552,9 +552,9 @@ export function MergeEditor(props: MergeEditorProps) {
         inherit: true,
         rules: [],
         colors: {
-          "editor.background": "var(--figma-bg-primary)",
-          "editorLineNumber.foreground": "var(--figma-bg-active)",
-          "editorGutter.background": "var(--figma-bg-primary)",
+          "editor.background": "var(--cortex-bg-primary)",
+          "editorLineNumber.foreground": "var(--cortex-bg-active)",
+          "editorGutter.background": "var(--cortex-bg-primary)",
         },
       });
 
@@ -898,7 +898,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 ? "merge-glyph-ours-active"
                 : "merge-glyph-ours",
               overviewRuler: {
-                color: "var(--figma-success)",
+                color: "var(--cortex-success)",
                 position: monacoInstance.editor.OverviewRulerLane.Left,
               },
             },
@@ -971,7 +971,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 ? "merge-glyph-theirs-active"
                 : "merge-glyph-theirs",
               overviewRuler: {
-                color: "var(--figma-info)",
+                color: "var(--cortex-info)",
                 position: monacoInstance.editor.OverviewRulerLane.Right,
               },
             },
@@ -1461,15 +1461,15 @@ export function MergeEditor(props: MergeEditorProps) {
   ): { text: string; color: string } {
     switch (resolution) {
       case "ours":
-        return { text: "Current", color: "var(--figma-success)" };
+        return { text: "Current", color: "var(--cortex-success)" };
       case "theirs":
-        return { text: "Incoming", color: "var(--figma-info)" };
+        return { text: "Incoming", color: "var(--cortex-info)" };
       case "both":
-        return { text: "Both", color: "var(--figma-info)" };
+        return { text: "Both", color: "var(--cortex-info)" };
       case "both-reverse":
-        return { text: "Both (rev)", color: "var(--figma-info)" };
+        return { text: "Both (rev)", color: "var(--cortex-info)" };
       case "manual":
-        return { text: "Manual", color: "var(--figma-warning)" };
+        return { text: "Manual", color: "var(--cortex-warning)" };
       default:
         return { text: "", color: "" };
     }
@@ -1486,7 +1486,7 @@ export function MergeEditor(props: MergeEditorProps) {
         display: "flex",
         "flex-direction": "column",
         height: "100%",
-        background: "var(--background-base, var(--figma-bg-primary))",
+        background: "var(--background-base, var(--cortex-bg-primary))",
         overflow: "hidden",
         "font-family": "system-ui, -apple-system, sans-serif",
       }}
@@ -1500,7 +1500,7 @@ export function MergeEditor(props: MergeEditorProps) {
           "justify-content": "space-between",
           padding: "8px 16px",
           "border-bottom": "1px solid var(--border-weak, #333)",
-          background: "var(--surface-base, var(--figma-bg-hover))",
+          background: "var(--surface-base, var(--cortex-bg-hover))",
           "flex-shrink": "0",
           gap: "16px",
         }}
@@ -1509,7 +1509,7 @@ export function MergeEditor(props: MergeEditorProps) {
         <div style={{ display: "flex", "align-items": "center", gap: "12px", "min-width": "0", flex: "1" }}>
           <Icon
             name="code-merge"
-            style={{ width: "20px", height: "20px", color: "var(--figma-warning)", "flex-shrink": "0" }}
+            style={{ width: "20px", height: "20px", color: "var(--cortex-warning)", "flex-shrink": "0" }}
           />
           <div style={{ "min-width": "0" }}>
             <h2
@@ -1546,7 +1546,7 @@ export function MergeEditor(props: MergeEditorProps) {
               style={{
                 width: "100px",
                 height: "4px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background: "var(--surface-active, #333)",
                 overflow: "hidden",
               }}
@@ -1555,7 +1555,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 style={{
                   width: `${progressPercent()}%`,
                   height: "100%",
-                  background: allResolved() ? "var(--figma-success)" : "var(--figma-warning)",
+                  background: allResolved() ? "var(--cortex-success)" : "var(--cortex-warning)",
                   transition: "width 0.3s ease",
                 }}
               />
@@ -1563,14 +1563,14 @@ export function MergeEditor(props: MergeEditorProps) {
             <span
               style={{
                 "font-size": "12px",
-                color: allResolved() ? "var(--figma-success)" : "var(--text-weak, #888)",
+                color: allResolved() ? "var(--cortex-success)" : "var(--text-weak, #888)",
                 "white-space": "nowrap",
               }}
             >
               {resolvedCount()}/{conflictCount()}
             </span>
             <Show when={allResolved()}>
-              <Icon name="check" style={{ width: "14px", height: "14px", color: "var(--figma-success)" }} />
+              <Icon name="check" style={{ width: "14px", height: "14px", color: "var(--cortex-success)" }} />
             </Show>
           </div>
 
@@ -1583,7 +1583,7 @@ export function MergeEditor(props: MergeEditorProps) {
               title="Previous conflict (Shift+F7)"
               style={{
                 padding: "6px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background: "transparent",
                 border: "none",
                 cursor: conflictCount() === 0 ? "not-allowed" : "pointer",
@@ -1612,7 +1612,7 @@ export function MergeEditor(props: MergeEditorProps) {
               title="Next conflict (F7)"
               style={{
                 padding: "6px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background: "transparent",
                 border: "none",
                 cursor: conflictCount() === 0 ? "not-allowed" : "pointer",
@@ -1629,7 +1629,7 @@ export function MergeEditor(props: MergeEditorProps) {
             style={{
               display: "flex",
               "align-items": "center",
-              "border-radius": "var(--figma-radius-sm)",
+              "border-radius": "var(--cortex-radius-sm)",
               background: "var(--surface-active, #333)",
               overflow: "hidden",
             }}
@@ -1639,7 +1639,7 @@ export function MergeEditor(props: MergeEditorProps) {
               style={{
                 padding: "6px 10px",
                 border: "none",
-                background: viewMode() === "three-way" ? "var(--accent, var(--figma-info))" : "transparent",
+                background: viewMode() === "three-way" ? "var(--accent, var(--cortex-info))" : "transparent",
                 color: viewMode() === "three-way" ? "white" : "var(--text-weak, #888)",
                 cursor: "pointer",
                 "font-size": "11px",
@@ -1653,7 +1653,7 @@ export function MergeEditor(props: MergeEditorProps) {
               style={{
                 padding: "6px 10px",
                 border: "none",
-                background: viewMode() === "two-way" ? "var(--accent, var(--figma-info))" : "transparent",
+                background: viewMode() === "two-way" ? "var(--accent, var(--cortex-info))" : "transparent",
                 color: viewMode() === "two-way" ? "white" : "var(--text-weak, #888)",
                 cursor: "pointer",
                 "font-size": "11px",
@@ -1667,7 +1667,7 @@ export function MergeEditor(props: MergeEditorProps) {
               style={{
                 padding: "6px 10px",
                 border: "none",
-                background: viewMode() === "result-only" ? "var(--accent, var(--figma-info))" : "transparent",
+                background: viewMode() === "result-only" ? "var(--accent, var(--cortex-info))" : "transparent",
                 color: viewMode() === "result-only" ? "white" : "var(--text-weak, #888)",
                 cursor: "pointer",
                 "font-size": "11px",
@@ -1685,10 +1685,10 @@ export function MergeEditor(props: MergeEditorProps) {
               title={syncScrolling() ? "Disable synchronized scrolling" : "Enable synchronized scrolling"}
               style={{
                 padding: "6px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background: syncScrolling() ? "rgba(90, 193, 254, 0.2)" : "transparent",
                 border: "none",
-                color: syncScrolling() ? "var(--figma-info)" : "var(--text-weak, #888)",
+                color: syncScrolling() ? "var(--cortex-info)" : "var(--text-weak, #888)",
                 cursor: "pointer",
               }}
             >
@@ -1699,7 +1699,7 @@ export function MergeEditor(props: MergeEditorProps) {
               title={isFullscreen() ? "Exit fullscreen" : "Fullscreen"}
               style={{
                 padding: "6px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
@@ -1726,7 +1726,7 @@ export function MergeEditor(props: MergeEditorProps) {
             "justify-content": "space-between",
             padding: "8px 16px",
             "border-bottom": "1px solid var(--border-weak, #333)",
-            background: "var(--surface-raised, var(--figma-bg-hover))",
+            background: "var(--surface-raised, var(--cortex-bg-hover))",
             "flex-shrink": "0",
           }}
         >
@@ -1746,16 +1746,16 @@ export function MergeEditor(props: MergeEditorProps) {
                 "align-items": "center",
                 gap: "6px",
                 padding: "6px 12px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background:
                   currentConflict()?.resolved && currentConflict()?.resolution === "ours"
                     ? "rgba(46, 160, 67, 0.3)"
                     : "rgba(46, 160, 67, 0.15)",
                 border:
                   currentConflict()?.resolved && currentConflict()?.resolution === "ours"
-                    ? "2px solid var(--figma-success)"
+                    ? "2px solid var(--cortex-success)"
                     : "1px solid rgba(46, 160, 67, 0.3)",
-                color: "var(--figma-success)",
+                color: "var(--cortex-success)",
                 cursor: currentConflict()?.resolved ? "default" : "pointer",
                 opacity:
                   currentConflict()?.resolved && currentConflict()?.resolution !== "ours"
@@ -1779,16 +1779,16 @@ export function MergeEditor(props: MergeEditorProps) {
                 "align-items": "center",
                 gap: "6px",
                 padding: "6px 12px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background:
                   currentConflict()?.resolved && currentConflict()?.resolution === "both"
                     ? "rgba(163, 113, 247, 0.3)"
                     : "rgba(163, 113, 247, 0.15)",
                 border:
                   currentConflict()?.resolved && currentConflict()?.resolution === "both"
-                    ? "2px solid var(--figma-info)"
+                    ? "2px solid var(--cortex-info)"
                     : "1px solid rgba(163, 113, 247, 0.3)",
-                color: "var(--figma-info)",
+                color: "var(--cortex-info)",
                 cursor: currentConflict()?.resolved ? "default" : "pointer",
                 opacity:
                   currentConflict()?.resolved && currentConflict()?.resolution !== "both"
@@ -1812,16 +1812,16 @@ export function MergeEditor(props: MergeEditorProps) {
                 "align-items": "center",
                 gap: "6px",
                 padding: "6px 12px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background:
                   currentConflict()?.resolved && currentConflict()?.resolution === "theirs"
                     ? "rgba(56, 139, 253, 0.3)"
                     : "rgba(56, 139, 253, 0.15)",
                 border:
                   currentConflict()?.resolved && currentConflict()?.resolution === "theirs"
-                    ? "2px solid var(--figma-info)"
+                    ? "2px solid var(--cortex-info)"
                     : "1px solid rgba(56, 139, 253, 0.3)",
-                color: "var(--figma-info)",
+                color: "var(--cortex-info)",
                 cursor: currentConflict()?.resolved ? "default" : "pointer",
                 opacity:
                   currentConflict()?.resolved && currentConflict()?.resolution !== "theirs"
@@ -1847,7 +1847,7 @@ export function MergeEditor(props: MergeEditorProps) {
                   "align-items": "center",
                   gap: "6px",
                   padding: "6px 12px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "transparent",
                   border: "1px solid var(--border-weak, #333)",
                   color: "var(--text-weak, #888)",
@@ -1870,10 +1870,10 @@ export function MergeEditor(props: MergeEditorProps) {
                 onClick={acceptAllCurrent}
                 style={{
                   padding: "4px 8px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "transparent",
                   border: "1px solid rgba(46, 160, 67, 0.3)",
-                  color: "var(--figma-success)",
+                  color: "var(--cortex-success)",
                   cursor: "pointer",
                   "font-size": "11px",
                 }}
@@ -1884,10 +1884,10 @@ export function MergeEditor(props: MergeEditorProps) {
                 onClick={acceptAllIncoming}
                 style={{
                   padding: "4px 8px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "transparent",
                   border: "1px solid rgba(56, 139, 253, 0.3)",
-                  color: "var(--figma-info)",
+                  color: "var(--cortex-info)",
                   cursor: "pointer",
                   "font-size": "11px",
                 }}
@@ -1900,7 +1900,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 onClick={resetAllResolutions}
                 style={{
                   padding: "4px 8px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "transparent",
                   border: "1px solid var(--border-weak, #333)",
                   color: "var(--text-weak, #888)",
@@ -1953,7 +1953,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 style={{
                   "font-size": "12px",
                   "font-weight": "500",
-                  color: "var(--figma-success)",
+                  color: "var(--cortex-success)",
                 }}
               >
                 Current ({labels().ours})
@@ -2003,7 +2003,7 @@ export function MergeEditor(props: MergeEditorProps) {
               style={{
                 "font-size": "12px",
                 "font-weight": "500",
-                color: "var(--figma-info)",
+                color: "var(--cortex-info)",
               }}
             >
               Result (Merged Output)
@@ -2013,7 +2013,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 <span
                   style={{
                     "font-size": "10px",
-                    color: "var(--figma-warning)",
+                    color: "var(--cortex-warning)",
                   }}
                 >
                   {remainingCount()} conflict{remainingCount() !== 1 ? "s" : ""} remaining
@@ -2024,7 +2024,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 title="Copy to clipboard"
                 style={{
                   padding: "4px",
-                  "border-radius": "var(--figma-radius-sm)",
+                  "border-radius": "var(--cortex-radius-sm)",
                   background: "transparent",
                   border: "none",
                   cursor: "pointer",
@@ -2070,7 +2070,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 style={{
                   "font-size": "12px",
                   "font-weight": "500",
-                  color: "var(--figma-info)",
+                  color: "var(--cortex-info)",
                 }}
               >
                 Incoming ({labels().theirs})
@@ -2119,7 +2119,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 "text-align": "center",
               }}
             >
-              <span style={{ "font-size": "12px", "font-weight": "500", color: "var(--figma-success)" }}>
+              <span style={{ "font-size": "12px", "font-weight": "500", color: "var(--cortex-success)" }}>
                 Current ({labels().ours})
               </span>
             </div>
@@ -2132,7 +2132,7 @@ export function MergeEditor(props: MergeEditorProps) {
                 "text-align": "center",
               }}
             >
-              <span style={{ "font-size": "12px", "font-weight": "500", color: "var(--figma-info)" }}>
+              <span style={{ "font-size": "12px", "font-weight": "500", color: "var(--cortex-info)" }}>
                 Incoming ({labels().theirs})
               </span>
             </div>
@@ -2154,8 +2154,8 @@ export function MergeEditor(props: MergeEditorProps) {
             bottom: "80px",
             width: "200px",
             "max-height": "200px",
-            "border-radius": "var(--figma-radius-md)",
-            background: "var(--surface-raised, var(--figma-bg-hover))",
+            "border-radius": "var(--cortex-radius-md)",
+            background: "var(--surface-raised, var(--cortex-bg-hover))",
             border: "1px solid var(--border-weak, #333)",
             overflow: "hidden",
             "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.3)",
@@ -2205,7 +2205,7 @@ export function MergeEditor(props: MergeEditorProps) {
                       style={{
                         "font-size": "10px",
                         padding: "2px 6px",
-                        "border-radius": "var(--figma-radius-sm)",
+                        "border-radius": "var(--cortex-radius-sm)",
                         background: `${getResolutionBadge(conflict.resolution).color}20`,
                         color: getResolutionBadge(conflict.resolution).color,
                       }}
@@ -2216,7 +2216,7 @@ export function MergeEditor(props: MergeEditorProps) {
                   <Show when={!conflict.resolved}>
                     <Icon
                       name="triangle-exclamation"
-                      style={{ width: "12px", height: "12px", color: "var(--figma-warning)" }}
+                      style={{ width: "12px", height: "12px", color: "var(--cortex-warning)" }}
                     />
                   </Show>
                 </button>
@@ -2235,29 +2235,29 @@ export function MergeEditor(props: MergeEditorProps) {
           "justify-content": "space-between",
           padding: "12px 16px",
           "border-top": "1px solid var(--border-weak, #333)",
-          background: "var(--surface-base, var(--figma-bg-hover))",
+          background: "var(--surface-base, var(--cortex-bg-hover))",
           "flex-shrink": "0",
         }}
       >
         {/* Left side: status info */}
         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
           <Show when={!allResolved()}>
-            <Icon name="triangle-exclamation" style={{ width: "14px", height: "14px", color: "var(--figma-warning)" }} />
+            <Icon name="triangle-exclamation" style={{ width: "14px", height: "14px", color: "var(--cortex-warning)" }} />
             <span
               style={{
                 "font-size": "12px",
-                color: "var(--figma-warning)",
+                color: "var(--cortex-warning)",
               }}
             >
               {remainingCount()} conflict{remainingCount() !== 1 ? "s" : ""} remaining
             </span>
           </Show>
           <Show when={allResolved()}>
-            <Icon name="check" style={{ width: "14px", height: "14px", color: "var(--figma-success)" }} />
+            <Icon name="check" style={{ width: "14px", height: "14px", color: "var(--cortex-success)" }} />
             <span
               style={{
                 "font-size": "12px",
-                color: "var(--figma-success)",
+                color: "var(--cortex-success)",
               }}
             >
               All conflicts resolved
@@ -2272,7 +2272,7 @@ export function MergeEditor(props: MergeEditorProps) {
             onClick={handleCancel}
             style={{
               padding: "8px 16px",
-              "border-radius": "var(--figma-radius-sm)",
+              "border-radius": "var(--cortex-radius-sm)",
               background: "transparent",
               border: "1px solid var(--border-weak, #333)",
               color: "var(--text-weak, #888)",
@@ -2291,10 +2291,10 @@ export function MergeEditor(props: MergeEditorProps) {
               title="Mark as resolved even with remaining conflicts (use with caution)"
               style={{
                 padding: "8px 16px",
-                "border-radius": "var(--figma-radius-sm)",
+                "border-radius": "var(--cortex-radius-sm)",
                 background: "transparent",
-                border: "1px solid var(--figma-warning)",
-                color: "var(--figma-warning)",
+                border: "1px solid var(--cortex-warning)",
+                color: "var(--cortex-warning)",
                 cursor: "pointer",
                 "font-size": "13px",
               }}
@@ -2312,9 +2312,9 @@ export function MergeEditor(props: MergeEditorProps) {
               "align-items": "center",
               gap: "6px",
               padding: "8px 16px",
-              "border-radius": "var(--figma-radius-sm)",
+              "border-radius": "var(--cortex-radius-sm)",
               background: allResolved()
-                ? "var(--accent, var(--figma-info))"
+                ? "var(--accent, var(--cortex-info))"
                 : "var(--surface-active, #333)",
               border: "none",
               color: allResolved() ? "white" : "var(--text-weak, #888)",
@@ -2408,25 +2408,25 @@ export function MergeEditor(props: MergeEditorProps) {
         /* Glyph margin decorations */
         .merge-glyph-ours,
         .merge-glyph-ours-active {
-          background: var(--figma-success) !important;
+          background: var(--cortex-success) !important;
           width: 4px !important;
           margin-left: 4px !important;
-          border-radius: var(--figma-radius-sm) !important;
+          border-radius: var(--cortex-radius-sm) !important;
         }
 
         .merge-glyph-theirs,
         .merge-glyph-theirs-active {
-          background: var(--figma-info) !important;
+          background: var(--cortex-info) !important;
           width: 4px !important;
           margin-left: 4px !important;
-          border-radius: var(--figma-radius-sm) !important;
+          border-radius: var(--cortex-radius-sm) !important;
         }
 
         .merge-glyph-resolved {
-          background: var(--figma-info) !important;
+          background: var(--cortex-info) !important;
           width: 4px !important;
           margin-left: 4px !important;
-          border-radius: var(--figma-radius-sm) !important;
+          border-radius: var(--cortex-radius-sm) !important;
         }
 
         /* Active states have more intense colors */
@@ -2447,7 +2447,7 @@ export function MergeEditor(props: MergeEditorProps) {
 
         .merge-conflict-list::-webkit-scrollbar-thumb {
           background: var(--border-weak, #333);
-          border-radius: var(--figma-radius-sm);
+          border-radius: var(--cortex-radius-sm);
         }
 
         /* Spinner animation */
@@ -2459,7 +2459,7 @@ export function MergeEditor(props: MergeEditorProps) {
         /* Focus styles */
         .merge-action-btn:focus,
         .merge-btn:focus {
-          outline: 2px solid var(--accent, var(--figma-info));
+          outline: 2px solid var(--accent, var(--cortex-info));
           outline-offset: 2px;
         }
       `}</style>
@@ -2468,3 +2468,4 @@ export function MergeEditor(props: MergeEditorProps) {
 }
 
 export default MergeEditor;
+

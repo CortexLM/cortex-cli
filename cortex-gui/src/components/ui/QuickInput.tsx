@@ -323,7 +323,7 @@ export function QuickInput(props: QuickInputProps) {
     "z-index": "2550",
     left: "50%",
     transform: `translateX(-50%) ${isClosing() ? "translateY(-10px)" : "translateY(0)"}`,
-    "border-radius": "var(--figma-radius-md)",
+    "border-radius": "var(--cortex-radius-md)",
     "font-size": "11px",
     "-webkit-app-region": "no-drag",
     background: "var(--ui-panel-bg)",
@@ -351,7 +351,7 @@ export function QuickInput(props: QuickInputProps) {
     height: "20px",
     background: backHover() ? "rgba(255, 255, 255, 0.08)" : "transparent",
     border: "none",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     color: "var(--jb-text-muted-color)",
     cursor: "pointer",
     transition: "background 80ms ease",
@@ -395,7 +395,7 @@ export function QuickInput(props: QuickInputProps) {
     padding: "4px 8px",
     background: "var(--jb-input-bg)",
     border: "1px solid var(--jb-border-default)",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     color: "var(--jb-text-body-color)",
     "font-family": "var(--jb-font-ui)",
     "font-size": "12px",
@@ -468,7 +468,7 @@ export function QuickInput(props: QuickInputProps) {
     padding: "0 12px",
     background: isPrimary ? "var(--jb-btn-primary-bg)" : "transparent",
     border: isPrimary ? "none" : "1px solid var(--jb-border-default)",
-    "border-radius": "var(--figma-radius-sm)",
+    "border-radius": "var(--cortex-radius-sm)",
     color: isPrimary ? "var(--jb-btn-primary-color)" : "var(--jb-text-body-color)",
     "font-family": "var(--jb-font-ui)",
     "font-size": "11px",
@@ -688,3 +688,4 @@ function normalizeValidation(
 
 export type { QuickInputState };
 export { normalizeValidation };
+

@@ -172,17 +172,17 @@ function ScriptItem(props: ScriptItemProps) {
   const getStatusIcon = () => {
     switch (props.script.loadStatus) {
       case "loaded":
-        return <Icon name="check" size="xs" style={{ color: "var(--figma-success)" }} />;
+        return <Icon name="check" size="xs" style={{ color: "var(--cortex-success)" }} />;
       case "pending":
-        return <Icon name="clock" size="xs" style={{ color: "var(--figma-warning)" }} />;
+        return <Icon name="clock" size="xs" style={{ color: "var(--cortex-warning)" }} />;
       case "failed":
-        return <Icon name="circle-exclamation" size="xs" style={{ color: "var(--figma-error)" }} />;
+        return <Icon name="circle-exclamation" size="xs" style={{ color: "var(--cortex-error)" }} />;
     }
   };
 
   const getOriginIcon = () => {
     return props.script.origin === "remote" ? (
-      <Icon name="globe" size="xs" style={{ color: "var(--figma-info)" }} title="Remote" />
+      <Icon name="globe" size="xs" style={{ color: "var(--cortex-info)" }} title="Remote" />
     ) : (
       <Icon name="hard-drive" size="xs" style={{ color: "var(--text-weak)" }} title="Local" />
     );
@@ -262,11 +262,11 @@ function ScriptGroupHeader(props: ScriptGroupHeaderProps) {
 function getGroupColor(type: ScriptSourceType): string {
   switch (type) {
     case "user":
-      return "var(--figma-success)";
+      return "var(--cortex-success)";
     case "framework":
-      return "var(--figma-info)";
+      return "var(--cortex-info)";
     case "library":
-      return "var(--figma-info)";
+      return "var(--cortex-info)";
     case "unknown":
       return "var(--text-weak)";
   }
@@ -648,3 +648,4 @@ export function LoadedScriptsView() {
     </div>
   );
 }
+
