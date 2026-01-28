@@ -62,6 +62,7 @@ const ICON_NAME_MAP: Record<string, string> = {
   refresh: "arrows-rotate",
   "refresh-cw": "arrows-rotate",
   "refresh-cw-02": "arrows-rotate",
+  "rotate-cw": "arrows-rotate",
   "chevron-down": "chevron-down",
   "chevron-up": "chevron-up",
   "chevron-left": "chevron-left",
