@@ -333,6 +333,23 @@ impl ProviderManager {
         self.fetch_models().await
     }
 
+    /// Sets cached models from an external source (e.g., background fetch).
+    ///
+    /// This is useful for setting models that were fetched in a background task
+    /// to avoid blocking the main thread during startup.
+    pub fn set_cached_models(&mut self, models: Vec<CortexModel>) {
+        tracing::debug!(
+            "Setting {} cached models from external source",
+            models.len()
+        );
+        self.cached_models = Some(models);
+    }
+
+    /// Checks if models are cached.
+    pub fn has_cached_models(&self) -> bool {
+        self.cached_models.is_some()
+    }
+
     /// Gets the auth token using centralized auth module.
     fn get_token(&self) -> Result<String> {
         cortex_engine::auth_token::get_auth_token(self.auth_token.as_deref())
