@@ -18,9 +18,21 @@
 //! - WSL path handling
 //! - Terminal cleanup for graceful shutdown
 //! - SIGTERM handling for graceful process termination
+//!
+//! # Module Organization
+//!
+//! The crate is organized into the following structure:
+//!
+//! - `utils/` - Shared utilities (validation, paths, clipboard, terminal)
+//! - Command modules - Individual CLI commands (`*_cmd.rs`)
+//! - `styled_output` - Themed terminal output formatting
+//! - `login` - Authentication management
 
 use std::panic;
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+
+// Re-export the utilities module for shared functionality
+pub mod utils;
 
 static CLEANUP_REGISTERED: AtomicBool = AtomicBool::new(false);
 static PANIC_HOOK_INSTALLED: AtomicBool = AtomicBool::new(false);
