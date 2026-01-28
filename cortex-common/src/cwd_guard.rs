@@ -314,13 +314,12 @@ mod tests {
     fn test_cwd_guard_restores() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
+        // Use dunce::canonicalize on Windows to avoid UNC paths (\\?\C:\...)
+        let expected_temp_path = dunce::canonicalize(temp_dir.path()).unwrap();
 
         {
             let _guard = CwdGuard::new(temp_dir.path()).unwrap();
-            assert_eq!(
-                env::current_dir().unwrap(),
-                temp_dir.path().canonicalize().unwrap()
-            );
+            assert_eq!(env::current_dir().unwrap(), expected_temp_path);
         }
 
         // Should be back to original after guard dropped
@@ -348,7 +347,8 @@ mod tests {
     fn test_cwd_guard_disabled() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
-        let temp_path = temp_dir.path().canonicalize().unwrap();
+        // Use dunce::canonicalize on Windows to avoid UNC paths (\\?\C:\...)
+        let temp_path = dunce::canonicalize(temp_dir.path()).unwrap();
 
         {
             let mut guard = CwdGuard::new(temp_dir.path()).unwrap();
@@ -382,7 +382,8 @@ mod tests {
     fn test_in_directory() {
         let original = env::current_dir().unwrap();
         let temp_dir = TempDir::new().unwrap();
-        let temp_path = temp_dir.path().canonicalize().unwrap();
+        // Use dunce::canonicalize on Windows to avoid UNC paths (\\?\C:\...)
+        let temp_path = dunce::canonicalize(temp_dir.path()).unwrap();
 
         let result = in_directory(temp_dir.path(), || env::current_dir().unwrap()).unwrap();
 

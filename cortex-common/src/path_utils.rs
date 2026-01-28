@@ -514,6 +514,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Unix root path not applicable on Windows")]
     fn test_ensure_parent_dir_root_path() {
         let path = Path::new("/file.txt");
 
