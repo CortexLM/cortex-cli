@@ -322,7 +322,6 @@ export default defineConfig(async (): Promise<UserConfig> => ({
         // Pages
         "./src/pages/Home.tsx",
         "./src/pages/Session.tsx",
-        "./src/pages/Welcome.tsx",
         // Core layout
         "./src/components/Layout.tsx",
         "./src/components/MenuBar.tsx",
