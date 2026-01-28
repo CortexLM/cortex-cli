@@ -144,7 +144,10 @@ fn run_command(cmd: &str, args: &[&str]) -> Option<String> {
         .ok()?;
 
     #[cfg(not(target_os = "windows"))]
-    let output = crate::process_utils::command(cmd).args(args).output().ok()?;
+    let output = crate::process_utils::command(cmd)
+        .args(args)
+        .output()
+        .ok()?;
 
     if output.status.success() {
         Some(String::from_utf8_lossy(&output.stdout).trim().to_string())

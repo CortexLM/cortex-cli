@@ -373,14 +373,20 @@ async fn capture_linux_screenshot<R: Runtime>(
     }
 
     // Try scrot (common lightweight option)
-    if let Ok(status) = crate::process_utils::command("scrot").args(["-u", output_path]).status() {
+    if let Ok(status) = crate::process_utils::command("scrot")
+        .args(["-u", output_path])
+        .status()
+    {
         if status.success() {
             return Ok(());
         }
     }
 
     // Try maim (another common option) - capture full screen since we can't get window handle
-    if let Ok(status) = crate::process_utils::command("maim").args([output_path]).status() {
+    if let Ok(status) = crate::process_utils::command("maim")
+        .args([output_path])
+        .status()
+    {
         if status.success() {
             return Ok(());
         }

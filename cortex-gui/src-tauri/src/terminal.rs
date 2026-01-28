@@ -1457,17 +1457,25 @@ fn kill_process_tree(pid: u32) -> Result<(), String> {
         let pgid = pid.to_string();
 
         // Try to kill the process group first (will kill all children)
-        let _ = crate::process_utils::command("kill").args(["-TERM", "-", &pgid]).output();
+        let _ = crate::process_utils::command("kill")
+            .args(["-TERM", "-", &pgid])
+            .output();
 
         // Also kill the process directly
-        let _ = crate::process_utils::command("kill").args(["-TERM", &pgid]).output();
+        let _ = crate::process_utils::command("kill")
+            .args(["-TERM", &pgid])
+            .output();
 
         // Wait briefly for processes to terminate
         std::thread::sleep(std::time::Duration::from_millis(100));
 
         // Force kill if still running
-        let _ = crate::process_utils::command("kill").args(["-KILL", "-", &pgid]).output();
-        let _ = crate::process_utils::command("kill").args(["-KILL", &pgid]).output();
+        let _ = crate::process_utils::command("kill")
+            .args(["-KILL", "-", &pgid])
+            .output();
+        let _ = crate::process_utils::command("kill")
+            .args(["-KILL", &pgid])
+            .output();
 
         Ok(())
     }
@@ -1507,12 +1515,16 @@ fn kill_process_by_pid(pid: u32) -> Result<(), String> {
             std::thread::sleep(std::time::Duration::from_millis(500));
 
             // Check if process still exists
-            let check = crate::process_utils::command("kill").args(["-0", &pid.to_string()]).output();
+            let check = crate::process_utils::command("kill")
+                .args(["-0", &pid.to_string()])
+                .output();
 
             if let Ok(out) = check {
                 if out.status.success() {
                     // Process still running, use SIGKILL
-                    let _ = crate::process_utils::command("kill").args(["-9", &pid.to_string()]).output();
+                    let _ = crate::process_utils::command("kill")
+                        .args(["-9", &pid.to_string()])
+                        .output();
                 }
             }
 

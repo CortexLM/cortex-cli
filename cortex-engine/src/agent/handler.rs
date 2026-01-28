@@ -3,6 +3,7 @@
 use super::{AgentEvent, AgentProfile, RiskLevel, ToolPermission};
 use crate::client::types::{Message, MessageContent, MessageRole, ToolCall};
 use crate::error::{CortexError, Result};
+use cortex_common::strip_ansi_codes;
 use std::path::Path;
 use tokio::sync::mpsc;
 
@@ -180,31 +181,6 @@ impl MessageFilter for NonEmptyFilter {
             MessageContent::ToolCalls(calls) => !calls.is_empty(),
         }
     }
-}
-
-/// Strip ANSI escape codes.
-fn strip_ansi_codes(text: &str) -> String {
-    let mut result = String::with_capacity(text.len());
-    let mut in_escape = false;
-    let chars = text.chars().peekable();
-
-    for c in chars {
-        if c == '\x1b' {
-            in_escape = true;
-            continue;
-        }
-
-        if in_escape {
-            if c == 'm' {
-                in_escape = false;
-            }
-            continue;
-        }
-
-        result.push(c);
-    }
-
-    result
 }
 
 #[cfg(test)]
