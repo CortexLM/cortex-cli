@@ -74,30 +74,30 @@ function InstructionRow(props: InstructionRowProps) {
 
     // Jump/branch instructions - blue
     if (/^(jmp|je|jne|jz|jnz|jg|jge|jl|jle|ja|jae|jb|jbe|jc|jnc|jo|jno|js|jns|jp|jnp|call|ret|retn|loop|loope|loopne|loopz|loopnz)$/i.test(mnemonic)) {
-      return "#569cd6";
+      return "var(--figma-syntax-keyword)";
     }
     // Move/load/store instructions - cyan
     if (/^(mov|movzx|movsx|lea|push|pop|xchg|ldr|str|ldp|stp|adr|adrp)$/i.test(mnemonic)) {
-      return "#4ec9b0";
+      return "var(--figma-syntax-function)";
     }
     // Arithmetic instructions - green
     if (/^(add|sub|mul|div|inc|dec|neg|imul|idiv|adc|sbb|cmp|test)$/i.test(mnemonic)) {
-      return "#b5cea8";
+      return "var(--figma-syntax-number)";
     }
     // Logic/bit instructions - orange
     if (/^(and|or|xor|not|shl|shr|sal|sar|rol|ror|rcl|rcr|bt|bts|btr|btc|bsf|bsr)$/i.test(mnemonic)) {
-      return "#ce9178";
+      return "var(--figma-syntax-string)";
     }
     // Nop/padding - gray
     if (/^(nop|int3|hlt|ud2)$/i.test(mnemonic)) {
-      return "#808080";
+      return "var(--figma-text-inactive)";
     }
     // System/privileged instructions - red
     if (/^(syscall|sysret|int|iret|cli|sti|in|out)$/i.test(mnemonic)) {
-      return "#f14c4c";
+      return "var(--figma-error)";
     }
     // Default - yellow
-    return "#dcdcaa";
+    return "var(--figma-syntax-function)";
   };
 
   const handleDoubleClick = () => {
@@ -114,7 +114,7 @@ function InstructionRow(props: InstructionRowProps) {
           ? "var(--surface-raised)"
           : "transparent",
         "border-left": props.isCurrentInstruction
-          ? "2px solid #f59e0b"
+          ? "2px solid var(--figma-warning)"
           : "2px solid transparent",
       }}
       onMouseEnter={() => setHovered(true)}
@@ -141,7 +141,7 @@ function InstructionRow(props: InstructionRowProps) {
           <div
             class="w-3 h-3 rounded-full"
             style={{
-              background: props.isBreakpointVerified ? "#ef4444" : "#6b7280",
+              background: props.isBreakpointVerified ? "var(--figma-error)" : "var(--figma-text-inactive)",
             }}
           />
         </Show>
@@ -150,7 +150,7 @@ function InstructionRow(props: InstructionRowProps) {
       {/* Current instruction pointer indicator */}
       <div
         class="w-5 flex items-center justify-center shrink-0"
-        style={{ color: props.isCurrentInstruction ? "#f59e0b" : "transparent" }}
+        style={{ color: props.isCurrentInstruction ? "var(--figma-warning)" : "transparent" }}
       >
         <Show when={props.isCurrentInstruction}>
           <Icon name="arrow-right" size="sm" />
@@ -160,7 +160,7 @@ function InstructionRow(props: InstructionRowProps) {
       {/* Address column */}
       <div
         class="w-32 shrink-0 pr-2 text-right select-text"
-        style={{ color: "#808080" }}
+        style={{ color: "var(--figma-text-inactive)" }}
         title={props.instruction.address}
       >
         {formatAddress(props.instruction.address, props.useHex)}
@@ -170,7 +170,7 @@ function InstructionRow(props: InstructionRowProps) {
       <Show when={props.instruction.instructionBytes}>
         <div
           class="w-28 shrink-0 pr-2 select-text overflow-hidden"
-          style={{ color: "#6a9955" }}
+          style={{ color: "var(--figma-syntax-comment)" }}
           title={props.instruction.instructionBytes}
         >
           {formatBytes(props.instruction.instructionBytes, props.useHex)}
@@ -181,7 +181,7 @@ function InstructionRow(props: InstructionRowProps) {
       <Show when={props.instruction.symbol}>
         <div
           class="shrink-0 pr-2"
-          style={{ color: "#c586c0" }}
+          style={{ color: "var(--figma-syntax-keyword)" }}
         >
           &lt;{props.instruction.symbol}&gt;
         </div>
@@ -460,7 +460,7 @@ export function DisassemblyView() {
           onClick={handleStepInstruction}
           disabled={!debug.state.isPaused}
           class={iconButtonClass}
-          style={{ color: debug.state.isPaused ? "#22c55e" : "var(--text-weak)" }}
+          style={{ color: debug.state.isPaused ? "var(--figma-success)" : "var(--text-weak)" }}
           title="Step Instruction (single assembly instruction)"
         >
           <Icon name="angles-right" size="md" />
@@ -606,7 +606,7 @@ export function DisassemblyView() {
                   class="flex items-center gap-2 p-3 rounded text-sm"
                   style={{
                     background: "rgba(239, 68, 68, 0.1)",
-                    color: "#ef4444",
+                    color: "var(--figma-error)",
                     border: "1px solid rgba(239, 68, 68, 0.3)",
                   }}
                 >

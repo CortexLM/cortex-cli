@@ -52,7 +52,7 @@ export function SelectionBox(props: SelectionBoxProps) {
       width: `${r.width}px`,
       height: `${r.height}px`,
       background: "var(--accent-muted, rgba(59, 130, 246, 0.15))",
-      border: "1px solid var(--accent-primary, #3b82f6)",
+      border: "1px solid var(--accent-primary, var(--figma-info))",
       "border-radius": "var(--figma-radius-sm)",
       "pointer-events": "none",
       "z-index": "1000",

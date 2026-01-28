@@ -30,11 +30,11 @@ const TEST_CLASSES = {
 
 // Status colors
 const STATUS_COLORS = {
-  passed: "#22C55E",
-  failed: "#EF4444",
-  skipped: "#EAB308",
-  running: "#3B82F6",
-  pending: "#6B7280",
+  passed: "var(--figma-success)",
+  failed: "var(--figma-error)",
+  skipped: "var(--figma-warning)",
+  running: "var(--figma-info)",
+  pending: "var(--figma-text-inactive)",
 } as const;
 
 /**

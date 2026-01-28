@@ -22,41 +22,41 @@ const DEFAULT_PANEL_HEIGHT = 280;
  * ANSI color code mapping for terminal output rendering
  */
 const ANSI_COLORS: Record<string, string> = {
-  "30": "#1e1e1e",
-  "31": "#f44747",
-  "32": "#6a9955",
-  "33": "#dcdcaa",
-  "34": "#569cd6",
-  "35": "#c586c0",
-  "36": "#4ec9b0",
-  "37": "#d4d4d4",
-  "90": "#808080",
-  "91": "#f44747",
-  "92": "#6a9955",
-  "93": "#dcdcaa",
-  "94": "#569cd6",
-  "95": "#c586c0",
-  "96": "#4ec9b0",
-  "97": "#ffffff",
+  "30": "var(--figma-bg-primary)",
+  "31": "var(--figma-error)",
+  "32": "var(--figma-syntax-comment)",
+  "33": "var(--figma-syntax-function)",
+  "34": "var(--figma-syntax-keyword)",
+  "35": "var(--figma-syntax-keyword)",
+  "36": "var(--figma-syntax-function)",
+  "37": "var(--figma-text-primary)",
+  "90": "var(--figma-text-inactive)",
+  "91": "var(--figma-error)",
+  "92": "var(--figma-syntax-comment)",
+  "93": "var(--figma-syntax-function)",
+  "94": "var(--figma-syntax-keyword)",
+  "95": "var(--figma-syntax-keyword)",
+  "96": "var(--figma-syntax-function)",
+  "97": "var(--figma-text-primary)",
 };
 
 const ANSI_BG_COLORS: Record<string, string> = {
-  "40": "#1e1e1e",
-  "41": "#f44747",
-  "42": "#6a9955",
-  "43": "#dcdcaa",
-  "44": "#569cd6",
-  "45": "#c586c0",
-  "46": "#4ec9b0",
-  "47": "#d4d4d4",
-  "100": "#808080",
-  "101": "#f44747",
-  "102": "#6a9955",
-  "103": "#dcdcaa",
-  "104": "#569cd6",
-  "105": "#c586c0",
-  "106": "#4ec9b0",
-  "107": "#ffffff",
+  "40": "var(--figma-bg-primary)",
+  "41": "var(--figma-error)",
+  "42": "var(--figma-syntax-comment)",
+  "43": "var(--figma-syntax-function)",
+  "44": "var(--figma-syntax-keyword)",
+  "45": "var(--figma-syntax-keyword)",
+  "46": "var(--figma-syntax-function)",
+  "47": "var(--figma-text-primary)",
+  "100": "var(--figma-text-inactive)",
+  "101": "var(--figma-error)",
+  "102": "var(--figma-syntax-comment)",
+  "103": "var(--figma-syntax-function)",
+  "104": "var(--figma-syntax-keyword)",
+  "105": "var(--figma-syntax-keyword)",
+  "106": "var(--figma-syntax-function)",
+  "107": "var(--figma-text-primary)",
 };
 
 interface AnsiSpan {
@@ -140,13 +140,13 @@ function parseAnsiCodes(text: string): AnsiSpan[] {
 function getSeverityColor(severity?: OutputLine["severity"]): string | undefined {
   switch (severity) {
     case "error":
-      return "#f44747";
+      return "var(--figma-error)";
     case "warning":
-      return "#dcdcaa";
+      return "var(--figma-syntax-function)";
     case "success":
-      return "#6a9955";
+      return "var(--figma-syntax-comment)";
     case "info":
-      return "#569cd6";
+      return "var(--figma-syntax-keyword)";
     default:
       return undefined;
   }
@@ -375,7 +375,7 @@ export function OutputPanel(props: OutputPanelProps) {
           "flex-direction": "column",
           height: isMaximized() ? "100%" : `${panelHeight()}px`,
           "min-height": `${MIN_PANEL_HEIGHT}px`,
-          "background-color": "var(--bg-secondary, #1e1e1e)",
+          "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
           "border-top": "1px solid var(--border, #333)",
           "font-family": "var(--font-mono, 'Consolas', 'Monaco', monospace)",
           "font-size": "12px",
@@ -387,7 +387,7 @@ export function OutputPanel(props: OutputPanelProps) {
           style={{
             height: "4px",
             cursor: "ns-resize",
-            "background-color": isResizing() ? "var(--accent, #007acc)" : "transparent",
+            "background-color": isResizing() ? "var(--accent, var(--figma-info))" : "transparent",
             transition: "background-color 0.15s ease",
           }}
           onMouseDown={handleResizeStart}
@@ -407,7 +407,7 @@ export function OutputPanel(props: OutputPanelProps) {
             display: "flex",
             "align-items": "center",
             padding: "4px 8px",
-            "background-color": "var(--bg-tertiary, #252526)",
+            "background-color": "var(--bg-tertiary, var(--figma-bg-primary))",
             "border-bottom": "1px solid var(--border, #333)",
             gap: "8px",
           }}
@@ -460,7 +460,7 @@ export function OutputPanel(props: OutputPanelProps) {
                   "min-width": "180px",
                   "max-height": "300px",
                   overflow: "auto",
-                  "background-color": "var(--bg-secondary, #1e1e1e)",
+                  "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
                   border: "1px solid var(--border, #333)",
                   "border-radius": "var(--figma-radius-sm)",
                   "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.3)",
@@ -482,7 +482,7 @@ export function OutputPanel(props: OutputPanelProps) {
                           "justify-content": "space-between",
                           width: "100%",
                           padding: "8px 12px",
-                          background: isActive() ? "var(--bg-active, #37373d)" : "transparent",
+                          background: isActive() ? "var(--bg-active, var(--figma-bg-hover))" : "transparent",
                           border: "none",
                           color: "var(--text, #ccc)",
                           cursor: "pointer",
@@ -491,7 +491,7 @@ export function OutputPanel(props: OutputPanelProps) {
                         }}
                         onMouseEnter={(e) => {
                           if (!isActive()) {
-                            (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, #2a2d2e)";
+                            (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, var(--figma-bg-hover))";
                           }
                         }}
                         onMouseLeave={(e) => {
@@ -506,7 +506,7 @@ export function OutputPanel(props: OutputPanelProps) {
                             style={{
                               "font-size": "10px",
                               color: "var(--text-muted, #888)",
-                              "background-color": "var(--bg-tertiary, #252526)",
+                              "background-color": "var(--bg-tertiary, var(--figma-bg-primary))",
                               padding: "2px 6px",
                               "border-radius": "var(--figma-radius-md)",
                             }}
@@ -546,7 +546,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 "justify-content": "center",
                 width: "28px",
                 height: "28px",
-                background: wordWrap() ? "var(--bg-active, #37373d)" : "transparent",
+                background: wordWrap() ? "var(--bg-active, var(--figma-bg-hover))" : "transparent",
                 border: "none",
                 "border-radius": "var(--figma-radius-sm)",
                 color: "var(--text, #ccc)",
@@ -574,10 +574,10 @@ export function OutputPanel(props: OutputPanelProps) {
                 "justify-content": "center",
                 width: "28px",
                 height: "28px",
-                background: scrollLocked() ? "var(--bg-active, #37373d)" : "transparent",
+                background: scrollLocked() ? "var(--bg-active, var(--figma-bg-hover))" : "transparent",
                 border: "none",
                 "border-radius": "var(--figma-radius-sm)",
-                color: scrollLocked() ? "var(--warning, #dcdcaa)" : "var(--text, #ccc)",
+                color: scrollLocked() ? "var(--warning, var(--figma-syntax-function))" : "var(--text, #ccc)",
                 cursor: "pointer",
               }}
             >
@@ -603,7 +603,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 cursor: "pointer",
               }}
               onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, #2a2d2e)";
+                (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, var(--figma-bg-hover))";
               }}
               onMouseLeave={(e) => {
                 (e.target as HTMLElement).style.backgroundColor = "transparent";
@@ -629,7 +629,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 cursor: "pointer",
               }}
               onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, #2a2d2e)";
+                (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, var(--figma-bg-hover))";
               }}
               onMouseLeave={(e) => {
                 (e.target as HTMLElement).style.backgroundColor = "transparent";
@@ -655,7 +655,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 cursor: "pointer",
               }}
               onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, #2a2d2e)";
+                (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, var(--figma-bg-hover))";
               }}
               onMouseLeave={(e) => {
                 (e.target as HTMLElement).style.backgroundColor = "transparent";
@@ -683,7 +683,7 @@ export function OutputPanel(props: OutputPanelProps) {
                 cursor: "pointer",
               }}
               onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, #2a2d2e)";
+                (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, var(--figma-bg-hover))";
               }}
               onMouseLeave={(e) => {
                 (e.target as HTMLElement).style.backgroundColor = "transparent";
@@ -701,8 +701,8 @@ export function OutputPanel(props: OutputPanelProps) {
           style={{
             flex: "1",
             overflow: "auto",
-            "background-color": "var(--bg-primary, #1e1e1e)",
-            color: "var(--text, #d4d4d4)",
+            "background-color": "var(--bg-primary, var(--figma-bg-primary))",
+            color: "var(--text, var(--figma-text-primary))",
             "user-select": "text",
           }}
         >

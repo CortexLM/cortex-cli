@@ -117,14 +117,14 @@ const CortexLogo: Component<{ size?: number }> = (props) => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <path d="M22.5293 13.416L26.9454 13.4167L32.0016 22.1533H27.5855L22.5293 13.416Z" fill="#B2FF22"/>
-      <path d="M19.2225 17.5391L21.4295 13.7241L26.4863 22.4613L24.2786 26.2764L19.2225 17.5391Z" fill="#B2FF22"/>
-      <path d="M19.2225 27.3857L21.4316 23.5707L23.6386 27.3843L21.4309 31.1993L19.2225 27.3857Z" fill="#B2FF22"/>
-      <path d="M26.6635 31.997L31.7203 23.2598H27.3049L22.248 31.997H26.6635Z" fill="#B2FF22"/>
-      <path d="M8.00781 17.8477H12.4218L17.4787 26.5849L13.0626 26.5842L8.00781 17.8477Z" fill="#B2FF22"/>
-      <path d="M13.5195 17.5403L15.7272 13.7246L20.7834 22.4619L18.575 26.2769L13.5195 17.5403Z" fill="#B2FF22"/>
-      <path d="M16.3691 12.6178L18.5768 8.80273L20.7853 12.6164L18.5776 16.4314L16.3691 12.6178Z" fill="#B2FF22"/>
-      <path d="M13.3426 8.00195L8.28711 16.7399L12.7011 16.7385L17.758 8.00195H13.3426Z" fill="#B2FF22"/>
+      <path d="M22.5293 13.416L26.9454 13.4167L32.0016 22.1533H27.5855L22.5293 13.416Z" fill="var(--figma-accent-primary)"/>
+      <path d="M19.2225 17.5391L21.4295 13.7241L26.4863 22.4613L24.2786 26.2764L19.2225 17.5391Z" fill="var(--figma-accent-primary)"/>
+      <path d="M19.2225 27.3857L21.4316 23.5707L23.6386 27.3843L21.4309 31.1993L19.2225 27.3857Z" fill="var(--figma-accent-primary)"/>
+      <path d="M26.6635 31.997L31.7203 23.2598H27.3049L22.248 31.997H26.6635Z" fill="var(--figma-accent-primary)"/>
+      <path d="M8.00781 17.8477H12.4218L17.4787 26.5849L13.0626 26.5842L8.00781 17.8477Z" fill="var(--figma-accent-primary)"/>
+      <path d="M13.5195 17.5403L15.7272 13.7246L20.7834 22.4619L18.575 26.2769L13.5195 17.5403Z" fill="var(--figma-accent-primary)"/>
+      <path d="M16.3691 12.6178L18.5768 8.80273L20.7853 12.6164L18.5776 16.4314L16.3691 12.6178Z" fill="var(--figma-accent-primary)"/>
+      <path d="M13.3426 8.00195L8.28711 16.7399L12.7011 16.7385L17.758 8.00195H13.3426Z" fill="var(--figma-accent-primary)"/>
     </svg>
   );
 };
@@ -225,13 +225,13 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "13px",
     "line-height": "13px",
-    color: "var(--figma-text-secondary, #A0A0A0)",
+    color: "var(--figma-text-secondary, var(--figma-text-secondary))",
   });
 
   const separatorStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "16px",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
     margin: "0 4px",
   });
 
@@ -242,7 +242,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     gap: "2px",
     height: "20px",
     padding: "2px 8px",
-    background: "var(--figma-accent-primary, #BFFF00)",
+    background: "var(--figma-accent-primary, var(--figma-accent-primary))",
     "border-radius": "var(--figma-radius-sm, 4px)",
     "margin-left": "8px",
     "-webkit-app-region": "no-drag",
@@ -252,7 +252,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
   const draftTextStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "12px",
-    color: "#0D0D0D",
+    color: "var(--figma-bg-secondary)",
   });
 
   // Hamburger menu button - compact
@@ -310,13 +310,13 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     background: isClose && isCloseHovered()
-      ? "var(--figma-error, #EF4444)"
+      ? "var(--figma-error, var(--figma-error))"
       : "transparent",
     border: "none",
     cursor: "pointer",
     color: isClose && isCloseHovered()
-      ? "#FFFFFF"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-text-primary)"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     transition: "all var(--figma-transition-fast, 100ms ease)",
   });
 
@@ -360,7 +360,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
                 onMouseEnter={() => setIsMenuHovered(true)}
                 onMouseLeave={() => setIsMenuHovered(false)}
               >
-                <FigmaIcon name="menu" size={20} color="var(--figma-text-muted, #808080)" />
+                <FigmaIcon name="menu" size={20} color="var(--figma-text-muted, var(--figma-text-inactive))" />
               </button>
             </FigmaTooltip>
 
@@ -378,7 +378,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
               <Show when={local.isDraft !== false}>
                 <div style={draftBadgeStyle()}>
                   <span style={draftTextStyle()}>Draft</span>
-                  <FigmaIcon name="chevron-down" size={16} color="#0D0D0D" />
+                  <FigmaIcon name="chevron-down" size={16} color="var(--figma-bg-secondary)" />
                 </div>
               </Show>
             </div>
@@ -408,8 +408,8 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
                     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
                     "font-weight": "400",
                     color: local.activeMenu === label 
-                      ? "var(--figma-accent-primary, #BFFF00)" 
-                      : "var(--figma-text-secondary, #A0A0A0)",
+                      ? "var(--figma-accent-primary, var(--figma-accent-primary))" 
+                      : "var(--figma-text-secondary, var(--figma-text-secondary))",
                     background: local.activeMenu === label 
                       ? "rgba(191, 255, 0, 0.1)" 
                       : "transparent",
@@ -465,22 +465,22 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
                               cursor: "pointer",
                               "font-size": "13px",
                               "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-                              color: "var(--figma-text-secondary, #A0A0A0)",
+                              color: "var(--figma-text-secondary, var(--figma-text-secondary))",
                               "text-align": "left",
                             }}
                             onMouseEnter={(e) => {
                               (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
-                              (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, #FFFFFF)";
+                              (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, var(--figma-text-primary))";
                             }}
                             onMouseLeave={(e) => {
                               (e.currentTarget as HTMLElement).style.background = "transparent";
-                              (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, #A0A0A0)";
+                              (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, var(--figma-text-secondary))";
                             }}
                           >
                             <span>{item.label}</span>
                             <Show when={item.shortcut}>
                               <span style={{ 
-                                color: "var(--figma-text-muted, #808080)", 
+                                color: "var(--figma-text-muted, var(--figma-text-inactive))", 
                                 "font-size": "12px",
                                 "margin-left": "24px",
                               }}>
@@ -534,7 +534,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLElement).style.background = "var(--figma-bg-hover, rgba(255,255,255,0.05))";
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "#FFFFFF";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-primary)";
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.background = "transparent";
@@ -556,7 +556,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLElement).style.background = "var(--figma-bg-hover, rgba(255,255,255,0.05))";
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "#FFFFFF";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-primary)";
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.background = "transparent";
@@ -578,7 +578,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
             onMouseEnter={(e) => {
               setIsCloseHovered(true);
               const svg = e.currentTarget.querySelector("svg path");
-              if (svg) (svg as SVGPathElement).style.stroke = "#FFFFFF";
+              if (svg) (svg as SVGPathElement).style.stroke = "var(--figma-text-primary)";
             }}
             onMouseLeave={(e) => {
               setIsCloseHovered(false);

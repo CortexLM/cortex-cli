@@ -319,7 +319,7 @@ function VariableItem(props: VariableItemProps & { parentRef?: number }) {
       return "debug-value-null"; // var(--debug-token-expression-value)
     }
     if (type.includes("function") || type.includes("method")) {
-      return "debug-value-function"; // #dcdcaa
+      return "debug-value-function"; // var(--figma-syntax-function)
     }
     return "";
   };

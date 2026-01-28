@@ -360,7 +360,7 @@ export function FeedbackDialog(props: FeedbackDialogProps) {
         class="modal-overlay dimmed dialog-backdrop-enter"
         onClick={() => props.onClose()}
       >
-        {/* Dialog - VS Code specs: 6px radius, #252526 bg, shadow */}
+        {/* Dialog - VS Code specs: 6px radius, var(--figma-bg-primary) bg, shadow */}
         <div
           class="dialog dialog-standard dialog-enter mx-4"
           style={{ "max-width": "640px", "width": "100%" }}

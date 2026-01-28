@@ -61,8 +61,8 @@ export const FigmaToggle: Component<FigmaToggleProps> = (props) => {
     width: `${specs().track.width}px`,
     height: `${specs().track.height}px`,
     background: local.checked
-      ? "var(--figma-switch-bg-on, #BFFF00)"
-      : "var(--figma-switch-bg-off, #262626)",
+      ? "var(--figma-switch-bg-on, var(--figma-accent-primary))"
+      : "var(--figma-switch-bg-off, var(--figma-bg-hover))",
     "border-radius": "var(--figma-radius-full, 9999px)",
     border: local.checked
       ? "1px solid transparent"
@@ -78,7 +78,7 @@ export const FigmaToggle: Component<FigmaToggleProps> = (props) => {
     position: "absolute",
     width: `${specs().thumb.size}px`,
     height: `${specs().thumb.size}px`,
-    background: "var(--figma-switch-thumb, #FFFFFF)",
+    background: "var(--figma-switch-thumb, var(--figma-text-primary))",
     "border-radius": "var(--figma-radius-full)",
     "box-shadow": "0 1px 3px rgba(0, 0, 0, 0.3)",
     transform: local.checked
@@ -136,7 +136,7 @@ export const FigmaThemeToggle: Component<FigmaThemeToggleProps> = (props) => {
     display: "flex",
     width: "100px",
     height: "28px",
-    background: "var(--figma-bg-tertiary, #262626)",
+    background: "var(--figma-bg-tertiary, var(--figma-bg-hover))",
     "border-radius": "var(--figma-radius-full, 9999px)",
     position: "relative",
     ...local.style,
@@ -147,7 +147,7 @@ export const FigmaThemeToggle: Component<FigmaThemeToggleProps> = (props) => {
     position: "absolute",
     width: "48px",
     height: local.isDark ? "24px" : "28px", // Sun: 28px, Moon: 24px
-    background: "var(--figma-bg-hover, #2A2A2A)",
+    background: "var(--figma-bg-hover, var(--figma-bg-hover))",
     "border-radius": "var(--figma-radius-full, 9999px)",
     transition: "all var(--figma-transition-slow, 300ms) cubic-bezier(0.4, 0, 0.2, 1)",
     transform: local.isDark ? "translateX(50px)" : "translateX(2px)",
@@ -170,8 +170,8 @@ export const FigmaThemeToggle: Component<FigmaThemeToggleProps> = (props) => {
     cursor: "pointer",
     "z-index": "1",
     color: isActive
-      ? "var(--figma-accent-primary, #BFFF00)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-accent-primary, var(--figma-accent-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     transition: "color var(--figma-transition-normal, 150ms ease)",
   });
 
@@ -190,8 +190,8 @@ export const FigmaThemeToggle: Component<FigmaThemeToggleProps> = (props) => {
     cursor: "pointer",
     "z-index": "1",
     color: isActive
-      ? "var(--figma-accent-primary, #BFFF00)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-accent-primary, var(--figma-accent-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     transition: "color var(--figma-transition-normal, 150ms ease)",
   });
 
@@ -225,7 +225,7 @@ export const FigmaThemeToggle: Component<FigmaThemeToggleProps> = (props) => {
 /**
  * FigmaModeToggle - Vibe/IDE mode toggle from Figma design
  * Figma node-id: 0:1712
- * Container: #1a1b1f with border rgba(255,255,255,0.15), border-radius 8px
+ * Container: var(--figma-bg-primary) with border rgba(255,255,255,0.15), border-radius 8px
  * Active state: Blue glow effect with sliding animation
  */
 export interface FigmaModeToggleProps {
@@ -268,15 +268,15 @@ export const FigmaModeToggle: Component<FigmaModeToggleProps> = (props) => {
       left: "calc(8px + 30px + 8px)", // padding + vibe width + gap
       width: "28px",
       background: "linear-gradient(180deg, rgba(97, 147, 255, 0.2) 21.21%, rgba(0, 48, 111, 0.2) 75.67%)",
-      border: "1px solid #90a3ff",
-      "box-shadow": "0px 0px 3px 0px rgba(144, 181, 255, 0.25), 0px 0px 25px 0px rgba(144, 181, 255, 0.25), inset 0px -4.5px 5px -4px #90afff, inset 0px -10px 12px -8px #90aaff, inset 0px -20px 30px -12px #0033ff, inset 0px 0px 5px 1px #90d4ff, inset 0px 0px 12px 0px #90c4ff, inset 0px 0px 30px 0px #0095ff",
+      border: "1px solid var(--figma-info)",
+      "box-shadow": "0px 0px 3px 0px rgba(144, 181, 255, 0.25), 0px 0px 25px 0px rgba(144, 181, 255, 0.25), inset 0px -4.5px 5px -4px var(--figma-info), inset 0px -10px 12px -8px var(--figma-info), inset 0px -20px 30px -12px var(--figma-info), inset 0px 0px 5px 1px var(--figma-info), inset 0px 0px 12px 0px var(--figma-info), inset 0px 0px 30px 0px var(--figma-info)",
     } : {
       // Vibe active - green glow, positioned over Vibe text
       left: "8px", // just padding
       width: "34px",
       background: "linear-gradient(180deg, rgba(191, 255, 0, 0.2) 21.21%, rgba(48, 111, 0, 0.2) 75.67%)",
-      border: "1px solid #b2ff22",
-      "box-shadow": "0px 0px 3px 0px rgba(178, 255, 34, 0.25), 0px 0px 25px 0px rgba(178, 255, 34, 0.25), inset 0px -4.5px 5px -4px #b2ff22, inset 0px -10px 12px -8px #a8f520, inset 0px 0px 5px 1px #c4ff44",
+      border: "1px solid var(--figma-accent-primary)",
+      "box-shadow": "0px 0px 3px 0px rgba(178, 255, 34, 0.25), 0px 0px 25px 0px rgba(178, 255, 34, 0.25), inset 0px -4.5px 5px -4px var(--figma-accent-primary), inset 0px -10px 12px -8px var(--figma-accent-primary), inset 0px 0px 5px 1px var(--figma-accent-primary)",
     }),
   });
 
@@ -292,7 +292,7 @@ export const FigmaModeToggle: Component<FigmaModeToggleProps> = (props) => {
     width: isVibe ? "30px" : "24px",
     "text-align": "center",
     color: isVibe
-      ? (local.mode === "vibe" ? "#d4ff88" : "var(--figma-text-inactive)")
+      ? (local.mode === "vibe" ? "var(--figma-accent-hover)" : "var(--figma-text-inactive)")
       : (local.mode === "ide" ? "var(--figma-text-accent-blue)" : "var(--figma-text-inactive)"),
   });
 

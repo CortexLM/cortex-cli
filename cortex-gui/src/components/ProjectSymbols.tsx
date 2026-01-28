@@ -116,29 +116,29 @@ function getSymbolIcon(kind: SymbolKind): JSX.Element {
     case "module":
     case "namespace":
     case "package":
-      return <Icon name="box" {...iconProps} style={{ color: "#f97316" }} />;
+      return <Icon name="box" {...iconProps} style={{ color: "var(--figma-warning)" }} />;
     case "class":
     case "struct":
-      return <Icon name="cube" {...iconProps} style={{ color: "#f59e0b" }} />;
+      return <Icon name="cube" {...iconProps} style={{ color: "var(--figma-warning)" }} />;
     case "method":
     case "constructor":
-      return <Icon name="code" {...iconProps} style={{ color: "#8b5cf6" }} />;
+      return <Icon name="code" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     case "property":
     case "field":
-      return <Icon name="key" {...iconProps} style={{ color: "#06b6d4" }} />;
+      return <Icon name="key" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     case "enum":
     case "enumMember":
-      return <Icon name="hashtag" {...iconProps} style={{ color: "#ec4899" }} />;
+      return <Icon name="hashtag" {...iconProps} style={{ color: "var(--figma-error)" }} />;
     case "interface":
-      return <Icon name="circle-nodes" {...iconProps} style={{ color: "#22c55e" }} />;
+      return <Icon name="circle-nodes" {...iconProps} style={{ color: "var(--figma-success)" }} />;
     case "function":
-      return <Icon name="bolt" {...iconProps} style={{ color: "#a855f7" }} />;
+      return <Icon name="bolt" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     case "variable":
-      return <Icon name="anchor" {...iconProps} style={{ color: "#3b82f6" }} />;
+      return <Icon name="anchor" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     case "constant":
-      return <Icon name="database" {...iconProps} style={{ color: "#0ea5e9" }} />;
+      return <Icon name="database" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     case "typeParameter":
-      return <Icon name="circle-nodes" {...iconProps} style={{ color: "#14b8a6" }} />;
+      return <Icon name="circle-nodes" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     default:
       return <Icon name="file" {...iconProps} style={{ color: "var(--text-weak)" }} />;
   }

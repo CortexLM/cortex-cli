@@ -61,23 +61,23 @@ export function WatchView() {
   };
 
   const getValueColor = (watch: WatchExpression) => {
-    if (watch.error) return "#ef4444";
+    if (watch.error) return "var(--figma-error)";
     if (!watch.result) return "var(--text-weak)";
 
     const type = watch.type?.toLowerCase() || "";
     const value = watch.result;
 
     if (type.includes("string") || value.startsWith('"') || value.startsWith("'")) {
-      return "#ce9178";
+      return "var(--figma-syntax-string)";
     }
     if (type.includes("number") || /^-?\d+\.?\d*$/.test(value)) {
-      return "#b5cea8";
+      return "var(--figma-syntax-number)";
     }
     if (value === "true" || value === "false") {
-      return "#569cd6";
+      return "var(--figma-syntax-keyword)";
     }
     if (value === "null" || value === "undefined") {
-      return "#808080";
+      return "var(--figma-text-inactive)";
     }
     return "var(--text-base)";
   };
@@ -163,7 +163,7 @@ export function WatchView() {
                     class="flex-1 min-w-0 flex items-center gap-1 cursor-text"
                     onDblClick={() => handleStartEdit(watch)}
                   >
-                    <span class="shrink-0" style={{ color: "#9cdcfe" }}>{watch.expression}</span>
+                    <span class="shrink-0" style={{ color: "var(--figma-syntax-variable)" }}>{watch.expression}</span>
                     <span class="shrink-0" style={{ color: "var(--text-weak)" }}>=</span>
                     <span class="truncate" style={{ color: getValueColor(watch) }}>
                       <Show

@@ -2,8 +2,8 @@
  * Button - Figma Design System Button Component
  * 
  * Figma specs:
- * - Primary: #B2FF22 bg, #000000 text
- * - Secondary: transparent bg, #FFFFFF text, rgba(255,255,255,0.15) border
+ * - Primary: var(--figma-accent-primary) bg, var(--figma-accent-text) text
+ * - Secondary: transparent bg, var(--figma-text-primary) text, rgba(255,255,255,0.15) border
  * - Border radius: 8px (--figma-radius-md)
  */
 import { JSX, splitProps, Show } from "solid-js";

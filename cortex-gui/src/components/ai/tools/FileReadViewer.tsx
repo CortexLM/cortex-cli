@@ -465,7 +465,7 @@ export function FileReadViewer(props: FileReadViewerProps) {
           }
           .file-content::-webkit-scrollbar-thumb {
             background: var(--vscode-scrollbarSlider-background);
-            border-radius: 4px;
+            border-radius: var(--figma-radius-sm);
           }
           .shiki-container pre {
             margin: 0 !important;

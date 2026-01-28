@@ -574,7 +574,7 @@ export function DesignSystemCard(props: { tool: ToolCall }) {
                                   updateColor(color.usage, val);
                                 }
                               }}
-                              placeholder="#000000"
+                              placeholder="var(--figma-accent-text)"
                               class="flex-1 px-2 py-1 rounded font-mono text-sm"
                               style={{ 
                                 background: "var(--jb-surface-active)", 
@@ -585,7 +585,7 @@ export function DesignSystemCard(props: { tool: ToolCall }) {
                           </div>
                           {/* Quick presets */}
                           <div class="flex gap-1 flex-wrap">
-                            <For each={["#000000", "#FFFFFF", "#F8FAFC", "#0F172A", "#1E293B", "#64748B", "#3B82F6", "#22C55E", "#EF4444", "#F59E0B"]}>
+                            <For each={["var(--figma-accent-text)", "var(--figma-text-primary)", "var(--figma-text-primary)", "var(--figma-bg-secondary)", "var(--figma-bg-primary)", "var(--figma-text-inactive)", "var(--figma-info)", "var(--figma-success)", "var(--figma-error)", "var(--figma-warning)"]}>
                               {(preset) => (
                                 <button
                                   onClick={() => updateColor(color.usage, preset)}

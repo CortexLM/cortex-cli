@@ -74,7 +74,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
         "justify-content": "space-between",
         height: "32px",
         padding: "0 8px",
-        background: "var(--color-bg-secondary, #1e1e1e)",
+        background: "var(--color-bg-secondary, var(--figma-bg-primary))",
         "border-bottom": "1px solid var(--color-border, #333)",
         "-webkit-app-region": "drag",
         "user-select": "none",
@@ -180,7 +180,7 @@ const DefaultHeader: Component<AuxiliaryWindowHeaderProps> = (props) => {
             color: "var(--color-text-secondary, #888)",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "#c42b1c";
+            e.currentTarget.style.background = "var(--figma-error)";
             e.currentTarget.style.color = "white";
           }}
           onMouseLeave={(e) => {
@@ -252,7 +252,7 @@ const LoadingContent: Component = () => {
           width: "32px",
           height: "32px",
           border: "2px solid var(--color-border, #333)",
-          "border-top-color": "var(--color-primary, #0078d4)",
+          "border-top-color": "var(--color-primary, var(--figma-info))",
           "border-radius": "var(--figma-radius-full)",
           animation: "spin 1s linear infinite",
         }}
@@ -542,7 +542,7 @@ export const AuxiliaryWindow: Component<AuxiliaryWindowProps> = (props) => {
         "flex-direction": "column",
         height: "100vh",
         width: "100vw",
-        background: "var(--color-bg, #1e1e1e)",
+        background: "var(--color-bg, var(--figma-bg-primary))",
         color: "var(--color-text, #ccc)",
         overflow: "hidden",
         ...props.style,

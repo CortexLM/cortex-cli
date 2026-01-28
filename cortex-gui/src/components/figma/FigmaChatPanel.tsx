@@ -138,14 +138,14 @@ const HomeChat: Component<Omit<FigmaChatPanelProps, "state" | "messages">> = (pr
     "font-size": "56px",
     "font-weight": "400",
     "font-style": "normal",
-    color: "#FFFFFF",
+    color: "var(--figma-text-primary)",
     "text-align": "center",
     "line-height": "64px",
     "letter-spacing": "0px",
     "margin-top": "16px",
   });
 
-  // Subtitle: Figma node 0:330 - 20px, #747577
+  // Subtitle: Figma node 0:330 - 20px, var(--figma-text-inactive)
   const subtitleStyle = (): JSX.CSSProperties => ({
     "font-family": "'Inter', sans-serif",
     "font-size": "20px",
@@ -259,14 +259,14 @@ const MinimizedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => 
     "font-size": "24px",
     "font-weight": "400",
     "font-style": "italic",
-    color: "var(--figma-text-primary, #FFFFFF)",
+    color: "var(--figma-text-primary, var(--figma-text-primary))",
     "line-height": "32px",
   });
 
   const subtitleStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "14px",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
     "line-height": "24px",
   });
 
@@ -380,7 +380,7 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
     gap: "8px",
     padding: "12px",
     background: isUser()
-      ? "var(--figma-bg-tertiary, #262626)"
+      ? "var(--figma-bg-tertiary, var(--figma-bg-hover))"
       : "transparent",
     "border-radius": "var(--figma-radius-md, 8px)",
   });
@@ -388,7 +388,7 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
   const contentStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "14px",
-    color: "var(--figma-text-primary, #FFFFFF)",
+    color: "var(--figma-text-primary, var(--figma-text-primary))",
     "line-height": "1.5",
     "white-space": "pre-wrap",
   });
@@ -397,7 +397,7 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
     display: "flex",
     "align-items": "flex-start",
     gap: "8px",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
     "font-size": "14px",
   });
 
@@ -411,7 +411,7 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
   const actionLinkStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "12px",
-    color: "var(--figma-accent-primary, #BFFF00)",
+    color: "var(--figma-accent-primary, var(--figma-accent-primary))",
     cursor: "pointer",
     display: "flex",
     "align-items": "center",
@@ -427,10 +427,10 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
     gap: "8px",
     "font-size": "12px",
     color: status === "completed"
-      ? "var(--figma-success, #10B981)"
+      ? "var(--figma-success, var(--figma-success))"
       : status === "error"
-      ? "var(--figma-error, #EF4444)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-error, var(--figma-error))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
   });
 
   return (
@@ -438,7 +438,7 @@ const ChatMessageBubble: Component<ChatMessageBubbleProps> = (props) => {
       {/* Thinking indicator */}
       <Show when={props.message.isThinking}>
         <div style={thinkingStyle()}>
-          <FigmaIcon name="star" size={16} color="var(--figma-accent-primary, #BFFF00)" />
+          <FigmaIcon name="star" size={16} color="var(--figma-accent-primary, var(--figma-accent-primary))" />
           <span>Thinking...</span>
         </div>
       </Show>

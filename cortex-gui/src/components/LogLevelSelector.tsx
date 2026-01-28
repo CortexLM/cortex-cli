@@ -15,9 +15,9 @@ import { useCommands } from "@/context/CommandContext";
 const LOG_LEVEL_COLORS: Record<LogLevel, string> = {
   trace: "var(--text-muted, #888)",
   debug: "var(--text, #ccc)",
-  info: "var(--info, #569cd6)",
-  warning: "var(--warning, #dcdcaa)",
-  error: "var(--error, #f44747)",
+  info: "var(--info, var(--figma-syntax-keyword))",
+  warning: "var(--warning, var(--figma-syntax-function))",
+  error: "var(--error, var(--figma-error))",
   off: "var(--text-muted, #666)",
 };
 
@@ -170,7 +170,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
         }}
         onMouseEnter={(e) => {
           (e.target as HTMLElement).style.borderColor = "var(--border-active, #444)";
-          (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, #2a2d2e)";
+          (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, var(--figma-bg-hover))";
         }}
         onMouseLeave={(e) => {
           (e.target as HTMLElement).style.borderColor = "var(--border, #333)";
@@ -197,7 +197,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
               width: "6px",
               height: "6px",
               "border-radius": "var(--figma-radius-full)",
-              "background-color": "var(--accent, #007acc)",
+              "background-color": "var(--accent, var(--figma-info))",
               "flex-shrink": "0",
             }}
             title="Channel has custom log level"
@@ -226,7 +226,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
             "min-width": "200px",
             "max-height": "400px",
             overflow: "auto",
-            "background-color": "var(--bg-secondary, #1e1e1e)",
+            "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
             border: "1px solid var(--border, #333)",
             "border-radius": "var(--figma-radius-sm)",
             "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.3)",
@@ -259,7 +259,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
                       "justify-content": "space-between",
                       width: "100%",
                       padding: "8px 12px",
-                      background: isSelected() ? "var(--bg-active, #37373d)" : "transparent",
+                      background: isSelected() ? "var(--bg-active, var(--figma-bg-hover))" : "transparent",
                       border: "none",
                       color: LOG_LEVEL_COLORS[level],
                       cursor: "pointer",
@@ -269,7 +269,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
                     }}
                     onMouseEnter={(e) => {
                       if (!isSelected()) {
-                        (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, #2a2d2e)";
+                        (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, var(--figma-bg-hover))";
                       }
                     }}
                     onMouseLeave={(e) => {
@@ -348,8 +348,8 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
                       transition: "all 0.1s ease",
                     }}
                     onMouseEnter={(e) => {
-                      (e.target as HTMLElement).style.borderColor = "var(--error, #f44747)";
-                      (e.target as HTMLElement).style.color = "var(--error, #f44747)";
+                      (e.target as HTMLElement).style.borderColor = "var(--error, var(--figma-error))";
+                      (e.target as HTMLElement).style.color = "var(--error, var(--figma-error))";
                     }}
                     onMouseLeave={(e) => {
                       (e.target as HTMLElement).style.borderColor = "var(--border, #333)";
@@ -374,7 +374,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
                         "justify-content": "space-between",
                         width: "100%",
                         padding: "8px 12px",
-                        background: isSelected() ? "var(--bg-active, #37373d)" : "transparent",
+                        background: isSelected() ? "var(--bg-active, var(--figma-bg-hover))" : "transparent",
                         border: "none",
                         color: LOG_LEVEL_COLORS[level],
                         cursor: "pointer",
@@ -384,7 +384,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
                       }}
                       onMouseEnter={(e) => {
                         if (!isSelected()) {
-                          (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, #2a2d2e)";
+                          (e.target as HTMLElement).style.backgroundColor = "var(--bg-hover, var(--figma-bg-hover))";
                         }
                       }}
                       onMouseLeave={(e) => {
@@ -431,7 +431,7 @@ export function LogLevelSelector(props: LogLevelSelectorProps) {
             style={{
               "border-top": "1px solid var(--border, #333)",
               padding: "8px 12px",
-              "background-color": "var(--bg-tertiary, #252526)",
+              "background-color": "var(--bg-tertiary, var(--figma-bg-primary))",
             }}
           >
             <div

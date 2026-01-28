@@ -2,7 +2,7 @@
  * Modal - Figma Design System Modal Component
  * 
  * Figma specs:
- * - Background: #1A1B1F (--figma-bg-primary)
+ * - Background: var(--figma-bg-primary) (--figma-bg-primary)
  * - Border: rgba(255,255,255,0.15) (--figma-border-default)
  * - Border radius: 16px (--figma-radius-xl)
  * - Overlay: rgba(0,0,0,0.6)

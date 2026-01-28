@@ -690,7 +690,7 @@ export function BufferSearch() {
                 class="flex-1 flex items-center gap-2 px-3 h-[32px] rounded-md"
                 style={{ 
                   background: "var(--jb-canvas)",
-                  border: searchError() ? "1px solid #EF4444" : "1px solid transparent",
+                  border: searchError() ? "1px solid var(--figma-error)" : "1px solid transparent",
                 }}
               >
                 <Icon name="magnifying-glass" size={16} class="shrink-0" style={{ color: "var(--jb-text-muted-color)" }} />
@@ -746,7 +746,7 @@ export function BufferSearch() {
               padding: "2px 0 0 2px",
               "line-height": "23px",
               color: searchError() 
-                ? "#EF4444" 
+                ? "var(--figma-error)" 
                 : matches().length > 0 
                   ? "var(--jb-text-body-color)" 
                   : "var(--jb-text-muted-color)" 

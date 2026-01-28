@@ -63,7 +63,7 @@ const REBASE_ACTIONS: ActionConfig[] = [
     label: "Pick",
     shortLabel: "pick",
     iconName: "check",
-    color: "#3fb950",
+    color: "var(--figma-success)",
     description: "Use commit as-is"
   },
   {
@@ -71,7 +71,7 @@ const REBASE_ACTIONS: ActionConfig[] = [
     label: "Reword",
     shortLabel: "reword",
     iconName: "pen",
-    color: "#58a6ff",
+    color: "var(--figma-info)",
     description: "Edit commit message"
   },
   {
@@ -79,7 +79,7 @@ const REBASE_ACTIONS: ActionConfig[] = [
     label: "Edit",
     shortLabel: "edit",
     iconName: "stop",
-    color: "#f0883e",
+    color: "var(--figma-warning)",
     description: "Stop for amending"
   },
   {
@@ -87,7 +87,7 @@ const REBASE_ACTIONS: ActionConfig[] = [
     label: "Squash",
     shortLabel: "squash",
     iconName: "code-merge",
-    color: "#a371f7",
+    color: "var(--figma-info)",
     description: "Meld into previous commit"
   },
   {
@@ -95,7 +95,7 @@ const REBASE_ACTIONS: ActionConfig[] = [
     label: "Fixup",
     shortLabel: "fixup",
     iconName: "turn-down-right",
-    color: "#db61a2",
+    color: "var(--figma-error)",
     description: "Like squash, discard message"
   },
   {
@@ -103,7 +103,7 @@ const REBASE_ACTIONS: ActionConfig[] = [
     label: "Drop",
     shortLabel: "drop",
     iconName: "trash",
-    color: "#f85149",
+    color: "var(--figma-error)",
     description: "Remove commit"
   }
 ];
@@ -799,10 +799,10 @@ export function InteractiveRebase(props: InteractiveRebaseProps) {
                     style={{
                       width: `${progressPercent()}%`,
                       background: rebaseState() === "paused-conflict"
-                        ? "#f85149"
+                        ? "var(--figma-error)"
                         : rebaseState() === "paused-edit"
-                          ? "#f0883e"
-                          : "#58a6ff"
+                          ? "var(--figma-warning)"
+                          : "var(--figma-info)"
                     }}
                   />
                 </div>
@@ -824,7 +824,7 @@ export function InteractiveRebase(props: InteractiveRebaseProps) {
                   {(file) => (
                     <span
                       class="text-xs px-2 py-1 rounded"
-                      style={{ background: "rgba(248, 81, 73, 0.2)", color: "#f85149" }}
+                      style={{ background: "rgba(248, 81, 73, 0.2)", color: "var(--figma-error)" }}
                     >
                       {file}
                     </span>
@@ -842,7 +842,7 @@ export function InteractiveRebase(props: InteractiveRebaseProps) {
           class="flex items-center gap-2 px-4 py-2 text-xs border-b"
           style={{
             background: "rgba(248, 81, 73, 0.1)",
-            color: "#f85149",
+            color: "var(--figma-error)",
             "border-color": "var(--border-weak)"
           }}
         >
@@ -943,7 +943,7 @@ export function InteractiveRebase(props: InteractiveRebaseProps) {
           <div class="flex items-center justify-between">
             <button
               class="flex items-center gap-2 px-4 py-2 rounded text-sm transition-colors hover:bg-red-500/20"
-              style={{ color: "#f85149" }}
+              style={{ color: "var(--figma-error)" }}
               onClick={abortRebase}
               disabled={rebaseState() === "aborting"}
             >

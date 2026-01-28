@@ -166,16 +166,16 @@ export function DebugConsole() {
     switch (type?.toLowerCase()) {
       case "method":
       case "function":
-        return "#a78bfa"; // Purple
+        return "var(--figma-info)"; // Purple
       case "variable":
-        return "#60a5fa"; // Blue
+        return "var(--figma-info)"; // Blue
       case "property":
       case "field":
-        return "#34d399"; // Green
+        return "var(--figma-success)"; // Green
       case "class":
-        return "#fbbf24"; // Yellow
+        return "var(--figma-warning)"; // Yellow
       case "keyword":
-        return "#f472b6"; // Pink
+        return "var(--figma-error)"; // Pink
       default:
         return "var(--text-weak)";
     }
@@ -281,11 +281,11 @@ export function DebugConsole() {
       case "stdout":
         return "var(--text-base)";
       case "stderr":
-        return "#ef4444";
+        return "var(--figma-error)";
       case "console":
-        return "#60a5fa";
+        return "var(--figma-info)";
       case "important":
-        return "#f59e0b";
+        return "var(--figma-warning)";
       default:
         return "var(--text-weak)";
     }
@@ -379,7 +379,7 @@ export function DebugConsole() {
               onChange={() => setShowStderr(!showStderr())}
               class="w-3 h-3"
             />
-            <span style={{ color: "#ef4444" }}>stderr</span>
+            <span style={{ color: "var(--figma-error)" }}>stderr</span>
           </label>
           <label class="flex items-center gap-1 cursor-pointer">
             <input
@@ -388,7 +388,7 @@ export function DebugConsole() {
               onChange={() => setShowConsole(!showConsole())}
               class="w-3 h-3"
             />
-            <span style={{ color: "#60a5fa" }}>console</span>
+            <span style={{ color: "var(--figma-info)" }}>console</span>
           </label>
         </div>
       </div>
@@ -524,7 +524,7 @@ export function DebugConsole() {
           class="flex items-center gap-2 px-2 py-1.5 border-t"
           style={{ "border-color": "var(--border-weak)" }}
         >
-          <span class="text-xs" style={{ color: "#60a5fa" }}>
+          <span class="text-xs" style={{ color: "var(--figma-info)" }}>
             {">"}</span>
           <input
             ref={inputRef}

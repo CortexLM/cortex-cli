@@ -50,41 +50,41 @@ interface AnsiStyle {
 }
 
 const ANSI_COLORS: Record<number, string> = {
-  30: "#1e1e2e", // Black
-  31: "#f38ba8", // Red
-  32: "#a6e3a1", // Green
-  33: "#f9e2af", // Yellow
-  34: "#89b4fa", // Blue
-  35: "#cba6f7", // Magenta
-  36: "#94e2d5", // Cyan
-  37: "#cdd6f4", // White
-  90: "#6c7086", // Bright Black
-  91: "#f38ba8", // Bright Red
-  92: "#a6e3a1", // Bright Green
-  93: "#f9e2af", // Bright Yellow
-  94: "#89b4fa", // Bright Blue
-  95: "#cba6f7", // Bright Magenta
-  96: "#94e2d5", // Bright Cyan
-  97: "#ffffff", // Bright White
+  30: "var(--figma-bg-primary)", // Black
+  31: "var(--figma-error)", // Red
+  32: "var(--figma-success)", // Green
+  33: "var(--figma-warning)", // Yellow
+  34: "var(--figma-info)", // Blue
+  35: "var(--figma-info)", // Magenta
+  36: "var(--figma-success)", // Cyan
+  37: "var(--figma-text-primary)", // White
+  90: "var(--figma-text-inactive)", // Bright Black
+  91: "var(--figma-error)", // Bright Red
+  92: "var(--figma-success)", // Bright Green
+  93: "var(--figma-warning)", // Bright Yellow
+  94: "var(--figma-info)", // Bright Blue
+  95: "var(--figma-info)", // Bright Magenta
+  96: "var(--figma-success)", // Bright Cyan
+  97: "var(--figma-text-primary)", // Bright White
 };
 
 const ANSI_BG_COLORS: Record<number, string> = {
-  40: "#1e1e2e",
-  41: "#f38ba8",
-  42: "#a6e3a1",
-  43: "#f9e2af",
-  44: "#89b4fa",
-  45: "#cba6f7",
-  46: "#94e2d5",
-  47: "#cdd6f4",
-  100: "#6c7086",
-  101: "#f38ba8",
-  102: "#a6e3a1",
-  103: "#f9e2af",
-  104: "#89b4fa",
-  105: "#cba6f7",
-  106: "#94e2d5",
-  107: "#ffffff",
+  40: "var(--figma-bg-primary)",
+  41: "var(--figma-error)",
+  42: "var(--figma-success)",
+  43: "var(--figma-warning)",
+  44: "var(--figma-info)",
+  45: "var(--figma-info)",
+  46: "var(--figma-success)",
+  47: "var(--figma-text-primary)",
+  100: "var(--figma-text-inactive)",
+  101: "var(--figma-error)",
+  102: "var(--figma-success)",
+  103: "var(--figma-warning)",
+  104: "var(--figma-info)",
+  105: "var(--figma-info)",
+  106: "var(--figma-success)",
+  107: "var(--figma-text-primary)",
 };
 
 function parseAnsi(text: string): AnsiSegment[] {
@@ -486,7 +486,7 @@ export function TerminalViewer(props: TerminalViewerProps) {
           }
           .terminal-output::-webkit-scrollbar-thumb {
             background: var(--vscode-scrollbarSlider-background);
-            border-radius: 4px;
+            border-radius: var(--figma-radius-sm);
           }
           .terminal-output::-webkit-scrollbar-thumb:hover {
             background: var(--vscode-scrollbarSlider-hoverBackground);

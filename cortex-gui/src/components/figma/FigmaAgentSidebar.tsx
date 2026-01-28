@@ -68,7 +68,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     "font-family": "'Inter', sans-serif",
     "font-size": "14px",
     "font-weight": "500",
-    color: "#ffffff",
+    color: "var(--figma-text-primary)",
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
@@ -98,9 +98,9 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     "font-size": "10px",
-    background: status === "running" ? "#b2ff22" : 
-                status === "error" ? "#ef4444" : 
-                status === "completed" ? "#22c55e" : "#1a1b1f",
+    background: status === "running" ? "var(--figma-accent-primary)" : 
+                status === "error" ? "var(--figma-error)" : 
+                status === "completed" ? "var(--figma-success)" : "var(--figma-bg-primary)",
     color: status === "running" || status === "completed" ? "#000" : "#fff",
   });
 
@@ -108,7 +108,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     flex: "1",
     "font-family": "'Inter', sans-serif",
     "font-size": "13px",
-    color: "#ffffff",
+    color: "var(--figma-text-primary)",
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
@@ -130,7 +130,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     padding: "6px 16px 6px 40px",
     cursor: "pointer",
     background: isSelected ? "rgba(178,255,34,0.15)" : "transparent",
-    "border-left": isSelected ? "2px solid #b2ff22" : "2px solid transparent",
+    "border-left": isSelected ? "2px solid var(--figma-accent-primary)" : "2px solid transparent",
     transition: "all 100ms",
   });
 
@@ -141,7 +141,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     "font-size": "10px",
-    color: status === "error" ? "#ef4444" : 
+    color: status === "error" ? "var(--figma-error)" : 
            status === "completed" ? "var(--figma-success)" : "var(--figma-text-inactive)",
   });
 
@@ -149,7 +149,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
     flex: "1",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
-    color: "#b0b0b0",
+    color: "var(--figma-text-secondary)",
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
@@ -158,7 +158,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
   const changesBadgeStyle = (): JSX.CSSProperties => ({
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "10px",
-    color: "#b2ff22",
+    color: "var(--figma-accent-primary)",
     background: "rgba(178,255,34,0.15)",
     padding: "1px 4px",
     "border-radius": "var(--figma-radius-sm)",
@@ -261,7 +261,7 @@ export const FigmaAgentSidebar: Component<FigmaAgentSidebarProps> = (props) => {
           style={newWorkspaceStyle()}
           onClick={props.onNewWorkspace}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLElement).style.color = "#ffffff";
+            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary)";
           }}
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLElement).style.color = "var(--figma-text-inactive)";

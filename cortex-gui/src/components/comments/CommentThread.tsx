@@ -55,16 +55,16 @@ function getInitials(name: string): string {
 
 function getAvatarColor(userId: string): string {
   const colors = [
-    "#f97316",
-    "#22c55e",
-    "#3b82f6",
-    "#a855f7",
-    "#ec4899",
-    "#14b8a6",
-    "#f59e0b",
-    "#ef4444",
-    "#06b6d4",
-    "#8b5cf6",
+    "var(--figma-warning)",
+    "var(--figma-success)",
+    "var(--figma-info)",
+    "var(--figma-info)",
+    "var(--figma-error)",
+    "var(--figma-info)",
+    "var(--figma-warning)",
+    "var(--figma-error)",
+    "var(--figma-info)",
+    "var(--figma-info)",
   ];
   const hash = userId.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return colors[hash % colors.length];

@@ -163,7 +163,7 @@ export function CanvasBackground(props: CanvasBackgroundProps) {
           <rect
             width="100%"
             height="100%"
-            fill="var(--jb-canvas, #18181a)"
+            fill="var(--jb-canvas, var(--figma-bg-secondary))"
           />
           
           {/* Grid pattern */}

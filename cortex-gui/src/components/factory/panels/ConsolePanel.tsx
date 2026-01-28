@@ -85,13 +85,13 @@ const LOG_LEVEL_OPTIONS = [
 ];
 
 const LOG_LEVEL_COLORS: Record<LogLevel, { bg: string; color: string; badge: "default" | "primary" | "success" | "warning" | "error" }> = {
-  DEBUG: { bg: "rgba(139, 139, 139, 0.1)", color: "#8B8B8B", badge: "default" },
-  INFO: { bg: "rgba(53, 116, 240, 0.1)", color: "#3574F0", badge: "primary" },
-  WARN: { bg: "rgba(233, 170, 70, 0.1)", color: "#E9AA46", badge: "warning" },
-  ERROR: { bg: "rgba(247, 84, 100, 0.1)", color: "#F75464", badge: "error" },
-  TOOL: { bg: "rgba(89, 168, 105, 0.1)", color: "#59A869", badge: "success" },
-  INTERCEPT: { bg: "rgba(157, 91, 210, 0.1)", color: "#9D5BD2", badge: "primary" },
-  DECISION: { bg: "rgba(204, 120, 50, 0.1)", color: "#CC7832", badge: "warning" },
+  DEBUG: { bg: "rgba(139, 139, 139, 0.1)", color: "var(--figma-text-inactive)", badge: "default" },
+  INFO: { bg: "rgba(53, 116, 240, 0.1)", color: "var(--figma-info)", badge: "primary" },
+  WARN: { bg: "rgba(233, 170, 70, 0.1)", color: "var(--figma-warning)", badge: "warning" },
+  ERROR: { bg: "rgba(247, 84, 100, 0.1)", color: "var(--figma-error)", badge: "error" },
+  TOOL: { bg: "rgba(89, 168, 105, 0.1)", color: "var(--figma-success)", badge: "success" },
+  INTERCEPT: { bg: "rgba(157, 91, 210, 0.1)", color: "var(--figma-info)", badge: "primary" },
+  DECISION: { bg: "rgba(204, 120, 50, 0.1)", color: "var(--figma-warning)", badge: "warning" },
 };
 
 // =============================================================================

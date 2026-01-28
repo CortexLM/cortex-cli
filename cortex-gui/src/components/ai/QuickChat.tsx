@@ -575,7 +575,7 @@ export function QuickChat() {
                             message.role === "user"
                               ? "white"
                               : isErrorMessage(message)
-                                ? "var(--error, #ef4444)"
+                                ? "var(--error, var(--figma-error))"
                                 : "var(--text-base)",
                         }}
                       >
@@ -762,7 +762,7 @@ export function QuickChat() {
                   style={{
                     "flex-shrink": "0",
                     background: "var(--cortex-error)",
-                    color: "#FFFFFF",
+                    color: "var(--figma-text-primary)",
                   }}
                 >
                   <Icon name="stop" style={{ width: "16px", height: "16px" }} />

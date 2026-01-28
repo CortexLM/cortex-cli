@@ -31,7 +31,7 @@ export interface BookmarksGutterProps {
 // Decoration Constants
 // ============================================================================
 
-const BOOKMARK_COLOR = "#4a9eff";  // Blue
+const BOOKMARK_COLOR = "var(--figma-info)";  // Blue
 const GUTTER_CLASS = "bookmark-gutter-marker";
 
 // ============================================================================
@@ -51,11 +51,11 @@ function injectStyles(): void {
       background: ${BOOKMARK_COLOR};
       width: 4px !important;
       margin-left: 3px;
-      border-radius: 2px;
+      border-radius: var(--figma-radius-sm);
       cursor: pointer;
     }
     .${GUTTER_CLASS}:hover {
-      background: #6bb3ff;
+      background: var(--figma-info);
     }
     .bookmark-gutter-clickable {
       cursor: pointer;

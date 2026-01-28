@@ -760,7 +760,7 @@ export const NotificationCenter: Component<NotificationCenterProps> = (props) =>
  *   padding: 12px 16px;
  *   background: var(--vscode-notifications-background);
  *   border: 1px solid var(--vscode-notifications-border);
- *   border-radius: 4px;
+ *   border-radius: var(--figma-radius-sm);
  *   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
  *   min-width: 320px;
  *   max-width: 450px;

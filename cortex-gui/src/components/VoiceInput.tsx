@@ -52,7 +52,7 @@ export function VoiceInput(props: VoiceInputProps) {
     if (state.isListening) {
       return {
         background: "rgba(239, 68, 68, 0.15)",
-        color: "#ef4444",
+        color: "var(--figma-error)",
         cursor: "pointer",
       };
     }
@@ -60,7 +60,7 @@ export function VoiceInput(props: VoiceInputProps) {
     if (state.isStarting) {
       return {
         background: "rgba(234, 179, 8, 0.15)",
-        color: "#eab308",
+        color: "var(--figma-warning)",
         cursor: "wait",
       };
     }
@@ -133,7 +133,7 @@ export function VoiceInput(props: VoiceInputProps) {
         class={`relative flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 ${pulseAnimation()} ${props.class || ""}`}
         style={{
           ...buttonStyle(),
-          "--tw-ring-color": state.isListening ? "#ef4444" : "var(--text-weak)",
+          "--tw-ring-color": state.isListening ? "var(--figma-error)" : "var(--text-weak)",
         }}
         title={
           !state.isSupported
@@ -183,7 +183,7 @@ export function VoiceInput(props: VoiceInputProps) {
       class={`rounded-lg border overflow-hidden transition-all duration-200 ${props.class || ""}`}
       style={{
         background: "var(--surface-base)",
-        "border-color": state.isListening ? "#ef4444" : state.error ? "#f59e0b" : "var(--border-base)",
+        "border-color": state.isListening ? "var(--figma-error)" : state.error ? "var(--figma-warning)" : "var(--border-base)",
         "box-shadow": state.isListening ? "0 0 0 2px rgba(239, 68, 68, 0.2)" : "none",
       }}
     >
@@ -202,7 +202,7 @@ export function VoiceInput(props: VoiceInputProps) {
           class={`relative flex items-center justify-center w-9 h-9 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 ${pulseAnimation()}`}
           style={{
             ...buttonStyle(),
-            "--tw-ring-color": state.isListening ? "#ef4444" : "var(--text-weak)",
+            "--tw-ring-color": state.isListening ? "var(--figma-error)" : "var(--text-weak)",
           }}
           title={
             !state.isSupported
@@ -242,7 +242,7 @@ export function VoiceInput(props: VoiceInputProps) {
                   </span>
                 }
               >
-                <span class="flex items-center gap-1.5 text-sm" style={{ color: "#f59e0b" }}>
+                <span class="flex items-center gap-1.5 text-sm" style={{ color: "var(--figma-warning)" }}>
                   <Icon name="circle-exclamation" class="w-4 h-4 shrink-0" />
                   <span class="truncate">{state.errorMessage}</span>
                 </span>
@@ -252,9 +252,9 @@ export function VoiceInput(props: VoiceInputProps) {
             <div class="flex items-center gap-2">
               <span
                 class="w-2 h-2 rounded-full animate-pulse"
-                style={{ background: "#ef4444" }}
+                style={{ background: "var(--figma-error)" }}
               />
-              <span class="text-sm" style={{ color: "#ef4444" }}>
+              <span class="text-sm" style={{ color: "var(--figma-error)" }}>
                 Listening...
               </span>
             </div>
@@ -310,7 +310,7 @@ export function VoiceInput(props: VoiceInputProps) {
         <div
           class="h-1 transition-all duration-75"
           style={{
-            background: `linear-gradient(to right, #ef4444 ${audioLevelWidth()}%, transparent ${audioLevelWidth()}%)`,
+            background: `linear-gradient(to right, var(--figma-error) ${audioLevelWidth()}%, transparent ${audioLevelWidth()}%)`,
           }}
         />
       </Show>
@@ -388,12 +388,12 @@ export function VoiceInput(props: VoiceInputProps) {
               class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1"
               style={{
                 background: hasTranscript()
-                  ? "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)"
+                  ? "linear-gradient(135deg, var(--figma-info) 0%, var(--figma-info) 100%)"
                   : "var(--surface-raised)",
                 color: hasTranscript() ? "white" : "var(--text-weaker)",
                 opacity: hasTranscript() ? "1" : "0.5",
                 cursor: hasTranscript() ? "pointer" : "not-allowed",
-                "--tw-ring-color": "#6366f1",
+                "--tw-ring-color": "var(--figma-info)",
                 "--tw-ring-offset-color": "var(--surface-raised)",
               }}
               title="Send to chat"
@@ -492,10 +492,10 @@ export function VoiceMicButton(props: {
         color: !state.isSupported
           ? "var(--text-disabled)"
           : state.isListening
-            ? "#ef4444"
+            ? "var(--figma-error)"
             : "var(--text-base)",
         cursor: !state.isSupported ? "not-allowed" : "pointer",
-        "--tw-ring-color": state.isListening ? "#ef4444" : "var(--text-weak)",
+        "--tw-ring-color": state.isListening ? "var(--figma-error)" : "var(--text-weak)",
       }}
       title={
         !state.isSupported
@@ -561,7 +561,7 @@ export function VoiceAudioLevel(props: { class?: string; height?: number }) {
         style={{
           width: `${Math.max(2, state.audioLevel * 100)}%`,
           background: state.isListening
-            ? `linear-gradient(90deg, #ef4444 0%, #f97316 ${state.audioLevel * 100}%)`
+            ? `linear-gradient(90deg, var(--figma-error) 0%, var(--figma-warning) ${state.audioLevel * 100}%)`
             : "var(--text-weaker)",
         }}
       />

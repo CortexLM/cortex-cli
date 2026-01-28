@@ -67,12 +67,12 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
     "min-height": local.multiline ? `${specs().height}px` : undefined,
     padding: `${local.multiline ? specs().padding : 0}px ${specs().padding}px`,
     background: isFocused()
-      ? "var(--figma-input-bg-focus, #262626)"
-      : "var(--figma-input-bg, #262626)",
+      ? "var(--figma-input-bg-focus, var(--figma-bg-hover))"
+      : "var(--figma-input-bg, var(--figma-bg-hover))",
     border: local.error
-      ? "1px solid var(--figma-input-border-error, #EF4444)"
+      ? "1px solid var(--figma-input-border-error, var(--figma-error))"
       : isFocused()
-      ? "1px solid var(--figma-input-border-focus, #BFFF00)"
+      ? "1px solid var(--figma-input-border-focus, var(--figma-accent-primary))"
       : "1px solid var(--figma-input-border, rgba(255,255,255,0.1))",
     "border-radius": "var(--figma-input-radius, 8px)",
     transition: "all var(--figma-transition-normal, 150ms ease)",
@@ -87,7 +87,7 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
     background: "transparent",
     border: "none",
     outline: "none",
-    color: "var(--figma-input-text, #FFFFFF)",
+    color: "var(--figma-input-text, var(--figma-text-primary))",
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": `${specs().fontSize}px`,
     "line-height": local.multiline ? "1.5" : "1",
@@ -96,7 +96,7 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
 
   const iconStyle = (clickable: boolean): JSX.CSSProperties => ({
     "flex-shrink": "0",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
     cursor: clickable ? "pointer" : "default",
     transition: "color var(--figma-transition-fast, 100ms ease)",
   });
@@ -176,11 +176,11 @@ export const FigmaInput: Component<FigmaInputProps> = (props) => {
 /**
  * FigmaPromptInput - Specialized chat prompt input matching Figma design
  * Figma node 1579:54517: x:432, y:559, 697×127px
- * - Card background: #262626 (visible dark card)
- * - Border-radius: 16px (rounded corners)
+ * - Card background: var(--figma-bg-hover) (visible dark card)
+ * - border-radius: var(--figma-radius-xl) (rounded corners)
  * - Placeholder: x:456, y:583, 259×14px
  * - Plus/Upload icons: x:456, y:642, 60×24px (24×24 icons)
- * - Send Button: x:1113, y:606, 32×32px (lime #BFFF00)
+ * - Send Button: x:1113, y:606, 32×32px (lime var(--figma-accent-primary))
  * - Model Selector: x:1113, y:670, 171×32px
  */
 export interface FigmaPromptInputProps {
@@ -216,7 +216,7 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     "style",
   ]);
 
-  // Container: Figma node 0:341 - #1a1b1f bg, border rgba(255,255,255,0.15), rounded 16px
+  // Container: Figma node 0:341 - var(--figma-bg-primary) bg, border rgba(255,255,255,0.15), rounded 16px
   const containerStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "flex-direction": "column",
@@ -245,13 +245,13 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     background: "transparent",
     border: "none",
     outline: "none",
-    color: "var(--figma-text-primary, #FFFFFF)",
+    color: "var(--figma-text-primary, var(--figma-text-primary))",
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "14px",
     "line-height": "14px",
   });
 
-  // Send button: Figma node 0:355 - 32×32px, #b2ff22 bg, rounded 16px
+  // Send button: Figma node 0:355 - 32×32px, var(--figma-accent-primary) bg, rounded 16px
   const sendButtonStyle = (): JSX.CSSProperties => ({
     width: "32px",
     height: "32px",
@@ -289,11 +289,11 @@ export const FigmaPromptInput: Component<FigmaPromptInputProps> = (props) => {
     background: "transparent",
     border: "none",
     cursor: "pointer",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
     transition: "color var(--figma-transition-fast, 100ms ease)",
   });
 
-  // Model selector: Figma node 0:352 - #747577 text, 14px
+  // Model selector: Figma node 0:352 - var(--figma-text-inactive) text, 14px
   const modelSelectorStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "align-items": "center",

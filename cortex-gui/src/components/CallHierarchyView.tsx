@@ -194,31 +194,31 @@ function getSymbolIcon(kind: CallHierarchySymbolKind): JSX.Element {
     case "module":
     case "namespace":
     case "package":
-      return <Icon name="box" size={16} class="flex-shrink-0" style={{ color: "#f97316" }} />;
+      return <Icon name="box" size={16} class="flex-shrink-0" style={{ color: "var(--figma-warning)" }} />;
     case "class":
     case "struct":
-      return <Icon name="box" size={16} class="flex-shrink-0" style={{ color: "#f59e0b" }} />;
+      return <Icon name="box" size={16} class="flex-shrink-0" style={{ color: "var(--figma-warning)" }} />;
     case "method":
     case "constructor":
-      return <Icon name="code" size={16} class="flex-shrink-0" style={{ color: "#8b5cf6" }} />;
+      return <Icon name="code" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
     case "property":
     case "field":
-      return <Icon name="key" size={16} class="flex-shrink-0" style={{ color: "#06b6d4" }} />;
+      return <Icon name="key" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
     case "enum":
     case "enumMember":
-      return <Icon name="hashtag" size={16} class="flex-shrink-0" style={{ color: "#ec4899" }} />;
+      return <Icon name="hashtag" size={16} class="flex-shrink-0" style={{ color: "var(--figma-error)" }} />;
     case "interface":
-      return <Icon name="font" size={16} class="flex-shrink-0" style={{ color: "#22c55e" }} />;
+      return <Icon name="font" size={16} class="flex-shrink-0" style={{ color: "var(--figma-success)" }} />;
     case "function":
-      return <Icon name="bolt" size={16} class="flex-shrink-0" style={{ color: "#a855f7" }} />;
+      return <Icon name="bolt" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
     case "variable":
-      return <Icon name="anchor" size={16} class="flex-shrink-0" style={{ color: "#3b82f6" }} />;
+      return <Icon name="anchor" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
     case "constant":
-      return <Icon name="database" size={16} class="flex-shrink-0" style={{ color: "#0ea5e9" }} />;
+      return <Icon name="database" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
     case "typeParameter":
-      return <Icon name="font" size={16} class="flex-shrink-0" style={{ color: "#14b8a6" }} />;
+      return <Icon name="font" size={16} class="flex-shrink-0" style={{ color: "var(--figma-info)" }} />;
     case "event":
-      return <Icon name="code-merge" size={16} class="flex-shrink-0" style={{ color: "#eab308" }} />;
+      return <Icon name="code-merge" size={16} class="flex-shrink-0" style={{ color: "var(--figma-warning)" }} />;
     default:
       return <Icon name="code" size={16} class="flex-shrink-0" style={{ color: "var(--text-weak)" }} />;
   }
@@ -1478,7 +1478,7 @@ export function CallHierarchyView(props: CallHierarchyViewProps) {
 
               <Show when={error()}>
                 <div class="flex flex-col items-center justify-center py-12 gap-2">
-                  <span class="text-sm" style={{ color: "var(--text-error, #ef4444)" }}>
+                  <span class="text-sm" style={{ color: "var(--text-error, var(--figma-error))" }}>
                     {error()}
                   </span>
                   <button

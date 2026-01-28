@@ -92,12 +92,12 @@ export function TerminalFind(props: TerminalFindProps) {
     regex: useRegex(),
     incremental: true,
     decorations: {
-      matchBackground: "#5ac2fe44",
-      matchBorder: "#5ac2fe88",
-      matchOverviewRuler: "#5ac2fe",
-      activeMatchBackground: "#ea570166",
-      activeMatchBorder: "#ea5701",
-      activeMatchColorOverviewRuler: "#ea5701",
+      matchBackground: "var(--figma-info)44",
+      matchBorder: "var(--figma-info)88",
+      matchOverviewRuler: "var(--figma-info)",
+      activeMatchBackground: "var(--figma-warning)66",
+      activeMatchBorder: "var(--figma-warning)",
+      activeMatchColorOverviewRuler: "var(--figma-warning)",
     },
   });
 

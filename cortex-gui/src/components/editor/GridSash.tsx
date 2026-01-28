@@ -138,8 +138,8 @@ export const GridSash: Component<GridSashProps> = (props) => {
       width: isVertical() ? `${sashSize()}px` : "100%",
       height: isVertical() ? "100%" : `${sashSize()}px`,
       background: active
-        ? "var(--accent, #007acc)"
-        : "var(--border-subtle, var(--jb-border-default, #3c3c3c))",
+        ? "var(--accent, var(--figma-info))"
+        : "var(--border-subtle, var(--jb-border-default, var(--figma-bg-hover)))",
       transition: isDragging() ? "none" : "background 150ms ease",
       "pointer-events": "none",
     };

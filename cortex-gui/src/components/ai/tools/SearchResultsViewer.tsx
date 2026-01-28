@@ -481,7 +481,7 @@ export function SearchResultsViewer(props: SearchResultsViewerProps) {
           }
           .search-results-list::-webkit-scrollbar-thumb {
             background: var(--vscode-scrollbarSlider-background);
-            border-radius: 4px;
+            border-radius: var(--figma-radius-sm);
           }
         `}</style>
       </div>

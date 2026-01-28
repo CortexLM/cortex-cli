@@ -62,11 +62,11 @@ export function TaskStatusBarItem() {
   const statusColor = createMemo(() => {
     switch (primaryStatus()) {
       case "running":
-        return "#3b82f6";
+        return "var(--figma-info)";
       case "compiling":
-        return "#f59e0b";
+        return "var(--figma-warning)";
       case "watching":
-        return "#22c55e";
+        return "var(--figma-success)";
       default:
         return "var(--text-weak)";
     }
@@ -225,7 +225,7 @@ function RunningTaskItem(props: RunningTaskItemProps) {
     <div
       class="flex items-center gap-2 px-3 py-2 hover:bg-[var(--surface-hover)] group"
     >
-      <Icon name="spinner" class="w-3.5 h-3.5 animate-spin shrink-0" style={{ color: "#3b82f6" }} />
+      <Icon name="spinner" class="w-3.5 h-3.5 animate-spin shrink-0" style={{ color: "var(--figma-info)" }} />
 
       <div class="flex-1 min-w-0">
         <div class="text-xs truncate" style={{ color: "var(--text-base)" }}>
@@ -261,11 +261,11 @@ function BackgroundTaskItem(props: BackgroundTaskItemProps) {
   const getStatusIcon = () => {
     switch (props.run.backgroundStatus) {
       case "watching":
-        return <Icon name="eye" class="w-3.5 h-3.5" style={{ color: "#22c55e" }} />;
+        return <Icon name="eye" class="w-3.5 h-3.5" style={{ color: "var(--figma-success)" }} />;
       case "compiling":
-        return <Icon name="spinner" class="w-3.5 h-3.5 animate-spin" style={{ color: "#f59e0b" }} />;
+        return <Icon name="spinner" class="w-3.5 h-3.5 animate-spin" style={{ color: "var(--figma-warning)" }} />;
       case "error":
-        return <Icon name="xmark" class="w-3.5 h-3.5" style={{ color: "#ef4444" }} />;
+        return <Icon name="xmark" class="w-3.5 h-3.5" style={{ color: "var(--figma-error)" }} />;
       default:
         return <Icon name="eye" class="w-3.5 h-3.5" style={{ color: "var(--text-weak)" }} />;
     }
@@ -337,10 +337,10 @@ export function TaskStatusBarCompact() {
       title={`${totalCount()} task(s) active`}
     >
       <Show when={runningCount() > 0 || isCompiling()}>
-        <Icon name="spinner" class="w-3 h-3 animate-spin" style={{ color: isCompiling() ? "#f59e0b" : "#3b82f6" }} />
+        <Icon name="spinner" class="w-3 h-3 animate-spin" style={{ color: isCompiling() ? "var(--figma-warning)" : "var(--figma-info)" }} />
       </Show>
       <Show when={runningCount() === 0 && backgroundCount() > 0 && !isCompiling()}>
-        <Icon name="eye" class="w-3 h-3" style={{ color: "#22c55e" }} />
+        <Icon name="eye" class="w-3 h-3" style={{ color: "var(--figma-success)" }} />
       </Show>
       <span class="text-[10px]" style={{ color: "var(--text-weak)" }}>
         {totalCount()}

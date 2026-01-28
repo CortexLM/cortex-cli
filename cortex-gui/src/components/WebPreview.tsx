@@ -43,7 +43,7 @@ export function WebPreview() {
               class="flex items-center gap-2 px-2 py-1 rounded transition-colors hover:bg-[var(--surface-raised)]"
               style={{ color: "var(--text-base)" }}
             >
-              <Icon name="globe" class="w-3.5 h-3.5" style={{ color: "#22c55e" }} />
+              <Icon name="globe" class="w-3.5 h-3.5" style={{ color: "var(--figma-success)" }} />
               <span class="text-xs font-mono">{state.activeServer!.url}</span>
               <Show when={state.servers.length > 1}>
                 <Icon name="chevron-down" class="w-3 h-3" style={{ color: "var(--text-weaker)" }} />
@@ -75,7 +75,7 @@ export function WebPreview() {
                       <Icon 
                         name="globe"
                         class="w-3.5 h-3.5" 
-                        style={{ color: server.port === state.activeServer?.port ? "#22c55e" : "var(--text-weaker)" }} 
+                        style={{ color: server.port === state.activeServer?.port ? "var(--figma-success)" : "var(--text-weaker)" }} 
                       />
                       <span class="text-xs font-mono">{server.url}</span>
                     </button>

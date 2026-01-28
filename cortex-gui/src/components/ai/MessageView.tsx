@@ -9,17 +9,17 @@ import { tokens } from "@/design-system/tokens";
 // New Color Palette
 // ============================================================================
 const palette = {
-  canvas: "#404258",
-  panel: "#474E68",
-  inputCard: "#50577A",
+  canvas: "var(--figma-bg-hover)",
+  panel: "var(--figma-bg-active)",
+  inputCard: "var(--figma-bg-active)",
   border: "rgba(107, 114, 142, 0.4)",
   borderSubtle: "rgba(107, 114, 142, 0.3)",
-  textTitle: "#FFFFFF",
-  textBody: "#E1E1E6",
-  textMuted: "#8E92A4",
-  accent: "#7C85A8",
-  outputBg: "#404258",
-  outputText: "#B8BCC8",
+  textTitle: "var(--figma-text-primary)",
+  textBody: "var(--figma-text-primary)",
+  textMuted: "var(--figma-text-inactive)",
+  accent: "var(--figma-text-inactive)",
+  outputBg: "var(--figma-bg-hover)",
+  outputText: "var(--figma-text-secondary)",
 };
 
 // ============================================================================
@@ -31,7 +31,7 @@ function getSnakeDelay(index: number): number {
 }
 
 function NeonGridLoader() {
-  const neonColor = "#00D9FF";
+  const neonColor = "var(--figma-info)";
   const glowColor = "rgba(0, 217, 255, 0.6)";
   
   return (
@@ -360,9 +360,9 @@ const toolHeaderStyle: JSX.CSSProperties = {
 
 // Tool status styles
 const statusStyles = {
-  running: { color: "#7C85A8" },
-  completed: { color: "#22C55E" },
-  error: { color: "#EF4444" },
+  running: { color: "var(--figma-text-inactive)" },
+  completed: { color: "var(--figma-success)" },
+  error: { color: "var(--figma-error)" },
 };
 
 // Tool output style

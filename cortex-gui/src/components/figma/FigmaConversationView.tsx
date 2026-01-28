@@ -155,7 +155,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     "font-family": "'Inter', sans-serif",
     "font-size": "14px",
     "line-height": "1.6",
-    color: "#e0e0e0",
+    color: "var(--figma-text-primary)",
     "white-space": "pre-wrap",
   });
 
@@ -185,7 +185,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
     "line-height": "1.5",
-    color: "#e0e0e0",
+    color: "var(--figma-text-primary)",
     "white-space": "pre",
   });
 

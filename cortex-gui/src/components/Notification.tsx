@@ -30,8 +30,8 @@ const ICON_COLORS: Record<NotificationVariant, string> = {
   warning: "var(--cortex-warning)",
   success: "var(--cortex-success)",
   update_available: "var(--jb-border-focus)",
-  collaboration_invite: "#8b5cf6",
-  mention: "#06b6d4",
+  collaboration_invite: "var(--figma-info)",
+  mention: "var(--figma-info)",
   build_result: "var(--jb-text-body-color)",
   info: "var(--jb-border-focus)",
 };

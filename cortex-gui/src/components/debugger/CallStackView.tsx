@@ -320,7 +320,7 @@ export function CallStackView() {
                         <span 
                           class="label shrink-0" 
                           style={{ 
-                            color: "#dcdcaa",
+                            color: "var(--figma-syntax-function)",
                             flex: "1",
                             "flex-shrink": "0",
                             "min-width": "fit-content",

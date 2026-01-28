@@ -90,7 +90,7 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
     style.id = "breakpoint-gutter-styles";
     style.textContent = `
       .breakpoint-glyph {
-        background: #ef4444;
+        background: var(--figma-error);
         border-radius: 50%;
         width: 10px !important;
         height: 10px !important;
@@ -99,7 +99,7 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
         cursor: pointer;
       }
       .breakpoint-glyph-unverified {
-        background: #6b7280;
+        background: var(--figma-text-inactive);
         border-radius: 50%;
         width: 10px !important;
         height: 10px !important;
@@ -108,7 +108,7 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
         cursor: pointer;
       }
       .breakpoint-glyph-conditional {
-        background: #f59e0b;
+        background: var(--figma-warning);
         border-radius: 50%;
         width: 10px !important;
         height: 10px !important;
@@ -118,7 +118,7 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
       }
       .breakpoint-glyph-disabled {
         background: transparent;
-        border: 2px solid #6b7280;
+        border: 2px solid var(--figma-text-inactive);
         border-radius: 50%;
         width: 8px !important;
         height: 8px !important;
@@ -128,8 +128,8 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
         opacity: 0.6;
       }
       .breakpoint-glyph-logpoint {
-        background: #60a5fa;
-        border-radius: 2px;
+        background: var(--figma-info);
+        border-radius: var(--figma-radius-sm);
         width: 10px !important;
         height: 10px !important;
         margin-left: 5px;
@@ -142,7 +142,7 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
       .current-line-glyph {
         width: 0;
         height: 0;
-        border-left: 8px solid #f59e0b;
+        border-left: 8px solid var(--figma-warning);
         border-top: 5px solid transparent;
         border-bottom: 5px solid transparent;
         margin-left: 4px;
@@ -154,8 +154,8 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
         width: 0;
         height: 0;
         border: 5px solid transparent;
-        border-left-color: #ef4444;
-        border-right-color: #ef4444;
+        border-left-color: var(--figma-error);
+        border-right-color: var(--figma-error);
         cursor: pointer;
         position: relative;
         margin: 0 2px;
@@ -166,21 +166,21 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
         display: none;
       }
       .inline-breakpoint-marker-unverified {
-        border-left-color: #6b7280;
-        border-right-color: #6b7280;
+        border-left-color: var(--figma-text-inactive);
+        border-right-color: var(--figma-text-inactive);
       }
       .inline-breakpoint-marker-conditional {
-        border-left-color: #f59e0b;
-        border-right-color: #f59e0b;
+        border-left-color: var(--figma-warning);
+        border-right-color: var(--figma-warning);
       }
       .inline-breakpoint-marker-disabled {
-        border-left-color: #6b728060;
-        border-right-color: #6b728060;
+        border-left-color: var(--figma-text-inactive)60;
+        border-right-color: var(--figma-text-inactive)60;
         opacity: 0.6;
       }
       /* Before decorator style for inline breakpoints */
       .inline-breakpoint-decoration {
-        color: #ef4444 !important;
+        color: var(--figma-error) !important;
         cursor: pointer;
       }
       .inline-breakpoint-decoration::before {
@@ -189,13 +189,13 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
         margin-right: 2px;
       }
       .inline-breakpoint-decoration-unverified {
-        color: #6b7280 !important;
+        color: var(--figma-text-inactive) !important;
       }
       .inline-breakpoint-decoration-conditional {
-        color: #f59e0b !important;
+        color: var(--figma-warning) !important;
       }
       .inline-breakpoint-decoration-disabled {
-        color: #6b7280 !important;
+        color: var(--figma-text-inactive) !important;
         opacity: 0.6;
       }
     `;
@@ -582,14 +582,14 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
               </button>
               <button
                 class="w-full px-3 py-1.5 text-left text-xs hover:bg-[var(--surface-sunken)] transition-colors"
-                style={{ color: "#ef4444" }}
+                style={{ color: "var(--figma-error)" }}
                 onClick={handleAddInlineBreakpoint}
               >
                 Add Inline Breakpoint
               </button>
               <button
                 class="w-full px-3 py-1.5 text-left text-xs hover:bg-[var(--surface-sunken)] transition-colors"
-                style={{ color: "#60a5fa" }}
+                style={{ color: "var(--figma-info)" }}
                 onClick={handleAddLogpoint}
               >
                 Add Logpoint...
@@ -605,14 +605,14 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
               </button>
               <button
                 class="w-full px-3 py-1.5 text-left text-xs hover:bg-[var(--surface-sunken)] transition-colors"
-                style={{ color: "#ef4444" }}
+                style={{ color: "var(--figma-error)" }}
                 onClick={handleAddInlineBreakpoint}
               >
                 Add Inline Breakpoint
               </button>
               <button
                 class="w-full px-3 py-1.5 text-left text-xs hover:bg-[var(--surface-sunken)] transition-colors"
-                style={{ color: "#60a5fa" }}
+                style={{ color: "var(--figma-info)" }}
                 onClick={handleConvertToLogpoint}
               >
                 Convert to Logpoint...
@@ -630,7 +630,7 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
             <Show when={contextMenu().hasLogpoint}>
               <button
                 class="w-full px-3 py-1.5 text-left text-xs hover:bg-[var(--surface-sunken)] transition-colors"
-                style={{ color: "#60a5fa" }}
+                style={{ color: "var(--figma-info)" }}
                 onClick={handleEditLogpoint}
               >
                 Edit Logpoint...
@@ -663,7 +663,7 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
               left: `${logpointEdit().x}px`,
               top: `${logpointEdit().y}px`,
               background: "var(--surface-raised)",
-              border: "1px solid #60a5fa",
+              border: "1px solid var(--figma-info)",
               "min-width": "300px",
             }}
             onClick={(e) => e.stopPropagation()}
@@ -702,7 +702,7 @@ export function useBreakpointGutter(props: BreakpointGutterProps) {
               <button
                 onClick={handleSaveLogpoint}
                 class="px-3 py-1 text-xs rounded"
-                style={{ background: "#60a5fa", color: "white" }}
+                style={{ background: "var(--figma-info)", color: "white" }}
               >
                 {logpointEdit().isNew ? "Add" : "Save"}
               </button>
@@ -794,7 +794,7 @@ export function useInlineVariables(
     style.id = "inline-debug-value-styles";
     style.textContent = `
       .inline-debug-value {
-        color: #9ca3af;
+        color: var(--figma-text-inactive);
         font-style: italic;
         margin-left: 8px;
         opacity: 0.8;

@@ -150,18 +150,18 @@ async function initMonaco(): Promise<typeof Monaco> {
     ],
     colors: {
       "editor.background": "var(--ui-panel-bg)",
-      "editor.foreground": "#d4d4d4",
-      "editor.lineHighlightBackground": "#2a2d32",
-      "editor.selectionBackground": "#264f78",
-      "editor.inactiveSelectionBackground": "#3a3d41",
-      "editorCursor.foreground": "#aeafad",
-      "editorLineNumber.foreground": "#5a5a5a",
-      "editorLineNumber.activeForeground": "#c6c6c6",
-      "editorIndentGuide.background1": "#404040",
-      "editorIndentGuide.activeBackground1": "#707070",
-      "editor.selectionHighlightBackground": "#add6ff26",
-      "editorBracketMatch.background": "#0064001a",
-      "editorBracketMatch.border": "#888888",
+      "editor.foreground": "var(--figma-text-primary)",
+      "editor.lineHighlightBackground": "var(--figma-bg-hover)",
+      "editor.selectionBackground": "var(--figma-info-bg)",
+      "editor.inactiveSelectionBackground": "var(--figma-bg-hover)",
+      "editorCursor.foreground": "var(--figma-text-secondary)",
+      "editorLineNumber.foreground": "var(--figma-bg-active)",
+      "editorLineNumber.activeForeground": "var(--figma-text-primary)",
+      "editorIndentGuide.background1": "var(--figma-bg-active)",
+      "editorIndentGuide.activeBackground1": "var(--figma-text-inactive)",
+      "editor.selectionHighlightBackground": "var(--figma-info)26",
+      "editorBracketMatch.background": "var(--figma-success)1a",
+      "editorBracketMatch.border": "var(--figma-text-inactive)",
     },
   });
 
@@ -356,7 +356,7 @@ function ErrorOutput(props: { name: string; message: string; traceback: string[]
         <pre
           class="font-mono text-code-sm"
           style={{
-            color: "#fca5a5",
+            color: "var(--figma-error)",
             margin: 0,
             "white-space": "pre-wrap",
             "word-break": "break-all",

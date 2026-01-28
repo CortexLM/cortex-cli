@@ -396,7 +396,7 @@ function StickyHeaderItem(props: StickyHeaderItemProps): JSX.Element {
         >
           <div
             class="w-2 h-2 rounded-full animate-pulse"
-            style={{ background: "#22c55e" }}
+            style={{ background: "var(--figma-success)" }}
           />
         </Show>
       </div>
@@ -405,7 +405,7 @@ function StickyHeaderItem(props: StickyHeaderItemProps): JSX.Element {
       <div class="flex-1 min-w-0 flex items-center gap-2">
         <span
           class="text-xs font-mono truncate"
-          style={{ color: props.isRunning ? "#22c55e" : "var(--text-base)" }}
+          style={{ color: props.isRunning ? "var(--figma-success)" : "var(--text-base)" }}
           title={props.command.command}
         >
           {truncateCommand(props.command.command, 80)}
@@ -416,7 +416,7 @@ function StickyHeaderItem(props: StickyHeaderItemProps): JSX.Element {
             class="shrink-0 text-[10px] px-1.5 py-0.5 rounded"
             style={{
               background: "rgba(34, 197, 94, 0.2)",
-              color: "#22c55e",
+              color: "var(--figma-success)",
             }}
           >
             running

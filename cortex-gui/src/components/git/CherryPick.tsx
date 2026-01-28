@@ -531,8 +531,8 @@ export function CherryPick(props: CherryPickProps) {
                     style={{
                       width: `${progressPercent()}%`,
                       background: cherryPickState() === "paused-conflict"
-                        ? "#f85149"
-                        : "#58a6ff"
+                        ? "var(--figma-error)"
+                        : "var(--figma-info)"
                     }}
                   />
                 </div>
@@ -554,7 +554,7 @@ export function CherryPick(props: CherryPickProps) {
                   {(file) => (
                     <span
                       class="text-xs px-2 py-1 rounded"
-                      style={{ background: "rgba(248, 81, 73, 0.2)", color: "#f85149" }}
+                      style={{ background: "rgba(248, 81, 73, 0.2)", color: "var(--figma-error)" }}
                     >
                       {file}
                     </span>
@@ -572,7 +572,7 @@ export function CherryPick(props: CherryPickProps) {
           class="flex items-center gap-2 px-4 py-2 text-xs border-b"
           style={{
             background: "rgba(248, 81, 73, 0.1)",
-            color: "#f85149",
+            color: "var(--figma-error)",
             "border-color": "var(--border-weak)"
           }}
         >
@@ -656,7 +656,7 @@ export function CherryPick(props: CherryPickProps) {
                           }}
                           disabled={branch.isCurrent}
                         >
-                          <Icon name="code-branch" class="w-4 h-4 shrink-0" style={{ color: branch.isRemote ? "#a371f7" : "var(--text-weak)" }} />
+                          <Icon name="code-branch" class="w-4 h-4 shrink-0" style={{ color: branch.isRemote ? "var(--figma-info)" : "var(--text-weak)" }} />
                           <span class="flex-1 truncate text-sm" style={{ color: "var(--text-base)" }}>
                             {branch.name}
                           </span>
@@ -968,11 +968,11 @@ export function CherryPick(props: CherryPickProps) {
 
                     {/* Stats */}
                     <div class="flex items-center gap-3 text-xs">
-                      <span class="flex items-center gap-1" style={{ color: "#3fb950" }}>
+                      <span class="flex items-center gap-1" style={{ color: "var(--figma-success)" }}>
                         <Icon name="plus" class="w-3 h-3" />
                         {previewCommit()!.additions}
                       </span>
-                      <span class="flex items-center gap-1" style={{ color: "#f85149" }}>
+                      <span class="flex items-center gap-1" style={{ color: "var(--figma-error)" }}>
                         <Icon name="minus" class="w-3 h-3" />
                         {previewCommit()!.deletions}
                       </span>
@@ -1006,9 +1006,9 @@ export function CherryPick(props: CherryPickProps) {
                                 <span
                                   class="inline-block w-2 h-2 rounded-full mr-2"
                                   style={{
-                                    background: file.status === "A" ? "#3fb950" :
-                                               file.status === "D" ? "#f85149" :
-                                               file.status === "M" ? "#58a6ff" : "var(--text-weak)"
+                                    background: file.status === "A" ? "var(--figma-success)" :
+                                               file.status === "D" ? "var(--figma-error)" :
+                                               file.status === "M" ? "var(--figma-info)" : "var(--text-weak)"
                                   }}
                                 />
                                 {file.path.split("/").pop()}
@@ -1068,7 +1068,7 @@ export function CherryPick(props: CherryPickProps) {
           <div class="flex items-center justify-between">
             <button
               class="flex items-center gap-2 px-4 py-2 rounded text-sm transition-colors hover:bg-red-500/20"
-              style={{ color: "#f85149" }}
+              style={{ color: "var(--figma-error)" }}
               onClick={abortCherryPick}
               disabled={cherryPickState() === "aborting"}
             >

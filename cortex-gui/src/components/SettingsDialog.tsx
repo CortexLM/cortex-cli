@@ -690,7 +690,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     "font-size": "var(--jb-text-muted-size)",
                     "font-weight": "500",
                     opacity: hasWorkspace() ? "1" : "0.5",
-                    background: settingsScope() === "workspace" ? "#9333ea" : "transparent",
+                    background: settingsScope() === "workspace" ? "var(--figma-info)" : "transparent",
                     color: settingsScope() === "workspace" ? "#fff" : "var(--jb-text-muted-color)",
                   }}
                   title={hasWorkspace() 
@@ -714,7 +714,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       "border-radius": "var(--jb-radius-sm)",
                       "font-size": "var(--jb-text-muted-size)",
                       "font-weight": "500",
-                      background: settingsScope() === "folder" ? "#059669" : "transparent",
+                      background: settingsScope() === "folder" ? "var(--figma-success)" : "transparent",
                       color: settingsScope() === "folder" ? "#fff" : "var(--jb-text-muted-color)",
                     }}
                     title="Folder Settings ({folder}/.cortex/settings.json)"
@@ -737,7 +737,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     padding: "4px 12px",
                     "font-size": "var(--jb-text-muted-size)",
                     "font-weight": "500",
-                    color: "#10b981",
+                    color: "var(--figma-success)",
                   }}
                 >
                   <For each={workspaceFolders()}>
@@ -807,7 +807,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 icon={showJsonView() ? <Icon name="gear" style={{ width: "14px", height: "14px" }} /> : <Icon name="file-lines" style={{ width: "14px", height: "14px" }} />}
                 style={showJsonView() ? {
                   background: "rgba(234, 179, 8, 0.2)",
-                  color: "#eab308",
+                  color: "var(--figma-warning)",
                   border: "1px solid rgba(234, 179, 8, 0.3)",
                 } : {}}
                 title={showJsonView() ? "Switch to GUI Settings" : "Open Settings (JSON)"}
@@ -860,8 +860,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
               "border-bottom": "1px solid rgba(16, 185, 129, 0.2)",
             }}>
               <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-                <Icon name="folder" style={{ width: "12px", height: "12px", color: "#10b981" }} />
-                <Text size="xs" style={{ color: "#10b981" }}>
+                <Icon name="folder" style={{ width: "12px", height: "12px", color: "var(--figma-success)" }} />
+                <Text size="xs" style={{ color: "var(--figma-success)" }}>
                   Editing folder settings for <strong>{workspaceFolders().find(f => f.path === selectedFolder())?.name || selectedFolder()}</strong>
                 </Text>
                 <Text size="xs" style={{ color: "rgba(16, 185, 129, 0.6)" }}>
@@ -918,7 +918,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     "font-weight": "500",
                     "justify-content": "flex-start",
                     background: showModifiedOnly() ? "rgba(234, 179, 8, 0.2)" : "transparent",
-                    color: showModifiedOnly() ? "#eab308" : "var(--jb-text-muted-color)",
+                    color: showModifiedOnly() ? "var(--figma-warning)" : "var(--jb-text-muted-color)",
                     border: showModifiedOnly() ? "1px solid rgba(234, 179, 8, 0.3)" : "1px solid transparent",
                   }}
                   title={showModifiedOnly() ? "Show all settings" : "Show only modified settings"}
@@ -930,7 +930,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       size="sm" 
                       style={showModifiedOnly() ? {
                         background: "rgba(234, 179, 8, 0.3)",
-                        color: "#fde047",
+                        color: "var(--figma-warning)",
                       } : {}}
                     >
                       {totalModifiedCount()}
@@ -1096,7 +1096,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       </Show>
                       <Show when={isMultiRoot()}>
                         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-                          <Text size="xs" style={{ width: "64px", color: "#10b981" }}>Folder:</Text>
+                          <Text size="xs" style={{ width: "64px", color: "var(--figma-success)" }}>Folder:</Text>
                           <Text size="xs" style={{ color: "var(--jb-text-muted-color)", opacity: "0.8", "font-family": "monospace" }}>{"{folder}"}/.cortex/settings.json</Text>
                         </div>
                       </Show>

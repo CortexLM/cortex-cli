@@ -68,7 +68,7 @@ export function Checkbox(props: CheckboxProps) {
       : hovered() && !local.disabled
         ? "var(--surface-hover)"
         : "transparent",
-    color: "#FFFFFF",
+    color: "var(--figma-text-primary)",
     "flex-shrink": "0",
     transition: "background 150ms ease, border 150ms ease",
     "box-shadow": focused() ? "0 0 0 2px var(--accent-muted)" : "none",

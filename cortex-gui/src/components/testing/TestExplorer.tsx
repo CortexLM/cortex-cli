@@ -101,13 +101,13 @@ function getStatusIcon(status: TestStatus, size: string = "w-3.5 h-3.5") {
 export function getStatusColor(status: TestStatus): string {
   switch (status) {
     case "passed":
-      return "#4ade80";
+      return "var(--figma-success)";
     case "failed":
-      return "#f87171";
+      return "var(--figma-error)";
     case "skipped":
-      return "#fbbf24";
+      return "var(--figma-warning)";
     case "running":
-      return "#60a5fa";
+      return "var(--figma-info)";
     case "pending":
     default:
       return "var(--text-weaker)";
@@ -1254,7 +1254,7 @@ export function TestExplorer(props: TestExplorerProps) {
           justify-content: center;
           width: 22px;
           height: 22px;
-          border-radius: 4px;
+          border-radius: var(--figma-radius-sm);
           color: var(--text-weak);
           background: transparent;
           border: none;
@@ -1278,50 +1278,50 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-action--danger {
-          color: #f87171;
+          color: var(--figma-error);
         }
 
         .test-explorer-action--danger:hover {
           background: rgba(248, 113, 113, 0.15);
-          color: #f87171;
+          color: var(--figma-error);
         }
 
         .test-explorer-action--warning {
-          color: #fbbf24;
+          color: var(--figma-warning);
         }
 
         .test-explorer-action--warning:hover {
           background: rgba(251, 191, 36, 0.15);
-          color: #fbbf24;
+          color: var(--figma-warning);
         }
 
         .test-explorer-action--watch {
-          color: #3b82f6;
+          color: var(--figma-info);
           animation: watch-pulse 2s ease-in-out infinite;
         }
 
         .test-explorer-action--watch:hover {
           background: rgba(59, 130, 246, 0.15);
-          color: #3b82f6;
+          color: var(--figma-info);
         }
 
         .test-explorer-action--continuous {
-          color: #22c55e;
+          color: var(--figma-success);
           animation: continuous-pulse 2s ease-in-out infinite;
         }
 
         .test-explorer-action--continuous:hover {
           background: rgba(34, 197, 94, 0.15);
-          color: #22c55e;
+          color: var(--figma-success);
         }
 
         .test-explorer-action--coverage {
-          color: #a855f7;
+          color: var(--figma-info);
         }
 
         .test-explorer-action--coverage:hover {
           background: rgba(168, 85, 247, 0.15);
-          color: #a855f7;
+          color: var(--figma-info);
         }
 
         @keyframes continuous-pulse {
@@ -1374,7 +1374,7 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-watch-bar .test-explorer-status-indicator {
-          color: #3b82f6;
+          color: var(--figma-info);
         }
 
         .test-explorer-watch-bar .test-explorer-status-indicator svg {
@@ -1382,7 +1382,7 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-continuous-bar .test-explorer-status-indicator {
-          color: #22c55e;
+          color: var(--figma-success);
         }
 
         .test-explorer-continuous-bar .test-explorer-status-indicator svg {
@@ -1390,7 +1390,7 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-coverage-bar .test-explorer-status-indicator {
-          color: #a855f7;
+          color: var(--figma-info);
         }
 
         .test-explorer-status-time,
@@ -1409,7 +1409,7 @@ export function TestExplorer(props: TestExplorerProps) {
           width: 60px;
           height: 4px;
           background: rgba(255, 255, 255, 0.1);
-          border-radius: 2px;
+          border-radius: var(--figma-radius-sm);
           overflow: hidden;
         }
 
@@ -1419,15 +1419,15 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-explorer-coverage-fill--low {
-          background: #ef4444;
+          background: var(--figma-error);
         }
 
         .test-explorer-coverage-fill--medium {
-          background: #eab308;
+          background: var(--figma-warning);
         }
 
         .test-explorer-coverage-fill--high {
-          background: #22c55e;
+          background: var(--figma-success);
         }
 
         .test-explorer-coverage-percent {
@@ -1451,7 +1451,7 @@ export function TestExplorer(props: TestExplorerProps) {
           padding: 4px 0;
           background: var(--surface-raised);
           border: 1px solid var(--border-base);
-          border-radius: 6px;
+          border-radius: var(--figma-radius-md);
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
           z-index: 100;
         }
@@ -1498,12 +1498,12 @@ export function TestExplorer(props: TestExplorerProps) {
           padding: 4px 8px;
           background: var(--input-background, var(--surface-sunken));
           border: 1px solid var(--input-border, var(--border-weak));
-          border-radius: 2px;
+          border-radius: var(--figma-radius-sm);
           transition: border-color 0.1s ease;
         }
 
         .test-explorer-search-wrapper:focus-within {
-          border-color: #007FD4;
+          border-color: var(--figma-info);
         }
 
         .test-explorer-search-wrapper svg:first-child {
@@ -1573,15 +1573,15 @@ export function TestExplorer(props: TestExplorerProps) {
         }
 
         .test-summary-stat--passed {
-          color: #4ade80;
+          color: var(--figma-success);
         }
 
         .test-summary-stat--failed {
-          color: #f87171;
+          color: var(--figma-error);
         }
 
         .test-summary-stat--skipped {
-          color: #fbbf24;
+          color: var(--figma-warning);
         }
 
         .test-explorer-summary-duration {
@@ -1609,7 +1609,7 @@ export function TestExplorer(props: TestExplorerProps) {
 
         .test-explorer-content::-webkit-scrollbar-thumb {
           background: transparent;
-          border-radius: 2px;
+          border-radius: var(--figma-radius-sm);
         }
 
         .test-explorer-content:hover::-webkit-scrollbar-thumb {
@@ -1721,7 +1721,7 @@ export function TestExplorer(props: TestExplorerProps) {
           font-weight: 500;
           color: var(--text-weaker);
           background: var(--surface-raised);
-          border-radius: 10px;
+          border-radius: var(--figma-radius-lg);
         }
 
         .test-item-duration {
@@ -1750,7 +1750,7 @@ export function TestExplorer(props: TestExplorerProps) {
           justify-content: center;
           width: 18px;
           height: 18px;
-          border-radius: 3px;
+          border-radius: var(--figma-radius-sm);
           color: var(--text-weak);
           background: transparent;
           border: none;
@@ -1773,7 +1773,7 @@ export function TestExplorer(props: TestExplorerProps) {
           align-items: center;
           gap: 4px;
           padding: 2px 6px;
-          border-radius: 3px;
+          border-radius: var(--figma-radius-sm);
           font-size: 11px;
           color: var(--text-weak);
           background: transparent;
@@ -1796,10 +1796,10 @@ export function TestExplorer(props: TestExplorerProps) {
           color: var(--text-weaker);
         }
 
-        .text-green-400 { color: #4ade80; }
-        .text-red-400 { color: #f87171; }
-        .text-yellow-400 { color: #fbbf24; }
-        .text-blue-400 { color: #60a5fa; }
+        .text-green-400 { color: var(--figma-success); }
+        .text-red-400 { color: var(--figma-error); }
+        .text-yellow-400 { color: var(--figma-warning); }
+        .text-blue-400 { color: var(--figma-info); }
       `}</style>
     </div>
   );

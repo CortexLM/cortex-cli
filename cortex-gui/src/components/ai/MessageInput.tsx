@@ -1008,7 +1008,7 @@ export function MessageInput(props: MessageInputProps) {
                   disabled={!props.onCancel}
                   style={{
                     background: "rgba(239, 68, 68, 0.15)",
-                    color: "#ef4444",
+                    color: "var(--figma-error)",
                     opacity: props.onCancel ? 1 : 0.5,
                     cursor: props.onCancel ? "pointer" : "not-allowed",
                   }}

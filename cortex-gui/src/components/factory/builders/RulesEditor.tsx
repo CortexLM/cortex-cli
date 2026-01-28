@@ -86,7 +86,7 @@ export interface TestResult {
 const RISK_LEVELS: { value: RiskLevel; label: string; color: string }[] = [
   { value: "low", label: "Low", color: "var(--cortex-success)" },
   { value: "medium", label: "Medium", color: "var(--cortex-warning)" },
-  { value: "high", label: "High", color: "#FF6B35" },
+  { value: "high", label: "High", color: "var(--figma-warning)" },
   { value: "critical", label: "Critical", color: "var(--cortex-error)" },
 ];
 

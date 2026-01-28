@@ -12,7 +12,7 @@
  * - Context menu integration
  * 
  * VS Code Specifications:
- * - Light bulb: 3 color variants (standard #f0b000, auto-fix #75beff, AI accent)
+ * - Light bulb: 3 color variants (standard var(--figma-warning), auto-fix var(--figma-info), AI accent)
  * - Rename widget: z-index 100 (highest)
  * - Parameter hints: z-index 39, max-width 440px
  * - Suggest widget: z-index 40
@@ -1142,8 +1142,8 @@ export function LanguageTools(props: LanguageToolsProps) {
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            /* Standard light bulb color: #f0b000 */
-            color: "var(--editor-lightbulb-foreground, #f0b000)",
+            /* Standard light bulb color: var(--figma-warning) */
+            color: "var(--editor-lightbulb-foreground, var(--figma-warning))",
             "border-radius": "var(--figma-radius-sm)",
             transition: "background-color 150ms",
           }}
@@ -1341,7 +1341,7 @@ export function LanguageTools(props: LanguageToolsProps) {
           {/* Error message */}
           <Show when={state.error}>
             <div class="px-3 py-2 border-t" style={{ "border-color": "var(--border-weak)" }}>
-              <p class="text-xs" style={{ color: "#f14c4c" }}>
+              <p class="text-xs" style={{ color: "var(--figma-error)" }}>
                 {state.error}
               </p>
             </div>
@@ -1449,7 +1449,7 @@ function ActionItem(props: ActionItemProps) {
       <span
         class="flex-shrink-0"
         style={{
-          color: props.action.isPreferred ? "#4ec9b0" : "var(--text-weak)",
+          color: props.action.isPreferred ? "var(--figma-syntax-function)" : "var(--text-weak)",
         }}
       >
         <Icon />
@@ -1467,7 +1467,7 @@ function ActionItem(props: ActionItemProps) {
       <Show when={props.action.isPreferred}>
         <span
           class="text-xs px-1.5 py-0.5 rounded"
-          style={{ background: "#4ec9b020", color: "#4ec9b0" }}
+          style={{ background: "var(--figma-syntax-function)20", color: "var(--figma-syntax-function)" }}
         >
           Preferred
         </span>
@@ -1593,9 +1593,9 @@ function PreviewPanel(props: PreviewPanelProps) {
                           : "transparent",
                     color:
                       line.type === "add"
-                        ? "#3fb950"
+                        ? "var(--figma-success)"
                         : line.type === "remove"
-                          ? "#f85149"
+                          ? "var(--figma-error)"
                           : "var(--text-base)",
                   }}
                 >

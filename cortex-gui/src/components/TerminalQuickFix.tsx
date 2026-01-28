@@ -788,21 +788,21 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
   const getCategoryColor = (category: ErrorCategory): string => {
     switch (category) {
       case "permission_denied":
-        return "#f59e0b"; // amber
+        return "var(--figma-warning)"; // amber
       case "file_not_found":
-        return "#3b82f6"; // blue
+        return "var(--figma-info)"; // blue
       case "git_error":
-        return "#f97316"; // orange
+        return "var(--figma-warning)"; // orange
       case "npm_error":
       case "yarn_error":
-        return "#ef4444"; // red
+        return "var(--figma-error)"; // red
       case "python_error":
-        return "#22c55e"; // green
+        return "var(--figma-success)"; // green
       case "network_error":
-        return "#8b5cf6"; // violet
+        return "var(--figma-info)"; // violet
       case "command_not_found":
       default:
-        return "#eab308"; // yellow
+        return "var(--figma-warning)"; // yellow
     }
   };
 
@@ -859,7 +859,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
           style={{
             background: showQuickFix() ? "var(--surface-raised)" : "rgba(234, 179, 8, 0.15)",
             border: "1px solid rgba(234, 179, 8, 0.3)",
-            color: "#eab308",
+            color: "var(--figma-warning)",
           }}
           onClick={() => {
             setShowQuickFix(!showQuickFix());
@@ -889,7 +889,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
             <span 
               class="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold rounded-full"
               style={{
-                background: "#ef4444",
+                background: "var(--figma-error)",
                 color: "white",
               }}
             >
@@ -920,7 +920,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
                 <svg 
                   viewBox="0 0 24 24" 
                   fill="none" 
-                  stroke="#eab308" 
+                  stroke="var(--figma-warning)" 
                   stroke-width="2" 
                   stroke-linecap="round" 
                   stroke-linejoin="round"
@@ -999,7 +999,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
                               class="text-[10px] px-1 rounded"
                               style={{ 
                                 background: "rgba(34, 197, 94, 0.15)",
-                                color: "#22c55e",
+                                color: "var(--figma-success)",
                               }}
                             >
                               learned
@@ -1052,7 +1052,7 @@ export function TerminalQuickFix(props: TerminalQuickFixProps) {
                                     ? "rgba(34, 197, 94, 0.15)" 
                                     : "var(--surface-raised)",
                                   color: fix.isLearned 
-                                    ? "#22c55e" 
+                                    ? "var(--figma-success)" 
                                     : "var(--text-weaker)",
                                 }}
                               >

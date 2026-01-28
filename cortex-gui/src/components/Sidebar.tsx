@@ -45,7 +45,7 @@ export function Sidebar() {
     "justify-content": "center",
     background: tokens.colors.semantic.primary,
     "border-radius": tokens.radius.sm,
-    color: "#ffffff",
+    color: "var(--figma-text-primary)",
     "font-weight": "700",
     "font-size": "14px",
   };

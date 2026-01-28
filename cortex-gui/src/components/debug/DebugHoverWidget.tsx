@@ -102,7 +102,7 @@ function VariableTypeIcon(props: { type?: string; kind?: string }) {
       case "symbol-number":
         return "var(--debug-token-expression-number)";
       case "symbol-boolean":
-        return "#569cd6";
+        return "var(--figma-syntax-keyword)";
       case "symbol-null":
         return "var(--text-muted)";
       case "symbol-array":
@@ -110,11 +110,11 @@ function VariableTypeIcon(props: { type?: string; kind?: string }) {
         return "var(--debug-token-expression-name)";
       case "symbol-function":
       case "symbol-method":
-        return "#dcdcaa";
+        return "var(--figma-syntax-function)";
       case "symbol-class":
-        return "#4ec9b0";
+        return "var(--figma-syntax-function)";
       case "symbol-interface":
-        return "#4ec9b0";
+        return "var(--figma-syntax-function)";
       case "symbol-property":
         return "var(--debug-token-expression-name)";
       default:
@@ -220,7 +220,7 @@ function TreeNode(props: TreeNodeProps) {
       return "var(--debug-token-expression-number)";
     }
     if (value === "true" || value === "false" || type.includes("bool")) {
-      return "#569cd6";
+      return "var(--figma-syntax-keyword)";
     }
     if (value === "null" || value === "undefined" || value === "None" || value === "nil") {
       return "var(--text-muted)";
@@ -507,7 +507,7 @@ export function DebugHoverWidget(props: DebugHoverWidgetProps) {
       return "var(--debug-token-expression-number)";
     }
     if (value === "true" || value === "false" || type.includes("bool")) {
-      return "#569cd6";
+      return "var(--figma-syntax-keyword)";
     }
     if (value === "null" || value === "undefined" || value === "None" || value === "nil") {
       return "var(--text-muted)";

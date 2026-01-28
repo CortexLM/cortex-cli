@@ -40,8 +40,8 @@ const MODES: ModeConfig[] = [
     label: "Spec",
     icon: "file-lines",
     description: "Create implementation plans",
-    bgColor: "color-mix(in srgb, #a855f7 15%, transparent)",
-    textColor: "#a855f7",
+    bgColor: "color-mix(in srgb, var(--figma-info) 15%, transparent)",
+    textColor: "var(--figma-info)",
   },
 ];
 

@@ -145,16 +145,16 @@ function formatDuration(ms: number): string {
 function getStatusColor(status: TestStatus): string {
   switch (status) {
     case "passed":
-      return "#22C55E";
+      return "var(--figma-success)";
     case "failed":
     case "error":
-      return "#EF4444";
+      return "var(--figma-error)";
     case "skipped":
-      return "#EAB308";
+      return "var(--figma-warning)";
     case "running":
-      return "#3B82F6";
+      return "var(--figma-info)";
     default:
-      return "#6B7280";
+      return "var(--figma-text-inactive)";
   }
 }
 
@@ -250,7 +250,7 @@ function TestResultItem(props: {
           <Show when={props.result.errorMessage}>
             <div class="test-result-error">
               <div class="test-result-error-header">
-                <Icon name="triangle-exclamation" class="w-4 h-4" style={{ color: "#EF4444" }} />
+                <Icon name="triangle-exclamation" class="w-4 h-4" style={{ color: "var(--figma-error)" }} />
                 <span>Error</span>
               </div>
               <pre class="test-result-error-message">{props.result.errorMessage}</pre>
@@ -543,7 +543,7 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
           font-size: 11px;
           background: var(--surface-sunken);
           border: 1px solid var(--border-weak);
-          border-radius: 4px;
+          border-radius: var(--figma-radius-sm);
           color: var(--text-base);
           outline: none;
         }
@@ -568,7 +568,7 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
           padding: 4px;
           background: transparent;
           border: none;
-          border-radius: 4px;
+          border-radius: var(--figma-radius-sm);
           color: var(--text-weak);
           cursor: pointer;
           transition: background 0.1s, color 0.1s;
@@ -603,9 +603,9 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
         }
 
         .test-output-stat--total { color: var(--text-weak); }
-        .test-output-stat--passed { color: #22C55E; }
-        .test-output-stat--failed { color: #EF4444; }
-        .test-output-stat--skipped { color: #EAB308; }
+        .test-output-stat--passed { color: var(--figma-success); }
+        .test-output-stat--failed { color: var(--figma-error); }
+        .test-output-stat--skipped { color: var(--figma-warning); }
 
         .test-output-summary-duration {
           display: flex;
@@ -643,7 +643,7 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
           width: 24px;
           height: 24px;
           border: 2px solid var(--border-weak);
-          border-top-color: #3B82F6;
+          border-top-color: var(--figma-info);
           border-radius: 50%;
           animation: spin 1s linear infinite;
         }
@@ -692,7 +692,7 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
           padding: 4px;
           background: transparent;
           border: none;
-          border-radius: 4px;
+          border-radius: var(--figma-radius-sm);
           color: var(--text-weak);
           cursor: pointer;
           transition: opacity 0.1s, background 0.1s;
@@ -720,14 +720,14 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
           gap: 6px;
           font-size: 11px;
           font-weight: 600;
-          color: #EF4444;
+          color: var(--figma-error);
           margin-bottom: 4px;
         }
 
         .test-result-error-message {
           padding: 8px;
           background: rgba(239, 68, 68, 0.1);
-          border-radius: 4px;
+          border-radius: var(--figma-radius-sm);
           font-size: 11px;
           font-family: monospace;
           white-space: pre-wrap;
@@ -755,19 +755,19 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
         .test-result-diff-expected,
         .test-result-diff-actual {
           padding: 8px;
-          border-radius: 4px;
+          border-radius: var(--figma-radius-sm);
           font-family: monospace;
           font-size: 11px;
         }
 
         .test-result-diff-expected {
           background: rgba(34, 197, 94, 0.1);
-          border-left: 3px solid #22C55E;
+          border-left: 3px solid var(--figma-success);
         }
 
         .test-result-diff-actual {
           background: rgba(239, 68, 68, 0.1);
-          border-left: 3px solid #EF4444;
+          border-left: 3px solid var(--figma-error);
         }
 
         .test-result-diff-label {
@@ -810,7 +810,7 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
           font-size: 11px;
           font-family: monospace;
           background: var(--surface-sunken);
-          border-radius: 4px;
+          border-radius: var(--figma-radius-sm);
           cursor: pointer;
           transition: background 0.1s;
         }
@@ -820,7 +820,7 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
         }
 
         .test-result-stack-function {
-          color: #3B82F6;
+          color: var(--figma-info);
         }
 
         .test-result-stack-location {
@@ -852,7 +852,7 @@ export function TestOutputPanel(props: TestOutputPanelProps) {
         .test-result-output-content {
           padding: 8px;
           background: var(--surface-sunken);
-          border-radius: 4px;
+          border-radius: var(--figma-radius-sm);
           font-size: 11px;
           font-family: monospace;
           white-space: pre-wrap;

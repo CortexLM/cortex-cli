@@ -377,7 +377,7 @@ export function StashPanel(props: StashPanelProps) {
                             </button>
                             <button
                               class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-sm transition-colors hover:bg-red-500/20"
-                              style={{ color: "#f85149" }}
+                              style={{ color: "var(--figma-error)" }}
                               onClick={() => setConfirmAction({ type: "drop", index: stash.index })}
                             >
                               <Icon name="trash" class="w-4 h-4" />

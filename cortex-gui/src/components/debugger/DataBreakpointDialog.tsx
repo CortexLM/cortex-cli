@@ -165,7 +165,7 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
           padding: "10px 12px", 
           background: "var(--surface-sunken)", 
           "border-radius": "var(--figma-radius-sm)",
-          "border-left": "3px solid #fbbf24",
+          "border-left": "3px solid var(--figma-warning)",
         }}>
           <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "4px", "font-weight": "500" }}>
             Note
@@ -186,7 +186,7 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
           <div style={{
             width: "12px",
             height: "12px",
-            background: "#ef4444",
+            background: "var(--figma-error)",
             transform: "rotate(45deg)",
             display: "flex",
             "align-items": "center",

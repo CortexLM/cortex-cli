@@ -8,12 +8,12 @@ interface FileItem {
 }
 
 const statusColors: Record<string, string> = {
-  M: "#E9B84A",
-  A: "#73C991",
-  D: "#F14C4C",
-  R: "#4FC1FF",
-  U: "#CC6633",
-  "?": "#949494",
+  M: "var(--figma-warning)",
+  A: "var(--figma-success)",
+  D: "var(--figma-error)",
+  R: "var(--figma-info)",
+  U: "var(--figma-warning)",
+  "?": "var(--figma-text-inactive)",
 };
 
 export const FigmaGitPanel: Component = () => {
@@ -66,7 +66,7 @@ export const FigmaGitPanel: Component = () => {
       "flex-direction": "column",
       height: "100%",
       background: "var(--figma-bg-secondary)",
-      color: "#EBEBEB",
+      color: "var(--figma-text-primary)",
       "font-family": "'SF Pro Text', -apple-system, sans-serif",
       "font-size": "13px",
     }}>
@@ -118,7 +118,7 @@ export const FigmaGitPanel: Component = () => {
             background: "var(--figma-bg-primary)",
             border: "1px solid var(--figma-bg-hover)",
             "border-radius": "var(--figma-radius-sm)",
-            color: "#EBEBEB",
+            color: "var(--figma-text-primary)",
             padding: "8px",
             "font-size": "13px",
             resize: "vertical",
@@ -137,7 +137,7 @@ export const FigmaGitPanel: Component = () => {
             "margin-top": "8px",
             padding: "8px",
             background: stagedFiles().length > 0 && commitMessage().trim() ? "var(--figma-accent-primary)" : "var(--figma-bg-hover)",
-            color: stagedFiles().length > 0 && commitMessage().trim() ? "var(--figma-bg-secondary)" : "#949494",
+            color: stagedFiles().length > 0 && commitMessage().trim() ? "var(--figma-bg-secondary)" : "var(--figma-text-inactive)",
             border: "none",
             "border-radius": "var(--figma-radius-sm)",
             "font-weight": "500",
@@ -214,7 +214,7 @@ export const FigmaGitPanel: Component = () => {
         display: "flex",
         "align-items": "center",
         gap: "8px",
-        color: "#949494",
+        color: "var(--figma-text-inactive)",
         "font-size": "12px",
       }}>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
@@ -229,7 +229,7 @@ export const FigmaGitPanel: Component = () => {
 const iconBtnStyle = {
   background: "transparent",
   border: "none",
-  color: "#949494",
+  color: "var(--figma-text-inactive)",
   cursor: "pointer",
   padding: "4px",
   "border-radius": "var(--figma-radius-sm)",
@@ -263,7 +263,7 @@ const Section: Component<SectionProps> = (props) => (
         width="12"
         height="12"
         viewBox="0 0 16 16"
-        fill="#949494"
+        fill="var(--figma-text-inactive)"
         style={{
           transform: props.expanded ? "rotate(90deg)" : "rotate(0deg)",
           transition: "transform 0.15s",
@@ -272,11 +272,11 @@ const Section: Component<SectionProps> = (props) => (
       >
         <path d="M6 4l4 4-4 4V4z"/>
       </svg>
-      <span style={{ flex: 1, "font-size": "12px", "text-transform": "uppercase", color: "#949494" }}>
+      <span style={{ flex: 1, "font-size": "12px", "text-transform": "uppercase", color: "var(--figma-text-inactive)" }}>
         {props.title}
       </span>
       <Show when={props.count > 0}>
-        <span style={{ color: "#949494", "margin-right": "8px", "font-size": "12px" }}>
+        <span style={{ color: "var(--figma-text-inactive)", "margin-right": "8px", "font-size": "12px" }}>
           {props.count}
         </span>
       </Show>
@@ -327,7 +327,7 @@ const FileRow: Component<FileRowProps> = (props) => {
       <span style={{ flex: 1, overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
         {fileName()}
         <Show when={dirPath()}>
-          <span style={{ color: "#949494", "margin-left": "8px", "font-size": "12px" }}>
+          <span style={{ color: "var(--figma-text-inactive)", "margin-left": "8px", "font-size": "12px" }}>
             {dirPath()}
           </span>
         </Show>

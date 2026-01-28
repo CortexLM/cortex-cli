@@ -390,7 +390,7 @@ const TabButton: Component<TabButtonProps> = (props) => {
         "border-radius": "0",
         border: "none",
         "border-bottom": props.active
-          ? "1px solid var(--vscode-panelTitle-activeBorder, #0e639c)"
+          ? "1px solid var(--vscode-panelTitle-activeBorder, var(--figma-info))"
           : "1px solid transparent",
         "font-size": "11px",
         "line-height": "36px",
@@ -398,19 +398,19 @@ const TabButton: Component<TabButtonProps> = (props) => {
         cursor: "pointer",
         "background-color": "transparent",
         color: props.active
-          ? "var(--vscode-panelTitle-activeForeground, #e7e7e7)"
-          : "var(--vscode-panelTitle-inactiveForeground, #8e8e90)",
+          ? "var(--vscode-panelTitle-activeForeground, var(--figma-text-primary))"
+          : "var(--vscode-panelTitle-inactiveForeground, var(--figma-text-inactive))",
         transition: "all 0.2s ease",
         "white-space": "nowrap",
       }}
       onMouseEnter={(e) => {
         if (!props.active) {
-          e.currentTarget.style.color = "var(--vscode-panelTitle-activeForeground, #e7e7e7)";
+          e.currentTarget.style.color = "var(--vscode-panelTitle-activeForeground, var(--figma-text-primary))";
         }
       }}
       onMouseLeave={(e) => {
         if (!props.active) {
-          e.currentTarget.style.color = "var(--vscode-panelTitle-inactiveForeground, #8e8e90)";
+          e.currentTarget.style.color = "var(--vscode-panelTitle-inactiveForeground, var(--figma-text-inactive))";
         }
       }}
     >
@@ -533,7 +533,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
         style={{
           padding: "20px 24px",
           "border-bottom": `1px solid ${tokens.colors.border.default}`,
-          "background-color": "var(--bg-secondary, #1a1a24)",
+          "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
         }}
       >
         <div style={{ display: "flex", gap: "16px" }}>
@@ -543,13 +543,13 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               width: "96px",
               height: "96px",
               "min-width": "96px",
-              "background-color": "var(--bg-tertiary, #27272a)",
+              "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
               "border-radius": "var(--figma-radius-lg)",
               display: "flex",
               "align-items": "center",
               "justify-content": "center",
               "font-size": "40px",
-              color: "var(--primary, #6366f1)",
+              color: "var(--primary, var(--figma-info))",
             }}
           >
             <Show
@@ -608,7 +608,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                       width="14"
                       height="14"
                       viewBox="0 0 24 24"
-                      fill="var(--primary, #6366f1)"
+                      fill="var(--primary, var(--figma-info))"
                       stroke="none"
                     >
                       <title>Verified Publisher</title>
@@ -619,7 +619,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                     style={{
                       "font-size": "12px",
                       color: tokens.colors.text.muted,
-                      "background-color": "var(--bg-tertiary, #27272a)",
+                      "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
                       padding: "2px 6px",
                       "border-radius": "var(--figma-radius-sm)",
                     }}
@@ -771,7 +771,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                       "font-size": "11px",
                       padding: "3px 10px",
                       "border-radius": "var(--figma-radius-full)",
-                      "background-color": "var(--bg-tertiary, #27272a)",
+                      "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
                       color: tokens.colors.text.muted,
                     }}
                   >
@@ -800,7 +800,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                 "line-height": "22px",
                 "max-width": "300px",
                 cursor: isUpdating() ? "not-allowed" : "pointer",
-                "background-color": "var(--info, #3b82f6)",
+                "background-color": "var(--info, var(--figma-info))",
                 color: "#fff",
                 opacity: isUpdating() ? 0.7 : 1,
                 transition: "background-color 0.2s ease",
@@ -813,12 +813,12 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               }}
               onMouseEnter={(e) => {
                 if (!isUpdating()) {
-                  e.currentTarget.style.backgroundColor = "#2563eb";
+                  e.currentTarget.style.backgroundColor = "var(--figma-info)";
                 }
               }}
               onMouseLeave={(e) => {
                 if (!isUpdating()) {
-                  e.currentTarget.style.backgroundColor = "var(--info, #3b82f6)";
+                  e.currentTarget.style.backgroundColor = "var(--info, var(--figma-info))";
                 }
               }}
             >
@@ -868,7 +868,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                   "line-height": "22px",
                   "max-width": "300px",
                   cursor: installing() ? "not-allowed" : "pointer",
-                  "background-color": "var(--vscode-extensionButton-prominentBackground, #0e639c)",
+                  "background-color": "var(--vscode-extensionButton-prominentBackground, var(--figma-info))",
                   color: "var(--vscode-extensionButton-prominentForeground, #fff)",
                   opacity: installing() ? 0.4 : 1,
                   transition: "background-color 0.2s ease",
@@ -881,12 +881,12 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                 }}
                 onMouseEnter={(e) => {
                   if (!installing()) {
-                    e.currentTarget.style.backgroundColor = "var(--vscode-extensionButton-prominentHoverBackground, #1177bb)";
+                    e.currentTarget.style.backgroundColor = "var(--vscode-extensionButton-prominentHoverBackground, var(--figma-info))";
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!installing()) {
-                    e.currentTarget.style.backgroundColor = "var(--vscode-extensionButton-prominentBackground, #0e639c)";
+                    e.currentTarget.style.backgroundColor = "var(--vscode-extensionButton-prominentBackground, var(--figma-info))";
                   }
                 }}
               >
@@ -938,15 +938,15 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                     "line-height": "22px",
                     "max-width": "300px",
                     cursor: "pointer",
-                    "background-color": "var(--vscode-extensionButton-prominentBackground, #0e639c)",
+                    "background-color": "var(--vscode-extensionButton-prominentBackground, var(--figma-info))",
                     color: "var(--vscode-extensionButton-prominentForeground, #fff)",
                     transition: "background-color 0.2s ease",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "var(--vscode-extensionButton-prominentHoverBackground, #1177bb)";
+                    e.currentTarget.style.backgroundColor = "var(--vscode-extensionButton-prominentHoverBackground, var(--figma-info))";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = "var(--vscode-extensionButton-prominentBackground, #0e639c)";
+                    e.currentTarget.style.backgroundColor = "var(--vscode-extensionButton-prominentBackground, var(--figma-info))";
                   }}
                 >
                   Enable
@@ -965,8 +965,8 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                   "line-height": "22px",
                   "max-width": "300px",
                   cursor: "pointer",
-                  "background-color": "var(--bg-tertiary, #27272a)",
-                  color: "var(--vscode-foreground, #e4e4e7)",
+                  "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
+                  color: "var(--vscode-foreground, var(--figma-text-primary))",
                   transition: "all 0.2s ease",
                 }}
               >
@@ -979,14 +979,14 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
               style={{
                 padding: "0 8px",
                 "border-radius": "var(--figma-radius-sm)",
-                border: "1px solid var(--vscode-editorError-foreground, #ef4444)",
+                border: "1px solid var(--vscode-editorError-foreground, var(--figma-error))",
                 "font-size": "13px",
                 "font-weight": 600,
                 "line-height": "22px",
                 "max-width": "300px",
                 cursor: "pointer",
                 "background-color": "transparent",
-                color: "var(--vscode-editorError-foreground, #ef4444)",
+                color: "var(--vscode-editorError-foreground, var(--figma-error))",
                 transition: "all 0.2s ease",
               }}
               onMouseEnter={(e) => {
@@ -1039,7 +1039,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
         style={{
           display: "flex",
           "border-bottom": `1px solid ${tokens.colors.border.default}`,
-          "background-color": "var(--bg-secondary, #1a1a24)",
+          "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
           "padding-left": "24px",
           "overflow-x": "auto",
         }}
@@ -1101,10 +1101,10 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                             overflow: "hidden",
                             border: `1px solid ${tokens.colors.border.default}`,
                             transition: "all 0.2s ease",
-                            "background-color": "var(--bg-tertiary, #27272a)",
+                            "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
                           }}
                           onMouseEnter={(e) => {
-                            e.currentTarget.style.borderColor = "var(--primary, #6366f1)";
+                            e.currentTarget.style.borderColor = "var(--primary, var(--figma-info))";
                             e.currentTarget.style.transform = "scale(1.02)";
                           }}
                           onMouseLeave={(e) => {
@@ -1170,7 +1170,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                 </h3>
                 <div
                   style={{
-                    "background-color": "var(--bg-secondary, #1a1a24)",
+                    "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
                     "border-radius": "var(--figma-radius-md)",
                     padding: "20px",
                     border: `1px solid ${tokens.colors.border.default}`,
@@ -1185,7 +1185,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
             <div style={{ flex: "0 0 280px" }}>
               <div
                 style={{
-                  "background-color": "var(--bg-secondary, #1a1a24)",
+                  "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
                   "border-radius": "var(--figma-radius-md)",
                   padding: "20px",
                   border: `1px solid ${tokens.colors.border.default}`,
@@ -1294,7 +1294,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                               "font-size": "11px",
                               padding: "3px 8px",
                               "border-radius": "var(--figma-radius-sm)",
-                              "background-color": "var(--bg-tertiary, #27272a)",
+                              "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
                               color: tokens.colors.text.muted,
                             }}
                           >
@@ -1318,7 +1318,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                 <div
                   style={{
                     "margin-bottom": "16px",
-                    "background-color": "var(--bg-secondary, #1a1a24)",
+                    "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
                     "border-radius": "var(--figma-radius-md)",
                     border: `1px solid ${tokens.colors.border.default}`,
                     overflow: "hidden",
@@ -1335,7 +1335,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                       transition: "background-color 0.2s ease",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = "var(--bg-tertiary, #27272a)";
+                      e.currentTarget.style.backgroundColor = "var(--bg-tertiary, var(--figma-bg-hover))";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = "transparent";
@@ -1358,7 +1358,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                             padding: "2px 6px",
                             "border-radius": "var(--figma-radius-sm)",
                             "background-color": "rgba(34, 197, 94, 0.15)",
-                            color: "var(--success, #22c55e)",
+                            color: "var(--success, var(--figma-success))",
                             "text-transform": "uppercase",
                             "font-weight": 600,
                           }}
@@ -1422,7 +1422,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
             <div style={{ flex: "0 0 280px" }}>
               <div
                 style={{
-                  "background-color": "var(--bg-secondary, #1a1a24)",
+                  "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
                   "border-radius": "var(--figma-radius-md)",
                   padding: "20px",
                   border: `1px solid ${tokens.colors.border.default}`,
@@ -1474,7 +1474,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           width="12"
                           height="12"
                           viewBox="0 0 24 24"
-                          fill="var(--warning, #f59e0b)"
+                          fill="var(--warning, var(--figma-warning))"
                         >
                           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                         </svg>
@@ -1482,7 +1482,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           style={{
                             flex: 1,
                             height: "8px",
-                            "background-color": "var(--bg-tertiary, #27272a)",
+                            "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
                             "border-radius": "var(--figma-radius-sm)",
                             overflow: "hidden",
                           }}
@@ -1491,7 +1491,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                             style={{
                               width: `${averageRatingDistribution()[index()]}%`,
                               height: "100%",
-                              "background-color": "var(--primary, #6366f1)",
+                              "background-color": "var(--primary, var(--figma-info))",
                               "border-radius": "var(--figma-radius-sm)",
                               transition: "width 0.3s ease",
                             }}
@@ -1511,7 +1511,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                   <div
                     style={{
                       "margin-bottom": "16px",
-                      "background-color": "var(--bg-secondary, #1a1a24)",
+                      "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
                       "border-radius": "var(--figma-radius-md)",
                       padding: "16px 20px",
                       border: `1px solid ${tokens.colors.border.default}`,
@@ -1531,7 +1531,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                             width: "36px",
                             height: "36px",
                             "border-radius": "var(--figma-radius-full)",
-                            "background-color": "var(--bg-tertiary, #27272a)",
+                            "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
                             display: "flex",
                             "align-items": "center",
                             "justify-content": "center",
@@ -1599,8 +1599,8 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           transition: "all 0.2s ease",
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.borderColor = "var(--primary, #6366f1)";
-                          e.currentTarget.style.color = "var(--primary, #6366f1)";
+                          e.currentTarget.style.borderColor = "var(--primary, var(--figma-info))";
+                          e.currentTarget.style.color = "var(--primary, var(--figma-info))";
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.borderColor = tokens.colors.border.default;
@@ -1664,7 +1664,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                         "align-items": "center",
                         "justify-content": "space-between",
                         padding: "16px 20px",
-                        "background-color": "var(--bg-secondary, #1a1a24)",
+                        "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
                         "border-radius": "var(--figma-radius-md)",
                         border: `1px solid ${tokens.colors.border.default}`,
                       }}
@@ -1675,13 +1675,13 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                             width: "36px",
                             height: "36px",
                             "border-radius": "var(--figma-radius-md)",
-                            "background-color": "var(--bg-tertiary, #27272a)",
+                            "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
                             display: "flex",
                             "align-items": "center",
                             "justify-content": "center",
                             color:
                               dep.type === "required"
-                                ? "var(--primary, #6366f1)"
+                                ? "var(--primary, var(--figma-info))"
                                 : tokens.colors.text.muted,
                           }}
                         >
@@ -1720,10 +1720,10 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                                     : "rgba(34, 197, 94, 0.15)",
                                 color:
                                   dep.type === "required"
-                                    ? "var(--primary, #6366f1)"
+                                    ? "var(--primary, var(--figma-info))"
                                     : dep.type === "optional"
-                                    ? "var(--warning, #f59e0b)"
-                                    : "var(--success, #22c55e)",
+                                    ? "var(--warning, var(--figma-warning))"
+                                    : "var(--success, var(--figma-success))",
                                 "text-transform": "capitalize",
                               }}
                             >
@@ -1748,7 +1748,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                           "font-size": "12px",
                           "font-family": "monospace",
                           color: tokens.colors.text.muted,
-                          "background-color": "var(--bg-tertiary, #27272a)",
+                          "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
                           padding: "4px 8px",
                           "border-radius": "var(--figma-radius-sm)",
                         }}
@@ -1784,7 +1784,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
             style={{
               "max-width": "90%",
               "max-height": "90%",
-              "background-color": "var(--bg-secondary, #1a1a24)",
+              "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
               "border-radius": "var(--figma-radius-lg)",
               overflow: "hidden",
               border: `1px solid ${tokens.colors.border.default}`,

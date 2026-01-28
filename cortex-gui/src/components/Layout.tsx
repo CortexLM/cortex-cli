@@ -340,7 +340,7 @@ function ActivityBarItem(props: ActivityBarItemProps) {
           // Active = white icon at 100% opacity, Inactive = white icon at 70% opacity - NO background
           background: "transparent",
           "border-radius": tokens.radius.sm,
-          color: props.isActive ? "#FFFFFF" : "#FFFFFF",
+          color: props.isActive ? "var(--figma-text-primary)" : "var(--figma-text-primary)",
           opacity: props.isActive ? "1" : "0.7",
           border: "none",
           cursor: "pointer",
@@ -498,18 +498,18 @@ function ActivityBar(props: ActivityBarProps) {
                   width: "30px",
                   height: "30px",
                   background: isActive() ? "rgba(255, 255, 255, 0.12)" : "transparent",
-                  color: "#FFFFFF",
+                  color: "var(--figma-text-primary)",
                   opacity: isActive() ? "1" : "0.7",
                   transition: "background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease",
                 }}
                 onMouseEnter={(e) => { 
-                  e.currentTarget.style.color = "#FFFFFF"; 
+                  e.currentTarget.style.color = "var(--figma-text-primary)"; 
                   e.currentTarget.style.opacity = "1"; 
                   e.currentTarget.style.background = "rgba(255, 255, 255, 0.08)";
                 }}
                 onMouseLeave={(e) => { 
                   if (!isActive()) { 
-                    e.currentTarget.style.color = "#FFFFFF"; 
+                    e.currentTarget.style.color = "var(--figma-text-primary)"; 
                     e.currentTarget.style.opacity = "0.7"; 
                     e.currentTarget.style.background = "transparent";
                   } else {
@@ -553,18 +553,18 @@ function RightActivityBar(props: RightActivityBarProps) {
           title={props.showChat ? "Hide Chat (Ctrl+Shift+C)" : "Show Chat (Ctrl+Shift+C)"}
           style={{
             background: props.showChat ? "rgba(255, 255, 255, 0.12)" : "transparent",
-            color: "#FFFFFF",
+            color: "var(--figma-text-primary)",
             opacity: props.showChat ? "1" : "0.7",
             transition: "background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease",
           }}
           onMouseEnter={(e) => { 
-            e.currentTarget.style.color = "#FFFFFF"; 
+            e.currentTarget.style.color = "var(--figma-text-primary)"; 
             e.currentTarget.style.opacity = "1"; 
             e.currentTarget.style.background = "rgba(255, 255, 255, 0.08)";
           }}
           onMouseLeave={(e) => { 
             if (!props.showChat) { 
-              e.currentTarget.style.color = "#FFFFFF"; 
+              e.currentTarget.style.color = "var(--figma-text-primary)"; 
               e.currentTarget.style.opacity = "0.7"; 
               e.currentTarget.style.background = "transparent";
             } else {
@@ -694,11 +694,11 @@ function SidebarPanel(props: SidebarPanelProps) {
                     width: "24px",
                     height: "24px",
                     background: "transparent",
-                    color: isSelected() ? "#FAFAFA" : tokens.colors.icon.inactive,
+                    color: isSelected() ? "var(--figma-text-primary)" : tokens.colors.icon.inactive,
                     opacity: isSelected() ? "1" : "0.7",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.color = "#FAFAFA";
+                    e.currentTarget.style.color = "var(--figma-text-primary)";
                     e.currentTarget.style.opacity = "1";
                   }}
                   onMouseLeave={(e) => {
@@ -1543,8 +1543,8 @@ function BottomTabButton(props: BottomTabButtonProps) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        background: props.active ? "#1e1e1e" : hovered() ? "#3c3c3c" : "transparent",
-        color: props.active ? "#ffffff" : hovered() ? "#ffffff" : tokens.colors.text.muted,
+        background: props.active ? "var(--figma-bg-primary)" : hovered() ? "var(--figma-bg-hover)" : "transparent",
+        color: props.active ? "var(--figma-text-primary)" : hovered() ? "var(--figma-text-primary)" : tokens.colors.text.muted,
         "font-weight": props.active ? "500" : "400",
         "border-radius": tokens.radius.sm,
         padding: "6px 12px",

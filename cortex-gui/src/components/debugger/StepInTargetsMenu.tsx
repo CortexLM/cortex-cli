@@ -15,10 +15,10 @@ import { useDebug, StepInTarget } from "@/context/DebugContext";
 // VS Code-style menu colors
 const MENU_COLORS = {
   background: "var(--ui-panel-bg-lighter)",
-  border: "#454545",
-  foreground: "#cccccc",
-  selectionBackground: "#094771",
-  selectionForeground: "#ffffff",
+  border: "var(--figma-bg-active)",
+  foreground: "var(--figma-text-primary)",
+  selectionBackground: "var(--figma-bg-active)",
+  selectionForeground: "var(--figma-text-primary)",
   shadow: "rgba(0, 0, 0, 0.36)",
 };
 

@@ -354,7 +354,7 @@ function SemanticTokenRuleRow(props: SemanticTokenRuleRowProps) {
               {/* Color picker */}
               <input
                 type="color"
-                value={editValue().foreground || "#FFFFFF"}
+                value={editValue().foreground || "var(--figma-text-primary)"}
                 onInput={(e) => setEditValue(prev => ({ ...prev, foreground: e.currentTarget.value }))}
                 class="w-8 h-8 rounded border border-border cursor-pointer"
               />
@@ -464,7 +464,7 @@ interface AddRuleDialogProps {
 function AddRuleDialog(props: AddRuleDialogProps) {
   const [selectedType, setSelectedType] = createSignal<SemanticTokenType | "*">("variable");
   const [selectedModifiers, setSelectedModifiers] = createSignal<SemanticTokenModifier[]>([]);
-  const [foreground, setForeground] = createSignal("#FFFFFF");
+  const [foreground, setForeground] = createSignal("var(--figma-text-primary)");
   const [bold, setBold] = createSignal(false);
   const [italic, setItalic] = createSignal(false);
   const [underline, setUnderline] = createSignal(false);
@@ -596,7 +596,7 @@ function AddRuleDialog(props: AddRuleDialogProps) {
                 value={foreground()}
                 onInput={(e) => setForeground(e.currentTarget.value)}
                 class="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono focus:border-primary focus:outline-none"
-                placeholder="#FFFFFF"
+                placeholder="var(--figma-text-primary)"
               />
             </div>
           </div>
@@ -717,8 +717,8 @@ export function SemanticTokenQuickPanel(props: SemanticTokenQuickPanelProps) {
   const getColor = (selector: string): string => {
     const rules = semanticTokens.getCustomizations(themeName()).rules;
     const value = rules[selector];
-    if (!value) return "#808080";
-    return typeof value === "string" ? value : value.foreground || "#808080";
+    if (!value) return "var(--figma-text-inactive)";
+    return typeof value === "string" ? value : value.foreground || "var(--figma-text-inactive)";
   };
 
   const setColor = (selector: string, color: string) => {

@@ -102,26 +102,26 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
     switch (variant()) {
       case "primary":
         return {
-          background: "var(--figma-btn-primary-bg, #BFFF00)",
-          color: "var(--figma-btn-primary-text, #0D0D0D)",
+          background: "var(--figma-btn-primary-bg, var(--figma-accent-primary))",
+          color: "var(--figma-btn-primary-text, var(--figma-bg-secondary))",
           border: "1px solid var(--figma-btn-primary-border, transparent)",
         };
       case "secondary":
         return {
           background: "var(--figma-btn-secondary-bg, transparent)",
-          color: "var(--figma-btn-secondary-text, #FFFFFF)",
+          color: "var(--figma-btn-secondary-text, var(--figma-text-primary))",
           border: "1px solid var(--figma-btn-secondary-border, rgba(255,255,255,0.1))",
         };
       case "ghost":
         return {
           background: "var(--figma-btn-ghost-bg, transparent)",
-          color: "var(--figma-btn-ghost-text, #FFFFFF)",
+          color: "var(--figma-btn-ghost-text, var(--figma-text-primary))",
           border: "1px solid var(--figma-btn-ghost-border, transparent)",
         };
       case "danger":
         return {
-          background: "var(--figma-btn-danger-bg, #EF4444)",
-          color: "var(--figma-btn-danger-text, #FFFFFF)",
+          background: "var(--figma-btn-danger-bg, var(--figma-error))",
+          color: "var(--figma-btn-danger-text, var(--figma-text-primary))",
           border: "1px solid var(--figma-btn-danger-border, transparent)",
         };
       default:
@@ -135,7 +135,7 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
     
     switch (variant()) {
       case "primary":
-        target.style.background = "var(--figma-btn-primary-bg-hover, #BBFF33)";
+        target.style.background = "var(--figma-btn-primary-bg-hover, var(--figma-accent-primary))";
         break;
       case "secondary":
         target.style.background = "var(--figma-btn-secondary-bg-hover, rgba(255,255,255,0.05))";
@@ -144,7 +144,7 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
         target.style.background = "var(--figma-btn-ghost-bg-hover, rgba(255,255,255,0.05))";
         break;
       case "danger":
-        target.style.background = "var(--figma-btn-danger-bg-hover, #DC2626)";
+        target.style.background = "var(--figma-btn-danger-bg-hover, var(--figma-error))";
         break;
     }
   };
@@ -154,7 +154,7 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
     
     switch (variant()) {
       case "primary":
-        target.style.background = "var(--figma-btn-primary-bg, #BFFF00)";
+        target.style.background = "var(--figma-btn-primary-bg, var(--figma-accent-primary))";
         break;
       case "secondary":
         target.style.background = "var(--figma-btn-secondary-bg, transparent)";
@@ -163,7 +163,7 @@ export const FigmaButton: Component<FigmaButtonProps> = (props) => {
         target.style.background = "var(--figma-btn-ghost-bg, transparent)";
         break;
       case "danger":
-        target.style.background = "var(--figma-btn-danger-bg, #EF4444)";
+        target.style.background = "var(--figma-btn-danger-bg, var(--figma-error))";
         break;
     }
   };

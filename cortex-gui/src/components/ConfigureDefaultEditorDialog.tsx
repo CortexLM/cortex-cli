@@ -289,7 +289,7 @@ export function ConfigureDefaultEditorDialog(
                     style={{
                       "font-family": "var(--jb-font-mono)",
                       "font-size": "13px",
-                      color: "#fbbf24",
+                      color: "var(--figma-warning)",
                       background: "rgba(251, 191, 36, 0.1)",
                       padding: "2px 8px",
                       "border-radius": "var(--figma-radius-sm)",
@@ -504,9 +504,9 @@ export function ConfigureDefaultEditorDialog(
                   <Icon
                     name="circle-exclamation"
                     size={16}
-                    style={{ color: "#ef4444" }}
+                    style={{ color: "var(--figma-error)" }}
                   />
-                  <Text size="sm" style={{ color: "#ef4444" }}>
+                  <Text size="sm" style={{ color: "var(--figma-error)" }}>
                     No editors available for this file type
                   </Text>
                 </div>

@@ -104,7 +104,7 @@ export function LogpointDialog(props: LogpointDialogProps) {
           padding: "10px 12px", 
           background: "var(--surface-sunken)", 
           "border-radius": "var(--figma-radius-sm)",
-          "border-left": "3px solid #60a5fa",
+          "border-left": "3px solid var(--figma-info)",
           "margin-bottom": "12px",
         }}>
           <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "6px", "font-weight": "500" }}>
@@ -155,7 +155,7 @@ export function LogpointDialog(props: LogpointDialogProps) {
             width: "12px",
             height: "12px",
             "border-radius": "var(--figma-radius-full)",
-            background: "#f97316",
+            background: "var(--figma-warning)",
             display: "flex",
             "align-items": "center",
             "justify-content": "center",

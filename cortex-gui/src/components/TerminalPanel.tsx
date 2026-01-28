@@ -2746,7 +2746,7 @@ export function TerminalPanel() {
         }
         .xterm-viewport::-webkit-scrollbar-thumb {
           background: var(--vscode-scrollbarSlider-background, var(--jb-scrollbar-thumb));
-          border-radius: 4px;
+          border-radius: var(--figma-radius-sm);
         }
         .xterm-viewport::-webkit-scrollbar-thumb:hover {
           background: var(--vscode-scrollbarSlider-hoverBackground, var(--jb-scrollbar-thumb-hover));

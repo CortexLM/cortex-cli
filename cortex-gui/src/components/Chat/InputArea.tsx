@@ -36,8 +36,8 @@ function getSnakeDelay(index: number): number {
 
 function NeonGridLoader() {
   // Simple white/gray loader - subtle and minimal
-  const dotColor = "var(--text-muted, #adb5bd)";
-  const dotColorActive = "var(--text-secondary, #ced4da)";
+  const dotColor = "var(--text-muted, var(--figma-text-secondary))";
+  const dotColorActive = "var(--text-secondary, var(--figma-text-primary))";
   
   return (
     <div style={{

@@ -346,9 +346,9 @@ export function TasksJsonEditor(props: TasksJsonEditorProps) {
             <div class="flex items-center gap-3">
               <div
                 class="w-8 h-8 rounded flex items-center justify-center"
-                style={{ background: "#3b82f620" }}
+                style={{ background: "var(--figma-info)20" }}
               >
-                <Icon name="code" class="w-4 h-4" style={{ color: "#3b82f6" }} />
+                <Icon name="code" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
               </div>
               <div>
                 <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>
@@ -366,7 +366,7 @@ export function TasksJsonEditor(props: TasksJsonEditorProps) {
               <Show when={hasChanges()}>
                 <span
                   class="text-xs px-2 py-0.5 rounded"
-                  style={{ background: "#f59e0b20", color: "#f59e0b" }}
+                  style={{ background: "var(--figma-warning)20", color: "var(--figma-warning)" }}
                 >
                   Unsaved
                 </span>
@@ -394,7 +394,7 @@ export function TasksJsonEditor(props: TasksJsonEditorProps) {
           <Show when={error()}>
             <div
               class="flex items-center gap-2 px-4 py-2 shrink-0"
-              style={{ background: "#ef444420", color: "#ef4444" }}
+              style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
             >
               <Icon name="circle-exclamation" class="w-4 h-4 shrink-0" />
               <span class="text-xs">{error()}</span>
@@ -445,8 +445,8 @@ export function TasksJsonEditor(props: TasksJsonEditorProps) {
           >
             <div class="flex items-center gap-2">
               <Show when={!error()}>
-                <Icon name="check" class="w-4 h-4" style={{ color: "#22c55e" }} />
-                <span class="text-xs" style={{ color: "#22c55e" }}>
+                <Icon name="check" class="w-4 h-4" style={{ color: "var(--figma-success)" }} />
+                <span class="text-xs" style={{ color: "var(--figma-success)" }}>
                   Valid JSON
                 </span>
               </Show>
@@ -471,7 +471,7 @@ export function TasksJsonEditor(props: TasksJsonEditorProps) {
                 onClick={handleSave}
                 disabled={!hasChanges() || !!error() || isSaving()}
                 icon={<Icon name="floppy-disk" class="w-4 h-4" />}
-                style={{ background: "#3b82f6" }}
+                style={{ background: "var(--figma-info)" }}
               >
                 {isSaving() ? "Saving..." : fileExists() ? "Save" : "Create"}
               </Button>

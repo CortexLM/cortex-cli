@@ -161,8 +161,8 @@ const DecorationTooltip: Component<TooltipProps> = (props) => {
         left: `${props.position.x}px`,
         top: `${props.position.y}px`,
         "z-index": "10000",
-        "background-color": "var(--bg-secondary, #1e1e1e)",
-        border: "1px solid var(--border-color, #3c3c3c)",
+        "background-color": "var(--bg-secondary, var(--figma-bg-primary))",
+        border: "1px solid var(--border-color, var(--figma-bg-hover))",
         "border-radius": "var(--figma-radius-md)",
         padding: "8px 12px",
         "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.3)",
@@ -177,7 +177,7 @@ const DecorationTooltip: Component<TooltipProps> = (props) => {
         style={{
           "font-weight": "600",
           "margin-bottom": "6px",
-          color: "var(--text-primary, #e0e0e0)",
+          color: "var(--text-primary, var(--figma-text-primary))",
           "word-break": "break-all",
         }}
       >
@@ -211,7 +211,7 @@ const DecorationTooltip: Component<TooltipProps> = (props) => {
       >
         <Show when={props.options.showExitCode && props.command.exitCode !== undefined}>
           <div>
-            Exit code: <span style={{ color: props.command.exitCode === 0 ? "#4ec9b0" : "#f14c4c" }}>
+            Exit code: <span style={{ color: props.command.exitCode === 0 ? "var(--figma-syntax-function)" : "var(--figma-error)" }}>
               {props.command.exitCode}
             </span>
           </div>
@@ -233,7 +233,7 @@ const DecorationTooltip: Component<TooltipProps> = (props) => {
           style={{
             display: "flex",
             gap: "6px",
-            "border-top": "1px solid var(--border-color, #3c3c3c)",
+            "border-top": "1px solid var(--border-color, var(--figma-bg-hover))",
             "padding-top": "8px",
           }}
         >
@@ -242,10 +242,10 @@ const DecorationTooltip: Component<TooltipProps> = (props) => {
             style={{
               flex: "1",
               padding: "4px 8px",
-              "background-color": "var(--bg-tertiary, #2d2d2d)",
-              border: "1px solid var(--border-color, #3c3c3c)",
+              "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
+              border: "1px solid var(--border-color, var(--figma-bg-hover))",
               "border-radius": "var(--figma-radius-sm)",
-              color: "var(--text-primary, #e0e0e0)",
+              color: "var(--text-primary, var(--figma-text-primary))",
               cursor: "pointer",
               "font-size": "11px",
             }}
@@ -258,10 +258,10 @@ const DecorationTooltip: Component<TooltipProps> = (props) => {
             style={{
               flex: "1",
               padding: "4px 8px",
-              "background-color": "var(--bg-tertiary, #2d2d2d)",
-              border: "1px solid var(--border-color, #3c3c3c)",
+              "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
+              border: "1px solid var(--border-color, var(--figma-bg-hover))",
               "border-radius": "var(--figma-radius-sm)",
-              color: "var(--text-primary, #e0e0e0)",
+              color: "var(--text-primary, var(--figma-text-primary))",
               cursor: "pointer",
               "font-size": "11px",
             }}
@@ -275,10 +275,10 @@ const DecorationTooltip: Component<TooltipProps> = (props) => {
               style={{
                 flex: "1",
                 padding: "4px 8px",
-                "background-color": "var(--bg-tertiary, #2d2d2d)",
-                border: "1px solid var(--border-color, #3c3c3c)",
+                "background-color": "var(--bg-tertiary, var(--figma-bg-hover))",
+                border: "1px solid var(--border-color, var(--figma-bg-hover))",
                 "border-radius": "var(--figma-radius-sm)",
-                color: "var(--text-primary, #e0e0e0)",
+                color: "var(--text-primary, var(--figma-text-primary))",
                 cursor: "pointer",
                 "font-size": "11px",
               }}
@@ -629,7 +629,7 @@ export const ShellIntegrationDecorations: Component<ShellIntegrationDecorationsP
         }
 
         .shell-decoration-tooltip button:hover {
-          background-color: var(--bg-hover, #3c3c3c) !important;
+          background-color: var(--bg-hover, var(--figma-bg-hover)) !important;
         }
 
         .shell-decorations-ruler > div:hover {
@@ -851,7 +851,7 @@ export const CommandHistoryPanel: Component<CommandHistoryPanelProps> = (props) 
         display: "flex",
         "flex-direction": "column",
         height: "100%",
-        "background-color": "var(--bg-primary, #1e1e1e)",
+        "background-color": "var(--bg-primary, var(--figma-bg-primary))",
         "font-size": "12px",
         "font-family": "var(--font-mono, monospace)",
       }}
@@ -859,9 +859,9 @@ export const CommandHistoryPanel: Component<CommandHistoryPanelProps> = (props) 
       <div
         style={{
           padding: "8px 12px",
-          "border-bottom": "1px solid var(--border-color, #3c3c3c)",
+          "border-bottom": "1px solid var(--border-color, var(--figma-bg-hover))",
           "font-weight": "600",
-          color: "var(--text-primary, #e0e0e0)",
+          color: "var(--text-primary, var(--figma-text-primary))",
         }}
       >
         Command History ({props.commands.length})
@@ -882,7 +882,7 @@ export const CommandHistoryPanel: Component<CommandHistoryPanelProps> = (props) 
                   display: "flex",
                   "align-items": "center",
                   padding: "6px 12px",
-                  "border-bottom": "1px solid var(--border-color, #2a2a2a)",
+                  "border-bottom": "1px solid var(--border-color, var(--figma-bg-hover))",
                   gap: "8px",
                 }}
               >
@@ -893,7 +893,7 @@ export const CommandHistoryPanel: Component<CommandHistoryPanelProps> = (props) 
                 <div style={{ flex: "1", "min-width": "0" }}>
                   <div
                     style={{
-                      color: "var(--text-primary, #e0e0e0)",
+                      color: "var(--text-primary, var(--figma-text-primary))",
                       "white-space": "nowrap",
                       overflow: "hidden",
                       "text-overflow": "ellipsis",
@@ -913,7 +913,7 @@ export const CommandHistoryPanel: Component<CommandHistoryPanelProps> = (props) 
                     <span>{formatTime(cmd.timestamp)}</span>
                     <span>{formatDuration(cmd.duration)}</span>
                     <Show when={cmd.exitCode !== undefined}>
-                      <span style={{ color: cmd.exitCode === 0 ? "#4ec9b0" : "#f14c4c" }}>
+                      <span style={{ color: cmd.exitCode === 0 ? "var(--figma-syntax-function)" : "var(--figma-error)" }}>
                         exit: {cmd.exitCode}
                       </span>
                     </Show>
@@ -925,7 +925,7 @@ export const CommandHistoryPanel: Component<CommandHistoryPanelProps> = (props) 
                     style={{
                       padding: "2px 6px",
                       "background-color": "transparent",
-                      border: "1px solid var(--border-color, #3c3c3c)",
+                      border: "1px solid var(--border-color, var(--figma-bg-hover))",
                       "border-radius": "var(--figma-radius-sm)",
                       color: "var(--text-secondary, #888)",
                       cursor: "pointer",
@@ -940,7 +940,7 @@ export const CommandHistoryPanel: Component<CommandHistoryPanelProps> = (props) 
                     style={{
                       padding: "2px 6px",
                       "background-color": "transparent",
-                      border: "1px solid var(--border-color, #3c3c3c)",
+                      border: "1px solid var(--border-color, var(--figma-bg-hover))",
                       "border-radius": "var(--figma-radius-sm)",
                       color: "var(--text-secondary, #888)",
                       cursor: "pointer",

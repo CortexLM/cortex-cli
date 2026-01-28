@@ -166,7 +166,7 @@ export const FigmaLayout: Component<FigmaLayoutProps> = (props) => {
     background: "var(--figma-bg-primary)",
     overflow: "hidden",
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-    color: "var(--figma-text-primary, #FFFFFF)",
+    color: "var(--figma-text-primary, var(--figma-text-primary))",
     ...local.style,
   });
 

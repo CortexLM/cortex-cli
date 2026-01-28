@@ -703,7 +703,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
         }
         .breadcrumbs-container::-webkit-scrollbar-thumb {
           background: var(--border-weak);
-          border-radius: 2px;
+          border-radius: var(--figma-radius-sm);
         }
       `}</style>
     </Show>

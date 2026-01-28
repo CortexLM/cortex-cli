@@ -448,9 +448,9 @@ export function Bisect(props: BisectProps) {
 
   const MarkBadge = (props: { mark: "good" | "bad" | "skip" }) => {
     const config = {
-      good: { bg: "rgba(63, 185, 80, 0.2)", color: "#3fb950", icon: "circle-check" },
-      bad: { bg: "rgba(248, 81, 73, 0.2)", color: "#f85149", icon: "circle-xmark" },
-      skip: { bg: "rgba(136, 146, 158, 0.2)", color: "#8b949e", icon: "forward-step" }
+      good: { bg: "rgba(63, 185, 80, 0.2)", color: "var(--figma-success)", icon: "circle-check" },
+      bad: { bg: "rgba(248, 81, 73, 0.2)", color: "var(--figma-error)", icon: "circle-xmark" },
+      skip: { bg: "rgba(136, 146, 158, 0.2)", color: "var(--figma-text-inactive)", icon: "forward-step" }
     }[props.mark];
 
     return (
@@ -508,7 +508,7 @@ export function Bisect(props: BisectProps) {
       <Show when={error()}>
         <div
           class="flex items-center gap-2 px-3 py-2 text-xs"
-          style={{ background: "rgba(248, 81, 73, 0.1)", color: "#f85149" }}
+          style={{ background: "rgba(248, 81, 73, 0.1)", color: "var(--figma-error)" }}
         >
           <Icon name="circle-exclamation" class="w-3.5 h-3.5 shrink-0" />
           <span class="flex-1">{error()}</span>
@@ -532,7 +532,7 @@ export function Bisect(props: BisectProps) {
                   class="p-2 rounded-lg shrink-0"
                   style={{ background: "rgba(88, 166, 255, 0.1)" }}
                 >
-                  <Icon name="bullseye" class="w-5 h-5" style={{ color: "#58a6ff" }} />
+                  <Icon name="bullseye" class="w-5 h-5" style={{ color: "var(--figma-info)" }} />
                 </div>
                 <div>
                   <h3 class="text-sm font-medium mb-1" style={{ color: "var(--text-base)" }}>
@@ -590,7 +590,7 @@ export function Bisect(props: BisectProps) {
             <div class="flex items-center gap-2 mb-2">
               <span
                 class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium"
-                style={{ background: "#f85149", color: "white" }}
+                style={{ background: "var(--figma-error)", color: "white" }}
               >
                 1
               </span>
@@ -607,7 +607,7 @@ export function Bisect(props: BisectProps) {
               title="Bad Commit (has bug)"
               selectedCommit={selectedBadCommit()}
               onSelect={setSelectedBadCommit}
-              badgeColor="#f85149"
+              badgeColor="var(--figma-error)"
               badgeText="BAD"
             />
 
@@ -637,7 +637,7 @@ export function Bisect(props: BisectProps) {
             <div class="flex items-center gap-2 mb-2">
               <span
                 class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium"
-                style={{ background: "#3fb950", color: "white" }}
+                style={{ background: "var(--figma-success)", color: "white" }}
               >
                 2
               </span>
@@ -656,7 +656,7 @@ export function Bisect(props: BisectProps) {
                 class="flex items-center gap-2 px-3 py-2 rounded text-sm"
                 style={{ background: "rgba(248, 81, 73, 0.1)" }}
               >
-                <span class="text-xs px-1.5 py-0.5 rounded font-mono" style={{ background: "#f85149", color: "white" }}>
+                <span class="text-xs px-1.5 py-0.5 rounded font-mono" style={{ background: "var(--figma-error)", color: "white" }}>
                   BAD
                 </span>
                 <span class="font-mono text-xs" style={{ color: "var(--text-weak)" }}>
@@ -673,7 +673,7 @@ export function Bisect(props: BisectProps) {
               selectedCommit={selectedGoodCommit()}
               onSelect={setSelectedGoodCommit}
               excludeHash={selectedBadCommit()?.hash}
-              badgeColor="#3fb950"
+              badgeColor="var(--figma-success)"
               badgeText="GOOD"
             />
 
@@ -740,7 +740,7 @@ export function Bisect(props: BisectProps) {
                 style={{ background: "var(--surface-base)", border: "1px solid var(--border-weak)" }}
               >
                 <div class="flex items-center gap-2 mb-3">
-                  <Icon name="flag" class="w-4 h-4" style={{ color: "#58a6ff" }} />
+                  <Icon name="flag" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
                   <span class="text-sm font-medium" style={{ color: "var(--text-base)" }}>
                     Test This Commit
                   </span>
@@ -785,7 +785,7 @@ export function Bisect(props: BisectProps) {
                 <div class="flex items-center gap-2">
                   <button
                     class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded text-sm font-medium transition-colors disabled:opacity-50"
-                    style={{ background: "rgba(63, 185, 80, 0.2)", color: "#3fb950" }}
+                    style={{ background: "rgba(63, 185, 80, 0.2)", color: "var(--figma-success)" }}
                     disabled={!!operationLoading()}
                     onClick={() => markCommit("good")}
                   >
@@ -798,7 +798,7 @@ export function Bisect(props: BisectProps) {
                   </button>
                   <button
                     class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded text-sm font-medium transition-colors disabled:opacity-50"
-                    style={{ background: "rgba(248, 81, 73, 0.2)", color: "#f85149" }}
+                    style={{ background: "rgba(248, 81, 73, 0.2)", color: "var(--figma-error)" }}
                     disabled={!!operationLoading()}
                     onClick={() => markCommit("bad")}
                   >
@@ -831,13 +831,13 @@ export function Bisect(props: BisectProps) {
             <div class="flex items-center gap-4 text-xs">
               <div class="flex items-center gap-2">
                 <span style={{ color: "var(--text-weak)" }}>Good:</span>
-                <span class="font-mono" style={{ color: "#3fb950" }}>
+                <span class="font-mono" style={{ color: "var(--figma-success)" }}>
                   {bisectStatus().goodCommit?.shortHash}
                 </span>
               </div>
               <div class="flex items-center gap-2">
                 <span style={{ color: "var(--text-weak)" }}>Bad:</span>
-                <span class="font-mono" style={{ color: "#f85149" }}>
+                <span class="font-mono" style={{ color: "var(--figma-error)" }}>
                   {bisectStatus().badCommit?.shortHash}
                 </span>
               </div>
@@ -893,8 +893,8 @@ export function Bisect(props: BisectProps) {
               style={{ background: "rgba(63, 185, 80, 0.1)", border: "1px solid rgba(63, 185, 80, 0.3)" }}
             >
               <div class="flex items-center gap-2 mb-3">
-                <Icon name="circle-check" class="w-5 h-5" style={{ color: "#3fb950" }} />
-                <span class="text-sm font-medium" style={{ color: "#3fb950" }}>
+                <Icon name="circle-check" class="w-5 h-5" style={{ color: "var(--figma-success)" }} />
+                <span class="text-sm font-medium" style={{ color: "var(--figma-success)" }}>
                   Culprit Found!
                 </span>
               </div>

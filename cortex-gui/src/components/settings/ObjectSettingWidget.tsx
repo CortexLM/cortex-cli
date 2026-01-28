@@ -165,12 +165,12 @@ function defaultKeyValidator(key: string, existingKeys: string[]): KeyValidation
  */
 function getTypeColor(type: ObjectValueType): string {
   switch (type) {
-    case "string": return "#22c55e"; // Green
-    case "number": return "#3b82f6"; // Blue
-    case "boolean": return "#f59e0b"; // Amber
-    case "array": return "#8b5cf6"; // Purple
-    case "object": return "#ec4899"; // Pink
-    case "null": return "#6b7280"; // Gray
+    case "string": return "var(--figma-success)"; // Green
+    case "number": return "var(--figma-info)"; // Blue
+    case "boolean": return "var(--figma-warning)"; // Amber
+    case "array": return "var(--figma-info)"; // Purple
+    case "object": return "var(--figma-error)"; // Pink
+    case "null": return "var(--figma-text-inactive)"; // Gray
     default: return tokens.colors.text.muted;
   }
 }
@@ -432,7 +432,7 @@ const ArrayValueEditor: Component<ArrayValueEditorProps> = (props) => {
             <Icon name="chevron-down" style={{ width: "14px", height: "14px" }} />
           </Show>
         </button>
-        <Badge size="sm" style={{ background: "rgba(139, 92, 246, 0.2)", color: "#8b5cf6" }}>
+        <Badge size="sm" style={{ background: "rgba(139, 92, 246, 0.2)", color: "var(--figma-info)" }}>
           Array [{props.value.length}]
         </Badge>
         <button
@@ -663,7 +663,7 @@ const NestedObjectEditor: Component<NestedObjectEditorProps> = (props) => {
             <Icon name="chevron-down" style={{ width: "14px", height: "14px" }} />
           </Show>
         </button>
-        <Badge size="sm" style={{ background: "rgba(236, 72, 153, 0.2)", color: "#ec4899" }}>
+        <Badge size="sm" style={{ background: "rgba(236, 72, 153, 0.2)", color: "var(--figma-error)" }}>
           Object {`{${entries().length}}`}
         </Badge>
       </div>
@@ -745,7 +745,7 @@ const NestedObjectEditor: Component<NestedObjectEditorProps> = (props) => {
               padding: "4px 8px",
               background: "rgba(239, 68, 68, 0.1)",
               "border-radius": tokens.radius.sm,
-              color: "#ef4444",
+              color: "var(--figma-error)",
               "font-size": "11px",
             }}>
               <Icon name="triangle-exclamation" style={{ width: "12px", height: "12px" }} />
@@ -890,7 +890,7 @@ const ObjectEntryRow: Component<ObjectEntryRowProps> = (props) => {
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
-                color: "#22c55e",
+                color: "var(--figma-success)",
                 padding: "2px",
                 display: "flex",
                 "align-items": "center",
@@ -908,7 +908,7 @@ const ObjectEntryRow: Component<ObjectEntryRowProps> = (props) => {
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
-                color: "#ef4444",
+                color: "var(--figma-error)",
                 padding: "2px",
                 display: "flex",
                 "align-items": "center",
@@ -921,7 +921,7 @@ const ObjectEntryRow: Component<ObjectEntryRowProps> = (props) => {
 
         {/* Key error */}
         <Show when={keyError()}>
-          <span style={{ color: "#ef4444", "font-size": "10px" }}>{keyError()}</span>
+          <span style={{ color: "var(--figma-error)", "font-size": "10px" }}>{keyError()}</span>
         </Show>
 
         {/* Separator */}
@@ -967,7 +967,7 @@ const ObjectEntryRow: Component<ObjectEntryRowProps> = (props) => {
             opacity: props.disabled ? "0.5" : "1",
             "margin-left": "auto",
           }}
-          onMouseEnter={(e) => { if (!props.disabled) e.currentTarget.style.color = "#ef4444"; }}
+          onMouseEnter={(e) => { if (!props.disabled) e.currentTarget.style.color = "var(--figma-error)"; }}
           onMouseLeave={(e) => e.currentTarget.style.color = tokens.colors.text.muted}
           title="Remove entry"
         >
@@ -1293,7 +1293,7 @@ export const ObjectSettingWidget: Component<ObjectSettingWidgetProps> = (props) 
               padding: "6px 10px",
               background: "rgba(239, 68, 68, 0.1)",
               "border-radius": tokens.radius.sm,
-              color: "#ef4444",
+              color: "var(--figma-error)",
               "font-size": "12px",
             }}>
               <Icon name="triangle-exclamation" style={{ width: "14px", height: "14px" }} />
@@ -1323,7 +1323,7 @@ export const ObjectSettingWidget: Component<ObjectSettingWidgetProps> = (props) 
               padding: "12px",
               background: tokens.colors.surface.canvas,
               border: jsonError()
-                ? "1px solid #ef4444"
+                ? "1px solid var(--figma-error)"
                 : `1px solid ${tokens.colors.border.default}`,
               "border-radius": tokens.radius.md,
               color: tokens.colors.text.primary,
@@ -1345,7 +1345,7 @@ export const ObjectSettingWidget: Component<ObjectSettingWidgetProps> = (props) 
               padding: "6px 10px",
               background: "rgba(239, 68, 68, 0.1)",
               "border-radius": tokens.radius.sm,
-              color: "#ef4444",
+              color: "var(--figma-error)",
               "font-size": "12px",
             }}>
               <Icon name="triangle-exclamation" style={{ width: "14px", height: "14px" }} />
@@ -1383,7 +1383,7 @@ export const ObjectSettingWidget: Component<ObjectSettingWidgetProps> = (props) 
               variant="ghost"
               size="sm"
               onClick={props.onReset}
-              style={{ color: "#a855f7" }}
+              style={{ color: "var(--figma-info)" }}
             >
               <Icon name="rotate-left" style={{ width: "12px", height: "12px" }} />
               Reset to user setting

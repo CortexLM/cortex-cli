@@ -39,7 +39,7 @@ export function PromptStore() {
 
   const getCategoryColor = (categoryId: string): string => {
     const category = promptStore.state.categories.find((c) => c.id === categoryId);
-    return category?.color || "#6b7280";
+    return category?.color || "var(--figma-text-inactive)";
   };
 
   const getCategoryName = (categoryId: string): string => {
@@ -106,9 +106,9 @@ export function PromptStore() {
               </Show>
               <div
                 class="w-8 h-8 rounded flex items-center justify-center"
-                style={{ background: "#3b82f620" }}
+                style={{ background: "var(--figma-info)20" }}
               >
-                <Icon name="message" class="w-4 h-4" style={{ color: "#3b82f6" }} />
+                <Icon name="message" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
               </div>
               <div>
                 <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>
@@ -231,7 +231,7 @@ export function PromptStore() {
               active={promptStore.state.showFavoritesOnly}
               size="sm"
             >
-              <Icon name="star" style={{ width: "16px", height: "16px", color: promptStore.state.showFavoritesOnly ? "#f59e0b" : "currentColor" }} />
+              <Icon name="star" style={{ width: "16px", height: "16px", color: promptStore.state.showFavoritesOnly ? "var(--figma-warning)" : "currentColor" }} />
             </IconButton>
 
             {/* Filters Toggle */}
@@ -339,7 +339,7 @@ export function PromptStore() {
                       onClick={() => promptStore.toggleTag(tag)}
                       variant={promptStore.state.selectedTags.includes(tag) ? "secondary" : "ghost"}
                       size="sm"
-                      style={{ "border-radius": "var(--figma-radius-full)", ...(promptStore.state.selectedTags.includes(tag) ? { background: "#3b82f620", color: "#3b82f6" } : {}) }}
+                      style={{ "border-radius": "var(--figma-radius-full)", ...(promptStore.state.selectedTags.includes(tag) ? { background: "var(--figma-info)20", color: "var(--figma-info)" } : {}) }}
                     >
                       {tag}
                     </Button>
@@ -527,7 +527,7 @@ function PromptItem(props: PromptItemProps) {
               <Icon
                 name="star"
                 class="w-4 h-4 shrink-0"
-                style={{ color: "#f59e0b" }}
+                style={{ color: "var(--figma-warning)" }}
               />
             </Show>
           </div>
@@ -543,7 +543,7 @@ function PromptItem(props: PromptItemProps) {
               size="sm"
               tooltip={props.prompt.isFavorite ? "Remove from favorites" : "Add to favorites"}
             >
-              <Icon name="star" style={{ width: "14px", height: "14px", color: props.prompt.isFavorite ? "#f59e0b" : "var(--jb-text-muted-color)" }} />
+              <Icon name="star" style={{ width: "14px", height: "14px", color: props.prompt.isFavorite ? "var(--figma-warning)" : "var(--jb-text-muted-color)" }} />
             </IconButton>
             <IconButton
               onClick={props.onDuplicate}
@@ -581,7 +581,7 @@ function PromptItem(props: PromptItemProps) {
               size="sm"
               tooltip="Insert into chat"
             >
-              <Icon name="play" style={{ width: "14px", height: "14px", color: "#22c55e" }} />
+              <Icon name="play" style={{ width: "14px", height: "14px", color: "var(--figma-success)" }} />
             </IconButton>
           </div>
         </div>
@@ -601,7 +601,7 @@ function PromptItem(props: PromptItemProps) {
           class="text-xs font-mono p-2 rounded mb-2"
           style={{
             background: "var(--ui-panel-bg)",
-            color: "#9cdcfe",
+            color: "var(--figma-syntax-variable)",
             "white-space": "pre-wrap",
           }}
         >
@@ -752,7 +752,7 @@ function PromptEditor(props: PromptEditorProps) {
           <Show when={error()}>
             <div
               class="px-3 py-2 rounded text-sm"
-              style={{ background: "#ef444420", color: "#ef4444", border: "1px solid #ef444440" }}
+              style={{ background: "var(--figma-error)20", color: "var(--figma-error)", border: "1px solid var(--figma-error)40" }}
             >
               {error()}
             </div>
@@ -761,7 +761,7 @@ function PromptEditor(props: PromptEditorProps) {
           {/* Title */}
           <div>
             <label class="block text-sm font-medium mb-1.5" style={{ color: "var(--text-strong)" }}>
-              Title <Text as="span" variant="body" style={{ color: "#ef4444" }}>*</Text>
+              Title <Text as="span" variant="body" style={{ color: "var(--figma-error)" }}>*</Text>
             </label>
             <Input
               type="text"
@@ -789,7 +789,7 @@ function PromptEditor(props: PromptEditorProps) {
           {/* Content */}
           <div>
             <label class="block text-sm font-medium mb-1.5" style={{ color: "var(--text-strong)" }}>
-              Content <Text as="span" variant="body" style={{ color: "#ef4444" }}>*</Text>
+              Content <Text as="span" variant="body" style={{ color: "var(--figma-error)" }}>*</Text>
             </label>
             <Textarea
               value={content()}
@@ -799,7 +799,7 @@ function PromptEditor(props: PromptEditorProps) {
               class="font-mono"
               style={{
                 background: "var(--ui-panel-bg)",
-                color: "#9cdcfe",
+                color: "var(--figma-syntax-variable)",
               }}
             />
             <Text variant="muted" style={{ "margin-top": "4px" }}>
@@ -834,8 +834,8 @@ function PromptEditor(props: PromptEditorProps) {
                 onClick={() => setIsFavorite(!isFavorite())}
                 variant={isFavorite() ? "secondary" : "ghost"}
                 size="sm"
-                icon={<Icon name="star" style={{ width: "16px", height: "16px", color: isFavorite() ? "#f59e0b" : "currentColor" }} />}
-                style={isFavorite() ? { background: "#f59e0b20", color: "#f59e0b" } : {}}
+                icon={<Icon name="star" style={{ width: "16px", height: "16px", color: isFavorite() ? "var(--figma-warning)" : "currentColor" }} />}
+                style={isFavorite() ? { background: "var(--figma-warning)20", color: "var(--figma-warning)" } : {}}
               >
                 {isFavorite() ? "Favorited" : "Add to Favorites"}
               </Button>

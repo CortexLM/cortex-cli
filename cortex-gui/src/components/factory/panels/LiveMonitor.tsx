@@ -101,13 +101,13 @@ export interface LiveMonitorProps {
 // =============================================================================
 
 const STATUS_CONFIG: Record<AgentStatus, { color: string; label: string; variant: "default" | "primary" | "success" | "warning" | "error" }> = {
-  idle: { color: "#8B8B8B", label: "Idle", variant: "default" },
-  running: { color: "#3574F0", label: "Running", variant: "primary" },
-  waiting: { color: "#E9AA46", label: "Waiting", variant: "warning" },
-  paused: { color: "#9D5BD2", label: "Paused", variant: "primary" },
-  completed: { color: "#59A869", label: "Completed", variant: "success" },
-  failed: { color: "#F75464", label: "Failed", variant: "error" },
-  cancelled: { color: "#8B8B8B", label: "Cancelled", variant: "default" },
+  idle: { color: "var(--figma-text-inactive)", label: "Idle", variant: "default" },
+  running: { color: "var(--figma-info)", label: "Running", variant: "primary" },
+  waiting: { color: "var(--figma-warning)", label: "Waiting", variant: "warning" },
+  paused: { color: "var(--figma-info)", label: "Paused", variant: "primary" },
+  completed: { color: "var(--figma-success)", label: "Completed", variant: "success" },
+  failed: { color: "var(--figma-error)", label: "Failed", variant: "error" },
+  cancelled: { color: "var(--figma-text-inactive)", label: "Cancelled", variant: "default" },
 };
 
 // =============================================================================
@@ -275,11 +275,11 @@ function AgentCard(props: AgentCardProps) {
     height: "12px",
     "border-radius": "var(--figma-radius-full)",
     background: step.status === "completed" 
-      ? "#59A869" 
+      ? "var(--figma-success)" 
       : step.status === "failed"
-        ? "#F75464"
+        ? "var(--figma-error)"
         : step.status === "running"
-          ? "#3574F0"
+          ? "var(--figma-info)"
           : "var(--jb-border-default)",
     "flex-shrink": "0",
   });
@@ -328,7 +328,7 @@ function AgentCard(props: AgentCardProps) {
           <Show when={props.agent.currentActivity}>
             <div style={activityStyle}>
               <Show when={props.agent.currentTool}>
-                <span style={{ color: "#59A869" }}>[{props.agent.currentTool}]</span>{" "}
+                <span style={{ color: "var(--figma-success)" }}>[{props.agent.currentTool}]</span>{" "}
               </Show>
               {props.agent.currentActivity}
             </div>
@@ -471,12 +471,12 @@ function AgentCard(props: AgentCardProps) {
               {(step) => (
                 <div style={stepStyle(step)}>
                   <div style={stepIconStyle(step)} />
-                  <span style={{ "font-family": "var(--jb-font-mono)", color: "#59A869" }}>{step.type}</span>
+                  <span style={{ "font-family": "var(--jb-font-mono)", color: "var(--figma-success)" }}>{step.type}</span>
                   <span style={{ flex: "1", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
                     {step.name}
                   </span>
                   <Show when={step.status === "running"}>
-                    <span style={{ color: "#3574F0" }}>Running...</span>
+                    <span style={{ color: "var(--figma-info)" }}>Running...</span>
                   </Show>
                 </div>
               )}

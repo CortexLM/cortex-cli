@@ -361,7 +361,7 @@ export function ModelSelector(props: ModelSelectorProps): JSX.Element {
                                   </span>
                                 </Show>
                                 <Show when={model.supportsThinking}>
-                                  <span class="shrink-0 rounded bg-[#74ade8]/20 px-1 py-0.5 text-[10px] text-[#74ade8]">
+                                  <span class="shrink-0 rounded bg-[var(--figma-info)]/20 px-1 py-0.5 text-[10px] text-[var(--figma-info)]">
                                     Thinking
                                   </span>
                                 </Show>

@@ -2,9 +2,9 @@
  * Input - Figma Design System Input Component
  * 
  * Figma specs:
- * - Background: #1A1B1F (--figma-bg-primary)
+ * - Background: var(--figma-bg-primary) (--figma-bg-primary)
  * - Border: rgba(255,255,255,0.15) (--figma-border-default)
- * - Focus border: #B2FF22 (--figma-accent-primary)
+ * - Focus border: var(--figma-accent-primary) (--figma-accent-primary)
  * - Border radius: 8px (--figma-radius-md)
  */
 import { JSX, splitProps, Show, createSignal } from "solid-js";

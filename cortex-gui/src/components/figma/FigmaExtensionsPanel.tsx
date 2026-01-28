@@ -96,7 +96,7 @@ export const FigmaExtensionsPanel: Component = () => {
       "flex-direction": "column",
       height: "100%",
       background: "var(--figma-bg-secondary)",
-      color: "#EBEBEB",
+      color: "var(--figma-text-primary)",
       "font-family": "'SF Pro Text', -apple-system, sans-serif",
       "font-size": "13px",
     }}>
@@ -121,7 +121,7 @@ export const FigmaExtensionsPanel: Component = () => {
               background: "var(--figma-bg-primary)",
               border: "1px solid var(--figma-bg-hover)",
               "border-radius": "var(--figma-radius-sm)",
-              color: "#EBEBEB",
+              color: "var(--figma-text-primary)",
               padding: "8px 8px 8px 32px",
               "font-size": "13px",
               outline: "none",
@@ -131,7 +131,7 @@ export const FigmaExtensionsPanel: Component = () => {
             width="16"
             height="16"
             viewBox="0 0 16 16"
-            fill="#949494"
+            fill="var(--figma-text-inactive)"
             style={{ position: "absolute", left: "8px", top: "50%", transform: "translateY(-50%)" }}
           >
             <path d="M11.7 10.3c.9-1.2 1.4-2.6 1.4-4.2 0-3.9-3.1-7-7-7S-.1 2.2-.1 6.1s3.1 7 7 7c1.6 0 3.1-.5 4.2-1.4l3.8 3.8.7-.7-3.9-3.5zM6.9 12c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6z"/>
@@ -167,13 +167,13 @@ export const FigmaExtensionsPanel: Component = () => {
       {/* List */}
       <div style={{ flex: 1, overflow: "auto" }}>
         <Show when={extensions?.loading?.()}>
-          <div style={{ padding: "16px", color: "#949494", "text-align": "center" }}>
+          <div style={{ padding: "16px", color: "var(--figma-text-inactive)", "text-align": "center" }}>
             Loading...
           </div>
         </Show>
 
         <Show when={!extensions?.loading?.() && currentExtensions().length === 0}>
-          <div style={{ padding: "16px", color: "#949494", "text-align": "center" }}>
+          <div style={{ padding: "16px", color: "var(--figma-text-inactive)", "text-align": "center" }}>
             <Show when={activeTab() === "installed"}>No extensions installed</Show>
             <Show when={activeTab() === "recommended"}>No recommendations</Show>
             <Show when={activeTab() === "outdated"}>All extensions up to date</Show>
@@ -207,7 +207,7 @@ export const FigmaExtensionsPanel: Component = () => {
           style={{
             background: "transparent",
             border: "none",
-            color: "#949494",
+            color: "var(--figma-text-inactive)",
             cursor: "pointer",
             padding: "4px 8px",
             "font-size": "12px",
@@ -226,7 +226,7 @@ export const FigmaExtensionsPanel: Component = () => {
           style={{
             background: "transparent",
             border: "none",
-            color: "#949494",
+            color: "var(--figma-text-inactive)",
             cursor: "pointer",
             padding: "4px 8px",
             "font-size": "12px",
@@ -255,7 +255,7 @@ const Tab: Component<TabProps> = (props) => (
       background: "transparent",
       border: "none",
       "border-bottom": props.active ? "2px solid var(--figma-accent-primary)" : "2px solid transparent",
-      color: props.active ? "#EBEBEB" : "#949494",
+      color: props.active ? "var(--figma-text-primary)" : "var(--figma-text-inactive)",
       padding: "10px 8px",
       cursor: "pointer",
       "font-size": "12px",
@@ -269,7 +269,7 @@ const Tab: Component<TabProps> = (props) => (
     <Show when={props.count !== undefined && props.count > 0}>
       <span style={{
         background: props.highlight ? "var(--figma-accent-primary)" : "var(--figma-bg-hover)",
-        color: props.highlight ? "var(--figma-bg-secondary)" : "#949494",
+        color: props.highlight ? "var(--figma-bg-secondary)" : "var(--figma-text-inactive)",
         padding: "2px 6px",
         "border-radius": "var(--figma-radius-lg)",
         "font-size": "10px",
@@ -311,7 +311,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
       "justify-content": "center",
       "flex-shrink": 0,
     }}>
-      <svg width="24" height="24" viewBox="0 0 16 16" fill="#949494">
+      <svg width="24" height="24" viewBox="0 0 16 16" fill="var(--figma-text-inactive)">
         <path d="M14.773 3.485l-.78-.184-2.108 2.096-1.194-1.216 2.056-2.157-.18-.792a4.42 4.42 0 0 0-1.347-.228 3.64 3.64 0 0 0-1.457.28 3.824 3.824 0 0 0-1.186.84 3.736 3.736 0 0 0-.875 1.265 3.938 3.938 0 0 0 0 2.926 3.985 3.985 0 0 0 .057.122L3.022 11.27a.997.997 0 0 0-.26.447L2 14.5l2.726-.746a.997.997 0 0 0 .447-.26l4.665-4.665c.04.019.08.038.122.057a3.938 3.938 0 0 0 2.926 0 3.736 3.736 0 0 0 1.265-.875 3.824 3.824 0 0 0 .84-1.186 3.64 3.64 0 0 0 .28-1.457 4.42 4.42 0 0 0-.228-1.347l-.27-.536z"/>
       </svg>
     </div>
@@ -320,7 +320,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
     <div style={{ flex: 1, "min-width": 0 }}>
       <div style={{ display: "flex", "align-items": "center", gap: "8px", "margin-bottom": "4px" }}>
         <span style={{ "font-weight": "500" }}>{props.extension.name}</span>
-        <span style={{ color: "#949494", "font-size": "11px" }}>v{props.extension.version}</span>
+        <span style={{ color: "var(--figma-text-inactive)", "font-size": "11px" }}>v{props.extension.version}</span>
         <Show when={props.extension.hasUpdate}>
           <span style={{
             background: "var(--figma-accent-primary)",
@@ -334,11 +334,11 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
           </span>
         </Show>
       </div>
-      <div style={{ color: "#949494", "font-size": "12px", "margin-bottom": "4px" }}>
+      <div style={{ color: "var(--figma-text-inactive)", "font-size": "12px", "margin-bottom": "4px" }}>
         {props.extension.author}
       </div>
       <div style={{
-        color: "#949494",
+        color: "var(--figma-text-inactive)",
         "font-size": "12px",
         overflow: "hidden",
         "text-overflow": "ellipsis",
@@ -364,7 +364,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
         >
           {props.extension.enabled ? "Disable" : "Enable"}
         </button>
-        <button onClick={props.onUninstall} style={{ ...actionBtnStyle, color: "#F14C4C" }}>
+        <button onClick={props.onUninstall} style={{ ...actionBtnStyle, color: "var(--figma-error)" }}>
           Uninstall
         </button>
       </Show>
@@ -380,7 +380,7 @@ const ExtensionCard: Component<ExtensionCardProps> = (props) => (
 const actionBtnStyle = {
   background: "transparent",
   border: "none",
-  color: "#949494",
+  color: "var(--figma-text-inactive)",
   cursor: "pointer",
   padding: "4px 8px",
   "font-size": "11px",

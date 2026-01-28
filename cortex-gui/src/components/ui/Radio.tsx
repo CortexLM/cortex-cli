@@ -110,7 +110,7 @@ function RadioItem(props: RadioItemProps) {
     width: "6px",
     height: "6px",
     "border-radius": "var(--figma-radius-full)",
-    background: "var(--figma-text-primary, #FFFFFF)",
+    background: "var(--figma-text-primary, var(--figma-text-primary))",
   };
 
   const labelContainerStyle: JSX.CSSProperties = {

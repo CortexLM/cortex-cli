@@ -226,7 +226,7 @@ function VersionRow(props: VersionRowProps) {
           ? "rgba(233, 170, 70, 0.2)"
           : "var(--jb-surface-panel)",
     color: props.version.isCurrent
-      ? "#FFFFFF"
+      ? "var(--figma-text-primary)"
       : props.version.isAutoSave
         ? "var(--jb-text-muted-color)"
         : props.version.isTagged

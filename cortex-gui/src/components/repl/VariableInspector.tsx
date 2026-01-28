@@ -26,13 +26,13 @@ function TreeNode(props: TreeNodeProps) {
   };
 
   const typeColor = () => {
-    if (props.variable.isFunction) return "#a78bfa";
-    if (props.variable.isArray) return "#ec4899";
-    if (props.variable.isObject) return "#f59e0b";
-    if (props.variable.valueType === "string") return "#22c55e";
-    if (props.variable.valueType === "number" || props.variable.valueType.includes("int") || props.variable.valueType.includes("float")) return "#3b82f6";
-    if (props.variable.valueType === "boolean") return "#14b8a6";
-    if (props.variable.valueType === "null" || props.variable.valueType === "undefined") return "#6b7280";
+    if (props.variable.isFunction) return "var(--figma-info)";
+    if (props.variable.isArray) return "var(--figma-error)";
+    if (props.variable.isObject) return "var(--figma-warning)";
+    if (props.variable.valueType === "string") return "var(--figma-success)";
+    if (props.variable.valueType === "number" || props.variable.valueType.includes("int") || props.variable.valueType.includes("float")) return "var(--figma-info)";
+    if (props.variable.valueType === "boolean") return "var(--figma-info)";
+    if (props.variable.valueType === "null" || props.variable.valueType === "undefined") return "var(--figma-text-inactive)";
     return "var(--text-weak)";
   };
 
@@ -157,11 +157,11 @@ function VariableRow(props: VariableRowProps) {
   };
 
   const typeColor = () => {
-    if (props.variable.is_function) return "#a78bfa";
-    if (props.variable.is_module) return "#f59e0b";
-    if (props.variable.value_type.includes("str")) return "#22c55e";
-    if (props.variable.value_type.includes("int") || props.variable.value_type.includes("float")) return "#3b82f6";
-    if (props.variable.value_type.includes("list") || props.variable.value_type.includes("dict")) return "#ec4899";
+    if (props.variable.is_function) return "var(--figma-info)";
+    if (props.variable.is_module) return "var(--figma-warning)";
+    if (props.variable.value_type.includes("str")) return "var(--figma-success)";
+    if (props.variable.value_type.includes("int") || props.variable.value_type.includes("float")) return "var(--figma-info)";
+    if (props.variable.value_type.includes("list") || props.variable.value_type.includes("dict")) return "var(--figma-error)";
     return "var(--text-weak)";
   };
 
@@ -387,7 +387,7 @@ export function VariableInspector() {
       <Show when={copyFeedback()}>
         <div
           class="mx-3 mt-2 px-2 py-1 text-xs rounded text-center"
-          style={{ background: "#22c55e20", color: "#22c55e" }}
+          style={{ background: "var(--figma-success)20", color: "var(--figma-success)" }}
         >
           Copied "{copyFeedback()}" to clipboard
         </div>

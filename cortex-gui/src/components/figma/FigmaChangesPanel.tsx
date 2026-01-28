@@ -107,7 +107,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     flex: "1",
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
-    color: "#b0b0b0",
+    color: "var(--figma-text-secondary)",
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
@@ -168,7 +168,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     padding: "4px 10px",
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
-    color: "#ffffff",
+    color: "var(--figma-text-primary)",
     background: "transparent",
     border: "1px solid rgba(255,255,255,0.15)",
     "border-radius": "var(--figma-radius-sm)",
@@ -186,14 +186,14 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
     "line-height": "1.5",
-    color: "#b0b0b0",
+    color: "var(--figma-text-secondary)",
   });
 
   const terminalLineStyle = (type?: "success" | "error" | "command" | "branch"): JSX.CSSProperties => ({
     color: type === "success" ? "var(--figma-success)" :
            type === "error" ? "var(--figma-error)" :
            type === "command" ? "var(--figma-accent-primary)" :
-           type === "branch" ? "var(--figma-info)" : "#b0b0b0",
+           type === "branch" ? "var(--figma-info)" : "var(--figma-text-secondary)",
     "white-space": "pre-wrap",
     "word-break": "break-all",
   });
@@ -220,7 +220,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
     outline: "none",
     "font-family": "'JetBrains Mono', monospace",
     "font-size": "12px",
-    color: "#ffffff",
+    color: "var(--figma-text-primary)",
   });
 
   const getFileIcon = (status: FileChange["status"]) => {
@@ -312,7 +312,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
           <div style={{
             padding: "24px",
             "text-align": "center",
-            color: "#747577",
+            color: "var(--figma-text-inactive)",
             "font-size": "13px",
           }}>
             No changes yet

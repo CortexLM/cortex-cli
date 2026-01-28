@@ -29,13 +29,13 @@ import { Text } from "@/components/ui";
 
 const CONTEXT_MENU_COLORS = {
   shadowColor: "rgba(0, 0, 0, 0.36)",
-  borderColor: "#454545",
-  foregroundColor: "#cccccc",
+  borderColor: "var(--figma-bg-active)",
+  foregroundColor: "var(--figma-text-primary)",
   backgroundColor: "var(--ui-panel-bg-lighter)",
-  selectionForegroundColor: "#ffffff",
-  selectionBackgroundColor: "#094771",
+  selectionForegroundColor: "var(--figma-text-primary)",
+  selectionBackgroundColor: "var(--figma-bg-active)",
   selectionBorderColor: "transparent",
-  separatorColor: "#454545",
+  separatorColor: "var(--figma-bg-active)",
 };
 
 const CONTEXT_MENU_TIMINGS = {
@@ -403,7 +403,7 @@ export function OpenWithMenu(props: OpenWithMenuProps) {
                       }}
                     >
                       <Show when={item.isDefault}>
-                        <Icon name="check" size={14} style={{ color: "#4ade80" }} />
+                        <Icon name="check" size={14} style={{ color: "var(--figma-success)" }} />
                       </Show>
                     </span>
 
@@ -495,11 +495,11 @@ export function OpenWithMenu(props: OpenWithMenuProps) {
                 "align-items": "center",
                 "justify-content": "center",
                 border: `1px solid ${
-                  rememberChoice() ? "#3b82f6" : "rgba(204, 204, 204, 0.4)"
+                  rememberChoice() ? "var(--figma-info)" : "rgba(204, 204, 204, 0.4)"
                 }`,
                 "border-radius": "var(--figma-radius-sm)",
                 background: rememberChoice()
-                  ? "#3b82f6"
+                  ? "var(--figma-info)"
                   : "transparent",
                 "flex-shrink": "0",
                 "margin-left": "16px",

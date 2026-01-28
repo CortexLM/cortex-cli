@@ -77,7 +77,7 @@ export function Pagination(props: PaginationProps) {
     "align-items": "center",
     "justify-content": "center",
     background: isActive ? "var(--accent-primary)" : "transparent",
-    color: isActive ? "#ffffff" : isDisabled ? "var(--text-weaker)" : "var(--text-primary)",
+    color: isActive ? "var(--figma-text-primary)" : isDisabled ? "var(--text-weaker)" : "var(--text-primary)",
     border: isActive ? "none" : "1px solid var(--border-default)",
     "border-radius": "var(--jb-radius-sm)",
     cursor: isDisabled ? "not-allowed" : "pointer",

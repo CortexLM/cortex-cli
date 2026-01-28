@@ -66,11 +66,11 @@ function getToolchainLabel(kind: ToolchainKind) {
 function getToolchainColor(kind: ToolchainKind) {
   switch (kind) {
     case "node":
-      return "#8CC84B";
+      return "var(--figma-success)";
     case "python":
-      return "#3776AB";
+      return "var(--figma-info)";
     case "rust":
-      return "#DEA584";
+      return "var(--figma-warning)";
   }
 }
 

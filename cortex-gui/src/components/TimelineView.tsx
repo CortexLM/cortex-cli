@@ -56,9 +56,9 @@ export interface TimelineViewProps {
  */
 function getAvatarColor(name: string): string {
   const colors = [
-    "#58a6ff", "#3fb950", "#f0883e", "#a371f7",
-    "#f85149", "#db61a2", "#79c0ff", "#56d364",
-    "#ffa657", "#d2a8ff", "#ff7b72", "#7ee787"
+    "var(--figma-info)", "var(--figma-success)", "var(--figma-warning)", "var(--figma-info)",
+    "var(--figma-error)", "var(--figma-error)", "var(--figma-info)", "var(--figma-success)",
+    "var(--figma-warning)", "var(--figma-info)", "var(--figma-error)", "var(--figma-success)"
   ];
   const hash = name.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return colors[hash % colors.length];
@@ -273,17 +273,17 @@ export function TimelineView(props: TimelineViewProps) {
    * Get accent color for timeline item
    */
   const getItemAccentColor = (item: TimelineItem): string => {
-    if (item.type === "git") return "#58a6ff";
+    if (item.type === "git") return "var(--figma-info)";
     const trigger = item.localEntry?.trigger;
     switch (trigger) {
       case "save":
-        return "#3fb950";
+        return "var(--figma-success)";
       case "external":
-        return "#f0883e";
+        return "var(--figma-warning)";
       case "periodic":
-        return "#a371f7";
+        return "var(--figma-info)";
       default:
-        return "#8b949e";
+        return "var(--figma-text-inactive)";
     }
   };
 

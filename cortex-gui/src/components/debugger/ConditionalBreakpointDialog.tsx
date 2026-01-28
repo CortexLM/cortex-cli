@@ -236,7 +236,7 @@ export function ConditionalBreakpointDialog(props: ConditionalBreakpointDialogPr
                 padding: "8px 12px", 
                 background: "var(--surface-sunken)", 
                 "border-radius": "var(--figma-radius-sm)",
-                "border-left": "3px solid #60a5fa"
+                "border-left": "3px solid var(--figma-info)"
               }}>
                 <Text variant="muted" size="xs" as="div" style={{ "margin-bottom": "6px", "font-weight": "500" }}>
                   Variable Interpolation Syntax

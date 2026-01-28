@@ -47,7 +47,7 @@ export interface MessageNodeProps {
 // Message Node Color
 // ============================================================================
 
-const MESSAGE_COLOR = "#00BCD4"; // Cyan
+const MESSAGE_COLOR = "var(--figma-info)"; // Cyan
 
 // ============================================================================
 // Message Icon (Chat Bubble)

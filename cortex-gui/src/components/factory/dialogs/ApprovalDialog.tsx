@@ -115,25 +115,25 @@ export interface ApprovalDialogProps {
 const RISK_CONFIG: Record<RiskLevel, { label: string; color: string; bgColor: string; description: string }> = {
   low: {
     label: "Low Risk",
-    color: "#59A869",
+    color: "var(--figma-success)",
     bgColor: "rgba(89, 168, 105, 0.15)",
     description: "Safe to approve automatically",
   },
   medium: {
     label: "Medium Risk",
-    color: "#E9AA46",
+    color: "var(--figma-warning)",
     bgColor: "rgba(233, 170, 70, 0.15)",
     description: "Review recommended before approval",
   },
   high: {
     label: "High Risk",
-    color: "#CC7832",
+    color: "var(--figma-warning)",
     bgColor: "rgba(204, 120, 50, 0.15)",
     description: "Careful review required",
   },
   critical: {
     label: "Critical",
-    color: "#F75464",
+    color: "var(--figma-error)",
     bgColor: "rgba(247, 84, 100, 0.15)",
     description: "May require escalation",
   },
@@ -463,7 +463,7 @@ export function ApprovalDialog(props: ApprovalDialogProps) {
     height: "40px",
     "border-radius": "var(--figma-radius-full)",
     background: "var(--jb-border-focus)",
-    color: "#FFFFFF",
+    color: "var(--figma-text-primary)",
   };
 
   const contextStyle: JSX.CSSProperties = {

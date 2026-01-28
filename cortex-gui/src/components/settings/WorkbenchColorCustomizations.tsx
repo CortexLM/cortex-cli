@@ -117,7 +117,7 @@ function ColorPickerRow(props: ColorPickerRowProps) {
         <div class="workbench-color-swatch-wrapper">
           <input
             type="color"
-            value={props.currentValue?.slice(0, 7) || "#000000"}
+            value={props.currentValue?.slice(0, 7) || "var(--figma-accent-text)"}
             onInput={handleColorInput}
             class="workbench-color-native-input"
             title={`Pick color for ${props.colorKey.label}`}
@@ -503,7 +503,7 @@ export function WorkbenchColorCustomizations() {
                     <p>Paste your color customizations JSON:</p>
                     <textarea
                       class="workbench-dialog-textarea"
-                      placeholder='{"editor.background": "#1a1a2e", ...}'
+                      placeholder='{"editor.background": "var(--figma-bg-primary)", ...}'
                       value={importText()}
                       onInput={(e) => setImportText(e.currentTarget.value)}
                       rows={10}
@@ -639,7 +639,7 @@ export function WorkbenchColorCustomizations() {
           font-size: 0.625rem;
           padding: 0.125rem 0.375rem;
           background: rgba(255, 255, 255, 0.2);
-          border-radius: 9999px;
+          border-radius: var(--figma-radius-full);
         }
 
         .workbench-action-buttons {
@@ -733,7 +733,7 @@ export function WorkbenchColorCustomizations() {
           padding: 0.125rem 0.375rem;
           background: var(--color-primary);
           color: white;
-          border-radius: 9999px;
+          border-radius: var(--figma-radius-full);
         }
 
         .workbench-category-count {

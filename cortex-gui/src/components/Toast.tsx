@@ -215,7 +215,7 @@ const getIconName = () => {
           </div>
         </div>
 
-        {/* Progress bar - VS Code spec: 2px height, #007ACC blue */}
+        {/* Progress bar - VS Code spec: 2px height, var(--figma-info) blue */}
         <Show when={props.duration > 0}>
           <div style={{
             position: "absolute",

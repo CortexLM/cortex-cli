@@ -480,13 +480,13 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
             max-width: 600px;
             max-height: 400px;
             overflow: hidden;
-            background: var(--vscode-editorSuggestWidget-background, #252526);
-            border: 1px solid var(--vscode-editorSuggestWidget-border, #454545);
-            border-radius: 4px;
+            background: var(--vscode-editorSuggestWidget-background, var(--figma-bg-primary));
+            border: 1px solid var(--vscode-editorSuggestWidget-border, var(--figma-bg-active));
+            border-radius: var(--figma-radius-sm);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
             font-family: var(--vscode-font-family, 'Segoe UI', system-ui, sans-serif);
             font-size: 13px;
-            color: var(--vscode-editorSuggestWidget-foreground, #bbbbbb);
+            color: var(--vscode-editorSuggestWidget-foreground, var(--figma-text-secondary));
             animation: param-hints-fade-in 0.1s ease-out;
           }
 
@@ -527,8 +527,8 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
             justify-content: center;
             gap: 8px;
             padding: 4px 8px;
-            background: var(--vscode-editorSuggestWidget-selectedBackground, #062f4a);
-            border-bottom: 1px solid var(--vscode-editorSuggestWidget-border, #454545);
+            background: var(--vscode-editorSuggestWidget-selectedBackground, var(--figma-bg-secondary));
+            border-bottom: 1px solid var(--vscode-editorSuggestWidget-border, var(--figma-bg-active));
           }
 
           .param-hints-nav-btn {
@@ -540,20 +540,20 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
             padding: 0;
             background: transparent;
             border: none;
-            border-radius: 3px;
-            color: var(--vscode-foreground, #cccccc);
+            border-radius: var(--figma-radius-sm);
+            color: var(--vscode-foreground, var(--figma-text-primary));
             cursor: pointer;
             opacity: 0.8;
           }
 
           .param-hints-nav-btn:hover {
-            background: var(--vscode-list-hoverBackground, #2a2d2e);
+            background: var(--vscode-list-hoverBackground, var(--figma-bg-hover));
             opacity: 1;
           }
 
           .param-hints-nav-counter {
             font-size: 11px;
-            color: var(--vscode-descriptionForeground, #8b8b8b);
+            color: var(--vscode-descriptionForeground, var(--figma-text-inactive));
             min-width: 40px;
             text-align: center;
           }
@@ -573,21 +573,21 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
 
           .param-hints-signature-before,
           .param-hints-signature-after {
-            color: var(--vscode-foreground, #cccccc);
+            color: var(--vscode-foreground, var(--figma-text-primary));
           }
 
           .param-hints-signature-highlighted {
-            color: var(--vscode-editorSuggestWidget-highlightForeground, #18a3ff);
+            color: var(--vscode-editorSuggestWidget-highlightForeground, var(--figma-info));
             font-weight: 600;
             background: rgba(24, 163, 255, 0.1);
-            border-radius: 2px;
+            border-radius: var(--figma-radius-sm);
             padding: 0 2px;
           }
 
           /* Documentation */
           .param-hints-docs {
             padding: 8px 12px;
-            border-top: 1px solid var(--vscode-editorSuggestWidget-border, #454545);
+            border-top: 1px solid var(--vscode-editorSuggestWidget-border, var(--figma-bg-active));
             max-height: 200px;
             overflow-y: auto;
           }
@@ -601,19 +601,19 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
           }
 
           .param-hints-param-name {
-            color: var(--vscode-symbolIcon-parameterForeground, #75beff);
+            color: var(--vscode-symbolIcon-parameterForeground, var(--figma-info));
             font-family: var(--vscode-editor-font-family, monospace);
             font-weight: 600;
             margin-right: 8px;
           }
 
           .param-hints-param-description {
-            color: var(--vscode-foreground, #cccccc);
+            color: var(--vscode-foreground, var(--figma-text-primary));
             line-height: 1.4;
           }
 
           .param-hints-signature-doc {
-            color: var(--vscode-descriptionForeground, #8b8b8b);
+            color: var(--vscode-descriptionForeground, var(--figma-text-inactive));
             font-size: 12px;
             line-height: 1.5;
           }
@@ -628,21 +628,21 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
             gap: 4px;
             padding: 2px 6px;
             background: transparent;
-            border: 1px solid var(--vscode-button-secondaryBackground, #3a3d41);
-            border-radius: 3px;
-            color: var(--vscode-textLink-foreground, #3794ff);
+            border: 1px solid var(--vscode-button-secondaryBackground, var(--figma-bg-hover));
+            border-radius: var(--figma-radius-sm);
+            color: var(--vscode-textLink-foreground, var(--figma-info));
             font-size: 11px;
             cursor: pointer;
           }
 
           .param-hints-expand-btn:hover {
-            background: var(--vscode-button-secondaryHoverBackground, #45494e);
+            background: var(--vscode-button-secondaryHoverBackground, var(--figma-bg-active));
           }
 
           /* Code blocks in documentation */
           .param-hints-code-block {
-            background: var(--vscode-textCodeBlock-background, #1e1e1e);
-            border-radius: 4px;
+            background: var(--vscode-textCodeBlock-background, var(--figma-bg-primary));
+            border-radius: var(--figma-radius-sm);
             padding: 8px 12px;
             margin: 8px 0;
             overflow-x: auto;
@@ -651,8 +651,8 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
           }
 
           .param-hints-inline-code {
-            background: var(--vscode-textCodeBlock-background, #1e1e1e);
-            border-radius: 3px;
+            background: var(--vscode-textCodeBlock-background, var(--figma-bg-primary));
+            border-radius: var(--figma-radius-sm);
             padding: 1px 4px;
             font-family: var(--vscode-editor-font-family, monospace);
             font-size: 12px;
@@ -660,7 +660,7 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
 
           /* Links in documentation */
           .param-hints-docs a {
-            color: var(--vscode-textLink-foreground, #3794ff);
+            color: var(--vscode-textLink-foreground, var(--figma-info));
             text-decoration: none;
           }
 
@@ -671,24 +671,24 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
           /* Footer hint */
           .param-hints-footer {
             padding: 4px 12px;
-            border-top: 1px solid var(--vscode-editorSuggestWidget-border, #454545);
-            background: var(--vscode-editorSuggestWidget-background, #252526);
+            border-top: 1px solid var(--vscode-editorSuggestWidget-border, var(--figma-bg-active));
+            background: var(--vscode-editorSuggestWidget-background, var(--figma-bg-primary));
           }
 
           .param-hints-hint {
             font-size: 11px;
-            color: var(--vscode-descriptionForeground, #8b8b8b);
+            color: var(--vscode-descriptionForeground, var(--figma-text-inactive));
           }
 
           .param-hints-hint kbd {
             display: inline-block;
             padding: 1px 4px;
-            background: var(--vscode-keybindingLabel-background, #333333);
-            border: 1px solid var(--vscode-keybindingLabel-border, #444444);
-            border-radius: 3px;
+            background: var(--vscode-keybindingLabel-background, var(--figma-bg-hover));
+            border: 1px solid var(--vscode-keybindingLabel-border, var(--figma-bg-active));
+            border-radius: var(--figma-radius-sm);
             font-family: var(--vscode-font-family, system-ui);
             font-size: 10px;
-            color: var(--vscode-keybindingLabel-foreground, #cccccc);
+            color: var(--vscode-keybindingLabel-foreground, var(--figma-text-primary));
             box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
           }
 
@@ -703,7 +703,7 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
 
           .param-hints-docs::-webkit-scrollbar-thumb {
             background: var(--vscode-scrollbarSlider-background, rgba(121, 121, 121, 0.4));
-            border-radius: 4px;
+            border-radius: var(--figma-radius-sm);
           }
 
           .param-hints-docs::-webkit-scrollbar-thumb:hover {
@@ -720,7 +720,7 @@ export function ParameterHintsWidget(props: ParameterHintsWidgetProps) {
 
           .param-hints-signature::-webkit-scrollbar-thumb {
             background: var(--vscode-scrollbarSlider-background, rgba(121, 121, 121, 0.4));
-            border-radius: 3px;
+            border-radius: var(--figma-radius-sm);
           }
         `}</style>
       </div>

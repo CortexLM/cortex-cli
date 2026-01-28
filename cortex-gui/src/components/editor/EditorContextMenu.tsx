@@ -31,13 +31,13 @@ interface IContextMenuStyles {
 // VS Code context menu color theme - exact VS Code specs
 const CONTEXT_MENU_COLORS: IContextMenuStyles = {
   shadowColor: "rgba(0, 0, 0, 0.36)",
-  borderColor: "#454545",
-  foregroundColor: "#cccccc",
+  borderColor: "var(--figma-bg-active)",
+  foregroundColor: "var(--figma-text-primary)",
   backgroundColor: "var(--ui-panel-bg-lighter)",
-  selectionForegroundColor: "#ffffff",
-  selectionBackgroundColor: "#094771",
+  selectionForegroundColor: "var(--figma-text-primary)",
+  selectionBackgroundColor: "var(--figma-bg-active)",
   selectionBorderColor: "transparent",
-  separatorColor: "#454545",
+  separatorColor: "var(--figma-bg-active)",
   scrollbarShadow: "rgba(0, 0, 0, 0.3)",
   scrollbarSliderBackground: "rgba(121, 121, 121, 0.4)",
   scrollbarSliderHoverBackground: "rgba(100, 100, 100, 0.7)",

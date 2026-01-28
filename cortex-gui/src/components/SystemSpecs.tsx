@@ -174,19 +174,19 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
           class="w-full max-w-lg mx-4 rounded-xl overflow-hidden"
           style={{
             background: "var(--ui-panel-bg)",
-            border: "1px solid #3a3a3a",
+            border: "1px solid var(--figma-bg-hover)",
             "box-shadow": "0 20px 50px rgba(0,0,0,0.5)",
           }}
         >
           {/* Header */}
           <div 
             class="flex items-center justify-between px-5 py-4"
-            style={{ "border-bottom": "1px solid #3a3a3a" }}
+            style={{ "border-bottom": "1px solid var(--figma-bg-hover)" }}
           >
             <div class="flex items-center gap-3">
               <div 
                 class="w-10 h-10 rounded-lg flex items-center justify-center"
-                style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}
+                style={{ background: "linear-gradient(135deg, var(--figma-info), var(--figma-info))" }}
               >
                 <Icon name="circle-info" size={20} color="white" />
               </div>
@@ -219,7 +219,7 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
             </Show>
 
             <Show when={error()}>
-              <div class="p-4 rounded-lg" style={{ background: "#3f1f1f", border: "1px solid #7f2f2f" }}>
+              <div class="p-4 rounded-lg" style={{ background: "var(--figma-error-bg)", border: "1px solid var(--figma-error-bg)" }}>
                 <p class="text-red-400 text-sm">{error()}</p>
               </div>
             </Show>
@@ -263,7 +263,7 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
                               class="h-full rounded-full transition-all duration-300"
                               style={{ 
                                 width: `${Math.min(currentCpuUsage(), 100)}%`,
-                                background: currentCpuUsage() > 80 ? "#ef4444" : currentCpuUsage() > 50 ? "#f59e0b" : "#22c55e"
+                                background: currentCpuUsage() > 80 ? "var(--figma-error)" : currentCpuUsage() > 50 ? "var(--figma-warning)" : "var(--figma-success)"
                               }}
                             />
                           </div>
@@ -291,7 +291,7 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
                               class="h-full rounded-full transition-all duration-300"
                               style={{ 
                                 width: `${Math.min(currentMemoryPercent(), 100)}%`,
-                                background: currentMemoryPercent() > 80 ? "#ef4444" : currentMemoryPercent() > 50 ? "#f59e0b" : "#22c55e"
+                                background: currentMemoryPercent() > 80 ? "var(--figma-error)" : currentMemoryPercent() > 50 ? "var(--figma-warning)" : "var(--figma-success)"
                               }}
                             />
                           </div>
@@ -333,8 +333,8 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
                               <span 
                                 class="text-xs px-1.5 py-0.5 rounded"
                                 style={{ 
-                                  background: ext.enabled ? "#22c55e20" : "#ef444420",
-                                  color: ext.enabled ? "#22c55e" : "#ef4444"
+                                  background: ext.enabled ? "var(--figma-success)20" : "var(--figma-error)20",
+                                  color: ext.enabled ? "var(--figma-success)" : "var(--figma-error)"
                                 }}
                               >
                                 {ext.enabled ? "enabled" : "disabled"}
@@ -353,7 +353,7 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
           {/* Footer */}
           <div 
             class="flex items-center justify-between px-5 py-3"
-            style={{ "border-top": "1px solid #3a3a3a", background: "var(--ui-panel-bg)" }}
+            style={{ "border-top": "1px solid var(--figma-bg-hover)", background: "var(--ui-panel-bg)" }}
           >
             <label class="flex items-center gap-2 cursor-pointer">
               <input 
@@ -362,7 +362,7 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
                 onChange={(e) => setLiveUpdates(e.currentTarget.checked)}
                 class="w-4 h-4 rounded"
                 style={{ 
-                  "accent-color": "#6366f1"
+                  "accent-color": "var(--figma-info)"
                 }}
               />
               <span class="text-xs text-neutral-400">Live updates</span>
@@ -372,8 +372,8 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
               onClick={copyToClipboard}
               class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors"
               style={{ 
-                background: copied() ? "#22c55e20" : "var(--ui-panel-bg-lighter)",
-                color: copied() ? "#22c55e" : "#fff"
+                background: copied() ? "var(--figma-success)20" : "var(--ui-panel-bg-lighter)",
+                color: copied() ? "var(--figma-success)" : "#fff"
               }}
             >
               <Icon name="copy" size={14} />

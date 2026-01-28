@@ -263,7 +263,7 @@ function Tab(props: TabProps) {
   });
   
 // Tab dimensions based on Figma design specs
-  // Active tab: #1A1A1A background, merged with editor (no bottom border)
+  // Active tab: var(--figma-bg-primary) background, merged with editor (no bottom border)
   // Inactive tabs: transparent background, muted text color
   const getTabStyle = () => {
     const baseStyle: Record<string, string> = {
@@ -280,24 +280,24 @@ function Tab(props: TabProps) {
     const dec = decoration();
     const decorationColor = dec.color;
     
-    // Figma design: Active tab merges seamlessly with editor (#1A1A1A)
+    // Figma design: Active tab merges seamlessly with editor (var(--figma-bg-primary))
     if (props.isActive) {
       baseStyle.height = "100%";
       baseStyle["border-radius"] = "0";
       // Same background as editor panel - seamless merge
-      baseStyle.background = "var(--figma-bg-secondary, #1A1A1A)";
-      baseStyle.color = decorationColor ?? "var(--figma-text-primary, #FFFFFF)";
+      baseStyle.background = "var(--figma-bg-secondary, var(--figma-bg-primary))";
+      baseStyle.color = decorationColor ?? "var(--figma-text-primary, var(--figma-text-primary))";
       baseStyle["box-shadow"] = "none";
       baseStyle["z-index"] = "10";
       // Active tab: NO border, merges with editor
       baseStyle.border = "none";
     } else {
-      // Inactive tabs: #131217 background, muted text
+      // Inactive tabs: var(--figma-bg-secondary) background, muted text
       baseStyle.height = "100%";
       baseStyle["border-radius"] = "0";
       baseStyle.background = isHovered() 
         ? "rgba(255, 255, 255, 0.06)" 
-        : "#131217";
+        : "var(--figma-bg-secondary)";
       // Figma: subtle border - only right border to avoid double borders
       baseStyle["border-top"] = "1px solid rgba(255, 255, 255, 0.15)";
       baseStyle["border-bottom"] = "1px solid rgba(255, 255, 255, 0.15)";
@@ -306,9 +306,9 @@ function Tab(props: TabProps) {
       if (decorationColor) {
         baseStyle.color = decorationColor;
       } else {
-        // Figma design: inactive tabs have more muted text (#666 vs #808080)
+        // Figma design: inactive tabs have more muted text (#666 vs var(--figma-text-inactive))
         baseStyle.color = isHovered() 
-          ? "var(--figma-text-primary, #FFFFFF)" 
+          ? "var(--figma-text-primary, var(--figma-text-primary))" 
           : "rgba(255, 255, 255, 0.8)";
       }
       // Inactive tabs slightly dimmed per Figma design
@@ -678,14 +678,14 @@ export function TabBar(props: TabBarProps) {
     // Error decorations (highest priority)
     if (counts.error > 0) {
       decoration.badge = String(counts.error);
-      decoration.badgeColor = "var(--semantic-error, #f87171)";
-      decoration.color = "var(--semantic-error-foreground, #fca5a5)";
+      decoration.badgeColor = "var(--semantic-error, var(--figma-error))";
+      decoration.color = "var(--semantic-error-foreground, var(--figma-error))";
     }
     // Warning decorations
     else if (counts.warning > 0) {
       decoration.badge = String(counts.warning);
-      decoration.badgeColor = "var(--semantic-warning, #fbbf24)";
-      decoration.color = "var(--semantic-warning-foreground, #fde047)";
+      decoration.badgeColor = "var(--semantic-warning, var(--figma-warning))";
+      decoration.color = "var(--semantic-warning-foreground, var(--figma-warning))";
     }
     
     // Strikethrough for deleted files (Git)
@@ -981,7 +981,7 @@ export function TabBar(props: TabBarProps) {
         height: wrapTabs() ? "auto" : "36px",
         "min-height": "36px",
         // Figma: Dark background for tab bar, active tab merges with editor
-        background: "var(--figma-bg-primary, #131217)",
+        background: "var(--figma-bg-primary, var(--figma-bg-secondary))",
         border: "none",
         // Minimal padding
         padding: "0",

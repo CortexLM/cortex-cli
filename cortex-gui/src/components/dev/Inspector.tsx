@@ -92,10 +92,10 @@ function TreeNode(props: TreeNodeProps) {
           class="text-xs font-mono"
           style={{
             color: props.node.componentName
-              ? "#a78bfa"
+              ? "var(--figma-info)"
               : isDark()
-              ? "#6366f1"
-              : "#4f46e5",
+              ? "var(--figma-info)"
+              : "var(--figma-info)",
           }}
         >
           {displayName()}
@@ -182,9 +182,9 @@ function EditableValue(props: EditableValueProps) {
         autofocus
         class="px-1 text-xs font-mono rounded outline-none"
         style={{
-          background: isDark() ? "var(--ui-panel-bg)" : "#f4f4f5",
-          border: `1px solid ${isDark() ? "#3f3f46" : "#d4d4d8"}`,
-          color: isDark() ? "#e4e4e7" : "#18181b",
+          background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+          border: `1px solid ${isDark() ? "var(--figma-bg-hover)" : "var(--figma-text-primary)"}`,
+          color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
           width: props.type === "color" ? "60px" : "100px",
         }}
       />
@@ -216,18 +216,18 @@ function StylesPanel(props: StylesPanelProps) {
       <div
         class="flex items-center gap-2 px-2 py-1 rounded"
         style={{
-          background: isDark() ? "var(--ui-panel-bg)" : "#f4f4f5",
-          border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+          background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+          border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
         }}
       >
-        <Icon name="magnifying-glass" size={12} style={{ color: "#71717a" }} />
+        <Icon name="magnifying-glass" size={12} style={{ color: "var(--figma-text-inactive)" }} />
         <input
           type="text"
           placeholder="Filter styles..."
           value={filter()}
           onInput={(e) => setFilter(e.currentTarget.value)}
           class="flex-1 bg-transparent text-xs outline-none"
-          style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}
+          style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
         />
       </div>
 
@@ -237,7 +237,7 @@ function StylesPanel(props: StylesPanelProps) {
             <div
               class="flex items-center justify-between py-0.5 px-1 rounded text-xs font-mono hover:bg-white hover:bg-opacity-5"
             >
-              <span style={{ color: "#6366f1" }}>{style.property}</span>
+              <span style={{ color: "var(--figma-info)" }}>{style.property}</span>
               <EditableValue
                 value={style.value}
                 onSave={(value) => props.onUpdate(style.property, value)}
@@ -248,7 +248,7 @@ function StylesPanel(props: StylesPanelProps) {
         </For>
 
         <Show when={filteredStyles().length === 0}>
-          <div class="text-xs text-center py-2" style={{ color: "#71717a" }}>
+          <div class="text-xs text-center py-2" style={{ color: "var(--figma-text-inactive)" }}>
             No styles found
           </div>
         </Show>
@@ -281,7 +281,7 @@ function PropsPanel(props: PropsPanelProps) {
           <div
             class="flex items-center justify-between py-0.5 px-1 rounded text-xs font-mono hover:bg-white hover:bg-opacity-5"
           >
-            <span style={{ color: "#22c55e" }}>{prop.name}</span>
+            <span style={{ color: "var(--figma-success)" }}>{prop.name}</span>
             <div class="flex items-center gap-1">
               <Show when={prop.editable}>
                 <EditableValue
@@ -291,7 +291,7 @@ function PropsPanel(props: PropsPanelProps) {
                 />
               </Show>
               <Show when={!prop.editable}>
-                <span style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}>
+                <span style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}>
                   {formatValue(prop.value)}
                 </span>
               </Show>
@@ -302,7 +302,7 @@ function PropsPanel(props: PropsPanelProps) {
       </For>
 
       <Show when={props.props.length === 0}>
-        <div class="text-xs text-center py-2" style={{ color: "#71717a" }}>
+        <div class="text-xs text-center py-2" style={{ color: "var(--figma-text-inactive)" }}>
           No props found
         </div>
       </Show>
@@ -333,9 +333,9 @@ function StatePanel(props: StatePanelProps) {
           <div
             class="flex items-center justify-between py-0.5 px-1 rounded text-xs font-mono hover:bg-white hover:bg-opacity-5"
           >
-            <span style={{ color: "#f59e0b" }}>{item.name}</span>
+            <span style={{ color: "var(--figma-warning)" }}>{item.name}</span>
             <div class="flex items-center gap-1">
-              <span style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}>
+              <span style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}>
                 {formatValue(item.value)}
               </span>
               <span class="opacity-40 text-[10px]">({item.type})</span>
@@ -345,7 +345,7 @@ function StatePanel(props: StatePanelProps) {
       </For>
 
       <Show when={props.state.length === 0}>
-        <div class="text-xs text-center py-2" style={{ color: "#71717a" }}>
+        <div class="text-xs text-center py-2" style={{ color: "var(--figma-text-inactive)" }}>
           No state found
         </div>
       </Show>
@@ -379,14 +379,14 @@ function PerformancePanel(props: PerformancePanelProps) {
           >
             <div class="flex items-center gap-2">
               <Show when={metric.warning}>
-                <Icon name="triangle-exclamation" size={12} style={{ color: "#ef4444" }} />
+                <Icon name="triangle-exclamation" size={12} style={{ color: "var(--figma-error)" }} />
               </Show>
-              <span style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}>{metric.name}</span>
+              <span style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}>{metric.name}</span>
             </div>
             <span
               class="font-mono"
               style={{
-                color: metric.warning ? "#ef4444" : isDark() ? "#a3a3a3" : "#525252",
+                color: metric.warning ? "var(--figma-error)" : isDark() ? "var(--figma-text-inactive)" : "var(--figma-text-inactive)",
               }}
             >
               {metric.value} {metric.unit}
@@ -396,7 +396,7 @@ function PerformancePanel(props: PerformancePanelProps) {
       </For>
 
       <Show when={props.metrics.length === 0}>
-        <div class="text-xs text-center py-2" style={{ color: "#71717a" }}>
+        <div class="text-xs text-center py-2" style={{ color: "var(--figma-text-inactive)" }}>
           No metrics available
         </div>
       </Show>
@@ -422,23 +422,23 @@ function CollapsibleSection(props: CollapsibleSectionProps) {
     <div
       class="rounded-lg overflow-hidden"
       style={{
-        background: isDark() ? "var(--ui-panel-bg)" : "#f4f4f5",
-        border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+        background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+        border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
       }}
     >
       <button
         class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium transition-colors hover:bg-white hover:bg-opacity-5"
         onClick={() => setIsOpen(!isOpen())}
-        style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}
+        style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
       >
-        <props.icon size={14} style={{ color: "#6366f1" }} />
+        <props.icon size={14} style={{ color: "var(--figma-info)" }} />
         <span class="flex-1 text-left">{props.title}</span>
         <Show when={props.badge !== undefined}>
           <span
             class="px-1.5 py-0.5 rounded text-[10px] font-medium"
             style={{
-              background: isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7",
-              color: isDark() ? "#a3a3a3" : "#525252",
+              background: isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)",
+              color: isDark() ? "var(--figma-text-inactive)" : "var(--figma-text-inactive)",
             }}
           >
             {props.badge}
@@ -506,8 +506,8 @@ export function Inspector() {
         data-inspector-ui="true"
         class="fixed z-[9999] flex flex-col shadow-2xl"
         style={{
-          background: isDark() ? "#0a0a0f" : "#ffffff",
-          border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+          background: isDark() ? "var(--figma-bg-secondary)" : "var(--figma-text-primary)",
+          border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
           "border-radius": "var(--figma-radius-lg)",
           ...(inspector.state.panelPosition === "right"
             ? {
@@ -534,13 +534,13 @@ export function Inspector() {
         {/* Header */}
         <div
           class="flex items-center justify-between px-4 h-12 border-b shrink-0"
-          style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7" }}
+          style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
         >
           <div class="flex items-center gap-2">
-            <Icon name="layer-group" size={16} style={{ color: "#6366f1" }} />
+            <Icon name="layer-group" size={16} style={{ color: "var(--figma-info)" }} />
             <span
               class="font-semibold text-sm"
-              style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}
+              style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
             >
               Element Inspector
             </span>
@@ -554,7 +554,7 @@ export function Inspector() {
                 background: inspector.state.isPicking
                   ? "rgba(99, 102, 241, 0.2)"
                   : "transparent",
-                color: inspector.state.isPicking ? "#6366f1" : "#71717a",
+                color: inspector.state.isPicking ? "var(--figma-info)" : "var(--figma-text-inactive)",
               }}
               onClick={() =>
                 inspector.state.isPicking ? inspector.stopPicking() : inspector.startPicking()
@@ -567,7 +567,7 @@ export function Inspector() {
             {/* Refresh */}
             <button
               class="p-1.5 rounded transition-colors hover:bg-white hover:bg-opacity-10"
-              style={{ color: "#71717a" }}
+              style={{ color: "var(--figma-text-inactive)" }}
               onClick={() => inspector.selectElement(inspector.state.selectedElement?.element || null)}
               title="Refresh"
             >
@@ -577,7 +577,7 @@ export function Inspector() {
             {/* Close */}
             <button
               class="p-1.5 rounded transition-colors hover:bg-white hover:bg-opacity-10"
-              style={{ color: "#71717a" }}
+              style={{ color: "var(--figma-text-inactive)" }}
               onClick={() => inspector.close()}
               title="Close (Esc)"
             >
@@ -589,26 +589,26 @@ export function Inspector() {
         {/* Search Bar */}
         <div
           class="px-3 py-2 border-b shrink-0"
-          style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7" }}
+          style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
         >
           <div
             class="flex items-center gap-2 px-2 py-1.5 rounded-lg"
             style={{
-              background: isDark() ? "var(--ui-panel-bg)" : "#f4f4f5",
-              border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+              background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+              border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
             }}
           >
-            <Icon name="magnifying-glass" size={14} style={{ color: "#71717a" }} />
+            <Icon name="magnifying-glass" size={14} style={{ color: "var(--figma-text-inactive)" }} />
             <input
               type="text"
               placeholder="Search by tag, class, or ID..."
               value={inspector.state.searchQuery}
               onInput={(e) => inspector.setSearchQuery(e.currentTarget.value)}
               class="flex-1 bg-transparent text-sm outline-none"
-              style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}
+              style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
             />
             <Show when={inspector.state.searchResults.length > 0}>
-              <div class="flex items-center gap-1 text-xs" style={{ color: "#71717a" }}>
+              <div class="flex items-center gap-1 text-xs" style={{ color: "var(--figma-text-inactive)" }}>
                 <span>
                   {inspector.state.highlightedSearchResult + 1}/{inspector.state.searchResults.length}
                 </span>
@@ -634,27 +634,27 @@ export function Inspector() {
           {/* Element Tree */}
           <div
             class="h-1/3 min-h-[120px] overflow-y-auto border-b"
-            style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7" }}
+            style={{ "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
           >
             <div class="p-2">
               <div class="flex items-center justify-between mb-2 px-1">
                 <span
                   class="text-xs font-medium uppercase tracking-wider"
-                  style={{ color: "#71717a" }}
+                  style={{ color: "var(--figma-text-inactive)" }}
                 >
                   Element Tree
                 </span>
                 <div class="flex items-center gap-1">
                   <button
                     class="px-1.5 py-0.5 text-[10px] rounded hover:bg-white hover:bg-opacity-10"
-                    style={{ color: "#71717a" }}
+                    style={{ color: "var(--figma-text-inactive)" }}
                     onClick={() => inspector.expandAll()}
                   >
                     Expand All
                   </button>
                   <button
                     class="px-1.5 py-0.5 text-[10px] rounded hover:bg-white hover:bg-opacity-10"
-                    style={{ color: "#71717a" }}
+                    style={{ color: "var(--figma-text-inactive)" }}
                     onClick={() => inspector.collapseAll()}
                   >
                     Collapse All
@@ -677,7 +677,7 @@ export function Inspector() {
               </For>
 
               <Show when={elementTree().length === 0}>
-                <div class="text-xs text-center py-4" style={{ color: "#71717a" }}>
+                <div class="text-xs text-center py-4" style={{ color: "var(--figma-text-inactive)" }}>
                   <Icon name="box" size={24} class="mx-auto mb-2 opacity-30" />
                   <div>No elements to display</div>
                   <div class="mt-1 opacity-60">Click the picker to select an element</div>
@@ -691,7 +691,7 @@ export function Inspector() {
             <Show
               when={selectedElement()}
               fallback={
-                <div class="h-full flex flex-col items-center justify-center" style={{ color: "#71717a" }}>
+                <div class="h-full flex flex-col items-center justify-center" style={{ color: "var(--figma-text-inactive)" }}>
                   <Icon name="crosshairs" size={32} class="opacity-30 mb-3" />
                   <div class="text-sm font-medium">No element selected</div>
                   <div class="text-xs mt-1 text-center">
@@ -708,15 +708,15 @@ export function Inspector() {
                   <div
                     class="p-3 rounded-lg"
                     style={{
-                      background: isDark() ? "var(--ui-panel-bg)" : "#f4f4f5",
-                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+                      background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+                      border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
                     }}
                   >
                     <div class="flex items-center justify-between mb-2">
                       <div class="flex items-center gap-2">
                         <span
                           class="text-sm font-mono font-medium"
-                          style={{ color: "#6366f1" }}
+                          style={{ color: "var(--figma-info)" }}
                         >
                           &lt;{element().tagName}&gt;
                         </span>
@@ -725,7 +725,7 @@ export function Inspector() {
                             class="px-1.5 py-0.5 text-[10px] rounded font-medium"
                             style={{
                               background: "rgba(167, 139, 250, 0.15)",
-                              color: "#a78bfa",
+                              color: "var(--figma-info)",
                             }}
                           >
                             {element().componentName}
@@ -738,19 +738,19 @@ export function Inspector() {
                         title="Copy selector path"
                       >
                         <Show when={copiedPath()} fallback={<Icon name="copy" size={12} />}>
-                          <Icon name="check" size={12} style={{ color: "#22c55e" }} />
+                          <Icon name="check" size={12} style={{ color: "var(--figma-success)" }} />
                         </Show>
                       </button>
                     </div>
 
                     <Show when={element().className}>
-                      <div class="text-xs font-mono truncate" style={{ color: "#71717a" }}>
+                      <div class="text-xs font-mono truncate" style={{ color: "var(--figma-text-inactive)" }}>
                         .{element().className.split(/\s+/).slice(0, 3).join(" .")}
                       </div>
                     </Show>
 
                     {/* Bounds */}
-                    <div class="flex items-center gap-3 mt-2 text-[10px]" style={{ color: "#71717a" }}>
+                    <div class="flex items-center gap-3 mt-2 text-[10px]" style={{ color: "var(--figma-text-inactive)" }}>
                       <span>
                         {Math.round(element().bounds.width)} × {Math.round(element().bounds.height)}
                       </span>
@@ -817,15 +817,15 @@ export function Inspector() {
         <div
           class="flex items-center justify-between px-3 py-2 border-t text-[10px] shrink-0"
           style={{
-            "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7",
-            color: "#71717a",
+            "border-color": isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)",
+            color: "var(--figma-text-inactive)",
           }}
         >
           <div class="flex items-center gap-2">
             <Show when={inspector.state.isPicking}>
               <span
                 class="px-1.5 py-0.5 rounded"
-                style={{ background: "rgba(99, 102, 241, 0.2)", color: "#6366f1" }}
+                style={{ background: "rgba(99, 102, 241, 0.2)", color: "var(--figma-info)" }}
               >
                 Picking...
               </span>

@@ -90,11 +90,11 @@ function registerSearchResultsLanguage(monaco: typeof Monaco) {
     ],
     colors: {
       "editor.background": "var(--ui-panel-bg)",
-      "editor.foreground": "#a9b1d6",
-      "editor.lineHighlightBackground": "#292e42",
-      "editor.selectionBackground": "#515c7e80",
-      "editorLineNumber.foreground": "#3b4261",
-      "editorLineNumber.activeForeground": "#737aa2",
+      "editor.foreground": "var(--figma-text-secondary)",
+      "editor.lineHighlightBackground": "var(--figma-bg-hover)",
+      "editor.selectionBackground": "var(--figma-bg-active)80",
+      "editorLineNumber.foreground": "var(--figma-bg-active)",
+      "editorLineNumber.activeForeground": "var(--figma-text-inactive)",
     },
   });
 }

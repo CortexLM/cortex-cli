@@ -91,7 +91,7 @@ const INLINE_VALUE_CLASS_TYPE = "cortex-inline-value-type";
 function getAdditionalStyles(): string {
   return `
     .${INLINE_VALUE_CLASS} {
-      color: #6a9955;
+      color: var(--figma-syntax-comment);
       font-style: italic;
       font-family: var(--font-mono, 'Consolas', 'Monaco', monospace);
       font-size: 0.9em;
@@ -102,41 +102,41 @@ function getAdditionalStyles(): string {
     }
     
     .${INLINE_VALUE_CLASS_TYPE} {
-      color: #569cd6;
+      color: var(--figma-syntax-keyword);
       font-style: normal;
       opacity: 0.7;
     }
     
     /* Dark theme */
     .monaco-editor.vs-dark .${INLINE_VALUE_CLASS} {
-      color: #6a9955;
+      color: var(--figma-syntax-comment);
     }
     .monaco-editor.vs-dark .${INLINE_VALUE_CLASS_TYPE} {
-      color: #569cd6;
+      color: var(--figma-syntax-keyword);
     }
     
     /* Light theme */
     .monaco-editor.vs .${INLINE_VALUE_CLASS} {
-      color: #008000;
+      color: var(--figma-success);
     }
     .monaco-editor.vs .${INLINE_VALUE_CLASS_TYPE} {
-      color: #0000ff;
+      color: var(--figma-info);
     }
     
     /* High contrast theme */
     .monaco-editor.hc-black .${INLINE_VALUE_CLASS} {
-      color: #89d185;
+      color: var(--figma-success);
     }
     .monaco-editor.hc-black .${INLINE_VALUE_CLASS_TYPE} {
-      color: #9cdcfe;
+      color: var(--figma-syntax-variable);
     }
     
     /* High contrast light theme */
     .monaco-editor.hc-light .${INLINE_VALUE_CLASS} {
-      color: #008000;
+      color: var(--figma-success);
     }
     .monaco-editor.hc-light .${INLINE_VALUE_CLASS_TYPE} {
-      color: #0000ff;
+      color: var(--figma-info);
     }
   `;
 }

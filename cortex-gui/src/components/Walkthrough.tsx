@@ -574,7 +574,7 @@ function ProgressBar(props: { progress: number; showLabel?: boolean }) {
           style={{
             width: `${props.progress}%`,
             background: props.progress === 100
-              ? "var(--success, #10b981)"
+              ? "var(--success, var(--figma-success))"
               : "var(--accent-primary)",
           }}
         />
@@ -592,12 +592,12 @@ function CompletionCelebration(props: { walkthroughTitle: string; onClose: () =>
     <div class="text-center py-8 px-4">
       <div
         class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center"
-        style={{ background: "var(--success-bg, #10b98115)" }}
+        style={{ background: "var(--success-bg, var(--figma-success)15)" }}
       >
         <Icon
           name="award"
           class="w-10 h-10"
-          style={{ color: "var(--success, #10b981)" }}
+          style={{ color: "var(--success, var(--figma-success))" }}
         />
       </div>
       <h3
@@ -911,7 +911,7 @@ function WalkthroughCard(props: WalkthroughCardProps) {
             width: "40px",
             height: "40px",
             background: isCompleted()
-              ? "var(--success-bg, #10b98115)"
+              ? "var(--success-bg, var(--figma-success)15)"
               : "var(--accent-primary-bg, rgba(97, 175, 239, 0.1))",
           }}
         >
@@ -922,7 +922,7 @@ function WalkthroughCard(props: WalkthroughCardProps) {
               <span class="text-lg">{props.walkthrough.icon}</span>
             </Show>
           }>
-            <Icon name="check" class="w-5 h-5" style={{ color: "var(--success, #10b981)" }} />
+            <Icon name="check" class="w-5 h-5" style={{ color: "var(--success, var(--figma-success))" }} />
           </Show>
         </div>
 
@@ -939,8 +939,8 @@ function WalkthroughCard(props: WalkthroughCardProps) {
               <span
                 class="text-[10px] px-1.5 py-0.5 rounded-full"
                 style={{
-                  background: "var(--success-bg, #10b98115)",
-                  color: "var(--success, #10b981)",
+                  background: "var(--success-bg, var(--figma-success)15)",
+                  color: "var(--success, var(--figma-success))",
                 }}
               >
                 Done

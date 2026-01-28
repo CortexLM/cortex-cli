@@ -224,8 +224,8 @@ export function Header() {
             onClick={handleClose}
             style={windowControlStyle}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#e81123";
-              e.currentTarget.style.color = "#ffffff";
+              e.currentTarget.style.background = "var(--figma-error)";
+              e.currentTarget.style.color = "var(--figma-text-primary)";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = "transparent";

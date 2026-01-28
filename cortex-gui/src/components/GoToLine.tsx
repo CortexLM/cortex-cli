@@ -155,7 +155,7 @@ export function GoToLine() {
               class="flex items-center gap-3 px-3 h-[40px] rounded-md transition-colors"
               style={{ 
                 background: "var(--jb-canvas)",
-                border: error() ? "1px solid #EF4444" : "1px solid transparent",
+                border: error() ? "1px solid var(--figma-error)" : "1px solid transparent",
               }}
             >
               <input
@@ -180,7 +180,7 @@ export function GoToLine() {
             </div>
             
             <Show when={error()}>
-              <p class="text-[11px] mt-2" style={{ color: "#EF4444" }}>
+              <p class="text-[11px] mt-2" style={{ color: "var(--figma-error)" }}>
                 {error()}
               </p>
             </Show>

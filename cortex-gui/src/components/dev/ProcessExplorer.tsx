@@ -122,21 +122,21 @@ function getProcessIconName(type: ProcessType): string {
 function getProcessTypeColor(type: ProcessType): string {
   switch (type) {
     case "main":
-      return "#6366f1"; // Indigo
+      return "var(--figma-info)"; // Indigo
     case "renderer":
-      return "#8b5cf6"; // Violet
+      return "var(--figma-info)"; // Violet
     case "extension_host":
-      return "#22c55e"; // Green
+      return "var(--figma-success)"; // Green
     case "lsp_server":
-      return "#3b82f6"; // Blue
+      return "var(--figma-info)"; // Blue
     case "terminal":
-      return "#f59e0b"; // Amber
+      return "var(--figma-warning)"; // Amber
     case "debug_adapter":
-      return "#ef4444"; // Red
+      return "var(--figma-error)"; // Red
     case "plugin":
-      return "#14b8a6"; // Teal
+      return "var(--figma-info)"; // Teal
     default:
-      return "#71717a"; // Gray
+      return "var(--figma-text-inactive)"; // Gray
   }
 }
 
@@ -217,11 +217,11 @@ function ProcessRow(props: ProcessRowProps) {
           <div>
             <div
               class="text-sm font-medium"
-              style={{ color: props.isDark ? "#e4e4e7" : "#18181b" }}
+              style={{ color: props.isDark ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
             >
               {props.process.name}
             </div>
-            <div class="text-xs" style={{ color: "#71717a" }}>
+            <div class="text-xs" style={{ color: "var(--figma-text-inactive)" }}>
               {getProcessTypeLabel(props.process.type)}
             </div>
           </div>
@@ -232,7 +232,7 @@ function ProcessRow(props: ProcessRowProps) {
       <td class="py-2 px-3">
         <span
           class="font-mono text-sm"
-          style={{ color: props.isDark ? "#a3a3a3" : "#525252" }}
+          style={{ color: props.isDark ? "var(--figma-text-inactive)" : "var(--figma-text-inactive)" }}
         >
           {props.process.pid}
         </span>
@@ -243,13 +243,13 @@ function ProcessRow(props: ProcessRowProps) {
         <div class="flex items-center gap-2">
           <div
             class="w-16 h-1.5 rounded-full overflow-hidden"
-            style={{ background: props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7" }}
+            style={{ background: props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
           >
             <div
               class="h-full rounded-full transition-all duration-300"
               style={{
                 width: `${Math.min(props.process.cpuPercent, 100)}%`,
-                background: cpuWarning() ? "#ef4444" : "#22c55e",
+                background: cpuWarning() ? "var(--figma-error)" : "var(--figma-success)",
               }}
             />
           </div>
@@ -257,10 +257,10 @@ function ProcessRow(props: ProcessRowProps) {
             class="text-sm font-mono w-12"
             style={{
               color: cpuWarning()
-                ? "#ef4444"
+                ? "var(--figma-error)"
                 : props.isDark
-                ? "#a3a3a3"
-                : "#525252",
+                ? "var(--figma-text-inactive)"
+                : "var(--figma-text-inactive)",
             }}
           >
             {formatPercent(props.process.cpuPercent)}
@@ -273,13 +273,13 @@ function ProcessRow(props: ProcessRowProps) {
         <div class="flex items-center gap-2">
           <div
             class="w-16 h-1.5 rounded-full overflow-hidden"
-            style={{ background: props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7" }}
+            style={{ background: props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
           >
             <div
               class="h-full rounded-full transition-all duration-300"
               style={{
                 width: `${Math.min(props.process.memoryPercent, 100)}%`,
-                background: memWarning() ? "#ef4444" : "#3b82f6",
+                background: memWarning() ? "var(--figma-error)" : "var(--figma-info)",
               }}
             />
           </div>
@@ -287,10 +287,10 @@ function ProcessRow(props: ProcessRowProps) {
             class="text-sm font-mono w-20"
             style={{
               color: memWarning()
-                ? "#ef4444"
+                ? "var(--figma-error)"
                 : props.isDark
-                ? "#a3a3a3"
-                : "#525252",
+                ? "var(--figma-text-inactive)"
+                : "var(--figma-text-inactive)",
             }}
           >
             {formatBytes(props.process.memoryBytes)}
@@ -311,10 +311,10 @@ function ProcessRow(props: ProcessRowProps) {
                 : "rgba(239, 68, 68, 0.15)",
             color:
               props.process.status === "running"
-                ? "#22c55e"
+                ? "var(--figma-success)"
                 : props.process.status === "sleeping"
-                ? "#3b82f6"
-                : "#ef4444",
+                ? "var(--figma-info)"
+                : "var(--figma-error)",
           }}
         >
           <span
@@ -322,10 +322,10 @@ function ProcessRow(props: ProcessRowProps) {
             style={{
               background:
                 props.process.status === "running"
-                  ? "#22c55e"
+                  ? "var(--figma-success)"
                   : props.process.status === "sleeping"
-                  ? "#3b82f6"
-                  : "#ef4444",
+                  ? "var(--figma-info)"
+                  : "var(--figma-error)",
             }}
           />
           {props.process.status}
@@ -337,7 +337,7 @@ function ProcessRow(props: ProcessRowProps) {
         <div class="flex items-center gap-1">
           <button
             class="p-1.5 rounded transition-colors"
-            style={{ color: "#71717a" }}
+            style={{ color: "var(--figma-text-inactive)" }}
             onClick={(e) => {
               e.stopPropagation();
               props.onCopyInfo();
@@ -345,7 +345,7 @@ function ProcessRow(props: ProcessRowProps) {
             onMouseEnter={(e) =>
               (e.currentTarget.style.background = props.isDark
                 ? "var(--ui-panel-bg-lighter)"
-                : "#e4e4e7")
+                : "var(--figma-text-primary)")
             }
             onMouseLeave={(e) =>
               (e.currentTarget.style.background = "transparent")
@@ -357,7 +357,7 @@ function ProcessRow(props: ProcessRowProps) {
           <Show when={props.process.type !== "main"}>
             <button
               class="p-1.5 rounded transition-colors"
-              style={{ color: "#f59e0b" }}
+              style={{ color: "var(--figma-warning)" }}
               onClick={(e) => {
                 e.stopPropagation();
                 props.onTerminate();
@@ -374,7 +374,7 @@ function ProcessRow(props: ProcessRowProps) {
             </button>
             <button
               class="p-1.5 rounded transition-colors"
-              style={{ color: "#ef4444" }}
+              style={{ color: "var(--figma-error)" }}
               onClick={(e) => {
                 e.stopPropagation();
                 props.onForceKill();
@@ -413,12 +413,12 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
 
   const DetailRow = (rowProps: { label: string; value: string | number }) => (
     <div class="flex items-center justify-between py-1.5">
-      <span class="text-xs" style={{ color: "#71717a" }}>
+      <span class="text-xs" style={{ color: "var(--figma-text-inactive)" }}>
         {rowProps.label}
       </span>
       <span
         class="text-sm font-mono"
-        style={{ color: props.isDark ? "#e4e4e7" : "#18181b" }}
+        style={{ color: props.isDark ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
       >
         {rowProps.value}
       </span>
@@ -429,14 +429,14 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
     <div
       class="h-full flex flex-col"
       style={{
-        background: props.isDark ? "var(--ui-panel-bg)" : "#f4f4f5",
-        "border-left": `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+        background: props.isDark ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+        "border-left": `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
       }}
     >
       {/* Header */}
       <div
         class="flex items-center justify-between px-4 py-3 shrink-0"
-        style={{ "border-bottom": `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}` }}
+        style={{ "border-bottom": `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}` }}
       >
         <div class="flex items-center gap-2">
           <div
@@ -448,23 +448,23 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
           <div>
             <h3
               class="text-sm font-semibold"
-              style={{ color: props.isDark ? "#e4e4e7" : "#18181b" }}
+              style={{ color: props.isDark ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
             >
               {props.process.name}
             </h3>
-            <p class="text-xs" style={{ color: "#71717a" }}>
+            <p class="text-xs" style={{ color: "var(--figma-text-inactive)" }}>
               PID {props.process.pid}
             </p>
           </div>
         </div>
         <button
           class="p-1.5 rounded transition-colors"
-          style={{ color: "#71717a" }}
+          style={{ color: "var(--figma-text-inactive)" }}
           onClick={props.onClose}
           onMouseEnter={(e) =>
             (e.currentTarget.style.background = props.isDark
               ? "var(--ui-panel-bg-lighter)"
-              : "#e4e4e7")
+              : "var(--figma-text-primary)")
           }
           onMouseLeave={(e) =>
             (e.currentTarget.style.background = "transparent")
@@ -480,15 +480,15 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
         <div>
           <h4
             class="text-xs font-medium uppercase tracking-wider mb-2"
-            style={{ color: "#71717a" }}
+            style={{ color: "var(--figma-text-inactive)" }}
           >
             Process Information
           </h4>
           <div
             class="rounded-lg p-3"
             style={{
-              background: props.isDark ? "#0a0a0f" : "#ffffff",
-              border: `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+              background: props.isDark ? "var(--figma-bg-secondary)" : "var(--figma-text-primary)",
+              border: `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
             }}
           >
             <DetailRow label="Type" value={getProcessTypeLabel(props.process.type)} />
@@ -504,29 +504,29 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
         <div>
           <h4
             class="text-xs font-medium uppercase tracking-wider mb-2"
-            style={{ color: "#71717a" }}
+            style={{ color: "var(--figma-text-inactive)" }}
           >
             Resource Usage
           </h4>
           <div
             class="rounded-lg p-3 space-y-3"
             style={{
-              background: props.isDark ? "#0a0a0f" : "#ffffff",
-              border: `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+              background: props.isDark ? "var(--figma-bg-secondary)" : "var(--figma-text-primary)",
+              border: `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
             }}
           >
             {/* CPU */}
             <div>
               <div class="flex items-center justify-between text-xs mb-1">
-                <span style={{ color: "#71717a" }}>CPU</span>
+                <span style={{ color: "var(--figma-text-inactive)" }}>CPU</span>
                 <span
                   style={{
                     color:
                       props.process.cpuPercent > 80
-                        ? "#ef4444"
+                        ? "var(--figma-error)"
                         : props.isDark
-                        ? "#e4e4e7"
-                        : "#18181b",
+                        ? "var(--figma-text-primary)"
+                        : "var(--figma-bg-secondary)",
                   }}
                 >
                   {formatPercent(props.process.cpuPercent)}
@@ -534,7 +534,7 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
               </div>
               <div
                 class="h-2 rounded-full overflow-hidden"
-                style={{ background: props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7" }}
+                style={{ background: props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
               >
                 <div
                   class="h-full rounded-full transition-all duration-300"
@@ -542,10 +542,10 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
                     width: `${Math.min(props.process.cpuPercent, 100)}%`,
                     background:
                       props.process.cpuPercent > 80
-                        ? "#ef4444"
+                        ? "var(--figma-error)"
                         : props.process.cpuPercent > 50
-                        ? "#f59e0b"
-                        : "#22c55e",
+                        ? "var(--figma-warning)"
+                        : "var(--figma-success)",
                   }}
                 />
               </div>
@@ -554,15 +554,15 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
             {/* Memory */}
             <div>
               <div class="flex items-center justify-between text-xs mb-1">
-                <span style={{ color: "#71717a" }}>Memory</span>
+                <span style={{ color: "var(--figma-text-inactive)" }}>Memory</span>
                 <span
                   style={{
                     color:
                       props.process.memoryPercent > 80
-                        ? "#ef4444"
+                        ? "var(--figma-error)"
                         : props.isDark
-                        ? "#e4e4e7"
-                        : "#18181b",
+                        ? "var(--figma-text-primary)"
+                        : "var(--figma-bg-secondary)",
                   }}
                 >
                   {formatBytes(props.process.memoryBytes)} ({formatPercent(props.process.memoryPercent)})
@@ -570,7 +570,7 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
               </div>
               <div
                 class="h-2 rounded-full overflow-hidden"
-                style={{ background: props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7" }}
+                style={{ background: props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)" }}
               >
                 <div
                   class="h-full rounded-full transition-all duration-300"
@@ -578,10 +578,10 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
                     width: `${Math.min(props.process.memoryPercent, 100)}%`,
                     background:
                       props.process.memoryPercent > 80
-                        ? "#ef4444"
+                        ? "var(--figma-error)"
                         : props.process.memoryPercent > 50
-                        ? "#f59e0b"
-                        : "#3b82f6",
+                        ? "var(--figma-warning)"
+                        : "var(--figma-info)",
                   }}
                 />
               </div>
@@ -594,16 +594,16 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
           <div>
             <h4
               class="text-xs font-medium uppercase tracking-wider mb-2"
-              style={{ color: "#71717a" }}
+              style={{ color: "var(--figma-text-inactive)" }}
             >
               Command Line
             </h4>
             <div
               class="rounded-lg p-3 font-mono text-xs overflow-x-auto"
               style={{
-                background: props.isDark ? "#0a0a0f" : "#ffffff",
-                border: `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
-                color: props.isDark ? "#a3a3a3" : "#525252",
+                background: props.isDark ? "var(--figma-bg-secondary)" : "var(--figma-text-primary)",
+                border: `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+                color: props.isDark ? "var(--figma-text-inactive)" : "var(--figma-text-inactive)",
               }}
             >
               {props.process.command}
@@ -616,15 +616,15 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
           <div>
             <h4
               class="text-xs font-medium uppercase tracking-wider mb-2"
-              style={{ color: "#71717a" }}
+              style={{ color: "var(--figma-text-inactive)" }}
             >
               Extended Details
             </h4>
             <div
               class="rounded-lg p-3"
               style={{
-                background: props.isDark ? "#0a0a0f" : "#ffffff",
-                border: `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+                background: props.isDark ? "var(--figma-bg-secondary)" : "var(--figma-text-primary)",
+                border: `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
               }}
             >
               <Show when={props.process.details?.threads}>
@@ -641,12 +641,12 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
               </Show>
               <Show when={props.process.details?.workingDirectory}>
                 <div class="py-1.5">
-                  <div class="text-xs mb-1" style={{ color: "#71717a" }}>
+                  <div class="text-xs mb-1" style={{ color: "var(--figma-text-inactive)" }}>
                     Working Directory
                   </div>
                   <div
                     class="text-xs font-mono truncate"
-                    style={{ color: props.isDark ? "#e4e4e7" : "#18181b" }}
+                    style={{ color: props.isDark ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
                     title={props.process.details!.workingDirectory}
                   >
                     {props.process.details!.workingDirectory}
@@ -661,24 +661,24 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
       {/* Actions */}
       <div
         class="px-4 py-3 space-y-2 shrink-0"
-        style={{ "border-top": `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}` }}
+        style={{ "border-top": `1px solid ${props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}` }}
       >
         <button
           class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
           style={{
-            background: props.isDark ? "var(--ui-panel-bg-lighter)" : "#e4e4e7",
-            color: props.isDark ? "#e4e4e7" : "#18181b",
+            background: props.isDark ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)",
+            color: props.isDark ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
           }}
           onClick={props.onCopyDiagnostics}
           onMouseEnter={(e) =>
             (e.currentTarget.style.background = props.isDark
-              ? "#3f3f46"
-              : "#d4d4d8")
+              ? "var(--figma-bg-hover)"
+              : "var(--figma-text-primary)")
           }
           onMouseLeave={(e) =>
             (e.currentTarget.style.background = props.isDark
               ? "var(--ui-panel-bg-lighter)"
-              : "#e4e4e7")
+              : "var(--figma-text-primary)")
           }
         >
           <Icon name="copy" size={14} />
@@ -691,7 +691,7 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
               class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
               style={{
                 background: "rgba(245, 158, 11, 0.15)",
-                color: "#f59e0b",
+                color: "var(--figma-warning)",
               }}
               onClick={props.onTerminate}
               onMouseEnter={(e) =>
@@ -708,7 +708,7 @@ function ProcessDetailsPanel(props: ProcessDetailsPanelProps) {
               class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
               style={{
                 background: "rgba(239, 68, 68, 0.15)",
-                color: "#ef4444",
+                color: "var(--figma-error)",
               }}
               onClick={props.onForceKill}
               onMouseEnter={(e) =>
@@ -1119,7 +1119,7 @@ Process List:
     return (
       <th
         class="py-2 px-3 text-left cursor-pointer select-none transition-colors"
-        style={{ color: "#71717a" }}
+        style={{ color: "var(--figma-text-inactive)" }}
         onClick={() => toggleSort(headerProps.column)}
         onMouseEnter={(e) =>
           (e.currentTarget.style.background = isDark()
@@ -1154,31 +1154,31 @@ Process List:
         <div
           class="absolute inset-4 flex flex-col rounded-xl overflow-hidden"
           style={{
-            background: isDark() ? "#0a0a0f" : "#ffffff",
-            border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+            background: isDark() ? "var(--figma-bg-secondary)" : "var(--figma-text-primary)",
+            border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
             "box-shadow": "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
           }}
         >
           {/* Header */}
           <div
             class="flex items-center justify-between px-5 py-4 shrink-0"
-            style={{ "border-bottom": `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}` }}
+            style={{ "border-bottom": `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}` }}
           >
             <div class="flex items-center gap-3">
               <div
                 class="w-10 h-10 rounded-lg flex items-center justify-center"
-                style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}
+                style={{ background: "linear-gradient(135deg, var(--figma-info), var(--figma-info))" }}
               >
                 <Icon name="wave-pulse" size={20} color="white" />
               </div>
               <div>
                 <h2
                   class="text-lg font-semibold"
-                  style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}
+                  style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
                 >
                   Process Explorer
                 </h2>
-                <p class="text-xs" style={{ color: "#71717a" }}>
+                <p class="text-xs" style={{ color: "var(--figma-text-inactive)" }}>
                   {stats().total} processes · CPU: {formatPercent(stats().totalCpu)} · Memory:{" "}
                   {formatBytes(stats().totalMemory)}
                 </p>
@@ -1188,16 +1188,16 @@ Process List:
             <div class="flex items-center gap-2">
               {/* Refresh indicator */}
               <Show when={loading()}>
-                <Icon name="rotate" class="animate-spin" size={16} style={{ color: "#71717a" }} />
+                <Icon name="rotate" class="animate-spin" size={16} style={{ color: "var(--figma-text-inactive)" }} />
               </Show>
 
               {/* Refresh interval selector */}
               <select
                 class="px-2 py-1 rounded-lg text-xs"
                 style={{
-                  background: isDark() ? "var(--ui-panel-bg)" : "#f4f4f5",
-                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
-                  color: isDark() ? "#e4e4e7" : "#18181b",
+                  background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+                  color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
                 }}
                 value={refreshInterval()}
                 onChange={(e) => setRefreshInterval(parseInt(e.currentTarget.value))}
@@ -1211,16 +1211,16 @@ Process List:
               <button
                 class="p-2 rounded-lg transition-colors"
                 style={{
-                  background: isDark() ? "var(--ui-panel-bg)" : "#f4f4f5",
-                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
-                  color: "#71717a",
+                  background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+                  color: "var(--figma-text-inactive)",
                 }}
                 onClick={() => fetchProcesses()}
                 onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = isDark() ? "var(--ui-panel-bg)" : "#e4e4e7")
+                  (e.currentTarget.style.background = isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)")
                 }
                 onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = isDark() ? "var(--ui-panel-bg)" : "#f4f4f5")
+                  (e.currentTarget.style.background = isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)")
                 }
                 title="Refresh now"
               >
@@ -1231,9 +1231,9 @@ Process List:
               <button
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors"
                 style={{
-                  background: copied() ? "rgba(34, 197, 94, 0.15)" : isDark() ? "var(--ui-panel-bg)" : "#f4f4f5",
-                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
-                  color: copied() ? "#22c55e" : isDark() ? "#e4e4e7" : "#18181b",
+                  background: copied() ? "rgba(34, 197, 94, 0.15)" : isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+                  border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
+                  color: copied() ? "var(--figma-success)" : isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
                 }}
                 onClick={copyDiagnostics}
               >
@@ -1244,10 +1244,10 @@ Process List:
               {/* Close */}
               <button
                 class="p-2 rounded-lg transition-colors"
-                style={{ color: "#71717a" }}
+                style={{ color: "var(--figma-text-inactive)" }}
                 onClick={props.onClose}
                 onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7")
+                  (e.currentTarget.style.background = isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)")
                 }
                 onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
               >
@@ -1259,22 +1259,22 @@ Process List:
           {/* Toolbar */}
           <div
             class="flex items-center gap-4 px-5 py-3 shrink-0"
-            style={{ "border-bottom": `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}` }}
+            style={{ "border-bottom": `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}` }}
           >
             {/* Search */}
             <div
               class="flex items-center gap-2 px-3 py-1.5 rounded-lg flex-1 max-w-xs"
               style={{
-                background: isDark() ? "var(--ui-panel-bg)" : "#f4f4f5",
-                border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}`,
+                background: isDark() ? "var(--ui-panel-bg)" : "var(--figma-text-primary)",
+                border: `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}`,
               }}
             >
-              <Icon name="circle-info" size={14} style={{ color: "#71717a" }} />
+              <Icon name="circle-info" size={14} style={{ color: "var(--figma-text-inactive)" }} />
               <input
                 type="text"
                 placeholder="Search processes..."
                 class="flex-1 bg-transparent text-sm outline-none"
-                style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}
+                style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
                 value={searchQuery()}
                 onInput={(e) => setSearchQuery(e.currentTarget.value)}
               />
@@ -1289,7 +1289,7 @@ Process List:
                     filterType() === "all"
                       ? "rgba(99, 102, 241, 0.15)"
                       : "transparent",
-                  color: filterType() === "all" ? "#6366f1" : "#71717a",
+                  color: filterType() === "all" ? "var(--figma-info)" : "var(--figma-text-inactive)",
                 }}
                 onClick={() => setFilterType("all")}
               >
@@ -1314,7 +1314,7 @@ Process List:
                       color:
                         filterType() === item.type
                           ? getProcessTypeColor(item.type)
-                          : "#71717a",
+                          : "var(--figma-text-inactive)",
                     }}
                     onClick={() => setFilterType(item.type)}
                   >
@@ -1333,15 +1333,15 @@ Process List:
                 when={!error()}
                 fallback={
                   <div class="flex flex-col items-center justify-center h-full p-8">
-                    <Icon name="triangle-exclamation" size={48} style={{ color: "#ef4444", opacity: 0.5 }} />
-                    <p class="mt-4 text-sm" style={{ color: "#ef4444" }}>
+                    <Icon name="triangle-exclamation" size={48} style={{ color: "var(--figma-error)", opacity: 0.5 }} />
+                    <p class="mt-4 text-sm" style={{ color: "var(--figma-error)" }}>
                       {error()}
                     </p>
                     <button
                       class="mt-4 px-4 py-2 rounded-lg text-sm"
                       style={{
                         background: "rgba(239, 68, 68, 0.15)",
-                        color: "#ef4444",
+                        color: "var(--figma-error)",
                       }}
                       onClick={() => fetchProcesses()}
                     >
@@ -1353,9 +1353,9 @@ Process List:
                 <table class="w-full">
                   <thead
                     class="sticky top-0 z-10"
-                    style={{ background: isDark() ? "#0a0a0f" : "#ffffff" }}
+                    style={{ background: isDark() ? "var(--figma-bg-secondary)" : "var(--figma-text-primary)" }}
                   >
-                    <tr style={{ "border-bottom": `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7"}` }}>
+                    <tr style={{ "border-bottom": `1px solid ${isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)"}` }}>
                       <SortHeader column="name" label="Process" />
                       <SortHeader column="pid" label="PID" />
                       <SortHeader column="cpuPercent" label="CPU" />
@@ -1364,7 +1364,7 @@ Process List:
                       <th class="py-2 px-3 text-left">
                         <span
                           class="text-xs font-medium uppercase tracking-wider"
-                          style={{ color: "#71717a" }}
+                          style={{ color: "var(--figma-text-inactive)" }}
                         >
                           Actions
                         </span>
@@ -1398,8 +1398,8 @@ Process List:
 
                 <Show when={sortedProcesses().length === 0 && !loading()}>
                   <div class="flex flex-col items-center justify-center py-16">
-                    <Icon name="microchip" size={48} style={{ color: "#71717a", opacity: 0.3 }} />
-                    <p class="mt-4 text-sm" style={{ color: "#71717a" }}>
+                    <Icon name="microchip" size={48} style={{ color: "var(--figma-text-inactive)", opacity: 0.3 }} />
+                    <p class="mt-4 text-sm" style={{ color: "var(--figma-text-inactive)" }}>
                       No processes found
                     </p>
                   </div>
@@ -1442,8 +1442,8 @@ Process List:
                 <div
                   class="w-full max-w-sm mx-4 rounded-xl overflow-hidden"
                   style={{
-                    background: isDark() ? "#1e1e1e" : "#ffffff",
-                    border: `1px solid ${isDark() ? "#3a3a3a" : "#e4e4e7"}`,
+                    background: isDark() ? "var(--figma-bg-primary)" : "var(--figma-text-primary)",
+                    border: `1px solid ${isDark() ? "var(--figma-bg-hover)" : "var(--figma-text-primary)"}`,
                   }}
                 >
                   <div class="p-5">
@@ -1457,25 +1457,25 @@ Process List:
                         }}
                       >
                         {kill().force ? (
-                          <Icon name="trash" size={20} style={{ color: "#ef4444" }} />
+                          <Icon name="trash" size={20} style={{ color: "var(--figma-error)" }} />
                         ) : (
-                          <Icon name="triangle-exclamation" size={20} style={{ color: "#f59e0b" }} />
+                          <Icon name="triangle-exclamation" size={20} style={{ color: "var(--figma-warning)" }} />
                         )}
                       </div>
                       <div>
                         <h3
                           class="font-semibold"
-                          style={{ color: isDark() ? "#e4e4e7" : "#18181b" }}
+                          style={{ color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)" }}
                         >
                           {kill().force ? "Force Kill Process?" : "Terminate Process?"}
                         </h3>
-                        <p class="text-sm" style={{ color: "#71717a" }}>
+                        <p class="text-sm" style={{ color: "var(--figma-text-inactive)" }}>
                           {process?.name} (PID {kill().pid})
                         </p>
                       </div>
                     </div>
 
-                    <p class="text-sm mb-5" style={{ color: "#71717a" }}>
+                    <p class="text-sm mb-5" style={{ color: "var(--figma-text-inactive)" }}>
                       {kill().force
                         ? "Force killing will immediately terminate the process without allowing it to clean up. This may cause data loss."
                         : "Terminating will send a signal to gracefully stop the process. Some processes may not respond."}
@@ -1485,8 +1485,8 @@ Process List:
                       <button
                         class="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
                         style={{
-                          background: isDark() ? "var(--ui-panel-bg-lighter)" : "#e4e4e7",
-                          color: isDark() ? "#e4e4e7" : "#18181b",
+                          background: isDark() ? "var(--ui-panel-bg-lighter)" : "var(--figma-text-primary)",
+                          color: isDark() ? "var(--figma-text-primary)" : "var(--figma-bg-secondary)",
                         }}
                         onClick={() => setConfirmKill(null)}
                       >
@@ -1498,7 +1498,7 @@ Process List:
                           background: kill().force
                             ? "rgba(239, 68, 68, 0.9)"
                             : "rgba(245, 158, 11, 0.9)",
-                          color: "#ffffff",
+                          color: "var(--figma-text-primary)",
                         }}
                         onClick={() => terminateProcess(kill().pid, kill().force)}
                       >

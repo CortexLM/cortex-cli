@@ -14,13 +14,13 @@ export function TerminalBlock(props: TerminalBlockProps) {
     <div 
       class="font-mono text-[11px] p-2 rounded border my-1 overflow-x-auto whitespace-pre-wrap break-all select-text leading-relaxed"
       style={{
-        background: isError() ? "rgba(248, 113, 113, 0.05)" : "#121212",
+        background: isError() ? "rgba(248, 113, 113, 0.05)" : "var(--figma-bg-secondary)",
         "border-color": isError() ? "rgba(248, 113, 113, 0.2)" : "#222",
-        color: isError() ? "#f87171" : "#abb2bf"
+        color: isError() ? "var(--figma-error)" : "var(--figma-text-secondary)"
       }}
     >
       <Show when={props.isCommand}>
-        <span class="text-[#4ade80] mr-2 opacity-70">$</span>
+        <span class="text-[var(--figma-success)] mr-2 opacity-70">$</span>
       </Show>
       {props.content}
     </div>

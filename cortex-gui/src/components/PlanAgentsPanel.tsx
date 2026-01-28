@@ -42,9 +42,9 @@ const getAgentIconName = (iconName: string): string => {
 
 const getStatusColor = (status: string) => {
   switch (status) {
-    case "running": return "#3b82f6";
-    case "completed": return "#22c55e";
-    case "error": return "#ef4444";
+    case "running": return "var(--figma-info)";
+    case "completed": return "var(--figma-success)";
+    case "error": return "var(--figma-error)";
     default: return "var(--text-weaker)";
   }
 };
@@ -88,7 +88,7 @@ export function PlanAgentsPanel(props: PlanAgentsPanelProps) {
             class="h-full transition-all duration-500 rounded-full"
             style={{ 
               width: `${progress()}%`,
-              background: props.isCompiling ? "#eab308" : "#22c55e"
+              background: props.isCompiling ? "var(--figma-warning)" : "var(--figma-success)"
             }}
           />
         </div>
@@ -128,15 +128,15 @@ export function PlanAgentsPanel(props: PlanAgentsPanelProps) {
                             when={agent.status === "completed"}
                             fallback={
                               <Show when={agent.status === "error"} fallback={<Icon name={agentIconName} class="w-4 h-4" style={{ color: "var(--text-weaker)" }} />}>
-                                <Icon name="xmark" class="w-4 h-4" style={{ color: "#ef4444" }} />
+                                <Icon name="xmark" class="w-4 h-4" style={{ color: "var(--figma-error)" }} />
                               </Show>
                             }
                           >
-                            <Icon name="check" class="w-4 h-4" style={{ color: "#22c55e" }} />
+                            <Icon name="check" class="w-4 h-4" style={{ color: "var(--figma-success)" }} />
                           </Show>
                         }
                       >
-                        <Icon name="spinner" class="w-4 h-4 animate-spin" style={{ color: "#3b82f6" }} />
+                        <Icon name="spinner" class="w-4 h-4 animate-spin" style={{ color: "var(--figma-info)" }} />
                       </Show>
                     </div>
 
@@ -165,7 +165,7 @@ export function PlanAgentsPanel(props: PlanAgentsPanelProps) {
                           </div>
                         </Show>
                         <Show when={agent.result!.recommendations.length > 0}>
-                          <div style={{ color: "#22c55e" }}>
+                          <div style={{ color: "var(--figma-success)" }}>
                             <span class="font-medium">{agent.result!.recommendations.length}</span> recommendations
                           </div>
                         </Show>
@@ -177,8 +177,8 @@ export function PlanAgentsPanel(props: PlanAgentsPanelProps) {
                                 ? "rgba(239, 68, 68, 0.2)" 
                                 : "rgba(34, 197, 94, 0.2)",
                               color: agent.result!.risk_level === "high" || agent.result!.risk_level === "critical"
-                                ? "#ef4444"
-                                : "#22c55e"
+                                ? "var(--figma-error)"
+                                : "var(--figma-success)"
                             }}
                           >
                             {agent.result!.risk_level} risk
@@ -203,8 +203,8 @@ export function PlanAgentsPanel(props: PlanAgentsPanelProps) {
             "border-color": "var(--border-weak)"
           }}
         >
-          <Icon name="spinner" class="w-4 h-4 animate-spin" style={{ color: "#eab308" }} />
-          <span class="text-sm" style={{ color: "#eab308" }}>
+          <Icon name="spinner" class="w-4 h-4 animate-spin" style={{ color: "var(--figma-warning)" }} />
+          <span class="text-sm" style={{ color: "var(--figma-warning)" }}>
             Compiling comprehensive plan...
           </span>
         </div>
@@ -218,8 +218,8 @@ export function PlanAgentsPanel(props: PlanAgentsPanelProps) {
             "border-color": "var(--border-weak)"
           }}
         >
-          <Icon name="check" class="w-4 h-4" style={{ color: "#22c55e" }} />
-          <span class="text-sm" style={{ color: "#22c55e" }}>
+          <Icon name="check" class="w-4 h-4" style={{ color: "var(--figma-success)" }} />
+          <span class="text-sm" style={{ color: "var(--figma-success)" }}>
             All analyses complete
           </span>
         </div>

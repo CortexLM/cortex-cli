@@ -337,7 +337,7 @@ export function ScreencastMode() {
                           "font-family": "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
                           "font-size": `${fontSize()}px`,
                           "font-weight": "500",
-                          color: "#ffffff",
+                          color: "var(--figma-text-primary)",
                           "text-shadow": "0 1px 2px rgba(0, 0, 0, 0.3)",
                           border: "1px solid rgba(255, 255, 255, 0.15)",
                         }}

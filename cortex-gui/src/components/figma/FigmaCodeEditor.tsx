@@ -131,7 +131,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
   const statusTextStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "12px",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
     "white-space": "nowrap",
   });
 
@@ -162,7 +162,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
               background: "transparent",
               border: "none",
               cursor: "pointer",
-              color: "var(--figma-text-muted, #808080)",
+              color: "var(--figma-text-muted, var(--figma-text-inactive))",
             }}
             onClick={local.onNewTab}
           >
@@ -201,7 +201,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
               background: "transparent",
               border: "none",
               cursor: "pointer",
-              color: "var(--figma-text-muted, #808080)",
+              color: "var(--figma-text-muted, var(--figma-text-inactive))",
               "flex-shrink": "0",
             }}
             onClick={local.onNewTab}
@@ -221,7 +221,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
-                color: "var(--figma-text-muted, #808080)",
+                color: "var(--figma-text-muted, var(--figma-text-inactive))",
                 padding: "4px",
               }}
               onClick={local.onRunClick}
@@ -282,7 +282,7 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
     height: props.isActive ? "47px" : "46px",
     padding: "0 16px 0 24px",
     background: props.isActive
-      ? "var(--figma-bg-tertiary, #262626)"
+      ? "var(--figma-bg-tertiary, var(--figma-bg-hover))"
       : isHovered()
       ? "var(--figma-bg-hover, rgba(255,255,255,0.03))"
       : "transparent",
@@ -300,16 +300,16 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
     height: "16px",
     "flex-shrink": "0",
     color: props.isActive
-      ? "var(--figma-accent-primary, #BFFF00)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-accent-primary, var(--figma-accent-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
   });
 
   const textStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "14px",
     color: props.isActive
-      ? "var(--figma-text-primary, #FFFFFF)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-text-primary, var(--figma-text-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     "white-space": "nowrap",
   });
 
@@ -325,7 +325,7 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
     border: "none",
     "border-radius": "var(--figma-radius-sm, 4px)",
     cursor: "pointer",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
     opacity: isHovered() || props.isActive ? "1" : "0",
     transition: "opacity var(--figma-transition-fast, 100ms ease)",
     "flex-shrink": "0",
@@ -336,7 +336,7 @@ const EditorTabButton: Component<EditorTabButtonProps> = (props) => {
     width: "6px",
     height: "6px",
     "border-radius": "var(--figma-radius-full)",
-    background: "var(--figma-text-muted, #808080)",
+    background: "var(--figma-text-muted, var(--figma-text-inactive))",
     "flex-shrink": "0",
   });
 
@@ -394,7 +394,7 @@ const MiniTabButton: Component<MiniTabButtonProps> = (props) => {
     gap: "4px",
     padding: "4px 8px",
     background: props.isActive
-      ? "var(--figma-bg-tertiary, #262626)"
+      ? "var(--figma-bg-tertiary, var(--figma-bg-hover))"
       : isHovered()
       ? "var(--figma-bg-hover, rgba(255,255,255,0.05))"
       : "transparent",
@@ -406,16 +406,16 @@ const MiniTabButton: Component<MiniTabButtonProps> = (props) => {
 
   const iconStyle = (): JSX.CSSProperties => ({
     color: props.isActive
-      ? "var(--figma-accent-primary, #BFFF00)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-accent-primary, var(--figma-accent-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
   });
 
   const textStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "11px",
     color: props.isActive
-      ? "var(--figma-text-primary, #FFFFFF)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-text-primary, var(--figma-text-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     "white-space": "nowrap",
     "max-width": "100px",
     overflow: "hidden",
@@ -447,7 +447,7 @@ const EditorPlaceholder: Component = () => {
     "align-items": "center",
     "justify-content": "center",
     background: "var(--figma-bg-secondary)",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
     gap: "16px",
   });
 

@@ -149,12 +149,12 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
         "z-index": "1000",
         "min-width": "320px",
         "max-width": "450px",
-        "background-color": "var(--vscode-editorWidget-background, #252526)",
-        border: "1px solid var(--vscode-editorWidget-border, #454545)",
+        "background-color": "var(--vscode-editorWidget-background, var(--figma-bg-primary))",
+        border: "1px solid var(--vscode-editorWidget-border, var(--figma-bg-active))",
         "border-radius": "var(--figma-radius-sm)",
         "box-shadow": "0 2px 8px rgba(0, 0, 0, 0.3)",
         "font-size": "13px",
-        color: "var(--vscode-foreground, #cccccc)",
+        color: "var(--vscode-foreground, var(--figma-text-primary))",
         ...props.style,
       }}
     >
@@ -165,8 +165,8 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
           "align-items": "center",
           "justify-content": "space-between",
           padding: "8px 12px",
-          "border-bottom": "1px solid var(--vscode-editorWidget-border, #454545)",
-          "background-color": "var(--vscode-editorWidget-background, #252526)",
+          "border-bottom": "1px solid var(--vscode-editorWidget-border, var(--figma-bg-active))",
+          "background-color": "var(--vscode-editorWidget-background, var(--figma-bg-primary))",
         }}
       >
         <span style={{ "font-weight": "500" }}>
@@ -198,9 +198,9 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
             style={{
               width: "100%",
               padding: "6px 8px",
-              "background-color": "var(--vscode-input-background, #3c3c3c)",
-              color: "var(--vscode-input-foreground, #cccccc)",
-              border: "1px solid var(--vscode-input-border, #3c3c3c)",
+              "background-color": "var(--vscode-input-background, var(--figma-bg-hover))",
+              color: "var(--vscode-input-foreground, var(--figma-text-primary))",
+              border: "1px solid var(--vscode-input-border, var(--figma-bg-hover))",
               "border-radius": "var(--figma-radius-sm)",
               "font-size": "13px",
               cursor: "pointer",
@@ -241,9 +241,9 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
               style={{
                 width: "100%",
                 padding: "6px 8px",
-                "background-color": "var(--vscode-input-background, #3c3c3c)",
-                color: "var(--vscode-input-foreground, #cccccc)",
-                border: "1px solid var(--vscode-input-border, #3c3c3c)",
+                "background-color": "var(--vscode-input-background, var(--figma-bg-hover))",
+                color: "var(--vscode-input-foreground, var(--figma-text-primary))",
+                border: "1px solid var(--vscode-input-border, var(--figma-bg-hover))",
                 "border-radius": "var(--figma-radius-sm)",
                 "font-size": "13px",
                 "font-family": "var(--vscode-editor-font-family, monospace)",
@@ -275,9 +275,9 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
               style={{
                 width: "100%",
                 padding: "6px 8px",
-                "background-color": "var(--vscode-input-background, #3c3c3c)",
-                color: "var(--vscode-input-foreground, #cccccc)",
-                border: "1px solid var(--vscode-input-border, #3c3c3c)",
+                "background-color": "var(--vscode-input-background, var(--figma-bg-hover))",
+                color: "var(--vscode-input-foreground, var(--figma-text-primary))",
+                border: "1px solid var(--vscode-input-border, var(--figma-bg-hover))",
                 "border-radius": "var(--figma-radius-sm)",
                 "font-size": "13px",
                 "font-family": "var(--vscode-editor-font-family, monospace)",
@@ -312,9 +312,9 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
               style={{
                 width: "100%",
                 padding: "6px 8px",
-                "background-color": "var(--vscode-input-background, #3c3c3c)",
-                color: "var(--vscode-input-foreground, #cccccc)",
-                border: "1px solid var(--vscode-input-border, #3c3c3c)",
+                "background-color": "var(--vscode-input-background, var(--figma-bg-hover))",
+                color: "var(--vscode-input-foreground, var(--figma-text-primary))",
+                border: "1px solid var(--vscode-input-border, var(--figma-bg-hover))",
                 "border-radius": "var(--figma-radius-sm)",
                 "font-size": "13px",
                 "font-family": "var(--vscode-editor-font-family, monospace)",
@@ -334,7 +334,7 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
             tabIndex={0}
             style={{
               padding: "8px",
-              "background-color": "var(--vscode-input-background, #3c3c3c)",
+              "background-color": "var(--vscode-input-background, var(--figma-bg-hover))",
               "border-radius": "var(--figma-radius-sm)",
               "margin-bottom": "12px",
               "font-size": "12px",
@@ -360,8 +360,8 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
               width: "36px",
               height: "18px",
               "background-color": enabled()
-                ? "var(--vscode-button-background, #0e639c)"
-                : "var(--vscode-input-background, #3c3c3c)",
+                ? "var(--vscode-button-background, var(--figma-info))"
+                : "var(--vscode-input-background, var(--figma-bg-hover))",
               "border-radius": "9px",
               position: "relative",
               transition: "background-color 0.2s",
@@ -399,14 +399,14 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
             style={{
               padding: "6px 14px",
               "background-color": "transparent",
-              color: "var(--vscode-foreground, #cccccc)",
-              border: "1px solid var(--vscode-button-secondaryBackground, #3a3d41)",
+              color: "var(--vscode-foreground, var(--figma-text-primary))",
+              border: "1px solid var(--vscode-button-secondaryBackground, var(--figma-bg-hover))",
               "border-radius": "var(--figma-radius-sm)",
               cursor: "pointer",
               "font-size": "13px",
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.backgroundColor = "var(--vscode-button-secondaryHoverBackground, #45494e)";
+              e.currentTarget.style.backgroundColor = "var(--vscode-button-secondaryHoverBackground, var(--figma-bg-active))";
             }}
             onMouseOut={(e) => {
               e.currentTarget.style.backgroundColor = "transparent";
@@ -418,18 +418,18 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
             onClick={handleSave}
             style={{
               padding: "6px 14px",
-              "background-color": "var(--vscode-button-background, #0e639c)",
-              color: "var(--vscode-button-foreground, #ffffff)",
+              "background-color": "var(--vscode-button-background, var(--figma-info))",
+              color: "var(--vscode-button-foreground, var(--figma-text-primary))",
               border: "none",
               "border-radius": "var(--figma-radius-sm)",
               cursor: "pointer",
               "font-size": "13px",
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.backgroundColor = "var(--vscode-button-hoverBackground, #1177bb)";
+              e.currentTarget.style.backgroundColor = "var(--vscode-button-hoverBackground, var(--figma-info))";
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.backgroundColor = "var(--vscode-button-background, #0e639c)";
+              e.currentTarget.style.backgroundColor = "var(--vscode-button-background, var(--figma-info))";
             }}
           >
             Save
@@ -441,7 +441,7 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
       <div
         style={{
           padding: "6px 12px",
-          "border-top": "1px solid var(--vscode-editorWidget-border, #454545)",
+          "border-top": "1px solid var(--vscode-editorWidget-border, var(--figma-bg-active))",
           "font-size": "11px",
           opacity: "0.6",
           display: "flex",

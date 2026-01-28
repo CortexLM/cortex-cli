@@ -15,7 +15,7 @@
  * Usage:
  *   <TerminalColorPicker
  *     open={showColorPicker()}
- *     currentColor="#3b82f6"
+ *     currentColor="var(--figma-info)"
  *     onColorSelect={(color) => handleColorChange(color)}
  *     onCancel={() => setShowColorPicker(false)}
  *   />
@@ -35,14 +35,14 @@ import { Icon } from "../ui/Icon";
 
 /** Preset terminal tab colors matching VS Code defaults */
 export const PRESET_COLORS = [
-  { name: "Red", hex: "#EF4444" },
-  { name: "Orange", hex: "#F97316" },
-  { name: "Yellow", hex: "#EAB308" },
-  { name: "Green", hex: "#22C55E" },
-  { name: "Cyan", hex: "#06B6D4" },
-  { name: "Blue", hex: "#3B82F6" },
-  { name: "Purple", hex: "#8B5CF6" },
-  { name: "Pink", hex: "#EC4899" },
+  { name: "Red", hex: "var(--figma-error)" },
+  { name: "Orange", hex: "var(--figma-warning)" },
+  { name: "Yellow", hex: "var(--figma-warning)" },
+  { name: "Green", hex: "var(--figma-success)" },
+  { name: "Cyan", hex: "var(--figma-info)" },
+  { name: "Blue", hex: "var(--figma-info)" },
+  { name: "Purple", hex: "var(--figma-info)" },
+  { name: "Pink", hex: "var(--figma-error)" },
 ];
 
 // =============================================================================
@@ -122,7 +122,7 @@ export function TerminalColorPicker(props: TerminalColorPickerProps) {
       setSelectedColor(normalizeHexColor(colorToCheck));
       setCustomError(undefined);
     } else {
-      setCustomError("Invalid hex color (e.g., #FF5500)");
+      setCustomError("Invalid hex color (e.g., var(--figma-warning))");
     }
   };
 
@@ -234,7 +234,7 @@ export function TerminalColorPicker(props: TerminalColorPickerProps) {
         label="Custom color (hex)"
         value={customColor()}
         onInput={handleCustomInput}
-        placeholder="#FF5500"
+        placeholder="var(--figma-warning)"
         error={customError()}
         style={{ width: "100%" }}
       />

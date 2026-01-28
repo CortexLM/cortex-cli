@@ -122,11 +122,11 @@ function getReferenceKindIcon(kind: ReferenceKind): JSX.Element {
 
   switch (kind) {
     case "write":
-      return <Icon name="pen-to-square" {...iconProps} style={{ color: "#f59e0b" }} title="Write reference" />;
+      return <Icon name="pen-to-square" {...iconProps} style={{ color: "var(--figma-warning)" }} title="Write reference" />;
     case "declaration":
-      return <Icon name="file" {...iconProps} style={{ color: "#22c55e" }} title="Declaration" />;
+      return <Icon name="file" {...iconProps} style={{ color: "var(--figma-success)" }} title="Declaration" />;
     case "read":
-      return <Icon name="eye" {...iconProps} style={{ color: "#3b82f6" }} title="Read reference" />;
+      return <Icon name="eye" {...iconProps} style={{ color: "var(--figma-info)" }} title="Read reference" />;
     default:
       return <Icon name="eye" {...iconProps} style={{ color: "var(--text-weak)" }} title="Reference" />;
   }
@@ -1010,7 +1010,7 @@ export function ReferencesView() {
                   <KindToggle
                     active={showReadRefs()}
                     onClick={() => setShowReadRefs(!showReadRefs())}
-                    icon={<Icon name="eye" style={{ width: "12px", height: "12px", color: "#3b82f6" }} />}
+                    icon={<Icon name="eye" style={{ width: "12px", height: "12px", color: "var(--figma-info)" }} />}
                     label="Read"
                     count={
                       currentSearch()!.fileGroups.reduce(
@@ -1023,7 +1023,7 @@ export function ReferencesView() {
                   <KindToggle
                     active={showWriteRefs()}
                     onClick={() => setShowWriteRefs(!showWriteRefs())}
-                    icon={<Icon name="pen-to-square" style={{ width: "12px", height: "12px", color: "#f59e0b" }} />}
+                    icon={<Icon name="pen-to-square" style={{ width: "12px", height: "12px", color: "var(--figma-warning)" }} />}
                     label="Write"
                     count={
                       currentSearch()!.fileGroups.reduce(
@@ -1036,7 +1036,7 @@ export function ReferencesView() {
                   <KindToggle
                     active={showDeclarations()}
                     onClick={() => setShowDeclarations(!showDeclarations())}
-                    icon={<Icon name="file" style={{ width: "12px", height: "12px", color: "#22c55e" }} />}
+                    icon={<Icon name="file" style={{ width: "12px", height: "12px", color: "var(--figma-success)" }} />}
                     label="Declaration"
                     count={
                       currentSearch()!.fileGroups.reduce(

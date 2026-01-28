@@ -82,10 +82,10 @@ const DECISION_CONFIG: Record<AuditDecision, { label: string; variant: "default"
 };
 
 const RISK_CONFIG: Record<RiskLevel, { label: string; color: string; variant: "default" | "primary" | "success" | "warning" | "error" }> = {
-  low: { label: "Low", color: "#59A869", variant: "success" },
-  medium: { label: "Medium", color: "#E9AA46", variant: "warning" },
-  high: { label: "High", color: "#CC7832", variant: "warning" },
-  critical: { label: "Critical", color: "#F75464", variant: "error" },
+  low: { label: "Low", color: "var(--figma-success)", variant: "success" },
+  medium: { label: "Medium", color: "var(--figma-warning)", variant: "warning" },
+  high: { label: "High", color: "var(--figma-warning)", variant: "warning" },
+  critical: { label: "Critical", color: "var(--figma-error)", variant: "error" },
 };
 
 const ACTION_TYPE_LABELS: Record<ActionType, string> = {

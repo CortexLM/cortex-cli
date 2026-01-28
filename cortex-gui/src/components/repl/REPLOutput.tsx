@@ -11,7 +11,7 @@ function TextOutput(props: { content: string; isError?: boolean }) {
     <pre
       class="font-mono text-sm whitespace-pre-wrap break-all"
       style={{
-        color: props.isError ? "#ef4444" : "var(--text-base)",
+        color: props.isError ? "var(--figma-error)" : "var(--text-base)",
         margin: 0,
         padding: "4px 0",
       }}
@@ -78,7 +78,7 @@ function ErrorOutput(props: { name: string; message: string; traceback: string[]
     <div class="error-output">
       <div
         class="font-mono text-sm font-semibold mb-1"
-        style={{ color: "#ef4444" }}
+        style={{ color: "var(--figma-error)" }}
       >
         {props.name}: {props.message}
       </div>
@@ -86,7 +86,7 @@ function ErrorOutput(props: { name: string; message: string; traceback: string[]
         <pre
           class="font-mono text-xs"
           style={{
-            color: "#fca5a5",
+            color: "var(--figma-error)",
             margin: 0,
             "white-space": "pre-wrap",
           }}

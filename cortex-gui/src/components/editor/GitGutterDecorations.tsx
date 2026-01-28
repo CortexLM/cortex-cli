@@ -355,9 +355,9 @@ const GUTTER_DECORATION_CLASSES = {
 
 /** Overview ruler colors for each change type */
 const OVERVIEW_RULER_COLORS = {
-  added: "#4EC9B0",    // Green
-  modified: "#569CD6", // Blue
-  deleted: "#F14C4C",  // Red
+  added: "var(--figma-syntax-function)",    // Green
+  modified: "var(--figma-syntax-keyword)", // Blue
+  deleted: "var(--figma-error)",  // Red
 } as const;
 
 /**
@@ -837,8 +837,8 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
           left: `${menu.x}px`,
           top: `${menu.y}px`,
           "z-index": 10000,
-          background: "var(--surface-raised, #252526)",
-          border: "1px solid var(--border-weak, #3c3c3c)",
+          background: "var(--surface-raised, var(--figma-bg-primary))",
+          border: "1px solid var(--border-weak, var(--figma-bg-hover))",
           "border-radius": "var(--figma-radius-sm)",
           "box-shadow": "0 2px 8px rgba(0, 0, 0, 0.3)",
           "min-width": "160px",
@@ -856,17 +856,17 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
             padding: "6px 12px",
             border: "none",
             background: "transparent",
-            color: "var(--text-base, #cccccc)",
+            color: "var(--text-base, var(--figma-text-primary))",
             "font-size": "13px",
             "text-align": "left",
             cursor: "pointer",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, #2a2d2e)")}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, var(--figma-bg-hover))")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           onClick={() => handleContextMenuAction("stage-hunk")}
           disabled={isOperating()}
         >
-          <span style={{ color: "#4EC9B0" }}>+</span>
+          <span style={{ color: "var(--figma-syntax-function)" }}>+</span>
           Stage Hunk
         </button>
         <button
@@ -879,20 +879,20 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
             padding: "6px 12px",
             border: "none",
             background: "transparent",
-            color: "var(--text-base, #cccccc)",
+            color: "var(--text-base, var(--figma-text-primary))",
             "font-size": "13px",
             "text-align": "left",
             cursor: "pointer",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, #2a2d2e)")}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, var(--figma-bg-hover))")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           onClick={() => handleContextMenuAction("unstage-hunk")}
           disabled={isOperating()}
         >
-          <span style={{ color: "#569CD6" }}>−</span>
+          <span style={{ color: "var(--figma-syntax-keyword)" }}>−</span>
           Unstage Hunk
         </button>
-        <div style={{ height: "1px", background: "var(--border-weak, #3c3c3c)", margin: "4px 0" }} />
+        <div style={{ height: "1px", background: "var(--border-weak, var(--figma-bg-hover))", margin: "4px 0" }} />
         <button
           class="git-gutter-menu-item"
           style={{
@@ -903,12 +903,12 @@ export function GitGutterDecorations(props: GitGutterDecorationsProps) {
             padding: "6px 12px",
             border: "none",
             background: "transparent",
-            color: "#F14C4C",
+            color: "var(--figma-error)",
             "font-size": "13px",
             "text-align": "left",
             cursor: "pointer",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, #2a2d2e)")}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover, var(--figma-bg-hover))")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           onClick={() => handleContextMenuAction("revert-hunk")}
           disabled={isOperating()}

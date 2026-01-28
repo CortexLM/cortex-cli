@@ -216,10 +216,10 @@ export function SVGPreview(props: SVGPreviewProps) {
       ],
       colors: {
         "editor.background": "var(--ui-panel-bg)",
-        "editor.foreground": "#d4d4d4",
-        "editor.lineHighlightBackground": "#2a2a2a",
-        "editor.selectionBackground": "#264f78",
-        "editorLineNumber.foreground": "#5a5a5a",
+        "editor.foreground": "var(--figma-text-primary)",
+        "editor.lineHighlightBackground": "var(--figma-bg-hover)",
+        "editor.selectionBackground": "var(--figma-info-bg)",
+        "editorLineNumber.foreground": "var(--figma-bg-active)",
       },
     });
     
@@ -394,7 +394,7 @@ export function SVGPreview(props: SVGPreviewProps) {
   const getBackgroundStyle = (): JSX.CSSProperties => {
     switch (state.background) {
       case "white":
-        return { background: "#ffffff" };
+        return { background: "var(--figma-text-primary)" };
       case "dark":
         return { background: "var(--ui-panel-bg)" };
       case "transparent":
@@ -403,14 +403,14 @@ export function SVGPreview(props: SVGPreviewProps) {
       default:
         return {
           background: `
-            linear-gradient(45deg, #2a2a2a 25%, transparent 25%),
-            linear-gradient(-45deg, #2a2a2a 25%, transparent 25%),
-            linear-gradient(45deg, transparent 75%, #2a2a2a 75%),
-            linear-gradient(-45deg, transparent 75%, #2a2a2a 75%)
+            linear-gradient(45deg, var(--figma-bg-hover) 25%, transparent 25%),
+            linear-gradient(-45deg, var(--figma-bg-hover) 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, var(--figma-bg-hover) 75%),
+            linear-gradient(-45deg, transparent 75%, var(--figma-bg-hover) 75%)
           `,
           "background-size": "20px 20px",
           "background-position": "0 0, 0 10px, 10px -10px, -10px 0px",
-          "background-color": "#1a1a1a",
+          "background-color": "var(--figma-bg-primary)",
         };
     }
   };
@@ -628,7 +628,7 @@ export function SVGPreview(props: SVGPreviewProps) {
                 class="p-4 text-center"
                 style={{ 
                   background: "rgba(220, 38, 38, 0.1)",
-                  color: "#ef4444",
+                  color: "var(--figma-error)",
                 }}
               >
                 <p class="text-sm font-medium">Invalid SVG</p>
@@ -717,7 +717,7 @@ export function SVGPreview(props: SVGPreviewProps) {
                         <span style={{ color: "var(--text-weak)" }}>{key}=</span>
                         <span 
                           class="font-mono break-all"
-                          style={{ color: "#ce9178" }}
+                          style={{ color: "var(--figma-syntax-string)" }}
                         >
                           "{value}"
                         </span>
@@ -754,12 +754,12 @@ function ElementTree(props: ElementTreeProps) {
               color: props.selectedId === element.id ? "var(--text-base)" : "var(--text-weak)",
             }}
           >
-            <span style={{ color: "#569cd6" }}>&lt;{element.tag}</span>
+            <span style={{ color: "var(--figma-syntax-keyword)" }}>&lt;{element.tag}</span>
             <Show when={element.attributes.id}>
               <span style={{ color: "var(--text-weaker)" }}> id=</span>
-              <span style={{ color: "#ce9178" }}>"{element.attributes.id}"</span>
+              <span style={{ color: "var(--figma-syntax-string)" }}>"{element.attributes.id}"</span>
             </Show>
-            <span style={{ color: "#569cd6" }}>&gt;</span>
+            <span style={{ color: "var(--figma-syntax-keyword)" }}>&gt;</span>
           </button>
         )}
       </For>

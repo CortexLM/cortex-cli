@@ -2,7 +2,7 @@
  * Badge - Figma Design System Badge Component
  * 
  * Figma specs:
- * - Default accent: #B2FF22 bg, #000000 text
+ * - Default accent: var(--figma-accent-primary) bg, var(--figma-accent-text) text
  * - Border radius: pill (9999px)
  * - Padding: 2px 6px (sm), 2px 8px (md)
  */

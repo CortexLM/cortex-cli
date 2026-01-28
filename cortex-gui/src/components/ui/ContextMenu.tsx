@@ -35,31 +35,31 @@ import { Icon } from "./Icon";
 
 const JB_COLORS = {
   // Container
-  background: "var(--figma-bg-hover, #2b2d30)",
-  backgroundHover: "var(--figma-bg-hover, #2b2d30)",
-  border: "#43454a",
+  background: "var(--figma-bg-hover, var(--figma-bg-hover))",
+  backgroundHover: "var(--figma-bg-hover, var(--figma-bg-hover))",
+  border: "var(--figma-bg-active)",
   shadow: "0 4px 12px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25)",
   
   // Text
-  foreground: "#bcbec4",
-  foregroundHover: "var(--figma-text-primary, #ffffff)",
-  shortcut: "#6f737a",
-  disabled: "#5a5d63",
-  header: "#4eade5",
+  foreground: "var(--figma-text-secondary)",
+  foregroundHover: "var(--figma-text-primary, var(--figma-text-primary))",
+  shortcut: "var(--figma-text-inactive)",
+  disabled: "var(--figma-bg-active)",
+  header: "var(--figma-info)",
   
   // Hover state
-  hoverBg: "#2e436e",
+  hoverBg: "var(--figma-bg-hover)",
   
   // Separator
-  separator: "#393b40",
+  separator: "var(--figma-bg-hover)",
   
   // Icon colors
-  iconDefault: "#6f737a",
-  iconYellow: "#e8bf6a",
-  iconBlue: "#6897bb",
-  iconGreen: "#6a8759",
-  iconRed: "#c75450",
-  iconOrange: "#cc7832",
+  iconDefault: "var(--figma-text-inactive)",
+  iconYellow: "var(--figma-warning)",
+  iconBlue: "var(--figma-info)",
+  iconGreen: "var(--figma-success)",
+  iconRed: "var(--figma-error)",
+  iconOrange: "var(--figma-warning)",
 } as const;
 
 // =============================================================================

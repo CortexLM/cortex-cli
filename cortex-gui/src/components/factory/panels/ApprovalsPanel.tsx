@@ -79,10 +79,10 @@ export interface ApprovalsPanelProps {
 // =============================================================================
 
 const RISK_CONFIG: Record<RiskLevel, { label: string; color: string; variant: "default" | "primary" | "success" | "warning" | "error" }> = {
-  low: { label: "Low Risk", color: "#59A869", variant: "success" },
-  medium: { label: "Medium Risk", color: "#E9AA46", variant: "warning" },
-  high: { label: "High Risk", color: "#CC7832", variant: "warning" },
-  critical: { label: "Critical", color: "#F75464", variant: "error" },
+  low: { label: "Low Risk", color: "var(--figma-success)", variant: "success" },
+  medium: { label: "Medium Risk", color: "var(--figma-warning)", variant: "warning" },
+  high: { label: "High Risk", color: "var(--figma-warning)", variant: "warning" },
+  critical: { label: "Critical", color: "var(--figma-error)", variant: "error" },
 };
 
 // =============================================================================

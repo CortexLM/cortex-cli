@@ -172,17 +172,17 @@ function ScriptItem(props: ScriptItemProps) {
   const getStatusIcon = () => {
     switch (props.script.loadStatus) {
       case "loaded":
-        return <Icon name="check" size="xs" style={{ color: "#4ade80" }} />;
+        return <Icon name="check" size="xs" style={{ color: "var(--figma-success)" }} />;
       case "pending":
-        return <Icon name="clock" size="xs" style={{ color: "#f59e0b" }} />;
+        return <Icon name="clock" size="xs" style={{ color: "var(--figma-warning)" }} />;
       case "failed":
-        return <Icon name="circle-exclamation" size="xs" style={{ color: "#ef4444" }} />;
+        return <Icon name="circle-exclamation" size="xs" style={{ color: "var(--figma-error)" }} />;
     }
   };
 
   const getOriginIcon = () => {
     return props.script.origin === "remote" ? (
-      <Icon name="globe" size="xs" style={{ color: "#60a5fa" }} title="Remote" />
+      <Icon name="globe" size="xs" style={{ color: "var(--figma-info)" }} title="Remote" />
     ) : (
       <Icon name="hard-drive" size="xs" style={{ color: "var(--text-weak)" }} title="Local" />
     );
@@ -262,11 +262,11 @@ function ScriptGroupHeader(props: ScriptGroupHeaderProps) {
 function getGroupColor(type: ScriptSourceType): string {
   switch (type) {
     case "user":
-      return "#4ade80";
+      return "var(--figma-success)";
     case "framework":
-      return "#a78bfa";
+      return "var(--figma-info)";
     case "library":
-      return "#60a5fa";
+      return "var(--figma-info)";
     case "unknown":
       return "var(--text-weak)";
   }

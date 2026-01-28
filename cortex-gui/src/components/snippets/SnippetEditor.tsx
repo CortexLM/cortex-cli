@@ -159,9 +159,9 @@ export function SnippetEditor() {
             <div class="flex items-center gap-3">
               <div
                 class="w-8 h-8 rounded flex items-center justify-center"
-                style={{ background: "#8b5cf620" }}
+                style={{ background: "var(--figma-info)20" }}
               >
-                <Icon name="code" class="w-4 h-4" style={{ color: "#8b5cf6" }} />
+                <Icon name="code" class="w-4 h-4" style={{ color: "var(--figma-info)" }} />
               </div>
               <div>
                 <h2 class="font-semibold" style={{ color: "var(--text-strong)" }}>
@@ -198,7 +198,7 @@ export function SnippetEditor() {
               class="px-4 py-3 border-b text-xs"
               style={{
                 "border-color": "var(--border-base)",
-                background: "#3b82f610",
+                background: "var(--figma-info)10",
                 color: "var(--text-base)",
               }}
             >
@@ -207,37 +207,37 @@ export function SnippetEditor() {
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "#d4d4d4" }}>
+                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "var(--figma-text-primary)" }}>
                     $1, $2, $3...
                   </code>
                   <span class="ml-2">Tab stops (navigation order)</span>
                 </div>
                 <div>
-                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "#d4d4d4" }}>
+                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "var(--figma-text-primary)" }}>
                     $0
                   </code>
                   <span class="ml-2">Final cursor position</span>
                 </div>
                 <div>
-                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "#d4d4d4" }}>
+                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "var(--figma-text-primary)" }}>
                     {"${1:default}"}
                   </code>
                   <span class="ml-2">Tab stop with default value</span>
                 </div>
                 <div>
-                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "#d4d4d4" }}>
+                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "var(--figma-text-primary)" }}>
                     {"${1|one,two|}"}
                   </code>
                   <span class="ml-2">Tab stop with choices</span>
                 </div>
                 <div>
-                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "#d4d4d4" }}>
+                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "var(--figma-text-primary)" }}>
                     \$, \\, \{"\}"}
                   </code>
                   <span class="ml-2">Escape special chars</span>
                 </div>
                 <div>
-                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "#d4d4d4" }}>
+                  <code class="text-[11px] px-1 rounded" style={{ background: "var(--ui-panel-bg)", color: "var(--figma-text-primary)" }}>
                     \t
                   </code>
                   <span class="ml-2">Tab character (indent)</span>
@@ -252,7 +252,7 @@ export function SnippetEditor() {
             <Show when={getFieldError("general")}>
               <div
                 class="flex items-center gap-2 p-3 rounded text-sm"
-                style={{ background: "#ef444420", color: "#ef4444" }}
+                style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
               >
                 <Icon name="circle-exclamation" class="w-4 h-4 shrink-0" />
                 {getFieldError("general")}
@@ -299,7 +299,7 @@ export function SnippetEditor() {
                   background: "var(--surface-hover)",
                   color: "var(--text-base)",
                   border: getFieldError("name")
-                    ? "1px solid #ef4444"
+                    ? "1px solid var(--figma-error)"
                     : "1px solid var(--border-base)",
                   outline: "none",
                 }}
@@ -324,7 +324,7 @@ export function SnippetEditor() {
                   background: "var(--surface-hover)",
                   color: "var(--text-base)",
                   border: getFieldError("prefix")
-                    ? "1px solid #ef4444"
+                    ? "1px solid var(--figma-error)"
                     : "1px solid var(--border-base)",
                   outline: "none",
                 }}
@@ -375,9 +375,9 @@ function \${1:name}(\${2:params}) {
                 class="w-full px-3 py-2 rounded text-sm font-mono resize-none"
                 style={{
                   background: "var(--ui-panel-bg)",
-                  color: "#d4d4d4",
+                  color: "var(--figma-text-primary)",
                   border: getFieldError("body")
-                    ? "1px solid #ef4444"
+                    ? "1px solid var(--figma-error)"
                     : "1px solid var(--border-base)",
                   outline: "none",
                   "line-height": "1.5",
@@ -397,7 +397,7 @@ function \${1:name}(\${2:params}) {
                 class="w-full px-3 py-2 rounded text-sm font-mono overflow-x-auto"
                 style={{
                   background: "var(--ui-panel-bg)",
-                  color: "#9cdcfe",
+                  color: "var(--figma-syntax-variable)",
                   border: "1px solid var(--border-base)",
                   "white-space": "pre-wrap",
                   "min-height": "60px",
@@ -431,7 +431,7 @@ function \${1:name}(\${2:params}) {
             <button
               onClick={handleSave}
               class="flex items-center gap-2 px-4 py-2 rounded text-sm font-medium"
-              style={{ background: "#8b5cf6", color: "white" }}
+              style={{ background: "var(--figma-info)", color: "white" }}
             >
               <Icon name="floppy-disk" class="w-4 h-4" />
               {isNewSnippet() ? "Create Snippet" : "Save Changes"}

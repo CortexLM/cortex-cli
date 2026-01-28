@@ -342,13 +342,13 @@ export function WalkthroughStep(props: WalkthroughStepProps) {
               style={{
                 width: "28px",
                 height: "28px",
-                background: "var(--success-bg, #10b98115)",
+                background: "var(--success-bg, var(--figma-success)15)",
               }}
             >
               <Icon
                 name="check"
                 class="w-4 h-4"
-                style={{ color: "var(--success, #10b981)" }}
+                style={{ color: "var(--success, var(--figma-success))" }}
               />
             </div>
           </Show>

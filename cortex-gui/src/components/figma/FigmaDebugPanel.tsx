@@ -85,7 +85,7 @@ export const FigmaDebugPanel: Component = () => {
       "flex-direction": "column",
       height: "100%",
       background: "var(--figma-bg-secondary)",
-      color: "#EBEBEB",
+      color: "var(--figma-text-primary)",
       "font-family": "'SF Pro Text', -apple-system, sans-serif",
       "font-size": "13px",
     }}>
@@ -95,7 +95,7 @@ export const FigmaDebugPanel: Component = () => {
         "align-items": "center",
         "justify-content": "space-between",
         padding: "12px 16px",
-        "border-bottom": "1px solid #2D2D2D",
+        "border-bottom": "1px solid var(--figma-bg-hover)",
       }}>
         <span style={{ "font-weight": "500" }}>Run and Debug</span>
       </div>
@@ -106,10 +106,10 @@ export const FigmaDebugPanel: Component = () => {
         "align-items": "center",
         gap: "4px",
         padding: "8px 16px",
-        "border-bottom": "1px solid #2D2D2D",
+        "border-bottom": "1px solid var(--figma-bg-hover)",
       }}>
         <Show when={!isRunning()}>
-          <ControlButton onClick={() => { setIsRunning(true); setIsPaused(false); }} color="#73C991" title="Start Debugging">
+          <ControlButton onClick={() => { setIsRunning(true); setIsPaused(false); }} color="var(--figma-success)" title="Start Debugging">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
               <path d="M4 2v12l10-6L4 2z"/>
             </svg>
@@ -117,20 +117,20 @@ export const FigmaDebugPanel: Component = () => {
         </Show>
         <Show when={isRunning()}>
           <Show when={isPaused()}>
-            <ControlButton onClick={() => setIsPaused(false)} color="#73C991" title="Continue">
+            <ControlButton onClick={() => setIsPaused(false)} color="var(--figma-success)" title="Continue">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M4 2v12l10-6L4 2z"/>
               </svg>
             </ControlButton>
           </Show>
           <Show when={!isPaused()}>
-            <ControlButton onClick={() => setIsPaused(true)} color="#E9B84A" title="Pause">
+            <ControlButton onClick={() => setIsPaused(true)} color="var(--figma-warning)" title="Pause">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M4 2h3v12H4V2zm5 0h3v12H9V2z"/>
               </svg>
             </ControlButton>
           </Show>
-          <ControlButton onClick={() => { setIsRunning(false); setIsPaused(false); }} color="#F14C4C" title="Stop">
+          <ControlButton onClick={() => { setIsRunning(false); setIsPaused(false); }} color="var(--figma-error)" title="Stop">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
               <path d="M3 3h10v10H3V3z"/>
             </svg>
@@ -176,7 +176,7 @@ export const FigmaDebugPanel: Component = () => {
             </For>
           </Show>
           <Show when={!isRunning() || !isPaused()}>
-            <div style={{ padding: "8px 16px", color: "#949494", "font-size": "12px" }}>
+            <div style={{ padding: "8px 16px", color: "var(--figma-text-inactive)", "font-size": "12px" }}>
               Not paused
             </div>
           </Show>
@@ -202,7 +202,7 @@ export const FigmaDebugPanel: Component = () => {
                   class="stack-row"
                 >
                   <span style={{ flex: 1 }}>{frame.name}</span>
-                  <span style={{ color: "#949494", "font-size": "12px" }}>
+                  <span style={{ color: "var(--figma-text-inactive)", "font-size": "12px" }}>
                     {frame.file.split("/").pop()}:{frame.line}
                   </span>
                 </div>
@@ -210,7 +210,7 @@ export const FigmaDebugPanel: Component = () => {
             </For>
           </Show>
           <Show when={!isRunning() || !isPaused()}>
-            <div style={{ padding: "8px 16px", color: "#949494", "font-size": "12px" }}>
+            <div style={{ padding: "8px 16px", color: "var(--figma-text-inactive)", "font-size": "12px" }}>
               Not paused
             </div>
           </Show>
@@ -238,15 +238,15 @@ export const FigmaDebugPanel: Component = () => {
                   type="checkbox"
                   checked={bp.enabled}
                   onChange={() => toggleBreakpoint(index())}
-                  style={{ "accent-color": "#b2ff22" }}
+                  style={{ "accent-color": "var(--figma-accent-primary)" }}
                 />
-                <svg width="14" height="14" viewBox="0 0 16 16" fill={bp.enabled ? "#F14C4C" : "#949494"}>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill={bp.enabled ? "var(--figma-error)" : "var(--figma-text-inactive)"}>
                   <circle cx="8" cy="8" r="6"/>
                 </svg>
                 <span style={{ flex: 1 }}>
                   {bp.file.split("/").pop()}:{bp.line}
                   <Show when={bp.condition}>
-                    <span style={{ color: "#E9B84A", "margin-left": "8px", "font-size": "11px" }}>
+                    <span style={{ color: "var(--figma-warning)", "margin-left": "8px", "font-size": "11px" }}>
                       {bp.condition}
                     </span>
                   </Show>
@@ -256,7 +256,7 @@ export const FigmaDebugPanel: Component = () => {
                   style={{
                     background: "transparent",
                     border: "none",
-                    color: "#949494",
+                    color: "var(--figma-text-inactive)",
                     cursor: "pointer",
                     padding: "2px",
                     opacity: 0,
@@ -271,7 +271,7 @@ export const FigmaDebugPanel: Component = () => {
             )}
           </For>
           <Show when={breakpoints().length === 0}>
-            <div style={{ padding: "8px 16px", color: "#949494", "font-size": "12px" }}>
+            <div style={{ padding: "8px 16px", color: "var(--figma-text-inactive)", "font-size": "12px" }}>
               No breakpoints
             </div>
           </Show>
@@ -294,7 +294,7 @@ const ControlButton: Component<{ onClick: () => void; color?: string; title: str
     style={{
       background: "transparent",
       border: "none",
-      color: props.color || "#949494",
+      color: props.color || "var(--figma-text-inactive)",
       cursor: "pointer",
       padding: "6px",
       "border-radius": "var(--figma-radius-sm)",
@@ -317,7 +317,7 @@ interface SectionProps {
 }
 
 const Section: Component<SectionProps> = (props) => (
-  <div style={{ "border-bottom": "1px solid #2D2D2D" }}>
+  <div style={{ "border-bottom": "1px solid var(--figma-bg-hover)" }}>
     <div
       onClick={props.onToggle}
       style={{
@@ -332,7 +332,7 @@ const Section: Component<SectionProps> = (props) => (
         width="12"
         height="12"
         viewBox="0 0 16 16"
-        fill="#949494"
+        fill="var(--figma-text-inactive)"
         style={{
           transform: props.expanded ? "rotate(90deg)" : "rotate(0deg)",
           transition: "transform 0.15s",
@@ -341,7 +341,7 @@ const Section: Component<SectionProps> = (props) => (
       >
         <path d="M6 4l4 4-4 4V4z"/>
       </svg>
-      <span style={{ "font-size": "12px", "text-transform": "uppercase", color: "#949494" }}>
+      <span style={{ "font-size": "12px", "text-transform": "uppercase", color: "var(--figma-text-inactive)" }}>
         {props.title}
       </span>
     </div>
@@ -361,11 +361,11 @@ interface VariableRowProps {
 }
 
 const typeColors: Record<string, string> = {
-  string: "#CE9178",
-  number: "#B5CEA8",
-  boolean: "#569CD6",
-  object: "#4EC9B0",
-  array: "#4EC9B0",
+  string: "var(--figma-syntax-string)",
+  number: "var(--figma-syntax-number)",
+  boolean: "var(--figma-syntax-keyword)",
+  object: "var(--figma-syntax-function)",
+  array: "var(--figma-syntax-function)",
 };
 
 const VariableRow: Component<VariableRowProps> = (props) => (
@@ -387,7 +387,7 @@ const VariableRow: Component<VariableRowProps> = (props) => (
           width="12"
           height="12"
           viewBox="0 0 16 16"
-          fill="#949494"
+          fill="var(--figma-text-inactive)"
           style={{
             transform: props.expanded ? "rotate(90deg)" : "rotate(0deg)",
             transition: "transform 0.15s",
@@ -400,9 +400,9 @@ const VariableRow: Component<VariableRowProps> = (props) => (
       <Show when={!props.variable.children}>
         <span style={{ width: "16px" }} />
       </Show>
-      <span style={{ color: "#9CDCFE" }}>{props.variable.name}</span>
-      <span style={{ color: "#949494", margin: "0 4px" }}>:</span>
-      <span style={{ color: typeColors[props.variable.type] || "#EBEBEB" }}>{props.variable.value}</span>
+      <span style={{ color: "var(--figma-syntax-variable)" }}>{props.variable.name}</span>
+      <span style={{ color: "var(--figma-text-inactive)", margin: "0 4px" }}>:</span>
+      <span style={{ color: typeColors[props.variable.type] || "var(--figma-text-primary)" }}>{props.variable.value}</span>
     </div>
     <Show when={props.expanded && props.variable.children}>
       <For each={props.variable.children}>

@@ -101,32 +101,32 @@ const SYMBOL_ICONS: Record<SymbolKind, string> = {
 };
 
 const SYMBOL_COLORS: Record<SymbolKind, string> = {
-  file: "#d4d4d4",
-  module: "#d4d4d4",
-  namespace: "#4ec9b0",
-  package: "#4ec9b0",
-  class: "#4ec9b0",
-  method: "#dcdcaa",
-  property: "#9cdcfe",
-  field: "#9cdcfe",
-  constructor: "#dcdcaa",
-  enum: "#4ec9b0",
-  interface: "#4ec9b0",
-  function: "#dcdcaa",
-  variable: "#9cdcfe",
-  constant: "#4fc1ff",
-  string: "#ce9178",
-  number: "#b5cea8",
-  boolean: "#569cd6",
-  array: "#d4d4d4",
-  object: "#d4d4d4",
-  key: "#9cdcfe",
-  null: "#569cd6",
-  enumMember: "#4fc1ff",
-  struct: "#4ec9b0",
-  event: "#dcdcaa",
-  operator: "#d4d4d4",
-  typeParameter: "#4ec9b0",
+  file: "var(--figma-text-primary)",
+  module: "var(--figma-text-primary)",
+  namespace: "var(--figma-syntax-function)",
+  package: "var(--figma-syntax-function)",
+  class: "var(--figma-syntax-function)",
+  method: "var(--figma-syntax-function)",
+  property: "var(--figma-syntax-variable)",
+  field: "var(--figma-syntax-variable)",
+  constructor: "var(--figma-syntax-function)",
+  enum: "var(--figma-syntax-function)",
+  interface: "var(--figma-syntax-function)",
+  function: "var(--figma-syntax-function)",
+  variable: "var(--figma-syntax-variable)",
+  constant: "var(--figma-info)",
+  string: "var(--figma-syntax-string)",
+  number: "var(--figma-syntax-number)",
+  boolean: "var(--figma-syntax-keyword)",
+  array: "var(--figma-text-primary)",
+  object: "var(--figma-text-primary)",
+  key: "var(--figma-syntax-variable)",
+  null: "var(--figma-syntax-keyword)",
+  enumMember: "var(--figma-info)",
+  struct: "var(--figma-syntax-function)",
+  event: "var(--figma-syntax-function)",
+  operator: "var(--figma-text-primary)",
+  typeParameter: "var(--figma-syntax-function)",
 };
 
 // ============================================================================
@@ -455,7 +455,7 @@ function BreadcrumbsPicker(props: BreadcrumbsPickerProps) {
                         />
                       }
                     >
-                      <Icon name="folder" style={{ width: "16px", height: "16px", "flex-shrink": "0", color: "#dcb67a" }} />
+                      <Icon name="folder" style={{ width: "16px", height: "16px", "flex-shrink": "0", color: "var(--figma-warning)" }} />
                     </Show>
                     <span
                       style={{
@@ -1139,7 +1139,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
                   >
                     <Show when={breadcrumbsSettings().icons}>
                       <Show when={segment.isFile} fallback={
-                        <Icon name="folder" style={{ width: "16px", height: "16px", "flex-shrink": "0", color: "#dcb67a" }} />
+                        <Icon name="folder" style={{ width: "16px", height: "16px", "flex-shrink": "0", color: "var(--figma-warning)" }} />
                       }>
                         <img 
                           src={getFileIconPath(segment.name)} 

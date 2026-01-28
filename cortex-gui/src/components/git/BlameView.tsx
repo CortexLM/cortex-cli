@@ -74,8 +74,8 @@ export function BlameView(props: BlameViewProps) {
   const getCommitColor = (hash: string) => {
     // Generate consistent color from hash
     const colors = [
-      "#58a6ff", "#3fb950", "#f0883e", "#a371f7", 
-      "#f85149", "#db61a2", "#79c0ff", "#56d364"
+      "var(--figma-info)", "var(--figma-success)", "var(--figma-warning)", "var(--figma-info)", 
+      "var(--figma-error)", "var(--figma-error)", "var(--figma-info)", "var(--figma-success)"
     ];
     const index = hash.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
     return colors[index % colors.length];

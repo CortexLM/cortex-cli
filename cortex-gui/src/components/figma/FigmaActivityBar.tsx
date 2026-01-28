@@ -186,16 +186,16 @@ const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
     top: "6px",
     bottom: "6px",
     width: "2px",
-    background: "var(--figma-accent-primary, #BFFF00)",
+    background: "var(--figma-accent-primary, var(--figma-accent-primary))",
     "border-radius": "1px",
     opacity: props.isActive ? "1" : "0",
     transition: "opacity var(--figma-transition-fast, 100ms ease)",
   });
 
   const iconColor = () => {
-    if (props.isActive) return "var(--figma-accent-primary, #BFFF00)";
-    if (isHovered()) return "var(--figma-accent-primary, #BFFF00)";
-    return "var(--figma-text-muted, #808080)";
+    if (props.isActive) return "var(--figma-accent-primary, var(--figma-accent-primary))";
+    if (isHovered()) return "var(--figma-accent-primary, var(--figma-accent-primary))";
+    return "var(--figma-text-muted, var(--figma-text-inactive))";
   };
 
   const badgeStyle = (): JSX.CSSProperties => ({
@@ -208,8 +208,8 @@ const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
     "align-items": "center",
     "justify-content": "center",
     padding: "0 4px",
-    background: "var(--figma-accent-primary, #BFFF00)",
-    color: "var(--figma-accent-text, #0D0D0D)",
+    background: "var(--figma-accent-primary, var(--figma-accent-primary))",
+    color: "var(--figma-accent-text, var(--figma-bg-secondary))",
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "9px",
     "font-weight": "600",
@@ -265,9 +265,9 @@ const AvatarButton: Component<AvatarButtonProps> = (props) => {
     width: "32px",
     height: "32px",
     "border-radius": "var(--figma-radius-full)",
-    background: "var(--figma-bg-tertiary, #262626)",
+    background: "var(--figma-bg-tertiary, var(--figma-bg-hover))",
     border: isHovered()
-      ? "2px solid var(--figma-accent-primary, #BFFF00)"
+      ? "2px solid var(--figma-accent-primary, var(--figma-accent-primary))"
       : "2px solid var(--figma-border-default, rgba(255,255,255,0.2))",
     cursor: "pointer",
     display: "flex",
@@ -293,7 +293,7 @@ const AvatarButton: Component<AvatarButtonProps> = (props) => {
             <FigmaIcon
               name="user"
               size={18}
-              color="var(--figma-text-muted, #808080)"
+              color="var(--figma-text-muted, var(--figma-text-inactive))"
             />
           }
         >

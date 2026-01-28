@@ -41,7 +41,7 @@ export function AgentCard(props: AgentCardProps) {
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    color: "#ffffff",
+    color: "var(--figma-text-primary)",
     "font-weight": "600",
     "font-size": "16px",
     "flex-shrink": "0",

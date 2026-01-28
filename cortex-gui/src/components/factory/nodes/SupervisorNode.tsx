@@ -51,7 +51,7 @@ export interface SupervisorNodeProps {
 // Supervisor Node Color
 // ============================================================================
 
-const SUPERVISOR_COLOR = "#E74C3C"; // Red
+const SUPERVISOR_COLOR = "var(--figma-error)"; // Red
 
 // ============================================================================
 // Supervisor Icon (Telescope/Eye)

@@ -143,7 +143,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
     "border-radius": "var(--figma-radius-md)",
     background: "transparent",
     border: "none",
-    color: "var(--vibe-text-muted, #71717a)",
+    color: "var(--vibe-text-muted, var(--figma-text-inactive))",
     cursor: "pointer",
     "font-size": "13px",
     "margin-bottom": "8px",
@@ -155,7 +155,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
     "border-radius": "var(--figma-radius-lg)",
     border: "1px solid rgba(255,255,255,0.1)",
     background: "rgba(0,0,0,0.2)",
-    color: "var(--vibe-text-primary, #fafafa)",
+    color: "var(--vibe-text-primary, var(--figma-text-primary))",
     "font-size": "14px",
     outline: "none",
   };
@@ -165,7 +165,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
     padding: "12px",
     "border-radius": "var(--figma-radius-lg)",
     border: "none",
-    background: "#3b82f6",
+    background: "var(--figma-info)",
     color: "white",
     "font-size": "14px",
     "font-weight": "500",
@@ -207,7 +207,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
         <div style={{ display: "flex", "flex-direction": "column", gap: "12px" }}>
           <p
             style={{
-              color: "var(--vibe-text-muted, #71717a)",
+              color: "var(--vibe-text-muted, var(--figma-text-inactive))",
               margin: "0 0 8px 0",
               "font-size": "14px",
             }}
@@ -239,19 +239,19 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                 background: "rgba(59, 130, 246, 0.15)",
               }}
             >
-              <Icon name="folder-open" style={{ width: "18px", height: "18px", color: "#3b82f6" }} />
+              <Icon name="folder-open" style={{ width: "18px", height: "18px", color: "var(--figma-info)" }} />
             </div>
             <div>
               <div
                 style={{
                   "font-size": "14px",
                   "font-weight": "500",
-                  color: "var(--vibe-text-primary, #fafafa)",
+                  color: "var(--vibe-text-primary, var(--figma-text-primary))",
                 }}
               >
                 Open Existing Folder
               </div>
-              <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, #71717a)", "margin-top": "2px" }}>
+              <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, var(--figma-text-inactive))", "margin-top": "2px" }}>
                 Select any folder from your computer
               </div>
             </div>
@@ -281,19 +281,19 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                 background: "rgba(16, 185, 129, 0.15)",
               }}
             >
-              <Icon name="folder-plus" style={{ width: "18px", height: "18px", color: "#10b981" }} />
+              <Icon name="folder-plus" style={{ width: "18px", height: "18px", color: "var(--figma-success)" }} />
             </div>
             <div>
               <div
                 style={{
                   "font-size": "14px",
                   "font-weight": "500",
-                  color: "var(--vibe-text-primary, #fafafa)",
+                  color: "var(--vibe-text-primary, var(--figma-text-primary))",
                 }}
               >
                 Create New Project
               </div>
-              <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, #71717a)", "margin-top": "2px" }}>
+              <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, var(--figma-text-inactive))", "margin-top": "2px" }}>
                 Start fresh in Cortex/Projects
               </div>
             </div>
@@ -324,25 +324,25 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                   background: "rgba(168, 85, 247, 0.15)",
                 }}
               >
-                <Icon name="grid" style={{ width: "18px", height: "18px", color: "#a855f7" }} />
+                <Icon name="grid" style={{ width: "18px", height: "18px", color: "var(--figma-info)" }} />
               </div>
               <div style={{ flex: "1" }}>
                 <div
                   style={{
                     "font-size": "14px",
                     "font-weight": "500",
-                    color: "var(--vibe-text-primary, #fafafa)",
+                    color: "var(--vibe-text-primary, var(--figma-text-primary))",
                   }}
                 >
                   Open Cortex Project
                 </div>
-                <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, #71717a)", "margin-top": "2px" }}>
+                <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, var(--figma-text-inactive))", "margin-top": "2px" }}>
                   {cortexProjects().length} project{cortexProjects().length !== 1 ? "s" : ""} available
                 </div>
               </div>
               <Icon
                 name="chevron-right"
-                style={{ width: "16px", height: "16px", color: "var(--vibe-text-muted, #71717a)" }}
+                style={{ width: "16px", height: "16px", color: "var(--vibe-text-muted, var(--figma-text-inactive))" }}
               />
             </button>
           </Show>
@@ -370,7 +370,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
               style={{
                 display: "block",
                 "font-size": "13px",
-                color: "var(--vibe-text-secondary, #a1a1aa)",
+                color: "var(--vibe-text-secondary, var(--figma-text-inactive))",
                 "margin-bottom": "8px",
               }}
             >
@@ -395,13 +395,13 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
           <p
             style={{
               "font-size": "12px",
-              color: "var(--vibe-text-muted, #52525b)",
+              color: "var(--vibe-text-muted, var(--figma-bg-active))",
               margin: "0",
               "word-break": "break-all",
             }}
           >
             Will be created at:{" "}
-            <span style={{ color: "var(--vibe-text-secondary, #a1a1aa)" }}>
+            <span style={{ color: "var(--vibe-text-secondary, var(--figma-text-inactive))" }}>
               {defaultPath()}/{projectName() || "..."}
             </span>
           </p>
@@ -409,7 +409,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
           <Show when={error()}>
             <p
               style={{
-                color: "#ef4444",
+                color: "var(--figma-error)",
                 "font-size": "13px",
                 margin: "0",
                 padding: "8px 12px",
@@ -429,8 +429,8 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
             }}
             onClick={handleCreateProject}
             disabled={isCreating()}
-            onMouseEnter={(e) => !isCreating() && (e.currentTarget.style.background = "#2563eb")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "#3b82f6")}
+            onMouseEnter={(e) => !isCreating() && (e.currentTarget.style.background = "var(--figma-info)")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "var(--figma-info)")}
           >
             {isCreating() ? "Creating..." : "Create Project"}
           </button>
@@ -469,13 +469,13 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                 >
                   <Icon
                     name="folder"
-                    style={{ width: "16px", height: "16px", color: "var(--vibe-text-muted, #71717a)" }}
+                    style={{ width: "16px", height: "16px", color: "var(--vibe-text-muted, var(--figma-text-inactive))" }}
                   />
                   <div style={{ flex: "1", "min-width": "0" }}>
                     <div
                       style={{
                         "font-size": "14px",
-                        color: "var(--vibe-text-primary, #fafafa)",
+                        color: "var(--vibe-text-primary, var(--figma-text-primary))",
                         "white-space": "nowrap",
                         overflow: "hidden",
                         "text-overflow": "ellipsis",
@@ -484,7 +484,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
                       {project.name}
                     </div>
                   </div>
-                  <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, #52525b)" }}>
+                  <div style={{ "font-size": "12px", color: "var(--vibe-text-muted, var(--figma-bg-active))" }}>
                     {formatDate(project.modifiedAt)}
                   </div>
                 </button>
@@ -496,7 +496,7 @@ export function ProjectSelectModal(props: ProjectSelectModalProps) {
             <p
               style={{
                 "text-align": "center",
-                color: "var(--vibe-text-muted, #71717a)",
+                color: "var(--vibe-text-muted, var(--figma-text-inactive))",
                 padding: "24px",
                 "font-size": "14px",
               }}

@@ -120,21 +120,21 @@ function getTypeIcon(kind: TypeKind): JSX.Element {
 
   switch (kind) {
     case "class":
-      return <Icon name="box" {...iconProps} style={{ color: "#f59e0b" }} />;
+      return <Icon name="box" {...iconProps} style={{ color: "var(--figma-warning)" }} />;
     case "abstract":
-      return <Icon name="box" {...iconProps} style={{ color: "#f59e0b", opacity: 0.7 }} />;
+      return <Icon name="box" {...iconProps} style={{ color: "var(--figma-warning)", opacity: 0.7 }} />;
     case "interface":
-      return <Icon name="font" {...iconProps} style={{ color: "#22c55e" }} />;
+      return <Icon name="font" {...iconProps} style={{ color: "var(--figma-success)" }} />;
     case "type":
-      return <Icon name="font" {...iconProps} style={{ color: "#14b8a6" }} />;
+      return <Icon name="font" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     case "enum":
-      return <Icon name="hashtag" {...iconProps} style={{ color: "#ec4899" }} />;
+      return <Icon name="hashtag" {...iconProps} style={{ color: "var(--figma-error)" }} />;
     case "struct":
-      return <Icon name="box" {...iconProps} style={{ color: "#8b5cf6" }} />;
+      return <Icon name="box" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     case "trait":
-      return <Icon name="font" {...iconProps} style={{ color: "#3b82f6" }} />;
+      return <Icon name="font" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     case "protocol":
-      return <Icon name="font" {...iconProps} style={{ color: "#06b6d4" }} />;
+      return <Icon name="font" {...iconProps} style={{ color: "var(--figma-info)" }} />;
     default:
       return <Icon name="code" {...iconProps} style={{ color: "var(--text-weak)" }} />;
   }
@@ -844,7 +844,7 @@ function TypeHierarchyNode(props: TypeHierarchyNodeProps) {
           {props.direction === "up" ? (
             <Icon name="arrow-up" class="w-3 h-3" style={{ color: "var(--accent-primary)" }} />
           ) : (
-            <Icon name="arrow-down" class="w-3 h-3" style={{ color: "#22c55e" }} />
+            <Icon name="arrow-down" class="w-3 h-3" style={{ color: "var(--figma-success)" }} />
           )}
         </span>
 
@@ -1360,7 +1360,7 @@ export function TypeHierarchyView() {
                   style={{
                     background:
                       viewMode() === "subtypes" || viewMode() === "both"
-                        ? "#22c55e"
+                        ? "var(--figma-success)"
                         : "transparent",
                     color:
                       viewMode() === "subtypes" || viewMode() === "both"
@@ -1537,7 +1537,7 @@ export function TypeHierarchyView() {
                 >
                   <span
                     class="text-xs font-medium uppercase tracking-wide"
-                    style={{ color: "#22c55e" }}
+                    style={{ color: "var(--figma-success)" }}
                   >
                   <Icon
                       name="arrow-down"

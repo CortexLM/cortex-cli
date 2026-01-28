@@ -153,8 +153,8 @@ const StatusBarProjectIndicator: Component<StatusBarProjectIndicatorProps> = (pr
     "align-items": "center",
     "justify-content": "center",
     color: isHovered()
-      ? "var(--figma-text-primary, #FFFFFF)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-text-primary, var(--figma-text-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     transition: "color var(--figma-transition-fast, 100ms ease)",
   });
 
@@ -163,8 +163,8 @@ const StatusBarProjectIndicator: Component<StatusBarProjectIndicatorProps> = (pr
     "font-size": "12px",
     "line-height": "17px",
     color: isHovered()
-      ? "var(--figma-text-primary, #FFFFFF)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-text-primary, var(--figma-text-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     transition: "color var(--figma-transition-fast, 100ms ease)",
   });
 
@@ -227,8 +227,8 @@ const StatusBarIconButton: Component<StatusBarIconButtonProps> = (props) => {
     cursor: "pointer",
     padding: "0",
     color: isHovered()
-      ? "var(--figma-text-primary, #FFFFFF)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-text-primary, var(--figma-text-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     transition: "color var(--figma-transition-fast, 100ms ease)",
   });
 

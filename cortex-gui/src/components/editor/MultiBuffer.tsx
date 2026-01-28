@@ -101,7 +101,7 @@ function EditorGroupPanel(props: EditorGroupPanelProps) {
         outline: props.isActive ? "2px solid var(--accent)" : "none",
         "outline-offset": "-2px",
         // Figma design: Container background for tab bar area
-        background: "var(--figma-bg-primary, #131217)",
+        background: "var(--figma-bg-primary, var(--figma-bg-secondary))",
       }}
       onClick={props.onActivate}
       onDragOver={handleDragOver}

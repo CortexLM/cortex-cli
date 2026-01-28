@@ -102,18 +102,18 @@
 }
 
 .figma-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--figma-scrollbar-thumb, #404040);
+  background: var(--figma-scrollbar-thumb, var(--figma-bg-active));
   border-radius: var(--figma-scrollbar-radius, 9999px);
 }
 
 .figma-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--figma-scrollbar-thumb-hover, #4D4D4D);
+  background: var(--figma-scrollbar-thumb-hover, var(--figma-bg-active));
 }
 
 /* Firefox scrollbar */
 .figma-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--figma-scrollbar-thumb, #404040) var(--figma-scrollbar-track, transparent);
+  scrollbar-color: var(--figma-scrollbar-thumb, var(--figma-bg-active)) var(--figma-scrollbar-track, transparent);
 }
 
 /* Hide scrollbar but keep functionality */
@@ -132,7 +132,7 @@
 
 /* Focus visible for keyboard navigation */
 .figma-focus-visible:focus-visible {
-  outline: 2px solid var(--figma-accent-primary, #BFFF00);
+  outline: 2px solid var(--figma-accent-primary, var(--figma-accent-primary));
   outline-offset: 2px;
 }
 
@@ -201,7 +201,7 @@
 
 ::selection {
   background: var(--figma-accent-muted, rgba(191, 255, 0, 0.3));
-  color: var(--figma-text-primary, #FFFFFF);
+  color: var(--figma-text-primary, var(--figma-text-primary));
 }
 
 /* =============================================================================
@@ -223,9 +223,9 @@
 .figma-skeleton {
   background: linear-gradient(
     90deg,
-    var(--figma-skeleton-base, #262626) 0%,
-    var(--figma-skeleton-highlight, #2A2A2A) 50%,
-    var(--figma-skeleton-base, #262626) 100%
+    var(--figma-skeleton-base, var(--figma-bg-hover)) 0%,
+    var(--figma-skeleton-highlight, var(--figma-bg-hover)) 50%,
+    var(--figma-skeleton-base, var(--figma-bg-hover)) 100%
   );
   background-size: 200% 100%;
   animation: figma-shimmer 1.5s infinite;
@@ -285,7 +285,7 @@
 
 .figma-chat-messages {
   scrollbar-width: thin;
-  scrollbar-color: var(--figma-scrollbar-thumb, #404040) transparent;
+  scrollbar-color: var(--figma-scrollbar-thumb, var(--figma-bg-active)) transparent;
 }
 
 .figma-chat-messages::-webkit-scrollbar {
@@ -297,8 +297,8 @@
 }
 
 .figma-chat-messages::-webkit-scrollbar-thumb {
-  background: var(--figma-scrollbar-thumb, #404040);
-  border-radius: 3px;
+  background: var(--figma-scrollbar-thumb, var(--figma-bg-active));
+  border-radius: var(--figma-radius-sm);
 }
 
 /* =============================================================================
@@ -316,7 +316,7 @@
   font-family: var(--figma-font-mono, 'JetBrains Mono', monospace);
   font-size: 16px;
   line-height: 24px;
-  color: var(--figma-text-muted, #808080);
+  color: var(--figma-text-muted, var(--figma-text-inactive));
   text-align: right;
   user-select: none;
 }

@@ -431,7 +431,7 @@ export function InlineAssistant(props: InlineAssistantProps) {
           <div class="px-3 pb-3">
             <div 
               class="px-3 py-2 rounded text-sm"
-              style={{ background: "rgba(248, 81, 73, 0.1)", color: "#f85149" }}
+              style={{ background: "rgba(248, 81, 73, 0.1)", color: "var(--figma-error)" }}
             >
               {error()}
             </div>

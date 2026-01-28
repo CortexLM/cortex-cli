@@ -535,9 +535,9 @@ export function MemoryView() {
               }`}
               style={{
                 color: changed
-                  ? "#f59e0b"
+                  ? "var(--figma-warning)"
                   : isMatch
-                  ? "#22c55e"
+                  ? "var(--figma-success)"
                   : "var(--text-base)",
                 background: isMatch ? "rgba(34, 197, 94, 0.2)" : "transparent",
                 "border-radius": "var(--figma-radius-sm)",
@@ -815,7 +815,7 @@ export function MemoryView() {
           class="shrink-0 flex items-center gap-2 px-2 py-1.5 text-xs"
           style={{
             background: "rgba(239, 68, 68, 0.1)",
-            color: "#ef4444",
+            color: "var(--figma-error)",
           }}
         >
           <Icon name="circle-exclamation" size="md" />
@@ -907,7 +907,7 @@ export function MemoryView() {
                       class="shrink-0"
                       style={{
                         width: addressFormat() === "hex" ? "160px" : "180px",
-                        color: "#6b7280",
+                        color: "var(--figma-text-inactive)",
                       }}
                     >
                       {formatAddress(row.address, addressFormat())}
@@ -921,7 +921,7 @@ export function MemoryView() {
                       class="shrink-0 text-right tracking-wider"
                       style={{
                         width: `${bytesPerRow() * 8 + 8}px`,
-                        color: "#9ca3af",
+                        color: "var(--figma-text-inactive)",
                       }}
                     >
                       {row.bytes.map((byte, idx) => {
@@ -934,10 +934,10 @@ export function MemoryView() {
                           <span
                             style={{
                               color: changed
-                                ? "#f59e0b"
+                                ? "var(--figma-warning)"
                                 : isMatch
-                                ? "#22c55e"
-                                : "#9ca3af",
+                                ? "var(--figma-success)"
+                                : "var(--figma-text-inactive)",
                               background: isMatch
                                 ? "rgba(34, 197, 94, 0.2)"
                                 : "transparent",
@@ -973,7 +973,7 @@ export function MemoryView() {
             <Show when={state.supportsWrite}>
               <span
                 class="flex items-center gap-1"
-                style={{ color: "#22c55e" }}
+                style={{ color: "var(--figma-success)" }}
               >
                 <Icon name="pen" size="xs" />
                 Writable
@@ -982,7 +982,7 @@ export function MemoryView() {
             <Show when={state.previousData.length > 0}>
               <span
                 class="flex items-center gap-1"
-                style={{ color: "#f59e0b" }}
+                style={{ color: "var(--figma-warning)" }}
               >
                 Changed bytes highlighted
               </span>

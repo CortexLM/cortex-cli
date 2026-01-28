@@ -90,11 +90,11 @@ export function RunConfigDialog() {
 
   const getGroupColor = (group: string | undefined) => {
     switch (group) {
-      case "build": return "#3b82f6";
-      case "test": return "#22c55e";
-      case "run": return "#8b5cf6";
-      case "clean": return "#f59e0b";
-      case "deploy": return "#ec4899";
+      case "build": return "var(--figma-info)";
+      case "test": return "var(--figma-success)";
+      case "run": return "var(--figma-info)";
+      case "clean": return "var(--figma-warning)";
+      case "deploy": return "var(--figma-error)";
       default: return "var(--text-weak)";
     }
   };
@@ -119,7 +119,7 @@ export function RunConfigDialog() {
             class="flex items-center gap-3 px-4 py-3 border-b"
             style={{ "border-color": "var(--border-weak)" }}
           >
-            <Icon name="play" class="w-5 h-5 shrink-0" style={{ color: "#3b82f6" }} />
+            <Icon name="play" class="w-5 h-5 shrink-0" style={{ color: "var(--figma-info)" }} />
             <input
               ref={inputRef}
               type="text"
@@ -154,7 +154,7 @@ export function RunConfigDialog() {
                     tasks.openConfigEditor();
                   }}
                   class="text-sm px-3 py-1.5 rounded"
-                  style={{ background: "#3b82f620", color: "#3b82f6" }}
+                  style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}
                 >
                   Create a new task
                 </button>
@@ -188,7 +188,7 @@ export function RunConfigDialog() {
                       <Show when={task.isDefault}>
                         <span 
                           class="text-[10px] px-1 rounded shrink-0"
-                          style={{ background: "#3b82f620", color: "#3b82f6" }}
+                          style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}
                         >
                           default
                         </span>
@@ -333,7 +333,7 @@ export function QuickRunInput() {
         <button
           onClick={handleSubmit}
           class="p-1.5 rounded"
-          style={{ background: "#3b82f6", color: "white" }}
+          style={{ background: "var(--figma-info)", color: "white" }}
         >
           <Icon name="play" class="w-3.5 h-3.5" />
         </button>

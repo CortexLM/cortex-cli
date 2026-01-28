@@ -251,7 +251,7 @@ const cortex_SETTINGS_SCHEMA = {
         accentColor: {
           type: "string",
           description: "Accent color (hex)",
-          default: "#6366f1",
+          default: "var(--figma-info)",
           pattern: "^#[0-9a-fA-F]{6}$"
         },
         uiFontFamily: {

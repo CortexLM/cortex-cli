@@ -200,7 +200,7 @@ export function LaunchConfigurations(props: LaunchConfigurationsProps) {
                         handleDeleteCompound(compound.name);
                       }}
                       class="p-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[var(--surface-sunken)]"
-                      style={{ color: "#ef4444" }}
+                      style={{ color: "var(--figma-error)" }}
                       title="Delete Compound"
                     >
                       <Icon name="trash" size="xs" />
@@ -246,7 +246,7 @@ export function LaunchConfigurations(props: LaunchConfigurationsProps) {
         onClick={handleLaunch}
         disabled={!selectedItem() || isRunning()}
         class="p-1.5 rounded transition-colors disabled:opacity-30"
-        style={{ color: "#22c55e" }}
+        style={{ color: "var(--figma-success)" }}
         title="Start Debugging (F5)"
       >
         <Icon name="play" size="md" />

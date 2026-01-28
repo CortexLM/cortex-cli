@@ -195,7 +195,7 @@ export function MiniMap(props: MiniMapProps) {
     position: "absolute",
     width: `${width()}px`,
     height: `${height()}px`,
-    background: "var(--jb-panel, #18181a)",
+    background: "var(--jb-panel, var(--figma-bg-secondary))",
     border: "1px solid var(--jb-border-default, rgba(255, 255, 255, 0.08))",
     "border-radius": "var(--jb-radius-md, 10px)",
     "box-shadow": "var(--jb-shadow-popup, 0px 8px 16px rgba(0, 0, 0, 0.45))",
@@ -225,7 +225,7 @@ export function MiniMap(props: MiniMapProps) {
           <rect
             width={width()}
             height={height()}
-            fill="var(--jb-canvas, #18181a)"
+            fill="var(--jb-canvas, var(--figma-bg-secondary))"
           />
           
           {/* Nodes */}
@@ -243,8 +243,8 @@ export function MiniMap(props: MiniMapProps) {
                   height={nodeHeight}
                   rx={1}
                   fill={node.selected 
-                    ? "var(--accent-primary, #3b82f6)" 
-                    : (node.color || "var(--jb-text-muted-color, #6F737A)")
+                    ? "var(--accent-primary, var(--figma-info))" 
+                    : (node.color || "var(--jb-text-muted-color, var(--figma-text-inactive))")
                   }
                   opacity={node.selected ? 1 : 0.6}
                 />
@@ -259,7 +259,7 @@ export function MiniMap(props: MiniMapProps) {
             width={Math.max(10, scaledViewport().width)}
             height={Math.max(10, scaledViewport().height)}
             fill="var(--accent-muted, rgba(59, 130, 246, 0.15))"
-            stroke="var(--accent-primary, #3b82f6)"
+            stroke="var(--accent-primary, var(--figma-info))"
             stroke-width={1.5}
             rx={2}
             style={{ cursor: "move" }}
@@ -274,7 +274,7 @@ export function MiniMap(props: MiniMapProps) {
             left: "8px",
             "font-size": "10px",
             "font-family": "var(--jb-font-ui)",
-            color: "var(--jb-text-muted-color, #6F737A)",
+            color: "var(--jb-text-muted-color, var(--figma-text-inactive))",
             "text-transform": "uppercase",
             "letter-spacing": "0.5px",
             "pointer-events": "none",

@@ -101,7 +101,7 @@ function RemoteFileTreeNode(props: {
             <Icon
               name="folder"
               class="w-3.5 h-3.5"
-              style={{ color: isExpanded() ? "#eab308" : "#ca8a04" }}
+              style={{ color: isExpanded() ? "var(--figma-warning)" : "var(--figma-warning)" }}
             />
           </Show>
         </span>

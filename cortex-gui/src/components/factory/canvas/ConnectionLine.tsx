@@ -63,21 +63,21 @@ export interface ConnectionLineProps {
 
 // Edge type color map
 const EDGE_COLORS: Record<EdgeType, string> = {
-  default: "var(--jb-text-muted-color, #6F737A)",
-  success: "var(--cortex-success, #22C55E)",
-  error: "var(--cortex-error, #EF4444)",
-  conditional: "var(--cortex-warning, #F59E0B)",
-  data: "var(--accent-primary, #3b82f6)",
-  control: "var(--state-info, #3b82f6)",
+  default: "var(--jb-text-muted-color, var(--figma-text-inactive))",
+  success: "var(--cortex-success, var(--figma-success))",
+  error: "var(--cortex-error, var(--figma-error))",
+  conditional: "var(--cortex-warning, var(--figma-warning))",
+  data: "var(--accent-primary, var(--figma-info))",
+  control: "var(--state-info, var(--figma-info))",
 };
 
 const EDGE_COLORS_SELECTED: Record<EdgeType, string> = {
-  default: "var(--jb-text-body-color, #BCBEC4)",
-  success: "#4ADE80",
-  error: "#F87171",
-  conditional: "#FBBF24",
-  data: "var(--accent-light, #60a5fa)",
-  control: "var(--accent-light, #60a5fa)",
+  default: "var(--jb-text-body-color, var(--figma-text-secondary))",
+  success: "var(--figma-success)",
+  error: "var(--figma-error)",
+  conditional: "var(--figma-warning)",
+  data: "var(--accent-light, var(--figma-info))",
+  control: "var(--accent-light, var(--figma-info))",
 };
 
 export function ConnectionLine(props: ConnectionLineProps) {
@@ -249,7 +249,7 @@ export function ConnectionLine(props: ConnectionLineProps) {
             width={getTextWidth(props.label!.text) + 12}
             height={20}
             rx={4}
-            fill="var(--jb-panel, #18181a)"
+            fill="var(--jb-panel, var(--figma-bg-secondary))"
             stroke={edgeColor()}
             stroke-width={1}
           />
@@ -257,7 +257,7 @@ export function ConnectionLine(props: ConnectionLineProps) {
             x={0}
             y={4}
             text-anchor="middle"
-            fill="var(--jb-text-body-color, #BCBEC4)"
+            fill="var(--jb-text-body-color, var(--figma-text-secondary))"
             font-size="11"
             font-family="var(--jb-font-ui)"
             style={{ "pointer-events": "none", "user-select": "none" }}
@@ -348,7 +348,7 @@ export function TempConnectionLine(props: TempConnectionLineProps) {
       class="factory-temp-connection"
       d={path()}
       fill="none"
-      stroke={props.valid === false ? "var(--cortex-error, #EF4444)" : "var(--accent-primary, #3b82f6)"}
+      stroke={props.valid === false ? "var(--cortex-error, var(--figma-error))" : "var(--accent-primary, var(--figma-info))"}
       stroke-width={2}
       stroke-linecap="round"
       stroke-dasharray="6,4"

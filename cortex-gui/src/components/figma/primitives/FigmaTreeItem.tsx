@@ -113,7 +113,7 @@ export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
     transform: local.isExpanded ? "rotate(0deg)" : "rotate(-90deg)",
     transition: "transform var(--figma-transition-fast, 100ms ease)",
     opacity: hasChildren() ? "1" : "0",
@@ -125,8 +125,8 @@ export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
     height: "16px",
     "flex-shrink": "0",
     color: local.item.type === "folder"
-      ? "var(--figma-accent-primary, #BFFF00)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-accent-primary, var(--figma-accent-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
   });
 
   const textStyle = (): JSX.CSSProperties => ({
@@ -134,8 +134,8 @@ export const FigmaTreeItem: Component<FigmaTreeItemProps> = (props) => {
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "14px",
     color: local.isSelected
-      ? "var(--figma-text-primary, #FFFFFF)"
-      : "var(--figma-text-secondary, #A0A0A0)",
+      ? "var(--figma-text-primary, var(--figma-text-primary))"
+      : "var(--figma-text-secondary, var(--figma-text-secondary))",
     "white-space": "nowrap",
     overflow: "hidden",
     "text-overflow": "ellipsis",

@@ -109,7 +109,7 @@ function SidebarSkeleton() {
       display: "flex",
       "align-items": "center",
       "justify-content": "center",
-      color: "var(--figma-text-muted, #808080)",
+      color: "var(--figma-text-muted, var(--figma-text-inactive))",
     }}>
       <div style={{
         width: "24px",
@@ -154,7 +154,7 @@ function EmptyExplorer(props: { onOpenFolder: () => void }) {
         onClick={props.onOpenFolder}
         style={{
           padding: "8px 16px",
-          background: "#b2ff22",
+          background: "var(--figma-accent-primary)",
           border: "none",
           "border-radius": "var(--figma-radius-md)",
           "font-family": "'Inter', sans-serif",
@@ -361,8 +361,8 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                   "font-family": "var(--figma-font-sans, Inter, sans-serif)",
                   "font-weight": "400",
                   color: activeMenu() === menu.label 
-                    ? "var(--figma-accent-primary, #BFFF00)" 
-                    : "var(--figma-text-secondary, #A0A0A0)",
+                    ? "var(--figma-accent-primary, var(--figma-accent-primary))" 
+                    : "var(--figma-text-secondary, var(--figma-text-secondary))",
                   background: activeMenu() === menu.label 
                     ? "rgba(191, 255, 0, 0.1)" 
                     : "transparent",
@@ -374,7 +374,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                 }}
                 onMouseEnter={(e) => {
                   if (activeMenu() !== menu.label) {
-                    (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, #FFFFFF)";
+                    (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, var(--figma-text-primary))";
                     (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
                   }
                   // If any menu is open, switch to this one on hover
@@ -384,7 +384,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                 }}
                 onMouseLeave={(e) => {
                   if (activeMenu() !== menu.label) {
-                    (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, #A0A0A0)";
+                    (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, var(--figma-text-secondary))";
                     (e.currentTarget as HTMLElement).style.background = "transparent";
                   }
                 }}
@@ -434,7 +434,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                             "font-size": "13px",
                             "font-family": "var(--figma-font-sans, Inter, sans-serif)",
                             "font-weight": "400",
-                            color: "var(--figma-text-secondary, #A0A0A0)",
+                            color: "var(--figma-text-secondary, var(--figma-text-secondary))",
                             background: "transparent",
                             border: "none",
                             cursor: "pointer",
@@ -442,11 +442,11 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                             "text-align": "left",
                           }}
                           onMouseEnter={(e) => {
-                            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, #FFFFFF)";
+                            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-primary, var(--figma-text-primary))";
                             (e.currentTarget as HTMLElement).style.background = "rgba(191, 255, 0, 0.1)";
                           }}
                           onMouseLeave={(e) => {
-                            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, #A0A0A0)";
+                            (e.currentTarget as HTMLElement).style.color = "var(--figma-text-secondary, var(--figma-text-secondary))";
                             (e.currentTarget as HTMLElement).style.background = "transparent";
                           }}
                         >
@@ -455,7 +455,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                             <span 
                               style={{ 
                                 "font-size": "11px",
-                                color: "var(--figma-text-muted, #808080)",
+                                color: "var(--figma-text-muted, var(--figma-text-inactive))",
                                 "font-family": "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace",
                               }}
                             >
@@ -860,7 +860,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     background: "var(--figma-bg-primary)",
     overflow: "hidden",
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-    color: "var(--figma-text-primary, #FFFFFF)",
+    color: "var(--figma-text-primary, var(--figma-text-primary))",
   });
 
   const mainStyle = (): JSX.CSSProperties => ({
@@ -1097,7 +1097,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
                       document.addEventListener("mouseup", onMouseUp);
                     }}
                     onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.background = "var(--figma-accent-primary, #BFFF00)";
+                      (e.currentTarget as HTMLElement).style.background = "var(--figma-accent-primary, var(--figma-accent-primary))";
                     }}
                     onMouseLeave={(e) => {
                       (e.currentTarget as HTMLElement).style.background = "transparent";
@@ -1119,7 +1119,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
                         width: "32px",
                         height: "32px",
                         border: "2px solid var(--figma-text-muted)",
-                        "border-top-color": "var(--figma-accent-primary, #BFFF00)",
+                        "border-top-color": "var(--figma-accent-primary, var(--figma-accent-primary))",
                         "border-radius": "var(--figma-radius-full)",
                         animation: "spin 0.8s linear infinite",
                       }} />

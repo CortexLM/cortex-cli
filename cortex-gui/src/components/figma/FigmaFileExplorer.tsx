@@ -127,7 +127,7 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "12px",
     "font-weight": "600",
-    color: "var(--figma-text-secondary, #A0A0A0)",
+    color: "var(--figma-text-secondary, var(--figma-text-secondary))",
     "text-transform": "uppercase",
     "letter-spacing": "0.5px",
   });
@@ -176,7 +176,7 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "12px",
     "line-height": "17px",
-    color: "var(--figma-text-muted, #808080)",
+    color: "var(--figma-text-muted, var(--figma-text-inactive))",
   });
 
   const handleSelect = (item: TreeItemData) => {
@@ -207,7 +207,7 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
       <header style={headerStyle()}>
         <div style={titleSectionStyle()}>
           <span style={titleTextStyle()}>{local.title || "Project"}</span>
-          <FigmaIcon name="chevron-down" size={16} color="var(--figma-text-muted, #808080)" />
+          <FigmaIcon name="chevron-down" size={16} color="var(--figma-text-muted, var(--figma-text-inactive))" />
         </div>
 
         <div style={actionsStyle()}>
@@ -238,7 +238,7 @@ export const FigmaFileExplorer: Component<FigmaFileExplorerProps> = (props) => {
       {/* Footer */}
       <footer style={footerStyle()}>
         <div style={footerLeftStyle()}>
-          <FigmaIcon name="container" size={15} color="var(--figma-text-muted, #808080)" />
+          <FigmaIcon name="container" size={15} color="var(--figma-text-muted, var(--figma-text-inactive))" />
           <span style={footerTextStyle()}>
             {local.projectName || `${local.projectType || "Docker"} Project`}
           </span>
@@ -279,8 +279,8 @@ const ExplorerActionButton: Component<ExplorerActionButtonProps> = (props) => {
     cursor: "pointer",
     padding: "0",
     color: isHovered()
-      ? "var(--figma-text-primary, #FFFFFF)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-text-primary, var(--figma-text-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     transition: "color var(--figma-transition-fast, 100ms ease)",
   });
 
@@ -323,8 +323,8 @@ const ExplorerFooterButton: Component<ExplorerFooterButtonProps> = (props) => {
     cursor: "pointer",
     padding: "0",
     color: isHovered()
-      ? "var(--figma-text-primary, #FFFFFF)"
-      : "var(--figma-text-muted, #808080)",
+      ? "var(--figma-text-primary, var(--figma-text-primary))"
+      : "var(--figma-text-muted, var(--figma-text-inactive))",
     transition: "color var(--figma-transition-fast, 100ms ease)",
   });
 

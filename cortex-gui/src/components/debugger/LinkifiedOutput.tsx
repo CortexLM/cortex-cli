@@ -369,7 +369,7 @@ function LinkElement(props: {
       class="cursor-pointer hover:underline"
       style={{
         ...props.style,
-        color: props.link.type === "url" ? "#60a5fa" : "#22d3ee",
+        color: props.link.type === "url" ? "var(--figma-info)" : "var(--figma-info)",
       }}
       onClick={handleClick}
       title={

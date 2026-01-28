@@ -81,7 +81,7 @@ export function REPLPanel() {
               onClick={executeAllCells}
               disabled={state.cells.length === 0 || !state.activeKernelId}
               class="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-[var(--surface-hover)] disabled:opacity-50"
-              style={{ color: "#22c55e" }}
+              style={{ color: "var(--figma-success)" }}
               title="Run all cells"
             >
               <Icon name="play" class="w-4 h-4" />
@@ -114,7 +114,7 @@ export function REPLPanel() {
             <button
               onClick={toggleVariableInspector}
               class="p-1.5 rounded hover:bg-[var(--surface-hover)]"
-              style={{ color: state.showVariableInspector ? "#3b82f6" : "var(--text-weak)" }}
+              style={{ color: state.showVariableInspector ? "var(--figma-info)" : "var(--text-weak)" }}
               title="Toggle variable inspector"
             >
               <Icon name="table" class="w-4 h-4" />
@@ -188,7 +188,7 @@ export function REPLPanel() {
                     onClick={() => addCell()}
                     class="flex items-center gap-2 px-4 py-2 rounded-lg"
                     style={{
-                      background: "#3b82f6",
+                      background: "var(--figma-info)",
                       color: "white",
                     }}
                   >
@@ -228,17 +228,17 @@ export function REPLPanel() {
           <div
             class="flex items-center justify-between px-4 py-2"
             style={{
-              background: "#ef444420",
-              "border-top": "1px solid #ef4444",
+              background: "var(--figma-error)20",
+              "border-top": "1px solid var(--figma-error)",
             }}
           >
-            <span class="text-sm" style={{ color: "#ef4444" }}>
+            <span class="text-sm" style={{ color: "var(--figma-error)" }}>
               {state.error}
             </span>
             <button
               onClick={clearError}
               class="text-xs underline"
-              style={{ color: "#ef4444" }}
+              style={{ color: "var(--figma-error)" }}
             >
               Dismiss
             </button>

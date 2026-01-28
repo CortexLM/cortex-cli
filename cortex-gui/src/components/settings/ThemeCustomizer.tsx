@@ -207,8 +207,8 @@ function CategorySection(props: CategorySectionProps) {
             <ColorPicker
               token={token}
               category={props.category}
-              currentColor={props.currentColors[token.key] || "#000000"}
-              defaultColor={props.defaultColors[token.key] || "#000000"}
+              currentColor={props.currentColors[token.key] || "var(--figma-accent-text)"}
+              defaultColor={props.defaultColors[token.key] || "var(--figma-accent-text)"}
               isCustomized={token.key in props.customizations}
               onColorChange={(color) => props.onColorChange(token.key, color)}
               onReset={() => props.onResetToken(token.key)}
@@ -796,7 +796,7 @@ export function ThemeCustomizer() {
           padding: 0.125rem 0.5rem;
           background: var(--color-primary);
           color: white;
-          border-radius: 9999px;
+          border-radius: var(--figma-radius-full);
         }
 
         .theme-customizer-actions {
@@ -852,7 +852,7 @@ export function ThemeCustomizer() {
           padding: 0.125rem 0.375rem;
           background: var(--color-background-tertiary);
           color: var(--color-foreground-muted);
-          border-radius: 9999px;
+          border-radius: var(--figma-radius-full);
         }
 
         .theme-customizer-tab-active .theme-customizer-tab-badge {

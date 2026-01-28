@@ -69,11 +69,11 @@ export function TaskRunner(props: TaskRunnerProps) {
 
   const getStatusColor = () => {
     switch (props.run.status) {
-      case "running": return "#3b82f6";
-      case "completed": return "#22c55e";
-      case "failed": return "#ef4444";
-      case "cancelled": return "#eab308";
-      default: return "#6b7280";
+      case "running": return "var(--figma-info)";
+      case "completed": return "var(--figma-success)";
+      case "failed": return "var(--figma-error)";
+      case "cancelled": return "var(--figma-warning)";
+      default: return "var(--figma-text-inactive)";
     }
   };
 
@@ -283,9 +283,9 @@ function OutputLine(props: OutputLineProps) {
   };
 
   const getLineColor = () => {
-    if (isError()) return "#ef4444";
-    if (isWarning()) return "#eab308";
-    return "#d4d4d4";
+    if (isError()) return "var(--figma-error)";
+    if (isWarning()) return "var(--figma-warning)";
+    return "var(--figma-text-primary)";
   };
 
   const highlightMatches = () => {
@@ -376,11 +376,11 @@ export function TaskOutputPanel(props: TaskOutputPanelProps) {
 
   const getStatusColor = () => {
     switch (props.run.status) {
-      case "running": return "#3b82f6";
-      case "completed": return "#22c55e";
-      case "failed": return "#ef4444";
-      case "cancelled": return "#eab308";
-      default: return "#6b7280";
+      case "running": return "var(--figma-info)";
+      case "completed": return "var(--figma-success)";
+      case "failed": return "var(--figma-error)";
+      case "cancelled": return "var(--figma-warning)";
+      default: return "var(--figma-text-inactive)";
     }
   };
 
@@ -418,7 +418,7 @@ export function TaskOutputPanel(props: TaskOutputPanelProps) {
       >
         <For each={props.run.output}>
           {(line) => (
-            <div class="whitespace-pre-wrap break-all" style={{ color: "#d4d4d4" }}>
+            <div class="whitespace-pre-wrap break-all" style={{ color: "var(--figma-text-primary)" }}>
               {line}
             </div>
           )}

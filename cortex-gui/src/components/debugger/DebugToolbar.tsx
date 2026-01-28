@@ -348,7 +348,7 @@ export function DebugToolbar(props: DebugToolbarProps = {}) {
           class="action-item w-7 h-7 flex items-center justify-center rounded transition-colors hover:bg-[var(--surface-raised)]"
           style={{
             ...actionButtonStyle,
-            color: "var(--debug-icon-hot-reload-foreground, #f59e0b)",
+            color: "var(--debug-icon-hot-reload-foreground, var(--figma-warning))",
           }}
           title="Hot Reload - Restart with updated code (Ctrl+Shift+F9)"
         >

@@ -136,7 +136,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
           <Show when={counts().error > 0}>
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded"
-              style={{ background: "#ef444420", color: "#ef4444" }}
+              style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
             >
               <Icon name="circle-exclamation" class="w-3 h-3" />
               {counts().error}
@@ -145,7 +145,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
           <Show when={counts().warning > 0}>
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded"
-              style={{ background: "#f59e0b20", color: "#f59e0b" }}
+              style={{ background: "var(--figma-warning)20", color: "var(--figma-warning)" }}
             >
               <Icon name="triangle-exclamation" class="w-3 h-3" />
               {counts().warning}
@@ -154,7 +154,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
           <Show when={counts().info > 0}>
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded"
-              style={{ background: "#3b82f620", color: "#3b82f6" }}
+              style={{ background: "var(--figma-info)20", color: "var(--figma-info)" }}
             >
               <Icon name="circle-info" class="w-3 h-3" />
               {counts().info}
@@ -201,7 +201,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
                   <Show when={group.errorCount > 0}>
                     <span
                       class="text-[10px] px-1 rounded"
-                      style={{ background: "#ef444420", color: "#ef4444" }}
+                      style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
                     >
                       {group.errorCount}
                     </span>
@@ -209,7 +209,7 @@ export function ProblemMatcherPreview(props: ProblemMatcherPreviewProps) {
                   <Show when={group.warningCount > 0}>
                     <span
                       class="text-[10px] px-1 rounded"
-                      style={{ background: "#f59e0b20", color: "#f59e0b" }}
+                      style={{ background: "var(--figma-warning)20", color: "var(--figma-warning)" }}
                     >
                       {group.warningCount}
                     </span>
@@ -246,13 +246,13 @@ function DiagnosticItem(props: DiagnosticItemProps) {
   const getSeverityIcon = () => {
     switch (props.diagnostic.severity) {
       case "error":
-        return <Icon name="circle-exclamation" class="w-3.5 h-3.5" style={{ color: "#ef4444" }} />;
+        return <Icon name="circle-exclamation" class="w-3.5 h-3.5" style={{ color: "var(--figma-error)" }} />;
       case "warning":
-        return <Icon name="triangle-exclamation" class="w-3.5 h-3.5" style={{ color: "#f59e0b" }} />;
+        return <Icon name="triangle-exclamation" class="w-3.5 h-3.5" style={{ color: "var(--figma-warning)" }} />;
       case "info":
-        return <Icon name="circle-info" class="w-3.5 h-3.5" style={{ color: "#3b82f6" }} />;
+        return <Icon name="circle-info" class="w-3.5 h-3.5" style={{ color: "var(--figma-info)" }} />;
       case "hint":
-        return <Icon name="circle-info" class="w-3.5 h-3.5" style={{ color: "#8b5cf6" }} />;
+        return <Icon name="circle-info" class="w-3.5 h-3.5" style={{ color: "var(--figma-info)" }} />;
     }
   };
 
@@ -442,8 +442,8 @@ export function TaskProblemsPanel(props: TaskProblemsPanelProps) {
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded cursor-pointer"
               style={{
-                background: severityFilter().has("error") ? "#ef444430" : "#ef444410",
-                color: "#ef4444",
+                background: severityFilter().has("error") ? "var(--figma-error)30" : "var(--figma-error)10",
+                color: "var(--figma-error)",
               }}
               onClick={() => toggleSeverity("error")}
             >
@@ -455,8 +455,8 @@ export function TaskProblemsPanel(props: TaskProblemsPanelProps) {
             <span
               class="flex items-center gap-1 text-xs px-1.5 rounded cursor-pointer"
               style={{
-                background: severityFilter().has("warning") ? "#f59e0b30" : "#f59e0b10",
-                color: "#f59e0b",
+                background: severityFilter().has("warning") ? "var(--figma-warning)30" : "var(--figma-warning)10",
+                color: "var(--figma-warning)",
               }}
               onClick={() => toggleSeverity("warning")}
             >
@@ -568,7 +568,7 @@ function FileProblemsGroup(props: FileProblemsGroupProps) {
         <Show when={props.group.errorCount > 0}>
           <span
             class="text-[10px] px-1 rounded"
-            style={{ background: "#ef444420", color: "#ef4444" }}
+            style={{ background: "var(--figma-error)20", color: "var(--figma-error)" }}
           >
             {props.group.errorCount}
           </span>
@@ -576,7 +576,7 @@ function FileProblemsGroup(props: FileProblemsGroupProps) {
         <Show when={props.group.warningCount > 0}>
           <span
             class="text-[10px] px-1 rounded"
-            style={{ background: "#f59e0b20", color: "#f59e0b" }}
+            style={{ background: "var(--figma-warning)20", color: "var(--figma-warning)" }}
           >
             {props.group.warningCount}
           </span>
@@ -656,10 +656,10 @@ export function ProblemMatcherSelector(props: ProblemMatcherSelectorProps) {
               class="flex items-center gap-2 px-2 py-1.5 rounded text-left"
               style={{
                 background: props.value.includes(matcher)
-                  ? "#3b82f620"
+                  ? "var(--figma-info)20"
                   : "var(--surface-raised)",
                 border: props.value.includes(matcher)
-                  ? "1px solid #3b82f6"
+                  ? "1px solid var(--figma-info)"
                   : "1px solid var(--border-base)",
                 color: "var(--text-base)",
               }}
@@ -669,7 +669,7 @@ export function ProblemMatcherSelector(props: ProblemMatcherSelectorProps) {
                 class="w-3 h-3 rounded-sm flex items-center justify-center"
                 style={{
                   background: props.value.includes(matcher)
-                    ? "#3b82f6"
+                    ? "var(--figma-info)"
                     : "var(--surface-hover)",
                 }}
               >

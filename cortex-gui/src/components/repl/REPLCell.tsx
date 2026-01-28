@@ -11,11 +11,11 @@ function ExecutionIndicator(props: { count: number | null; status: CellStatus })
   const indicatorColor = () => {
     switch (props.status) {
       case "running":
-        return "#f59e0b";
+        return "var(--figma-warning)";
       case "success":
-        return "#22c55e";
+        return "var(--figma-success)";
       case "error":
-        return "#ef4444";
+        return "var(--figma-error)";
       default:
         return "var(--text-muted)";
     }
@@ -85,7 +85,7 @@ export function REPLCell(props: REPLCellProps) {
       class="repl-cell group"
       style={{
         background: isActive() ? "var(--surface-hover)" : "transparent",
-        "border-left": isActive() ? "2px solid #3b82f6" : "2px solid transparent",
+        "border-left": isActive() ? "2px solid var(--figma-info)" : "2px solid transparent",
         "border-radius": "var(--figma-radius-sm)",
         padding: "8px",
         "margin-bottom": "8px",
@@ -103,7 +103,7 @@ export function REPLCell(props: REPLCellProps) {
             class="relative"
             style={{
               background: "var(--surface-base)",
-              border: isFocused() ? "1px solid #3b82f6" : "1px solid var(--border-base)",
+              border: isFocused() ? "1px solid var(--figma-info)" : "1px solid var(--border-base)",
               "border-radius": "var(--figma-radius-sm)",
               overflow: "hidden",
             }}
@@ -155,9 +155,9 @@ export function REPLCell(props: REPLCellProps) {
             title={isRunning() ? "Interrupt (Shift+Enter)" : "Run (Shift+Enter)"}
           >
             <Show when={isRunning()} fallback={
-              <Icon name="play" class="w-4 h-4" style={{ color: "#22c55e" }} />
+              <Icon name="play" class="w-4 h-4" style={{ color: "var(--figma-success)" }} />
             }>
-              <Icon name="stop" class="w-4 h-4" style={{ color: "#ef4444" }} />
+              <Icon name="stop" class="w-4 h-4" style={{ color: "var(--figma-error)" }} />
             </Show>
           </button>
           
@@ -169,7 +169,7 @@ export function REPLCell(props: REPLCellProps) {
             <Show when={copied()} fallback={
               <Icon name="copy" class="w-4 h-4" style={{ color: "var(--text-weak)" }} />
             }>
-              <Icon name="check" class="w-4 h-4" style={{ color: "#22c55e" }} />
+              <Icon name="check" class="w-4 h-4" style={{ color: "var(--figma-success)" }} />
             </Show>
           </button>
 
@@ -188,7 +188,7 @@ export function REPLCell(props: REPLCellProps) {
             class="p-1.5 rounded hover:bg-[var(--surface-hover)]"
             title="Delete cell"
           >
-            <Icon name="trash" class="w-4 h-4" style={{ color: "#ef4444" }} />
+            <Icon name="trash" class="w-4 h-4" style={{ color: "var(--figma-error)" }} />
           </button>
         </div>
       </div>

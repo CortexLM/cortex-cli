@@ -649,7 +649,7 @@ export function ThemePreview() {
 
         .theme-preview-mini-sidebar-item {
           height: 6px;
-          border-radius: 2px;
+          border-radius: var(--figma-radius-sm);
         }
 
         .theme-preview-mini-main {
@@ -670,7 +670,7 @@ export function ThemePreview() {
         .theme-preview-mini-tab {
           width: 20px;
           height: 8px;
-          border-radius: 2px 2px 0 0;
+          border-radius: var(--figma-radius-sm) 2px 0 0;
         }
 
         .theme-preview-mini-tab-active {
@@ -685,7 +685,7 @@ export function ThemePreview() {
         .theme-preview-mini-btn {
           width: 16px;
           height: 6px;
-          border-radius: 2px;
+          border-radius: var(--figma-radius-sm);
           border: 1px solid transparent;
         }
 
@@ -698,7 +698,7 @@ export function ThemePreview() {
         .theme-preview-mini-badge {
           width: 8px;
           height: 4px;
-          border-radius: 1px;
+          border-radius: var(--figma-radius-sm);
         }
 
         /* Mini Code Preview */
@@ -739,7 +739,7 @@ export function ThemePreview() {
           height: 8.4px;
           overflow: hidden;
           padding: 0 2px;
-          border-radius: 1px;
+          border-radius: var(--figma-radius-sm);
         }
 
         /* Card content */

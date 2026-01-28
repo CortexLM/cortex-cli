@@ -271,7 +271,7 @@ export function PeekWidget(props: PeekWidgetProps) {
               isWholeLine: true,
               className: "peek-definition-highlight-line",
               overviewRuler: {
-                color: "#39BAE6",
+                color: "var(--figma-info)",
                 position: props.monaco.editor.OverviewRulerLane.Full,
               },
             },

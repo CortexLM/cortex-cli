@@ -89,7 +89,7 @@ export function AutoUpdateDialog() {
             <div class="flex items-center gap-3">
               <div 
                 class="flex items-center justify-center w-10 h-10 rounded-full"
-                style={{ background: "#2a4a7f" }}
+                style={{ background: "var(--figma-info)" }}
               >
                 <Icon name="download" size={20} class="text-blue-400" />
               </div>
@@ -194,7 +194,7 @@ export function AutoUpdateDialog() {
                     <div 
                       class="h-full rounded-full transition-all duration-300"
                       style={{ 
-                        background: "linear-gradient(90deg, #3b82f6, #60a5fa)",
+                        background: "linear-gradient(90deg, var(--figma-info), var(--figma-info))",
                         width: `${downloadData()?.progress || 0}%` 
                       }}
                     />
@@ -342,11 +342,11 @@ export function AutoUpdateStatusBadge() {
   const badgeColor = createMemo(() => {
     switch (update.status.type) {
       case "UpdateAvailable":
-        return "#3b82f6";
+        return "var(--figma-info)";
       case "Downloading":
-        return "#f59e0b";
+        return "var(--figma-warning)";
       case "RestartRequired":
-        return "#22c55e";
+        return "var(--figma-success)";
       default:
         return "#666";
     }
@@ -415,8 +415,8 @@ export function AutoUpdateMenuItem(props: { onClose?: () => void }) {
       disabled={update.status.type === "Downloading" || update.status.type === "Checking"}
       class="w-full flex items-center justify-between px-3 py-1.5 text-xs transition-colors"
       style={{
-        color: update.status.type === "UpdateAvailable" ? "#3b82f6" : 
-               update.status.type === "RestartRequired" ? "#22c55e" : "#d4d4d4",
+        color: update.status.type === "UpdateAvailable" ? "var(--figma-info)" : 
+               update.status.type === "RestartRequired" ? "var(--figma-success)" : "var(--figma-text-primary)",
         background: "transparent",
         cursor: update.status.type === "Downloading" || update.status.type === "Checking" ? "default" : "pointer",
       }}

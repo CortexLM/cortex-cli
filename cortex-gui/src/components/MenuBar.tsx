@@ -1010,7 +1010,7 @@ export function MenuBar(props: MenuBarProps = {}) {
             onClick={() => setViewMode("vibe")}
             class="flex items-center px-2.5 py-1 rounded-full transition-all"
             style={{
-               background: viewMode() === "vibe" ? "#f97316" : "transparent",
+               background: viewMode() === "vibe" ? "var(--figma-warning)" : "transparent",
                color: viewMode() === "vibe" ? "#fff" : "#fff",
                "font-size": "11px",
                "font-weight": "500",
@@ -1023,7 +1023,7 @@ export function MenuBar(props: MenuBarProps = {}) {
              onClick={() => setViewMode("ide")}
              class="flex items-center px-2.5 py-1 rounded-full transition-all"
              style={{
-               background: viewMode() === "ide" ? "#3b82f6" : "transparent",
+               background: viewMode() === "ide" ? "var(--figma-info)" : "transparent",
                color: viewMode() === "ide" ? "#fff" : "#fff",
               "font-size": "11px",
               "font-weight": "500",
@@ -1058,19 +1058,19 @@ export function MenuBar(props: MenuBarProps = {}) {
                   "align-items": "center",
                   "justify-content": "center",
                   // Menu text is white
-                  color: "#FFFFFF",
+                  color: "var(--figma-text-primary)",
                   background: activeMenu() === menu.label ? tokens.colors.interactive.hover : "transparent",
                   "border-radius": tokens.radius.sm,
                 }}
                 onMouseOver={(e) => {
                   if (activeMenu() !== menu.label) {
-                    e.currentTarget.style.color = "#FFFFFF";
+                    e.currentTarget.style.color = "var(--figma-text-primary)";
                     e.currentTarget.style.background = tokens.colors.interactive.hover;
                   }
                 }}
                 onMouseOut={(e) => {
                   if (activeMenu() !== menu.label) {
-                    e.currentTarget.style.color = "#FFFFFF";
+                    e.currentTarget.style.color = "var(--figma-text-primary)";
                     e.currentTarget.style.background = "transparent";
                   }
                 }}
@@ -1847,11 +1847,11 @@ onMouseEnter={(e) => {
           </span>
           <Show when={gitBranch()}>
             <div class="flex items-center gap-1">
-              <Icon name="code-branch" size={12} style={{ color: "#FFFFFF" }} />
+              <Icon name="code-branch" size={12} style={{ color: "var(--figma-text-primary)" }} />
               <span 
                 style={{ 
                   "font-size": "var(--jb-font-size-2xs)", 
-                  color: "#FFFFFF",
+                  color: "var(--figma-text-primary)",
                 }}
               >
                 {gitBranch()}
@@ -1894,7 +1894,7 @@ onMouseEnter={(e) => {
             width: "28px",
             height: "28px",
             // Trae: Use muted icon color instead of saturated green
-            color: "var(--jb-text-navbar-color, #9CA3AF)",
+            color: "var(--jb-text-navbar-color, var(--figma-text-inactive))",
             background: "transparent",
             border: "none",
             cursor: "pointer",
@@ -1902,11 +1902,11 @@ onMouseEnter={(e) => {
           onClick={() => window.dispatchEvent(new CustomEvent("tasks:run-build"))}
           onMouseEnter={(e) => { 
             e.currentTarget.style.background = tokens.colors.interactive.hover; 
-            e.currentTarget.style.color = "var(--jb-text-navbar-hover, #E5E5E5)";
+            e.currentTarget.style.color = "var(--jb-text-navbar-hover, var(--figma-text-primary))";
           }}
           onMouseLeave={(e) => { 
             e.currentTarget.style.background = "transparent"; 
-            e.currentTarget.style.color = "var(--jb-text-navbar-color, #9CA3AF)";
+            e.currentTarget.style.color = "var(--jb-text-navbar-color, var(--figma-text-inactive))";
           }}
           title="Run (Ctrl+Shift+B)"
         >
@@ -1920,7 +1920,7 @@ onMouseEnter={(e) => {
             width: "28px",
             height: "28px",
             // Trae: Use muted icon color instead of saturated red
-            color: "var(--jb-text-navbar-color, #9CA3AF)",
+            color: "var(--jb-text-navbar-color, var(--figma-text-inactive))",
             background: "transparent",
             border: "none",
             cursor: "pointer",
@@ -1928,11 +1928,11 @@ onMouseEnter={(e) => {
           onClick={() => window.dispatchEvent(new CustomEvent("debug:start"))}
           onMouseEnter={(e) => { 
             e.currentTarget.style.background = tokens.colors.interactive.hover; 
-            e.currentTarget.style.color = "var(--jb-text-navbar-hover, #E5E5E5)";
+            e.currentTarget.style.color = "var(--jb-text-navbar-hover, var(--figma-text-primary))";
           }}
           onMouseLeave={(e) => { 
             e.currentTarget.style.background = "transparent"; 
-            e.currentTarget.style.color = "var(--jb-text-navbar-color, #9CA3AF)";
+            e.currentTarget.style.color = "var(--jb-text-navbar-color, var(--figma-text-inactive))";
           }}
           title="Start Debugging (F5)"
         >
@@ -1946,7 +1946,7 @@ onMouseEnter={(e) => {
         style={{
           width: "28px",
           height: "28px",
-          color: "#FFFFFF",
+          color: "var(--figma-text-primary)",
           background: "transparent",
           border: "none",
           cursor: "pointer",
@@ -1967,7 +1967,7 @@ onMouseEnter={(e) => {
         style={{
           width: "28px",
           height: "28px",
-          color: "#FFFFFF",
+          color: "var(--figma-text-primary)",
           background: "transparent",
           border: "none",
           cursor: "pointer",
@@ -1988,7 +1988,7 @@ onMouseEnter={(e) => {
         style={{
           width: "28px",
           height: "28px",
-          color: "#FFFFFF",
+          color: "var(--figma-text-primary)",
           background: "transparent",
           border: "none",
           cursor: "pointer",
@@ -2228,7 +2228,7 @@ export function WindowControls() {
       <button
         onClick={handleMinimize}
         class="w-[46px] h-full flex items-center justify-center transition-colors hover:bg-white/10"
-        style={{ color: "#FFFFFF" }}
+        style={{ color: "var(--figma-text-primary)" }}
         title="Minimize"
       >
         <Icon name="minus" class="w-4 h-4" />
@@ -2238,7 +2238,7 @@ export function WindowControls() {
       <button
         onClick={handleMaximize}
         class="w-[46px] h-full flex items-center justify-center transition-colors hover:bg-white/10"
-        style={{ color: "#FFFFFF" }}
+        style={{ color: "var(--figma-text-primary)" }}
         title={isMaximized() ? "Restore" : "Maximize"}
       >
         <Show when={isMaximized()} fallback={<Icon name="square" class="w-3.5 h-3.5" />}>
@@ -2253,7 +2253,7 @@ export function WindowControls() {
       <button
         onClick={handleClose}
         class="w-[46px] h-full flex items-center justify-center transition-colors hover:bg-red-500"
-        style={{ color: "#FFFFFF" }}
+        style={{ color: "var(--figma-text-primary)" }}
         title="Close"
       >
         <Icon name="xmark" class="w-4 h-4" />

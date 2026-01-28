@@ -154,14 +154,14 @@ const DEFAULT_TOOLS = [
 ];
 
 const PRESET_COLORS = [
-  "#3498DB", // Blue
-  "#2ECC71", // Green
-  "#E74C3C", // Red
-  "#9B59B6", // Purple
-  "#F39C12", // Orange
-  "#1ABC9C", // Teal
-  "#E91E63", // Pink
-  "#607D8B", // Gray
+  "var(--figma-info)", // Blue
+  "var(--figma-success)", // Green
+  "var(--figma-error)", // Red
+  "var(--figma-info)", // Purple
+  "var(--figma-warning)", // Orange
+  "var(--figma-success)", // Teal
+  "var(--figma-error)", // Pink
+  "var(--figma-text-inactive)", // Gray
 ];
 
 const PRESET_ICONS = [
@@ -180,7 +180,7 @@ const DEFAULT_CONFIG: AgentConfig = {
   displayName: "",
   description: "",
   mode: "primary",
-  color: "#3498DB",
+  color: "var(--figma-info)",
   icon: "robot",
   provider: "openai",
   model: "gpt-4o",
@@ -316,7 +316,7 @@ function ColorPicker(props: ColorPickerProps) {
         <Input
           value={props.value}
           onInput={(e) => props.onChange(e.currentTarget.value)}
-          placeholder="#000000"
+          placeholder="var(--figma-accent-text)"
           style={{ flex: "1", "font-family": "var(--jb-font-mono)", "font-size": "12px" }}
         />
       </div>
@@ -352,7 +352,7 @@ function IconSelector(props: IconSelectorProps) {
     width: "60px",
     height: "56px",
     background: isSelected ? "var(--jb-btn-primary-bg)" : "var(--jb-surface-active)",
-    color: isSelected ? "#FFFFFF" : "var(--jb-text-body-color)",
+    color: isSelected ? "var(--figma-text-primary)" : "var(--jb-text-body-color)",
     border: "none",
     "border-radius": "var(--jb-radius-sm)",
     cursor: "pointer",

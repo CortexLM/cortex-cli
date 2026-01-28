@@ -386,8 +386,8 @@ export function KillPortDialog(props: KillPortDialogProps) {
               border: "1px solid rgba(239, 68, 68, 0.2)",
             }}
           >
-            <Icon name="triangle-exclamation" class="h-4 w-4 flex-shrink-0" style={{ color: "#ef4444" }} />
-            <Text size="sm" style={{ color: "#ef4444" }}>
+            <Icon name="triangle-exclamation" class="h-4 w-4 flex-shrink-0" style={{ color: "var(--figma-error)" }} />
+            <Text size="sm" style={{ color: "var(--figma-error)" }}>
               {error()}
             </Text>
           </div>
@@ -402,8 +402,8 @@ export function KillPortDialog(props: KillPortDialogProps) {
               border: "1px solid rgba(34, 197, 94, 0.2)",
             }}
           >
-            <Icon name="check" class="h-4 w-4 flex-shrink-0" style={{ color: "#22c55e" }} />
-            <Text size="sm" style={{ color: "#22c55e" }}>
+            <Icon name="check" class="h-4 w-4 flex-shrink-0" style={{ color: "var(--figma-success)" }} />
+            <Text size="sm" style={{ color: "var(--figma-success)" }}>
               {success()}
             </Text>
           </div>

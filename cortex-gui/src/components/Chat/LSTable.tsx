@@ -68,11 +68,11 @@ export function LSTable(props: { content: string }) {
   return (
     <div class="font-mono text-[11px] my-2 border border-[#222] rounded overflow-hidden">
       <div class="bg-[var(--ui-panel-bg)] px-3 py-1.5 border-b border-[#222] flex justify-between items-center">
-        <span class="text-[#5c6370] truncate max-w-[80%]">{data()?.path || "Directory Listing"}</span>
+        <span class="text-[var(--figma-text-inactive)] truncate max-w-[80%]">{data()?.path || "Directory Listing"}</span>
         <span class="text-[#444] uppercase tracking-widest text-[9px]">{entries().length} items</span>
       </div>
       <table class="w-full text-left border-collapse">
-        <thead class="bg-[#151515] text-[#444] uppercase tracking-wider text-[9px]">
+        <thead class="bg-[var(--figma-bg-secondary)] text-[#444] uppercase tracking-wider text-[9px]">
           <tr>
             <th class="px-3 py-1 font-bold w-6"></th>
             <th class="px-1 py-1 font-bold">Name</th>
@@ -86,13 +86,13 @@ export function LSTable(props: { content: string }) {
                 class="hover:bg-white/5 transition-colors group cursor-pointer"
                 onClick={() => handleClick(entry)}
               >
-<td class="px-3 py-1 text-[#5c6370]">
+<td class="px-3 py-1 text-[var(--figma-text-inactive)]">
                   {entry.type === 'directory' ? <Icon name="folder" class="w-3 h-3" /> : <Icon name="file" class="w-3 h-3" />}
                 </td>
-                <td class="px-1 py-1 text-[#abb2bf] group-hover:text-white truncate max-w-[300px]">
+                <td class="px-1 py-1 text-[var(--figma-text-secondary)] group-hover:text-white truncate max-w-[300px]">
                   {entry.name}
                 </td>
-                <td class="px-3 py-1 text-[#5c6370] text-right">
+                <td class="px-3 py-1 text-[var(--figma-text-inactive)] text-right">
                   {formatSize(entry.size)}
                 </td>
               </tr>

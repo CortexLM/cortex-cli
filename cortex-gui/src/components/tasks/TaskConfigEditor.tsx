@@ -470,11 +470,11 @@ export function TaskConfigEditor() {
                       style={{
                         background: "var(--jb-input-bg)",
                         border: "var(--jb-input-border)",
-                        "accent-color": "#22c55e",
+                        "accent-color": "var(--figma-success)",
                       }}
                     />
                     <div class="flex items-center gap-1.5">
-                      <Icon name="eye" class="w-3.5 h-3.5" style={{ color: "#22c55e" }} />
+                      <Icon name="eye" class="w-3.5 h-3.5" style={{ color: "var(--figma-success)" }} />
                       <Text variant="body" style={{ color: "var(--text-base)" }}>
                         Background/Watch task (runs indefinitely)
                       </Text>
@@ -594,10 +594,10 @@ export function TaskConfigEditor() {
                           class="flex items-center gap-2 px-2 py-1.5 rounded text-left text-xs"
                           style={{
                             background: problemMatchers().includes(matcher)
-                              ? "#3b82f620"
+                              ? "var(--figma-info)20"
                               : "var(--surface-raised)",
                             border: problemMatchers().includes(matcher)
-                              ? "1px solid #3b82f6"
+                              ? "1px solid var(--figma-info)"
                               : "1px solid var(--border-base)",
                             color: "var(--text-base)",
                           }}
@@ -613,7 +613,7 @@ export function TaskConfigEditor() {
                             class="w-3 h-3 rounded-sm flex items-center justify-center shrink-0"
                             style={{
                               background: problemMatchers().includes(matcher)
-                                ? "#3b82f6"
+                                ? "var(--figma-info)"
                                 : "var(--surface-hover)",
                             }}
                           >
@@ -639,7 +639,7 @@ export function TaskConfigEditor() {
             <Show when={activeTab() === "presentation"}>
               <div class="space-y-4">
                 <div class="flex items-start gap-2 p-3 rounded" style={{ background: "var(--surface-raised)" }}>
-                  <Icon name="terminal" class="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#3b82f6" }} />
+                  <Icon name="terminal" class="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--figma-info)" }} />
                   <p class="text-xs" style={{ color: "var(--text-weak)" }}>
                     Configure how the task terminal is displayed when the task runs.
                     These settings match VS Code's task presentation options.
@@ -733,7 +733,7 @@ export function TaskConfigEditor() {
             <Show when={activeTab() === "dependencies"}>
               <div class="space-y-4">
                 <div class="flex items-start gap-2 p-3 rounded" style={{ background: "var(--surface-raised)" }}>
-                  <Icon name="circle-info" class="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#3b82f6" }} />
+                  <Icon name="circle-info" class="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--figma-info)" }} />
                   <p class="text-xs" style={{ color: "var(--text-weak)" }}>
                     Dependencies are tasks that will be executed before this task runs.
                     They will run in the order listed.

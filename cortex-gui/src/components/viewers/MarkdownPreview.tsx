@@ -574,12 +574,12 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <style>
     :root {
-      --md-bg: #1a1a24;
-      --md-text: #e4e4e7;
-      --md-text-muted: #a1a1aa;
-      --md-border: #27272a;
-      --md-link: #6366f1;
-      --md-code-bg: #0f0f14;
+      --md-bg: var(--figma-bg-primary);
+      --md-text: var(--figma-text-primary);
+      --md-text-muted: var(--figma-text-inactive);
+      --md-border: var(--figma-bg-hover);
+      --md-link: var(--figma-info);
+      --md-code-bg: var(--figma-bg-secondary);
     }
     body {
       font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -596,14 +596,14 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
     h3 { font-size: 1.5rem; }
     a { color: var(--md-link); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { background: var(--md-code-bg); padding: 0.2em 0.4em; border-radius: 4px; font-family: 'JetBrains Mono', monospace; }
-    pre { background: var(--md-code-bg); padding: 1rem; border-radius: 8px; overflow-x: auto; }
+    code { background: var(--md-code-bg); padding: 0.2em 0.4em; border-radius: var(--figma-radius-sm); font-family: 'JetBrains Mono', monospace; }
+    pre { background: var(--md-code-bg); padding: 1rem; border-radius: var(--figma-radius-md); overflow-x: auto; }
     pre code { background: none; padding: 0; }
     blockquote { border-left: 4px solid var(--md-border); margin: 1rem 0; padding: 0.5rem 1rem; color: var(--md-text-muted); }
     table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
     th, td { border: 1px solid var(--md-border); padding: 0.5rem 1rem; text-align: left; }
     th { background: var(--md-code-bg); }
-    img { max-width: 100%; height: auto; border-radius: 8px; }
+    img { max-width: 100%; height: auto; border-radius: var(--figma-radius-md); }
     hr { border: none; border-top: 1px solid var(--md-border); margin: 2rem 0; }
     .md-heading-anchor { display: none; }
   </style>
@@ -639,24 +639,24 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
   <style>
     body {
       font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #1a1a1a;
+      color: var(--figma-bg-primary);
       line-height: 1.7;
       padding: 2rem;
       max-width: 800px;
       margin: 0 auto;
     }
     h1, h2, h3, h4, h5, h6 { color: #000; margin: 1.5em 0 0.5em; }
-    h1 { font-size: 2rem; border-bottom: 1px solid #e4e4e7; padding-bottom: 0.5rem; }
-    h2 { font-size: 1.5rem; border-bottom: 1px solid #e4e4e7; padding-bottom: 0.5rem; }
-    code { background: #f4f4f5; padding: 0.2em 0.4em; border-radius: 4px; font-family: 'JetBrains Mono', monospace; }
-    pre { background: #f4f4f5; padding: 1rem; border-radius: 8px; overflow-x: auto; }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--figma-text-primary); padding-bottom: 0.5rem; }
+    h2 { font-size: 1.5rem; border-bottom: 1px solid var(--figma-text-primary); padding-bottom: 0.5rem; }
+    code { background: var(--figma-text-primary); padding: 0.2em 0.4em; border-radius: var(--figma-radius-sm); font-family: 'JetBrains Mono', monospace; }
+    pre { background: var(--figma-text-primary); padding: 1rem; border-radius: var(--figma-radius-md); overflow-x: auto; }
     pre code { background: none; padding: 0; }
-    blockquote { border-left: 4px solid #e4e4e7; margin: 1rem 0; padding: 0.5rem 1rem; color: #71717a; }
+    blockquote { border-left: 4px solid var(--figma-text-primary); margin: 1rem 0; padding: 0.5rem 1rem; color: var(--figma-text-inactive); }
     table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-    th, td { border: 1px solid #e4e4e7; padding: 0.5rem 1rem; text-align: left; }
-    th { background: #f4f4f5; }
-    img { max-width: 100%; height: auto; border-radius: 8px; }
-    hr { border: none; border-top: 1px solid #e4e4e7; margin: 2rem 0; }
+    th, td { border: 1px solid var(--figma-text-primary); padding: 0.5rem 1rem; text-align: left; }
+    th { background: var(--figma-text-primary); }
+    img { max-width: 100%; height: auto; border-radius: var(--figma-radius-md); }
+    hr { border: none; border-top: 1px solid var(--figma-text-primary); margin: 2rem 0; }
     .md-heading-anchor { display: none; }
     @media print {
       body { padding: 0; }
@@ -712,21 +712,21 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
       ref={containerRef}
       class="md-preview-container flex flex-col h-full overflow-hidden"
       style={{
-        background: "var(--background-base, #1a1a24)",
-        color: "var(--text-base, #e4e4e7)",
+        background: "var(--background-base, var(--figma-bg-primary))",
+        color: "var(--text-base, var(--figma-text-primary))",
       }}
     >
       {/* Toolbar */}
       <div
         class="md-toolbar shrink-0 flex items-center justify-between px-3 h-10 border-b"
-        style={{ "border-color": "var(--border-weak, #27272a)" }}
+        style={{ "border-color": "var(--border-weak, var(--figma-bg-hover))" }}
       >
         {/* Left: File name and view mode */}
         <div class="flex items-center gap-3">
           <span class="text-sm font-medium truncate max-w-[200px]" title={props.filePath}>
             {fileName()}
           </span>
-          <div class="flex items-center gap-1 p-0.5 rounded-lg" style={{ background: "var(--surface-raised, #27272a)" }}>
+          <div class="flex items-center gap-1 p-0.5 rounded-lg" style={{ background: "var(--surface-raised, var(--figma-bg-hover))" }}>
 <ToolbarButton
               iconName="pen"
               title="Editor only"
@@ -751,7 +751,7 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
         {/* Right: Actions */}
         <div class="flex items-center gap-1">
 <Show when={isRendering()}>
-            <Icon name="rotate" class="w-4 h-4 animate-spin" style={{ color: "var(--text-muted, #71717a)" }} />
+            <Icon name="rotate" class="w-4 h-4 animate-spin" style={{ color: "var(--text-muted, var(--figma-text-inactive))" }} />
           </Show>
           <ToolbarButton
             iconName="link"
@@ -765,7 +765,7 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
             active={showToc()}
             onClick={() => setShowToc(!showToc())}
           />
-          <div class="w-px h-4 mx-1" style={{ background: "var(--border-weak, #27272a)" }} />
+          <div class="w-px h-4 mx-1" style={{ background: "var(--border-weak, var(--figma-bg-hover))" }} />
           <ToolbarButton iconName="download" title="Export to HTML" onClick={exportToHtml} />
           <ToolbarButton
             iconName={isFullscreen() ? "minimize" : "maximize"}
@@ -784,10 +784,10 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
         <Show when={showToc() && parsedContent().toc.length > 0 && viewMode() !== "editor"}>
           <div
             class="md-toc shrink-0 w-56 border-r overflow-y-auto"
-            style={{ "border-color": "var(--border-weak, #27272a)", background: "var(--surface-base, #0f0f14)" }}
+            style={{ "border-color": "var(--border-weak, var(--figma-bg-hover))", background: "var(--surface-base, var(--figma-bg-secondary))" }}
           >
             <div class="p-3">
-              <h3 class="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--text-muted, #71717a)" }}>
+              <h3 class="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--text-muted, var(--figma-text-inactive))" }}>
                 Contents
               </h3>
               <TocTree
@@ -814,8 +814,8 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
               disabled={props.readOnly}
               class="w-full h-full p-4 resize-none outline-none font-mono text-sm leading-relaxed"
               style={{
-                background: "var(--background-stronger, #0f0f14)",
-                color: "var(--text-base, #e4e4e7)",
+                background: "var(--background-stronger, var(--figma-bg-secondary))",
+                color: "var(--text-base, var(--figma-text-primary))",
                 "font-family": "'JetBrains Mono', 'Fira Code', monospace",
               }}
               spellcheck={false}
@@ -826,7 +826,7 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
 
         {/* Divider */}
         <Show when={viewMode() === "split"}>
-          <div class="w-px shrink-0" style={{ background: "var(--border-weak, #27272a)" }} />
+          <div class="w-px shrink-0" style={{ background: "var(--border-weak, var(--figma-bg-hover))" }} />
         </Show>
 
         {/* Preview pane */}
@@ -836,7 +836,7 @@ export function MarkdownPreview(props: MarkdownPreviewProps) {
             class="md-preview-pane flex-1 min-w-0 overflow-y-auto p-6"
             style={{
               "max-width": viewMode() === "split" ? "50%" : "100%",
-              background: "var(--background-base, #1a1a24)",
+              background: "var(--background-base, var(--figma-bg-primary))",
             }}
             onScroll={handlePreviewScroll}
             html={parsedContent().html}
@@ -868,8 +868,8 @@ function ToolbarButton(props: ToolbarButtonProps) {
       title={props.title}
       class="p-1.5 rounded transition-colors"
       style={{
-        color: props.active ? "var(--text-base, #e4e4e7)" : "var(--text-muted, #71717a)",
-        background: props.active ? "var(--surface-overlay, #3f3f46)" : "transparent",
+        color: props.active ? "var(--text-base, var(--figma-text-primary))" : "var(--text-muted, var(--figma-text-inactive))",
+        background: props.active ? "var(--surface-overlay, var(--figma-bg-hover))" : "transparent",
       }}
     >
       <Icon name={props.iconName} class="w-4 h-4" />
@@ -902,7 +902,7 @@ function TocTree(props: TocTreeProps) {
                   <button
                     onClick={() => props.onToggle(item.id)}
                     class="p-0.5 rounded hover:bg-[var(--surface-raised)]"
-                    style={{ color: "var(--text-muted, #71717a)" }}
+                    style={{ color: "var(--text-muted, var(--figma-text-inactive))" }}
                   >
 {isExpanded ? (
                       <Icon name="chevron-down" class="w-3 h-3" />
@@ -917,7 +917,7 @@ function TocTree(props: TocTreeProps) {
                 <button
                   onClick={() => props.onNavigate(item.id)}
                   class="flex-1 text-left text-sm py-1 px-1 rounded truncate transition-colors hover:bg-[var(--surface-raised)]"
-                  style={{ color: "var(--text-weak, #a1a1aa)" }}
+                  style={{ color: "var(--text-weak, var(--figma-text-inactive))" }}
                   title={item.text}
                 >
                   {item.text}
@@ -968,31 +968,31 @@ const markdownStyles = `
   left: -1.25em;
   padding-right: 0.25em;
   opacity: 0;
-  color: var(--text-muted, #71717a);
+  color: var(--text-muted, var(--figma-text-inactive));
   text-decoration: none;
   transition: opacity 0.2s;
 }
 
 .md-heading-anchor:hover {
-  color: var(--text-base, #e4e4e7);
+  color: var(--text-base, var(--figma-text-primary));
 }
 
 .md-h1 {
   font-size: 2.25rem;
-  border-bottom: 1px solid var(--border-weak, #27272a);
+  border-bottom: 1px solid var(--border-weak, var(--figma-bg-hover));
   padding-bottom: 0.5rem;
 }
 
 .md-h2 {
   font-size: 1.875rem;
-  border-bottom: 1px solid var(--border-weak, #27272a);
+  border-bottom: 1px solid var(--border-weak, var(--figma-bg-hover));
   padding-bottom: 0.5rem;
 }
 
 .md-h3 { font-size: 1.5rem; }
 .md-h4 { font-size: 1.25rem; }
 .md-h5 { font-size: 1.125rem; }
-.md-h6 { font-size: 1rem; color: var(--text-muted, #71717a); }
+.md-h6 { font-size: 1rem; color: var(--text-muted, var(--figma-text-inactive)); }
 
 /* Paragraphs and text */
 .md-paragraph {
@@ -1001,34 +1001,34 @@ const markdownStyles = `
 
 .md-strong { font-weight: 600; }
 .md-em { font-style: italic; }
-.md-del { text-decoration: line-through; color: var(--text-muted, #71717a); }
+.md-del { text-decoration: line-through; color: var(--text-muted, var(--figma-text-inactive)); }
 
 /* Links */
 .md-link {
-  color: #6366f1;
+  color: var(--figma-info);
   text-decoration: none;
   transition: color 0.2s;
 }
 
 .md-link:hover {
-  color: #818cf8;
+  color: var(--figma-info);
   text-decoration: underline;
 }
 
 /* Inline code */
 .md-code-inline {
-  background: var(--surface-raised, #27272a);
+  background: var(--surface-raised, var(--figma-bg-hover));
   padding: 0.2em 0.4em;
-  border-radius: 4px;
+  border-radius: var(--figma-radius-sm);
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
   font-size: 0.875em;
-  color: #22d3ee;
+  color: var(--figma-info);
 }
 
 /* Code blocks */
 .md-code-block {
   margin: 1em 0;
-  border-radius: 8px;
+  border-radius: var(--figma-radius-md);
   overflow: hidden;
 }
 
@@ -1036,7 +1036,7 @@ const markdownStyles = `
   margin: 0;
   padding: 1rem;
   overflow-x: auto;
-  background: var(--surface-base, #0f0f14) !important;
+  background: var(--surface-base, var(--figma-bg-secondary)) !important;
 }
 
 .md-code-block code {
@@ -1049,10 +1049,10 @@ const markdownStyles = `
 .md-blockquote {
   margin: 1em 0;
   padding: 0.5rem 1rem;
-  border-left: 4px solid #6366f1;
-  background: var(--surface-raised, #27272a);
+  border-left: 4px solid var(--figma-info);
+  background: var(--surface-raised, var(--figma-bg-hover));
   border-radius: 0 8px 8px 0;
-  color: var(--text-weak, #a1a1aa);
+  color: var(--text-weak, var(--figma-text-inactive));
 }
 
 .md-blockquote > *:first-child { margin-top: 0; }
@@ -1084,11 +1084,11 @@ const markdownStyles = `
 
 .md-task-checkbox {
   margin-right: 0.5em;
-  accent-color: #6366f1;
+  accent-color: var(--figma-info);
 }
 
 .md-task-checked {
-  color: var(--text-muted, #71717a);
+  color: var(--text-muted, var(--figma-text-inactive));
   text-decoration: line-through;
 }
 
@@ -1107,23 +1107,23 @@ const markdownStyles = `
 .md-table-th,
 .md-table-td {
   padding: 0.75rem 1rem;
-  border: 1px solid var(--border-weak, #27272a);
+  border: 1px solid var(--border-weak, var(--figma-bg-hover));
 }
 
 .md-table-th {
-  background: var(--surface-raised, #27272a);
+  background: var(--surface-raised, var(--figma-bg-hover));
   font-weight: 600;
   text-align: left;
 }
 
 .md-table-row:nth-child(even) .md-table-td {
-  background: var(--surface-base, #0f0f14);
+  background: var(--surface-base, var(--figma-bg-secondary));
 }
 
 /* Horizontal rule */
 .md-hr {
   border: none;
-  border-top: 1px solid var(--border-weak, #27272a);
+  border-top: 1px solid var(--border-weak, var(--figma-bg-hover));
   margin: 2rem 0;
 }
 
@@ -1131,7 +1131,7 @@ const markdownStyles = `
 .md-image {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--figma-radius-md);
   margin: 1em 0;
 }
 
@@ -1139,8 +1139,8 @@ const markdownStyles = `
 .md-mermaid {
   margin: 1em 0;
   padding: 1rem;
-  background: var(--surface-raised, #27272a);
-  border-radius: 8px;
+  background: var(--surface-raised, var(--figma-bg-hover));
+  border-radius: var(--figma-radius-md);
   overflow-x: auto;
 }
 
@@ -1153,8 +1153,8 @@ const markdownStyles = `
 .md-math-block {
   margin: 1em 0;
   padding: 1rem;
-  background: var(--surface-raised, #27272a);
-  border-radius: 8px;
+  background: var(--surface-raised, var(--figma-bg-hover));
+  border-radius: var(--figma-radius-md);
   overflow-x: auto;
   text-align: center;
 }
@@ -1162,9 +1162,9 @@ const markdownStyles = `
 /* Error display */
 .md-error {
   padding: 1rem;
-  background: #7f1d1d;
-  color: #fecaca;
-  border-radius: 8px;
+  background: var(--figma-error-bg);
+  color: var(--figma-error-bg);
+  border-radius: var(--figma-radius-md);
   margin: 1em 0;
 }
 
@@ -1196,14 +1196,14 @@ const markdownStyles = `
 .md-preview-pane::-webkit-scrollbar-thumb,
 .md-editor-pane textarea::-webkit-scrollbar-thumb,
 .md-toc::-webkit-scrollbar-thumb {
-  background: var(--border-weak, #27272a);
-  border-radius: 4px;
+  background: var(--border-weak, var(--figma-bg-hover));
+  border-radius: var(--figma-radius-sm);
 }
 
 .md-preview-pane::-webkit-scrollbar-thumb:hover,
 .md-editor-pane textarea::-webkit-scrollbar-thumb:hover,
 .md-toc::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted, #71717a);
+  background: var(--text-muted, var(--figma-text-inactive));
 }
 `;
 
