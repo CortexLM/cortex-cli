@@ -931,6 +931,7 @@ mod tests {
     fn test_select_navigation() {
         let mut state = HelpBrowserState::new();
         let initial = state.selected_section;
+        let total_sections = state.sections.len();
 
         state.select_next();
         assert_eq!(state.selected_section, initial + 1);
@@ -938,9 +939,9 @@ mod tests {
         state.select_prev();
         assert_eq!(state.selected_section, initial);
 
-        // Can't go below 0
+        // Wrap around to last item when at 0
         state.select_prev();
-        assert_eq!(state.selected_section, 0);
+        assert_eq!(state.selected_section, total_sections - 1);
     }
 
     #[test]

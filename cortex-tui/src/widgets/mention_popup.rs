@@ -296,10 +296,10 @@ mod tests {
 
     #[test]
     fn test_file_icon() {
-        assert_eq!(MentionPopup::file_icon(Path::new("lib.rs")), "🦀");
-        assert_eq!(MentionPopup::file_icon(Path::new("main.py")), "🐍");
-        assert_eq!(MentionPopup::file_icon(Path::new("index.js")), "📜");
-        assert_eq!(MentionPopup::file_icon(Path::new("unknown.xyz")), "📄");
+        assert_eq!(MentionPopup::file_icon(Path::new("lib.rs")), "R");
+        assert_eq!(MentionPopup::file_icon(Path::new("main.py")), "P");
+        assert_eq!(MentionPopup::file_icon(Path::new("index.js")), "J");
+        assert_eq!(MentionPopup::file_icon(Path::new("unknown.xyz")), "-");
     }
 
     #[test]

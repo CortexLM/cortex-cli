@@ -45,10 +45,28 @@ impl CreateAgentHandler {
             .collect()
     }
 
-    /// Get the agents directory based on location.
+    /// Get the agents directory based on location (legacy, uses process cwd).
+    #[allow(dead_code)]
     fn get_agents_dir(location: &str) -> Result<PathBuf> {
         match location {
             "project" => Ok(PathBuf::from(".cortex/agents")),
+            "personal" => {
+                let home = dirs::home_dir().ok_or_else(|| {
+                    CortexError::Internal("Could not determine home directory".to_string())
+                })?;
+                Ok(home.join(".cortex/agents"))
+            }
+            _ => Err(CortexError::InvalidInput(format!(
+                "Invalid location: {}. Must be 'project' or 'personal'",
+                location
+            ))),
+        }
+    }
+
+    /// Get the agents directory based on location, using the provided cwd for project location.
+    fn get_agents_dir_with_cwd(location: &str, cwd: &PathBuf) -> Result<PathBuf> {
+        match location {
+            "project" => Ok(cwd.join(".cortex/agents")),
             "personal" => {
                 let home = dirs::home_dir().ok_or_else(|| {
                     CortexError::Internal("Could not determine home directory".to_string())
@@ -75,7 +93,7 @@ impl ToolHandler for CreateAgentHandler {
         "CreateAgent"
     }
 
-    async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
+    async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
         let description = arguments
             .get("description")
             .and_then(|v| v.as_str())
@@ -108,7 +126,8 @@ impl ToolHandler for CreateAgentHandler {
             ));
         }
 
-        let agents_dir = Self::get_agents_dir(location)?;
+        // Use context.cwd for project location to avoid relying on process cwd
+        let agents_dir = Self::get_agents_dir_with_cwd(location, &context.cwd)?;
         let agent_path = agents_dir.join(format!("{}.toml", agent_name));
 
         if agent_path.exists() {
@@ -162,16 +181,12 @@ description = """
 mod tests {
     use super::*;
     use serde_json::json;
-    use std::path::PathBuf;
     use tempfile::TempDir;
 
     #[tokio::test]
     async fn test_create_agent_project_location() {
         let temp_dir = TempDir::new().unwrap();
         let context = ToolContext::new(temp_dir.path().to_path_buf());
-
-        let original_dir = std::env::current_dir().unwrap();
-        std::env::set_current_dir(temp_dir.path()).unwrap();
 
         let handler = CreateAgentHandler::new();
         let description = "Process and transform data files";
@@ -181,8 +196,6 @@ mod tests {
         });
 
         let result = handler.execute(args, &context).await;
-
-        std::env::set_current_dir(&original_dir).unwrap();
 
         assert!(result.is_ok(), "Handler execution failed: {:?}", result);
 
@@ -215,9 +228,6 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let context = ToolContext::new(temp_dir.path().to_path_buf());
 
-        let home_dir = temp_dir.path().join("home");
-        std::fs::create_dir_all(&home_dir).unwrap();
-
         let handler = CreateAgentHandler::new();
         let args = json!({
             "description": "Custom data processor for personal projects",
@@ -226,7 +236,10 @@ mod tests {
 
         let result = handler.execute(args, &context).await;
 
+        // Personal location uses the actual home directory, so this test
+        // just verifies it doesn't fail unexpectedly
         if result.is_err() {
+            // Expected if home dir doesn't exist or is not writable
             assert!(true);
         } else {
             let tool_result = result.unwrap();
@@ -299,9 +312,6 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let context = ToolContext::new(temp_dir.path().to_path_buf());
 
-        let original_dir = std::env::current_dir().unwrap();
-        std::env::set_current_dir(temp_dir.path()).unwrap();
-
         let handler = CreateAgentHandler::new();
         let description = "Agent with default location parameter";
         let args = json!({
@@ -309,8 +319,6 @@ mod tests {
         });
 
         let result = handler.execute(args, &context).await;
-
-        std::env::set_current_dir(&original_dir).unwrap();
 
         if let Err(ref e) = result {
             eprintln!("Error: {:?}", e);
@@ -336,18 +344,14 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let context = ToolContext::new(temp_dir.path().to_path_buf());
 
-        let original_dir = std::env::current_dir().unwrap();
-        std::env::set_current_dir(temp_dir.path()).unwrap();
-
         let handler = CreateAgentHandler::new();
         let args = json!({
             "description": "Duplicate agent test case",
             "location": "project"
         });
 
+        // Create the first agent
         let result1 = handler.execute(args.clone(), &context).await;
-
-        std::env::set_current_dir(&original_dir).unwrap();
 
         assert!(result1.is_ok(), "First agent creation should succeed");
 
@@ -360,9 +364,8 @@ mod tests {
             agent_path
         );
 
-        std::env::set_current_dir(temp_dir.path()).unwrap();
+        // Try to create a duplicate
         let result2 = handler.execute(args, &context).await;
-        std::env::set_current_dir(&original_dir).unwrap();
 
         assert!(result2.is_err(), "Second agent creation should fail");
 

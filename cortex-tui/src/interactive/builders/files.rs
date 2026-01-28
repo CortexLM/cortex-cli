@@ -225,8 +225,8 @@ mod tests {
 
     #[test]
     fn test_get_file_icon() {
-        assert_eq!(get_file_icon(Path::new("test.rs")), '🦀');
-        assert_eq!(get_file_icon(Path::new("test.py")), '🐍');
-        assert_eq!(get_file_icon(Path::new("test.unknown")), '📄');
+        assert_eq!(get_file_icon(Path::new("test.rs")), 'R');
+        assert_eq!(get_file_icon(Path::new("test.py")), 'P');
+        assert_eq!(get_file_icon(Path::new("test.unknown")), '-');
     }
 }
