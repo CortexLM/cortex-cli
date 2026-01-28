@@ -162,8 +162,16 @@
      =========================================================================== */
   
   /* Font Families */
-  --figma-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
-  --figma-font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+  --figma-font-sans: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --figma-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; /* Fallback for Neue Haas Grotesk */
+  --figma-font-mono: 'Source Code Pro', 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Consolas', monospace;
+  
+  /* Figma Design Colors */
+  --figma-text-inactive: #747577;
+  --figma-text-secondary-alt: #77787A;
+  --figma-text-accent-blue: #9CCFFF;
+  --figma-text-line-number: rgba(255, 255, 255, 0.5);
+  --figma-card-border: rgba(255, 255, 255, 0.15);
   
   /* Font Sizes */
   --figma-text-xs: 12px;
