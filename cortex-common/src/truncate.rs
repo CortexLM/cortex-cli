@@ -139,9 +139,10 @@ pub fn truncate_model_name(name: &str, max_len: usize) -> Cow<'_, str> {
         // Try to keep the model family prefix if possible
         if let Some(slash_pos) = name.find('/') {
             let prefix = &name[..slash_pos + 1];
-            if prefix.len() < max_len.saturating_sub(5) {
-                let remaining = max_len - prefix.len() - 3;
-                let suffix_start = name.len().saturating_sub(remaining);
+            // Check if we have enough room for prefix + "..." + at least 5 chars of suffix
+            if prefix.len() + 3 + 5 <= max_len {
+                let suffix_len = max_len - prefix.len() - 3;
+                let suffix_start = name.len().saturating_sub(suffix_len);
                 return Cow::Owned(format!("{}...{}", prefix, &name[suffix_start..]));
             }
         }
@@ -210,8 +211,16 @@ mod tests {
     #[test]
     fn test_truncate_model_name() {
         assert_eq!(truncate_model_name("gpt-4", 10).as_ref(), "gpt-4");
+        // For max_len=20: prefix "anthropic/" (10) + "..." (3) + suffix (7) = 20
+        // suffix_start = 32 - 7 = 25, so suffix is "0240229"
         assert_eq!(
             truncate_model_name("anthropic/claude-3-opus-20240229", 20).as_ref(),
+            "anthropic/...0240229"
+        );
+        // For max_len=21: prefix "anthropic/" (10) + "..." (3) + suffix (8) = 21
+        // suffix_start = 32 - 8 = 24, so suffix is "20240229"
+        assert_eq!(
+            truncate_model_name("anthropic/claude-3-opus-20240229", 21).as_ref(),
             "anthropic/...20240229"
         );
     }

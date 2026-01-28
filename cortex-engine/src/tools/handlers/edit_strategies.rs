@@ -984,11 +984,7 @@ fn find_context_match(content: &str, search: &str, context_lines: usize) -> Opti
 
 /// Truncates a string for display purposes.
 fn truncate_string(s: &str, max_len: usize) -> String {
-    if s.len() <= max_len {
-        s.to_string()
-    } else {
-        format!("{}...", &s[..max_len.saturating_sub(3)])
-    }
+    cortex_common::truncate_for_display(s, max_len).into_owned()
 }
 
 // =============================================================================

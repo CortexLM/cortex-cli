@@ -596,11 +596,7 @@ fn format_number(n: u64) -> String {
 
 /// Truncates a model name to fit display width.
 fn truncate_model_name(name: &str, max_len: usize) -> String {
-    if name.len() <= max_len {
-        name.to_string()
-    } else {
-        format!("{}...", &name[..max_len - 3])
-    }
+    cortex_common::truncate_model_name(name, max_len).into_owned()
 }
 
 // ============================================================================
