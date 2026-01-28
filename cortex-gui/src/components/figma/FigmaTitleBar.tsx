@@ -175,12 +175,12 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
   
   // Don't close on mouse leave - only close on click outside (backdrop)
 
-  // Main container - Full width × 53px (Figma exact)
+  // Main container - Full width × 40px (compact titlebar)
   const containerStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "align-items": "center",
     width: "100%",
-    height: "53px",
+    height: "40px",
     background: "var(--figma-bg-primary, #131217)",
     position: "relative",
     "-webkit-app-region": "drag",
@@ -188,13 +188,13 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     ...local.style,
   });
 
-  // Logo container - x:8, y:8, 40×40px (Figma: Sidebar Group Container)
+  // Logo container - compact 32×32px
   const logoContainerStyle = (): JSX.CSSProperties => ({
     position: "absolute",
     left: "8px",
-    top: "8px",
-    width: "40px",
-    height: "40px",
+    top: "4px",
+    width: "32px",
+    height: "32px",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
@@ -202,29 +202,29 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     cursor: "pointer",
   });
 
-  // Mode toggle - x:60, y:14, 75×28px (Figma exact)
+  // Mode toggle - compact positioning
   const modeToggleContainerStyle = (): JSX.CSSProperties => ({
     position: "absolute",
-    left: "60px",
-    top: "14px",
+    left: "48px",
+    top: "6px",
     "-webkit-app-region": "no-drag",
   });
 
-  // Breadcrumb container - After hamburger menu (143 + 28 + 8 gap = 179)
+  // Breadcrumb container - compact
   const breadcrumbContainerStyle = (): JSX.CSSProperties => ({
     position: "absolute",
-    left: "179px", // After hamburger menu
-    top: "15px",
+    left: "160px",
+    top: "10px",
     display: "flex",
     "align-items": "center",
-    height: "27px",
+    height: "20px",
     gap: "0",
   });
 
   const breadcrumbTextStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-    "font-size": "16px",
-    "line-height": "16px",
+    "font-size": "13px",
+    "line-height": "13px",
     color: "var(--figma-text-secondary, #A0A0A0)",
   });
 
@@ -235,15 +235,15 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     margin: "0 4px",
   });
 
-  // Draft badge - 75×27px - Figma: lime green background
+  // Draft badge - compact
   const draftBadgeStyle = (): JSX.CSSProperties => ({
     display: "flex",
     "align-items": "center",
     gap: "2px",
-    height: "27px",
-    padding: "3.5px 10px",
-    background: "var(--figma-accent-primary, #BFFF00)", // Lime background per Figma
-    "border-radius": "var(--figma-radius-md, 8px)",
+    height: "20px",
+    padding: "2px 8px",
+    background: "var(--figma-accent-primary, #BFFF00)",
+    "border-radius": "var(--figma-radius-sm, 4px)",
     "margin-left": "8px",
     "-webkit-app-region": "no-drag",
     cursor: "pointer",
@@ -251,17 +251,17 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
 
   const draftTextStyle = (): JSX.CSSProperties => ({
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
-    "font-size": "16px",
-    color: "#0D0D0D", // Dark text on lime background
+    "font-size": "12px",
+    color: "#0D0D0D",
   });
 
-  // Hamburger menu button - after mode toggle, before breadcrumbs
+  // Hamburger menu button - compact
   const hamburgerStyle = (): JSX.CSSProperties => ({
     position: "absolute",
-    left: "143px", // After mode toggle (60 + 75 + 8 gap)
-    top: "14px",
-    width: "28px",
-    height: "28px",
+    left: "128px",
+    top: "8px",
+    width: "24px",
+    height: "24px",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
@@ -273,39 +273,39 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     transition: "background 100ms ease",
   });
 
-  // Theme toggle - x:1247, y:12, 100×28px (Figma exact)
+  // Theme toggle - compact
   const themeToggleContainerStyle = (): JSX.CSSProperties => ({
     position: "absolute",
-    right: "296px", // 1543 - 1247 = 296px from right
-    top: "12px",
+    right: "180px",
+    top: "6px",
     "-webkit-app-region": "no-drag",
   });
 
-  // Vertical separator - x:1371, height:52px (Figma exact)
+  // Vertical separator
   const verticalSeparatorStyle = (right: number): JSX.CSSProperties => ({
     position: "absolute",
     right: `${right}px`,
     top: "0",
     width: "1px",
-    height: "52px",
+    height: "40px",
     background: "var(--figma-border-default, rgba(255,255,255,0.1))",
   });
 
-  // Window controls - x:1375, 168×53px (3 buttons × 56px = 168px)
+  // Window controls - compact 120px (3 buttons × 40px)
   const windowControlsStyle = (): JSX.CSSProperties => ({
     position: "absolute",
     right: "0",
     top: "0",
     display: "flex",
-    height: "53px",
+    height: "40px",
     "align-items": "center",
     "-webkit-app-region": "no-drag",
   });
 
-  // Window button - 56×56px (Figma exact, centered in 53px header)
+  // Window button - compact 40×40px
   const windowButtonStyle = (isClose: boolean = false): JSX.CSSProperties => ({
-    width: "56px",
-    height: "53px",
+    width: "40px",
+    height: "40px",
     display: "flex",
     "align-items": "center",
     "justify-content": "center",
@@ -336,7 +336,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
     <header class={local.class} style={containerStyle()} {...others}>
       {/* Logo Container */}
       <div style={logoContainerStyle()}>
-        <CortexLogo size={40} />
+        <CortexLogo size={32} />
       </div>
 
       {/* Mode Toggle (Vibe/IDE) */}
@@ -521,8 +521,8 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
         />
       </div>
 
-      {/* Separator before window controls - 172px from right (1543 - 1371 = 172) */}
-      <div style={verticalSeparatorStyle(172)} />
+      {/* Separator before window controls */}
+      <div style={verticalSeparatorStyle(120)} />
 
       {/* Window Controls - 168px wide (3 × 56px) */}
       <div style={windowControlsStyle()}>
@@ -542,7 +542,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
               if (svg) (svg as SVGPathElement).style.stroke = "#747577";
             }}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M6 12H18" stroke="#747577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
@@ -564,7 +564,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
               if (svg) (svg as SVGPathElement).style.stroke = "#747577";
             }}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M8.5 5H14.0222C15.7646 5 16.6358 5 17.3013 5.33909C17.8867 5.63736 18.3626 6.1133 18.6609 6.6987C19 7.3642 19 8.23539 19 9.97778V15.5M7.48889 19H13.7889C14.6601 19 15.0957 19 15.4284 18.8305C15.7211 18.6813 15.9591 18.4433 16.1082 18.1507C16.2778 17.8179 16.2778 17.3823 16.2778 16.5111V10.2111C16.2778 9.33992 16.2778 8.90432 16.1082 8.57157C15.9591 8.27887 15.7211 8.0409 15.4284 7.89177C15.0957 7.72222 14.6601 7.72222 13.7889 7.72222H7.48889C6.6177 7.72222 6.1821 7.72222 5.84935 7.89177C5.55665 8.0409 5.31868 8.27887 5.16955 8.57157C5 8.90432 5 9.33992 5 10.2111V16.5111C5 17.3823 5 17.8179 5.16955 18.1507C5.31868 18.4433 5.55665 18.6813 5.84935 18.8305C6.1821 19 6.6177 19 7.48889 19Z" stroke="#747577" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
@@ -586,7 +586,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
               if (svg) (svg as SVGPathElement).style.stroke = "#747577";
             }}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M18 6L6 18M6 6L18 18" stroke="#747577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
