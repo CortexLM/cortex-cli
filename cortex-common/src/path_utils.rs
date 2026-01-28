@@ -231,7 +231,27 @@ pub fn validate_path_safe(path: &Path, root: &Path) -> PathResult<PathBuf> {
         } else {
             canonical_root.join(path)
         };
-        normalize_path(&absolute_path)
+        let normalized = normalize_path(&absolute_path);
+
+        // If the parent directory exists, canonicalize it to resolve symlinks
+        // (important for macOS where /var -> /private/var)
+        if let Some(parent) = normalized.parent() {
+            if parent.exists() {
+                if let Ok(canonical_parent) = parent.canonicalize() {
+                    if let Some(file_name) = normalized.file_name() {
+                        canonical_parent.join(file_name)
+                    } else {
+                        normalized
+                    }
+                } else {
+                    normalized
+                }
+            } else {
+                normalized
+            }
+        } else {
+            normalized
+        }
     };
 
     // Final validation: ensure path is within root
