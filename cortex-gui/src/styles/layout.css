@@ -959,7 +959,7 @@ html:fullscreen .window-resizer {
 
 /* Active tab - Figma design: NO border, merges with editor */
 .tab.active {
-  background: var(--figma-bg-secondary, #1A1A1A) !important;
+  background: var(--figma-bg-secondary, #1A1B1F) !important;
   color: var(--figma-text-primary, #FFFFFF) !important;
   border-radius: 0;
   border: none !important;

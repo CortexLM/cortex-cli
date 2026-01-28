@@ -15,10 +15,10 @@
   --last-tab-margin-right: 0px;
   
   /* Tab Colors - Figma Design System
-     Active tab = #1A1A1A (merges with editor)
+     Active tab = #1A1B1F (merges with editor)
      Inactive tabs = transparent on #0D0D0D tab bar background */
-  --tab-active-background: var(--figma-bg-secondary, #1A1A1A);
-  --tab-unfocused-active-background: var(--figma-bg-secondary, #1A1A1A);
+  --tab-active-background: var(--figma-bg-secondary, #1A1B1F);
+  --tab-unfocused-active-background: var(--figma-bg-secondary, #1A1B1F);
   --tab-inactive-background: transparent;
   --tab-unfocused-inactive-background: transparent;
   --tab-hover-background: rgba(255, 255, 255, 0.05);
@@ -26,7 +26,7 @@
   --tab-unfocused-active-foreground: var(--figma-text-muted, #808080);
   --tab-inactive-foreground: var(--figma-text-muted, #808080);
   --tab-unfocused-inactive-foreground: var(--figma-text-muted, #808080);
-  --tab-selected-background: var(--figma-bg-secondary, #1A1A1A);
+  --tab-selected-background: var(--figma-bg-secondary, #1A1B1F);
   --tab-selected-foreground: var(--figma-text-primary, #FFFFFF);
   
   /* Tab Borders - JetBrains New UI: NO visible borders on tabs
@@ -170,7 +170,7 @@
 /* Active Tab - Figma design: NO border, merges with editor */
 .tab.active {
   height: var(--editor-group-tab-height);
-  background-color: var(--figma-bg-secondary, #1A1A1A) !important;
+  background-color: var(--figma-bg-secondary, #1A1B1F) !important;
   color: var(--figma-text-primary, #FFFFFF);
   border-radius: 0;
   border: none;

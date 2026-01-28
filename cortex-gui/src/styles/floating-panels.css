@@ -154,7 +154,7 @@
 
 /* Active tab - Figma design: seamless merge with editor */
 .tab.active {
-  background: var(--figma-bg-secondary, #1A1A1A) !important;
+  background: var(--figma-bg-secondary, #1A1B1F) !important;
   color: var(--figma-text-primary, #FFFFFF) !important;
   /* NO border-radius - flat tab merges seamlessly with editor */
   border-radius: 0;

@@ -236,7 +236,7 @@ const MinimizedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => 
     bottom: "36px", // Above status bar
     width: "369px",
     height: "297px",
-    background: "var(--figma-bg-secondary, #1A1A1A)",
+    background: "var(--figma-bg-secondary, #1A1B1F)",
     "border-radius": "var(--figma-radius-lg, 12px)",
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     display: "flex",
@@ -310,7 +310,7 @@ const ExpandedChat: Component<Omit<FigmaChatPanelProps, "state">> = (props) => {
     bottom: "36px",
     width: "369px",
     "max-height": "calc(100vh - 120px)",
-    background: "var(--figma-bg-secondary, #1A1A1A)",
+    background: "var(--figma-bg-secondary, #1A1B1F)",
     "border-radius": "var(--figma-radius-lg, 12px)",
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     display: "flex",

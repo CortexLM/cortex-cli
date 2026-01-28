@@ -74,7 +74,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
     "flex-direction": "column",
     width: "100%",
     height: "100%",
-    background: "var(--figma-bg-secondary, #1A1A1A)",
+    background: "var(--figma-bg-secondary, #1A1B1F)",
     overflow: "hidden",
     ...local.style,
   });
@@ -107,7 +107,7 @@ export const FigmaCodeEditor: Component<FigmaCodeEditorProps> = (props) => {
     "justify-content": "space-between",
     height: "34px",
     padding: "0 8px",
-    background: "var(--figma-bg-secondary, #1A1A1A)",
+    background: "var(--figma-bg-secondary, #1A1B1F)",
     "border-top": "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     "flex-shrink": "0",
   });

@@ -432,7 +432,7 @@ export const FigmaTitleBar: Component<FigmaTitleBarProps> = (props) => {
                       left: "0",
                       "padding-top": "8px",
                       "max-width": "280px",
-                      background: "var(--figma-bg-secondary, #1A1A1A)",
+                      background: "var(--figma-bg-secondary, #1A1B1F)",
                       "border-radius": "8px",
                       border: "1px solid rgba(255,255,255,0.1)",
                       padding: "6px 0",

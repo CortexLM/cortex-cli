@@ -3,7 +3,7 @@
  * 
  * Design specs from Figma nodes 0:1134, 0:1617, 0:1622:
  * - Tab bar height: 47px
- * - Active tab: darker background (#1A1A1A), file icon, name, close button
+ * - Active tab: darker background (#1A1B1F), file icon, name, close button
  * - Inactive tabs: lighter/transparent background, same structure
  * - File icons: 16x16px based on file type
  * - Close button: 16x16px X icon, visible on hover or when modified
@@ -92,7 +92,7 @@ const EditorTabItem: Component<EditorTabItemProps> = (props) => {
     "padding-left": "24px",
     "padding-right": "16px",
     background: props.isActive 
-      ? "var(--figma-bg-secondary, #1A1A1A)" 
+      ? "var(--figma-bg-secondary, #1A1B1F)" 
       : "transparent",
     "border-top-left-radius": "8px",
     "border-top-right-radius": "8px",

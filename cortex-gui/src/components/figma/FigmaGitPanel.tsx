@@ -115,7 +115,7 @@ export const FigmaGitPanel: Component = () => {
           placeholder="Message (press Ctrl+Enter to commit)"
           style={{
             width: "100%",
-            background: "#1E1E1E",
+            background: "#1A1B1F",
             border: "1px solid #2D2D2D",
             "border-radius": "4px",
             color: "#EBEBEB",

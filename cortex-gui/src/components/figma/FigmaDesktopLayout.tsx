@@ -340,7 +340,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
           display: "flex",
           "align-items": "flex-start",
           gap: "2px",
-          background: "var(--figma-bg-secondary, #1A1A1A)",
+          background: "var(--figma-bg-secondary, #1A1B1F)",
           "border-radius": "var(--figma-radius-md, 8px)",
           border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
           padding: "6px",
@@ -400,7 +400,7 @@ function FigmaMenuDropdown(props: FigmaMenuDropdownProps) {
                     top: "calc(100% + 4px)",
                     left: "0",
                     "min-width": "220px",
-                    background: "var(--figma-bg-secondary, #1A1A1A)",
+                    background: "var(--figma-bg-secondary, #1A1B1F)",
                     "border-radius": "var(--figma-radius-md, 8px)",
                     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
                     padding: "6px 0",
@@ -906,7 +906,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "flex-shrink": "0",
     overflow: "hidden",
     transition: isResizing() ? "none" : "width 150ms ease, opacity 150ms ease",
-    background: "var(--figma-bg-secondary, #1A1A1A)",
+    background: "var(--figma-bg-secondary, #1A1B1F)",
     "border-radius": "12px",
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     opacity: sidebarCollapsed() ? "0" : "1",
@@ -928,7 +928,7 @@ export function FigmaDesktopLayout(props: ParentProps) {
     "margin-bottom": "8px",
     "margin-left": "12px", // 12px gap from sidebar
     "margin-right": "8px", // 8px from right edge
-    background: "var(--figma-bg-secondary, #1A1A1A)",
+    background: "var(--figma-bg-secondary, #1A1B1F)",
     "border-radius": "12px",
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
   });

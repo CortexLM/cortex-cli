@@ -75,7 +75,7 @@ export const FigmaActivityBar: Component<FigmaActivityBarProps> = (props) => {
     "margin-left": "8px", // Figma: x:8
     "margin-top": "8px", // Gap from titlebar (y:69 - titlebar 58 = 11, rounded to 8)
     "margin-bottom": "8px",
-    background: "var(--figma-bg-secondary, #1A1A1A)", // Card background per Figma
+    background: "var(--figma-bg-secondary, #1A1B1F)", // Card background per Figma
     "border-radius": "12px", // Rounded card corners
     border: "1px solid var(--figma-border-default, rgba(255,255,255,0.1))",
     padding: "0",

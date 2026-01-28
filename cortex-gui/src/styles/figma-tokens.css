@@ -104,7 +104,7 @@
   
   /* ---- BACKGROUND COLORS ---- */
   --figma-bg-primary: #131217;                               /* Main app background */
-  --figma-bg-secondary: var(--figma-palette-gray-700);       /* #1A1A1A - Panel bg */
+  --figma-bg-secondary: #1A1B1F;                             /* Card/Panel bg */
   --figma-bg-tertiary: var(--figma-palette-gray-550);        /* #262626 - Inputs, cards */
   --figma-bg-elevated: var(--figma-palette-gray-600);        /* #222222 - Modals, dropdowns */
   --figma-bg-hover: var(--figma-palette-gray-500);           /* #2A2A2A - Hover states */
