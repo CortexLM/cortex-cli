@@ -501,18 +501,23 @@
   --figma-skeleton-highlight: var(--figma-bg-hover);
   
   /* ===========================================================================
-     CODE/SYNTAX HIGHLIGHTING
+     CODE/SYNTAX HIGHLIGHTING - Figma Design Exact Colors
      =========================================================================== */
-  --figma-syntax-keyword: #FF79C6;
-  --figma-syntax-string: #50FA7B;
-  --figma-syntax-number: #BD93F9;
-  --figma-syntax-comment: #6272A4;
-  --figma-syntax-function: #8BE9FD;
-  --figma-syntax-variable: #F8F8F2;
-  --figma-syntax-type: #FFB86C;
-  --figma-syntax-constant: #BD93F9;
-  --figma-syntax-operator: #FF79C6;
-  --figma-syntax-bracket: #F8F8F2;
+  --figma-syntax-keyword: #FEAB78;        /* const, typeof, if, false, true */
+  --figma-syntax-string: #8EFF96;         /* "object", template literals, numbers */
+  --figma-syntax-number: #8EFF96;         /* 0, 1, numeric values */
+  --figma-syntax-comment: rgba(255,255,255,0.5);  /* Comments, line numbers */
+  --figma-syntax-function: #66BFFF;       /* useTranslation, useState, Object.keys */
+  --figma-syntax-variable: #FFFFFF;       /* Default text, variables */
+  --figma-syntax-type: #FEAB78;           /* <boolean>, type annotations */
+  --figma-syntax-constant: #FEAB78;       /* false, true, null */
+  --figma-syntax-operator: #FFFFFF;       /* =, ===, &&, || */
+  --figma-syntax-bracket: #FFFFFF;        /* (), {}, [] */
+  --figma-syntax-property: #FFB7FA;       /* .length, .household, .members */
+  --figma-syntax-parameter: #FFFFFF;      /* Function parameters */
+  --figma-syntax-line-number: rgba(255,255,255,0.5);
+  --figma-syntax-type-hint-bg: rgba(255,255,255,0.05);
+  --figma-syntax-type-hint-text: rgba(255,255,255,0.5);
 }
 
 /* ===========================================================================
