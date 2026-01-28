@@ -382,6 +382,7 @@ pub fn styled_icon(msg_type: MessageType) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serial_test::serial;
 
     #[test]
     fn test_message_type_icons() {
@@ -393,6 +394,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_format_styled_no_color() {
         // When colors are disabled, should just return icon + message
         // SAFETY: These tests run serially and we restore env vars immediately
@@ -404,6 +406,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn test_colors_disabled() {
         // SAFETY: These tests run serially and we restore env vars immediately
         unsafe { std::env::set_var("NO_COLOR", "1") };
