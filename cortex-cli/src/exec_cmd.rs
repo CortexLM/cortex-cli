@@ -1550,8 +1550,17 @@ fn glob_match(pattern: &str, text: &str) -> bool {
         if parts.len() == 2 {
             let prefix = parts[0].trim_end_matches('/');
             let suffix = parts[1].trim_start_matches('/');
-            return (prefix.is_empty() || text.starts_with(prefix))
-                && (suffix.is_empty() || text.ends_with(suffix));
+            let prefix_ok = prefix.is_empty() || text.starts_with(prefix);
+            let suffix_ok = if suffix.is_empty() {
+                true
+            } else if suffix.starts_with('*') {
+                // Handle patterns like **/*.rs - suffix is "*.rs"
+                let ext = &suffix[1..];
+                text.ends_with(ext)
+            } else {
+                text.ends_with(suffix)
+            };
+            return prefix_ok && suffix_ok;
         }
     }
 
