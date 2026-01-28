@@ -202,7 +202,7 @@ export function SystemSpecsDialog(props: SystemSpecsDialogProps) {
             <button
               onClick={props.onClose}
               class="w-8 h-8 flex items-center justify-center rounded-lg transition-colors"
-              style={{ color: "#888" }}
+              style={{ color: "var(--figma-text-inactive)" }}
               onMouseEnter={(e) => e.currentTarget.style.background = "var(--ui-panel-bg-lighter)"}
               onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
             >

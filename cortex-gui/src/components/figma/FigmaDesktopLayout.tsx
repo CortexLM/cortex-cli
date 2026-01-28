@@ -160,7 +160,7 @@ function EmptyExplorer(props: { onOpenFolder: () => void }) {
           "font-family": "'Inter', sans-serif",
           "font-size": "13px",
           "font-weight": "500",
-          color: "#000",
+          color: "var(--figma-text-primary)",
           cursor: "pointer",
         }}
       >

@@ -362,7 +362,7 @@ export const BreakpointWidget: Component<BreakpointWidgetProps> = (props) => {
               "background-color": enabled()
                 ? "var(--vscode-button-background, var(--figma-info))"
                 : "var(--vscode-input-background, var(--figma-bg-hover))",
-              "border-radius": "9px",
+              "border-radius": "var(--figma-radius-full)",
               position: "relative",
               transition: "background-color 0.2s",
               "margin-right": "8px",

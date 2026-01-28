@@ -150,7 +150,7 @@ function ThemeCard(props: ThemeCardProps) {
             "justify-content": "center",
           }}
         >
-          <Icon name="check" style={{ width: "12px", height: "12px", color: "#fff" }} />
+          <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--figma-text-primary)" }} />
         </div>
       </Show>
 

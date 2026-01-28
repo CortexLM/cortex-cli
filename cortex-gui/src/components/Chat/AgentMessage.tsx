@@ -47,7 +47,7 @@ function NeonGridLoader() {
           style={{
             width: "4px",
             height: "4px",
-            "border-radius": "1px",
+            "border-radius": "var(--figma-radius-sm)",
             background: dotColor,
             opacity: "0.4",
             animation: `gridPulse 1.2s ease-in-out infinite`,

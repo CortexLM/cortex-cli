@@ -159,7 +159,7 @@ function Sash(props: SashProps) {
       ? tokens.colors.accent.primary
       : tokens.colors.border.default,
     transition: "background 150ms ease",
-    "border-radius": "1px",
+    "border-radius": "var(--figma-radius-sm)",
   });
 
   return (

@@ -280,7 +280,7 @@ export function DiffViewer(props: DiffViewerProps) {
                   "border-radius": "var(--figma-radius-sm)",
                   border: "none",
                   background: "var(--vscode-chat-linesAddedForeground)",
-                  color: "#000",
+                  color: "var(--figma-text-primary)",
                   cursor: "pointer",
                   "font-size": "var(--vscode-chat-font-size-body-xs)",
                   "font-weight": "500",
@@ -428,7 +428,7 @@ function UnifiedDiffView(props: UnifiedDiffViewProps) {
                         "border-radius": "var(--figma-radius-sm)",
                         border: "none",
                         background: "var(--vscode-chat-linesAddedForeground)",
-                        color: "#000",
+                        color: "var(--figma-text-primary)",
                         cursor: "pointer",
                         "font-size": "10px",
                       }}
@@ -624,7 +624,7 @@ function SplitDiffView(props: SplitDiffViewProps) {
                         "border-radius": "var(--figma-radius-sm)",
                         border: "none",
                         background: "var(--vscode-chat-linesAddedForeground)",
-                        color: "#000",
+                        color: "var(--figma-text-primary)",
                         cursor: "pointer",
                         "font-size": "10px",
                       }}

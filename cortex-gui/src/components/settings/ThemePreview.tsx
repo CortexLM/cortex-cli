@@ -369,7 +369,7 @@ function ThemeCard(props: ThemeCardProps) {
               width: "20px",
               height: "20px",
               background: "var(--jb-btn-primary-bg)",
-              color: "#fff",
+              color: "var(--figma-text-primary)",
               "border-radius": "var(--figma-radius-full)",
               "margin-left": "auto",
             }}>
@@ -392,14 +392,14 @@ function ThemeCard(props: ThemeCardProps) {
           gap: "6px",
           padding: "6px 12px",
           background: "var(--cortex-accent)",
-          color: "#fff",
+          color: "var(--figma-text-primary)",
           "font-size": "12px",
           "font-weight": "500",
         }}>
           <span style={{
             width: "6px",
             height: "6px",
-            background: "#fff",
+            background: "var(--figma-bg-primary)",
             "border-radius": "var(--figma-radius-full)",
             animation: "blink 1s ease-in-out infinite",
           }} />

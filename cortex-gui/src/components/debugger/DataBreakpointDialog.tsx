@@ -195,7 +195,7 @@ export function DataBreakpointDialog(props: DataBreakpointDialogProps) {
             <div style={{
               width: "4px",
               height: "4px",
-              background: "#fff",
+              background: "var(--figma-bg-primary)",
               "border-radius": "var(--figma-radius-full)",
             }} />
           </div>

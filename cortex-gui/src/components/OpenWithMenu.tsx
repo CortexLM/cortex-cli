@@ -506,7 +506,7 @@ export function OpenWithMenu(props: OpenWithMenuProps) {
               }}
             >
               <Show when={rememberChoice()}>
-                <Icon name="check" size={10} style={{ color: "#fff" }} />
+                <Icon name="check" size={10} style={{ color: "var(--figma-text-primary)" }} />
               </Show>
             </span>
 

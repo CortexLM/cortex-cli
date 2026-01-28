@@ -288,7 +288,7 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
                   overflow: "hidden",
                   "text-overflow": "ellipsis",
                   "background-color": tokens.colors.semantic.info,
-                  color: "#fff",
+                  color: "var(--figma-text-primary)",
                   opacity: isUpdating() ? 0.7 : 1,
                   display: "flex",
                   "align-items": "center",
@@ -352,7 +352,7 @@ export const ExtensionCard: Component<ExtensionCardProps> = (props) => {
                 "background-color": confirmingUninstall()
                   ? tokens.colors.semantic.error
                   : tokens.colors.surface.canvas,
-                color: "#fff",
+                color: "var(--figma-text-primary)",
               }}
             >
               {confirmingUninstall() ? "Confirm" : "Uninstall"}

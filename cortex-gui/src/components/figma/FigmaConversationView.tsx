@@ -120,7 +120,7 @@ export const FigmaConversationView: Component<FigmaConversationViewProps> = (pro
     "font-family": "'Inter', sans-serif",
     "font-size": "12px",
     "font-weight": "500",
-    color: "#000",
+    color: "var(--figma-text-primary)",
     cursor: "pointer",
     display: "flex",
     "align-items": "center",

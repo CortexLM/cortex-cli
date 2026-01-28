@@ -594,7 +594,7 @@ export const ShellIntegrationDecorations: Component<ShellIntegrationDecorationsP
                       width: "8px",
                       height: "4px",
                       "background-color": entry.decoration.color,
-                      "border-radius": "1px",
+                      "border-radius": "var(--figma-radius-sm)",
                       cursor: "pointer",
                       "pointer-events": "auto",
                     }}

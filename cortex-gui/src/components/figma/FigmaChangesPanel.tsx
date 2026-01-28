@@ -69,7 +69,7 @@ export const FigmaChangesPanel: Component<FigmaChangesPanelProps> = (props) => {
   const tabCountStyle = (): JSX.CSSProperties => ({
     "font-size": "11px",
     background: "var(--figma-accent-primary)",
-    color: "#000",
+    color: "var(--figma-text-primary)",
     padding: "1px 5px",
     "border-radius": "var(--figma-radius-md)",
     "font-weight": "500",

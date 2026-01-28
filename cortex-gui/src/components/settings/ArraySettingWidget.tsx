@@ -454,7 +454,7 @@ function ArrayItem(props: ArrayItemProps) {
                 border: "none",
                 "border-radius": tokens.radius.sm,
                 cursor: "pointer",
-                color: "#fff",
+                color: "var(--figma-text-primary)",
               }}
               title="Save (Enter)"
             >

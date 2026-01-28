@@ -164,7 +164,7 @@ export function LogpointDialog(props: LogpointDialogProps) {
               width: "4px",
               height: "4px",
               "border-radius": "var(--figma-radius-full)",
-              background: "#fff",
+              background: "var(--figma-bg-primary)",
             }} />
           </div>
           <Text variant="muted" size="xs">

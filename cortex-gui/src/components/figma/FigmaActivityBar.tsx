@@ -187,7 +187,7 @@ const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
     bottom: "6px",
     width: "2px",
     background: "var(--figma-accent-primary, var(--figma-accent-primary))",
-    "border-radius": "1px",
+    "border-radius": "var(--figma-radius-sm)",
     opacity: props.isActive ? "1" : "0",
     transition: "opacity var(--figma-transition-fast, 100ms ease)",
   });
@@ -213,7 +213,7 @@ const ActivityBarButton: Component<ActivityBarButtonProps> = (props) => {
     "font-family": "var(--figma-font-sans, Inter, sans-serif)",
     "font-size": "9px",
     "font-weight": "600",
-    "border-radius": "7px",
+    "border-radius": "var(--figma-radius-md)",
     "line-height": "1",
   });
 

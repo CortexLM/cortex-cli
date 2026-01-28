@@ -1241,7 +1241,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                               background: state.config.sandboxMode === mode.value ? "var(--jb-btn-primary-bg)" : "transparent",
                             }}>
                               <Show when={state.config.sandboxMode === mode.value}>
-                                <Icon name="check" style={{ width: "12px", height: "12px", color: "#fff" }} />
+                                <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--figma-text-primary)" }} />
                               </Show>
                             </div>
                             <div>
@@ -1286,7 +1286,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                               background: state.config.approvalMode === mode.value ? "var(--jb-btn-primary-bg)" : "transparent",
                             }}>
                               <Show when={state.config.approvalMode === mode.value}>
-                                <Icon name="check" style={{ width: "12px", height: "12px", color: "#fff" }} />
+                                <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--figma-text-primary)" }} />
                               </Show>
                             </div>
                             <div>
@@ -1785,7 +1785,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                         background: supermaven.state.enabled ? "var(--jb-btn-primary-bg)" : "transparent",
                       }}>
                         <Show when={supermaven.state.enabled}>
-                          <Icon name="check" style={{ width: "12px", height: "12px", color: "#fff" }} />
+                          <Icon name="check" style={{ width: "12px", height: "12px", color: "var(--figma-text-primary)" }} />
                         </Show>
                       </div>
                       <div style={{ flex: "1" }}>

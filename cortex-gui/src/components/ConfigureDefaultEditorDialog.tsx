@@ -408,7 +408,7 @@ export function ConfigureDefaultEditorDialog(
                                   width: "6px",
                                   height: "6px",
                                   "border-radius": "var(--figma-radius-full)",
-                                  background: "#fff",
+                                  background: "var(--figma-bg-primary)",
                                 }}
                               />
                             </Show>

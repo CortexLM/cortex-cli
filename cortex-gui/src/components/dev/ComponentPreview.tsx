@@ -211,7 +211,7 @@ const SampleAvatar: Component<{
           width: `${size}px`,
           height: `${size}px`,
           background: "linear-gradient(135deg, var(--figma-info), var(--figma-info))",
-          color: "#fff",
+          color: "var(--figma-text-primary)",
           "font-size": `${size / 2.5}px`,
         }}
       >
@@ -254,7 +254,7 @@ const SampleSwitch: Component<{
         <div
           class="absolute top-0.5 w-4 h-4 rounded-full transition-transform"
           style={{
-            background: "#fff",
+            background: "var(--figma-bg-primary)",
             transform: isChecked() ? "translateX(22px)" : "translateX(2px)",
           }}
         />

@@ -529,7 +529,7 @@ function Tab(props: TabProps) {
               "font-size": "10px",
               "font-weight": "600",
               background: decoration().badgeColor,
-              color: "#fff",
+              color: "var(--figma-text-primary)",
               "margin-left": "4px",
               "flex-shrink": "0",
             }}

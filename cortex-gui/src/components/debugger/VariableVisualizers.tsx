@@ -795,7 +795,7 @@ export function ColorVisualizer(props: ColorVisualizerProps): JSX.Element {
 
   const swatchStyle = createMemo((): JSX.CSSProperties => {
     const pc = parsedColor();
-    if (!pc) return { background: "#ccc" };
+    if (!pc) return { background: "var(--figma-text-inactive)" };
     
     const bgColor = pc.a !== undefined
       ? `rgba(${pc.r}, ${pc.g}, ${pc.b}, ${pc.a})`

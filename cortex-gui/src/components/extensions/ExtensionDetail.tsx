@@ -801,7 +801,7 @@ export const ExtensionDetail: Component<ExtensionDetailProps> = (props) => {
                 "max-width": "300px",
                 cursor: isUpdating() ? "not-allowed" : "pointer",
                 "background-color": "var(--info, var(--figma-info))",
-                color: "#fff",
+                color: "var(--figma-text-primary)",
                 opacity: isUpdating() ? 0.7 : 1,
                 transition: "background-color 0.2s ease",
                 display: "flex",

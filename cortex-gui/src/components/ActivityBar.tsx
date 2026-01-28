@@ -230,7 +230,7 @@ function ActivityBarItemComponent(props: ActivityBarItemProps) {
               bottom: "8px",
               width: "2px",
               background: tokens.colors.semantic.primary,
-              "border-radius": "1px",
+              "border-radius": "var(--figma-radius-sm)",
             }}
           />
         </Show>
