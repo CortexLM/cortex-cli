@@ -56,11 +56,11 @@ permissions:
 
 jobs:
   # ==========================================================================
-  # Download artifacts from Release workflow and publish to R2
+  # Download artifacts from Release workflow and publish to R2 (lightweight - 4 vCPU)
   # ==========================================================================
   publish:
     name: Publish to R2
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
 
     steps:
       - uses: actions/checkout@v4

@@ -13,9 +13,10 @@ env:
   PACKAGE_ID: CortexLM.Cortex
 
 jobs:
+  # Lightweight job - 4 vCPU Blacksmith Windows runner
   winget:
     name: Publish to Winget
-    runs-on: windows-latest
+    runs-on: blacksmith-4vcpu-windows-2025
     steps:
       - uses: actions/checkout@v4
 
