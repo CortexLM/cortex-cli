@@ -139,6 +139,8 @@ pub struct AppExitInfo {
     pub conversation_id: Option<ConversationId>,
     /// The reason for exit.
     pub exit_reason: ExitReason,
+    /// Message to print after exit (e.g., logout confirmation).
+    pub exit_message: Option<String>,
 }
 
 impl Default for AppExitInfo {
@@ -146,6 +148,7 @@ impl Default for AppExitInfo {
         Self {
             conversation_id: None,
             exit_reason: ExitReason::Normal,
+            exit_message: None,
         }
     }
 }
@@ -160,6 +163,12 @@ impl AppExitInfo {
     /// Create a new exit info with an exit reason.
     pub fn with_exit_reason(mut self, reason: ExitReason) -> Self {
         self.exit_reason = reason;
+        self
+    }
+
+    /// Create a new exit info with an exit message.
+    pub fn with_exit_message(mut self, message: impl Into<String>) -> Self {
+        self.exit_message = Some(message.into());
         self
     }
 
@@ -463,6 +472,24 @@ impl AppRunner {
 
     /// Run using direct provider mode (new architecture).
     async fn run_direct_provider(self) -> Result<AppExitInfo> {
+        // Trust verification before anything else
+        let workspace = std::env::current_dir()?;
+        if !is_workspace_trusted(&workspace) {
+            use super::trust_screen::{TrustResult, TrustScreen};
+            let mut trust_screen = TrustScreen::new(workspace.clone());
+            match trust_screen.run().await? {
+                TrustResult::Trusted => {
+                    mark_workspace_trusted(&workspace)?;
+                }
+                TrustResult::Rejected => {
+                    return Ok(AppExitInfo {
+                        exit_reason: ExitReason::Normal,
+                        ..Default::default()
+                    });
+                }
+            }
+        }
+
         // Check authentication before starting
         let cortex_home = dirs::home_dir()
             .map(|h| h.join(".cortex"))
@@ -566,13 +593,26 @@ impl AppRunner {
                     }
                 }
                 LoginResult::ContinueWithApiKey => {
-                    tracing::info!("Continuing with API key");
-                    // Also try to load token for API key mode
-                    if let Some(token) = cortex_login::get_auth_token() {
-                        provider_manager.set_auth_token(token);
-                    }
+                    // Show API key setup instructions and exit
+                    println!();
+                    println!("\x1b[1;36m  API Key Authentication\x1b[0m");
+                    println!();
+                    println!("  To use Cortex with an API key, set the environment variable:");
+                    println!();
+                    println!("    \x1b[32mexport CORTEX_API_KEY=ctx-xxxxxxxxxxxxxxxx\x1b[0m");
+                    println!();
+                    println!("  On Windows (PowerShell):");
+                    println!();
+                    println!("    \x1b[32m$env:CORTEX_API_KEY = \"ctx-xxxxxxxxxxxxxxxx\"\x1b[0m");
+                    println!();
+                    println!("  Then run \x1b[1mcortex\x1b[0m again to start.");
+                    println!();
+                    return Ok(AppExitInfo::default().with_exit_reason(ExitReason::Normal));
                 }
                 LoginResult::Exit => {
+                    println!();
+                    println!("\x1b[33m  Login cancelled.\x1b[0m");
+                    println!();
                     return Ok(AppExitInfo::default().with_exit_reason(ExitReason::Normal));
                 }
                 LoginResult::Failed(e) => {
@@ -631,6 +671,36 @@ impl AppRunner {
             .with_model(model.clone())
             .with_provider(provider.clone())
             .with_terminal_size(width, height);
+
+        // Fetch user info from API for welcome screen
+        if let Some(token) = cortex_login::get_auth_token() {
+            if let Ok(client) = cortex_engine::create_default_client() {
+                let resp = client
+                    .get("https://api.cortex.foundation/auth/me")
+                    .bearer_auth(&token)
+                    .send()
+                    .await;
+                if let Ok(resp) = resp {
+                    if resp.status().is_success() {
+                        if let Ok(json) = resp.json::<serde_json::Value>().await {
+                            if let Some(name) = json.get("name").and_then(|v| v.as_str()) {
+                                app_state.user_name = Some(name.to_string());
+                            }
+                            if let Some(email) = json.get("email").and_then(|v| v.as_str()) {
+                                app_state.user_email = Some(email.to_string());
+                            }
+                            if let Some(orgs) = json.get("organizations").and_then(|v| v.as_array()) {
+                                if let Some(first_org) = orgs.first() {
+                                    if let Some(org_name) = first_org.get("org_name").and_then(|v| v.as_str()) {
+                                        app_state.org_name = Some(org_name.to_string());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         // Load session history from Cortex storage
         if let Ok(sessions) = CortexSession::list_recent(50) {
@@ -742,6 +812,9 @@ impl AppRunner {
         // Run the main event loop
         let result = event_loop.run(&mut terminal).await;
 
+        // Capture logout message before cleanup
+        let logout_message = event_loop.app_state.logout_message.take();
+
         // Cleanup
         terminal.show_cursor()?;
         drop(terminal);
@@ -749,10 +822,15 @@ impl AppRunner {
         match result {
             Ok(()) => {
                 tracing::info!("Cortex TUI exited normally");
-                Ok(AppExitInfo {
+                let mut exit_info = AppExitInfo {
                     conversation_id: None, // Cortex sessions use string IDs
                     exit_reason: ExitReason::Normal,
-                })
+                    exit_message: None,
+                };
+                if let Some(msg) = logout_message {
+                    exit_info = exit_info.with_exit_message(msg);
+                }
+                Ok(exit_info)
             }
             Err(e) => {
                 tracing::error!("Cortex TUI error: {}", e);
@@ -854,6 +932,7 @@ impl AppRunner {
                 Ok(AppExitInfo {
                     conversation_id: Some(conversation_id),
                     exit_reason: ExitReason::Normal,
+                    exit_message: None,
                 })
             }
             Err(e) => {
@@ -1082,6 +1161,80 @@ pub async fn resume_cortex(config: Config, session_id: impl Into<String>) -> Res
         .with_cortex_session_id(session_id)
         .run()
         .await
+}
+
+// ============================================================================
+// Trusted Workspaces
+// ============================================================================
+
+/// Check if a workspace is already trusted.
+fn is_workspace_trusted(workspace: &std::path::Path) -> bool {
+    let trusted_file = match dirs::home_dir() {
+        Some(home) => home.join(".cortex").join("trusted_workspaces.json"),
+        None => return false,
+    };
+
+    if !trusted_file.exists() {
+        return false;
+    }
+
+    let content = match std::fs::read_to_string(&trusted_file) {
+        Ok(c) => c,
+        Err(_) => return false,
+    };
+
+    let data: serde_json::Value = match serde_json::from_str(&content) {
+        Ok(d) => d,
+        Err(_) => return false,
+    };
+
+    let workspace_str = workspace.to_string_lossy();
+    if let Some(trusted) = data.get("trusted").and_then(|t| t.as_array()) {
+        return trusted
+            .iter()
+            .filter_map(|v| v.as_str())
+            .any(|path| path == workspace_str);
+    }
+
+    false
+}
+
+/// Mark a workspace as trusted.
+fn mark_workspace_trusted(workspace: &std::path::Path) -> Result<()> {
+    let cortex_dir = dirs::home_dir()
+        .map(|h| h.join(".cortex"))
+        .unwrap_or_else(|| PathBuf::from(".cortex"));
+
+    std::fs::create_dir_all(&cortex_dir)?;
+
+    let trusted_file = cortex_dir.join("trusted_workspaces.json");
+    let mut trusted: Vec<String> = Vec::new();
+
+    if trusted_file.exists() {
+        if let Ok(content) = std::fs::read_to_string(&trusted_file) {
+            if let Ok(data) = serde_json::from_str::<serde_json::Value>(&content) {
+                if let Some(arr) = data.get("trusted").and_then(|t| t.as_array()) {
+                    trusted = arr
+                        .iter()
+                        .filter_map(|v| v.as_str().map(String::from))
+                        .collect();
+                }
+            }
+        }
+    }
+
+    let workspace_str = workspace.to_string_lossy().to_string();
+    if !trusted.contains(&workspace_str) {
+        trusted.push(workspace_str);
+    }
+
+    let data = serde_json::json!({
+        "version": 1,
+        "trusted": trusted
+    });
+
+    std::fs::write(&trusted_file, serde_json::to_string_pretty(&data)?)?;
+    Ok(())
 }
 
 // ============================================================================

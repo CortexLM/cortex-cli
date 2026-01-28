@@ -1701,6 +1701,36 @@ impl EventLoop {
                             crate::interactive::InteractiveResult::Continue => {
                                 // Just re-render
                             }
+                            crate::interactive::InteractiveResult::SwitchTab { direction } => {
+                                // Rebuild settings with new tab
+                                if let Some(state) = self.app_state.get_interactive_state() {
+                                    if !state.tabs.is_empty() {
+                                        let current_tab = state.active_tab;
+                                        let num_tabs = state.tabs.len();
+                                        let new_tab = if direction < 0 {
+                                            if current_tab == 0 { num_tabs - 1 } else { current_tab - 1 }
+                                        } else {
+                                            (current_tab + 1) % num_tabs
+                                        };
+                                        // Rebuild settings with new tab using current snapshot
+                                        let snapshot = crate::interactive::builders::SettingsSnapshot {
+                                            compact_mode: self.app_state.compact_mode,
+                                            sandbox_mode: self.app_state.sandbox_mode,
+                                            streaming_enabled: self.app_state.streaming_enabled,
+                                            sound: self.app_state.sound_enabled,
+                                            thinking_enabled: self.app_state.thinking_budget.is_some(),
+                                            debug_mode: self.app_state.debug_mode,
+                                            ..Default::default()
+                                        };
+                                        let new_state = crate::interactive::builders::build_settings_selector_with_tab(
+                                            snapshot,
+                                            None,
+                                            new_tab,
+                                        );
+                                        self.app_state.enter_interactive_mode(new_state);
+                                    }
+                                }
+                            }
                         }
                     }
                     self.render(terminal)?;
@@ -4931,7 +4961,7 @@ impl EventLoop {
                                 crate::permissions::PermissionMode::Yolo
                             ),
                             sandbox_mode: self.app_state.sandbox_mode,
-                            streaming_enabled: true,
+                            streaming_enabled: self.app_state.streaming_enabled,
                             auto_scroll: self.app_state.auto_scroll_enabled,
                             sound: self.app_state.sound_enabled,
                             // AI
@@ -6089,8 +6119,9 @@ impl EventLoop {
         // may have stored them in encrypted file when keyring was unavailable
         match logout_with_fallback(&cortex_home) {
             Ok(true) => {
-                self.add_system_message("Successfully logged out. Credentials have been removed.");
-                self.app_state.toasts.success("Logged out successfully");
+                // Exit the application - message will be printed after TUI closes
+                self.app_state.logout_message = Some("Successfully logged out from your Cortex Foundation account.".to_string());
+                self.app_state.set_quit();
             }
             Ok(false) => {
                 self.add_system_message("No credentials found. You are not logged in.");
@@ -7137,7 +7168,7 @@ impl EventLoop {
                 crate::permissions::PermissionMode::Yolo
             ),
             sandbox_mode: self.app_state.sandbox_mode,
-            streaming_enabled: true,
+            streaming_enabled: self.app_state.streaming_enabled,
             auto_scroll: self.app_state.auto_scroll_enabled,
             sound: self.app_state.sound_enabled,
             thinking_enabled: self.app_state.thinking_budget.is_some(),
@@ -7397,6 +7428,9 @@ impl EventLoop {
                     }
                     "sound" => {
                         self.app_state.sound_enabled = !self.app_state.sound_enabled;
+                    }
+                    "streaming" => {
+                        self.app_state.streaming_enabled = !self.app_state.streaming_enabled;
                     }
                     // AI
                     "thinking" => {
@@ -7752,6 +7786,29 @@ impl EventLoop {
                                 }
                             }
                             _ => {}
+                        }
+                    }
+                    action if action.starts_with("switch_tab:") => {
+                        // Handle tab switching for settings
+                        if let Some(tab_str) = action.strip_prefix("switch_tab:") {
+                            if let Ok(new_tab) = tab_str.parse::<usize>() {
+                                let snapshot = crate::interactive::builders::SettingsSnapshot {
+                                    compact_mode: self.app_state.compact_mode,
+                                    sandbox_mode: self.app_state.sandbox_mode,
+                                    streaming_enabled: self.app_state.streaming_enabled,
+                                    sound: self.app_state.sound_enabled,
+                                    thinking_enabled: self.app_state.thinking_budget.is_some(),
+                                    debug_mode: self.app_state.debug_mode,
+                                    ..Default::default()
+                                };
+                                let new_state = crate::interactive::builders::build_settings_selector_with_tab(
+                                    snapshot,
+                                    None,
+                                    new_tab,
+                                );
+                                self.app_state.enter_interactive_mode(new_state);
+                                return true;
+                            }
                         }
                     }
                     _ => {
@@ -9384,9 +9441,15 @@ impl EventLoop {
                 else if self.app_state.is_interactive_mode()
                     && let Some(state) = self.app_state.get_interactive_state_mut()
                 {
-                    // Hit test using stored click zones
+                    // Hit test tabs first
+                    let tab_hit = state.hit_test_tab(x, y);
+                    let tab_changed = state.set_tab_hover(tab_hit);
+                    
+                    // Hit test items
                     let hit_idx = state.hit_test(x, y);
-                    if state.set_hover(hit_idx) {
+                    let item_changed = state.set_hover(hit_idx);
+                    
+                    if tab_changed || item_changed {
                         // Hover state changed, re-render
                         self.render(terminal)?;
                     }
@@ -9503,6 +9566,19 @@ impl EventLoop {
         let Some(state) = self.app_state.get_interactive_state_mut() else {
             return None;
         };
+
+        // Check if click is on a tab first
+        if let Some(tab_idx) = state.hit_test_tab(x, y) {
+            if tab_idx != state.active_tab {
+                // Return a special action to switch tabs
+                return Some((
+                    crate::interactive::InteractiveAction::Custom(format!("switch_tab:{}", tab_idx)),
+                    String::new(),
+                    Vec::new(),
+                ));
+            }
+            return None;
+        }
 
         // Hit test using stored click zones
         let Some(idx) = state.hit_test(x, y) else {

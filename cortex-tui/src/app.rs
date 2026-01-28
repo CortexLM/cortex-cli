@@ -671,6 +671,8 @@ pub struct AppState {
     pub auto_scroll_enabled: bool,
     /// Sound notifications enabled
     pub sound_enabled: bool,
+    /// Text streaming animation enabled
+    pub streaming_enabled: bool,
     /// Context-aware mode (include open files)
     pub context_aware_enabled: bool,
     /// Add as co-author on commits
@@ -698,6 +700,14 @@ pub struct AppState {
     pub agent_creation_mode: Option<String>,
     /// Agent creation configuration in progress
     pub agent_creation_config: Option<crate::interactive::builders::NewAgentConfig>,
+    /// Message to display after logout (printed after TUI closes)
+    pub logout_message: Option<String>,
+    /// User name for welcome screen
+    pub user_name: Option<String>,
+    /// User email for welcome screen
+    pub user_email: Option<String>,
+    /// Organization name for welcome screen
+    pub org_name: Option<String>,
 }
 
 impl AppState {
@@ -775,6 +785,7 @@ impl AppState {
             syntax_highlight_enabled: true,
             auto_scroll_enabled: true,
             sound_enabled: false,
+            streaming_enabled: false,
             context_aware_enabled: true,
             co_author_enabled: true,
             auto_commit_enabled: false,
@@ -789,6 +800,10 @@ impl AppState {
             agent_creation_location: None,
             agent_creation_mode: None,
             agent_creation_config: None,
+            logout_message: None,
+            user_name: None,
+            user_email: None,
+            org_name: None,
         }
     }
 
@@ -840,8 +855,12 @@ impl AppState {
     /// Start streaming a response
     pub fn start_streaming(&mut self, tool: Option<String>) {
         self.streaming.start(tool);
-        // Use dynamic typewriter that adapts to stream speed
-        self.typewriter = Some(Typewriter::dynamic(String::new(), 500.0));
+        // Use typewriter only if streaming animation is enabled
+        if self.streaming_enabled {
+            self.typewriter = Some(Typewriter::dynamic(String::new(), 500.0));
+        } else {
+            self.typewriter = None;
+        }
     }
 
     /// Stop streaming

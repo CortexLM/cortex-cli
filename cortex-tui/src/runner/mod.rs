@@ -49,9 +49,13 @@ pub mod event_loop;
 pub mod handlers;
 pub mod login_screen;
 pub mod terminal;
+pub mod trust_screen;
 
 // App runner exports
 pub use app_runner::{AppExitInfo, AppRunner, ExitReason, resume, run, run_demo};
+
+// Trust screen exports
+pub use trust_screen::{TrustResult, TrustScreen};
 
 // Card handler exports
 pub use card_handler::CardHandler;

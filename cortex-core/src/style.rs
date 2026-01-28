@@ -47,8 +47,8 @@ pub const SURFACE_3: Color = Color::Rgb(51, 78, 104); // #334E68
 // TEXT COLORS - Cyan-tinted text
 // ============================================================
 
-/// Primary text - bright cyan-white
-pub const TEXT: Color = Color::Rgb(224, 251, 252); // #E0FBFC
+/// Primary text - white
+pub const TEXT: Color = Color::Rgb(255, 255, 255); // #FFFFFF
 
 /// Dimmed text - secondary text color
 pub const TEXT_DIM: Color = Color::Rgb(130, 154, 177); // #829AB1

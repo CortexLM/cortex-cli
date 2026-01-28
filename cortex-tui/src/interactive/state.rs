@@ -151,6 +151,24 @@ impl InlineFormState {
     }
 }
 
+/// A tab/page for navigation.
+#[derive(Debug, Clone)]
+pub struct NavTab {
+    /// Tab identifier.
+    pub id: String,
+    /// Tab label.
+    pub label: String,
+}
+
+impl NavTab {
+    pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+        }
+    }
+}
+
 /// State for interactive selection mode.
 #[derive(Debug, Clone)]
 pub struct InteractiveState {
@@ -184,6 +202,14 @@ pub struct InteractiveState {
     pub hovered: Option<usize>,
     /// Stored click zones for hit testing (calculated during render).
     pub click_zones: Vec<(ratatui::layout::Rect, usize)>,
+    /// Navigation tabs (optional).
+    pub tabs: Vec<NavTab>,
+    /// Currently active tab index.
+    pub active_tab: usize,
+    /// Currently hovered tab index (from mouse).
+    pub hovered_tab: Option<usize>,
+    /// Click zones for tabs (calculated during render).
+    pub tab_click_zones: Vec<(ratatui::layout::Rect, usize)>,
 }
 
 impl InteractiveState {
@@ -210,7 +236,44 @@ impl InteractiveState {
             inline_form: None,
             hovered: None,
             click_zones: Vec::new(),
+            tabs: Vec::new(),
+            active_tab: 0,
+            hovered_tab: None,
+            tab_click_zones: Vec::new(),
         }
+    }
+
+    /// Set navigation tabs.
+    pub fn with_tabs(mut self, tabs: Vec<NavTab>) -> Self {
+        self.tabs = tabs;
+        self
+    }
+
+    /// Switch to next tab.
+    pub fn next_tab(&mut self) {
+        if !self.tabs.is_empty() {
+            self.active_tab = (self.active_tab + 1) % self.tabs.len();
+            self.selected = 0;
+            self.scroll_offset = 0;
+        }
+    }
+
+    /// Switch to previous tab.
+    pub fn prev_tab(&mut self) {
+        if !self.tabs.is_empty() {
+            if self.active_tab == 0 {
+                self.active_tab = self.tabs.len() - 1;
+            } else {
+                self.active_tab -= 1;
+            }
+            self.selected = 0;
+            self.scroll_offset = 0;
+        }
+    }
+
+    /// Get active tab id.
+    pub fn active_tab_id(&self) -> Option<&str> {
+        self.tabs.get(self.active_tab).map(|t| t.id.as_str())
     }
 
     /// Check if inline form is active.
@@ -465,6 +528,25 @@ impl InteractiveState {
         }
         false
     }
+
+    /// Hit test a screen position against tab click zones.
+    /// Returns the tab index at that position.
+    pub fn hit_test_tab(&self, x: u16, y: u16) -> Option<usize> {
+        for (rect, tab_idx) in &self.tab_click_zones {
+            if x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height {
+                return Some(*tab_idx);
+            }
+        }
+        None
+    }
+
+    /// Set hover state for tabs.
+    /// Returns true if the hover state changed.
+    pub fn set_tab_hover(&mut self, tab_idx: Option<usize>) -> bool {
+        let old_hover = self.hovered_tab;
+        self.hovered_tab = tab_idx;
+        old_hover != self.hovered_tab
+    }
 }
 
 /// A single item in the interactive list.
@@ -617,6 +699,8 @@ pub enum InteractiveResult {
     Cancelled,
     /// Continue (no action yet).
     Continue,
+    /// Switch tab (direction: -1 for prev, 1 for next).
+    SwitchTab { direction: i32 },
 }
 
 #[cfg(test)]

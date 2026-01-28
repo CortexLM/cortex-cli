@@ -1,6 +1,6 @@
 //! Builder for settings selection with categories.
 
-use crate::interactive::state::{InteractiveAction, InteractiveItem, InteractiveState};
+use crate::interactive::state::{InteractiveAction, InteractiveItem, InteractiveState, NavTab};
 
 /// Setting category for grouping
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -201,24 +201,47 @@ pub struct SettingsSnapshot {
     pub analytics: bool,
 }
 
-/// Build an interactive state for settings selection.
+/// Tab pages for settings (max 3 categories per page)
+const TABS: &[(&str, &str, &[SettingCategory])] = &[
+    ("general", "General", &[SettingCategory::Display, SettingCategory::Behavior]),
+    ("ai", "AI & Git", &[SettingCategory::AI, SettingCategory::Git]),
+    ("cloud", "Cloud", &[SettingCategory::Cloud, SettingCategory::Privacy]),
+];
+
+/// Build an interactive state for settings selection with tabbed navigation.
 ///
 /// # Arguments
 /// * `snapshot` - Current settings values
 /// * `terminal_height` - Optional terminal height for dynamic max_visible calculation.
-///   If None, defaults to showing all items (clamped to reasonable bounds).
+/// * `active_tab` - Which tab to show (0, 1, or 2)
 pub fn build_settings_selector(
     snapshot: SettingsSnapshot,
     terminal_height: Option<u16>,
 ) -> InteractiveState {
+    build_settings_selector_with_tab(snapshot, terminal_height, 0)
+}
+
+/// Build settings selector with specific tab active.
+pub fn build_settings_selector_with_tab(
+    snapshot: SettingsSnapshot,
+    terminal_height: Option<u16>,
+    active_tab: usize,
+) -> InteractiveState {
+    let active_tab = active_tab.min(TABS.len() - 1);
+    let (_, _, categories) = TABS[active_tab];
+    
     let mut items = Vec::new();
     let mut current_category: Option<SettingCategory> = None;
 
     for setting in SETTINGS {
+        // Only include settings from active tab's categories
+        if !categories.contains(&setting.category) {
+            continue;
+        }
+
         // Add category separator if category changed
         if current_category != Some(setting.category) {
             current_category = Some(setting.category);
-            // Add separator item (disabled, acts as category header)
             let sep = InteractiveItem::new(
                 format!("__cat_{}", setting.category.label()),
                 setting.category.label().to_string(),
@@ -268,25 +291,28 @@ pub fn build_settings_selector(
         items.push(item);
     }
 
-    // Calculate max_visible dynamically based on terminal height
-    // Reserve space for: title (1), hints (1), borders (2), and some padding (2)
+    // Build tabs
+    let tabs: Vec<NavTab> = TABS
+        .iter()
+        .map(|(id, label, _)| NavTab::new(*id, *label))
+        .collect();
+
+    // Calculate max_visible dynamically
     const UI_CHROME_HEIGHT: u16 = 6;
     let total_items = items.len();
     let max_visible = match terminal_height {
         Some(height) => {
-            // Calculate available space for items
             let available = height.saturating_sub(UI_CHROME_HEIGHT) as usize;
-            // Ensure we show at least 8 items but no more than total items
             available.clamp(8, total_items)
         }
-        None => {
-            // Default: show all items (up to reasonable maximum)
-            total_items.min(40)
-        }
+        None => total_items.min(40),
     };
 
-    InteractiveState::new("Settings", items, InteractiveAction::ToggleSetting)
+    let mut state = InteractiveState::new("Settings", items, InteractiveAction::ToggleSetting)
         .with_max_visible(max_visible)
+        .with_tabs(tabs);
+    state.active_tab = active_tab;
+    state
 }
 
 #[cfg(test)]

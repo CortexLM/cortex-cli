@@ -68,6 +68,14 @@ pub fn handle_interactive_key(state: &mut InteractiveState, key: KeyEvent) -> In
             InteractiveResult::Continue
         }
 
+        // Tab navigation (Left/Right)
+        KeyCode::Left if !state.tabs.is_empty() => {
+            InteractiveResult::SwitchTab { direction: -1 }
+        }
+        KeyCode::Right if !state.tabs.is_empty() => {
+            InteractiveResult::SwitchTab { direction: 1 }
+        }
+
         // Selection
         KeyCode::Enter => {
             if let Some(item) = state.selected_item() {

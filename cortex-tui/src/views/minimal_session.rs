@@ -18,6 +18,7 @@ use ratatui::widgets::{
 };
 
 use cortex_core::widgets::{Brain, Message, MessageRole};
+use cortex_tui_components::welcome_card::{InfoCard, InfoCardPair, ToLines, WelcomeCard};
 
 use crate::app::{AppState, SubagentDisplayStatus, SubagentTaskDisplay};
 use crate::ui::colors::AdaptiveColors;
@@ -304,8 +305,14 @@ impl<'a> MinimalSessionView<'a> {
             ToolStatus::Failed => ("●".to_string(), self.colors.error),
         };
 
-        // Line 1: ◐ ToolName summary_args
+        // Line 1: ◐ ToolName summary_args (truncate summary to avoid overflow)
         let summary = crate::views::tool_call::format_tool_summary(&call.name, &call.arguments);
+        let max_summary = 60_usize.saturating_sub(call.name.len());
+        let summary_truncated = if summary.len() > max_summary {
+            format!("{}...", &summary.chars().take(max_summary.saturating_sub(3)).collect::<String>())
+        } else {
+            summary
+        };
         lines.push(Line::from(vec![
             Span::styled(dot, Style::default().fg(dot_color)),
             Span::raw(" "),
@@ -316,7 +323,7 @@ impl<'a> MinimalSessionView<'a> {
                     .add_modifier(Modifier::BOLD),
             ),
             Span::raw(" "),
-            Span::styled(summary, Style::default().fg(self.colors.text_dim)),
+            Span::styled(summary_truncated, Style::default().fg(self.colors.text_dim)),
         ]));
 
         // Live output lines (for Running status with output)
@@ -335,16 +342,21 @@ impl<'a> MinimalSessionView<'a> {
             }
         }
 
-        // Result summary line (if completed/failed)
+        // Result summary line (if completed/failed) - truncate to avoid overflow
         if let Some(ref result) = call.result {
             let result_color = if result.success {
                 self.colors.text_dim
             } else {
                 self.colors.error
             };
+            let summary_truncated = if result.summary.len() > 70 {
+                format!("{}...", &result.summary.chars().take(67).collect::<String>())
+            } else {
+                result.summary.clone()
+            };
             lines.push(Line::from(vec![
                 Span::raw("  ⎿ "),
-                Span::styled(result.summary.clone(), Style::default().fg(result_color)),
+                Span::styled(summary_truncated, Style::default().fg(result_color)),
             ]));
 
             // If error and not collapsed, show full error
@@ -464,9 +476,11 @@ impl<'a> MinimalSessionView<'a> {
                 ]));
             }
         } else {
-            // No todos yet - show current activity with ⎿
+            // No todos yet - show current activity with ⎿ (truncate if too long)
             let activity = if task.current_activity.is_empty() {
                 "Initializing...".to_string()
+            } else if task.current_activity.len() > 70 {
+                format!("{}...", &task.current_activity.chars().take(67).collect::<String>())
             } else {
                 task.current_activity.clone()
             };
@@ -480,19 +494,172 @@ impl<'a> MinimalSessionView<'a> {
         lines
     }
 
-    /// Renders the chat history area with scroll support.
-    fn render_chat_history(&self, area: Rect, buf: &mut Buffer) {
+    /// Renders the chat area with welcome cards as part of scrollable content.
+    fn render_chat_with_welcome(&self, area: Rect, buf: &mut Buffer) {
         if area.is_empty() {
             return;
         }
 
-        // If no messages and not streaming, show the animated MOTD
-        if self.app_state.messages.is_empty() && !self.app_state.streaming.is_streaming {
-            self.render_motd(area, buf);
+        // Welcome card heights: 1 (top margin) + 11 (welcome card) + 1 (gap) + 5 (info cards) = 18
+        let welcome_height = 18_u16;
+        
+        // Calculate total content height: welcome cards + messages
+        let has_messages = !self.app_state.messages.is_empty() || self.app_state.streaming.is_streaming;
+        
+        if !has_messages {
+            // Only welcome cards, render them at top with 1 line margin
+            let welcome_area = Rect::new(area.x, area.y + 1, area.width, welcome_height.min(area.height.saturating_sub(1)));
+            self.render_motd(welcome_area, buf);
             return;
         }
 
+        // We have messages - render welcome cards first, then messages below
+        // For now, render welcome cards at top, messages below
+        // TODO: implement proper scrolling through welcome + messages
+        
+        let scroll_offset = self.app_state.chat_scroll;
+        
+        // If scrolled past welcome cards, only show messages
+        if scroll_offset > 0 {
+            // Render only messages (welcome cards scrolled out of view)
+            self.render_messages_only(area, buf);
+        } else {
+            // Show welcome cards at top, messages below
+            let welcome_area = Rect::new(area.x, area.y + 1, area.width, welcome_height.min(area.height.saturating_sub(1)));
+            self.render_motd(welcome_area, buf);
+            
+            // Render messages below welcome cards
+            let messages_y = area.y + 1 + welcome_height + 1; // 1 margin + welcome + 1 gap
+            if messages_y < area.y + area.height {
+                let messages_area = Rect::new(
+                    area.x,
+                    messages_y,
+                    area.width,
+                    area.height.saturating_sub(welcome_height + 2),
+                );
+                self.render_messages_only(messages_area, buf);
+            }
+        }
+    }
+
+    /// Renders all scrollable content (welcome cards + messages) as unified lines.
+    /// Returns the actual content height rendered (for dynamic input positioning).
+    fn render_scrollable_content(&self, area: Rect, buf: &mut Buffer, _welcome_height: u16) -> u16 {
+        if area.is_empty() || area.height == 0 {
+            return 0;
+        }
+
         let mut all_lines: Vec<Line<'static>> = Vec::new();
+
+        // 1. Generate welcome card lines (same visual style as render_motd)
+        all_lines.extend(self.generate_welcome_lines(area.width));
+        
+        // 2. Gap after welcome
+        all_lines.push(Line::from(""));
+        all_lines.push(Line::from(""));
+
+        // 3. Generate message lines
+        all_lines.extend(self.generate_message_lines(area.width));
+
+        let total_lines = all_lines.len();
+        let visible_lines = area.height as usize;
+
+        // Calculate scroll bounds
+        let max_scroll = total_lines.saturating_sub(visible_lines);
+        let scroll_offset = self.app_state.chat_scroll.min(max_scroll);
+
+        // Calculate visible window
+        let start = if total_lines > visible_lines {
+            total_lines - visible_lines - scroll_offset
+        } else {
+            0
+        };
+        let end = (start + visible_lines).min(total_lines);
+
+        // Render the visible portion
+        let visible: Vec<Line<'static>> = all_lines[start..end].to_vec();
+        let paragraph = Paragraph::new(visible);
+        paragraph.render(area, buf);
+
+        // Render scrollbar if needed
+        if total_lines > visible_lines {
+            self.render_scrollbar(area, buf, total_lines, scroll_offset, max_scroll, visible_lines);
+        }
+
+        // Render "go to bottom" indicator if not at bottom
+        if !self.app_state.is_chat_at_bottom() && total_lines > visible_lines {
+            self.render_scroll_to_bottom_hint(area, buf);
+        }
+
+        // Return actual content height (capped at area height)
+        (total_lines as u16).min(area.height)
+    }
+
+    /// Generates welcome card as styled lines using TUI components.
+    fn generate_welcome_lines(&self, width: u16) -> Vec<Line<'static>> {
+        let mut lines: Vec<Line<'static>> = Vec::new();
+
+        // Get user info
+        let user_name = self.app_state.user_name.as_deref().unwrap_or("User");
+        let org_name = self.app_state.org_name.as_deref().unwrap_or("Personal");
+        let cwd = std::env::current_dir()
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|_| "~/".to_string());
+
+        // Create welcome card using component
+        let welcome_card = WelcomeCard::new()
+            .user_name(user_name)
+            .subtitle("Your AI-powered coding assistant.")
+            .version(VERSION)
+            .tips(&[
+                "Send /help for available commands.",
+                "Use Tab for autocomplete. Press Esc to cancel.",
+            ])
+            .accent_color(self.colors.accent)
+            .text_color(self.colors.text)
+            .dim_color(self.colors.text_dim)
+            .border_color(self.colors.accent);
+
+        // Generate lines from welcome card
+        lines.extend(welcome_card.to_lines(width));
+
+        // Gap between cards
+        lines.push(Line::from(""));
+
+        // Create info cards using components
+        let left_card = InfoCard::new()
+            .add("Directory", &cwd)
+            .add("Org", org_name)
+            .dim_color(self.colors.text_dim)
+            .text_color(self.colors.text)
+            .border_color(self.colors.accent);
+
+        let right_card = InfoCard::new()
+            .add("Plan", "Pro")
+            .add("", "")
+            .dim_color(self.colors.text_dim)
+            .text_color(self.colors.text)
+            .border_color(self.colors.accent);
+
+        let info_cards = InfoCardPair::new(left_card, right_card)
+            .gap(2)
+            .right_width(25);
+
+        // Generate lines from info cards
+        lines.extend(info_cards.to_lines(width));
+
+        lines
+    }
+
+    /// Generates message lines for scrollable content.
+    fn generate_message_lines(&self, width: u16) -> Vec<Line<'static>> {
+        let mut all_lines: Vec<Line<'static>> = Vec::new();
+        
+        if self.app_state.messages.is_empty() 
+            && !self.app_state.streaming.is_streaming 
+            && self.app_state.content_segments.is_empty() {
+            return all_lines;
+        }
 
         // Determine what content we have for display
         let has_tool_calls = !self.app_state.tool_calls.is_empty();
@@ -505,9 +672,7 @@ impl<'a> MinimalSessionView<'a> {
             .unwrap_or(false);
 
         // If we have content segments, skip the last assistant message (it's in the segments)
-        // Content segments replace the last assistant message rendering when present
         let messages_to_render = if has_content_segments && last_is_assistant {
-            // Skip the last message if it's an assistant message and we have segments
             let len = self.app_state.messages.len();
             &self.app_state.messages[..len.saturating_sub(1)]
         } else {
@@ -515,10 +680,10 @@ impl<'a> MinimalSessionView<'a> {
         };
 
         for msg in messages_to_render.iter() {
-            all_lines.extend(self.render_message(msg, area.width));
+            all_lines.extend(self.render_message(msg, width));
         }
 
-        // Get streaming content if any (for live streaming display)
+        // Get streaming content if any
         let streaming_content = if self.app_state.streaming.is_streaming {
             self.app_state
                 .typewriter
@@ -529,86 +694,70 @@ impl<'a> MinimalSessionView<'a> {
             None
         };
 
-        // Render interleaved content using segments timeline
-        // This properly interleaves text and tool calls in arrival order
-        // IMPORTANT: Use content_segments even during streaming to preserve correct order
-        //
-        // The ordering logic is simple:
-        // 1. If we have content_segments, use them (sorted by sequence) - this ensures correct order
-        // 2. Only the pending_text_segment (not yet committed) gets the streaming cursor
-        // 3. Finalized text segments use render_text_content (no cursor)
+        // Render content segments (interleaved text and tool calls)
         if has_content_segments {
-            // Sort segments by sequence to ensure correct order
             let mut sorted_segments: Vec<_> = self.app_state.content_segments.iter().collect();
             sorted_segments.sort_by_key(|s| s.sequence());
 
             for segment in sorted_segments {
                 match segment {
                     ContentSegment::Text { content, .. } => {
-                        // Render finalized text segment (no cursor)
-                        all_lines.extend(self.render_text_content(content, area.width));
+                        all_lines.extend(self.render_text_content(content, width));
                     }
                     ContentSegment::ToolCall { tool_call_id, .. } => {
-                        // Find and render the corresponding tool call
-                        if let Some(call) = self
-                            .app_state
-                            .tool_calls
-                            .iter()
-                            .find(|c| &c.id == tool_call_id)
-                        {
+                        if let Some(call) = self.app_state.tool_calls.iter().find(|c| &c.id == tool_call_id) {
                             all_lines.extend(self.render_tool_call(call));
                         }
                     }
                 }
             }
 
-            // If still streaming, also render the pending text that hasn't been segmented yet
-            // This is the text that arrived after the last tool call - show with cursor
             if self.app_state.streaming.is_streaming {
                 let pending_text = &self.app_state.pending_text_segment;
                 if !pending_text.is_empty() {
-                    all_lines.extend(self.render_streaming_content(pending_text, area.width));
+                    all_lines.extend(self.render_streaming_content(pending_text, width));
                 }
             }
         } else if has_tool_calls {
-            // No content segments but have tool calls
-            // This is a fallback case that shouldn't normally happen since add_tool_call()
-            // always creates content segments. But handle it gracefully.
-            //
-            // Use consistent ordering: always sort tool calls by sequence (arrival order)
-            // and render them after any streaming content
             let mut sorted_calls: Vec<_> = self.app_state.tool_calls.iter().collect();
             sorted_calls.sort_by_key(|c| c.sequence);
 
-            // Render any streaming content first (with cursor)
             if let Some(ref content) = streaming_content {
-                all_lines.extend(self.render_streaming_content(content, area.width));
+                all_lines.extend(self.render_streaming_content(content, width));
             }
 
-            // Then render tool calls in arrival order
             for call in &sorted_calls {
                 all_lines.extend(self.render_tool_call(call));
             }
         } else if let Some(ref content) = streaming_content {
-            // No tool calls - just render streaming content with cursor
-            all_lines.extend(self.render_streaming_content(content, area.width));
+            all_lines.extend(self.render_streaming_content(content, width));
         }
 
-        // Render active subagents (always visible when running)
-        // Note: No "Subagents" header - todos are displayed directly
+        // Render active subagents
         for task in &self.app_state.active_subagents {
             all_lines.extend(self.render_subagent(task));
         }
 
+        all_lines
+    }
+
+    /// Renders only the chat messages (no welcome cards) - legacy function for compatibility.
+    fn render_messages_only(&self, area: Rect, buf: &mut Buffer) {
+        if area.is_empty() || area.height == 0 {
+            return;
+        }
+
+        let all_lines = self.generate_message_lines(area.width);
         let total_lines = all_lines.len();
         let visible_lines = area.height as usize;
 
-        // Calculate scroll bounds
-        // chat_scroll = 0 means at bottom, higher values = scrolled up
+        if total_lines == 0 {
+            return;
+        }
+
         let max_scroll = total_lines.saturating_sub(visible_lines);
         let scroll_offset = self.app_state.chat_scroll.min(max_scroll);
 
-        // Calculate visible window
         let start = if total_lines > visible_lines {
             total_lines - visible_lines - scroll_offset
         } else {
@@ -786,6 +935,8 @@ impl<'a> MinimalSessionView<'a> {
                 .as_deref()
                 .unwrap_or("tool");
             format!("Executing {}", tool_name)
+        } else if self.app_state.streaming.thinking && self.app_state.thinking_budget.is_some() {
+            "Thinking".to_string()
         } else if self.app_state.streaming.is_streaming {
             "Working".to_string()
         } else {
@@ -891,59 +1042,120 @@ impl<'a> MinimalSessionView<'a> {
         }
     }
 
-    /// Renders the MOTD (Message of the Day) with animated brain.
-    ///
-    /// Layout: Brain on left, welcome text on right, both centered in available space.
-    /// Disappears when user sends first message.
-    fn render_motd(&self, area: Rect, buf: &mut Buffer) {
-        let brain_width = Brain::width();
-        let brain_height = Brain::height();
-        let brain_text_gap = 6_u16; // Gap between brain and welcome text
-        let text_width = 30_u16; // Approximate width of welcome text
+    /// Calculates the height needed to render all messages.
+    fn calculate_messages_height(&self, width: u16) -> u16 {
+        let mut total_lines = 0_usize;
+        
+        for msg in &self.app_state.messages {
+            let lines = self.render_message(msg, width);
+            total_lines += lines.len();
+        }
+        
+        // Add content segments
+        for segment in &self.app_state.content_segments {
+            if let ContentSegment::Text { content, .. } = segment {
+                total_lines += (content.len() / 80) + 2;
+            }
+        }
+        
+        // Add pending streaming text
+        if !self.app_state.pending_text_segment.is_empty() {
+            total_lines += (self.app_state.pending_text_segment.len() / 80) + 2;
+        }
+        
+        total_lines as u16
+    }
 
-        // Total content dimensions
-        let total_content_width = brain_width + brain_text_gap + text_width;
-        let content_height = brain_height.max(11); // 11 lines of text
+    /// Renders the MOTD (Message of the Day) with cards layout.
+    ///
+    /// Layout: Main card with mascot + welcome, then two info cards below.
+    fn render_motd(&self, area: Rect, buf: &mut Buffer) {
+        let card_width = 79_u16.min(area.width.saturating_sub(2));
+        let welcome_card_height = 11_u16;
+        let info_cards_height = 4_u16; // 2 items + 2 borders
+        let gap = 1_u16;
+        let total_height = welcome_card_height + gap + info_cards_height;
 
         // Ensure we have enough space
-        if area.width < total_content_width + 4 || area.height < content_height {
-            // Fallback: just render welcome text centered if not enough space
+        if area.width < 40 || area.height < total_height {
             self.render_welcome_text_centered(area, buf);
             return;
         }
 
-        // Calculate centered position (both horizontally and vertically)
-        let x_offset = area.width.saturating_sub(total_content_width) / 2;
-        let y_offset = area.height.saturating_sub(content_height) / 2;
+        // Center horizontally, start 1 line from top
+        let x_offset = area.width.saturating_sub(card_width) / 2;
+        let y_start = 1_u16; // Start 1 line below the top
 
-        // Brain area (left side, centered)
-        let brain_area = Rect::new(
+        // Welcome card area
+        let welcome_area = Rect::new(
             area.x + x_offset,
-            area.y + y_offset,
-            brain_width,
-            brain_height,
+            area.y + y_start,
+            card_width,
+            welcome_card_height,
         );
 
-        // Render animated brain with radial pulsation
-        let brain = Brain::new()
-            .with_frame(self.app_state.brain_frame)
-            .with_intensity(1.0);
-        brain.render(brain_area, buf);
+        // Get user info from app_state
+        let user_name = self.app_state.user_name.as_deref().unwrap_or("User");
 
-        // Welcome text area (right of brain with gap, vertically centered with brain)
-        let text_x = area.x + x_offset + brain_width + brain_text_gap;
-        let text_area = Rect::new(text_x, area.y + y_offset, text_width, content_height);
+        // Render welcome card using the component with accent color for borders
+        let welcome_card = WelcomeCard::new()
+            .user_name(user_name)
+            .subtitle("Your AI-powered coding assistant.")
+            .version(VERSION)
+            .tips(&[
+                "Send /help for available commands.",
+                "Use Tab for autocomplete. Press Esc to cancel.",
+            ])
+            .accent_color(self.colors.accent)
+            .text_color(self.colors.text)
+            .dim_color(self.colors.text_dim)
+            .border_color(self.colors.accent);
 
-        self.render_welcome_text(text_area, buf);
+        welcome_card.render(welcome_area, buf);
+
+        // Info cards area (below welcome card)
+        let info_area = Rect::new(
+            area.x + x_offset,
+            area.y + y_start + welcome_card_height + gap,
+            card_width,
+            info_cards_height,
+        );
+
+        // Get info from app_state
+        let user_email = self.app_state.user_email.as_deref().unwrap_or("user@cortex.ai");
+        let org_name = self.app_state.org_name.as_deref().unwrap_or("Personal");
+        let cwd = std::env::current_dir()
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|_| "~/".to_string());
+
+        // Left card: Directory, Org
+        let left_card = InfoCard::new()
+            .add("Directory", &cwd)
+            .add("Org", org_name)
+            .dim_color(self.colors.text_dim)
+            .text_color(self.colors.text)
+            .border_color(self.colors.accent);
+
+        // Right card: Plan only (Model removed)
+        let right_card = InfoCard::new()
+            .add("Plan", "Pro")
+            .dim_color(self.colors.text_dim)
+            .text_color(self.colors.text)
+            .border_color(self.colors.accent);
+
+        // Render info cards side by side
+        InfoCardPair::new(left_card, right_card)
+            .gap(2)
+            .right_width(25)
+            .render(info_area, buf);
     }
 
-    /// Renders the welcome text next to the brain.
+    /// Renders the welcome text next to the brain (legacy).
     fn render_welcome_text(&self, area: Rect, buf: &mut Buffer) {
         let accent = self.colors.accent;
         let text_color = self.colors.text;
         let dim = self.colors.text_dim;
 
-        // Extract short model name (after last /) for cleaner display
         let short_model = self
             .app_state
             .model
@@ -1195,6 +1407,52 @@ impl<'a> MinimalSessionView<'a> {
     }
 }
 
+/// Layout manager for automatic vertical positioning of UI elements.
+/// Tracks the next available Y position and allocates space for each element.
+struct LayoutManager {
+    x: u16,
+    width: u16,
+    pub next_y: u16,
+    max_y: u16,
+}
+
+impl LayoutManager {
+    fn new(area: Rect) -> Self {
+        Self {
+            x: area.x,
+            width: area.width,
+            next_y: area.y,
+            max_y: area.y + area.height,
+        }
+    }
+
+    /// Allocates space for an element and returns the Rect.
+    /// Automatically advances next_y.
+    fn allocate(&mut self, height: u16) -> Rect {
+        let available = self.max_y.saturating_sub(self.next_y);
+        let actual_height = height.min(available);
+        let rect = Rect::new(self.x, self.next_y, self.width, actual_height);
+        self.next_y += actual_height;
+        rect
+    }
+
+    /// Adds vertical gap.
+    fn gap(&mut self, lines: u16) {
+        self.next_y = (self.next_y + lines).min(self.max_y);
+    }
+
+    /// Returns remaining height from current position.
+    fn remaining_height(&self) -> u16 {
+        self.max_y.saturating_sub(self.next_y)
+    }
+
+    /// Allocates remaining space minus reserved bottom space.
+    fn allocate_remaining(&mut self, reserve_bottom: u16) -> Rect {
+        let available = self.remaining_height().saturating_sub(reserve_bottom);
+        self.allocate(available)
+    }
+}
+
 impl<'a> Widget for MinimalSessionView<'a> {
     fn render(self, area: Rect, buf: &mut Buffer) {
         if area.is_empty() {
@@ -1203,85 +1461,67 @@ impl<'a> Widget for MinimalSessionView<'a> {
 
         let is_task_running = self.is_task_running();
 
-        // Check if autocomplete is visible to reserve space below input
+        // Calculate fixed heights
         let autocomplete_visible =
             self.app_state.autocomplete.visible && self.app_state.autocomplete.has_items();
-        // Always reserve the same max height when autocomplete is visible
-        // This keeps the top position stable regardless of item count
-        let autocomplete_max_height: u16 = 10; // max 8 items + 2 for border
-        let autocomplete_height: u16 = if autocomplete_visible {
-            autocomplete_max_height
-        } else {
-            0
-        };
-
-        // Calculate layout heights
+        let autocomplete_height: u16 = if autocomplete_visible { 10 } else { 0 };
         let status_height: u16 = if is_task_running { 1 } else { 0 };
         let input_height: u16 = 3;
         let hints_height: u16 = 1;
 
-        let total_bottom = status_height + input_height + autocomplete_height + hints_height;
-        let chat_height = area.height.saturating_sub(total_bottom);
+        // Calculate welcome card heights from render_motd constants
+        let welcome_card_height = 11_u16;
+        let info_cards_height = 4_u16;
+        let welcome_total = welcome_card_height + 1 + info_cards_height; // +1 gap between cards
 
-        // Create layout
-        let mut constraints = vec![Constraint::Length(chat_height)];
+        // Use layout manager for automatic positioning
+        let mut layout = LayoutManager::new(area);
+
+        // 1. Top margin
+        layout.gap(1);
+
+        // Calculate available height for scrollable content (before input/hints)
+        let bottom_reserved = status_height + input_height + autocomplete_height + hints_height + 2; // +2 for gaps
+        let available_height = area.height.saturating_sub(1 + bottom_reserved); // 1 for top margin
+        
+        // Render scrollable content area (welcome cards + messages together)
+        let content_area = layout.allocate(available_height);
+        let actual_content_height = self.render_scrollable_content(content_area, buf, welcome_total);
+
+        // Position elements after actual content (not after allocated area)
+        let content_end_y = content_area.y + actual_content_height;
+        let mut next_y = content_end_y + 1; // +1 gap after content
+
+        // 5. Status indicator (if task running) - follows content
         if is_task_running {
-            constraints.push(Constraint::Length(status_height));
-        }
-        constraints.push(Constraint::Length(input_height));
-        if autocomplete_visible {
-            constraints.push(Constraint::Length(autocomplete_height));
-        }
-        constraints.push(Constraint::Length(hints_height));
-
-        let chunks = Layout::vertical(constraints).split(area);
-
-        let mut chunk_idx = 0;
-
-        // 1. Chat history
-        let chat_area = chunks[chunk_idx];
-        chunk_idx += 1;
-        self.render_chat_history(chat_area, buf);
-
-        // 2. Status indicator (if task running)
-        if is_task_running {
-            let status_area = chunks[chunk_idx];
-            chunk_idx += 1;
-
+            let status_area = Rect::new(area.x, next_y, area.width, status_height);
             let header = self.status_header();
-            // Use prompt_elapsed_seconds for total time from user's last prompt
-            // This gives a consistent view of how long the entire operation has been running
             let elapsed = self.app_state.streaming.prompt_elapsed_seconds();
             let status = StatusIndicator::new(header)
                 .with_elapsed_secs(elapsed)
                 .with_interrupt_hint(true);
             status.render(status_area, buf);
+            next_y += status_height;
         }
 
-        // 3. Input area (or interactive widget)
-        let input_area = chunks[chunk_idx];
-        chunk_idx += 1;
+        // 6. Input area - follows status (or content if no status)
+        let input_y = next_y;
+        let input_area = Rect::new(area.x, input_y, area.width, input_height);
 
         if self.app_state.is_interactive_mode() {
-            // Render interactive widget instead of normal input
             if let Some(state) = self.app_state.get_interactive_state() {
-                // Calculate required height based on items
                 let items_count = state.filtered_indices.len().min(state.max_visible);
-                let required_height = (items_count as u16) + 4; // items + border(2) + hints(1) + title(1)
-
-                // Max height = 85% of terminal height, minimum 12
-                let max_height = (area.height * 85 / 100).max(12);
+                let required_height = (items_count as u16) + 4;
+                let max_height = (area.height * 60 / 100).max(12);
                 let widget_height = required_height.min(max_height);
-
-                // Calculate area - extend upward from input position
-                let extra_height = widget_height.saturating_sub(input_area.height);
+                // Position at bottom of screen (above hints)
+                let interactive_y = area.y + area.height - widget_height - hints_height;
                 let interactive_area = Rect::new(
-                    input_area.x,
-                    input_area.y.saturating_sub(extra_height),
-                    input_area.width,
+                    area.x,
+                    interactive_y,
+                    area.width,
                     widget_height,
                 );
-
                 let widget = crate::interactive::InteractiveWidget::new(state);
                 widget.render(interactive_area, buf);
             }
@@ -1289,28 +1529,29 @@ impl<'a> Widget for MinimalSessionView<'a> {
             self.render_input(input_area, buf);
         }
 
-        // 4. Autocomplete (renders below input if visible)
+        // 7. Autocomplete (below input if visible)
+        let mut next_y = input_y + input_height;
         if autocomplete_visible {
-            let autocomplete_area = chunks[chunk_idx];
-            chunk_idx += 1;
-
-            // Render autocomplete list directly in the reserved area
+            let autocomplete_area = Rect::new(area.x, next_y, area.width, autocomplete_height);
             self.render_autocomplete_inline(autocomplete_area, buf);
+            next_y += autocomplete_height;
         }
 
-        // 5. Key hints
-        let hints_area = chunks[chunk_idx];
-        let context = if is_task_running {
-            HintContext::TaskRunning
-        } else {
-            HintContext::Idle
-        };
-        let mut hints = KeyHints::new(context).with_permission_mode(self.app_state.permission_mode);
-        hints = hints.with_model(&self.app_state.model);
-        if let Some(ref budget) = self.app_state.thinking_budget {
-            hints = hints.with_thinking_budget(budget);
+        // 8. Key hints - only show when NOT in interactive mode
+        if !self.app_state.is_interactive_mode() {
+            let hints_area = Rect::new(area.x, next_y, area.width, hints_height);
+            let context = if is_task_running {
+                HintContext::TaskRunning
+            } else {
+                HintContext::Idle
+            };
+            let mut hints = KeyHints::new(context).with_permission_mode(self.app_state.permission_mode);
+            hints = hints.with_model(&self.app_state.model);
+            if let Some(ref budget) = self.app_state.thinking_budget {
+                hints = hints.with_thinking_budget(budget);
+            }
+            hints.render(hints_area, buf);
         }
-        hints.render(hints_area, buf);
     }
 }
 

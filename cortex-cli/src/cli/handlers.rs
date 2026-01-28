@@ -137,7 +137,11 @@ async fn run_tui(args: InteractiveArgs) -> Result<()> {
 
     #[cfg(feature = "cortex-tui")]
     {
-        cortex_tui::run(config, initial_prompt).await?;
+        let exit_info = cortex_tui::run(config, initial_prompt).await?;
+        // Print exit message if present (e.g., logout confirmation)
+        if let Some(msg) = exit_info.exit_message {
+            println!("{}", msg);
+        }
     }
 
     #[cfg(not(feature = "cortex-tui"))]

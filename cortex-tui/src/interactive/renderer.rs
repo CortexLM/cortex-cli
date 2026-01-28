@@ -26,33 +26,50 @@ impl<'a> InteractiveWidget<'a> {
     /// Call this after rendering to populate state.click_zones.
     pub fn calculate_click_zones(state: &mut InteractiveState, area: Rect) {
         state.click_zones.clear();
+        state.tab_click_zones.clear();
+
+        // Calculate tab click zones (on title line)
+        if !state.tabs.is_empty() {
+            let title = format!(" {} ", state.title);
+            let title_y = area.y + 1;
+            let tabs_x = area.x + 2 + title.len() as u16 + 2;
+            let mut x = tabs_x;
+            for (i, tab) in state.tabs.iter().enumerate() {
+                let tab_text = format!(" {} ", tab.label);
+                let tab_width = tab_text.len() as u16;
+                let tab_rect = Rect::new(x, title_y, tab_width, 1);
+                state.tab_click_zones.push((tab_rect, i));
+                x += tab_width + 2;
+            }
+        }
 
         // If inline form is active, no item click zones
         if state.is_form_active() {
             return;
         }
 
-        // Calculate the items area (same logic as render)
-        let block_inner = Rect::new(
-            area.x + 1,
-            area.y + 1,
-            area.width.saturating_sub(2),
+        // Calculate the inner area (same logic as render)
+        // Inner area starts after top border (1) + title line (1) = 2
+        let inner = Rect::new(
+            area.x,
+            area.y + 2,
+            area.width,
             area.height.saturating_sub(2),
         );
 
-        if block_inner.height < 3 {
+        if inner.height < 3 {
             return;
         }
 
         // Layout: search (optional) + items + hints
         let search_height = if state.searchable { 1 } else { 0 };
         let hints_height = 1;
-        let items_height = block_inner
+        let items_height = inner
             .height
             .saturating_sub(search_height + hints_height);
 
-        let items_y = block_inner.y + search_height;
-        let items_area = Rect::new(block_inner.x, items_y, block_inner.width, items_height);
+        let items_y = inner.y + search_height;
+        let items_area = Rect::new(inner.x, items_y, inner.width, items_height);
 
         // Register click zones for visible items
         // We need to collect indices first to avoid borrow conflicts
@@ -109,20 +126,54 @@ impl<'a> Widget for InteractiveWidget<'a> {
             return;
         }
 
-        // Draw border with rounded corners
-        let block = Block::default()
-            .borders(Borders::ALL)
-            .border_set(ROUNDED_BORDER)
-            .border_style(Style::default().fg(CYAN_PRIMARY))
-            .title(Span::styled(
-                format!(" {} ", self.state.title),
-                Style::default()
-                    .fg(CYAN_PRIMARY)
-                    .add_modifier(Modifier::BOLD),
-            ));
+        // Draw only top border line
+        let border_style = Style::default().fg(CYAN_PRIMARY);
+        let border_line = "─".repeat(area.width as usize);
+        buf.set_string(area.x, area.y, &border_line, border_style);
 
-        let inner = block.inner(area);
-        block.render(area, buf);
+        // Render title as normal text on the line below
+        let title_y = area.y + 1;
+        let title = format!(" {} ", self.state.title);
+        buf.set_string(
+            area.x + 1,
+            title_y,
+            &title,
+            Style::default()
+                .fg(CYAN_PRIMARY)
+                .add_modifier(Modifier::BOLD),
+        );
+
+        // Render tabs if present (on the same line as title, after it)
+        let mut header_height = 2;
+        if !self.state.tabs.is_empty() {
+            let tabs_x = area.x + 2 + title.len() as u16 + 2;
+            let mut x = tabs_x;
+            for (i, tab) in self.state.tabs.iter().enumerate() {
+                let is_active = i == self.state.active_tab;
+                let is_hovered = self.state.hovered_tab == Some(i);
+                let tab_text = format!(" {} ", tab.label);
+                let style = if is_active {
+                    Style::default()
+                        .fg(Color::Black)
+                        .bg(CYAN_PRIMARY)
+                        .add_modifier(Modifier::BOLD)
+                } else if is_hovered {
+                    Style::default().fg(CYAN_PRIMARY)
+                } else {
+                    Style::default().fg(TEXT_DIM)
+                };
+                buf.set_string(x, title_y, &tab_text, style);
+                x += tab_text.len() as u16 + 2;
+            }
+        }
+
+        // Inner area starts after top border + title line
+        let inner = Rect::new(
+            area.x,
+            area.y + header_height,
+            area.width,
+            area.height.saturating_sub(header_height),
+        );
 
         if inner.height < 3 {
             return;

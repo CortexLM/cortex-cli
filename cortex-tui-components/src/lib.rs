@@ -121,7 +121,9 @@ pub mod form;
 pub mod input;
 pub mod key_hints;
 pub mod list;
+pub mod mascot;
 pub mod modal;
+pub mod page_layout;
 pub mod panel;
 pub mod popup;
 pub mod radio;
@@ -131,6 +133,7 @@ pub mod selector;
 pub mod spinner;
 pub mod text;
 pub mod toast;
+pub mod welcome_card;
 
 /// Commonly used types and traits for quick imports.
 ///
@@ -149,6 +152,7 @@ pub mod prelude {
     pub use crate::input::{InputState, TextInput};
     pub use crate::key_hints::{KeyHint, KeyHintsBar};
     pub use crate::list::{ListItem, ScrollableList};
+    pub use crate::mascot::{MascotExpression, MASCOT, MASCOT_MINIMAL, MASCOT_MINIMAL_LINES};
     pub use crate::modal::{Modal, ModalAction, ModalBuilder, ModalResult, ModalStack};
     pub use crate::panel::{Panel, PanelPosition};
     pub use crate::popup::{Popup, PopupPosition};
@@ -159,6 +163,8 @@ pub mod prelude {
     pub use crate::spinner::{LoadingSpinner, SpinnerStyle};
     pub use crate::text::{StyledText, TextStyle};
     pub use crate::toast::{Toast, ToastLevel, ToastManager, ToastPosition, ToastWidget};
+    pub use crate::welcome_card::{InfoCard, InfoCardPair, ToLines, WelcomeCard};
+    pub use crate::page_layout::{Badge, InfoItem, InfoSection, NavItem, Navbar, PageHeader, PageLayout, PageTab};
 }
 
 // Re-export cortex-core style for convenience
