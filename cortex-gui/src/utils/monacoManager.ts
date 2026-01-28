@@ -257,10 +257,16 @@ class MonacoManager {
       inherit: true,
       rules: [
         // ============================================
-        // FIGMA DESIGN EXACT COLORS
+        // FIGMA DESIGN EXACT COLORS (re-analyzed)
         // ============================================
+        // #FEAB78 = orange (keywords: const, typeof, if, true, false, <boolean>)
+        // #66BFFF = blue (functions: useState, setIsLoading, useAccount, Object.keys)
+        // #FFB7FA = pink (hooks/special: useTranslation, properties: .length, .household)
+        // #8EFF96 = green (strings: "object", numbers: 0, 1)
+        // #FFFFFF = white (variables, operators, brackets, punctuation)
+        // #808080 = gray (comments, line numbers)
         
-        // Comments - Figma: rgba(255,255,255,0.5)
+        // Comments - Figma: rgba(255,255,255,0.5) ≈ #808080
         { token: "comment", foreground: "808080", fontStyle: "italic" },
         { token: "comment.block", foreground: "808080", fontStyle: "italic" },
         { token: "comment.line", foreground: "808080", fontStyle: "italic" },
@@ -269,47 +275,56 @@ class MonacoManager {
         // Keywords - Figma: #FEAB78 (orange)
         { token: "keyword", foreground: "FEAB78" },
         { token: "keyword.control", foreground: "FEAB78" },
-        { token: "keyword.operator", foreground: "FEAB78" },
         { token: "keyword.other", foreground: "FEAB78" },
         { token: "storage", foreground: "FEAB78" },
         { token: "storage.type", foreground: "FEAB78" },
         { token: "storage.modifier", foreground: "FEAB78" },
         
-        // Types - Figma: #FEAB78 (orange)
+        // Types/Generics - Figma: #FEAB78 (orange) - <boolean>, <string>
         { token: "type", foreground: "FEAB78" },
         { token: "type.identifier", foreground: "FEAB78" },
         { token: "support.type", foreground: "FEAB78" },
+        { token: "support.type.primitive", foreground: "FEAB78" },
+        { token: "entity.name.type", foreground: "FEAB78" },
         
-        // Classes - Figma: #66BFFF (blue)
+        // Classes/Interfaces - Figma: #66BFFF (blue)
         { token: "class", foreground: "66BFFF" },
         { token: "interface", foreground: "66BFFF" },
+        { token: "entity.name.class", foreground: "66BFFF" },
         
-        // Functions/methods - Figma: #66BFFF (blue)
+        // Functions - Figma: #66BFFF (blue) - useState, setIsLoading, Object.keys
         { token: "function", foreground: "66BFFF" },
         { token: "function.call", foreground: "66BFFF" },
         { token: "entity.name.function", foreground: "66BFFF" },
         { token: "support.function", foreground: "66BFFF" },
         { token: "meta.function-call", foreground: "66BFFF" },
+        { token: "variable.function", foreground: "66BFFF" },
         
         // Variables - Figma: #FFFFFF (white)
         { token: "variable", foreground: "FFFFFF" },
         { token: "variable.predefined", foreground: "FFFFFF" },
         { token: "variable.other", foreground: "FFFFFF" },
+        { token: "variable.other.readwrite", foreground: "FFFFFF" },
+        { token: "identifier", foreground: "FFFFFF" },
         
         // Parameters - Figma: #FFFFFF (white)
         { token: "parameter", foreground: "FFFFFF" },
         { token: "variable.parameter", foreground: "FFFFFF" },
         
-        // Properties - Figma: #FFB7FA (pink)
+        // Properties/Members - Figma: #FFB7FA (pink) - .length, .household, .members
         { token: "property", foreground: "FFB7FA" },
         { token: "variable.property", foreground: "FFB7FA" },
         { token: "support.property", foreground: "FFB7FA" },
+        { token: "variable.other.property", foreground: "FFB7FA" },
+        { token: "meta.property", foreground: "FFB7FA" },
+        { token: "entity.name.tag.localname", foreground: "FFB7FA" },
         
         // Strings - Figma: #8EFF96 (green)
         { token: "string", foreground: "8EFF96" },
         { token: "string.escape", foreground: "FEAB78" },
         { token: "string.template", foreground: "8EFF96" },
         { token: "string.quoted", foreground: "8EFF96" },
+        { token: "string.regexp", foreground: "8EFF96" },
         
         // Numbers - Figma: #8EFF96 (green)
         { token: "number", foreground: "8EFF96" },
@@ -319,40 +334,50 @@ class MonacoManager {
         
         // Operators - Figma: #FFFFFF (white)
         { token: "operator", foreground: "FFFFFF" },
+        { token: "keyword.operator", foreground: "FFFFFF" },
         { token: "keyword.operator.assignment", foreground: "FFFFFF" },
         { token: "keyword.operator.arithmetic", foreground: "FFFFFF" },
         { token: "keyword.operator.logical", foreground: "FFFFFF" },
         { token: "keyword.operator.comparison", foreground: "FFFFFF" },
         
-        // Punctuation/delimiters - Figma: #FFFFFF (white)
+        // Punctuation/Brackets - Figma: #FFFFFF (white)
         { token: "delimiter", foreground: "FFFFFF" },
         { token: "delimiter.bracket", foreground: "FFFFFF" },
         { token: "delimiter.parenthesis", foreground: "FFFFFF" },
+        { token: "delimiter.square", foreground: "FFFFFF" },
+        { token: "delimiter.curly", foreground: "FFFFFF" },
         { token: "punctuation", foreground: "FFFFFF" },
+        { token: "punctuation.definition", foreground: "FFFFFF" },
+        { token: "meta.brace", foreground: "FFFFFF" },
         
         // Annotations/Decorators - Figma: #FEAB78 (orange)
         { token: "annotation", foreground: "FEAB78" },
         { token: "metatag", foreground: "FEAB78" },
         { token: "meta.decorator", foreground: "FEAB78" },
-        { token: "meta.annotation", foreground: "FEAB78" },
-        { token: "storage.type.annotation", foreground: "FEAB78" },
         
         // HTML/JSX Tags - Figma: #FEAB78 (orange)
         { token: "tag", foreground: "FEAB78" },
         { token: "tag.id", foreground: "FEAB78" },
-        { token: "tag.class", foreground: "FEAB78" },
+        { token: "metatag.html", foreground: "FEAB78" },
+        { token: "metatag.xml", foreground: "FEAB78" },
         
-        // Attributes - Figma: #FFB7FA (pink)
+        // JSX/HTML Attributes - Figma: #FFB7FA (pink)
         { token: "attribute.name", foreground: "FFB7FA" },
         { token: "attribute.value", foreground: "8EFF96" },
         
-        // Constants - Figma: #FEAB78 (orange for true/false/null)
+        // Constants (true/false/null) - Figma: #FEAB78 (orange)
         { token: "constant", foreground: "FEAB78" },
         { token: "constant.language", foreground: "FEAB78" },
+        { token: "constant.language.boolean", foreground: "FEAB78" },
+        { token: "constant.language.null", foreground: "FEAB78" },
+        { token: "constant.language.undefined", foreground: "FEAB78" },
         { token: "constant.character", foreground: "8EFF96" },
         
         // Regex - Figma: #8EFF96 (green)
         { token: "regexp", foreground: "8EFF96" },
+        
+        // Default/Fallback - white
+        { token: "", foreground: "FFFFFF" },
       ],
       colors: {
         // Editor core - Figma design: #1A1B1F
