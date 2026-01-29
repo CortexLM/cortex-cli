@@ -10081,10 +10081,15 @@ impl EventLoop {
                 #[cfg(target_os = "linux")]
                 {
                     // Spawn thread to avoid blocking UI - Linux clipboard needs to wait for manager
-                    std::thread::spawn(move || {
-                        if let Ok(mut clipboard) = arboard::Clipboard::new() {
+                    std::thread::spawn(move || match arboard::Clipboard::new() {
+                        Ok(mut clipboard) => {
                             use arboard::SetExtLinux;
-                            let _ = clipboard.set().wait().text(selected_text);
+                            if let Err(e) = clipboard.set().wait().text(selected_text) {
+                                tracing::warn!("Failed to copy to clipboard: {}", e);
+                            }
+                        }
+                        Err(e) => {
+                            tracing::warn!("Failed to access clipboard: {}", e);
                         }
                     });
                 }
