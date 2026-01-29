@@ -69,46 +69,112 @@ pub use events::{Event, EventBus, EventHandler, EventSubscription};
 
 // Hook system re-exports
 pub use hooks::{
-    // Core hook types
-    HookDispatcher, HookPriority, HookRegistry, HookResult,
-    // Tool hooks
-    ToolExecuteAfterHook, ToolExecuteAfterInput, ToolExecuteAfterOutput, ToolExecuteBeforeHook,
-    ToolExecuteBeforeInput, ToolExecuteBeforeOutput,
-    // Chat hooks
-    ChatMessageHook, ChatMessageInput, ChatMessageOutput, MessagePart,
-    // Permission hooks
-    PermissionAskHook, PermissionAskInput, PermissionAskOutput, PermissionDecision,
     // Prompt/AI hooks (NEW)
-    AiResponseAfterHook, AiResponseAfterInput, AiResponseAfterOutput, AiResponseBeforeHook,
-    AiResponseBeforeInput, AiResponseBeforeOutput, AiResponseStreamHook, AiResponseStreamInput,
-    AiResponseStreamOutput, ContextDocument, ContextDocumentType, PromptInjectHook,
-    PromptInjectInput, PromptInjectOutput, TokenUsage,
-    // File operation hooks (NEW)
-    FileOperation, FileOperationAfterHook, FileOperationAfterInput, FileOperationAfterOutput,
-    FileOperationBeforeHook, FileOperationBeforeInput, FileOperationBeforeOutput, FilePostAction,
-    // Command hooks (NEW)
-    CommandExecuteAfterHook, CommandExecuteAfterInput, CommandExecuteAfterOutput,
-    CommandExecuteBeforeHook, CommandExecuteBeforeInput, CommandExecuteBeforeOutput,
-    // Input hooks (NEW)
-    InputAction, InputInterceptHook, InputInterceptInput, InputInterceptOutput, InputSuggestion,
-    QuickPickItem, SuggestionKind,
-    // Error hooks (NEW)
-    ErrorHandleHook, ErrorHandleInput, ErrorHandleOutput, ErrorRecovery, ErrorSource,
-    // Config hooks (NEW)
-    ConfigChangeAction, ConfigChangeSource, ConfigChangedHook, ConfigChangedInput,
-    ConfigChangedOutput,
-    // Session hooks (NEW)
-    SessionEndAction, SessionEndHook, SessionEndInput, SessionEndOutput, SessionStartHook,
-    SessionStartInput, SessionStartOutput,
-    // Workspace hooks (NEW)
-    ProjectType, WorkspaceChangedHook, WorkspaceChangedInput, WorkspaceChangedOutput,
+    AiResponseAfterHook,
+    AiResponseAfterInput,
+    AiResponseAfterOutput,
+    AiResponseBeforeHook,
+    AiResponseBeforeInput,
+    AiResponseBeforeOutput,
+    AiResponseStreamHook,
+    AiResponseStreamInput,
+    AiResponseStreamOutput,
+    // Chat hooks
+    ChatMessageHook,
+    ChatMessageInput,
+    ChatMessageOutput,
     // Clipboard hooks (NEW)
-    ClipboardCopyHook, ClipboardCopyInput, ClipboardCopyOutput, ClipboardPasteHook,
-    ClipboardPasteInput, ClipboardPasteOutput, ClipboardSource,
-    // UI hooks (NEW)
-    UiComponent, UiRenderHook, UiRenderInput, UiRenderOutput, UiWidget,
+    ClipboardCopyHook,
+    ClipboardCopyInput,
+    ClipboardCopyOutput,
+    ClipboardPasteHook,
+    ClipboardPasteInput,
+    ClipboardPasteOutput,
+    ClipboardSource,
+    // Command hooks (NEW)
+    CommandExecuteAfterHook,
+    CommandExecuteAfterInput,
+    CommandExecuteAfterOutput,
+    CommandExecuteBeforeHook,
+    CommandExecuteBeforeInput,
+    CommandExecuteBeforeOutput,
+    // Config hooks (NEW)
+    ConfigChangeAction,
+    ConfigChangeSource,
+    ConfigChangedHook,
+    ConfigChangedInput,
+    ConfigChangedOutput,
+    ContextDocument,
+    ContextDocumentType,
+    // Error hooks (NEW)
+    ErrorHandleHook,
+    ErrorHandleInput,
+    ErrorHandleOutput,
+    ErrorRecovery,
+    ErrorSource,
+    // File operation hooks (NEW)
+    FileOperation,
+    FileOperationAfterHook,
+    FileOperationAfterInput,
+    FileOperationAfterOutput,
+    FileOperationBeforeHook,
+    FileOperationBeforeInput,
+    FileOperationBeforeOutput,
+    FilePostAction,
     // Focus hooks (NEW)
-    FocusAction, FocusChangeHook, FocusChangeInput, FocusChangeOutput,
+    FocusAction,
+    FocusChangeHook,
+    FocusChangeInput,
+    FocusChangeOutput,
+    // Core hook types
+    HookDispatcher,
+    HookPriority,
+    HookRegistry,
+    HookResult,
+    // Input hooks (NEW)
+    InputAction,
+    InputInterceptHook,
+    InputInterceptInput,
+    InputInterceptOutput,
+    InputSuggestion,
+    MessagePart,
+    // Permission hooks
+    PermissionAskHook,
+    PermissionAskInput,
+    PermissionAskOutput,
+    PermissionDecision,
+    // Workspace hooks (NEW)
+    ProjectType,
+    PromptInjectHook,
+    PromptInjectInput,
+    PromptInjectOutput,
+    QuickPickItem,
+    // Session hooks (NEW)
+    SessionEndAction,
+    SessionEndHook,
+    SessionEndInput,
+    SessionEndOutput,
+    SessionStartHook,
+    SessionStartInput,
+    SessionStartOutput,
+    SuggestionKind,
+    TokenUsage,
+    // Tool hooks
+    ToolExecuteAfterHook,
+    ToolExecuteAfterInput,
+    ToolExecuteAfterOutput,
+    ToolExecuteBeforeHook,
+    ToolExecuteBeforeInput,
+    ToolExecuteBeforeOutput,
+    // UI hooks (NEW)
+    UiComponent,
+    UiRenderHook,
+    UiRenderInput,
+    UiRenderOutput,
+    UiWidget,
+    WorkspaceChangedHook,
+    WorkspaceChangedInput,
+    WorkspaceChangedOutput,
 };
 
 pub use loader::PluginLoader;
