@@ -2263,6 +2263,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "cortex-prompt-harness"
+version = "0.0.6"
+dependencies = [
+ "chrono",
+ "indexmap 2.13.0",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "cortex-protocol"
 version = "0.0.6"
 dependencies = [
