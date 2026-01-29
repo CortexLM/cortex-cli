@@ -6,6 +6,7 @@
 //! - **Dynamic prompt construction**: Build system prompts based on context (tasks, agents, etc.)
 //! - **Agent state tracking**: Track agent state changes between messages
 //! - **Update notifications**: Inject notifications about agent changes into the next prompt
+//! - **Centralized prompts**: Single source of truth for all system prompts (see [`prompts`] module)
 //!
 //! # Architecture
 //!
@@ -26,6 +27,27 @@
 //! │  │  • Update notifications                                      │   │
 //! │  └──────────────────────────────────────────────────────────────┘   │
 //! └─────────────────────────────────────────────────────────────────────┘
+//! ```
+//!
+//! # Centralized Prompts
+//!
+//! All system prompts are centralized in the [`prompts`] module for better
+//! visibility and maintainability:
+//!
+//! ```rust
+//! use cortex_prompt_harness::prompts;
+//!
+//! // Core prompts
+//! let main_prompt = prompts::core::CORTEX_MAIN_PROMPT;
+//! let tui_prompt = prompts::core::TUI_SYSTEM_PROMPT_TEMPLATE;
+//!
+//! // Agent prompts
+//! let explore = prompts::agents::EXPLORE_AGENT_PROMPT;
+//! let research = prompts::agents::RESEARCH_AGENT_PROMPT;
+//!
+//! // Task prompts
+//! let summarization = prompts::tasks::SUMMARIZATION_PROMPT;
+//! let compaction = prompts::tasks::COMPACTION_PROMPT;
 //! ```
 //!
 //! # Example
@@ -55,6 +77,7 @@
 pub mod builder;
 pub mod context;
 pub mod notifications;
+pub mod prompts;
 pub mod sections;
 pub mod state;
 pub mod tracker;
