@@ -863,6 +863,8 @@ pub fn safe_clipboard_copy(text: &str) -> bool {
             {
                 use arboard::SetExtLinux;
                 // On Linux, use wait() to ensure the clipboard manager receives the data
+                // before the Clipboard object is dropped. This is critical because X11/Wayland
+                // clipboards require the source application to remain available.
                 match clipboard.set().wait().text(text) {
                     Ok(_) => true,
                     Err(e) => {
@@ -871,7 +873,24 @@ pub fn safe_clipboard_copy(text: &str) -> bool {
                     }
                 }
             }
-            #[cfg(not(target_os = "linux"))]
+            #[cfg(target_os = "windows")]
+            {
+                // On Windows, clipboard content persists after the Clipboard object is dropped,
+                // but we need to ensure the set operation completes successfully.
+                // Small delay helps ensure clipboard is fully populated before returning.
+                match clipboard.set_text(text) {
+                    Ok(_) => {
+                        // Give Windows a moment to finalize the clipboard operation
+                        std::thread::sleep(std::time::Duration::from_millis(10));
+                        true
+                    }
+                    Err(e) => {
+                        tracing::warn!("Clipboard copy failed: {}", e);
+                        false
+                    }
+                }
+            }
+            #[cfg(not(any(target_os = "linux", target_os = "windows")))]
             {
                 match clipboard.set_text(text) {
                     Ok(_) => true,
