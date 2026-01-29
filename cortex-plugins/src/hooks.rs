@@ -31,8 +31,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
-use crate::manifest::HookType;
 use crate::Result;
+use crate::manifest::HookType;
 
 /// Hook priority - lower values run first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -757,7 +757,10 @@ pub enum FilePostAction {
     /// Show notification
     Notify { message: String },
     /// Custom action
-    Custom { action: String, data: serde_json::Value },
+    Custom {
+        action: String,
+        data: serde_json::Value,
+    },
 }
 
 /// Handler for file.operation.after hook.
@@ -953,7 +956,10 @@ pub enum InputAction {
     /// Show help
     ShowHelp { topic: Option<String> },
     /// Custom action
-    Custom { action: String, data: serde_json::Value },
+    Custom {
+        action: String,
+        data: serde_json::Value,
+    },
 }
 
 /// Quick pick item.
@@ -1106,11 +1112,16 @@ pub enum ErrorRecovery {
     /// Show documentation
     ShowDocs { topic: String },
     /// Retry with different parameters
-    RetryWith { params: HashMap<String, serde_json::Value> },
+    RetryWith {
+        params: HashMap<String, serde_json::Value>,
+    },
     /// Open a file
     OpenFile { path: PathBuf },
     /// Custom recovery
-    Custom { action: String, data: serde_json::Value },
+    Custom {
+        action: String,
+        data: serde_json::Value,
+    },
 }
 
 /// Handler for error.handle hook.
@@ -1125,11 +1136,8 @@ pub trait ErrorHandleHook: Send + Sync {
         None
     }
 
-    async fn execute(
-        &self,
-        input: &ErrorHandleInput,
-        output: &mut ErrorHandleOutput,
-    ) -> Result<()>;
+    async fn execute(&self, input: &ErrorHandleInput, output: &mut ErrorHandleOutput)
+    -> Result<()>;
 }
 
 // ============================================================================
@@ -1334,7 +1342,10 @@ pub enum SessionEndAction {
     /// Show statistics
     ShowStats,
     /// Custom action
-    Custom { action: String, data: serde_json::Value },
+    Custom {
+        action: String,
+        data: serde_json::Value,
+    },
 }
 
 /// Handler for session.end hook.
@@ -1344,11 +1355,7 @@ pub trait SessionEndHook: Send + Sync {
         HookPriority::default()
     }
 
-    async fn execute(
-        &self,
-        input: &SessionEndInput,
-        output: &mut SessionEndOutput,
-    ) -> Result<()>;
+    async fn execute(&self, input: &SessionEndInput, output: &mut SessionEndOutput) -> Result<()>;
 }
 
 // ============================================================================
@@ -1611,13 +1618,19 @@ pub enum UiWidget {
     /// Progress bar
     ProgressBar { value: f32, label: Option<String> },
     /// Status indicator
-    StatusIndicator { status: String, color: Option<String> },
+    StatusIndicator {
+        status: String,
+        color: Option<String>,
+    },
     /// Button
     Button { label: String, action: String },
     /// Badge
     Badge { text: String, color: Option<String> },
     /// Custom widget
-    Custom { widget_type: String, data: serde_json::Value },
+    Custom {
+        widget_type: String,
+        data: serde_json::Value,
+    },
 }
 
 /// Handler for ui.render hook.
@@ -1687,7 +1700,10 @@ pub enum FocusAction {
     /// Pause operation
     Pause,
     /// Custom action
-    Custom { action: String, data: serde_json::Value },
+    Custom {
+        action: String,
+        data: serde_json::Value,
+    },
 }
 
 /// Handler for focus.change hook.
@@ -1697,11 +1713,8 @@ pub trait FocusChangeHook: Send + Sync {
         HookPriority::default()
     }
 
-    async fn execute(
-        &self,
-        input: &FocusChangeInput,
-        output: &mut FocusChangeOutput,
-    ) -> Result<()>;
+    async fn execute(&self, input: &FocusChangeInput, output: &mut FocusChangeOutput)
+    -> Result<()>;
 }
 
 // ============================================================================
