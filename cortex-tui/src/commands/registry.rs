@@ -872,10 +872,10 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
     registry.register(CommandDef::new(
         "plugins",
         &["plugin"],
-        "List installed plugins",
-        "/plugins",
+        "Manage plugins (list, install, enable, disable, info, reload)",
+        "/plugins [action] [plugin-id]",
         CommandCategory::General,
-        false,
+        true,
     ));
 
     registry.register(CommandDef::new(

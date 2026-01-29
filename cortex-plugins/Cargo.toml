@@ -1,14 +1,57 @@
 [package]
 name = "cortex-plugins"
-version = "0.1.0"
-edition = "2021"
-description = "Plugin system for Cortex CLI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Complete WASM-based plugin system for Cortex CLI"
 
 [dependencies]
-tokio = { version = "1", features = ["full"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tracing = "0.1"
-thiserror = "1"
-async-trait = "0.1"
-dirs = "5"
+# Async runtime
+tokio = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+
+# Error handling
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+# Async traits
+async-trait = { workspace = true }
+
+# Utilities
+dirs = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+semver = "1.0"
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+# WASM Runtime
+wasmtime = { version = "29", features = ["async", "component-model"] }
+wasmtime-wasi = { version = "29" }
+
+# HTTP client for plugin network access
+reqwest = { workspace = true }
+
+# URL parsing
+url = { workspace = true }
+
+# File watching for hot-reload
+notify = { workspace = true }
+
+# Concurrent data structures
+dashmap = { workspace = true }
+parking_lot = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio-test = { workspace = true }
