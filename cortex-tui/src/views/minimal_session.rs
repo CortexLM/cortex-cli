@@ -289,9 +289,13 @@ impl<'a> MinimalSessionView<'a> {
     }
 
     /// Renders a single tool call with status indicator
-    fn render_tool_call(&self, call: &ToolCallDisplay) -> Vec<Line<'static>> {
+    fn render_tool_call(&self, call: &ToolCallDisplay, width: u16) -> Vec<Line<'static>> {
         use crate::ui::consts::TOOL_SPINNER_FRAMES;
         let mut lines = Vec::new();
+
+        // Calculate available width for content (accounting for indentation)
+        let content_width = (width as usize).saturating_sub(6); // 6 chars for prefix/indent
+        let line_width = (width as usize).saturating_sub(8); // 8 chars for nested content
 
         // Status indicator with color - animated spinner for Running status
         let (dot, dot_color) = match call.status {
@@ -305,9 +309,9 @@ impl<'a> MinimalSessionView<'a> {
             ToolStatus::Failed => ("●".to_string(), self.colors.error),
         };
 
-        // Line 1: ◐ ToolName summary_args (truncate summary to avoid overflow)
+        // Line 1: ◐ ToolName summary_args (truncate summary to fit terminal width)
         let summary = crate::views::tool_call::format_tool_summary(&call.name, &call.arguments);
-        let max_summary = 60_usize.saturating_sub(call.name.len());
+        let max_summary = content_width.saturating_sub(call.name.len() + 2);
         let summary_truncated = if summary.len() > max_summary {
             format!(
                 "{}...",
@@ -335,9 +339,15 @@ impl<'a> MinimalSessionView<'a> {
         // Live output lines (for Running status with output)
         if call.status == ToolStatus::Running && !call.live_output.is_empty() {
             for output_line in &call.live_output {
-                // Truncate long lines to fit display
-                let truncated = if output_line.len() > 70 {
-                    format!("{}...", &output_line.chars().take(67).collect::<String>())
+                // Truncate long lines to fit terminal width
+                let truncated = if output_line.len() > line_width {
+                    format!(
+                        "{}...",
+                        &output_line
+                            .chars()
+                            .take(line_width.saturating_sub(3))
+                            .collect::<String>()
+                    )
                 } else {
                     output_line.clone()
                 };
@@ -348,17 +358,21 @@ impl<'a> MinimalSessionView<'a> {
             }
         }
 
-        // Result summary line (if completed/failed) - truncate to avoid overflow
+        // Result summary line (if completed/failed) - truncate to fit terminal width
         if let Some(ref result) = call.result {
             let result_color = if result.success {
                 self.colors.text_dim
             } else {
                 self.colors.error
             };
-            let summary_truncated = if result.summary.len() > 70 {
+            let summary_truncated = if result.summary.len() > line_width {
                 format!(
                     "{}...",
-                    &result.summary.chars().take(67).collect::<String>()
+                    &result
+                        .summary
+                        .chars()
+                        .take(line_width.saturating_sub(3))
+                        .collect::<String>()
                 )
             } else {
                 result.summary.clone()
@@ -368,13 +382,21 @@ impl<'a> MinimalSessionView<'a> {
                 Span::styled(summary_truncated, Style::default().fg(result_color)),
             ]));
 
-            // If error and not collapsed, show full error
+            // If error and not collapsed, show full error with wrapping
             if !result.success && !call.collapsed {
                 for err_line in result.output.lines().take(5) {
-                    lines.push(Line::from(vec![
-                        Span::raw("    "),
-                        Span::styled(err_line.to_string(), Style::default().fg(self.colors.error)),
-                    ]));
+                    // Wrap long error lines
+                    let wrapped = Self::wrap_text(err_line, line_width.saturating_sub(4));
+                    for (i, wrapped_line) in wrapped.iter().enumerate() {
+                        let prefix = if i == 0 { "    " } else { "    " };
+                        lines.push(Line::from(vec![
+                            Span::raw(prefix.to_string()),
+                            Span::styled(
+                                wrapped_line.clone(),
+                                Style::default().fg(self.colors.error),
+                            ),
+                        ]));
+                    }
                 }
             }
         }
@@ -388,10 +410,18 @@ impl<'a> MinimalSessionView<'a> {
             )));
             if let Ok(args_str) = serde_json::to_string_pretty(&call.arguments) {
                 for arg_line in args_str.lines().take(10) {
-                    lines.push(Line::from(vec![
-                        Span::raw("    "),
-                        Span::styled(arg_line.to_string(), Style::default().fg(self.colors.text)),
-                    ]));
+                    // Wrap long argument lines
+                    let wrapped = Self::wrap_text(arg_line, line_width.saturating_sub(4));
+                    for (i, wrapped_line) in wrapped.iter().enumerate() {
+                        let prefix = if i == 0 { "    " } else { "    " };
+                        lines.push(Line::from(vec![
+                            Span::raw(prefix.to_string()),
+                            Span::styled(
+                                wrapped_line.clone(),
+                                Style::default().fg(self.colors.text),
+                            ),
+                        ]));
+                    }
                 }
             }
         }
@@ -409,9 +439,13 @@ impl<'a> MinimalSessionView<'a> {
     ///     [in_progress] task2
     ///     [completed] task3
     /// ```
-    fn render_subagent(&self, task: &SubagentTaskDisplay) -> Vec<Line<'static>> {
+    fn render_subagent(&self, task: &SubagentTaskDisplay, width: u16) -> Vec<Line<'static>> {
         use crate::app::SubagentTodoStatus;
         let mut lines = Vec::new();
+
+        // Calculate available width for content (accounting for indentation)
+        let content_width = (width as usize).saturating_sub(6); // 6 chars for prefix/indent
+        let line_width = (width as usize).saturating_sub(8); // 8 chars for nested content
 
         // Status indicator with color
         let (indicator, indicator_color) = match &task.status {
@@ -441,18 +475,19 @@ impl<'a> MinimalSessionView<'a> {
                     Span::styled("  ⎿ ", Style::default().fg(self.colors.text_muted)),
                     Span::styled("Error: ", Style::default().fg(self.colors.error)),
                 ]));
-                // Display error message, truncate if too long
-                for (i, err_line) in error_msg.lines().take(5).enumerate() {
-                    let truncated = if err_line.len() > 70 {
-                        format!("{}...", &err_line.chars().take(67).collect::<String>())
-                    } else {
-                        err_line.to_string()
-                    };
-                    let prefix = if i == 0 { "    " } else { "    " };
-                    lines.push(Line::from(vec![
-                        Span::styled(prefix, Style::default().fg(self.colors.text_muted)),
-                        Span::styled(truncated, Style::default().fg(self.colors.error)),
-                    ]));
+                // Display error message with wrapping
+                for err_line in error_msg.lines().take(5) {
+                    let wrapped = Self::wrap_text(err_line, line_width.saturating_sub(4));
+                    for (i, wrapped_line) in wrapped.iter().enumerate() {
+                        let prefix = if i == 0 { "    " } else { "    " };
+                        lines.push(Line::from(vec![
+                            Span::styled(prefix, Style::default().fg(self.colors.text_muted)),
+                            Span::styled(
+                                wrapped_line.clone(),
+                                Style::default().fg(self.colors.error),
+                            ),
+                        ]));
+                    }
                 }
             } else {
                 // Fallback: no error message provided
@@ -469,9 +504,17 @@ impl<'a> MinimalSessionView<'a> {
                     SubagentTodoStatus::InProgress => ("[in_progress]", self.colors.accent),
                     SubagentTodoStatus::Pending => ("[pending]", self.colors.text_muted),
                 };
-                // Truncate long todo content
-                let content = if todo.content.len() > 50 {
-                    format!("{}...", &todo.content.chars().take(47).collect::<String>())
+                // Calculate max content width (accounting for status text)
+                let max_content = content_width.saturating_sub(status_text.len() + 1);
+                let content = if todo.content.len() > max_content {
+                    format!(
+                        "{}...",
+                        &todo
+                            .content
+                            .chars()
+                            .take(max_content.saturating_sub(3))
+                            .collect::<String>()
+                    )
                 } else {
                     todo.content.clone()
                 };
@@ -485,13 +528,17 @@ impl<'a> MinimalSessionView<'a> {
                 ]));
             }
         } else {
-            // No todos yet - show current activity with ⎿ (truncate if too long)
+            // No todos yet - show current activity with ⎿ (wrap if too long)
             let activity = if task.current_activity.is_empty() {
                 "Initializing...".to_string()
-            } else if task.current_activity.len() > 70 {
+            } else if task.current_activity.len() > content_width {
                 format!(
                     "{}...",
-                    &task.current_activity.chars().take(67).collect::<String>()
+                    &task
+                        .current_activity
+                        .chars()
+                        .take(content_width.saturating_sub(3))
+                        .collect::<String>()
                 )
             } else {
                 task.current_activity.clone()
@@ -742,7 +789,7 @@ impl<'a> MinimalSessionView<'a> {
                             .iter()
                             .find(|c| &c.id == tool_call_id)
                         {
-                            all_lines.extend(self.render_tool_call(call));
+                            all_lines.extend(self.render_tool_call(call, width));
                         }
                     }
                 }
@@ -763,7 +810,7 @@ impl<'a> MinimalSessionView<'a> {
             }
 
             for call in &sorted_calls {
-                all_lines.extend(self.render_tool_call(call));
+                all_lines.extend(self.render_tool_call(call, width));
             }
         } else if let Some(ref content) = streaming_content {
             all_lines.extend(self.render_streaming_content(content, width));
@@ -771,7 +818,7 @@ impl<'a> MinimalSessionView<'a> {
 
         // Render active subagents
         for task in &self.app_state.active_subagents {
-            all_lines.extend(self.render_subagent(task));
+            all_lines.extend(self.render_subagent(task, width));
         }
 
         all_lines
