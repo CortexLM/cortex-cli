@@ -204,12 +204,25 @@ pub async fn restore_windows(app: &AppHandle) {
                 }
             };
             for session in sessions {
+                // Skip restoring windows that start with "main-" (additional IDE windows)
+                // These windows were created by the user via "New Window" and shouldn't
+                // persist across restarts to avoid the double window bug.
+                // Only restore auxiliary windows (aux-*) or update the main window bounds.
+                if session.label.starts_with("main-") {
+                    info!(
+                        "Skipping restoration of additional IDE window: {}",
+                        session.label
+                    );
+                    continue;
+                }
+
                 guard.insert(
                     session.label.clone(),
                     (session.path.clone(), session.bounds.clone()),
                 );
 
                 // Re-create the window if it's not the main one (which is created by default)
+                // Note: "main" window is created by tauri.conf.json, we only update its bounds
                 if session.label != "main" {
                     let _ =
                         create_window_internal(app, session.label, session.path, session.bounds);
