@@ -118,10 +118,11 @@ jobs:
             target: x86_64-pc-windows-msvc
             artifact: cortex-cli-windows-x64
             ext: .exe
-          - runner: blacksmith-32vcpu-windows-2025
-            target: aarch64-pc-windows-msvc
-            artifact: cortex-cli-windows-arm64
-            ext: .exe
+          # Temporarily disabled: Windows ARM64 build has LLVM/clang issues
+          # - runner: blacksmith-32vcpu-windows-2025
+          #   target: aarch64-pc-windows-msvc
+          #   artifact: cortex-cli-windows-arm64
+          #   ext: .exe
           - runner: macos-latest
             target: x86_64-apple-darwin
             artifact: cortex-cli-macos-x64
