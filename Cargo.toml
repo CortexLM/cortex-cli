@@ -67,6 +67,7 @@ members = [
     "cortex-experimental",
     "cortex-commands",
     "cortex-skills",
+    "cortex-prompt-harness",
     
     # CLI - Features (Phase 3 - Codex-inspired)
     "cortex-collab",
@@ -225,6 +226,7 @@ cortex-windows-sandbox = { path = "cortex-windows-sandbox" }
 cortex-lmstudio = { path = "cortex-lmstudio" }
 cortex-ollama = { path = "cortex-ollama" }
 cortex-skills = { path = "cortex-skills" }
+cortex-prompt-harness = { path = "cortex-prompt-harness" }
 
 # Phase 3 - Codex-inspired crates
 cortex-collab = { path = "cortex-collab" }
