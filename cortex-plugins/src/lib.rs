@@ -66,17 +66,56 @@ pub use commands::{PluginCommand, PluginCommandArg, PluginCommandRegistry};
 pub use config::PluginConfig;
 pub use error::{PluginError, Result};
 pub use events::{Event, EventBus, EventHandler, EventSubscription};
+
+// Hook system re-exports
 pub use hooks::{
-    ChatMessageHook, ChatMessageInput, ChatMessageOutput, HookDispatcher, HookPriority,
-    HookRegistry, HookResult, PermissionAskHook, PermissionAskInput, PermissionAskOutput,
-    PermissionDecision, ToolExecuteAfterHook, ToolExecuteAfterInput, ToolExecuteAfterOutput,
-    ToolExecuteBeforeHook, ToolExecuteBeforeInput, ToolExecuteBeforeOutput,
+    // Core hook types
+    HookDispatcher, HookPriority, HookRegistry, HookResult,
+    // Tool hooks
+    ToolExecuteAfterHook, ToolExecuteAfterInput, ToolExecuteAfterOutput, ToolExecuteBeforeHook,
+    ToolExecuteBeforeInput, ToolExecuteBeforeOutput,
+    // Chat hooks
+    ChatMessageHook, ChatMessageInput, ChatMessageOutput, MessagePart,
+    // Permission hooks
+    PermissionAskHook, PermissionAskInput, PermissionAskOutput, PermissionDecision,
+    // Prompt/AI hooks (NEW)
+    AiResponseAfterHook, AiResponseAfterInput, AiResponseAfterOutput, AiResponseBeforeHook,
+    AiResponseBeforeInput, AiResponseBeforeOutput, AiResponseStreamHook, AiResponseStreamInput,
+    AiResponseStreamOutput, ContextDocument, ContextDocumentType, PromptInjectHook,
+    PromptInjectInput, PromptInjectOutput, TokenUsage,
+    // File operation hooks (NEW)
+    FileOperation, FileOperationAfterHook, FileOperationAfterInput, FileOperationAfterOutput,
+    FileOperationBeforeHook, FileOperationBeforeInput, FileOperationBeforeOutput, FilePostAction,
+    // Command hooks (NEW)
+    CommandExecuteAfterHook, CommandExecuteAfterInput, CommandExecuteAfterOutput,
+    CommandExecuteBeforeHook, CommandExecuteBeforeInput, CommandExecuteBeforeOutput,
+    // Input hooks (NEW)
+    InputAction, InputInterceptHook, InputInterceptInput, InputInterceptOutput, InputSuggestion,
+    QuickPickItem, SuggestionKind,
+    // Error hooks (NEW)
+    ErrorHandleHook, ErrorHandleInput, ErrorHandleOutput, ErrorRecovery, ErrorSource,
+    // Config hooks (NEW)
+    ConfigChangeAction, ConfigChangeSource, ConfigChangedHook, ConfigChangedInput,
+    ConfigChangedOutput,
+    // Session hooks (NEW)
+    SessionEndAction, SessionEndHook, SessionEndInput, SessionEndOutput, SessionStartHook,
+    SessionStartInput, SessionStartOutput,
+    // Workspace hooks (NEW)
+    ProjectType, WorkspaceChangedHook, WorkspaceChangedInput, WorkspaceChangedOutput,
+    // Clipboard hooks (NEW)
+    ClipboardCopyHook, ClipboardCopyInput, ClipboardCopyOutput, ClipboardPasteHook,
+    ClipboardPasteInput, ClipboardPasteOutput, ClipboardSource,
+    // UI hooks (NEW)
+    UiComponent, UiRenderHook, UiRenderInput, UiRenderOutput, UiWidget,
+    // Focus hooks (NEW)
+    FocusAction, FocusChangeHook, FocusChangeInput, FocusChangeOutput,
 };
+
 pub use loader::PluginLoader;
 pub use manager::PluginManager;
 pub use manifest::{
-    PluginCapability, PluginCommandManifest, PluginDependency, PluginHookManifest, PluginManifest,
-    PluginPermission,
+    HookType, PluginCapability, PluginCommandManifest, PluginDependency, PluginHookManifest,
+    PluginManifest, PluginPermission,
 };
 pub use plugin::{Plugin, PluginInfo, PluginState, PluginStatus};
 pub use registry::PluginRegistry;

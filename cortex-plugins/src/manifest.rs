@@ -315,35 +315,124 @@ fn default_priority() -> i32 {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HookType {
+    // ========== Tool Hooks ==========
     /// Before tool execution
     ToolExecuteBefore,
     /// After tool execution
     ToolExecuteAfter,
+
+    // ========== Chat/Message Hooks ==========
     /// Chat message processing
     ChatMessage,
+
+    // ========== Permission Hooks ==========
     /// Permission request
     PermissionAsk,
+
+    // ========== Prompt/AI Hooks ==========
+    /// Prompt injection - modify prompts before AI processing
+    PromptInject,
+    /// Before AI response starts
+    AiResponseBefore,
+    /// During AI streaming response
+    AiResponseStream,
+    /// After AI response completes
+    AiResponseAfter,
+
+    // ========== Session Hooks ==========
     /// Session start
     SessionStart,
     /// Session end
     SessionEnd,
-    /// File edited
+
+    // ========== File Operation Hooks ==========
+    /// Before file operation
+    FileOperationBefore,
+    /// After file operation
+    FileOperationAfter,
+    /// File edited (legacy, kept for compatibility)
     FileEdited,
+
+    // ========== Command Hooks ==========
+    /// Before command execution
+    CommandExecuteBefore,
+    /// After command execution
+    CommandExecuteAfter,
+
+    // ========== Input Hooks ==========
+    /// Intercept user input
+    InputIntercept,
+
+    // ========== Error Hooks ==========
+    /// Handle errors
+    ErrorHandle,
+
+    // ========== Config Hooks ==========
+    /// Configuration changed
+    ConfigChanged,
     /// Model changed
     ModelChanged,
+
+    // ========== Workspace Hooks ==========
+    /// Workspace/working directory changed
+    WorkspaceChanged,
+
+    // ========== Clipboard Hooks ==========
+    /// Before clipboard copy
+    ClipboardCopy,
+    /// Before clipboard paste
+    ClipboardPaste,
+
+    // ========== UI Hooks ==========
+    /// UI render customization
+    UiRender,
+
+    // ========== Focus Hooks ==========
+    /// Focus change (gained/lost)
+    FocusChange,
 }
 
 impl std::fmt::Display for HookType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            // Tool hooks
             Self::ToolExecuteBefore => write!(f, "tool.execute.before"),
             Self::ToolExecuteAfter => write!(f, "tool.execute.after"),
+            // Chat hooks
             Self::ChatMessage => write!(f, "chat.message"),
+            // Permission hooks
             Self::PermissionAsk => write!(f, "permission.ask"),
+            // Prompt/AI hooks
+            Self::PromptInject => write!(f, "prompt.inject"),
+            Self::AiResponseBefore => write!(f, "ai.response.before"),
+            Self::AiResponseStream => write!(f, "ai.response.stream"),
+            Self::AiResponseAfter => write!(f, "ai.response.after"),
+            // Session hooks
             Self::SessionStart => write!(f, "session.start"),
             Self::SessionEnd => write!(f, "session.end"),
+            // File operation hooks
+            Self::FileOperationBefore => write!(f, "file.operation.before"),
+            Self::FileOperationAfter => write!(f, "file.operation.after"),
             Self::FileEdited => write!(f, "file.edited"),
+            // Command hooks
+            Self::CommandExecuteBefore => write!(f, "command.execute.before"),
+            Self::CommandExecuteAfter => write!(f, "command.execute.after"),
+            // Input hooks
+            Self::InputIntercept => write!(f, "input.intercept"),
+            // Error hooks
+            Self::ErrorHandle => write!(f, "error.handle"),
+            // Config hooks
+            Self::ConfigChanged => write!(f, "config.changed"),
             Self::ModelChanged => write!(f, "model.changed"),
+            // Workspace hooks
+            Self::WorkspaceChanged => write!(f, "workspace.changed"),
+            // Clipboard hooks
+            Self::ClipboardCopy => write!(f, "clipboard.copy"),
+            Self::ClipboardPaste => write!(f, "clipboard.paste"),
+            // UI hooks
+            Self::UiRender => write!(f, "ui.render"),
+            // Focus hooks
+            Self::FocusChange => write!(f, "focus.change"),
         }
     }
 }
