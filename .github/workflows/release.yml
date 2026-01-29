@@ -163,6 +163,12 @@ jobs:
 
       # Windows ARM64 requires clang from Visual Studio for building the ring crate
       # See: https://github.com/briansmith/ring/blob/main/BUILDING.md
+      - name: Setup MSVC environment for Windows ARM64
+        if: matrix.target == 'aarch64-pc-windows-msvc'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64_arm64
+
       - name: Setup LLVM for Windows ARM64
         if: matrix.target == 'aarch64-pc-windows-msvc'
         shell: pwsh
