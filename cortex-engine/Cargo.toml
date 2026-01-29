@@ -109,22 +109,29 @@ hostname = { workspace = true }
 flume = "0.11"
 
 # Platform specific
-[target.'cfg(target_os = "linux")'.dependencies]
+# Linux glibc builds - uses linux-native keyring backend (libsecret/D-Bus)
+[target.'cfg(all(target_os = "linux", not(target_env = "musl")))'.dependencies]
 landlock = { workspace = true }
 seccompiler = { workspace = true }
 libc = { workspace = true }
-# Linux uses linux-native keyring backend for better integration
+keyring = { workspace = true, features = ["linux-native"] }
+
+# Linux musl builds (static) - uses linux-keyutils backend (no D-Bus dependency)
+[target.'cfg(all(target_os = "linux", target_env = "musl"))'.dependencies]
+landlock = { workspace = true }
+seccompiler = { workspace = true }
+libc = { workspace = true }
 keyring = { workspace = true, features = ["linux-native"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 libc = { workspace = true }
 # macOS uses default keyring backend (Security.framework)
-keyring = { workspace = true }
+keyring = { workspace = true, features = ["apple-native"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 cortex-windows-sandbox = { path = "../cortex-windows-sandbox" }
 # Windows uses default keyring backend (Windows Credential Manager)
-keyring = { workspace = true }
+keyring = { workspace = true, features = ["windows-native"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = { workspace = true }
