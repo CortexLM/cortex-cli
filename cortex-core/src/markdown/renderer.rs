@@ -39,7 +39,7 @@ use unicode_width::UnicodeWidthStr;
 use crate::markdown::code_block::CodeBlockRenderer;
 use crate::markdown::inline::{render_blockquote_prefix, render_hr};
 use crate::markdown::list::ListContext;
-use crate::markdown::table::{TableBuilder, render_table};
+use crate::markdown::table::{TableBuilder, render_table_simple};
 use crate::markdown::theme::MarkdownTheme;
 
 // ============================================================
@@ -593,10 +593,9 @@ impl<'a> RenderState<'a> {
             let mut table = builder.build();
             table.calculate_column_widths(self.renderer.width);
 
-            let table_lines = render_table(
+            // Use simple ASCII table format without outer borders
+            let table_lines = render_table_simple(
                 &table,
-                self.renderer.theme.table_border,
-                self.renderer.theme.table_header_text,
                 self.renderer.theme.table_cell_text,
                 self.renderer.width,
             );
@@ -863,10 +862,9 @@ impl<'a> RenderState<'a> {
             let mut table = builder.build();
             table.calculate_column_widths(self.renderer.width);
 
-            let table_lines = render_table(
+            // Use simple ASCII table format without outer borders
+            let table_lines = render_table_simple(
                 &table,
-                self.renderer.theme.table_border,
-                self.renderer.theme.table_header_text,
                 self.renderer.theme.table_cell_text,
                 self.renderer.width,
             );
