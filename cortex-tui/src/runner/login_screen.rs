@@ -502,10 +502,10 @@ impl LoginScreen {
                 self.async_rx = None;
             }
             KeyCode::Char('c') | KeyCode::Char('C') => {
-                // Copy URL to clipboard
+                // Copy URL to clipboard using the safe clipboard function
+                // This properly handles Linux (with wait()) and Windows clipboard behavior
                 let url = self.get_direct_url();
-                if let Ok(mut clipboard) = arboard::Clipboard::new() {
-                    let _ = clipboard.set_text(&url);
+                if super::terminal::safe_clipboard_copy(&url) {
                     self.copied_notification = Some(Instant::now());
                 }
             }
