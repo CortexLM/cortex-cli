@@ -106,8 +106,7 @@ members = [
     # ==========================================================================
     # Desktop Application (GUI) - Tauri
     # ==========================================================================
-    # NOTE: cortex-gui has been moved to a separate repository: CortexLM/cortex-ide
-    # See: https://github.com/CortexLM/cortex-ide
+    "cortex-gui/src-tauri",
 ]
 
 [workspace.package]
