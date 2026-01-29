@@ -180,7 +180,7 @@ impl CommandExecutor {
             "eval" => self.cmd_eval(cmd),
 
             // ============ DEVELOPMENT & TOOLS ============
-            "plugins" | "plugin" => CommandResult::Async("plugins:list".to_string()),
+            "plugins" | "plugin" => self.cmd_plugins(cmd),
             "cost" => CommandResult::Async("cost".to_string()),
             "bug" => self.cmd_bug(cmd),
             "delegates" => self.cmd_delegates(cmd),
@@ -702,6 +702,107 @@ impl CommandExecutor {
             CommandResult::OpenModal(ModalType::Form("bug".to_string()))
         } else {
             CommandResult::Async(format!("bug:report:{}", cmd.args_string()))
+        }
+    }
+
+    /// Handles the /plugins command for managing plugins.
+    ///
+    /// Supports:
+    /// - `/plugins` or `/plugins list` - List all installed plugins
+    /// - `/plugins info <plugin-id>` - Show detailed info about a plugin
+    /// - `/plugins enable <plugin-id>` - Enable a disabled plugin
+    /// - `/plugins disable <plugin-id>` - Disable a plugin
+    /// - `/plugins install <path>` - Install a plugin from path
+    /// - `/plugins uninstall <plugin-id>` - Uninstall a plugin
+    /// - `/plugins reload` - Reload all plugins
+    /// - `/plugins reload <plugin-id>` - Reload a specific plugin
+    /// - `/plugins create` - Create a new plugin from template
+    fn cmd_plugins(&self, cmd: &ParsedCommand) -> CommandResult {
+        let action = cmd.first_arg().unwrap_or("list");
+
+        match action {
+            "list" | "ls" => CommandResult::Async("plugins:list".to_string()),
+
+            "info" | "show" => {
+                if let Some(plugin_id) = cmd.args.get(1) {
+                    CommandResult::Async(format!("plugins:info:{}", plugin_id))
+                } else {
+                    CommandResult::Error("Usage: /plugins info <plugin-id>".to_string())
+                }
+            }
+
+            "enable" => {
+                if let Some(plugin_id) = cmd.args.get(1) {
+                    CommandResult::Async(format!("plugins:enable:{}", plugin_id))
+                } else {
+                    CommandResult::Error("Usage: /plugins enable <plugin-id>".to_string())
+                }
+            }
+
+            "disable" => {
+                if let Some(plugin_id) = cmd.args.get(1) {
+                    CommandResult::Async(format!("plugins:disable:{}", plugin_id))
+                } else {
+                    CommandResult::Error("Usage: /plugins disable <plugin-id>".to_string())
+                }
+            }
+
+            "install" | "add" => {
+                if let Some(path) = cmd.args.get(1) {
+                    CommandResult::Async(format!("plugins:install:{}", path))
+                } else {
+                    CommandResult::Error("Usage: /plugins install <path-to-plugin>".to_string())
+                }
+            }
+
+            "uninstall" | "remove" | "rm" => {
+                if let Some(plugin_id) = cmd.args.get(1) {
+                    CommandResult::Async(format!("plugins:uninstall:{}", plugin_id))
+                } else {
+                    CommandResult::Error("Usage: /plugins uninstall <plugin-id>".to_string())
+                }
+            }
+
+            "reload" | "refresh" => {
+                if let Some(plugin_id) = cmd.args.get(1) {
+                    CommandResult::Async(format!("plugins:reload:{}", plugin_id))
+                } else {
+                    CommandResult::Async("plugins:reload".to_string())
+                }
+            }
+
+            "create" | "new" | "init" => {
+                if let Some(name) = cmd.args.get(1) {
+                    CommandResult::Async(format!("plugins:create:{}", name))
+                } else {
+                    CommandResult::Async("plugins:create".to_string())
+                }
+            }
+
+            "commands" | "cmds" => {
+                // List commands provided by plugins
+                CommandResult::Async("plugins:commands".to_string())
+            }
+
+            "hooks" => {
+                // List hooks registered by plugins
+                CommandResult::Async("plugins:hooks".to_string())
+            }
+
+            _ => {
+                // Unknown action - might be a plugin ID, try to show info
+                if action
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || c == '-' || c == '_')
+                {
+                    CommandResult::Async(format!("plugins:info:{}", action))
+                } else {
+                    CommandResult::Error(format!(
+                        "Unknown plugins action: '{}'. Use: list, info, enable, disable, install, uninstall, reload, create",
+                        action
+                    ))
+                }
+            }
         }
     }
 

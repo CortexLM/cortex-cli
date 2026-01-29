@@ -1,321 +1,445 @@
-//! Plugin hook system for intercepting and extending Cortex behavior.
+//! Plugin hook system for intercepting and modifying Cortex behavior.
 //!
 //! Hooks allow plugins to:
 //! - Intercept tool execution (before/after)
 //! - Process chat messages
 //! - Override permission requests
-//! - Subscribe to system events
-//!
-//! Based on OpenCode plugin hook architecture.
+//! - React to session events
 
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
-use serde_json::Value as JsonValue;
 use std::collections::HashMap;
 use std::sync::Arc;
-use thiserror::Error;
+use tokio::sync::RwLock;
 
-/// Hook execution errors.
-#[derive(Error, Debug)]
-pub enum HookError {
-    #[error("Hook execution failed: {0}")]
-    ExecutionError(String),
-    #[error("Hook not found: {0}")]
-    NotFound(String),
-    #[error("Invalid hook input: {0}")]
-    InvalidInput(String),
-}
+use crate::Result;
+use crate::manifest::HookType;
 
-pub type HookResult<T> = Result<T, HookError>;
+/// Hook priority - lower values run first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct HookPriority(pub i32);
 
-// ============================================================================
-// Event System
-// ============================================================================
-
-/// System events that can be published to plugins.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
-pub enum Event {
-    /// Tool execution started.
-    ToolExecutionStarted {
-        tool: String,
-        session_id: String,
-        call_id: String,
-    },
-    /// Tool execution completed.
-    ToolExecutionCompleted {
-        tool: String,
-        session_id: String,
-        call_id: String,
-        success: bool,
-    },
-    /// Chat message created.
-    ChatMessageCreated {
-        session_id: String,
-        message_id: String,
-        role: String,
-    },
-    /// Permission requested.
-    PermissionRequested {
-        session_id: String,
-        permission: String,
-        resource: String,
-    },
-    /// Session started.
-    SessionStarted {
-        session_id: String,
-        agent: Option<String>,
-    },
-    /// Session ended.
-    SessionEnded { session_id: String },
-    /// Error occurred.
-    Error {
-        session_id: Option<String>,
-        error: String,
-        context: HashMap<String, String>,
-    },
-}
-
-/// Event bus for publishing events to plugins.
-#[derive(Clone)]
-pub struct EventBus {
-    subscribers: Arc<tokio::sync::RwLock<Vec<Arc<dyn EventSubscriber>>>>,
-}
-
-impl EventBus {
-    pub fn new() -> Self {
-        Self {
-            subscribers: Arc::new(tokio::sync::RwLock::new(Vec::new())),
-        }
-    }
-
-    /// Subscribe to all events.
-    pub async fn subscribe(&self, subscriber: Arc<dyn EventSubscriber>) {
-        let mut subs = self.subscribers.write().await;
-        subs.push(subscriber);
-    }
-
-    /// Publish an event to all subscribers.
-    pub async fn publish(&self, event: Event) {
-        let subs = self.subscribers.read().await;
-        for subscriber in subs.iter() {
-            // Fire and forget - don't block on subscriber errors
-            let _ = subscriber.on_event(event.clone()).await;
-        }
-    }
-}
-
-impl Default for EventBus {
+impl Default for HookPriority {
     fn default() -> Self {
-        Self::new()
+        Self(100)
     }
 }
 
-/// Trait for event subscribers.
-#[async_trait]
-pub trait EventSubscriber: Send + Sync {
-    async fn on_event(&self, event: Event) -> HookResult<()>;
+impl HookPriority {
+    /// Highest priority (runs first)
+    pub const HIGHEST: Self = Self(0);
+    /// High priority
+    pub const HIGH: Self = Self(25);
+    /// Normal priority
+    pub const NORMAL: Self = Self(100);
+    /// Low priority
+    pub const LOW: Self = Self(175);
+    /// Lowest priority (runs last)
+    pub const LOWEST: Self = Self(255);
+}
+
+/// Hook execution result.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub enum HookResult {
+    /// Continue with normal execution
+    #[default]
+    Continue,
+    /// Skip further hooks and continue
+    Skip,
+    /// Abort the operation
+    Abort { reason: String },
+    /// Replace the operation result
+    Replace { result: serde_json::Value },
 }
 
 // ============================================================================
-// Hook Types
+// Tool Execute Before Hook
 // ============================================================================
 
 /// Input for tool.execute.before hook.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ToolExecuteBeforeInput {
+    /// Tool name
     pub tool: String,
+    /// Session ID
     pub session_id: String,
+    /// Call ID
     pub call_id: String,
+    /// Tool arguments
+    pub args: serde_json::Value,
 }
 
 /// Output for tool.execute.before hook (mutable).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ToolExecuteBeforeOutput {
-    pub args: JsonValue,
+    /// Modified tool arguments
+    pub args: serde_json::Value,
+    /// Hook result
+    pub result: HookResult,
 }
+
+impl ToolExecuteBeforeOutput {
+    /// Create a new output with the original args.
+    pub fn new(args: serde_json::Value) -> Self {
+        Self {
+            args,
+            result: HookResult::Continue,
+        }
+    }
+}
+
+/// Handler for tool.execute.before hook.
+#[async_trait]
+pub trait ToolExecuteBeforeHook: Send + Sync {
+    /// Get the priority of this hook.
+    fn priority(&self) -> HookPriority {
+        HookPriority::default()
+    }
+
+    /// Get the tool pattern this hook applies to (None = all tools).
+    fn pattern(&self) -> Option<&str> {
+        None
+    }
+
+    /// Execute the hook.
+    async fn execute(
+        &self,
+        input: &ToolExecuteBeforeInput,
+        output: &mut ToolExecuteBeforeOutput,
+    ) -> Result<()>;
+}
+
+// ============================================================================
+// Tool Execute After Hook
+// ============================================================================
 
 /// Input for tool.execute.after hook.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ToolExecuteAfterInput {
+    /// Tool name
     pub tool: String,
+    /// Session ID
     pub session_id: String,
+    /// Call ID
     pub call_id: String,
+    /// Whether the tool execution succeeded
+    pub success: bool,
+    /// Execution duration in milliseconds
+    pub duration_ms: u64,
 }
 
 /// Output for tool.execute.after hook (mutable).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ToolExecuteAfterOutput {
+    /// Tool output title
     pub title: Option<String>,
+    /// Tool output content
     pub output: String,
-    pub metadata: HashMap<String, JsonValue>,
+    /// Additional metadata
+    pub metadata: HashMap<String, serde_json::Value>,
+    /// Hook result
+    pub result: HookResult,
 }
+
+impl ToolExecuteAfterOutput {
+    /// Create a new output with the tool output.
+    pub fn new(output: String) -> Self {
+        Self {
+            title: None,
+            output,
+            metadata: HashMap::new(),
+            result: HookResult::Continue,
+        }
+    }
+}
+
+/// Handler for tool.execute.after hook.
+#[async_trait]
+pub trait ToolExecuteAfterHook: Send + Sync {
+    /// Get the priority of this hook.
+    fn priority(&self) -> HookPriority {
+        HookPriority::default()
+    }
+
+    /// Get the tool pattern this hook applies to (None = all tools).
+    fn pattern(&self) -> Option<&str> {
+        None
+    }
+
+    /// Execute the hook.
+    async fn execute(
+        &self,
+        input: &ToolExecuteAfterInput,
+        output: &mut ToolExecuteAfterOutput,
+    ) -> Result<()>;
+}
+
+// ============================================================================
+// Chat Message Hook
+// ============================================================================
 
 /// Input for chat.message hook.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatMessageInput {
+    /// Session ID
     pub session_id: String,
-    pub agent: Option<String>,
-    pub model: Option<String>,
+    /// Message ID
     pub message_id: Option<String>,
+    /// Message role (user, assistant, system)
+    pub role: String,
+    /// Agent name
+    pub agent: Option<String>,
+    /// Model name
+    pub model: Option<String>,
 }
 
 /// Output for chat.message hook (mutable).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatMessageOutput {
-    pub message: ChatMessage,
-    pub parts: Vec<MessagePart>,
-}
-
-/// Chat message structure.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ChatMessage {
-    pub id: String,
-    pub role: String,
+    /// Message content
     pub content: String,
-    pub timestamp: i64,
+    /// Message parts (for multipart messages)
+    pub parts: Vec<MessagePart>,
+    /// Hook result
+    pub result: HookResult,
 }
 
-/// Message part (for multipart messages).
+impl ChatMessageOutput {
+    /// Create a new output with the message content.
+    pub fn new(content: String) -> Self {
+        Self {
+            content,
+            parts: Vec::new(),
+            result: HookResult::Continue,
+        }
+    }
+}
+
+/// Message part for multipart messages.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum MessagePart {
+    /// Text content
     Text { content: String },
+    /// Image content
     Image { url: String, alt: Option<String> },
-    ToolCall { tool: String, args: JsonValue },
+    /// Tool call
+    ToolCall {
+        tool: String,
+        args: serde_json::Value,
+    },
 }
+
+/// Handler for chat.message hook.
+#[async_trait]
+pub trait ChatMessageHook: Send + Sync {
+    /// Get the priority of this hook.
+    fn priority(&self) -> HookPriority {
+        HookPriority::default()
+    }
+
+    /// Execute the hook.
+    async fn execute(&self, input: &ChatMessageInput, output: &mut ChatMessageOutput)
+    -> Result<()>;
+}
+
+// ============================================================================
+// Permission Ask Hook
+// ============================================================================
 
 /// Input for permission.ask hook.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PermissionAskInput {
+    /// Session ID
     pub session_id: String,
+    /// Permission type
     pub permission: String,
+    /// Resource being accessed
     pub resource: String,
+    /// Reason for the permission request
     pub reason: Option<String>,
 }
 
 /// Output for permission.ask hook (mutable).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PermissionAskOutput {
-    pub status: PermissionStatus,
+    /// Permission decision
+    pub decision: PermissionDecision,
+    /// Reason for the decision
+    pub reason: Option<String>,
 }
 
-/// Permission decision status.
+impl PermissionAskOutput {
+    /// Create a new output that defers to the user.
+    pub fn ask() -> Self {
+        Self {
+            decision: PermissionDecision::Ask,
+            reason: None,
+        }
+    }
+}
+
+/// Permission decision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
-pub enum PermissionStatus {
-    /// Ask the user.
+pub enum PermissionDecision {
+    /// Ask the user
     Ask,
-    /// Automatically allow.
+    /// Automatically allow
     Allow,
-    /// Automatically deny.
+    /// Automatically deny
     Deny,
-}
-
-// ============================================================================
-// Hook Handlers
-// ============================================================================
-
-/// Handler for tool.execute.before hook.
-#[async_trait]
-pub trait ToolExecuteBeforeHook: Send + Sync {
-    async fn execute(
-        &self,
-        input: &ToolExecuteBeforeInput,
-        output: &mut ToolExecuteBeforeOutput,
-    ) -> HookResult<()>;
-}
-
-/// Handler for tool.execute.after hook.
-#[async_trait]
-pub trait ToolExecuteAfterHook: Send + Sync {
-    async fn execute(
-        &self,
-        input: &ToolExecuteAfterInput,
-        output: &mut ToolExecuteAfterOutput,
-    ) -> HookResult<()>;
-}
-
-/// Handler for chat.message hook.
-#[async_trait]
-pub trait ChatMessageHook: Send + Sync {
-    async fn execute(
-        &self,
-        input: &ChatMessageInput,
-        output: &mut ChatMessageOutput,
-    ) -> HookResult<()>;
 }
 
 /// Handler for permission.ask hook.
 #[async_trait]
 pub trait PermissionAskHook: Send + Sync {
+    /// Get the priority of this hook.
+    fn priority(&self) -> HookPriority {
+        HookPriority::default()
+    }
+
+    /// Execute the hook.
     async fn execute(
         &self,
         input: &PermissionAskInput,
         output: &mut PermissionAskOutput,
-    ) -> HookResult<()>;
+    ) -> Result<()>;
 }
 
 // ============================================================================
 // Hook Registry
 // ============================================================================
 
+/// Registered hook with metadata for a specific hook type.
+struct RegisteredToolBeforeHook {
+    plugin_id: String,
+    hook: Arc<dyn ToolExecuteBeforeHook>,
+    priority: HookPriority,
+}
+
+struct RegisteredToolAfterHook {
+    plugin_id: String,
+    hook: Arc<dyn ToolExecuteAfterHook>,
+    priority: HookPriority,
+}
+
+struct RegisteredChatHook {
+    plugin_id: String,
+    hook: Arc<dyn ChatMessageHook>,
+    priority: HookPriority,
+}
+
+struct RegisteredPermissionHook {
+    plugin_id: String,
+    hook: Arc<dyn PermissionAskHook>,
+    priority: HookPriority,
+}
+
 /// Registry for all hook handlers.
 pub struct HookRegistry {
-    tool_execute_before: Vec<Arc<dyn ToolExecuteBeforeHook>>,
-    tool_execute_after: Vec<Arc<dyn ToolExecuteAfterHook>>,
-    chat_message: Vec<Arc<dyn ChatMessageHook>>,
-    permission_ask: Vec<Arc<dyn PermissionAskHook>>,
+    tool_execute_before: RwLock<Vec<RegisteredToolBeforeHook>>,
+    tool_execute_after: RwLock<Vec<RegisteredToolAfterHook>>,
+    chat_message: RwLock<Vec<RegisteredChatHook>>,
+    permission_ask: RwLock<Vec<RegisteredPermissionHook>>,
 }
 
 impl HookRegistry {
+    /// Create a new empty registry.
     pub fn new() -> Self {
         Self {
-            tool_execute_before: Vec::new(),
-            tool_execute_after: Vec::new(),
-            chat_message: Vec::new(),
-            permission_ask: Vec::new(),
+            tool_execute_before: RwLock::new(Vec::new()),
+            tool_execute_after: RwLock::new(Vec::new()),
+            chat_message: RwLock::new(Vec::new()),
+            permission_ask: RwLock::new(Vec::new()),
         }
     }
 
     /// Register a tool.execute.before hook.
-    pub fn register_tool_execute_before(&mut self, hook: Arc<dyn ToolExecuteBeforeHook>) {
-        self.tool_execute_before.push(hook);
+    pub async fn register_tool_execute_before(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn ToolExecuteBeforeHook>,
+    ) {
+        let priority = hook.priority();
+        let mut hooks = self.tool_execute_before.write().await;
+        hooks.push(RegisteredToolBeforeHook {
+            plugin_id: plugin_id.to_string(),
+            hook,
+            priority,
+        });
+        hooks.sort_by_key(|h| h.priority);
     }
 
     /// Register a tool.execute.after hook.
-    pub fn register_tool_execute_after(&mut self, hook: Arc<dyn ToolExecuteAfterHook>) {
-        self.tool_execute_after.push(hook);
+    pub async fn register_tool_execute_after(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn ToolExecuteAfterHook>,
+    ) {
+        let priority = hook.priority();
+        let mut hooks = self.tool_execute_after.write().await;
+        hooks.push(RegisteredToolAfterHook {
+            plugin_id: plugin_id.to_string(),
+            hook,
+            priority,
+        });
+        hooks.sort_by_key(|h| h.priority);
     }
 
     /// Register a chat.message hook.
-    pub fn register_chat_message(&mut self, hook: Arc<dyn ChatMessageHook>) {
-        self.chat_message.push(hook);
+    pub async fn register_chat_message(&self, plugin_id: &str, hook: Arc<dyn ChatMessageHook>) {
+        let priority = hook.priority();
+        let mut hooks = self.chat_message.write().await;
+        hooks.push(RegisteredChatHook {
+            plugin_id: plugin_id.to_string(),
+            hook,
+            priority,
+        });
+        hooks.sort_by_key(|h| h.priority);
     }
 
     /// Register a permission.ask hook.
-    pub fn register_permission_ask(&mut self, hook: Arc<dyn PermissionAskHook>) {
-        self.permission_ask.push(hook);
+    pub async fn register_permission_ask(&self, plugin_id: &str, hook: Arc<dyn PermissionAskHook>) {
+        let priority = hook.priority();
+        let mut hooks = self.permission_ask.write().await;
+        hooks.push(RegisteredPermissionHook {
+            plugin_id: plugin_id.to_string(),
+            hook,
+            priority,
+        });
+        hooks.sort_by_key(|h| h.priority);
     }
 
-    /// Get all tool.execute.before hooks.
-    pub fn tool_execute_before_hooks(&self) -> &[Arc<dyn ToolExecuteBeforeHook>] {
-        &self.tool_execute_before
+    /// Unregister all hooks for a plugin.
+    pub async fn unregister_plugin(&self, plugin_id: &str) {
+        {
+            let mut hooks = self.tool_execute_before.write().await;
+            hooks.retain(|h| h.plugin_id != plugin_id);
+        }
+        {
+            let mut hooks = self.tool_execute_after.write().await;
+            hooks.retain(|h| h.plugin_id != plugin_id);
+        }
+        {
+            let mut hooks = self.chat_message.write().await;
+            hooks.retain(|h| h.plugin_id != plugin_id);
+        }
+        {
+            let mut hooks = self.permission_ask.write().await;
+            hooks.retain(|h| h.plugin_id != plugin_id);
+        }
     }
 
-    /// Get all tool.execute.after hooks.
-    pub fn tool_execute_after_hooks(&self) -> &[Arc<dyn ToolExecuteAfterHook>] {
-        &self.tool_execute_after
-    }
-
-    /// Get all chat.message hooks.
-    pub fn chat_message_hooks(&self) -> &[Arc<dyn ChatMessageHook>] {
-        &self.chat_message
-    }
-
-    /// Get all permission.ask hooks.
-    pub fn permission_ask_hooks(&self) -> &[Arc<dyn PermissionAskHook>] {
-        &self.permission_ask
+    /// Get hook count for a specific type.
+    pub async fn hook_count(&self, hook_type: HookType) -> usize {
+        match hook_type {
+            HookType::ToolExecuteBefore => self.tool_execute_before.read().await.len(),
+            HookType::ToolExecuteAfter => self.tool_execute_after.read().await.len(),
+            HookType::ChatMessage => self.chat_message.read().await.len(),
+            HookType::PermissionAsk => self.permission_ask.read().await.len(),
+            _ => 0,
+        }
     }
 }
 
@@ -331,11 +455,12 @@ impl Default for HookRegistry {
 
 /// Dispatcher for executing hooks.
 pub struct HookDispatcher {
-    registry: Arc<tokio::sync::RwLock<HookRegistry>>,
+    registry: Arc<HookRegistry>,
 }
 
 impl HookDispatcher {
-    pub fn new(registry: Arc<tokio::sync::RwLock<HookRegistry>>) -> Self {
+    /// Create a new dispatcher.
+    pub fn new(registry: Arc<HookRegistry>) -> Self {
         Self { registry }
     }
 
@@ -343,12 +468,27 @@ impl HookDispatcher {
     pub async fn trigger_tool_execute_before(
         &self,
         input: ToolExecuteBeforeInput,
-        mut output: ToolExecuteBeforeOutput,
-    ) -> HookResult<ToolExecuteBeforeOutput> {
-        let registry = self.registry.read().await;
-        for hook in registry.tool_execute_before_hooks() {
-            hook.execute(&input, &mut output).await?;
+    ) -> Result<ToolExecuteBeforeOutput> {
+        let mut output = ToolExecuteBeforeOutput::new(input.args.clone());
+        let hooks = self.registry.tool_execute_before.read().await;
+
+        for registered in hooks.iter() {
+            // Check pattern match
+            if let Some(pattern) = registered.hook.pattern() {
+                if !Self::matches_pattern(&input.tool, pattern) {
+                    continue;
+                }
+            }
+
+            registered.hook.execute(&input, &mut output).await?;
+
+            // Check if we should stop
+            match &output.result {
+                HookResult::Skip | HookResult::Abort { .. } | HookResult::Replace { .. } => break,
+                HookResult::Continue => {}
+            }
         }
+
         Ok(output)
     }
 
@@ -356,12 +496,27 @@ impl HookDispatcher {
     pub async fn trigger_tool_execute_after(
         &self,
         input: ToolExecuteAfterInput,
-        mut output: ToolExecuteAfterOutput,
-    ) -> HookResult<ToolExecuteAfterOutput> {
-        let registry = self.registry.read().await;
-        for hook in registry.tool_execute_after_hooks() {
-            hook.execute(&input, &mut output).await?;
+        tool_output: String,
+    ) -> Result<ToolExecuteAfterOutput> {
+        let mut output = ToolExecuteAfterOutput::new(tool_output);
+        let hooks = self.registry.tool_execute_after.read().await;
+
+        for registered in hooks.iter() {
+            // Check pattern match
+            if let Some(pattern) = registered.hook.pattern() {
+                if !Self::matches_pattern(&input.tool, pattern) {
+                    continue;
+                }
+            }
+
+            registered.hook.execute(&input, &mut output).await?;
+
+            match &output.result {
+                HookResult::Skip | HookResult::Abort { .. } | HookResult::Replace { .. } => break,
+                HookResult::Continue => {}
+            }
         }
+
         Ok(output)
     }
 
@@ -369,12 +524,20 @@ impl HookDispatcher {
     pub async fn trigger_chat_message(
         &self,
         input: ChatMessageInput,
-        mut output: ChatMessageOutput,
-    ) -> HookResult<ChatMessageOutput> {
-        let registry = self.registry.read().await;
-        for hook in registry.chat_message_hooks() {
-            hook.execute(&input, &mut output).await?;
+        content: String,
+    ) -> Result<ChatMessageOutput> {
+        let mut output = ChatMessageOutput::new(content);
+        let hooks = self.registry.chat_message.read().await;
+
+        for registered in hooks.iter() {
+            registered.hook.execute(&input, &mut output).await?;
+
+            match &output.result {
+                HookResult::Skip | HookResult::Abort { .. } | HookResult::Replace { .. } => break,
+                HookResult::Continue => {}
+            }
         }
+
         Ok(output)
     }
 
@@ -382,13 +545,39 @@ impl HookDispatcher {
     pub async fn trigger_permission_ask(
         &self,
         input: PermissionAskInput,
-        mut output: PermissionAskOutput,
-    ) -> HookResult<PermissionAskOutput> {
-        let registry = self.registry.read().await;
-        for hook in registry.permission_ask_hooks() {
-            hook.execute(&input, &mut output).await?;
+    ) -> Result<PermissionAskOutput> {
+        let mut output = PermissionAskOutput::ask();
+        let hooks = self.registry.permission_ask.read().await;
+
+        for registered in hooks.iter() {
+            registered.hook.execute(&input, &mut output).await?;
+
+            // Stop if a decision was made
+            if output.decision != PermissionDecision::Ask {
+                break;
+            }
         }
+
         Ok(output)
+    }
+
+    /// Check if a tool name matches a pattern.
+    fn matches_pattern(tool: &str, pattern: &str) -> bool {
+        if pattern == "*" {
+            return true;
+        }
+
+        if pattern.contains('*') {
+            // Simple glob matching
+            let parts: Vec<&str> = pattern.split('*').collect();
+            if parts.len() == 2 {
+                let prefix = parts[0];
+                let suffix = parts[1];
+                return tool.starts_with(prefix) && tool.ends_with(suffix);
+            }
+        }
+
+        tool == pattern
     }
 }
 
@@ -396,36 +585,23 @@ impl HookDispatcher {
 mod tests {
     use super::*;
 
-    // Test hook implementation
-    struct TestToolBeforeHook;
+    struct TestBeforeHook {
+        priority: HookPriority,
+    }
 
     #[async_trait]
-    impl ToolExecuteBeforeHook for TestToolBeforeHook {
+    impl ToolExecuteBeforeHook for TestBeforeHook {
+        fn priority(&self) -> HookPriority {
+            self.priority
+        }
+
         async fn execute(
             &self,
             _input: &ToolExecuteBeforeInput,
             output: &mut ToolExecuteBeforeOutput,
-        ) -> HookResult<()> {
-            // Modify args
+        ) -> Result<()> {
             if let Some(obj) = output.args.as_object_mut() {
-                obj.insert("injected".to_string(), JsonValue::Bool(true));
-            }
-            Ok(())
-        }
-    }
-
-    struct TestPermissionHook;
-
-    #[async_trait]
-    impl PermissionAskHook for TestPermissionHook {
-        async fn execute(
-            &self,
-            input: &PermissionAskInput,
-            output: &mut PermissionAskOutput,
-        ) -> HookResult<()> {
-            // Auto-allow read permissions
-            if input.permission.starts_with("read") {
-                output.status = PermissionStatus::Allow;
+                obj.insert("modified".to_string(), serde_json::json!(true));
             }
             Ok(())
         }
@@ -433,115 +609,84 @@ mod tests {
 
     #[tokio::test]
     async fn test_hook_registry() {
-        let mut registry = HookRegistry::new();
-        registry.register_tool_execute_before(Arc::new(TestToolBeforeHook));
-        registry.register_permission_ask(Arc::new(TestPermissionHook));
+        let registry = HookRegistry::new();
 
-        assert_eq!(registry.tool_execute_before_hooks().len(), 1);
-        assert_eq!(registry.permission_ask_hooks().len(), 1);
+        let hook = Arc::new(TestBeforeHook {
+            priority: HookPriority::NORMAL,
+        });
+
+        registry
+            .register_tool_execute_before("test-plugin", hook)
+            .await;
+
+        assert_eq!(registry.hook_count(HookType::ToolExecuteBefore).await, 1);
     }
 
     #[tokio::test]
-    async fn test_hook_dispatcher_tool_before() {
-        let mut registry = HookRegistry::new();
-        registry.register_tool_execute_before(Arc::new(TestToolBeforeHook));
+    async fn test_hook_dispatcher() {
+        let registry = Arc::new(HookRegistry::new());
 
-        let dispatcher = HookDispatcher::new(Arc::new(tokio::sync::RwLock::new(registry)));
+        let hook = Arc::new(TestBeforeHook {
+            priority: HookPriority::NORMAL,
+        });
+
+        registry
+            .register_tool_execute_before("test-plugin", hook)
+            .await;
+
+        let dispatcher = HookDispatcher::new(registry);
 
         let input = ToolExecuteBeforeInput {
-            tool: "test".to_string(),
-            session_id: "session-1".to_string(),
-            call_id: "call-1".to_string(),
-        };
-
-        let output = ToolExecuteBeforeOutput {
-            args: serde_json::json!({"original": "value"}),
-        };
-
-        let result = dispatcher
-            .trigger_tool_execute_before(input, output)
-            .await
-            .unwrap();
-
-        // Check that hook modified args
-        assert_eq!(result.args["original"], "value");
-        assert_eq!(result.args["injected"], true);
-    }
-
-    #[tokio::test]
-    async fn test_hook_dispatcher_permission() {
-        let mut registry = HookRegistry::new();
-        registry.register_permission_ask(Arc::new(TestPermissionHook));
-
-        let dispatcher = HookDispatcher::new(Arc::new(tokio::sync::RwLock::new(registry)));
-
-        let input = PermissionAskInput {
-            session_id: "session-1".to_string(),
-            permission: "read_file".to_string(),
-            resource: "/tmp/test.txt".to_string(),
-            reason: None,
-        };
-
-        let output = PermissionAskOutput {
-            status: PermissionStatus::Ask,
-        };
-
-        let result = dispatcher
-            .trigger_permission_ask(input, output)
-            .await
-            .unwrap();
-
-        // Check that hook auto-allowed read permission
-        assert_eq!(result.status, PermissionStatus::Allow);
-    }
-
-    #[tokio::test]
-    async fn test_event_bus() {
-        struct TestSubscriber;
-
-        #[async_trait]
-        impl EventSubscriber for TestSubscriber {
-            async fn on_event(&self, _event: Event) -> HookResult<()> {
-                Ok(())
-            }
-        }
-
-        let bus = EventBus::new();
-        bus.subscribe(Arc::new(TestSubscriber)).await;
-
-        let event = Event::SessionStarted {
-            session_id: "session-1".to_string(),
-            agent: Some("build".to_string()),
-        };
-
-        bus.publish(event).await;
-        // No panic = success
-    }
-
-    #[test]
-    fn test_permission_status_serialization() {
-        let status = PermissionStatus::Allow;
-        let json = serde_json::to_string(&status).unwrap();
-        assert_eq!(json, r#""allow""#);
-
-        let status: PermissionStatus = serde_json::from_str(r#""deny""#).unwrap();
-        assert_eq!(status, PermissionStatus::Deny);
-    }
-
-    #[test]
-    fn test_event_serialization() {
-        let event = Event::ToolExecutionStarted {
             tool: "read".to_string(),
             session_id: "session-1".to_string(),
             call_id: "call-1".to_string(),
+            args: serde_json::json!({"original": "value"}),
         };
 
-        let json = serde_json::to_string(&event).unwrap();
-        let deserialized: Event = serde_json::from_str(&json).unwrap();
+        let output = dispatcher.trigger_tool_execute_before(input).await.unwrap();
 
-        match deserialized {
-            Event::ToolExecutionStarted { tool, .. } => assert_eq!(tool, "read"),
-            _ => panic!("Wrong event type"),
-        }
+        assert_eq!(output.args["modified"], true);
+        assert_eq!(output.args["original"], "value");
+    }
+
+    #[test]
+    fn test_pattern_matching() {
+        assert!(HookDispatcher::matches_pattern("read", "read"));
+        assert!(HookDispatcher::matches_pattern("read", "*"));
+        assert!(HookDispatcher::matches_pattern("read_file", "read*"));
+        assert!(HookDispatcher::matches_pattern("async_read", "*read"));
+        assert!(!HookDispatcher::matches_pattern("write", "read"));
+    }
+
+    #[tokio::test]
+    async fn test_hook_priority_ordering() {
+        let registry = HookRegistry::new();
+
+        let hook_low = Arc::new(TestBeforeHook {
+            priority: HookPriority::LOW,
+        });
+        let hook_high = Arc::new(TestBeforeHook {
+            priority: HookPriority::HIGH,
+        });
+        let hook_normal = Arc::new(TestBeforeHook {
+            priority: HookPriority::NORMAL,
+        });
+
+        // Register in wrong order
+        registry
+            .register_tool_execute_before("plugin-1", hook_low)
+            .await;
+        registry
+            .register_tool_execute_before("plugin-2", hook_high)
+            .await;
+        registry
+            .register_tool_execute_before("plugin-3", hook_normal)
+            .await;
+
+        // Check ordering
+        let hooks = registry.tool_execute_before.read().await;
+        assert_eq!(hooks[0].priority, HookPriority::HIGH);
+        assert_eq!(hooks[1].priority, HookPriority::NORMAL);
+        assert_eq!(hooks[2].priority, HookPriority::LOW);
     }
 }
