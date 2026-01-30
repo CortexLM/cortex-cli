@@ -16,6 +16,7 @@ struct OutputCaptureInner {
 }
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 struct OutputChunk {
     stream: OutputStream,
     data: Vec<u8>,

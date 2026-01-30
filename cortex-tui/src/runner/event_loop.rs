@@ -11246,6 +11246,7 @@ fn open_browser_url(url: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ApprovalState;
 
     #[test]
     #[ignore = "TUI behavior differs across platforms"]

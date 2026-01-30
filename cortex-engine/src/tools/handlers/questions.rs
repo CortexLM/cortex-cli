@@ -13,6 +13,7 @@ use crate::tools::spec::{ToolMetadata, ToolResult};
 
 /// Question option for single/multiple choice.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct QuestionOption {
     pub value: String,
     pub label: String,
@@ -23,6 +24,7 @@ pub struct QuestionOption {
 /// Question type.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[allow(dead_code)]
 pub enum QuestionType {
     Single,
     Multiple,
@@ -32,6 +34,7 @@ pub enum QuestionType {
 
 /// A question to ask the user.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct Question {
     pub id: String,
     pub question: String,

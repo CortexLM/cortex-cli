@@ -311,6 +311,7 @@ pub fn load_merged_config_sync(
 }
 
 /// Ensure cortex home directory exists.
+#[allow(dead_code)]
 pub fn ensure_cortex_home(cortex_home: &Path) -> std::io::Result<()> {
     if !cortex_home.exists() {
         std::fs::create_dir_all(cortex_home)?;
@@ -319,11 +320,13 @@ pub fn ensure_cortex_home(cortex_home: &Path) -> std::io::Result<()> {
 }
 
 /// Get the sessions directory.
+#[allow(dead_code)]
 pub fn sessions_dir(cortex_home: &Path) -> PathBuf {
     cortex_home.join("sessions")
 }
 
 /// Get the log directory.
+#[allow(dead_code)]
 pub fn log_dir(cortex_home: &Path) -> PathBuf {
     cortex_home.join("log")
 }

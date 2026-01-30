@@ -46,6 +46,7 @@ pub enum PlanTaskStatus {
 
 /// Agent analysis report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct AgentAnalysis {
     pub agent: String,
     pub role: String,

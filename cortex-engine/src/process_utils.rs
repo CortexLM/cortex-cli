@@ -476,6 +476,7 @@ impl Default for ProcessWatcher {
 }
 
 /// Process watch entry.
+#[allow(dead_code)]
 struct ProcessWatch {
     pid: u32,
     on_exit: Option<Box<dyn Fn(i32) + Send>>,

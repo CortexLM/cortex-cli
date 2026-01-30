@@ -256,7 +256,6 @@ impl FileIndexer {
         let overlap_lines = self.config.chunk_overlap / 80;
 
         let mut start = 0;
-        let mut chunk_idx = 0;
 
         while start < lines.len() {
             let end = (start + lines_per_chunk).min(lines.len());
@@ -283,7 +282,6 @@ impl FileIndexer {
             } else {
                 end
             };
-            chunk_idx += 1;
         }
 
         chunks
@@ -820,7 +818,7 @@ mod tests {
     #[test]
     fn test_file_indexer_should_index() {
         let config = IndexerConfig::default();
-        let indexer = FileIndexer::new(config);
+        let _indexer = FileIndexer::new(config);
 
         // These patterns should match (if files existed)
         // We can't test actual files without creating them

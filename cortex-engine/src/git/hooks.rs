@@ -538,6 +538,7 @@ cortex.exe hook run {hook_name} "$@"
 
 /// Manager for git hooks.
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct HookManager {
     /// Repository root path.
     repo_path: PathBuf,

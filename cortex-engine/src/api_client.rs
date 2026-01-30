@@ -680,7 +680,7 @@ mod tests {
         let handler = WebhookHandler::new();
         assert!(handler.verify(b"test", "any"));
 
-        let handler = WebhookHandler::with_secret("secret");
+        let _handler = WebhookHandler::with_secret("secret");
         // Signature verification would fail here without proper HMAC
     }
 }

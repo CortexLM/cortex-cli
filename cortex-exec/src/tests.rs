@@ -35,7 +35,7 @@ mod exec_options_tests {
     fn test_custom_options() {
         let opts = ExecOptions {
             prompt: "Create a Tailwind project".to_string(),
-            cwd: PathBuf::from(std::env::temp_dir()).join("test"),
+            cwd: std::env::temp_dir().join("test"),
             model: Some("gpt-4".to_string()),
             output_format: OutputFormat::Json,
             full_auto: true,
@@ -140,7 +140,7 @@ mod exec_result_tests {
 }
 
 mod sandbox_detection_tests {
-    use super::*;
+    
 
     /// Tests permission error pattern detection
     #[test]
@@ -181,7 +181,7 @@ mod sandbox_detection_tests {
 }
 
 mod tailwind_scenario_tests {
-    use super::*;
+    
 
     /// Simulates commands needed to create a Tailwind project
     #[test]

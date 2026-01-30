@@ -448,6 +448,7 @@ impl MultiQueryRetriever {
 
 /// Contextual retriever that considers conversation context.
 #[derive(Debug)]
+#[allow(dead_code)]
 pub struct ContextualRetriever {
     retriever: Arc<Retriever>,
     context_weight: f32,

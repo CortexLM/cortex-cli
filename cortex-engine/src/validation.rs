@@ -680,7 +680,6 @@ impl<T: PartialOrd + Copy + std::fmt::Display> Default for NumberValidator<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
 
     #[test]
     fn test_path_validation() {

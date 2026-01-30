@@ -892,6 +892,7 @@ fn calculate_text_similarity(a: &str, b: &str) -> f64 {
 }
 
 /// Finds the best matching range in content for the search string.
+#[allow(dead_code)]
 fn find_best_match_range(
     content: &str,
     search: &str,
@@ -1188,7 +1189,7 @@ impl FuzzyMatcher {
             }),
             Err(EditError::MultipleMatches {
                 count,
-                strategy,
+                strategy: _,
                 hint,
             }) => Err(MatchError::MultipleMatches {
                 count,
@@ -1265,7 +1266,7 @@ pub fn fuzzy_replace(
         }),
         Err(EditError::MultipleMatches {
             count,
-            strategy,
+            strategy: _,
             hint,
         }) => Err(MatchError::MultipleMatches {
             count,

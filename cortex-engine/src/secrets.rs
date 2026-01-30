@@ -203,7 +203,7 @@ struct EncryptedSecret {
 
 /// Encryption key wrapper with secure memory.
 #[derive(ZeroizeOnDrop)]
-struct EncryptionKey {
+pub struct EncryptionKey {
     #[zeroize(skip)]
     key: [u8; 32],
 }

@@ -62,16 +62,19 @@ pub trait AgentDelegate: Send + Sync {
 }
 
 /// No-op delegate that does nothing.
+#[allow(dead_code)]
 pub struct NoOpDelegate;
 
 #[async_trait]
 impl AgentDelegate for NoOpDelegate {}
 
 /// Channel delegate that sends events to a channel.
+#[allow(dead_code)]
 pub struct ChannelDelegate {
     tx: mpsc::Sender<AgentEvent>,
 }
 
+#[allow(dead_code)]
 impl ChannelDelegate {
     pub fn new(tx: mpsc::Sender<AgentEvent>) -> Self {
         Self { tx }
@@ -163,10 +166,12 @@ impl AgentDelegate for ChannelDelegate {
 }
 
 /// Composite delegate that dispatches to multiple delegates.
+#[allow(dead_code)]
 pub struct CompositeDelegate {
     delegates: Vec<Arc<dyn AgentDelegate>>,
 }
 
+#[allow(dead_code)]
 impl CompositeDelegate {
     pub fn new() -> Self {
         Self {

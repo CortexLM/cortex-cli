@@ -86,6 +86,7 @@ impl LandlockBackend {
     }
 
     /// Check if the wrapper binary is available.
+    #[allow(dead_code)]
     pub fn has_wrapper(&self) -> bool {
         self.wrapper_path.is_some()
     }

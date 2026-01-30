@@ -482,6 +482,7 @@ impl fmt::Display for DiffLine {
 }
 
 /// Diff parser.
+#[allow(dead_code)]
 pub struct DiffParser {
     /// Context lines to include.
     context_lines: usize,

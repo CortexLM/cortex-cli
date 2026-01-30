@@ -94,7 +94,7 @@ impl SessionStorage {
 
         let writer = BufWriter::new(&file);
         let result =
-            serde_json::to_writer_pretty(writer, session).map_err(|e| std::io::Error::other(e));
+            serde_json::to_writer_pretty(writer, session).map_err(std::io::Error::other);
 
         // Lock is automatically released when file is dropped
         file.unlock()?;
@@ -178,7 +178,7 @@ impl SessionStorage {
         // Acquire exclusive lock for writing
         file.lock_exclusive()?;
 
-        let json = serde_json::to_string(message).map_err(|e| std::io::Error::other(e))?;
+        let json = serde_json::to_string(message).map_err(std::io::Error::other)?;
 
         // Write using a mutable reference to the locked file
         use std::io::Write;

@@ -30,6 +30,7 @@ pub enum ScrollbarVisibility {
 
 /// Unicode block characters for vertical scrollbar rendering.
 /// These provide 8 levels of sub-cell precision.
+#[allow(dead_code)]
 mod vertical_blocks {
     /// Full block █
     pub const FULL: char = '█';

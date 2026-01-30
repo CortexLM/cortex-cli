@@ -18,6 +18,7 @@ pub struct WebSearchHandler {
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 struct WebQueryArgs {
     query: String,
     #[serde(default = "default_search_type")]
@@ -43,6 +44,7 @@ fn default_num_results() -> usize {
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 struct DuckDuckGoResponse {
     #[serde(rename = "Abstract")]
     abstract_text: Option<String>,

@@ -18,6 +18,7 @@ use crate::acp::protocol::{AcpError, AcpNotification, AcpRequest, AcpRequestId, 
 use crate::config::Config;
 
 /// ACP Server supporting both stdio and HTTP transports.
+#[allow(dead_code)]
 pub struct AcpServer {
     /// Request handler.
     handler: Arc<AcpHandler>,

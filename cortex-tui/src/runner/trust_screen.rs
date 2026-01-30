@@ -87,11 +87,9 @@ impl TrustScreen {
 
             if event::poll(Duration::from_millis(100))?
                 && let Event::Key(key) = event::read()?
-            {
-                if let Some(result) = self.handle_key(key) {
+                && let Some(result) = self.handle_key(key) {
                     return Ok(result);
                 }
-            }
         }
     }
 

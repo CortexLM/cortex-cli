@@ -12,7 +12,7 @@ use std::sync::Arc;
 use anyhow::{Result, anyhow};
 use serde_json::Value;
 use tokio::sync::{Mutex, RwLock};
-use tracing::{debug, error, info, warn};
+use tracing::warn;
 
 use cortex_mcp_types::{CallToolResult, Resource, Tool};
 

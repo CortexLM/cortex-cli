@@ -509,6 +509,7 @@ impl ToolCallBuilder {
 }
 
 /// Response formatter.
+#[allow(dead_code)]
 pub struct ResponseFormatter {
     /// Show reasoning.
     show_reasoning: bool,

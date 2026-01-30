@@ -133,6 +133,7 @@ impl ResumeIntegration {
     }
 }
 
+#[allow(dead_code)]
 impl ResumeIntegration {
     fn blocking_read(&self) -> tokio::sync::RwLockReadGuard<'_, SessionStore> {
         // This is a workaround for non-async contexts

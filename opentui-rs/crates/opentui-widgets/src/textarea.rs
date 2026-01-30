@@ -147,6 +147,7 @@ impl TextAreaModifiers {
 ///     .on_change(|change| println!("Lines: {}", change.line_count))
 ///     .build();
 /// ```
+#[allow(dead_code)]
 pub struct TextArea {
     /// Lines of text content.
     lines: Vec<String>,

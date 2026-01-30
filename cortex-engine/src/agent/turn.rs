@@ -216,12 +216,14 @@ impl TurnResult {
 
 /// Turn builder.
 #[derive(Debug, Default)]
+#[allow(dead_code)]
 pub struct TurnBuilder {
     id: u64,
     user_items: Vec<UserInputItem>,
     metadata: std::collections::HashMap<String, serde_json::Value>,
 }
 
+#[allow(dead_code)]
 impl TurnBuilder {
     /// Create new builder.
     pub fn new(id: u64) -> Self {

@@ -147,7 +147,6 @@ impl Retry {
         Fut: Future<Output = Result<T>>,
     {
         let mut attempt = 0;
-        let mut last_error: Option<CortexError> = None;
 
         loop {
             attempt += 1;
@@ -173,7 +172,6 @@ impl Retry {
                         "Retrying after error"
                     );
 
-                    last_error = Some(error);
                     sleep(delay).await;
                 }
             }

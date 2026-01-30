@@ -704,7 +704,7 @@ impl<'a> CommandPalette<'a> {
                 current_y += 1;
             }
 
-            for (_i, item) in self.state.recent.iter().take(3).enumerate() {
+            for item in self.state.recent.iter().take(3) {
                 if current_y >= end_y {
                     break;
                 }

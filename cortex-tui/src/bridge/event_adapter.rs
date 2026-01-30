@@ -854,7 +854,7 @@ pub fn create_patch_approval_state(request: &ApplyPatchApprovalRequestEvent) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cortex_protocol::{AskForApproval, ConversationId, SandboxPolicy};
+    use cortex_protocol::{AskForApproval, ConversationId, SandboxPolicy, TaskStartedEvent};
     use std::path::PathBuf;
 
     fn make_event(msg: EventMsg) -> Event {

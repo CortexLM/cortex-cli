@@ -50,6 +50,7 @@ pub struct AgentProfile {
 
 /// State that can accumulate during a session and needs to be reset on profile switch.
 #[derive(Debug, Clone, Default)]
+#[allow(dead_code)]
 pub struct ProfileSessionState {
     /// Cached tool registrations from previous profile.
     pub tool_cache_dirty: bool,
@@ -59,6 +60,7 @@ pub struct ProfileSessionState {
     pub previous_profile: Option<String>,
 }
 
+#[allow(dead_code)]
 impl ProfileSessionState {
     /// Create new session state.
     pub fn new() -> Self {

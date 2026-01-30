@@ -554,6 +554,7 @@ impl Progress {
 
 /// Result formatter.
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct ResultFormatter {
     /// Show success messages.
     show_success: bool,

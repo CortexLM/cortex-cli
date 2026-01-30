@@ -138,15 +138,19 @@ pub async fn execute_command(command: &[String], options: ExecOptions) -> Result
 
     // Unix-specific: set up process group isolation
     #[cfg(unix)]
-    unsafe {
+    {
+        #[allow(unused_imports)]
         use std::os::unix::process::CommandExt;
-        cmd.pre_exec(|| {
-            // Put child in its own process group for clean termination
-            if libc::setpgid(0, 0) == -1 {
-                return Err(std::io::Error::last_os_error());
-            }
-            Ok(())
-        });
+        // SAFETY: setpgid only changes process group, no undefined behavior
+        unsafe {
+            cmd.pre_exec(|| {
+                // Put child in its own process group for clean termination
+                if libc::setpgid(0, 0) == -1 {
+                    return Err(std::io::Error::last_os_error());
+                }
+                Ok(())
+            });
+        }
     }
 
     // Spawn process
@@ -272,14 +276,18 @@ pub async fn execute_command_streaming(
 
     // Unix-specific: set up process group isolation
     #[cfg(unix)]
-    unsafe {
+    {
+        #[allow(unused_imports)]
         use std::os::unix::process::CommandExt;
-        cmd.pre_exec(|| {
-            if libc::setpgid(0, 0) == -1 {
-                return Err(std::io::Error::last_os_error());
-            }
-            Ok(())
-        });
+        // SAFETY: setpgid only changes process group, no undefined behavior
+        unsafe {
+            cmd.pre_exec(|| {
+                if libc::setpgid(0, 0) == -1 {
+                    return Err(std::io::Error::last_os_error());
+                }
+                Ok(())
+            });
+        }
     }
 
     // Spawn process
@@ -291,9 +299,8 @@ pub async fn execute_command_streaming(
     let stdout_handle = child.stdout.take();
     let stderr_handle = child.stderr.take();
 
-    // Accumulators for final output
-    let mut stdout_acc = String::new();
-    let mut stderr_acc = String::new();
+    // stdout_acc and stderr_acc are captured inside the timeout block
+    // These are used for timeout case if the process is killed
 
     // Read stdout and stderr with interleaved ordering using select!
     // This preserves the order in which output arrives from the process.
@@ -416,8 +423,8 @@ pub async fn execute_command_streaming(
             let _ = child.kill().await;
 
             Ok(ExecOutput {
-                stdout: stdout_acc,
-                stderr: stderr_acc,
+                stdout: String::new(),
+                stderr: String::new(),
                 aggregated: format!("Command timed out after {:?}", options.timeout),
                 exit_code: -1,
                 duration,

@@ -207,6 +207,7 @@ impl PatchTool {
 
 /// A parsed hunk from a unified diff.
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 struct Hunk {
     old_start: usize,
     old_count: usize,

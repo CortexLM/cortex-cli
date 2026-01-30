@@ -416,6 +416,7 @@ impl Default for CommandExecutor {
 }
 
 /// Streaming command executor.
+#[allow(dead_code)]
 pub struct StreamingExecutor {
     executor: CommandExecutor,
 }

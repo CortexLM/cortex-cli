@@ -17,7 +17,7 @@ use super::{
     CompletionRequest, CompletionResponse, FinishReason, Message, MessageContent, MessageRole,
     ModelCapabilities, ModelClient, ResponseEvent, ResponseStream, TokenUsage, ToolCallEvent,
 };
-use crate::api_client::{STREAMING_TIMEOUT, create_streaming_client};
+use crate::api_client::create_streaming_client;
 use crate::error::{CortexError, Result};
 
 const DEFAULT_CORTEX_URL: &str = "https://api.cortex.foundation";
@@ -331,6 +331,7 @@ struct RequestToolDefinition {
 
 #[derive(Debug, Serialize)]
 #[serde(untagged)]
+#[allow(dead_code)]
 enum ResponsesInput {
     Text(String),
     Messages(Vec<InputMessage>),
@@ -366,6 +367,7 @@ struct InputToolCallFunction {
 /// Output item from the response (message or function call)
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type")]
+#[allow(dead_code)]
 enum OutputItem {
     #[serde(rename = "message")]
     Message {
@@ -385,6 +387,7 @@ enum OutputItem {
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type")]
+#[allow(dead_code)]
 enum CortexResponseEvent {
     #[serde(rename = "response.created")]
     ResponseCreated { response: ResponseObject },
@@ -434,6 +437,7 @@ enum CortexResponseEvent {
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 struct ResponseObject {
     id: String,
     status: String,
@@ -442,6 +446,7 @@ struct ResponseObject {
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 struct UsageInfo {
     input_tokens: i32,
     output_tokens: i32,

@@ -474,6 +474,7 @@ impl SubagentResultBuilder {
     }
 
     /// Set summary.
+    #[allow(dead_code)]
     pub fn summary(mut self, summary: impl Into<String>) -> Self {
         self.result.summary = Some(summary.into());
         self
@@ -486,6 +487,7 @@ impl SubagentResultBuilder {
     }
 
     /// Add log entry.
+    #[allow(dead_code)]
     pub fn log(mut self, entry: ExecutionLogEntry) -> Self {
         self.result.execution_log.push(entry);
         self
@@ -498,6 +500,7 @@ impl SubagentResultBuilder {
     }
 
     /// Add artifact.
+    #[allow(dead_code)]
     pub fn artifact(mut self, artifact: Artifact) -> Self {
         self.result.artifacts.push(artifact);
         self
@@ -516,6 +519,7 @@ impl SubagentResultBuilder {
     }
 
     /// Add next step.
+    #[allow(dead_code)]
     pub fn next_step(mut self, step: impl Into<String>) -> Self {
         self.result.next_steps.push(step.into());
         self

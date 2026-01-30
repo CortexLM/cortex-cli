@@ -207,6 +207,7 @@ pub enum ParseError {
 }
 
 /// Command parser.
+#[allow(dead_code)]
 pub struct CommandParser {
     /// Known shell builtins.
     builtins: Vec<&'static str>,

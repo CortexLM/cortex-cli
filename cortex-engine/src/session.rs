@@ -126,12 +126,14 @@ pub struct Session {
     /// Cancellation flag for interrupting current request.
     cancelled: Arc<AtomicBool>,
     /// Snapshot manager for undo/redo.
+    #[allow(dead_code)]
     snapshot_manager: Arc<crate::tasks::snapshot::SnapshotManager>,
     /// Undo history.
     undo_history: crate::tasks::undo::UndoHistory,
     /// Redo history.
     redo_history: crate::tasks::undo::RedoHistory,
     /// Current turn's undo actions.
+    #[allow(dead_code)]
     current_undo_actions: Vec<crate::tasks::undo::UndoAction>,
     /// Share service for generating public URLs.
     share_service: crate::share_service::ShareService,
@@ -475,8 +477,8 @@ impl Session {
 
         tracing::debug!("User message: {}", user_text);
 
-        // Track messages for redo
-        let msg_start_idx = self.messages.len();
+        // Track messages for potential redo functionality
+        let _msg_start_idx = self.messages.len();
 
         // Emit user message event
         self.emit(EventMsg::UserMessage(UserMessageEvent {
@@ -627,6 +629,7 @@ impl Session {
     }
 
     /// Capture a snapshot of the current workspace.
+    #[allow(dead_code)]
     async fn capture_snapshot(
         &self,
         description: &str,

@@ -1,7 +1,7 @@
 //! Message handler for processing model responses.
 
 use super::{AgentEvent, AgentProfile, RiskLevel, ToolPermission};
-use crate::client::types::{Message, MessageContent, MessageRole, ToolCall};
+use crate::client::types::{Message, MessageContent, ToolCall};
 use crate::error::{CortexError, Result};
 use cortex_common::strip_ansi_codes;
 use std::path::Path;
@@ -124,11 +124,13 @@ pub trait MessageFilter: Send + Sync {
 
 /// Truncate message content to a maximum length.
 #[derive(Debug)]
+#[allow(dead_code)]
 pub struct TruncateTransformer {
     max_length: usize,
     suffix: String,
 }
 
+#[allow(dead_code)]
 impl TruncateTransformer {
     pub fn new(max_length: usize) -> Self {
         Self {
@@ -157,6 +159,7 @@ impl MessageTransformer for TruncateTransformer {
 
 /// Strip ANSI escape codes from messages.
 #[derive(Debug, Default)]
+#[allow(dead_code)]
 pub struct StripAnsiTransformer;
 
 impl MessageTransformer for StripAnsiTransformer {
@@ -170,6 +173,7 @@ impl MessageTransformer for StripAnsiTransformer {
 
 /// Filter out empty messages.
 #[derive(Debug, Default)]
+#[allow(dead_code)]
 pub struct NonEmptyFilter;
 
 impl MessageFilter for NonEmptyFilter {

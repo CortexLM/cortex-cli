@@ -21,6 +21,7 @@ use super::{AgentConfig, AgentMetrics, ConversationTurn, TokenUsage, TurnStatus,
 /// The main Cortex Agent that orchestrates conversations.
 pub struct CortexAgent {
     /// Configuration.
+    #[allow(dead_code)]
     config: AgentConfig,
     /// Protocol config.
     protocol_config: Config,

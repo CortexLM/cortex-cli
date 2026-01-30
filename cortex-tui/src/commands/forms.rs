@@ -27,19 +27,15 @@ impl FormRegistry {
             "rename" => Some(FormState::new(
                 "Rename Session",
                 "rename",
-                vec![
-                    FormField::text("name", "New Session Name")
-                        .required()
-                        .with_placeholder("Enter new session name..."),
-                ],
+                vec![FormField::text("name", "New Session Name")
+                    .required()
+                    .with_placeholder("Enter new session name...")],
             )),
 
             "fork" => Some(FormState::new(
                 "Fork Session",
                 "fork",
-                vec![
-                    FormField::text("name", "Fork Name").with_placeholder("Optional fork name..."),
-                ],
+                vec![FormField::text("name", "Fork Name").with_placeholder("Optional fork name...")],
             )),
 
             "export" => Some(FormState::new(
@@ -59,30 +55,24 @@ impl FormRegistry {
             "delete" => Some(FormState::new(
                 "Delete Session",
                 "delete",
-                vec![
-                    FormField::text("session_id", "Session ID")
-                        .required()
-                        .with_placeholder("Enter session ID to delete..."),
-                ],
+                vec![FormField::text("session_id", "Session ID")
+                    .required()
+                    .with_placeholder("Enter session ID to delete...")],
             )),
 
             "resume" => Some(FormState::new(
                 "Resume Session",
                 "resume",
-                vec![
-                    FormField::text("session_id", "Session ID")
-                        .with_placeholder("Optional session ID (latest if empty)..."),
-                ],
+                vec![FormField::text("session_id", "Session ID")
+                    .with_placeholder("Optional session ID (latest if empty)...")],
             )),
 
             "rewind" => Some(FormState::new(
                 "Rewind Session",
                 "rewind",
-                vec![
-                    FormField::number("steps", "Steps")
-                        .with_placeholder("1")
-                        .with_value("1"),
-                ],
+                vec![FormField::number("steps", "Steps")
+                    .with_placeholder("1")
+                    .with_value("1")],
             )),
 
             // ============================================================
@@ -91,11 +81,9 @@ impl FormRegistry {
             "goto" => Some(FormState::new(
                 "Go To Message",
                 "goto",
-                vec![
-                    FormField::number("message_number", "Message Number")
-                        .required()
-                        .with_placeholder("Enter message number..."),
-                ],
+                vec![FormField::number("message_number", "Message Number")
+                    .required()
+                    .with_placeholder("Enter message number...")],
             )),
 
             "scroll" => Some(FormState::new(
@@ -116,20 +104,16 @@ impl FormRegistry {
             "search" => Some(FormState::new(
                 "Search Messages",
                 "search",
-                vec![
-                    FormField::text("pattern", "Search Pattern")
-                        .required()
-                        .with_placeholder("Enter search pattern..."),
-                ],
+                vec![FormField::text("pattern", "Search Pattern")
+                    .required()
+                    .with_placeholder("Enter search pattern...")],
             )),
 
             "diff" => Some(FormState::new(
                 "Show Diff",
                 "diff",
-                vec![
-                    FormField::text("file_path", "File Path")
-                        .with_placeholder("Optional file path..."),
-                ],
+                vec![FormField::text("file_path", "File Path")
+                    .with_placeholder("Optional file path...")],
             )),
 
             // ============================================================
@@ -138,51 +122,41 @@ impl FormRegistry {
             "ls" => Some(FormState::new(
                 "List Directory",
                 "ls",
-                vec![
-                    FormField::text("directory", "Directory Path")
-                        .with_placeholder(".")
-                        .with_value("."),
-                ],
+                vec![FormField::text("directory", "Directory Path")
+                    .with_placeholder(".")
+                    .with_value(".")],
             )),
 
             "tree" => Some(FormState::new(
                 "Directory Tree",
                 "tree",
-                vec![
-                    FormField::text("directory", "Directory Path")
-                        .with_placeholder(".")
-                        .with_value("."),
-                ],
+                vec![FormField::text("directory", "Directory Path")
+                    .with_placeholder(".")
+                    .with_value(".")],
             )),
 
             "mention" => Some(FormState::new(
                 "Mention File/Symbol",
                 "mention",
-                vec![
-                    FormField::text("target", "File or Symbol")
-                        .required()
-                        .with_placeholder("Enter file path or symbol name..."),
-                ],
+                vec![FormField::text("target", "File or Symbol")
+                    .required()
+                    .with_placeholder("Enter file path or symbol name...")],
             )),
 
             "add" => Some(FormState::new(
                 "Add Files to Context",
                 "add",
-                vec![
-                    FormField::text("files", "File Paths (space separated)")
-                        .required()
-                        .with_placeholder("path/to/file1 path/to/file2..."),
-                ],
+                vec![FormField::text("files", "File Paths (space separated)")
+                    .required()
+                    .with_placeholder("path/to/file1 path/to/file2...")],
             )),
 
             "remove" => Some(FormState::new(
                 "Remove Files from Context",
                 "remove",
-                vec![
-                    FormField::text("files", "File Paths (space separated)")
-                        .required()
-                        .with_placeholder("path/to/file1 path/to/file2..."),
-                ],
+                vec![FormField::text("files", "File Paths (space separated)")
+                    .required()
+                    .with_placeholder("path/to/file1 path/to/file2...")],
             )),
 
             // ============================================================
@@ -191,21 +165,17 @@ impl FormRegistry {
             "temperature" => Some(FormState::new(
                 "Set Temperature",
                 "temperature",
-                vec![
-                    FormField::number("value", "Value (0.0-2.0)")
-                        .required()
-                        .with_placeholder("0.7"),
-                ],
+                vec![FormField::number("value", "Value (0.0-2.0)")
+                    .required()
+                    .with_placeholder("0.7")],
             )),
 
             "tokens" => Some(FormState::new(
                 "Set Max Tokens",
                 "tokens",
-                vec![
-                    FormField::number("max_tokens", "Max Tokens")
-                        .required()
-                        .with_placeholder("4096"),
-                ],
+                vec![FormField::number("max_tokens", "Max Tokens")
+                    .required()
+                    .with_placeholder("4096")],
             )),
 
             "approval" => Some(FormState::new(
@@ -238,30 +208,24 @@ impl FormRegistry {
             "provider" => Some(FormState::new(
                 "Set Provider",
                 "provider",
-                vec![
-                    FormField::text("provider", "Provider Name")
-                        .required()
-                        .with_placeholder("anthropic, openai, ollama..."),
-                ],
+                vec![FormField::text("provider", "Provider Name")
+                    .required()
+                    .with_placeholder("anthropic, openai, ollama...")],
             )),
 
             "model" => Some(FormState::new(
                 "Set Model",
                 "model",
-                vec![
-                    FormField::text("model", "Model Name")
-                        .required()
-                        .with_placeholder("claude-sonnet-4-20250514, gpt-4..."),
-                ],
+                vec![FormField::text("model", "Model Name")
+                    .required()
+                    .with_placeholder("claude-sonnet-4-20250514, gpt-4...")],
             )),
 
             "theme" => Some(FormState::new(
                 "Set Theme",
                 "theme",
-                vec![
-                    FormField::text("theme", "Theme Name")
-                        .with_placeholder("dark, light, custom..."),
-                ],
+                vec![FormField::text("theme", "Theme Name")
+                    .with_placeholder("dark, light, custom...")],
             )),
 
             // ============================================================
@@ -306,11 +270,9 @@ impl FormRegistry {
             "mcp-remove" => Some(FormState::new(
                 "Remove MCP Server",
                 "mcp-remove",
-                vec![
-                    FormField::text("server_name", "Server Name")
-                        .required()
-                        .with_placeholder("Enter server name to remove..."),
-                ],
+                vec![FormField::text("server_name", "Server Name")
+                    .required()
+                    .with_placeholder("Enter server name to remove...")],
             )),
 
             "mcp-auth" => Some(FormState::new(
@@ -329,19 +291,15 @@ impl FormRegistry {
             "mcp-logs" => Some(FormState::new(
                 "MCP Server Logs",
                 "mcp-logs",
-                vec![
-                    FormField::text("server_name", "Server Name")
-                        .with_placeholder("Optional server name (all if empty)..."),
-                ],
+                vec![FormField::text("server_name", "Server Name")
+                    .with_placeholder("Optional server name (all if empty)...")],
             )),
 
             "mcp-reload" => Some(FormState::new(
                 "Reload MCP Server",
                 "mcp-reload",
-                vec![
-                    FormField::text("server_name", "Server Name")
-                        .with_placeholder("Optional server name (all if empty)..."),
-                ],
+                vec![FormField::text("server_name", "Server Name")
+                    .with_placeholder("Optional server name (all if empty)...")],
             )),
 
             // ============================================================
@@ -356,10 +314,8 @@ impl FormRegistry {
             "config" => Some(FormState::new(
                 "View/Edit Config",
                 "config",
-                vec![
-                    FormField::text("key", "Config Key")
-                        .with_placeholder("Optional config key (all if empty)..."),
-                ],
+                vec![FormField::text("key", "Config Key")
+                    .with_placeholder("Optional config key (all if empty)...")],
             )),
 
             "logs" => Some(FormState::new(
@@ -380,20 +336,16 @@ impl FormRegistry {
             "dump" => Some(FormState::new(
                 "Dump State",
                 "dump",
-                vec![
-                    FormField::text("filename", "Output Filename")
-                        .with_placeholder("Optional filename (stdout if empty)..."),
-                ],
+                vec![FormField::text("filename", "Output Filename")
+                    .with_placeholder("Optional filename (stdout if empty)...")],
             )),
 
             "eval" => Some(FormState::new(
                 "Evaluate Expression",
                 "eval",
-                vec![
-                    FormField::text("expression", "Expression")
-                        .required()
-                        .with_placeholder("Enter expression to evaluate..."),
-                ],
+                vec![FormField::text("expression", "Expression")
+                    .required()
+                    .with_placeholder("Enter expression to evaluate...")],
             )),
 
             // No form needed for this command
@@ -456,6 +408,7 @@ impl FormRegistry {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::widgets::FieldKind;
 
     #[test]
     fn test_session_commands_have_forms() {

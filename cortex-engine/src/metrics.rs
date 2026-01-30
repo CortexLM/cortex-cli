@@ -51,6 +51,7 @@ pub enum ExportFormat {
 }
 
 /// Main metrics collector.
+#[allow(dead_code)]
 pub struct MetricsCollector {
     /// Configuration.
     config: MetricsConfig,

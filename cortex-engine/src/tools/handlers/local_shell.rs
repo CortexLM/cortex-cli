@@ -55,6 +55,7 @@ const BASH_SPECIFIC_PATTERNS: &[&str] = &[
 pub struct LocalShellHandler;
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 struct LocalShellArgs {
     command: Vec<String>,
     workdir: Option<String>,

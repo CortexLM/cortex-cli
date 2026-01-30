@@ -364,7 +364,7 @@ impl PatternMatcher {
     ///
     /// Skill names are matched using the `skill:` prefix format.
     pub fn match_skill(&self, skill_name: &str) -> Option<&PermissionPattern> {
-        let skill_pattern = format!("skill:{}", skill_name);
+        let _skill_pattern = format!("skill:{}", skill_name);
 
         let mut sorted: Vec<_> = self.skill_patterns.iter().collect();
         sorted.sort_by(|a, b| {

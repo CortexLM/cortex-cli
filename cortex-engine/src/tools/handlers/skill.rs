@@ -536,6 +536,7 @@ impl SkillHandler {
     }
 
     /// List available skills.
+    #[allow(dead_code)]
     async fn list_skills(&self) -> Result<ToolResult> {
         let skills = self.loader.list().await?;
 
@@ -635,7 +636,7 @@ impl ToolHandler for SkillHandler {
         "UseSkill"
     }
 
-    async fn execute(&self, arguments: Value, context: &ToolContext) -> Result<ToolResult> {
+    async fn execute(&self, arguments: Value, _context: &ToolContext) -> Result<ToolResult> {
         let skill = arguments
             .get("skill")
             .and_then(|s| s.as_str())

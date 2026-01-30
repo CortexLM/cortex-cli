@@ -203,6 +203,7 @@ impl StdioTransport {
     ///
     /// Properly cleans up existing connections before each attempt to prevent
     /// file descriptor leaks (#2198).
+    #[allow(dead_code)]
     async fn reconnect(&self) -> Result<()> {
         if !self.reconnect_config.enabled {
             return Err(anyhow!("Reconnection disabled"));
@@ -517,6 +518,7 @@ impl HttpTransport {
     }
 
     /// Test connection.
+    #[allow(dead_code)]
     async fn test_connection(&self) -> Result<()> {
         let request = JsonRpcRequest::new(self.next_request_id(), methods::PING);
         self.send_request(request).await?;
@@ -524,6 +526,7 @@ impl HttpTransport {
     }
 
     /// Reconnect with exponential backoff.
+    #[allow(dead_code)]
     async fn reconnect(&self) -> Result<()> {
         if !self.reconnect_config.enabled {
             return Err(anyhow!("Reconnection disabled"));

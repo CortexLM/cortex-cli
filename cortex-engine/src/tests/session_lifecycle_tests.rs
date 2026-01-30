@@ -4,11 +4,11 @@ use crate::client::{
 };
 use crate::error::Result;
 use async_trait::async_trait;
-use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+#[allow(dead_code)]
 struct MockModelClient {
     should_hang: Arc<AtomicBool>,
     capabilities: ModelCapabilities,

@@ -623,6 +623,7 @@ struct CommentsResponse {
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 struct CreateIssueResponse {
     id: String,
     key: String,

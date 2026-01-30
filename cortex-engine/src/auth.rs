@@ -24,12 +24,14 @@ use crate::error::{CortexError, Result};
 use crate::secrets::{KeyringSecretStore, SecretStore, SecretType, SecretValue};
 
 /// Keyring service name for credentials.
+#[allow(dead_code)]
 const KEYRING_SERVICE: &str = "cortex-cli";
 
 /// Keyring account prefix for API keys.
 const KEYRING_APIKEY_PREFIX: &str = "apikey-";
 
 /// Keyring account for OAuth tokens.
+#[allow(dead_code)]
 const KEYRING_OAUTH_ACCOUNT: &str = "oauth-tokens";
 
 /// Authentication configuration.
@@ -753,6 +755,7 @@ pub enum CredentialType {
 
 /// Token cache.
 #[derive(Debug)]
+#[allow(dead_code)]
 struct TokenCache {
     /// Cached tokens.
     tokens: HashMap<String, CachedToken>,
@@ -760,6 +763,7 @@ struct TokenCache {
     max_size: usize,
 }
 
+#[allow(dead_code)]
 impl TokenCache {
     fn new(max_size: usize) -> Self {
         Self {
@@ -810,12 +814,14 @@ impl TokenCache {
 
 /// Cached token entry with secure storage.
 #[derive(Debug)]
+#[allow(dead_code)]
 struct CachedToken {
     token: SecretString,
     created_at: Instant,
     ttl: Duration,
 }
 
+#[allow(dead_code)]
 impl CachedToken {
     fn is_expired(&self) -> bool {
         self.created_at.elapsed() >= self.ttl

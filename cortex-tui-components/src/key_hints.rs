@@ -310,7 +310,7 @@ mod tests {
 
         // Very narrow - should only fit one
         let fits = bar.hints_that_fit(20);
-        assert!(fits.len() >= 1);
+        assert!(!fits.is_empty());
         assert!(fits.len() < 3);
     }
 

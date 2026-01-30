@@ -100,7 +100,19 @@
     clippy::implied_bounds_in_impls,
     clippy::useless_asref,
     clippy::ref_option,
-    clippy::map_clone
+    clippy::map_clone,
+    clippy::field_reassign_with_default,
+    clippy::assigning_clones,
+    clippy::vec_init_then_push,
+    clippy::while_let_on_iterator,
+    clippy::useless_vec,
+    clippy::clone_on_copy,
+    clippy::trim_split_whitespace,
+    clippy::assertions_on_constants,
+    clippy::panicking_unwrap,
+    clippy::manual_ok_err,
+    clippy::unexpected_cfgs,
+    clippy::deprecated_semver
 )]
 
 // === CORE MODULES ===

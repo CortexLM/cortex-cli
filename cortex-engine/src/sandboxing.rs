@@ -295,6 +295,7 @@ impl SandboxValidator {
 }
 
 /// Sandbox execution context.
+#[allow(dead_code)]
 pub struct SandboxContext {
     /// Validator.
     validator: SandboxValidator,

@@ -394,6 +394,7 @@ pub struct TextCursor {
 
 /// Information about a line of text.
 #[derive(Debug, Clone, Copy, Default)]
+#[allow(dead_code)]
 struct LineInfo {
     /// Number of graphemes in the line.
     grapheme_count: usize,

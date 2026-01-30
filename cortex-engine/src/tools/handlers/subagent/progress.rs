@@ -251,6 +251,7 @@ pub struct SubagentProgress {
     /// Agent type.
     agent_type: SubagentType,
     /// Description.
+    #[allow(dead_code)]
     description: String,
     /// Start time.
     start_time: Instant,
