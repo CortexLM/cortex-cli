@@ -110,10 +110,10 @@
     clippy::trim_split_whitespace,
     clippy::assertions_on_constants,
     clippy::panicking_unwrap,
-    clippy::manual_ok_err,
-    clippy::unexpected_cfgs,
-    clippy::deprecated_semver
+    clippy::manual_ok_err
 )]
+// Allow unknown cfg values for optional features
+#![allow(unexpected_cfgs)]
 
 // === CORE MODULES ===
 pub mod agent;

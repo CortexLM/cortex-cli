@@ -350,7 +350,7 @@ mod tests {
         let _ = fs::create_dir_all(&other_dir);
 
         // Path in allowed root should be permitted
-        let result = validate_path_in_boundary(&other_dir, &test_dir, &[other_dir.clone()]);
+        let result = validate_path_in_boundary(&other_dir, &test_dir, std::slice::from_ref(&other_dir));
         assert!(result.is_ok());
 
         // Cleanup

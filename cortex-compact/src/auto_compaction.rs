@@ -653,7 +653,7 @@ impl DatabaseVacuumer {
         // Read all lines
         let file = File::open(path).map_err(CompactionError::Io)?;
         let reader = BufReader::new(file);
-        let lines: Vec<String> = reader.lines().filter_map(|l| l.ok()).collect();
+        let lines: Vec<String> = reader.lines().map_while(|l| l.ok()).collect();
 
         let original_count = lines.len();
 

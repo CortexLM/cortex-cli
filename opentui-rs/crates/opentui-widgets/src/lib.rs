@@ -7,6 +7,10 @@
 // Allow complex types and manual div_ceil in this crate
 #![allow(clippy::type_complexity)]
 #![allow(clippy::manual_div_ceil)]
+#![allow(clippy::needless_range_loop)]
+#![allow(clippy::box_default)]
+#![allow(dead_code)]
+#![allow(unused_mut)]
 //!
 //! # Overview
 //!

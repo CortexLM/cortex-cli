@@ -1,4 +1,4 @@
-#![allow(unused_imports)]
+#![allow(unused_imports, clippy::manual_strip, dead_code)]
 //! Common utilities shared across Cortex CLI crates.
 
 pub mod ansi;

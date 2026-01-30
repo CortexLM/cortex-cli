@@ -1,3 +1,4 @@
+#![allow(clippy::iter_without_into_iter, dead_code)]
 //! # `OpenTUI` Input
 //!
 //! Input handling for terminal UI applications.

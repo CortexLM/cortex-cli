@@ -1,3 +1,4 @@
+#![allow(clippy::manual_while_let_some)]
 //! Auto-compaction for Cortex CLI conversations.
 //!
 //! Automatically summarizes conversation history when context

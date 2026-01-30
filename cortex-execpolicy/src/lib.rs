@@ -3,7 +3,8 @@
     clippy::cast_sign_loss,
     clippy::missing_errors_doc,
     clippy::uninlined_format_args,
-    clippy::doc_markdown
+    clippy::doc_markdown,
+    clippy::field_reassign_with_default
 )]
 //! Cortex Execpolicy - Production-grade policy engine for command execution.
 //!

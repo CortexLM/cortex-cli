@@ -1,3 +1,4 @@
+#![allow(clippy::type_complexity)]
 //! Cortex MCP Server - Model Context Protocol server implementation.
 //!
 //! This crate provides a complete MCP server implementation that can:

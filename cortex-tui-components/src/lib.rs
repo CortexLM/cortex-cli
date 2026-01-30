@@ -1,3 +1,4 @@
+#![allow(clippy::too_many_arguments)]
 //! # Cortex TUI Components
 //!
 //! A standardized component library for building consistent terminal UIs in Cortex.

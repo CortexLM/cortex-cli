@@ -1,3 +1,4 @@
+#![allow(clippy::manual_strip)]
 //! Slack integration for Cortex CLI.
 //!
 //! This crate provides comprehensive Slack integration including:

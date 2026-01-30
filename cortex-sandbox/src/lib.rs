@@ -1,3 +1,4 @@
+#![allow(clippy::single_element_loop)]
 //! Cortex Sandbox - Cross-platform command sandboxing.
 //!
 //! This module provides sandbox implementations for different platforms:
