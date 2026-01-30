@@ -357,13 +357,12 @@ impl ExecRunner {
             conversation.add_response(&response);
 
             // Extract text response
-            if let Some(msg) = &response.message {
-                if let Some(text) = msg.content.as_text() {
-                    if !text.is_empty() {
-                        final_response = text.to_string();
-                        self.output.write_response(&final_response);
-                    }
-                }
+            if let Some(msg) = &response.message
+                && let Some(text) = msg.content.as_text()
+                && !text.is_empty()
+            {
+                final_response = text.to_string();
+                self.output.write_response(&final_response);
             }
 
             // Check if we need to execute tool calls
@@ -677,18 +676,18 @@ impl ExecRunner {
                 }
 
                 // Track command executions
-                if tool_name == "Execute" {
-                    if let Some(cmd) = args.get("command") {
-                        let cmd_str = if let Some(arr) = cmd.as_array() {
-                            arr.iter()
-                                .filter_map(|v| v.as_str())
-                                .collect::<Vec<_>>()
-                                .join(" ")
-                        } else {
-                            cmd.to_string()
-                        };
-                        commands_executed.push(cmd_str);
-                    }
+                if tool_name == "Execute"
+                    && let Some(cmd) = args.get("command")
+                {
+                    let cmd_str = if let Some(arr) = cmd.as_array() {
+                        arr.iter()
+                            .filter_map(|v| v.as_str())
+                            .collect::<Vec<_>>()
+                            .join(" ")
+                    } else {
+                        cmd.to_string()
+                    };
+                    commands_executed.push(cmd_str);
                 }
 
                 self.output

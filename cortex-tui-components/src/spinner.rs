@@ -100,10 +100,10 @@ impl Widget for &LoadingSpinner {
         let spinner_style = Style::default().fg(CYAN_PRIMARY);
         buf.set_string(area.x, area.y, self.current_frame(), spinner_style);
 
-        if let Some(label) = &self.label {
-            if area.width > 3 {
-                buf.set_string(area.x + 2, area.y, label, Style::default());
-            }
+        if let Some(label) = &self.label
+            && area.width > 3
+        {
+            buf.set_string(area.x + 2, area.y, label, Style::default());
         }
     }
 }

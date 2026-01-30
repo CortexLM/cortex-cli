@@ -143,18 +143,18 @@ impl BacktrackState {
             }
             BacktrackMode::Primed => {
                 // Check if within the double-Esc window
-                if let Some(last) = self.last_esc {
-                    if now.duration_since(last) < Duration::from_millis(DOUBLE_ESC_WINDOW_MS) {
-                        // Second Esc within window - open overlay
-                        if self.total_user_messages > 0 {
-                            self.mode = BacktrackMode::Overlay;
-                            self.nth_user_message = self.total_user_messages;
-                            return BacktrackAction::OpenOverlay;
-                        } else {
-                            // No messages to backtrack to
-                            self.reset();
-                            return BacktrackAction::ShowHint("No messages to rewind to");
-                        }
+                if let Some(last) = self.last_esc
+                    && now.duration_since(last) < Duration::from_millis(DOUBLE_ESC_WINDOW_MS)
+                {
+                    // Second Esc within window - open overlay
+                    if self.total_user_messages > 0 {
+                        self.mode = BacktrackMode::Overlay;
+                        self.nth_user_message = self.total_user_messages;
+                        return BacktrackAction::OpenOverlay;
+                    } else {
+                        // No messages to backtrack to
+                        self.reset();
+                        return BacktrackAction::ShowHint("No messages to rewind to");
                     }
                 }
                 // Timeout or no previous Esc - reset to normal
@@ -173,14 +173,11 @@ impl BacktrackState {
     ///
     /// Call this periodically (e.g., on tick) to auto-reset primed state.
     pub fn check_primed_timeout(&mut self) {
-        if self.mode == BacktrackMode::Primed {
-            if let Some(last) = self.last_esc {
-                if Instant::now().duration_since(last)
-                    >= Duration::from_millis(DOUBLE_ESC_WINDOW_MS)
-                {
-                    self.reset();
-                }
-            }
+        if self.mode == BacktrackMode::Primed
+            && let Some(last) = self.last_esc
+            && Instant::now().duration_since(last) >= Duration::from_millis(DOUBLE_ESC_WINDOW_MS)
+        {
+            self.reset();
         }
     }
 
@@ -410,11 +407,11 @@ pub fn count_user_messages<T>(messages: &[T], is_user: impl Fn(&T) -> bool) -> u
 }
 
 /// Get the Nth user message from a transcript.
-pub fn get_nth_user_message<'a, T>(
-    messages: &'a [T],
+pub fn get_nth_user_message<T>(
+    messages: &[T],
     n: usize,
     is_user: impl Fn(&T) -> bool,
-) -> Option<&'a T> {
+) -> Option<&T> {
     messages
         .iter()
         .filter(|m| is_user(m))

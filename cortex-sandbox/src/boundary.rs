@@ -124,10 +124,10 @@ pub fn validate_path_in_boundary(
 
     // Check against explicitly allowed roots
     for root in allowed_roots {
-        if let Ok(canonical_root) = root.canonicalize() {
-            if canonical.starts_with(&canonical_root) {
-                return Ok(());
-            }
+        if let Ok(canonical_root) = root.canonicalize()
+            && canonical.starts_with(&canonical_root)
+        {
+            return Ok(());
         }
         // Also check non-canonicalized for paths that might not exist yet
         if canonical.starts_with(root) {

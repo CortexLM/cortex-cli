@@ -205,10 +205,10 @@ impl StateTracker {
                 if let (Some(prev_task), Some(new_task)) =
                     (prev.tasks.get(id), new_state.tasks.get(id))
                 {
-                    if prev_task.status != new_task.status {
-                        if new_task.status == TaskStatus::Completed {
-                            changes.push(StateChange::TaskCompleted(id.clone()));
-                        }
+                    if prev_task.status != new_task.status
+                        && new_task.status == TaskStatus::Completed
+                    {
+                        changes.push(StateChange::TaskCompleted(id.clone()));
                     }
                 }
             }

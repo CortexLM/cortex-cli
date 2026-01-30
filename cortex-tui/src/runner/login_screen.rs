@@ -11,10 +11,10 @@ use anyhow::Result;
 use crossterm::event::{self, Event, KeyCode, KeyEvent};
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
-use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
+use ratatui::layout::{Constraint, Direction, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Clear, Paragraph};
+use ratatui::widgets::{Clear, Paragraph};
 use tokio::sync::mpsc;
 
 use cortex_login::{SecureAuthData, save_auth_with_fallback};
@@ -184,10 +184,10 @@ impl LoginScreen {
             self.frame_count = self.frame_count.wrapping_add(1);
 
             // Clear copied notification after 2 seconds
-            if let Some(notif_time) = self.copied_notification {
-                if notif_time.elapsed() > Duration::from_secs(2) {
-                    self.copied_notification = None;
-                }
+            if let Some(notif_time) = self.copied_notification
+                && notif_time.elapsed() > Duration::from_secs(2)
+            {
+                self.copied_notification = None;
             }
 
             // Render
@@ -197,14 +197,14 @@ impl LoginScreen {
             self.process_async_messages();
 
             // Handle events - only process KeyPress, not KeyRelease or KeyRepeat
-            if event::poll(Duration::from_millis(80))? {
-                if let Event::Key(key) = event::read()? {
-                    // Filter to only handle key press events (not release)
-                    if key.kind == crossterm::event::KeyEventKind::Press {
-                        if let Some(result) = self.handle_key(key) {
-                            return Ok(result);
-                        }
-                    }
+            if event::poll(Duration::from_millis(80))?
+                && let Event::Key(key) = event::read()?
+            {
+                // Filter to only handle key press events (not release)
+                if key.kind == crossterm::event::KeyEventKind::Press
+                    && let Some(result) = self.handle_key(key)
+                {
+                    return Ok(result);
                 }
             }
 
@@ -749,24 +749,24 @@ async fn poll_for_token_async(
             continue;
         }
 
-        if let Ok(error) = serde_json::from_str::<serde_json::Value>(&body) {
-            if let Some(err) = error.get("error").and_then(|e| e.as_str()) {
-                match err {
-                    "authorization_pending" | "slow_down" => continue,
-                    "expired_token" => {
-                        let _ = tx
-                            .send(AsyncMessage::TokenError("Device code expired".to_string()))
-                            .await;
-                        return;
-                    }
-                    "access_denied" => {
-                        let _ = tx
-                            .send(AsyncMessage::TokenError("Access denied".to_string()))
-                            .await;
-                        return;
-                    }
-                    _ => {}
+        if let Ok(error) = serde_json::from_str::<serde_json::Value>(&body)
+            && let Some(err) = error.get("error").and_then(|e| e.as_str())
+        {
+            match err {
+                "authorization_pending" | "slow_down" => continue,
+                "expired_token" => {
+                    let _ = tx
+                        .send(AsyncMessage::TokenError("Device code expired".to_string()))
+                        .await;
+                    return;
                 }
+                "access_denied" => {
+                    let _ = tx
+                        .send(AsyncMessage::TokenError("Access denied".to_string()))
+                        .await;
+                    return;
+                }
+                _ => {}
             }
         }
     }

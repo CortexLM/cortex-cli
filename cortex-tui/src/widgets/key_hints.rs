@@ -338,10 +338,8 @@ impl Widget for KeyHints {
             return;
         }
 
-        let adaptive: Vec<AdaptiveHint> = hints
-            .iter()
-            .map(|(k, d)| AdaptiveHint::new(*k, *d))
-            .collect();
+        let adaptive: Vec<AdaptiveHint> =
+            hints.iter().map(|(k, d)| AdaptiveHint::new(k, d)).collect();
 
         let mode = calculate_hint_display_mode(&adaptive, remaining_width, 3);
 

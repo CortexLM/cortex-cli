@@ -80,11 +80,10 @@ impl MdnsPublisher {
         // Create service info with all local addresses
         let service = ServiceInfo::new(
             SERVICE_TYPE,
-            &self
-                .service_fullname
+            self.service_fullname
                 .trim_end_matches(&format!(".{}", SERVICE_TYPE)),
             &host_fullname,
-            &addresses
+            addresses
                 .iter()
                 .map(|a| a.to_string())
                 .collect::<Vec<_>>()

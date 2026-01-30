@@ -74,16 +74,16 @@ pub enum EditorError {
 /// 3. Default editors based on platform
 pub fn get_editor() -> Result<String, EditorError> {
     // Check environment variables
-    if let Ok(visual) = std::env::var("VISUAL") {
-        if !visual.is_empty() {
-            return Ok(visual);
-        }
+    if let Ok(visual) = std::env::var("VISUAL")
+        && !visual.is_empty()
+    {
+        return Ok(visual);
     }
 
-    if let Ok(editor) = std::env::var("EDITOR") {
-        if !editor.is_empty() {
-            return Ok(editor);
-        }
+    if let Ok(editor) = std::env::var("EDITOR")
+        && !editor.is_empty()
+    {
+        return Ok(editor);
     }
 
     // Platform-specific defaults

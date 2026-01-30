@@ -363,10 +363,11 @@ impl InteractiveState {
                 break;
             }
             // Stop if we found a selectable item
-            if let Some(item) = self.selected_item() {
-                if !item.is_separator && !item.disabled {
-                    break;
-                }
+            if let Some(item) = self.selected_item()
+                && !item.is_separator
+                && !item.disabled
+            {
+                break;
             }
         }
         self.ensure_visible();
@@ -386,10 +387,11 @@ impl InteractiveState {
                 break;
             }
             // Stop if we found a selectable item
-            if let Some(item) = self.selected_item() {
-                if !item.is_separator && !item.disabled {
-                    break;
-                }
+            if let Some(item) = self.selected_item()
+                && !item.is_separator
+                && !item.disabled
+            {
+                break;
             }
         }
         self.ensure_visible();
@@ -499,10 +501,10 @@ impl InteractiveState {
                     .filtered_indices
                     .get(*filtered_idx)
                     .and_then(|&real_idx| self.items.get(real_idx))
+                    && !item.is_separator
+                    && !item.disabled
                 {
-                    if !item.is_separator && !item.disabled {
-                        return Some(*filtered_idx);
-                    }
+                    return Some(*filtered_idx);
                 }
             }
         }
@@ -519,12 +521,12 @@ impl InteractiveState {
     /// Select hovered item (for mouse click).
     /// Returns true if selection changed.
     pub fn select_hovered(&mut self) -> bool {
-        if let Some(h) = self.hovered {
-            if h != self.selected {
-                self.selected = h;
-                self.ensure_visible();
-                return true;
-            }
+        if let Some(h) = self.hovered
+            && h != self.selected
+        {
+            self.selected = h;
+            self.ensure_visible();
+            return true;
         }
         false
     }

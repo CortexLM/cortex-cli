@@ -194,7 +194,7 @@ impl PromptHarness {
             .variable("model", context.model.as_deref().unwrap_or("unknown"))
             .variable(
                 "date",
-                &chrono::Local::now().format("%a %b %d %Y").to_string(),
+                chrono::Local::now().format("%a %b %d %Y").to_string(),
             )
             .variable("platform", std::env::consts::OS);
 

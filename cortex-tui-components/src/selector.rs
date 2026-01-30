@@ -207,10 +207,10 @@ impl SelectorState {
 
     /// Select the currently highlighted item.
     pub fn select(&self) -> SelectResult {
-        if let Some(item) = self.selected_item() {
-            if !item.disabled {
-                return SelectResult::Selected(item.id.clone());
-            }
+        if let Some(item) = self.selected_item()
+            && !item.disabled
+        {
+            return SelectResult::Selected(item.id.clone());
         }
         SelectResult::Continue
     }
@@ -219,13 +219,13 @@ impl SelectorState {
     pub fn try_shortcut(&mut self, c: char) -> SelectResult {
         let lower_c = c.to_ascii_lowercase();
         for (visible_idx, &actual_idx) in self.filtered_indices.iter().enumerate() {
-            if let Some(item) = self.items.get(actual_idx) {
-                if let Some(shortcut) = item.shortcut {
-                    if shortcut.to_ascii_lowercase() == lower_c && !item.disabled {
-                        self.selected_idx = visible_idx;
-                        return SelectResult::Selected(item.id.clone());
-                    }
-                }
+            if let Some(item) = self.items.get(actual_idx)
+                && let Some(shortcut) = item.shortcut
+                && shortcut.to_ascii_lowercase() == lower_c
+                && !item.disabled
+            {
+                self.selected_idx = visible_idx;
+                return SelectResult::Selected(item.id.clone());
             }
         }
         SelectResult::Continue
@@ -503,21 +503,21 @@ impl Selector {
         }
 
         // Disabled reason on the right
-        if item.disabled {
-            if let Some(reason) = &item.disabled_reason {
-                let reason_str = format!(" {}", reason);
-                let reason_x = x + width - reason_str.len() as u16 - 1;
-                if reason_x > col + 2 {
-                    buf.set_string(
-                        reason_x,
-                        y,
-                        &reason_str,
-                        Style::default()
-                            .fg(TEXT_MUTED)
-                            .bg(bg)
-                            .add_modifier(Modifier::ITALIC),
-                    );
-                }
+        if item.disabled
+            && let Some(reason) = &item.disabled_reason
+        {
+            let reason_str = format!(" {}", reason);
+            let reason_x = x + width - reason_str.len() as u16 - 1;
+            if reason_x > col + 2 {
+                buf.set_string(
+                    reason_x,
+                    y,
+                    &reason_str,
+                    Style::default()
+                        .fg(TEXT_MUTED)
+                        .bg(bg)
+                        .add_modifier(Modifier::ITALIC),
+                );
             }
         }
     }
@@ -558,10 +558,10 @@ impl Selector {
 
         // Cursor
         let cursor_x = x + 2 + self.state.search_query.len() as u16;
-        if cursor_x < area.right().saturating_sub(1) {
-            if let Some(cell) = buf.cell_mut((cursor_x, area.y)) {
-                cell.set_bg(CYAN_PRIMARY).set_fg(SURFACE_0);
-            }
+        if cursor_x < area.right().saturating_sub(1)
+            && let Some(cell) = buf.cell_mut((cursor_x, area.y))
+        {
+            cell.set_bg(CYAN_PRIMARY).set_fg(SURFACE_0);
         }
 
         // Result count
@@ -624,11 +624,11 @@ impl Component for Selector {
                 break;
             }
 
-            if let Some(&actual_idx) = self.state.filtered_indices.get(visible_idx) {
-                if let Some(item) = self.state.items.get(actual_idx) {
-                    let is_selected = visible_idx == self.state.selected_idx;
-                    self.render_item(item, is_selected, items_area.x, y, items_area.width, buf);
-                }
+            if let Some(&actual_idx) = self.state.filtered_indices.get(visible_idx)
+                && let Some(item) = self.state.items.get(actual_idx)
+            {
+                let is_selected = visible_idx == self.state.selected_idx;
+                self.render_item(item, is_selected, items_area.x, y, items_area.width, buf);
             }
         }
 
@@ -740,10 +740,10 @@ impl Component for Selector {
             KeyCode::Char(c) => {
                 if self.state.searchable {
                     // Try shortcut first if search is empty
-                    if self.state.search_query.is_empty() {
-                        if let SelectResult::Selected(id) = self.state.try_shortcut(c) {
-                            return ComponentResult::Done(SelectResult::Selected(id));
-                        }
+                    if self.state.search_query.is_empty()
+                        && let SelectResult::Selected(id) = self.state.try_shortcut(c)
+                    {
+                        return ComponentResult::Done(SelectResult::Selected(id));
                     }
                     // Otherwise add to search
                     self.state.search_char(c);

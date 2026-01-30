@@ -31,9 +31,7 @@
 //! frame.render_widget(&list, area);
 //! ```
 
-use cortex_core::style::{
-    BORDER, CYAN_PRIMARY, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID,
-};
+use cortex_core::style::{CYAN_PRIMARY, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -249,10 +247,10 @@ impl SelectionList {
             // Search input (when searchable)
             KeyCode::Char(c) if self.is_searchable => {
                 // Check if it's a shortcut first (only if no search query)
-                if self.search_query.is_empty() {
-                    if let Some(result) = self.try_shortcut(c) {
-                        return result;
-                    }
+                if self.search_query.is_empty()
+                    && let Some(result) = self.try_shortcut(c)
+                {
+                    return result;
                 }
                 // Otherwise add to search
                 self.search_query.push(c);
@@ -312,12 +310,11 @@ impl SelectionList {
 
     /// Select the current item.
     pub fn select_current(&mut self) -> SelectionResult {
-        if let Some(actual_idx) = self.selected_index() {
-            if let Some(item) = self.items.get(actual_idx) {
-                if !item.disabled {
-                    return SelectionResult::Selected(actual_idx);
-                }
-            }
+        if let Some(actual_idx) = self.selected_index()
+            && let Some(item) = self.items.get(actual_idx)
+            && !item.disabled
+        {
+            return SelectionResult::Selected(actual_idx);
         }
         SelectionResult::None
     }
@@ -345,13 +342,13 @@ impl SelectionList {
     fn try_shortcut(&mut self, c: char) -> Option<SelectionResult> {
         let lower_c = c.to_ascii_lowercase();
         for (visible_idx, &actual_idx) in self.filtered_indices.iter().enumerate() {
-            if let Some(item) = self.items.get(actual_idx) {
-                if let Some(shortcut) = item.shortcut {
-                    if shortcut.to_ascii_lowercase() == lower_c && !item.disabled {
-                        self.selected_idx = visible_idx;
-                        return Some(SelectionResult::Selected(actual_idx));
-                    }
-                }
+            if let Some(item) = self.items.get(actual_idx)
+                && let Some(shortcut) = item.shortcut
+                && shortcut.to_ascii_lowercase() == lower_c
+                && !item.disabled
+            {
+                self.selected_idx = visible_idx;
+                return Some(SelectionResult::Selected(actual_idx));
             }
         }
         None
@@ -593,21 +590,21 @@ impl SelectionList {
         }
 
         // Disabled reason on the right
-        if item.disabled {
-            if let Some(reason) = &item.disabled_reason {
-                let reason_str = format!(" {}", reason);
-                let reason_x = x + width - reason_str.len() as u16 - 1;
-                if reason_x > col + 2 {
-                    buf.set_string(
-                        reason_x,
-                        y,
-                        &reason_str,
-                        Style::default()
-                            .fg(TEXT_MUTED)
-                            .bg(bg)
-                            .add_modifier(Modifier::ITALIC),
-                    );
-                }
+        if item.disabled
+            && let Some(reason) = &item.disabled_reason
+        {
+            let reason_str = format!(" {}", reason);
+            let reason_x = x + width - reason_str.len() as u16 - 1;
+            if reason_x > col + 2 {
+                buf.set_string(
+                    reason_x,
+                    y,
+                    &reason_str,
+                    Style::default()
+                        .fg(TEXT_MUTED)
+                        .bg(bg)
+                        .add_modifier(Modifier::ITALIC),
+                );
             }
         }
     }

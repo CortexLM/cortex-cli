@@ -700,7 +700,7 @@ mod tests {
             .map(|_| {
                 let path = path.clone();
                 let manager_lock = manager.get_lock(&path);
-                let counter_ref = &counter;
+                let _counter_ref = &counter;
 
                 thread::spawn(move || {
                     let _guard = manager_lock.lock().unwrap();

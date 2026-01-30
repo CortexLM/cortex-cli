@@ -99,10 +99,10 @@ async fn run_capture_script(
     }
 
     // Set HOME if not set (needed for rc file discovery)
-    if std::env::var("HOME").is_err() {
-        if let Some(home) = dirs::home_dir() {
-            cmd.env("HOME", home);
-        }
+    if std::env::var("HOME").is_err()
+        && let Some(home) = dirs::home_dir()
+    {
+        cmd.env("HOME", home);
     }
 
     // Run with timeout

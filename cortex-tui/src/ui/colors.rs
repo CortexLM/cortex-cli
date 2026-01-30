@@ -33,14 +33,14 @@ pub fn detect_terminal_bg() -> Option<(u8, u8, u8)> {
     // Try environment variables first
     if let Ok(colorfgbg) = std::env::var("COLORFGBG") {
         // Format: "fg;bg" where bg is typically 0 (dark) or 15 (light)
-        if let Some(bg_str) = colorfgbg.split(';').last() {
-            if let Ok(bg_num) = bg_str.parse::<u8>() {
-                return match bg_num {
-                    0 => Some((0, 0, 0)),        // Black background
-                    15 => Some((255, 255, 255)), // White background
-                    _ => None,
-                };
-            }
+        if let Some(bg_str) = colorfgbg.split(';').next_back()
+            && let Ok(bg_num) = bg_str.parse::<u8>()
+        {
+            return match bg_num {
+                0 => Some((0, 0, 0)),        // Black background
+                15 => Some((255, 255, 255)), // White background
+                _ => None,
+            };
         }
     }
 

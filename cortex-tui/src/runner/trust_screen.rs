@@ -85,12 +85,11 @@ impl TrustScreen {
         loop {
             terminal.draw(|f| self.render(f))?;
 
-            if event::poll(Duration::from_millis(100))? {
-                if let Event::Key(key) = event::read()? {
-                    match self.handle_key(key) {
-                        Some(result) => return Ok(result),
-                        None => {}
-                    }
+            if event::poll(Duration::from_millis(100))?
+                && let Event::Key(key) = event::read()?
+            {
+                if let Some(result) = self.handle_key(key) {
+                    return Ok(result);
                 }
             }
         }

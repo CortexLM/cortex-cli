@@ -511,10 +511,10 @@ fn fuzzy_score(pattern: &str, text: &str) -> Option<i32> {
             // Bonus for matching at word boundary
             if i == 0 {
                 score += 20;
-            } else if let Some(prev_char) = text.chars().nth(i - 1) {
-                if prev_char == '_' || prev_char == '-' || prev_char == ' ' {
-                    score += 20;
-                }
+            } else if let Some(prev_char) = text.chars().nth(i - 1)
+                && (prev_char == '_' || prev_char == '-' || prev_char == ' ')
+            {
+                score += 20;
             }
 
             last_match_pos = Some(i);
@@ -646,10 +646,10 @@ impl<'a> CommandPalette<'a> {
             .count()
             .min(input_width.saturating_sub(12));
         let cursor_x = area.x + 4 + display_cursor_pos as u16;
-        if cursor_x < area.x + area.width - 2 {
-            if let Some(cell) = buf.cell_mut((cursor_x, y)) {
-                cell.set_style(Style::default().fg(VOID).bg(CYAN_PRIMARY));
-            }
+        if cursor_x < area.x + area.width - 2
+            && let Some(cell) = buf.cell_mut((cursor_x, y))
+        {
+            cell.set_style(Style::default().fg(VOID).bg(CYAN_PRIMARY));
         }
 
         // Hint on right
@@ -704,7 +704,7 @@ impl<'a> CommandPalette<'a> {
                 current_y += 1;
             }
 
-            for (i, item) in self.state.recent.iter().take(3).enumerate() {
+            for (_i, item) in self.state.recent.iter().take(3).enumerate() {
                 if current_y >= end_y {
                     break;
                 }

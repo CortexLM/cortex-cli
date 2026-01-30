@@ -226,10 +226,10 @@ pub fn find_file_case_aware(dir: impl AsRef<Path>, name: &str) -> io::Result<Opt
     for entry in std::fs::read_dir(dir)? {
         let entry = entry?;
         let entry_name = entry.file_name();
-        if let Some(entry_str) = entry_name.to_str() {
-            if entry_str.to_lowercase() == name_lower {
-                return Ok(Some(entry.path()));
-            }
+        if let Some(entry_str) = entry_name.to_str()
+            && entry_str.to_lowercase() == name_lower
+        {
+            return Ok(Some(entry.path()));
         }
     }
 

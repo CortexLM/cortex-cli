@@ -372,7 +372,7 @@ fn syntax_highlight_json(json: &str) -> Vec<Line<'static>> {
         let mut in_string = false;
         let mut after_colon = false;
 
-        while let Some(ch) = chars.next() {
+        for ch in chars {
             match ch {
                 '"' => {
                     if !current_str.is_empty() {

@@ -11,24 +11,19 @@ use crate::notifications::AgentNotification;
 /// Priority level for prompt sections.
 ///
 /// Higher priority sections appear earlier in the prompt.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Default)]
 pub enum SectionPriority {
     /// Critical - appears first (e.g., safety rules).
     Critical = 100,
     /// High priority - appears early.
     High = 75,
     /// Normal priority - default.
+    #[default]
     Normal = 50,
     /// Low priority - appears late.
     Low = 25,
     /// Minimal - appears last.
     Minimal = 0,
-}
-
-impl Default for SectionPriority {
-    fn default() -> Self {
-        Self::Normal
-    }
 }
 
 /// A section of a system prompt.
@@ -173,7 +168,7 @@ pub fn build_task_section(task: &TaskConfig) -> PromptSection {
         task.description
     );
 
-    PromptSection::new(&format!("Task: {}", task.id), content).with_priority(
+    PromptSection::new(format!("Task: {}", task.id), content).with_priority(
         if task.status == TaskStatus::InProgress {
             SectionPriority::High
         } else {

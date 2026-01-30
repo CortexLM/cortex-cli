@@ -320,10 +320,9 @@ async fn run_check(args: LockCheckArgs) -> Result<()> {
                 || args
                     .session_id
                     .starts_with(&e.session_id[..8.min(e.session_id.len())])
-        }) {
-            if let Some(ref reason) = entry.reason {
-                println!("Reason: {}", reason);
-            }
+        }) && let Some(ref reason) = entry.reason
+        {
+            println!("Reason: {}", reason);
         }
         std::process::exit(0);
     } else {

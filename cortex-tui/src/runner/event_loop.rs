@@ -56,8 +56,8 @@ use tokio_stream::StreamExt;
 
 use crate::actions::{ActionContext, ActionMapper, KeyAction};
 use crate::app::{
-    AppState, AppView, ApprovalMode, ApprovalState, AutocompleteItem, AutocompleteTrigger,
-    FocusTarget, PendingToolResult, SubagentDisplayStatus, SubagentTaskDisplay,
+    AppState, AppView, ApprovalMode, AutocompleteItem, AutocompleteTrigger, FocusTarget,
+    PendingToolResult, SubagentDisplayStatus, SubagentTaskDisplay,
 };
 use crate::bridge::{SessionBridge, StreamController, adapt_event};
 use crate::commands::{
@@ -1703,40 +1703,36 @@ impl EventLoop {
                             }
                             crate::interactive::InteractiveResult::SwitchTab { direction } => {
                                 // Rebuild settings with new tab
-                                if let Some(state) = self.app_state.get_interactive_state() {
-                                    if !state.tabs.is_empty() {
-                                        let current_tab = state.active_tab;
-                                        let num_tabs = state.tabs.len();
-                                        let new_tab = if direction < 0 {
-                                            if current_tab == 0 {
-                                                num_tabs - 1
-                                            } else {
-                                                current_tab - 1
-                                            }
+                                if let Some(state) = self.app_state.get_interactive_state()
+                                    && !state.tabs.is_empty()
+                                {
+                                    let current_tab = state.active_tab;
+                                    let num_tabs = state.tabs.len();
+                                    let new_tab = if direction < 0 {
+                                        if current_tab == 0 {
+                                            num_tabs - 1
                                         } else {
-                                            (current_tab + 1) % num_tabs
-                                        };
-                                        // Rebuild settings with new tab using current snapshot
-                                        let snapshot =
-                                            crate::interactive::builders::SettingsSnapshot {
-                                                compact_mode: self.app_state.compact_mode,
-                                                sandbox_mode: self.app_state.sandbox_mode,
-                                                streaming_enabled: self.app_state.streaming_enabled,
-                                                sound: self.app_state.sound_enabled,
-                                                thinking_enabled: self
-                                                    .app_state
-                                                    .thinking_budget
-                                                    .is_some(),
-                                                debug_mode: self.app_state.debug_mode,
-                                                ..Default::default()
-                                            };
-                                        let new_state = crate::interactive::builders::build_settings_selector_with_tab(
+                                            current_tab - 1
+                                        }
+                                    } else {
+                                        (current_tab + 1) % num_tabs
+                                    };
+                                    // Rebuild settings with new tab using current snapshot
+                                    let snapshot = crate::interactive::builders::SettingsSnapshot {
+                                        compact_mode: self.app_state.compact_mode,
+                                        sandbox_mode: self.app_state.sandbox_mode,
+                                        streaming_enabled: self.app_state.streaming_enabled,
+                                        sound: self.app_state.sound_enabled,
+                                        thinking_enabled: self.app_state.thinking_budget.is_some(),
+                                        debug_mode: self.app_state.debug_mode,
+                                        ..Default::default()
+                                    };
+                                    let new_state = crate::interactive::builders::build_settings_selector_with_tab(
                                             snapshot,
                                             None,
                                             new_tab,
                                         );
-                                        self.app_state.enter_interactive_mode(new_state);
-                                    }
+                                    self.app_state.enter_interactive_mode(new_state);
                                 }
                             }
                         }
@@ -6539,10 +6535,10 @@ impl EventLoop {
         match result {
             Ok(Ok(sessions)) => {
                 // Remove loading message by replacing it
-                if let Some(last_msg) = self.app_state.messages.last_mut() {
-                    if last_msg.content == "Loading sessions..." {
-                        self.app_state.messages.pop();
-                    }
+                if let Some(last_msg) = self.app_state.messages.last_mut()
+                    && last_msg.content == "Loading sessions..."
+                {
+                    self.app_state.messages.pop();
                 }
 
                 if sessions.is_empty() {
@@ -6578,19 +6574,19 @@ impl EventLoop {
             }
             Ok(Err(e)) => {
                 // Remove loading message
-                if let Some(last_msg) = self.app_state.messages.last_mut() {
-                    if last_msg.content == "Loading sessions..." {
-                        self.app_state.messages.pop();
-                    }
+                if let Some(last_msg) = self.app_state.messages.last_mut()
+                    && last_msg.content == "Loading sessions..."
+                {
+                    self.app_state.messages.pop();
                 }
                 self.add_system_message(&format!("Failed to list sessions: {}", e));
             }
             Err(e) => {
                 // Remove loading message
-                if let Some(last_msg) = self.app_state.messages.last_mut() {
-                    if last_msg.content == "Loading sessions..." {
-                        self.app_state.messages.pop();
-                    }
+                if let Some(last_msg) = self.app_state.messages.last_mut()
+                    && last_msg.content == "Loading sessions..."
+                {
+                    self.app_state.messages.pop();
                 }
                 self.add_system_message(&format!("Failed to list sessions: {}", e));
             }
@@ -6629,10 +6625,10 @@ impl EventLoop {
             tokio::task::spawn_blocking(move || std::fs::write(&export_path_clone, content)).await;
 
         // Remove loading message
-        if let Some(last_msg) = self.app_state.messages.last() {
-            if last_msg.content.starts_with("Exporting session as") {
-                self.app_state.messages.pop();
-            }
+        if let Some(last_msg) = self.app_state.messages.last()
+            && last_msg.content.starts_with("Exporting session as")
+        {
+            self.app_state.messages.pop();
         }
 
         match result {
@@ -7282,21 +7278,17 @@ impl EventLoop {
             InteractiveAction::ResumeSession => {
                 if item_id == "__new__" || item_id.starts_with("__sep_") {
                     self.app_state.new_session();
-                } else {
-                    if let Ok(loaded) = crate::session::CortexSession::load(&item_id) {
-                        self.app_state.messages.clear();
-                        for msg in loaded.messages() {
-                            let message = match msg.role.as_str() {
-                                "user" => cortex_core::widgets::Message::user(&msg.content),
-                                "assistant" => {
-                                    cortex_core::widgets::Message::assistant(&msg.content)
-                                }
-                                _ => cortex_core::widgets::Message::system(&msg.content),
-                            };
-                            self.app_state.messages.push(message);
-                        }
-                        self.cortex_session = Some(loaded);
+                } else if let Ok(loaded) = crate::session::CortexSession::load(&item_id) {
+                    self.app_state.messages.clear();
+                    for msg in loaded.messages() {
+                        let message = match msg.role.as_str() {
+                            "user" => cortex_core::widgets::Message::user(&msg.content),
+                            "assistant" => cortex_core::widgets::Message::assistant(&msg.content),
+                            _ => cortex_core::widgets::Message::system(&msg.content),
+                        };
+                        self.app_state.messages.push(message);
                     }
+                    self.cortex_session = Some(loaded);
                 }
                 return false;
             }
@@ -7815,24 +7807,24 @@ impl EventLoop {
                     }
                     action if action.starts_with("switch_tab:") => {
                         // Handle tab switching for settings
-                        if let Some(tab_str) = action.strip_prefix("switch_tab:") {
-                            if let Ok(new_tab) = tab_str.parse::<usize>() {
-                                let snapshot = crate::interactive::builders::SettingsSnapshot {
-                                    compact_mode: self.app_state.compact_mode,
-                                    sandbox_mode: self.app_state.sandbox_mode,
-                                    streaming_enabled: self.app_state.streaming_enabled,
-                                    sound: self.app_state.sound_enabled,
-                                    thinking_enabled: self.app_state.thinking_budget.is_some(),
-                                    debug_mode: self.app_state.debug_mode,
-                                    ..Default::default()
-                                };
-                                let new_state =
-                                    crate::interactive::builders::build_settings_selector_with_tab(
-                                        snapshot, None, new_tab,
-                                    );
-                                self.app_state.enter_interactive_mode(new_state);
-                                return true;
-                            }
+                        if let Some(tab_str) = action.strip_prefix("switch_tab:")
+                            && let Ok(new_tab) = tab_str.parse::<usize>()
+                        {
+                            let snapshot = crate::interactive::builders::SettingsSnapshot {
+                                compact_mode: self.app_state.compact_mode,
+                                sandbox_mode: self.app_state.sandbox_mode,
+                                streaming_enabled: self.app_state.streaming_enabled,
+                                sound: self.app_state.sound_enabled,
+                                thinking_enabled: self.app_state.thinking_budget.is_some(),
+                                debug_mode: self.app_state.debug_mode,
+                                ..Default::default()
+                            };
+                            let new_state =
+                                crate::interactive::builders::build_settings_selector_with_tab(
+                                    snapshot, None, new_tab,
+                                );
+                            self.app_state.enter_interactive_mode(new_state);
+                            return true;
                         }
                     }
                     _ => {
@@ -8258,10 +8250,10 @@ impl EventLoop {
         .await;
 
         // Remove loading message
-        if let Some(last_msg) = self.app_state.messages.last() {
-            if last_msg.content.starts_with("Searching for:") {
-                self.app_state.messages.pop();
-            }
+        if let Some(last_msg) = self.app_state.messages.last()
+            && last_msg.content.starts_with("Searching for:")
+        {
+            self.app_state.messages.pop();
         }
 
         match result {
@@ -8313,10 +8305,10 @@ impl EventLoop {
         .await;
 
         // Remove loading message
-        if let Some(last_msg) = self.app_state.messages.last() {
-            if last_msg.content == "Loading directory contents..." {
-                self.app_state.messages.pop();
-            }
+        if let Some(last_msg) = self.app_state.messages.last()
+            && last_msg.content == "Loading directory contents..."
+        {
+            self.app_state.messages.pop();
         }
 
         match result {
@@ -8368,7 +8360,7 @@ impl EventLoop {
 
         // Show loading indicator
         self.add_system_message("Loading directory tree...");
-        let display_path = target_path.display().to_string();
+        let _display_path = target_path.display().to_string();
 
         // Spawn blocking task for filesystem I/O
         let result = tokio::task::spawn_blocking(move || -> String {
@@ -8428,10 +8420,10 @@ impl EventLoop {
         .await;
 
         // Remove loading message
-        if let Some(last_msg) = self.app_state.messages.last() {
-            if last_msg.content == "Loading directory tree..." {
-                self.app_state.messages.pop();
-            }
+        if let Some(last_msg) = self.app_state.messages.last()
+            && last_msg.content == "Loading directory tree..."
+        {
+            self.app_state.messages.pop();
         }
 
         match result {
@@ -8664,10 +8656,10 @@ impl EventLoop {
         .await;
 
         // Remove loading message
-        if let Some(last_msg) = self.app_state.messages.last() {
-            if last_msg.content == "Loading commands..." {
-                self.app_state.messages.pop();
-            }
+        if let Some(last_msg) = self.app_state.messages.last()
+            && last_msg.content == "Loading commands..."
+        {
+            self.app_state.messages.pop();
         }
 
         match result {
@@ -8702,10 +8694,10 @@ impl EventLoop {
         .await;
 
         // Remove loading message
-        if let Some(last_msg) = self.app_state.messages.last() {
-            if last_msg.content == "Loading agents..." {
-                self.app_state.messages.pop();
-            }
+        if let Some(last_msg) = self.app_state.messages.last()
+            && last_msg.content == "Loading agents..."
+        {
+            self.app_state.messages.pop();
         }
 
         match result {
@@ -8904,13 +8896,13 @@ impl EventLoop {
         self.add_system_message("Reloading configuration...");
 
         // Spawn blocking task for filesystem I/O
-        let result = tokio::task::spawn_blocking(move || CortexConfig::load()).await;
+        let result = tokio::task::spawn_blocking(CortexConfig::load).await;
 
         // Remove loading message
-        if let Some(last_msg) = self.app_state.messages.last() {
-            if last_msg.content == "Reloading configuration..." {
-                self.app_state.messages.pop();
-            }
+        if let Some(last_msg) = self.app_state.messages.last()
+            && last_msg.content == "Reloading configuration..."
+        {
+            self.app_state.messages.pop();
         }
 
         match result {

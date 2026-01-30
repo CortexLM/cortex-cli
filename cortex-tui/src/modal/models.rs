@@ -248,11 +248,9 @@ impl ModelsModal {
             }
 
             // Render provider header if multiple providers
-            if self.show_provider_headers {
-                if y < area.bottom() {
-                    render_section_header(Rect::new(area.x, y, area.width, 1), buf, provider);
-                    y += 1;
-                }
+            if self.show_provider_headers && y < area.bottom() {
+                render_section_header(Rect::new(area.x, y, area.width, 1), buf, provider);
+                y += 1;
             }
 
             // Render models in this group
@@ -451,10 +449,10 @@ impl Modal for ModelsModal {
             }
             KeyCode::Enter => {
                 // First let the list handle it to get the selection
-                if let SelectionResult::Selected(idx) = self.list.handle_key(key) {
-                    if let Some(model) = self.models.get(idx) {
-                        return ModalResult::Action(ModalAction::SelectModel(model.id.clone()));
-                    }
+                if let SelectionResult::Selected(idx) = self.list.handle_key(key)
+                    && let Some(model) = self.models.get(idx)
+                {
+                    return ModalResult::Action(ModalAction::SelectModel(model.id.clone()));
                 }
                 ModalResult::Continue
             }

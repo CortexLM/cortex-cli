@@ -97,7 +97,7 @@ fn export_markdown(session: &CortexSession) -> Result<String> {
     // Messages
     for message in session.messages() {
         output.push_str(&format_message_markdown(message));
-        output.push_str("\n");
+        output.push('\n');
     }
 
     Ok(output)
@@ -178,7 +178,7 @@ fn format_message_markdown(message: &StoredMessage) -> String {
             output.push_str(fence_close);
             output.push('\n');
         }
-        output.push_str("\n");
+        output.push('\n');
     }
 
     // Token usage
@@ -237,7 +237,7 @@ fn export_text(session: &CortexSession) -> Result<String> {
     // Messages
     for message in session.messages() {
         output.push_str(&format_message_text(message));
-        output.push_str("\n");
+        output.push('\n');
     }
 
     Ok(output)
@@ -257,7 +257,7 @@ fn format_message_text(message: &StoredMessage) -> String {
 
     output.push_str(&format!("{}\n", role));
     output.push_str(&"-".repeat(40));
-    output.push_str("\n");
+    output.push('\n');
 
     // Content
     output.push_str(&message.content);

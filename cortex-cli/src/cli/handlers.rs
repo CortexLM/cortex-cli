@@ -524,24 +524,24 @@ pub async fn run_whoami() {
         .unwrap_or_else(|| std::path::PathBuf::from(".cortex"));
 
     // Check environment variables first
-    if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN") {
-        if !token.is_empty() {
-            println!(
-                "Authenticated via CORTEX_AUTH_TOKEN: {}",
-                safe_format_key(&token)
-            );
-            return;
-        }
+    if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN")
+        && !token.is_empty()
+    {
+        println!(
+            "Authenticated via CORTEX_AUTH_TOKEN: {}",
+            safe_format_key(&token)
+        );
+        return;
     }
 
-    if let Ok(token) = std::env::var("CORTEX_API_KEY") {
-        if !token.is_empty() {
-            println!(
-                "Authenticated via CORTEX_API_KEY: {}",
-                safe_format_key(&token)
-            );
-            return;
-        }
+    if let Ok(token) = std::env::var("CORTEX_API_KEY")
+        && !token.is_empty()
+    {
+        println!(
+            "Authenticated via CORTEX_API_KEY: {}",
+            safe_format_key(&token)
+        );
+        return;
     }
 
     // Load stored credentials
@@ -652,7 +652,7 @@ pub async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     // Start TUI with the session
     #[cfg(feature = "cortex-tui")]
     {
-        let mut config = config;
+        let config = config;
         // The TUI would need to support session resumption
         cortex_tui::run(config, None).await?;
     }
@@ -704,10 +704,10 @@ pub async fn run_delete(delete_cli: DeleteCommand) -> Result<()> {
 /// List sessions.
 pub async fn list_sessions(
     all: bool,
-    days: Option<u32>,
-    since: Option<&str>,
-    until: Option<&str>,
-    favorites: bool,
+    _days: Option<u32>,
+    _since: Option<&str>,
+    _until: Option<&str>,
+    _favorites: bool,
     search: Option<&str>,
     limit: Option<usize>,
     json: bool,
@@ -721,12 +721,11 @@ pub async fn list_sessions(
         .into_iter()
         .filter(|s| {
             // Filter by cwd unless --all
-            if !all {
-                if let Some(ref cwd) = current_dir {
-                    if s.cwd != *cwd {
-                        return false;
-                    }
-                }
+            if !all
+                && let Some(ref cwd) = current_dir
+                && s.cwd != *cwd
+            {
+                return false;
             }
             // Filter by search term
             if let Some(term) = search {

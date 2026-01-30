@@ -21,15 +21,15 @@ fn is_interactive_terminal() -> bool {
 /// Get the cortex home directory.
 fn get_cortex_home() -> Option<PathBuf> {
     // Check CORTEX_HOME or CORTEX_CONFIG_DIR environment variables
-    if let Ok(val) = std::env::var("CORTEX_CONFIG_DIR") {
-        if !val.is_empty() {
-            return Some(PathBuf::from(val));
-        }
+    if let Ok(val) = std::env::var("CORTEX_CONFIG_DIR")
+        && !val.is_empty()
+    {
+        return Some(PathBuf::from(val));
     }
-    if let Ok(val) = std::env::var("CORTEX_HOME") {
-        if !val.is_empty() {
-            return Some(PathBuf::from(val));
-        }
+    if let Ok(val) = std::env::var("CORTEX_HOME")
+        && !val.is_empty()
+    {
+        return Some(PathBuf::from(val));
     }
 
     // Default to ~/.cortex
@@ -78,7 +78,7 @@ fn get_completion_install_path(shell: Shell) -> Option<PathBuf> {
         Shell::Bash => {
             // Try bash-completion directory first, then fall back to .bashrc
             let bash_completion = home.join(".local/share/bash-completion/completions");
-            if bash_completion.parent().map_or(false, |p| p.exists()) {
+            if bash_completion.parent().is_some_and(|p| p.exists()) {
                 Some(bash_completion.join("cortex"))
             } else {
                 Some(home.join(".bashrc"))
@@ -175,10 +175,7 @@ fn install_completions(shell: Shell) -> io::Result<()> {
             if output.status.success() {
                 fs::write(&install_path, output.stdout)?;
             } else {
-                return Err(io::Error::new(
-                    io::ErrorKind::Other,
-                    "Failed to generate fish completions",
-                ));
+                return Err(io::Error::other("Failed to generate fish completions"));
             }
         }
         Shell::PowerShell => {
@@ -204,10 +201,7 @@ fn install_completions(shell: Shell) -> io::Result<()> {
             if output.status.success() {
                 fs::write(&install_path, output.stdout)?;
             } else {
-                return Err(io::Error::new(
-                    io::ErrorKind::Other,
-                    "Failed to generate elvish completions",
-                ));
+                return Err(io::Error::other("Failed to generate elvish completions"));
             }
         }
         _ => {

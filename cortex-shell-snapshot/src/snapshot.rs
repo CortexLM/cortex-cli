@@ -91,8 +91,7 @@ impl ShellSnapshot {
             .ok_or_else(|| SnapshotError::InvalidFormat("Invalid filename".to_string()))?;
 
         // Try to parse session ID from filename (format: snapshot_<session_id>.<shell>)
-        let session_id = if filename.starts_with("snapshot_") {
-            let id_part = &filename[9..];
+        let session_id = if let Some(id_part) = filename.strip_prefix("snapshot_") {
             Uuid::parse_str(id_part).unwrap_or_else(|_| Uuid::new_v4())
         } else {
             Uuid::new_v4()

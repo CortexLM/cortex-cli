@@ -65,44 +65,44 @@ pub fn markdown_to_mrkdwn(md: &str) -> String {
         }
 
         // Convert bold: **text** → *text*
-        if remaining.starts_with("**") {
-            if let Some(end) = remaining[2..].find("**") {
-                let content = &remaining[2..end + 2];
-                processed.push('*');
-                processed.push_str(content);
-                processed.push('*');
-                i += end + 4;
-                continue;
-            }
+        if remaining.starts_with("**")
+            && let Some(end) = remaining[2..].find("**")
+        {
+            let content = &remaining[2..end + 2];
+            processed.push('*');
+            processed.push_str(content);
+            processed.push('*');
+            i += end + 4;
+            continue;
         }
 
         // Convert strikethrough: ~~text~~ → ~text~
-        if remaining.starts_with("~~") {
-            if let Some(end) = remaining[2..].find("~~") {
-                let content = &remaining[2..end + 2];
-                processed.push('~');
-                processed.push_str(content);
-                processed.push('~');
-                i += end + 4;
-                continue;
-            }
+        if remaining.starts_with("~~")
+            && let Some(end) = remaining[2..].find("~~")
+        {
+            let content = &remaining[2..end + 2];
+            processed.push('~');
+            processed.push_str(content);
+            processed.push('~');
+            i += end + 4;
+            continue;
         }
 
         // Convert links: [text](url) → <url|text>
-        if remaining.starts_with('[') {
-            if let Some(bracket_end) = remaining.find("](") {
-                let text = &remaining[1..bracket_end];
-                let url_start = bracket_end + 2;
-                if let Some(url_end) = remaining[url_start..].find(')') {
-                    let url = &remaining[url_start..url_start + url_end];
-                    processed.push('<');
-                    processed.push_str(url);
-                    processed.push('|');
-                    processed.push_str(text);
-                    processed.push('>');
-                    i += url_start + url_end + 1;
-                    continue;
-                }
+        if remaining.starts_with('[')
+            && let Some(bracket_end) = remaining.find("](")
+        {
+            let text = &remaining[1..bracket_end];
+            let url_start = bracket_end + 2;
+            if let Some(url_end) = remaining[url_start..].find(')') {
+                let url = &remaining[url_start..url_start + url_end];
+                processed.push('<');
+                processed.push_str(url);
+                processed.push('|');
+                processed.push_str(text);
+                processed.push('>');
+                i += url_start + url_end + 1;
+                continue;
             }
         }
 

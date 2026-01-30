@@ -451,7 +451,7 @@ mod tests {
         assert_eq!(read_content, content);
 
         // Verify no temp file remains
-        let temp_pattern = format!(".test_config.toml.tmp.");
+        let temp_pattern = ".test_config.toml.tmp.".to_string();
         let dir_contents: Vec<_> = std::fs::read_dir(temp_dir.path())
             .expect("Failed to read dir")
             .filter_map(|e| e.ok())

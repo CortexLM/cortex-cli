@@ -501,13 +501,13 @@ pub fn load_all_agents() -> Result<Vec<AgentInfo>> {
 
     // Load personal agents from ~/.cortex/agents/
     let personal_dir = get_agents_dir()?;
-    if personal_dir.exists() {
-        if let Ok(personal_agents) = load_agents_from_dir(&personal_dir, AgentSource::Personal) {
-            for agent in personal_agents {
-                if !seen_names.contains(&agent.name) {
-                    seen_names.insert(agent.name.clone());
-                    agents.push(agent);
-                }
+    if personal_dir.exists()
+        && let Ok(personal_agents) = load_agents_from_dir(&personal_dir, AgentSource::Personal)
+    {
+        for agent in personal_agents {
+            if !seen_names.contains(&agent.name) {
+                seen_names.insert(agent.name.clone());
+                agents.push(agent);
             }
         }
     }
@@ -959,10 +959,10 @@ async fn run_list(args: ListArgs) -> Result<()> {
                 return false;
             }
             // Filter by pattern
-            if let Some(ref pattern) = args.filter {
-                if !matches_pattern(&a.name, pattern) {
-                    return false;
-                }
+            if let Some(ref pattern) = args.filter
+                && !matches_pattern(&a.name, pattern)
+            {
+                return false;
             }
             true
         })

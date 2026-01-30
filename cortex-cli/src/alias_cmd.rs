@@ -126,10 +126,10 @@ fn save_aliases(config: &AliasConfig) -> Result<()> {
     let config_path = get_aliases_config_path();
 
     // Create parent directory if needed
-    if let Some(parent) = config_path.parent() {
-        if !parent.exists() {
-            std::fs::create_dir_all(parent)?;
-        }
+    if let Some(parent) = config_path.parent()
+        && !parent.exists()
+    {
+        std::fs::create_dir_all(parent)?;
     }
 
     let content = toml::to_string_pretty(config)?;

@@ -1,8 +1,8 @@
 //! Simple picker modals for selecting from a list of options.
 
-use super::{CancelBehavior, Modal, ModalAction, ModalResult};
+use super::{Modal, ModalAction, ModalResult};
 use crate::widgets::selection_list::{SelectionItem, SelectionList, SelectionResult};
-use crossterm::event::{KeyCode, KeyEvent};
+use crossterm::event::KeyEvent;
 use ratatui::{buffer::Buffer, layout::Rect, widgets::Widget};
 
 // ============================================================================

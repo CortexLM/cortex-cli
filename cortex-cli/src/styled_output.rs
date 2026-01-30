@@ -61,12 +61,11 @@ mod dark_theme {
 /// Returns false (dark theme) by default if detection fails.
 fn is_light_theme() -> bool {
     // Check COLORFGBG first (format: "fg;bg" where bg is 0 for black, 15 for white)
-    if let Ok(colorfgbg) = std::env::var("COLORFGBG") {
-        if let Some(bg_str) = colorfgbg.split(';').last() {
-            if let Ok(bg_num) = bg_str.parse::<u8>() {
-                return bg_num >= 7; // 7+ typically indicates light background
-            }
-        }
+    if let Ok(colorfgbg) = std::env::var("COLORFGBG")
+        && let Some(bg_str) = colorfgbg.split(';').next_back()
+        && let Ok(bg_num) = bg_str.parse::<u8>()
+    {
+        return bg_num >= 7; // 7+ typically indicates light background
     }
 
     // Check for common light theme indicators in ITERM_PROFILE, TERM_PROFILE, etc.
@@ -181,12 +180,10 @@ fn print_styled_internal(msg_type: MessageType, message: &str, to_stderr: bool, 
             let _ = write!(std::io::stdout(), "{}{} {}{}", color, icon, message, reset);
             let _ = writeln!(std::io::stdout());
         }
+    } else if to_stderr {
+        eprintln!("{}", formatted);
     } else {
-        if to_stderr {
-            eprintln!("{}", formatted);
-        } else {
-            println!("{}", formatted);
-        }
+        println!("{}", formatted);
     }
 }
 

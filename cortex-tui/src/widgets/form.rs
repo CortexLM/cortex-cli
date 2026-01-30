@@ -661,15 +661,14 @@ impl<'a> Widget for FormModal<'a> {
                 match &field.kind {
                     FieldKind::Text | FieldKind::Secret | FieldKind::Number => {
                         let cursor_x = input_area.x + field.cursor_pos as u16;
-                        if cursor_x < input_area.x + input_area.width {
-                            if let Some(cell) = buf.cell_mut(Position::new(cursor_x, input_area.y))
-                            {
-                                cell.set_style(
-                                    Style::default()
-                                        .bg(self.colors.accent)
-                                        .fg(self.colors.background),
-                                );
-                            }
+                        if cursor_x < input_area.x + input_area.width
+                            && let Some(cell) = buf.cell_mut(Position::new(cursor_x, input_area.y))
+                        {
+                            cell.set_style(
+                                Style::default()
+                                    .bg(self.colors.accent)
+                                    .fg(self.colors.background),
+                            );
                         }
                     }
                     _ => {}

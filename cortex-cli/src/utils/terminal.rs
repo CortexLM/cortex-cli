@@ -144,12 +144,11 @@ pub fn should_use_colors_stderr() -> bool {
 /// Returns false (dark theme) by default if detection fails.
 pub fn is_light_theme() -> bool {
     // Check COLORFGBG first (format: "fg;bg" where bg is 0 for black, 15 for white)
-    if let Ok(colorfgbg) = std::env::var("COLORFGBG") {
-        if let Some(bg_str) = colorfgbg.split(';').last() {
-            if let Ok(bg_num) = bg_str.parse::<u8>() {
-                return bg_num >= 7; // 7+ typically indicates light background
-            }
-        }
+    if let Ok(colorfgbg) = std::env::var("COLORFGBG")
+        && let Some(bg_str) = colorfgbg.split(';').next_back()
+        && let Ok(bg_num) = bg_str.parse::<u8>()
+    {
+        return bg_num >= 7; // 7+ typically indicates light background
     }
 
     // Check for common light theme indicators in ITERM_PROFILE

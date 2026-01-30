@@ -177,14 +177,14 @@ impl Widget for StatusIndicator {
         buf.set_line(area.x, header_y, &header_line, area.width);
 
         // Render details line if present and there's room
-        if let Some(details) = &self.details {
-            if area.height > 1 {
-                let details_line = Line::from(vec![
-                    Span::raw(DETAILS_PREFIX).dim(),
-                    Span::raw(details.as_str()).dim(),
-                ]);
-                buf.set_line(area.x, header_y + 1, &details_line, area.width);
-            }
+        if let Some(details) = &self.details
+            && area.height > 1
+        {
+            let details_line = Line::from(vec![
+                Span::raw(DETAILS_PREFIX).dim(),
+                Span::raw(details.as_str()).dim(),
+            ]);
+            buf.set_line(area.x, header_y + 1, &details_line, area.width);
         }
     }
 }

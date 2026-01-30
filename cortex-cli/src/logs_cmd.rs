@@ -124,10 +124,10 @@ impl LogsCli {
 
         // Also check for debug.txt in current directory
         let debug_txt = std::env::current_dir().map(|d| d.join("debug.txt")).ok();
-        if let Some(ref debug_path) = debug_txt {
-            if debug_path.exists() {
-                log_files.push(debug_path.clone());
-            }
+        if let Some(ref debug_path) = debug_txt
+            && debug_path.exists()
+        {
+            log_files.push(debug_path.clone());
         }
 
         if log_files.is_empty() {
@@ -239,10 +239,10 @@ impl LogsCli {
                 }
                 Ok(_) => {
                     // Apply level filter if specified
-                    if let Some(ref level) = level_filter {
-                        if !line.to_uppercase().contains(&level.to_uppercase()) {
-                            continue;
-                        }
+                    if let Some(ref level) = level_filter
+                        && !line.to_uppercase().contains(&level.to_uppercase())
+                    {
+                        continue;
                     }
                     print!("{}", line);
                 }
@@ -260,29 +260,29 @@ impl LogsCli {
     async fn run_paths(&self, logs_dir: &PathBuf) -> Result<()> {
         let mut log_files: Vec<LogFileInfo> = Vec::new();
 
-        if logs_dir.exists() {
-            if let Ok(entries) = std::fs::read_dir(logs_dir) {
-                for entry in entries.flatten() {
-                    let path = entry.path();
-                    if path.is_file() {
-                        if let Ok(meta) = entry.metadata() {
-                            let modified = meta
-                                .modified()
-                                .map(|t| {
-                                    chrono::DateTime::<chrono::Utc>::from(t)
-                                        .format("%Y-%m-%d %H:%M:%S")
-                                        .to_string()
-                                })
-                                .unwrap_or_else(|_| "unknown".to_string());
+        if logs_dir.exists()
+            && let Ok(entries) = std::fs::read_dir(logs_dir)
+        {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_file()
+                    && let Ok(meta) = entry.metadata()
+                {
+                    let modified = meta
+                        .modified()
+                        .map(|t| {
+                            chrono::DateTime::<chrono::Utc>::from(t)
+                                .format("%Y-%m-%d %H:%M:%S")
+                                .to_string()
+                        })
+                        .unwrap_or_else(|_| "unknown".to_string());
 
-                            log_files.push(LogFileInfo {
-                                path,
-                                size_bytes: meta.len(),
-                                size_human: format_size(meta.len()),
-                                modified,
-                            });
-                        }
-                    }
+                    log_files.push(LogFileInfo {
+                        path,
+                        size_bytes: meta.len(),
+                        size_human: format_size(meta.len()),
+                        modified,
+                    });
                 }
             }
         }
@@ -328,17 +328,15 @@ impl LogsCli {
         if let Ok(entries) = std::fs::read_dir(logs_dir) {
             for entry in entries.flatten() {
                 let path = entry.path();
-                if path.is_file() {
-                    if let Ok(meta) = entry.metadata() {
-                        if let Ok(modified) = meta.modified() {
-                            if modified < cutoff_time {
-                                let size = meta.len();
-                                if let Ok(()) = std::fs::remove_file(&path) {
-                                    cleared += 1;
-                                    cleared_bytes += size;
-                                }
-                            }
-                        }
+                if path.is_file()
+                    && let Ok(meta) = entry.metadata()
+                    && let Ok(modified) = meta.modified()
+                    && modified < cutoff_time
+                {
+                    let size = meta.len();
+                    if let Ok(()) = std::fs::remove_file(&path) {
+                        cleared += 1;
+                        cleared_bytes += size;
                     }
                 }
             }

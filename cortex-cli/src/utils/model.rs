@@ -102,14 +102,14 @@ pub fn validate_and_resolve_model(model: &str) -> Result<ResolvedModel> {
         .unwrap_or(true);
 
     // Log warning for unknown providers (don't block)
-    if let Some(ref p) = provider {
-        if !is_known_provider {
-            tracing::warn!(
-                "Unknown provider '{}'. Known providers: {}",
-                p,
-                KNOWN_PROVIDERS.join(", ")
-            );
-        }
+    if let Some(ref p) = provider
+        && !is_known_provider
+    {
+        tracing::warn!(
+            "Unknown provider '{}'. Known providers: {}",
+            p,
+            KNOWN_PROVIDERS.join(", ")
+        );
     }
 
     // Detect if this is an embedding model

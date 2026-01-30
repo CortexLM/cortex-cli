@@ -149,8 +149,7 @@ impl AtomicWriter {
         if let Some(ref mut file) = self.file {
             file.write_all(data).map_err(AtomicWriteError::Write)
         } else {
-            Err(AtomicWriteError::Write(io::Error::new(
-                io::ErrorKind::Other,
+            Err(AtomicWriteError::Write(io::Error::other(
                 "File handle already consumed",
             )))
         }
@@ -245,10 +244,7 @@ impl Write for AtomicWriter {
         if let Some(ref mut file) = self.file {
             file.write(buf)
         } else {
-            Err(io::Error::new(
-                io::ErrorKind::Other,
-                "File handle already consumed",
-            ))
+            Err(io::Error::other("File handle already consumed"))
         }
     }
 
@@ -256,10 +252,7 @@ impl Write for AtomicWriter {
         if let Some(ref mut file) = self.file {
             file.flush()
         } else {
-            Err(io::Error::new(
-                io::ErrorKind::Other,
-                "File handle already consumed",
-            ))
+            Err(io::Error::other("File handle already consumed"))
         }
     }
 }

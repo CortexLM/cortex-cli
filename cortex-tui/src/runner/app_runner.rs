@@ -81,9 +81,10 @@ enum AuthStatus {
 /// This enum captures the different ways the TUI can terminate, which is
 /// useful for downstream handling (e.g., displaying appropriate messages,
 /// setting exit codes, or cleaning up resources).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ExitReason {
     /// User quit normally (e.g., via quit command or Ctrl+Q).
+    #[default]
     Normal,
     /// User interrupted the application (e.g., via Ctrl+C).
     Interrupted,
@@ -91,12 +92,6 @@ pub enum ExitReason {
     Error,
     /// The session ended (e.g., backend disconnected).
     SessionEnded,
-}
-
-impl Default for ExitReason {
-    fn default() -> Self {
-        Self::Normal
-    }
 }
 
 impl std::fmt::Display for ExitReason {
@@ -640,14 +635,11 @@ impl AppRunner {
                                 user_email = Some(email.to_string());
                             }
                             if let Some(orgs) = json.get("organizations").and_then(|v| v.as_array())
+                                && let Some(first_org) = orgs.first()
+                                && let Some(org) =
+                                    first_org.get("org_name").and_then(|v| v.as_str())
                             {
-                                if let Some(first_org) = orgs.first() {
-                                    if let Some(org) =
-                                        first_org.get("org_name").and_then(|v| v.as_str())
-                                    {
-                                        org_name = Some(org.to_string());
-                                    }
-                                }
+                                org_name = Some(org.to_string());
                             }
                         }
                     }
@@ -751,20 +743,19 @@ impl AppRunner {
                                 validation_failed = true;
                             } else if status.is_success() {
                                 // Parse models from the same response to avoid another request
-                                if let Ok(json) = resp.json::<serde_json::Value>().await {
-                                    if let Some(data) = json.get("data").and_then(|d| d.as_array())
-                                    {
-                                        let parsed: Vec<cortex_engine::client::CortexModel> = data
-                                            .iter()
-                                            .filter_map(|m| serde_json::from_value(m.clone()).ok())
-                                            .collect();
-                                        if !parsed.is_empty() {
-                                            tracing::info!(
-                                                "Background: loaded {} models from API",
-                                                parsed.len()
-                                            );
-                                            models = Some(parsed);
-                                        }
+                                if let Ok(json) = resp.json::<serde_json::Value>().await
+                                    && let Some(data) = json.get("data").and_then(|d| d.as_array())
+                                {
+                                    let parsed: Vec<cortex_engine::client::CortexModel> = data
+                                        .iter()
+                                        .filter_map(|m| serde_json::from_value(m.clone()).ok())
+                                        .collect();
+                                    if !parsed.is_empty() {
+                                        tracing::info!(
+                                            "Background: loaded {} models from API",
+                                            parsed.len()
+                                        );
+                                        models = Some(parsed);
                                     }
                                 }
                             }
@@ -958,7 +949,7 @@ impl AppRunner {
             SessionBridge::new(self.config.clone()).await?
         };
 
-        let conversation_id = session_bridge.conversation_id().clone();
+        let conversation_id = *session_bridge.conversation_id();
 
         // Create app state with configuration
         let mut app_state = AppState::new()
@@ -1309,17 +1300,15 @@ fn mark_workspace_trusted(workspace: &std::path::Path) -> Result<()> {
     let trusted_file = cortex_dir.join("trusted_workspaces.json");
     let mut trusted: Vec<String> = Vec::new();
 
-    if trusted_file.exists() {
-        if let Ok(content) = std::fs::read_to_string(&trusted_file) {
-            if let Ok(data) = serde_json::from_str::<serde_json::Value>(&content) {
-                if let Some(arr) = data.get("trusted").and_then(|t| t.as_array()) {
-                    trusted = arr
-                        .iter()
-                        .filter_map(|v| v.as_str().map(String::from))
-                        .collect();
-                }
-            }
-        }
+    if trusted_file.exists()
+        && let Ok(content) = std::fs::read_to_string(&trusted_file)
+        && let Ok(data) = serde_json::from_str::<serde_json::Value>(&content)
+        && let Some(arr) = data.get("trusted").and_then(|t| t.as_array())
+    {
+        trusted = arr
+            .iter()
+            .filter_map(|v| v.as_str().map(String::from))
+            .collect();
     }
 
     let workspace_str = workspace.to_string_lossy().to_string();

@@ -320,10 +320,10 @@ impl Component for Form {
                 match &field.kind {
                     FormFieldKind::Text | FormFieldKind::Secret | FormFieldKind::Number => {
                         let cursor_x = area.x + 2 + field.cursor as u16;
-                        if cursor_x < area.x + 2 + field_width {
-                            if let Some(cell) = buf.cell_mut((cursor_x, y)) {
-                                cell.set_bg(CYAN_PRIMARY).set_fg(SURFACE_0);
-                            }
+                        if cursor_x < area.x + 2 + field_width
+                            && let Some(cell) = buf.cell_mut((cursor_x, y))
+                        {
+                            cell.set_bg(CYAN_PRIMARY).set_fg(SURFACE_0);
                         }
                     }
                     _ => {}

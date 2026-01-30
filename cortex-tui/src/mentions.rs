@@ -349,35 +349,35 @@ pub fn fuzzy_search_files_sync(workspace: &Path, query: &str, limit: usize) -> V
             break;
         }
 
-        if let Ok(entry) = entry {
-            if entry.file_type().is_file() {
-                files_scanned += 1;
+        if let Ok(entry) = entry
+            && entry.file_type().is_file()
+        {
+            files_scanned += 1;
 
-                // Get relative path
-                let path = match entry.path().strip_prefix(workspace) {
-                    Ok(p) => p.to_path_buf(),
-                    Err(_) => entry.path().to_path_buf(),
-                };
+            // Get relative path
+            let path = match entry.path().strip_prefix(workspace) {
+                Ok(p) => p.to_path_buf(),
+                Err(_) => entry.path().to_path_buf(),
+            };
 
-                let path_str = path.to_string_lossy().to_lowercase();
+            let path_str = path.to_string_lossy().to_lowercase();
 
-                // Calculate score
-                if let Some(score) = fuzzy_score(&path_str, &query_lower) {
-                    // Boost for priority extensions
-                    let ext_boost = path
-                        .extension()
-                        .and_then(|e| e.to_str())
-                        .map(|e| {
-                            if PRIORITY_EXTENSIONS.contains(&e) {
-                                10
-                            } else {
-                                0
-                            }
-                        })
-                        .unwrap_or(0);
+            // Calculate score
+            if let Some(score) = fuzzy_score(&path_str, &query_lower) {
+                // Boost for priority extensions
+                let ext_boost = path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .map(|e| {
+                        if PRIORITY_EXTENSIONS.contains(&e) {
+                            10
+                        } else {
+                            0
+                        }
+                    })
+                    .unwrap_or(0);
 
-                    scored.push((score + ext_boost, path));
-                }
+                scored.push((score + ext_boost, path));
             }
         }
     }

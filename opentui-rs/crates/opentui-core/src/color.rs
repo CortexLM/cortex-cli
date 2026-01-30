@@ -1359,7 +1359,7 @@ mod tests {
         fn test_to_ansi_256_color() {
             let idx = Color::RED.to_ansi_256();
             // Should map to the color cube, not grayscale
-            assert!(idx >= 16 && idx <= 231);
+            assert!((16..=231).contains(&idx));
         }
 
         #[test]

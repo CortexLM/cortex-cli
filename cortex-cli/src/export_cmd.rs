@@ -333,7 +333,7 @@ fn extract_messages(
             }
             RolloutItem::EventMsg(EventMsg::ExecCommandEnd(exec)) => {
                 // Include tool outputs as separate messages
-                let tool_name = exec
+                let _tool_name = exec
                     .command
                     .first()
                     .cloned()

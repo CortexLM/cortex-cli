@@ -270,7 +270,7 @@ impl QuestionState {
 
     /// Move to next tab
     pub fn next_tab(&mut self) {
-        let total = self.total_tabs();
+        let _total = self.total_tabs();
         if self.on_confirm_tab {
             self.on_confirm_tab = false;
             self.current_tab = 0;
@@ -391,7 +391,7 @@ impl QuestionState {
         self.current_custom_text.clear();
 
         // Move to next tab for single choice (after releasing mutable borrow)
-        let should_advance = self
+        let _should_advance = self
             .current_question()
             .map(|q| q.question_type != QuestionType::Multiple)
             .unwrap_or(false)

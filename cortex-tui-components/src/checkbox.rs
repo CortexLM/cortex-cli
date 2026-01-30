@@ -59,10 +59,10 @@ impl CheckboxGroup {
 
     /// Toggle the focused item.
     pub fn toggle(&mut self) {
-        if let Some(item) = self.items.get_mut(self.focused) {
-            if !item.disabled {
-                item.checked = !item.checked;
-            }
+        if let Some(item) = self.items.get_mut(self.focused)
+            && !item.disabled
+        {
+            item.checked = !item.checked;
         }
     }
 

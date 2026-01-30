@@ -15,9 +15,7 @@
 //! ```
 
 use crate::mentions::FileMentionState;
-use cortex_core::style::{
-    BORDER, CYAN_PRIMARY, PINK, SURFACE_0, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM, TEXT_MUTED, VOID,
-};
+use cortex_core::style::{CYAN_PRIMARY, PINK, SURFACE_1, SURFACE_2, TEXT, TEXT_MUTED};
 use cortex_tui_components::borders::ROUNDED_BORDER;
 use ratatui::prelude::*;
 use ratatui::widgets::{
@@ -130,7 +128,7 @@ impl<'a> MentionPopup<'a> {
     fn render_item(
         &self,
         path: &Path,
-        index: usize,
+        _index: usize,
         is_selected: bool,
         area: Rect,
         buf: &mut Buffer,

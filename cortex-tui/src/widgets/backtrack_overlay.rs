@@ -16,12 +16,11 @@
 
 use crate::backtrack::{BacktrackState, MessageRole, MessageSnapshot};
 use cortex_core::style::{
-    BORDER, BORDER_FOCUS, CYAN_PRIMARY, PINK, PURPLE, SURFACE_0, SURFACE_1, SURFACE_2, TEXT,
-    TEXT_DIM, TEXT_MUTED, VOID,
+    CYAN_PRIMARY, PINK, PURPLE, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM, TEXT_MUTED,
 };
 use cortex_tui_components::borders::ROUNDED_BORDER;
 use ratatui::prelude::*;
-use ratatui::widgets::{Block, Borders, Clear, Padding, Paragraph, Widget, Wrap};
+use ratatui::widgets::{Block, Borders, Clear, Padding, Paragraph, Widget};
 
 // ============================================================
 // CONSTANTS

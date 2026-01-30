@@ -2374,7 +2374,7 @@ Current: {} (frame {}/6)
                     ));
                 }
             }
-            index.push_str("\n");
+            index.push('\n');
         }
 
         // Write index

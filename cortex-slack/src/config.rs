@@ -117,11 +117,11 @@ impl SlackConfig {
         let mut config = Self::new(bot_token, app_token, signing_secret);
 
         // Optional OAuth credentials
-        if let Ok(client_id) = std::env::var("SLACK_CLIENT_ID") {
-            if let Ok(client_secret) = std::env::var("SLACK_CLIENT_SECRET") {
-                let redirect_uri = std::env::var("SLACK_REDIRECT_URI").ok();
-                config = config.with_oauth(client_id, client_secret, redirect_uri);
-            }
+        if let Ok(client_id) = std::env::var("SLACK_CLIENT_ID")
+            && let Ok(client_secret) = std::env::var("SLACK_CLIENT_SECRET")
+        {
+            let redirect_uri = std::env::var("SLACK_REDIRECT_URI").ok();
+            config = config.with_oauth(client_id, client_secret, redirect_uri);
         }
 
         Ok(config)
@@ -149,10 +149,10 @@ impl SlackConfig {
         let mut config = Self::new(bot_token, app_token, signing_secret);
 
         // Optional OAuth credentials
-        if let Ok(Some(client_id)) = store.get(KEY_CLIENT_ID) {
-            if let Ok(Some(client_secret)) = store.get(KEY_CLIENT_SECRET) {
-                config = config.with_oauth(client_id, client_secret, None);
-            }
+        if let Ok(Some(client_id)) = store.get(KEY_CLIENT_ID)
+            && let Ok(Some(client_secret)) = store.get(KEY_CLIENT_SECRET)
+        {
+            config = config.with_oauth(client_id, client_secret, None);
         }
 
         debug!("Loaded Slack config from keyring");

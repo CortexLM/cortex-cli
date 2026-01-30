@@ -74,8 +74,10 @@ impl NotificationType {
 /// Kind of notification for filtering.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum NotificationKind {
     /// Informational notification.
+    #[default]
     Info,
     /// Warning notification.
     Warning,
@@ -83,12 +85,6 @@ pub enum NotificationKind {
     Error,
     /// Success notification.
     Success,
-}
-
-impl Default for NotificationKind {
-    fn default() -> Self {
-        Self::Info
-    }
 }
 
 /// A notification about a change that should be communicated to the agent.

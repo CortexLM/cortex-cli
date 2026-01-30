@@ -124,10 +124,8 @@ impl SkillWatcher {
                 Ok(Ok(event)) => {
                     // Collect paths that are skill-related
                     for path in event.paths {
-                        if Self::is_skill_file(&path) {
-                            if !pending_paths.contains(&path) {
-                                pending_paths.push(path);
-                            }
+                        if Self::is_skill_file(&path) && !pending_paths.contains(&path) {
+                            pending_paths.push(path);
                         }
                     }
                 }
@@ -193,13 +191,12 @@ impl SkillWatcher {
 
     /// Adds a new directory to watch.
     pub fn add_dir(&mut self, dir: PathBuf) -> SkillResult<()> {
-        if !self.watched_dirs.contains(&dir) {
-            if let Some(ref mut watcher) = self.watcher {
-                if dir.exists() {
-                    watcher.watch(&dir, RecursiveMode::Recursive)?;
-                    self.watched_dirs.push(dir);
-                }
-            }
+        if !self.watched_dirs.contains(&dir)
+            && let Some(ref mut watcher) = self.watcher
+            && dir.exists()
+        {
+            watcher.watch(&dir, RecursiveMode::Recursive)?;
+            self.watched_dirs.push(dir);
         }
         Ok(())
     }
@@ -223,7 +220,7 @@ impl Drop for SkillWatcher {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
+
     use tempfile::TempDir;
 
     #[tokio::test]

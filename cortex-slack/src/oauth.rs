@@ -273,11 +273,12 @@ async fn callback(
             );
 
             // Call token callback if set
-            if let Some(callback) = &state.token_callback {
-                if let Err(e) = callback(token_response.clone()).await {
-                    error!("Token callback failed: {}", e);
-                    return Html(format!(
-                        r#"<!DOCTYPE html>
+            if let Some(callback) = &state.token_callback
+                && let Err(e) = callback(token_response.clone()).await
+            {
+                error!("Token callback failed: {}", e);
+                return Html(format!(
+                    r#"<!DOCTYPE html>
 <html>
 <head><title>Cortex - Installation Warning</title></head>
 <body>
@@ -287,10 +288,9 @@ async fn callback(
 <p><a href="javascript:window.close()">Close this window</a></p>
 </body>
 </html>"#,
-                        team_name, e
-                    ))
-                    .into_response();
-                }
+                    team_name, e
+                ))
+                .into_response();
             }
 
             Html(format!(

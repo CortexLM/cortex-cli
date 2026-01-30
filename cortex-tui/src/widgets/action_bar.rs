@@ -306,11 +306,13 @@ impl ActionBar {
         }
 
         // Spacer between actions and hints
-        if show_hints && !self.actions.is_empty() && !self.nav_hints.is_empty() {
-            if col + 3 < area.right() {
-                buf.set_string(col, y, "   ", Style::default());
-                col += 3;
-            }
+        if show_hints
+            && !self.actions.is_empty()
+            && !self.nav_hints.is_empty()
+            && col + 3 < area.right()
+        {
+            buf.set_string(col, y, "   ", Style::default());
+            col += 3;
         }
 
         // Right side: navigation hints

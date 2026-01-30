@@ -32,7 +32,6 @@ const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 
 use crate::styled_output::{print_success, print_warning};
 use cortex_common::resolve_model_alias;
-use cortex_common::strip_ansi_codes;
 use cortex_common::{resolve_model_with_info, warn_if_ambiguous_model};
 use cortex_engine::rollout::get_rollout_path;
 use cortex_engine::{Session, list_sessions};
@@ -283,33 +282,31 @@ impl RunCli {
         // to handle floating-point boundary issues (#2179)
         const EPSILON: f32 = 1e-6;
         if let Some(temp) = self.temperature {
-            if temp < -EPSILON || temp > 2.0 + EPSILON {
+            if !(-EPSILON..=2.0 + EPSILON).contains(&temp) {
                 bail!("Temperature must be between 0.0 and 2.0, got {temp}");
             }
             // Warn about temperature=0 having inconsistent behavior across providers
             if temp == 0.0 {
                 eprintln!(
-                    "{}Note:{} temperature=0 behavior varies by provider. Some interpret it as \
+                    "\x1b[1;33mNote:\x1b[0m temperature=0 behavior varies by provider. Some interpret it as \
                      'greedy/deterministic' while others treat it as 'use default'. \
-                     Consider using a small value like 0.001 for consistent deterministic output.",
-                    "\x1b[1;33m", // Yellow
-                    "\x1b[0m"     // Reset
+                     Consider using a small value like 0.001 for consistent deterministic output." // Reset
                 );
             }
         }
 
         // Validate top_p if provided using epsilon-based comparison
-        if let Some(top_p) = self.top_p {
-            if top_p < -EPSILON || top_p > 1.0 + EPSILON {
-                bail!("top-p must be between 0.0 and 1.0, got {top_p}");
-            }
+        if let Some(top_p) = self.top_p
+            && (!(-EPSILON..=1.0 + EPSILON).contains(&top_p))
+        {
+            bail!("top-p must be between 0.0 and 1.0, got {top_p}");
         }
 
         // Validate top_k if provided
-        if let Some(top_k) = self.top_k {
-            if top_k == 0 {
-                bail!("top-k must be a positive integer, got {top_k}");
-            }
+        if let Some(top_k) = self.top_k
+            && top_k == 0
+        {
+            bail!("top-k must be a positive integer, got {top_k}");
         }
 
         // Warn if both temperature and top-p are specified (#2175)
@@ -331,10 +328,10 @@ impl RunCli {
         }
 
         // Validate command is not empty if provided
-        if let Some(ref cmd) = self.command {
-            if cmd.trim().is_empty() {
-                bail!("Error: Command cannot be empty");
-            }
+        if let Some(ref cmd) = self.command
+            && cmd.trim().is_empty()
+        {
+            bail!("Error: Command cannot be empty");
         }
 
         // Build the message from arguments
@@ -380,12 +377,12 @@ impl RunCli {
             let title = self.title.as_ref().map(|t| {
                 if t.is_empty() {
                     // Use truncated prompt as title
-                    let truncated = if message.len() > 50 {
+
+                    if message.len() > 50 {
                         format!("{}...", &message[..50])
                     } else {
                         message.clone()
-                    };
-                    truncated
+                    }
                 } else {
                     t.clone()
                 }
@@ -696,10 +693,10 @@ impl RunCli {
             }
             SessionMode::New { title } => {
                 let id = uuid::Uuid::new_v4().to_string();
-                if let Some(ref t) = title {
-                    if self.verbose {
-                        eprintln!("New session: {id} (title: {t})");
-                    }
+                if let Some(ref t) = title
+                    && self.verbose
+                {
+                    eprintln!("New session: {id} (title: {t})");
                 }
                 id
             }
@@ -844,12 +841,12 @@ impl RunCli {
 
         while let Ok(event) = handle.event_rx.recv().await {
             // Check timeout
-            if let Some(timeout) = timeout_duration {
-                if start_time.elapsed() > timeout {
-                    eprintln!("Timeout reached after {} seconds", self.timeout);
-                    interrupted = true;
-                    break;
-                }
+            if let Some(timeout) = timeout_duration
+                && start_time.elapsed() > timeout
+            {
+                eprintln!("Timeout reached after {} seconds", self.timeout);
+                interrupted = true;
+                break;
             }
 
             event_count += 1;
@@ -875,16 +872,16 @@ impl RunCli {
                 EventMsg::AgentMessage(msg) => {
                     final_message = msg.message.clone();
                     // Check if response was truncated due to token limit (#2174)
-                    if let Some(ref reason) = msg.finish_reason {
-                        if reason == "length" {
-                            response_truncated = true;
-                            if !is_json {
-                                eprintln!(
-                                    "{}Warning:{} Response was truncated due to max token limit.",
-                                    TermColor::Yellow.ansi_code(),
-                                    TermColor::Default.ansi_code()
-                                );
-                            }
+                    if let Some(ref reason) = msg.finish_reason
+                        && reason == "length"
+                    {
+                        response_truncated = true;
+                        if !is_json {
+                            eprintln!(
+                                "{}Warning:{} Response was truncated due to max token limit.",
+                                TermColor::Yellow.ansi_code(),
+                                TermColor::Default.ansi_code()
+                            );
                         }
                     }
                 }
@@ -1068,23 +1065,24 @@ impl RunCli {
         // Save to output file if requested
         if let Some(ref output_path) = self.output_file {
             // Create parent directories if they don't exist
-            if let Some(parent) = output_path.parent() {
-                if !parent.as_os_str().is_empty() && !parent.exists() {
-                    std::fs::create_dir_all(parent).with_context(|| {
-                        format!(
-                            "Failed to create parent directory '{}' for output file. \
+            if let Some(parent) = output_path.parent()
+                && !parent.as_os_str().is_empty()
+                && !parent.exists()
+            {
+                std::fs::create_dir_all(parent).with_context(|| {
+                    format!(
+                        "Failed to create parent directory '{}' for output file. \
                              Please ensure you have write permissions to this location.",
-                            parent.display()
-                        )
-                    })?;
-                    if is_terminal {
-                        eprintln!(
-                            "{}~{} Created directory: {}",
-                            TermColor::Cyan.ansi_code(),
-                            TermColor::Default.ansi_code(),
-                            parent.display()
-                        );
-                    }
+                        parent.display()
+                    )
+                })?;
+                if is_terminal {
+                    eprintln!(
+                        "{}~{} Created directory: {}",
+                        TermColor::Cyan.ansi_code(),
+                        TermColor::Default.ansi_code(),
+                        parent.display()
+                    );
                 }
             }
 
@@ -1139,7 +1137,7 @@ impl RunCli {
 
     /// Run in dry-run mode - show token estimates without executing.
     async fn run_dry_run(&self, message: &str, attachments: &[FileAttachment]) -> Result<()> {
-        use cortex_engine::tokenizer::{TokenCounter, TokenizerType};
+        use cortex_engine::tokenizer::TokenCounter;
 
         let config = cortex_engine::Config::default();
         let model = self
@@ -1572,7 +1570,7 @@ fn get_fd_limits() -> Result<(u64, u64)> {
         ));
     }
 
-    Ok((rlim.rlim_cur as u64, rlim.rlim_max as u64))
+    Ok((rlim.rlim_cur, rlim.rlim_max))
 }
 
 #[cfg(test)]

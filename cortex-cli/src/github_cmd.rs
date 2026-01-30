@@ -548,22 +548,14 @@ fn parse_cortex_command(text: &str) -> String {
     // Look for /cortex <command> pattern
     if let Some(pos) = text.find("/cortex") {
         let after_cortex = &text[pos + 7..];
-        let command = after_cortex
-            .trim()
-            .split_whitespace()
-            .next()
-            .unwrap_or("help");
+        let command = after_cortex.split_whitespace().next().unwrap_or("help");
         return command.to_string();
     }
 
     // Look for @cortex <command> pattern
     if let Some(pos) = text.find("@cortex") {
         let after_cortex = &text[pos + 7..];
-        let command = after_cortex
-            .trim()
-            .split_whitespace()
-            .next()
-            .unwrap_or("help");
+        let command = after_cortex.split_whitespace().next().unwrap_or("help");
         return command.to_string();
     }
 
@@ -701,11 +693,11 @@ async fn run_uninstall(args: UninstallArgs) -> Result<()> {
         let path = workflows_dir.join(name);
         if path.exists() {
             // Verify it's a Cortex workflow
-            if let Ok(content) = std::fs::read_to_string(&path) {
-                if content.contains("Cortex") || content.contains("cortex") {
-                    found_workflow = Some(path);
-                    break;
-                }
+            if let Ok(content) = std::fs::read_to_string(&path)
+                && (content.contains("Cortex") || content.contains("cortex"))
+            {
+                found_workflow = Some(path);
+                break;
             }
         }
     }

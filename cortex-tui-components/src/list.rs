@@ -61,21 +61,21 @@ impl ScrollableList {
 
     /// Select the next item.
     pub fn select_next(&mut self) {
-        if let Some(idx) = self.selected {
-            if idx + 1 < self.items.len() {
-                self.selected = Some(idx + 1);
-                self.scroll.ensure_visible(idx + 1);
-            }
+        if let Some(idx) = self.selected
+            && idx + 1 < self.items.len()
+        {
+            self.selected = Some(idx + 1);
+            self.scroll.ensure_visible(idx + 1);
         }
     }
 
     /// Select the previous item.
     pub fn select_prev(&mut self) {
-        if let Some(idx) = self.selected {
-            if idx > 0 {
-                self.selected = Some(idx - 1);
-                self.scroll.ensure_visible(idx - 1);
-            }
+        if let Some(idx) = self.selected
+            && idx > 0
+        {
+            self.selected = Some(idx - 1);
+            self.scroll.ensure_visible(idx - 1);
         }
     }
 

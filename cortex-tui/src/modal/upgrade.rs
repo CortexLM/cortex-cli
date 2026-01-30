@@ -6,7 +6,7 @@
 use super::{CancelBehavior, Modal, ModalAction, ModalResult};
 use crate::widgets::ActionBar;
 use cortex_core::style::{
-    BORDER, CYAN_PRIMARY, GREEN, RED, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING,
+    CYAN_PRIMARY, GREEN, RED, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, WARNING,
 };
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::{

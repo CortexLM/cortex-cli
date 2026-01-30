@@ -64,7 +64,7 @@ pub fn get_fd_limits() -> Result<(u64, u64)> {
         ));
     }
 
-    Ok((rlim.rlim_cur as u64, rlim.rlim_max as u64))
+    Ok((rlim.rlim_cur, rlim.rlim_max))
 }
 
 /// Validate PATH environment variable and return warnings.

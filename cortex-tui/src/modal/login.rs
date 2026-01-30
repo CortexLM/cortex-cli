@@ -5,9 +5,7 @@
 
 use super::{CancelBehavior, Modal, ModalAction, ModalResult};
 use crate::widgets::ActionBar;
-use cortex_core::style::{
-    BORDER, CYAN_PRIMARY, GREEN, RED, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING,
-};
+use cortex_core::style::{BORDER, CYAN_PRIMARY, GREEN, RED, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED};
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::{
     buffer::Buffer,
@@ -277,12 +275,12 @@ impl LoginModal {
         buf.set_string(box_x, area.y, &top, Style::default().fg(BORDER));
 
         // Code line with padding
-        let code_line = format!("│  {}  │", self.user_code);
+        let _code_line = format!("│  {}  │", self.user_code);
         buf.set_string(box_x, area.y + 1, "│", Style::default().fg(BORDER));
         buf.set_string(
             box_x + 1,
             area.y + 1,
-            &format!("  {}  ", self.user_code),
+            format!("  {}  ", self.user_code),
             Style::default().fg(CYAN_PRIMARY).bg(SURFACE_1),
         );
         buf.set_string(

@@ -3,9 +3,10 @@
 use serde::{Deserialize, Serialize};
 
 /// Status of an agent in the collaboration system.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum AgentStatus {
     /// Agent is being initialized.
+    #[default]
     PendingInit,
 
     /// Agent is running.
@@ -51,12 +52,6 @@ impl AgentStatus {
             AgentStatus::Shutdown => "shutdown",
             AgentStatus::NotFound => "not found",
         }
-    }
-}
-
-impl Default for AgentStatus {
-    fn default() -> Self {
-        AgentStatus::PendingInit
     }
 }
 

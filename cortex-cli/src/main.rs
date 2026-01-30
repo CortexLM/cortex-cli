@@ -110,14 +110,14 @@ fn check_cortex_home_writable() -> Result<()> {
 async fn check_for_updates_background() {
     // Use cortex_update crate for update checking
     // This runs asynchronously and doesn't block the main command
-    if let Ok(manager) = cortex_update::UpdateManager::new() {
-        if let Ok(Some(update_info)) = manager.check_update().await {
-            eprintln!(
-                "\n\x1b[1;33mUpdate available:\x1b[0m {} -> {}\n\
+    if let Ok(manager) = cortex_update::UpdateManager::new()
+        && let Ok(Some(update_info)) = manager.check_update().await
+    {
+        eprintln!(
+            "\n\x1b[1;33mUpdate available:\x1b[0m {} -> {}\n\
                  Run 'cortex upgrade' to update.\n",
-                update_info.current_version, update_info.latest_version
-            );
-        }
+            update_info.current_version, update_info.latest_version
+        );
     }
 }
 

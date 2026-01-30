@@ -56,10 +56,10 @@ impl RadioGroup {
 
     /// Select the focused item.
     pub fn select(&mut self) {
-        if let Some(item) = self.items.get(self.focused) {
-            if !item.disabled {
-                self.selected = self.focused;
-            }
+        if let Some(item) = self.items.get(self.focused)
+            && !item.disabled
+        {
+            self.selected = self.focused;
         }
     }
 

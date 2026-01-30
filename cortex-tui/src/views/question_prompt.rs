@@ -285,16 +285,16 @@ impl QuestionPromptView<'_> {
             y += 1;
 
             // Description
-            if let Some(desc) = &opt.description {
-                if y < options_area.y + options_area.height {
-                    buf.set_string(
-                        options_area.x + 4,
-                        y,
-                        desc,
-                        Style::default().fg(colors.text_muted),
-                    );
-                    y += 1;
-                }
+            if let Some(desc) = &opt.description
+                && y < options_area.y + options_area.height
+            {
+                buf.set_string(
+                    options_area.x + 4,
+                    y,
+                    desc,
+                    Style::default().fg(colors.text_muted),
+                );
+                y += 1;
             }
         }
 
@@ -386,7 +386,7 @@ impl QuestionPromptView<'_> {
         // Answers summary
         let mut y = options_area.y;
 
-        for (i, q) in self.state.request.questions.iter().enumerate() {
+        for (i, _q) in self.state.request.questions.iter().enumerate() {
             if y >= options_area.y + options_area.height {
                 break;
             }
@@ -515,35 +515,35 @@ impl QuestionClickZones {
         }
 
         // Calculate option zones
-        if !state.on_confirm_tab {
-            if let Some(question) = state.current_question() {
-                let mut y = layout.options_area.y;
+        if !state.on_confirm_tab
+            && let Some(question) = state.current_question()
+        {
+            let mut y = layout.options_area.y;
 
-                for i in 0..question.options.len() {
-                    if y >= layout.options_area.y + layout.options_area.height {
-                        break;
-                    }
-
-                    options.push((
-                        Rect::new(layout.options_area.x, y, layout.options_area.width, 1),
-                        i,
-                    ));
-
-                    // Skip description line
-                    if question.options[i].description.is_some() {
-                        y += 2;
-                    } else {
-                        y += 1;
-                    }
+            for i in 0..question.options.len() {
+                if y >= layout.options_area.y + layout.options_area.height {
+                    break;
                 }
 
-                // Custom option
-                if question.allow_custom && y < layout.options_area.y + layout.options_area.height {
-                    options.push((
-                        Rect::new(layout.options_area.x, y, layout.options_area.width, 1),
-                        question.options.len(),
-                    ));
+                options.push((
+                    Rect::new(layout.options_area.x, y, layout.options_area.width, 1),
+                    i,
+                ));
+
+                // Skip description line
+                if question.options[i].description.is_some() {
+                    y += 2;
+                } else {
+                    y += 1;
                 }
+            }
+
+            // Custom option
+            if question.allow_custom && y < layout.options_area.y + layout.options_area.height {
+                options.push((
+                    Rect::new(layout.options_area.x, y, layout.options_area.width, 1),
+                    question.options.len(),
+                ));
             }
         }
 
@@ -571,10 +571,10 @@ impl QuestionClickZones {
         }
 
         // Check confirm button
-        if let Some(rect) = &self.confirm_button {
-            if rect.contains((x, y).into()) {
-                return QuestionHit::Confirm;
-            }
+        if let Some(rect) = &self.confirm_button
+            && rect.contains((x, y).into())
+        {
+            return QuestionHit::Confirm;
         }
 
         QuestionHit::None

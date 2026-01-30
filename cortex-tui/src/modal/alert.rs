@@ -3,10 +3,10 @@
 //! Provides interactive alerts when authentication is required,
 //! guiding users to authenticate via `cortex login`.
 
-use super::{CancelBehavior, Modal, ModalAction, ModalResult};
+use super::{Modal, ModalAction, ModalResult};
 use crate::ui::text_utils::truncate_with_ellipsis;
 use crate::widgets::ActionBar;
-use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, WARNING};
+use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, TEXT, TEXT_DIM, VOID, WARNING};
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::{
     buffer::Buffer,

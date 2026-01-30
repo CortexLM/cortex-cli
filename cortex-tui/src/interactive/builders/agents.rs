@@ -163,25 +163,68 @@ fn parse_agent_file(content: &str, path: &Path, category: AgentCategory) -> Agen
     let source = path.display().to_string();
 
     // Try TOML first
-    if path.extension().and_then(|e| e.to_str()) == Some("toml") {
-        if let Ok(parsed) = content.parse::<toml::Table>() {
-            let name = parsed
+    if path.extension().and_then(|e| e.to_str()) == Some("toml")
+        && let Ok(parsed) = content.parse::<toml::Table>()
+    {
+        let name = parsed
+            .get("name")
+            .and_then(|v| v.as_str())
+            .map(String::from)
+            .unwrap_or(default_name.clone());
+        let description = parsed
+            .get("description")
+            .and_then(|v| v.as_str())
+            .map(String::from)
+            .unwrap_or_default();
+        let model = parsed
+            .get("model")
+            .and_then(|v| v.as_str())
+            .map(String::from);
+        let display_name = parsed
+            .get("display_name")
+            .and_then(|v| v.as_str())
+            .map(String::from);
+
+        let mut info = match category {
+            AgentCategory::Project => AgentDisplayInfo::project(&name, &description, &source),
+            AgentCategory::Global => AgentDisplayInfo::global(&name, &description, &source),
+            AgentCategory::Builtin => AgentDisplayInfo::builtin(&name, &description, false),
+        };
+
+        if let Some(ref m) = model {
+            info = info.with_model(m);
+        }
+        if let Some(ref dn) = display_name {
+            info = info.with_display_name(dn);
+        }
+
+        return info;
+    }
+
+    // Try Markdown frontmatter
+    let content_trimmed = content.trim();
+    if content_trimmed.starts_with("---")
+        && let Some(end_pos) = content_trimmed[3..].find("\n---")
+    {
+        let yaml_str = &content_trimmed[3..3 + end_pos];
+        if let Ok(yaml) = serde_yaml::from_str::<serde_yaml::Value>(yaml_str) {
+            let name = yaml
                 .get("name")
-                .and_then(|v| v.as_str())
+                .and_then(serde_yaml::Value::as_str)
                 .map(String::from)
                 .unwrap_or(default_name.clone());
-            let description = parsed
+            let description = yaml
                 .get("description")
-                .and_then(|v| v.as_str())
+                .and_then(serde_yaml::Value::as_str)
                 .map(String::from)
                 .unwrap_or_default();
-            let model = parsed
+            let model = yaml
                 .get("model")
-                .and_then(|v| v.as_str())
+                .and_then(serde_yaml::Value::as_str)
                 .map(String::from);
-            let display_name = parsed
+            let display_name = yaml
                 .get("display_name")
-                .and_then(|v| v.as_str())
+                .and_then(serde_yaml::Value::as_str)
                 .map(String::from);
 
             let mut info = match category {
@@ -198,51 +241,6 @@ fn parse_agent_file(content: &str, path: &Path, category: AgentCategory) -> Agen
             }
 
             return info;
-        }
-    }
-
-    // Try Markdown frontmatter
-    let content_trimmed = content.trim();
-    if content_trimmed.starts_with("---") {
-        if let Some(end_pos) = content_trimmed[3..].find("\n---") {
-            let yaml_str = &content_trimmed[3..3 + end_pos];
-            if let Ok(yaml) = serde_yaml::from_str::<serde_yaml::Value>(yaml_str) {
-                let name = yaml
-                    .get("name")
-                    .and_then(serde_yaml::Value::as_str)
-                    .map(String::from)
-                    .unwrap_or(default_name.clone());
-                let description = yaml
-                    .get("description")
-                    .and_then(serde_yaml::Value::as_str)
-                    .map(String::from)
-                    .unwrap_or_default();
-                let model = yaml
-                    .get("model")
-                    .and_then(serde_yaml::Value::as_str)
-                    .map(String::from);
-                let display_name = yaml
-                    .get("display_name")
-                    .and_then(serde_yaml::Value::as_str)
-                    .map(String::from);
-
-                let mut info = match category {
-                    AgentCategory::Project => {
-                        AgentDisplayInfo::project(&name, &description, &source)
-                    }
-                    AgentCategory::Global => AgentDisplayInfo::global(&name, &description, &source),
-                    AgentCategory::Builtin => AgentDisplayInfo::builtin(&name, &description, false),
-                };
-
-                if let Some(ref m) = model {
-                    info = info.with_model(m);
-                }
-                if let Some(ref dn) = display_name {
-                    info = info.with_display_name(dn);
-                }
-
-                return info;
-            }
         }
     }
 

@@ -344,10 +344,10 @@ async fn get_shared_session(
     }
 
     // Check if max views exceeded
-    if let Some(max) = share.max_views {
-        if share.view_count >= max {
-            return Err(AppError::Gone("Share view limit reached".to_string()));
-        }
+    if let Some(max) = share.max_views
+        && share.view_count >= max
+    {
+        return Err(AppError::Gone("Share view limit reached".to_string()));
     }
 
     // Increment view count

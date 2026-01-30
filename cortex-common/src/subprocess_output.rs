@@ -252,10 +252,10 @@ fn read_stream_to_channel<R: io::Read>(
                 let line_with_newline = format!("{}\n", line);
                 let bytes = line_with_newline.len();
 
-                if let Some(max) = max_bytes {
-                    if total_bytes + bytes > max {
-                        break;
-                    }
+                if let Some(max) = max_bytes
+                    && total_bytes + bytes > max
+                {
+                    break;
                 }
 
                 total_bytes += bytes;
@@ -284,10 +284,10 @@ fn read_stderr_to_channel<R: io::Read>(
                 let line_with_newline = format!("{}\n", line);
                 let bytes = line_with_newline.len();
 
-                if let Some(max) = max_bytes {
-                    if total_bytes + bytes > max {
-                        break;
-                    }
+                if let Some(max) = max_bytes
+                    && total_bytes + bytes > max
+                {
+                    break;
                 }
 
                 total_bytes += bytes;

@@ -395,7 +395,7 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let temp_path = normalize_path(temp_dir.path());
 
-        let result = in_directory(temp_dir.path(), || normalized_current_dir()).unwrap();
+        let result = in_directory(temp_dir.path(), normalized_current_dir).unwrap();
 
         assert_eq!(result, temp_path);
         assert_eq!(normalized_current_dir(), original);
@@ -407,9 +407,8 @@ mod tests {
         let original = normalized_current_dir();
         let temp_dir = TempDir::new().unwrap();
 
-        let result: Result<(), io::Error> = in_directory_result(temp_dir.path(), || {
-            Err(io::Error::new(io::ErrorKind::Other, "test error"))
-        });
+        let result: Result<(), io::Error> =
+            in_directory_result(temp_dir.path(), || Err(io::Error::other("test error")));
 
         assert!(result.is_err());
         // Should still be back to original

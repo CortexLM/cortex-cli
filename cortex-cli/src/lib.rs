@@ -131,7 +131,7 @@ fn cleanup_lock_files(dir: &std::path::Path) {
     if let Ok(entries) = std::fs::read_dir(dir) {
         for entry in entries.flatten() {
             let path = entry.path();
-            if path.extension().map_or(false, |e| e == "lock") {
+            if path.extension().is_some_and(|e| e == "lock") {
                 let _ = std::fs::remove_file(&path);
             }
         }

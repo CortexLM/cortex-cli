@@ -165,53 +165,52 @@ async fn run_list(args: PluginListArgs) -> Result<()> {
             let path = entry.path();
             if path.is_dir() {
                 let manifest_path = path.join("plugin.toml");
-                if manifest_path.exists() {
-                    if let Ok(content) = std::fs::read_to_string(&manifest_path) {
-                        if let Ok(manifest) = toml::from_str::<toml::Value>(&content) {
-                            let name = manifest
-                                .get("name")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or_else(|| {
-                                    path.file_name()
-                                        .and_then(|n| n.to_str())
-                                        .unwrap_or("unknown")
-                                })
-                                .to_string();
+                if manifest_path.exists()
+                    && let Ok(content) = std::fs::read_to_string(&manifest_path)
+                    && let Ok(manifest) = toml::from_str::<toml::Value>(&content)
+                {
+                    let name = manifest
+                        .get("name")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or_else(|| {
+                            path.file_name()
+                                .and_then(|n| n.to_str())
+                                .unwrap_or("unknown")
+                        })
+                        .to_string();
 
-                            let version = manifest
-                                .get("version")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("0.0.0")
-                                .to_string();
+                    let version = manifest
+                        .get("version")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("0.0.0")
+                        .to_string();
 
-                            let description = manifest
-                                .get("description")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("")
-                                .to_string();
+                    let description = manifest
+                        .get("description")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string();
 
-                            let enabled = manifest
-                                .get("enabled")
-                                .and_then(|v| v.as_bool())
-                                .unwrap_or(true);
+                    let enabled = manifest
+                        .get("enabled")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(true);
 
-                            // Apply filters
-                            if args.enabled && !enabled {
-                                continue;
-                            }
-                            if args.disabled && enabled {
-                                continue;
-                            }
-
-                            plugins.push(PluginInfo {
-                                name,
-                                version,
-                                description,
-                                enabled,
-                                path,
-                            });
-                        }
+                    // Apply filters
+                    if args.enabled && !enabled {
+                        continue;
                     }
+                    if args.disabled && enabled {
+                        continue;
+                    }
+
+                    plugins.push(PluginInfo {
+                        name,
+                        version,
+                        description,
+                        enabled,
+                        path,
+                    });
                 }
             }
         }
