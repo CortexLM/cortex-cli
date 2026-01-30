@@ -133,10 +133,10 @@ impl MockBackend {
     /// Create a snapshot of the current buffer.
     pub fn snapshot(&self) -> BufferSnapshot {
         let mut snapshot = BufferSnapshot::from_ratatui_buffer(&self.buffer);
-        if let Some((x, y)) = self.cursor {
-            if self.cursor_visible {
-                snapshot.set_cursor(x, y);
-            }
+        if let Some((x, y)) = self.cursor
+            && self.cursor_visible
+        {
+            snapshot.set_cursor(x, y);
         }
         snapshot
     }
@@ -266,10 +266,10 @@ impl Backend for MockBackend {
 
         for y in region.start..(region.end - amount) {
             for x in 0..self.width {
-                if let Some(src_cell) = self.buffer.cell((x, y + amount)).cloned() {
-                    if let Some(dst_cell) = self.buffer.cell_mut((x, y)) {
-                        *dst_cell = src_cell;
-                    }
+                if let Some(src_cell) = self.buffer.cell((x, y + amount)).cloned()
+                    && let Some(dst_cell) = self.buffer.cell_mut((x, y))
+                {
+                    *dst_cell = src_cell;
                 }
             }
         }
@@ -295,10 +295,10 @@ impl Backend for MockBackend {
 
         for y in (region.start + amount..region.end).rev() {
             for x in 0..self.width {
-                if let Some(src_cell) = self.buffer.cell((x, y - amount)).cloned() {
-                    if let Some(dst_cell) = self.buffer.cell_mut((x, y)) {
-                        *dst_cell = src_cell;
-                    }
+                if let Some(src_cell) = self.buffer.cell((x, y - amount)).cloned()
+                    && let Some(dst_cell) = self.buffer.cell_mut((x, y))
+                {
+                    *dst_cell = src_cell;
                 }
             }
         }

@@ -9,7 +9,7 @@ use cortex_engine::client::{
     ModelClient, ResponseStream, ToolDefinition, create_client,
 };
 
-use super::config::{CortexConfig, PROVIDERS};
+use super::config::CortexConfig;
 use super::models::{ModelInfo, get_models_for_provider, get_popular_models};
 
 // ============================================================
@@ -122,7 +122,7 @@ impl ProviderManager {
             .unwrap_or_else(|| {
                 self.current_model
                     .split('/')
-                    .last()
+                    .next_back()
                     .unwrap_or(&self.current_model)
                     .to_string()
             })
@@ -455,10 +455,10 @@ impl ProviderManager {
         // This ensures env var changes take effect on config reload
 
         // Re-check CORTEX_API_URL in case it was set/changed after initial load
-        if let Ok(url) = std::env::var("CORTEX_API_URL") {
-            if !url.is_empty() {
-                self.config.api_url = url;
-            }
+        if let Ok(url) = std::env::var("CORTEX_API_URL")
+            && !url.is_empty()
+        {
+            self.config.api_url = url;
         }
 
         // Re-check CORTEX_AUTH_TOKEN - force token refresh by clearing cached auth
@@ -466,31 +466,31 @@ impl ProviderManager {
         self.auth_token = None;
 
         // If CORTEX_AUTH_TOKEN is now set, update our cached token
-        if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN") {
-            if !token.is_empty() {
-                self.auth_token = Some(token);
-            }
+        if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN")
+            && !token.is_empty()
+        {
+            self.auth_token = Some(token);
         }
 
         // Re-check CORTEX_DEFAULT_MODEL if set
-        if let Ok(model) = std::env::var("CORTEX_DEFAULT_MODEL") {
-            if !model.is_empty() {
-                self.config.default_model = model;
-            }
+        if let Ok(model) = std::env::var("CORTEX_DEFAULT_MODEL")
+            && !model.is_empty()
+        {
+            self.config.default_model = model;
         }
 
         // Re-check CORTEX_MAX_TOKENS if set
-        if let Ok(max_tokens) = std::env::var("CORTEX_MAX_TOKENS") {
-            if let Ok(tokens) = max_tokens.parse::<u32>() {
-                self.config.max_tokens = tokens;
-            }
+        if let Ok(max_tokens) = std::env::var("CORTEX_MAX_TOKENS")
+            && let Ok(tokens) = max_tokens.parse::<u32>()
+        {
+            self.config.max_tokens = tokens;
         }
 
         // Re-check CORTEX_TEMPERATURE if set
-        if let Ok(temp) = std::env::var("CORTEX_TEMPERATURE") {
-            if let Ok(temperature) = temp.parse::<f32>() {
-                self.config.temperature = temperature;
-            }
+        if let Ok(temp) = std::env::var("CORTEX_TEMPERATURE")
+            && let Ok(temperature) = temp.parse::<f32>()
+        {
+            self.config.temperature = temperature;
         }
 
         // Reset client to pick up new config values
@@ -514,7 +514,7 @@ impl ProviderManager {
         let model_name = self
             .current_model
             .split('/')
-            .last()
+            .next_back()
             .unwrap_or(&self.current_model);
         match model_name {
             n if n.contains("claude-opus-4") => "Opus 4".to_string(),

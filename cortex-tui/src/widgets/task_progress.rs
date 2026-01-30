@@ -22,11 +22,11 @@ use std::time::{Duration, Instant};
 
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
-use ratatui::style::{Color, Modifier, Style, Stylize};
+use ratatui::style::{Modifier, Style, Stylize};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, List, ListItem, Paragraph, Widget};
 
-use cortex_core::progress::{ProgressEvent, ProgressSubscriber, TaskResult, TodoItem, TodoStatus};
+use cortex_core::progress::{ProgressEvent, ProgressSubscriber, TodoItem, TodoStatus};
 
 use crate::ui::colors::AdaptiveColors;
 use crate::ui::consts::STREAMING_SPINNER_FRAMES;

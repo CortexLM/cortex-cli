@@ -29,7 +29,7 @@
 //! frame.render_widget(dropdown, area);
 //! ```
 
-use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM, TEXT_MUTED, VOID};
+use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM, TEXT_MUTED};
 use cortex_tui_components::borders::ROUNDED_BORDER;
 use ratatui::prelude::*;
 use ratatui::widgets::{

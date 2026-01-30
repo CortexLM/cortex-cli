@@ -171,10 +171,10 @@ impl ProvidersModal {
         let mut bar = ActionBar::new();
 
         // Only show Configure for unconfigured providers
-        if let Some(provider) = self.selected_provider() {
-            if !provider.is_configured {
-                bar = bar.action('c', "Configure");
-            }
+        if let Some(provider) = self.selected_provider()
+            && !provider.is_configured
+        {
+            bar = bar.action('c', "Configure");
         }
 
         bar.with_standard_hints()
@@ -329,14 +329,11 @@ impl Modal for ProvidersModal {
 
     fn handle_key(&mut self, key: KeyEvent) -> ModalResult {
         // Handle 'c' for Configure action on unconfigured providers
-        if let KeyCode::Char('c') | KeyCode::Char('C') = key.code {
-            if let Some(provider) = self.selected_provider() {
-                if !provider.is_configured {
-                    return ModalResult::Action(ModalAction::ConfigureProvider(
-                        provider.id.clone(),
-                    ));
-                }
-            }
+        if let KeyCode::Char('c') | KeyCode::Char('C') = key.code
+            && let Some(provider) = self.selected_provider()
+            && !provider.is_configured
+        {
+            return ModalResult::Action(ModalAction::ConfigureProvider(provider.id.clone()));
         }
 
         match self.list.handle_key(key) {

@@ -4,7 +4,6 @@
 //! and long-running operations.
 
 use std::collections::HashMap;
-use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use tokio::sync::{RwLock, broadcast};
@@ -55,17 +54,17 @@ impl TaskManager {
     /// Update a specific task.
     pub async fn update_task(&self, session_id: &str, task_id: &str, status: TaskStatus) {
         let mut all_tasks = self.tasks.write().await;
-        if let Some(tasks) = all_tasks.get_mut(session_id) {
-            if let Some(task) = tasks.iter_mut().find(|t| t.id == task_id) {
-                task.status = status.clone();
-                task.updated_at = chrono::Utc::now().timestamp();
+        if let Some(tasks) = all_tasks.get_mut(session_id)
+            && let Some(task) = tasks.iter_mut().find(|t| t.id == task_id)
+        {
+            task.status = status.clone();
+            task.updated_at = chrono::Utc::now().timestamp();
 
-                // Broadcast the update
-                let _ = self.broadcast_tx.send(TaskEvent::TaskUpdated {
-                    session_id: session_id.to_string(),
-                    task: task.clone(),
-                });
-            }
+            // Broadcast the update
+            let _ = self.broadcast_tx.send(TaskEvent::TaskUpdated {
+                session_id: session_id.to_string(),
+                task: task.clone(),
+            });
         }
     }
 
@@ -102,23 +101,23 @@ impl TaskManager {
     /// Remove a task.
     pub async fn remove_task(&self, session_id: &str, task_id: &str) -> bool {
         let mut all_tasks = self.tasks.write().await;
-        if let Some(tasks) = all_tasks.get_mut(session_id) {
-            if let Some(pos) = tasks.iter().position(|t| t.id == task_id) {
-                tasks.remove(pos);
+        if let Some(tasks) = all_tasks.get_mut(session_id)
+            && let Some(pos) = tasks.iter().position(|t| t.id == task_id)
+        {
+            tasks.remove(pos);
 
-                // Reorder remaining tasks
-                for (i, task) in tasks.iter_mut().enumerate() {
-                    task.order = i as i32;
-                }
-
-                // Broadcast
-                let _ = self.broadcast_tx.send(TaskEvent::TaskRemoved {
-                    session_id: session_id.to_string(),
-                    task_id: task_id.to_string(),
-                });
-
-                return true;
+            // Reorder remaining tasks
+            for (i, task) in tasks.iter_mut().enumerate() {
+                task.order = i as i32;
             }
+
+            // Broadcast
+            let _ = self.broadcast_tx.send(TaskEvent::TaskRemoved {
+                session_id: session_id.to_string(),
+                task_id: task_id.to_string(),
+            });
+
+            return true;
         }
         false
     }

@@ -900,7 +900,7 @@ pub fn available_disk_space(path: &Path) -> io::Result<u64> {
         let mut statvfs = MaybeUninit::<libc::statvfs>::uninit();
         if libc::statvfs(c_path.as_ptr(), statvfs.as_mut_ptr()) == 0 {
             let statvfs = statvfs.assume_init();
-            Ok(statvfs.f_bavail as u64 * statvfs.f_frsize as u64)
+            Ok(statvfs.f_bavail * statvfs.f_frsize)
         } else {
             Err(io::Error::last_os_error())
         }

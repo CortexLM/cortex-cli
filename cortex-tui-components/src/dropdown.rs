@@ -259,11 +259,9 @@ impl<'a> Dropdown<'a> {
         }
 
         // Selection indicator
-        if is_selected {
-            if let Some(cell) = buf.cell_mut((area.x, area.y)) {
-                cell.set_char('>')
-                    .set_style(Style::default().fg(CYAN_PRIMARY).bg(bg));
-            }
+        if is_selected && let Some(cell) = buf.cell_mut((area.x, area.y)) {
+            cell.set_char('>')
+                .set_style(Style::default().fg(CYAN_PRIMARY).bg(bg));
         }
     }
 }

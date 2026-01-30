@@ -263,36 +263,34 @@ pub fn validate_path_safe(path: &Path, root: &Path) -> PathResult<PathBuf> {
     }
 
     // Check symlinks for existing paths
-    if path.exists() {
-        if let Ok(metadata) = std::fs::symlink_metadata(path) {
-            if metadata.file_type().is_symlink() {
-                if let Ok(target) = std::fs::read_link(path) {
-                    let absolute_target = if target.is_absolute() {
-                        target
-                    } else {
-                        path.parent().map(|p| p.join(&target)).unwrap_or(target)
-                    };
+    if path.exists()
+        && let Ok(metadata) = std::fs::symlink_metadata(path)
+        && metadata.file_type().is_symlink()
+        && let Ok(target) = std::fs::read_link(path)
+    {
+        let absolute_target = if target.is_absolute() {
+            target
+        } else {
+            path.parent().map(|p| p.join(&target)).unwrap_or(target)
+        };
 
-                    let target_canonical = if absolute_target.exists() {
-                        absolute_target.canonicalize().map_err(|e| {
-                            PathError::CanonicalizationFailed {
-                                path: absolute_target.display().to_string(),
-                                reason: e.to_string(),
-                            }
-                        })?
-                    } else {
-                        normalize_path(&absolute_target)
-                    };
+        let target_canonical = if absolute_target.exists() {
+            absolute_target
+                .canonicalize()
+                .map_err(|e| PathError::CanonicalizationFailed {
+                    path: absolute_target.display().to_string(),
+                    reason: e.to_string(),
+                })?
+        } else {
+            normalize_path(&absolute_target)
+        };
 
-                    if !target_canonical.starts_with(&canonical_root) {
-                        return Err(PathError::SymlinkEscape {
-                            link: path.display().to_string(),
-                            target: target_canonical.display().to_string(),
-                            root: canonical_root.display().to_string(),
-                        });
-                    }
-                }
-            }
+        if !target_canonical.starts_with(&canonical_root) {
+            return Err(PathError::SymlinkEscape {
+                link: path.display().to_string(),
+                target: target_canonical.display().to_string(),
+                root: canonical_root.display().to_string(),
+            });
         }
     }
 
@@ -324,13 +322,14 @@ pub fn validate_path_safe(path: &Path, root: &Path) -> PathResult<PathBuf> {
 /// // /tmp/new_dir/ now exists
 /// ```
 pub fn ensure_parent_dir(path: &Path) -> PathResult<PathBuf> {
-    if let Some(parent) = path.parent() {
-        if !parent.as_os_str().is_empty() && !parent.exists() {
-            std::fs::create_dir_all(parent).map_err(|e| PathError::CreateDirFailed {
-                path: parent.display().to_string(),
-                reason: e.to_string(),
-            })?;
-        }
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+        && !parent.exists()
+    {
+        std::fs::create_dir_all(parent).map_err(|e| PathError::CreateDirFailed {
+            path: parent.display().to_string(),
+            reason: e.to_string(),
+        })?;
     }
     Ok(path.to_path_buf())
 }

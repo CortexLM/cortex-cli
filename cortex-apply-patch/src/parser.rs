@@ -98,13 +98,13 @@ pub fn parse_unified_diff(patch: &str) -> PatchResult<Vec<FileChange>> {
             let old_path = parse_file_path(old_str);
 
             // Look for +++ line
-            if i + 1 < lines.len() {
-                if let Some(new_str) = lines[i + 1].strip_prefix("+++ ") {
-                    let new_path = parse_file_path(new_str);
-                    current_change = Some(FileChange::new(old_path, new_path));
-                    i += 2;
-                    continue;
-                }
+            if i + 1 < lines.len()
+                && let Some(new_str) = lines[i + 1].strip_prefix("+++ ")
+            {
+                let new_path = parse_file_path(new_str);
+                current_change = Some(FileChange::new(old_path, new_path));
+                i += 2;
+                continue;
             }
             // Malformed patch, but try to continue
             current_change = Some(FileChange::new(old_path, None));

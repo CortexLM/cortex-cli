@@ -574,7 +574,7 @@ impl StreamController {
     ///
     /// Always returns `true` if no typewriter is configured.
     pub fn animation_complete(&self) -> bool {
-        self.typewriter.as_ref().map_or(true, |tw| tw.is_complete())
+        self.typewriter.as_ref().is_none_or(|tw| tw.is_complete())
     }
 
     // --------------------------------------------------------

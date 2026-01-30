@@ -386,10 +386,10 @@ impl CortexSlackBot {
                     return;
                 }
                 // Only handle DMs
-                if event.is_direct_message() {
-                    if let Some(ctx) = EventContext::from_message(&event, team_id) {
-                        self.handle_direct_message(event, ctx).await;
-                    }
+                if event.is_direct_message()
+                    && let Some(ctx) = EventContext::from_message(&event, team_id)
+                {
+                    self.handle_direct_message(event, ctx).await;
                 }
             }
             Ok(SlackEvent::Unknown) => {

@@ -27,13 +27,13 @@
 //! - Letting AI agents "see" what the TUI rendered
 
 use cortex_tui_capture::{
-    ActionType, BufferSnapshot, CaptureConfig, CaptureManager as InnerCaptureManager,
-    CaptureResult, integration::is_capture_enabled,
+    ActionType, BufferSnapshot, CaptureManager as InnerCaptureManager, CaptureResult,
+    integration::is_capture_enabled,
 };
 use ratatui::buffer::Buffer as RatatuiBuffer;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
-use tracing::{debug, info, warn};
+use tracing::{debug, info};
 
 /// Minimum interval between frame captures when capture_all is enabled (1 second)
 const MIN_CAPTURE_INTERVAL_SECS: u64 = 1;
@@ -126,38 +126,38 @@ impl TuiCapture {
 
     /// Record autocomplete popup visibility change.
     pub fn record_autocomplete(&mut self, visible: bool, query: &str) {
-        if let Some(ref mut manager) = self.inner {
-            if visible != self.autocomplete_visible {
-                self.autocomplete_visible = visible;
-                if visible {
-                    manager.record_action(ActionType::Custom {
-                        name: "autocomplete_show".to_string(),
-                        data: format!("query: {}", query),
-                    });
-                    self.last_event = format!("Autocomplete: show ({})", query);
-                } else {
-                    manager.record_action(ActionType::Custom {
-                        name: "autocomplete_hide".to_string(),
-                        data: String::new(),
-                    });
-                    self.last_event = "Autocomplete: hide".to_string();
-                }
+        if let Some(ref mut manager) = self.inner
+            && visible != self.autocomplete_visible
+        {
+            self.autocomplete_visible = visible;
+            if visible {
+                manager.record_action(ActionType::Custom {
+                    name: "autocomplete_show".to_string(),
+                    data: format!("query: {}", query),
+                });
+                self.last_event = format!("Autocomplete: show ({})", query);
+            } else {
+                manager.record_action(ActionType::Custom {
+                    name: "autocomplete_hide".to_string(),
+                    data: String::new(),
+                });
+                self.last_event = "Autocomplete: hide".to_string();
             }
         }
     }
 
     /// Record modal open/close.
     pub fn record_modal(&mut self, open: bool, name: &str) {
-        if let Some(ref mut manager) = self.inner {
-            if open != self.modal_open || open {
-                self.modal_open = open;
-                if open {
-                    manager.record_action(ActionType::ModalOpened(name.to_string()));
-                    self.last_event = format!("Modal: open ({})", name);
-                } else {
-                    manager.record_action(ActionType::ModalClosed(name.to_string()));
-                    self.last_event = format!("Modal: close ({})", name);
-                }
+        if let Some(ref mut manager) = self.inner
+            && (open != self.modal_open || open)
+        {
+            self.modal_open = open;
+            if open {
+                manager.record_action(ActionType::ModalOpened(name.to_string()));
+                self.last_event = format!("Modal: open ({})", name);
+            } else {
+                manager.record_action(ActionType::ModalClosed(name.to_string()));
+                self.last_event = format!("Modal: close ({})", name);
             }
         }
     }
@@ -224,11 +224,11 @@ impl TuiCapture {
             } else if self.capture_all {
                 // Rate limit capture_all frames to max 1 per second
                 let now = Instant::now();
-                if let Some(last_time) = self.last_capture_time {
-                    if now.duration_since(last_time).as_secs() < MIN_CAPTURE_INTERVAL_SECS {
-                        // Skip this frame - not enough time has passed
-                        return;
-                    }
+                if let Some(last_time) = self.last_capture_time
+                    && now.duration_since(last_time).as_secs() < MIN_CAPTURE_INTERVAL_SECS
+                {
+                    // Skip this frame - not enough time has passed
+                    return;
                 }
                 self.last_capture_time = Some(now);
                 let frame_num = FRAME_COUNTER.fetch_add(1, Ordering::SeqCst);

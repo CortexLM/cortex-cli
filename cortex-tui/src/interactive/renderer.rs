@@ -142,7 +142,7 @@ impl<'a> Widget for InteractiveWidget<'a> {
         );
 
         // Render tabs if present (on the same line as title, after it)
-        let mut header_height = 2;
+        let header_height = 2;
         if !self.state.tabs.is_empty() {
             let tabs_x = area.x + 2 + title.len() as u16 + 2;
             let mut x = tabs_x;
@@ -539,7 +539,7 @@ impl<'a> InteractiveWidget<'a> {
 
     /// Render hints for the form.
     fn render_form_hints(&self, area: Rect, buf: &mut Buffer) {
-        let hints = vec![("Tab", "next"), ("Enter", "submit"), ("Esc", "cancel")];
+        let hints = [("Tab", "next"), ("Enter", "submit"), ("Esc", "cancel")];
 
         // Use standard TEXT_DIM color for hints
         let hint_color = TEXT_DIM;

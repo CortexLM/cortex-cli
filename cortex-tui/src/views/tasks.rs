@@ -5,7 +5,6 @@
 
 use ratatui::prelude::*;
 use ratatui::widgets::{Block, Borders, Cell, Clear, Paragraph, Row, Table};
-use std::time::Duration;
 
 use cortex_agents::background::{AgentStatus, RunningAgentInfo};
 use cortex_common::{format_duration, truncate_first_line, truncate_id_default};

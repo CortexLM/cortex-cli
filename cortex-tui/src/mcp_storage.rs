@@ -18,17 +18,13 @@ use serde::{Deserialize, Serialize};
 /// MCP transport type
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum McpTransport {
     /// Stdio transport (local subprocess)
+    #[default]
     Stdio,
     /// HTTP transport (remote server)
     Http,
-}
-
-impl Default for McpTransport {
-    fn default() -> Self {
-        Self::Stdio
-    }
 }
 
 /// Stored MCP server configuration

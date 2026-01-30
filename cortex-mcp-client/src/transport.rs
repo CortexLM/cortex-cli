@@ -315,12 +315,12 @@ impl StdioTransport {
         let notification_json = serde_json::to_string(&notification)?;
         let mut process_guard = self.process.lock().await;
 
-        if let Some(ref mut child) = *process_guard {
-            if let Some(ref mut stdin) = child.stdin {
-                stdin.write_all(notification_json.as_bytes()).await?;
-                stdin.write_all(b"\n").await?;
-                stdin.flush().await?;
-            }
+        if let Some(ref mut child) = *process_guard
+            && let Some(ref mut stdin) = child.stdin
+        {
+            stdin.write_all(notification_json.as_bytes()).await?;
+            stdin.write_all(b"\n").await?;
+            stdin.flush().await?;
         }
 
         Ok(())

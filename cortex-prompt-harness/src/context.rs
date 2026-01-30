@@ -121,8 +121,10 @@ impl AgentConfig {
 /// Status of a task in the context.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum TaskStatus {
     /// Task is pending (not started).
+    #[default]
     Pending,
     /// Task is currently in progress.
     InProgress,
@@ -132,12 +134,6 @@ pub enum TaskStatus {
     Cancelled,
     /// Task failed.
     Failed,
-}
-
-impl Default for TaskStatus {
-    fn default() -> Self {
-        Self::Pending
-    }
 }
 
 /// Configuration for a task within the prompt context.

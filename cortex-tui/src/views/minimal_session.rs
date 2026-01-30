@@ -10,7 +10,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use ratatui::buffer::Buffer;
-use ratatui::layout::{Constraint, Layout, Rect};
+use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{
@@ -24,7 +24,7 @@ use crate::app::{AppState, SubagentDisplayStatus, SubagentTaskDisplay};
 use crate::ui::colors::AdaptiveColors;
 use crate::ui::consts::{CURSOR_BLINK_INTERVAL_MS, border};
 use crate::views::tool_call::{ContentSegment, ToolCallDisplay, ToolStatus};
-use crate::widgets::{AutocompletePopup, HintContext, KeyHints, StatusIndicator};
+use crate::widgets::{HintContext, KeyHints, StatusIndicator};
 
 /// Application version
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -194,18 +194,18 @@ impl<'a> MinimalSessionView<'a> {
                 use cortex_core::markdown::MarkdownRenderer;
 
                 // Create renderer with width
-                let content_width = width.saturating_sub(4) as u16; // Leave margin
+                let content_width = width.saturating_sub(4); // Leave margin
                 let renderer = MarkdownRenderer::new().with_width(content_width);
 
                 // Render markdown content
                 let mut rendered_lines = renderer.render(&msg.content);
 
                 // Add streaming cursor if still streaming
-                if msg.is_streaming {
-                    if let Some(last) = rendered_lines.last_mut() {
-                        last.spans
-                            .push(Span::styled("▌", Style::default().fg(self.colors.accent)));
-                    }
+                if msg.is_streaming
+                    && let Some(last) = rendered_lines.last_mut()
+                {
+                    last.spans
+                        .push(Span::styled("▌", Style::default().fg(self.colors.accent)));
                 }
 
                 lines.extend(rendered_lines);
@@ -939,8 +939,7 @@ impl<'a> MinimalSessionView<'a> {
             .unwrap_or_default()
             .as_millis() as u64
             / CURSOR_BLINK_INTERVAL_MS)
-            % 2
-            == 0;
+            .is_multiple_of(2);
 
         // Content area is inside the box (1 char padding on left/right + 1 space padding)
         // Layout: "│ > content ▌ │"
@@ -1078,12 +1077,11 @@ impl<'a> MinimalSessionView<'a> {
     fn render_text_content(&self, content: &str, width: u16) -> Vec<Line<'static>> {
         use cortex_core::markdown::MarkdownRenderer;
 
-        let content_width = width.saturating_sub(4) as u16;
+        let content_width = width.saturating_sub(4);
         let renderer = MarkdownRenderer::new().with_width(content_width);
-        let rendered_lines = renderer.render(content);
 
         // No cursor for finalized content
-        rendered_lines
+        renderer.render(content)
     }
 
     /// Renders streaming content with cursor.
@@ -1091,7 +1089,7 @@ impl<'a> MinimalSessionView<'a> {
     fn render_streaming_content(&self, content: &str, width: u16) -> Vec<Line<'static>> {
         use cortex_core::markdown::MarkdownRenderer;
 
-        let content_width = width.saturating_sub(4) as u16;
+        let content_width = width.saturating_sub(4);
         let renderer = MarkdownRenderer::new().with_width(content_width);
         let mut rendered_lines = renderer.render(content);
 
@@ -1205,7 +1203,7 @@ impl<'a> MinimalSessionView<'a> {
         );
 
         // Get info from app_state
-        let user_email = self
+        let _user_email = self
             .app_state
             .user_email
             .as_deref()

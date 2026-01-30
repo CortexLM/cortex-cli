@@ -402,11 +402,11 @@ impl<'a> ToastWidget<'a> {
 
         for dx in 0..width {
             let cell_x = x + dx;
-            if cell_x < buf.area.width {
-                if let Some(cell) = buf.cell_mut(Position::new(cell_x, y)) {
-                    cell.set_style(bg_style);
-                    cell.set_char(' ');
-                }
+            if cell_x < buf.area.width
+                && let Some(cell) = buf.cell_mut(Position::new(cell_x, y))
+            {
+                cell.set_style(bg_style);
+                cell.set_char(' ');
             }
         }
 

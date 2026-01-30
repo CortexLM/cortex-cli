@@ -4,9 +4,10 @@ use super::ThreadId;
 use serde::{Deserialize, Serialize};
 
 /// Source of a session/agent.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum SessionSource {
     /// Direct user interaction.
+    #[default]
     User,
 
     /// CLI invocation.
@@ -23,12 +24,6 @@ pub enum SessionSource {
 
     /// Sub-agent spawned by another agent.
     SubAgent(SubAgentSource),
-}
-
-impl Default for SessionSource {
-    fn default() -> Self {
-        SessionSource::User
-    }
 }
 
 /// Source information for sub-agents.

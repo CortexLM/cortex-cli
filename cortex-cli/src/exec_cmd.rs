@@ -13,16 +13,14 @@
 use anyhow::{Context, Result, bail};
 use clap::{Parser, ValueEnum};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::io::{self, BufRead, IsTerminal, Read, Write};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use cortex_common::resolve_model_alias;
-use cortex_engine::{Session, list_sessions};
+use cortex_engine::Session;
 use cortex_protocol::{
-    AskForApproval, ConversationId, Event, EventMsg, Op, ReviewDecision, SandboxPolicy, Submission,
-    UserInput,
+    AskForApproval, ConversationId, Event, EventMsg, Op, SandboxPolicy, Submission, UserInput,
 };
 
 // ============================================================
@@ -470,15 +468,14 @@ impl ExecCli {
         }
 
         // Read from clipboard if requested (#2727)
-        if self.clipboard {
-            if let Ok(clipboard_content) = read_clipboard() {
-                if !clipboard_content.is_empty() {
-                    context_sections.push(format!(
-                        "--- Clipboard Content ---\n{}\n--- End Clipboard ---",
-                        clipboard_content
-                    ));
-                }
-            }
+        if self.clipboard
+            && let Ok(clipboard_content) = read_clipboard()
+            && !clipboard_content.is_empty()
+        {
+            context_sections.push(format!(
+                "--- Clipboard Content ---\n{}\n--- End Clipboard ---",
+                clipboard_content
+            ));
         }
 
         // Fetch URLs and include content (#2724)
@@ -502,11 +499,10 @@ impl ExecCli {
                 .cwd
                 .clone()
                 .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
-            if let Ok(diff) = get_git_diff(&cwd) {
-                if !diff.is_empty() {
-                    context_sections
-                        .push(format!("--- Git Diff ---\n{}\n--- End Git Diff ---", diff));
-                }
+            if let Ok(diff) = get_git_diff(&cwd)
+                && !diff.is_empty()
+            {
+                context_sections.push(format!("--- Git Diff ---\n{}\n--- End Git Diff ---", diff));
             }
         }
 
@@ -518,10 +514,9 @@ impl ExecCli {
                 .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
             if let Ok(files_content) =
                 collect_files_by_pattern(&cwd, &self.include_patterns, &self.exclude_patterns)
+                && !files_content.is_empty()
             {
-                if !files_content.is_empty() {
-                    context_sections.push(files_content);
-                }
+                context_sections.push(files_content);
             }
         }
 
@@ -606,7 +601,7 @@ impl ExecCli {
     /// Run single-shot execution.
     async fn run_single(&self, prompt: String, autonomy: Option<AutonomyLevel>) -> Result<()> {
         let start_time = Instant::now();
-        let is_json = matches!(self.output_format, ExecOutputFormat::Json);
+        let _is_json = matches!(self.output_format, ExecOutputFormat::Json);
         let is_stream = matches!(
             self.output_format,
             ExecOutputFormat::StreamJson | ExecOutputFormat::Debug
@@ -666,7 +661,7 @@ impl ExecCli {
         }
 
         // Build user input
-        let mut input_items = self.build_input_items(&prompt).await?;
+        let input_items = self.build_input_items(&prompt).await?;
 
         // Send the submission
         let submission = Submission {
@@ -742,7 +737,7 @@ impl ExecCli {
         start_time: Instant,
         autonomy: Option<AutonomyLevel>,
     ) -> Result<()> {
-        let is_json = matches!(self.output_format, ExecOutputFormat::Json);
+        let _is_json = matches!(self.output_format, ExecOutputFormat::Json);
         let is_stream = matches!(
             self.output_format,
             ExecOutputFormat::StreamJson | ExecOutputFormat::Debug
@@ -763,12 +758,12 @@ impl ExecCli {
 
         loop {
             // Check timeout
-            if let Some(t) = timeout {
-                if start_time.elapsed() > t {
-                    error_occurred = true;
-                    error_message = Some(format!("Timeout after {} seconds", self.timeout));
-                    break;
-                }
+            if let Some(t) = timeout
+                && start_time.elapsed() > t
+            {
+                error_occurred = true;
+                error_message = Some(format!("Timeout after {} seconds", self.timeout));
+                break;
             }
 
             // Wait for event with timeout
@@ -827,16 +822,17 @@ impl ExecCli {
                 }
                 EventMsg::ExecApprovalRequest(approval) => {
                     // Check autonomy level
-                    if let Some(level) = autonomy {
-                        if level == AutonomyLevel::ReadOnly {
-                            // Fail fast in read-only mode
-                            error_occurred = true;
-                            error_message = Some(format!(
-                                "Permission denied: Command execution not allowed in read-only mode. \
+                    if let Some(level) = autonomy
+                        && level == AutonomyLevel::ReadOnly
+                    {
+                        // Fail fast in read-only mode
+                        error_occurred = true;
+                        error_message = Some(
+                            "Permission denied: Command execution not allowed in read-only mode. \
                                 Use --auto low|medium|high to enable."
-                            ));
-                            break;
-                        }
+                                .to_string(),
+                        );
+                        break;
                     }
 
                     // Auto-approve based on autonomy level (already set via approval_policy)
@@ -1093,7 +1089,7 @@ impl ExecCli {
 
         // Spawn event handler
         let event_handle = handle.clone();
-        let output_format = self.output_format;
+        let _output_format = self.output_format;
         let event_task = tokio::spawn(async move {
             while let Ok(event) = event_handle.event_rx.recv().await {
                 let notification = event_to_jsonrpc(&event, &event_handle.conversation_id);
@@ -1204,6 +1200,7 @@ impl ExecCli {
 /// JSON-RPC request.
 #[derive(Debug, Deserialize)]
 struct JsonRpcRequest {
+    #[allow(dead_code)]
     jsonrpc: Option<String>,
     id: Option<serde_json::Value>,
     method: String,
@@ -1474,18 +1471,18 @@ fn collect_files_by_pattern(
             .args([cwd.to_str().unwrap_or("."), "-name", pattern, "-type", "f"])
             .output();
 
-        if let Ok(output) = output {
-            if output.status.success() {
-                let files = String::from_utf8_lossy(&output.stdout);
-                for file in files.lines() {
-                    let file_path = PathBuf::from(file);
-                    let should_exclude = exclude_patterns
-                        .iter()
-                        .any(|excl| file.contains(excl) || glob_match(excl, file));
+        if let Ok(output) = output
+            && output.status.success()
+        {
+            let files = String::from_utf8_lossy(&output.stdout);
+            for file in files.lines() {
+                let file_path = PathBuf::from(file);
+                let should_exclude = exclude_patterns
+                    .iter()
+                    .any(|excl| file.contains(excl) || glob_match(excl, file));
 
-                    if !should_exclude {
-                        all_files.push(file_path);
-                    }
+                if !should_exclude {
+                    all_files.push(file_path);
                 }
             }
         }
@@ -1497,17 +1494,17 @@ fn collect_files_by_pattern(
             .args([cwd.to_str().unwrap_or("."), "-type", "f"])
             .output();
 
-        if let Ok(output) = output {
-            if output.status.success() {
-                let files = String::from_utf8_lossy(&output.stdout);
-                for file in files.lines() {
-                    let should_exclude = exclude_patterns
-                        .iter()
-                        .any(|excl| file.contains(excl) || glob_match(excl, file));
+        if let Ok(output) = output
+            && output.status.success()
+        {
+            let files = String::from_utf8_lossy(&output.stdout);
+            for file in files.lines() {
+                let should_exclude = exclude_patterns
+                    .iter()
+                    .any(|excl| file.contains(excl) || glob_match(excl, file));
 
-                    if !should_exclude {
-                        all_files.push(PathBuf::from(file));
-                    }
+                if !should_exclude {
+                    all_files.push(PathBuf::from(file));
                 }
             }
         }
@@ -1553,9 +1550,8 @@ fn glob_match(pattern: &str, text: &str) -> bool {
             let prefix_ok = prefix.is_empty() || text.starts_with(prefix);
             let suffix_ok = if suffix.is_empty() {
                 true
-            } else if suffix.starts_with('*') {
+            } else if let Some(ext) = suffix.strip_prefix('*') {
                 // Handle patterns like **/*.rs - suffix is "*.rs"
-                let ext = &suffix[1..];
                 text.ends_with(ext)
             } else {
                 text.ends_with(suffix)
@@ -1569,13 +1565,11 @@ fn glob_match(pattern: &str, text: &str) -> bool {
         return text.contains(middle);
     }
 
-    if pattern.starts_with('*') {
-        let suffix = &pattern[1..];
+    if let Some(suffix) = pattern.strip_prefix('*') {
         return text.ends_with(suffix);
     }
 
-    if pattern.ends_with('*') {
-        let prefix = &pattern[..pattern.len() - 1];
+    if let Some(prefix) = pattern.strip_suffix('*') {
         return text.starts_with(prefix);
     }
 

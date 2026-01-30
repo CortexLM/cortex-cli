@@ -168,17 +168,17 @@ impl SkillValidator {
         }
 
         // Validate model (if specified)
-        if let Some(ref model) = skill.config.model {
-            if let Err(e) = Self::validate_model(model) {
-                result = result.with_error(e.to_string());
-            }
+        if let Some(ref model) = skill.config.model
+            && let Err(e) = Self::validate_model(model)
+        {
+            result = result.with_error(e.to_string());
         }
 
         // Validate timeout (if specified)
-        if let Some(timeout) = skill.config.timeout {
-            if let Err(e) = Self::validate_timeout(timeout) {
-                result = result.with_error(e.to_string());
-            }
+        if let Some(timeout) = skill.config.timeout
+            && let Err(e) = Self::validate_timeout(timeout)
+        {
+            result = result.with_error(e.to_string());
         }
 
         // Validate tool configuration consistency
@@ -279,7 +279,7 @@ impl SkillValidator {
     /// Validates a timeout value.
     pub fn validate_timeout(timeout: u64) -> Result<(), ValidationError> {
         // Minimum 1 second, maximum 24 hours
-        if timeout < 1 || timeout > 86400 {
+        if !(1..=86400).contains(&timeout) {
             return Err(ValidationError::InvalidTimeout(timeout));
         }
         Ok(())

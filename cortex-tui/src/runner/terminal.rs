@@ -530,18 +530,17 @@ fn init_terminal(options: &TerminalOptions) -> Result<()> {
     // Save the original terminal title before we change it
     // We use the current working directory as a fallback since most terminals
     // set the title to something like "user@host: /path" which we can approximate
-    if options.title.is_some() {
-        if let Ok(mut guard) = ORIGINAL_TITLE.lock() {
-            if guard.is_none() {
-                // Try to get a reasonable default title to restore
-                // Most terminals show something like the current directory or shell
-                let fallback_title = std::env::current_dir()
-                    .map(|p| p.display().to_string())
-                    .unwrap_or_else(|_| String::new());
-                if !fallback_title.is_empty() {
-                    *guard = Some(fallback_title);
-                }
-            }
+    if options.title.is_some()
+        && let Ok(mut guard) = ORIGINAL_TITLE.lock()
+        && guard.is_none()
+    {
+        // Try to get a reasonable default title to restore
+        // Most terminals show something like the current directory or shell
+        let fallback_title = std::env::current_dir()
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|_| String::new());
+        if !fallback_title.is_empty() {
+            *guard = Some(fallback_title);
         }
     }
 
@@ -626,12 +625,11 @@ fn restore_terminal_impl(
     }
 
     // Restore original terminal title if we saved one
-    if restore_title {
-        if let Ok(guard) = ORIGINAL_TITLE.lock() {
-            if let Some(ref title) = *guard {
-                let _ = execute!(stdout, SetTitle(title));
-            }
-        }
+    if restore_title
+        && let Ok(guard) = ORIGINAL_TITLE.lock()
+        && let Some(ref title) = *guard
+    {
+        let _ = execute!(stdout, SetTitle(title));
     }
 
     // Disable raw mode
@@ -807,10 +805,10 @@ pub fn supports_true_color() -> bool {
     }
 
     // Check COLORTERM environment variable
-    if let Ok(colorterm) = std::env::var("COLORTERM") {
-        if colorterm == "truecolor" || colorterm == "24bit" {
-            return true;
-        }
+    if let Ok(colorterm) = std::env::var("COLORTERM")
+        && (colorterm == "truecolor" || colorterm == "24bit")
+    {
+        return true;
     }
 
     // Some terminals set specific TERM values

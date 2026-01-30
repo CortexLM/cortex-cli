@@ -300,12 +300,11 @@ async fn run_history(args: FeedbackHistoryArgs) -> Result<()> {
     if let Ok(dir_entries) = std::fs::read_dir(&feedback_dir) {
         for entry in dir_entries.flatten() {
             let path = entry.path();
-            if path.extension().map_or(false, |e| e == "json") {
-                if let Ok(content) = std::fs::read_to_string(&path) {
-                    if let Ok(entry) = serde_json::from_str::<FeedbackEntry>(&content) {
-                        entries.push(entry);
-                    }
-                }
+            if path.extension().is_some_and(|e| e == "json")
+                && let Ok(content) = std::fs::read_to_string(&path)
+                && let Ok(entry) = serde_json::from_str::<FeedbackEntry>(&content)
+            {
+                entries.push(entry);
             }
         }
     }

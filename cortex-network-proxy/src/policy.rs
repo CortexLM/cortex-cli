@@ -132,10 +132,11 @@ impl PolicyEngine {
         }
 
         // 2) Check loopback unless explicitly allowed
-        if let Ok(parsed_host) = Host::parse(&host_lower) {
-            if !self.allow_local_binding && is_loopback_host(&parsed_host) {
-                return HostBlockDecision::Blocked(HostBlockReason::NotAllowedLocal);
-            }
+        if let Ok(parsed_host) = Host::parse(&host_lower)
+            && !self.allow_local_binding
+            && is_loopback_host(&parsed_host)
+        {
+            return HostBlockDecision::Blocked(HostBlockReason::NotAllowedLocal);
         }
 
         // 3) If allowlist is configured, check it
@@ -157,10 +158,10 @@ impl PolicyEngine {
         // 2) DNS rebinding protection - check if host resolves to non-public IP
         if !self.allow_local_binding {
             // Only resolve if it looks like a hostname (not an IP)
-            if host.parse::<std::net::IpAddr>().is_err() {
-                if host_resolves_to_non_public(host, port).await {
-                    return HostBlockDecision::Blocked(HostBlockReason::NotAllowedLocal);
-                }
+            if host.parse::<std::net::IpAddr>().is_err()
+                && host_resolves_to_non_public(host, port).await
+            {
+                return HostBlockDecision::Blocked(HostBlockReason::NotAllowedLocal);
             }
         }
 

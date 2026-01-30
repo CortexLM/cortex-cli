@@ -282,11 +282,11 @@ impl BufferSnapshot {
                         }
 
                         // Apply background color
-                        if let Some(bg) = cell.bg {
-                            if !bg.is_transparent() {
-                                let (r, g, b) = bg.to_rgb_u8();
-                                line.push_str(&format!("\x1b[48;2;{};{};{}m", r, g, b));
-                            }
+                        if let Some(bg) = cell.bg
+                            && !bg.is_transparent()
+                        {
+                            let (r, g, b) = bg.to_rgb_u8();
+                            line.push_str(&format!("\x1b[48;2;{};{};{}m", r, g, b));
                         }
 
                         last_fg = cell.fg;
@@ -312,7 +312,7 @@ impl BufferSnapshot {
             // Trim trailing whitespace if configured (but keep ANSI reset)
             if config.trim_trailing_whitespace {
                 // This is a simplified approach - in practice we'd want to be smarter
-                let trimmed = line.trim_end_matches(|c: char| c == ' ');
+                let trimmed = line.trim_end_matches(' ');
                 if !trimmed.ends_with("\x1b[0m") {
                     line = format!("{}\x1b[0m", trimmed.trim_end_matches("\x1b[0m"));
                 }

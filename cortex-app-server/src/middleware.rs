@@ -362,24 +362,24 @@ pub async fn content_negotiation_middleware(
     next: Next,
 ) -> Result<Response, StatusCode> {
     // Get Accept header
-    if let Some(accept) = request.headers().get(header::ACCEPT) {
-        if let Ok(accept_str) = accept.to_str() {
-            // Parse Accept header and check for supported types
-            let supported = accept_str.split(',').any(|media_type| {
-                let media_type = media_type.split(';').next().unwrap_or("").trim();
-                media_type == "application/json"
-                    || media_type == "application/*"
-                    || media_type == "*/*"
-                    || media_type.is_empty()
-            });
+    if let Some(accept) = request.headers().get(header::ACCEPT)
+        && let Ok(accept_str) = accept.to_str()
+    {
+        // Parse Accept header and check for supported types
+        let supported = accept_str.split(',').any(|media_type| {
+            let media_type = media_type.split(';').next().unwrap_or("").trim();
+            media_type == "application/json"
+                || media_type == "application/*"
+                || media_type == "*/*"
+                || media_type.is_empty()
+        });
 
-            if !supported {
-                warn!(
-                    "Unsupported Accept header: {}. Only application/json is supported.",
-                    accept_str
-                );
-                return Err(StatusCode::NOT_ACCEPTABLE);
-            }
+        if !supported {
+            warn!(
+                "Unsupported Accept header: {}. Only application/json is supported.",
+                accept_str
+            );
+            return Err(StatusCode::NOT_ACCEPTABLE);
         }
     }
 

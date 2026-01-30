@@ -34,10 +34,10 @@ pub fn get_cortex_home() -> PathBuf {
 /// // Returns: /home/user/documents/file.txt
 /// ```
 pub fn expand_tilde(path: &str) -> String {
-    if path.starts_with("~/") {
-        if let Some(home) = dirs::home_dir() {
-            return home.join(&path[2..]).to_string_lossy().to_string();
-        }
+    if path.starts_with("~/")
+        && let Some(home) = dirs::home_dir()
+    {
+        return home.join(&path[2..]).to_string_lossy().to_string();
     }
     path.to_string()
 }
@@ -64,20 +64,20 @@ pub fn validate_path_safety(path: &Path, base_dir: Option<&Path>) -> Result<(), 
     }
 
     // Check for absolute paths that escape the base directory
-    if let Some(base) = base_dir {
-        if path.is_absolute() {
-            let canonical_path = path.canonicalize().ok();
-            let canonical_base = base.canonicalize().ok();
+    if let Some(base) = base_dir
+        && path.is_absolute()
+    {
+        let canonical_path = path.canonicalize().ok();
+        let canonical_base = base.canonicalize().ok();
 
-            if let (Some(cp), Some(cb)) = (canonical_path, canonical_base) {
-                if !cp.starts_with(&cb) {
-                    return Err(format!(
-                        "Path '{}' escapes base directory '{}'",
-                        path.display(),
-                        base.display()
-                    ));
-                }
-            }
+        if let (Some(cp), Some(cb)) = (canonical_path, canonical_base)
+            && !cp.starts_with(&cb)
+        {
+            return Err(format!(
+                "Path '{}' escapes base directory '{}'",
+                path.display(),
+                base.display()
+            ));
         }
     }
 

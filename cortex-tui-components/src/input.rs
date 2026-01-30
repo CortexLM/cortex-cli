@@ -204,10 +204,10 @@ impl Widget for TextInput<'_> {
         // Cursor
         if self.focused {
             let cursor_x = x + self.state.cursor as u16;
-            if cursor_x < area.right() {
-                if let Some(cell) = buf.cell_mut((cursor_x, area.y)) {
-                    cell.set_bg(CYAN_PRIMARY).set_fg(SURFACE_1);
-                }
+            if cursor_x < area.right()
+                && let Some(cell) = buf.cell_mut((cursor_x, area.y))
+            {
+                cell.set_bg(CYAN_PRIMARY).set_fg(SURFACE_1);
             }
         }
     }

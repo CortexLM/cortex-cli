@@ -6,7 +6,7 @@
 use anyhow::{Context, Result};
 use clap::Parser;
 use cortex_engine::create_default_client;
-use std::io::{IsTerminal, Write, stdout};
+use std::io::{Write, stdout};
 
 use cortex_update::{
     ReleaseChannel, SOFTWARE_URL, UpdateConfig, UpdateInfo, UpdateManager, UpdateOutcome,

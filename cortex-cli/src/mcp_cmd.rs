@@ -252,19 +252,19 @@ fn validate_command_args(args: &[String]) -> Result<()> {
     }
 
     // Check if the first argument (command) looks like a URL - common mistake (#2044, #2046)
-    if let Some(first_arg) = args.first() {
-        if looks_like_url(first_arg) {
-            bail!(
-                "Remote MCP URLs are not supported for stdio transport.\n\n\
+    if let Some(first_arg) = args.first()
+        && looks_like_url(first_arg)
+    {
+        bail!(
+            "Remote MCP URLs are not supported for stdio transport.\n\n\
                  The command '{}' looks like a URL. For remote MCP servers, use:\n\
                  \x20 cortex mcp add <name> --url {}\n\n\
                  For local stdio servers, provide a command to execute:\n\
                  \x20 cortex mcp add <name> -- npx @example/server\n\
                  \x20 cortex mcp add <name> -- python -m my_server",
-                first_arg,
-                first_arg
-            );
-        }
+            first_arg,
+            first_arg
+        );
     }
 
     for (i, arg) in args.iter().enumerate() {
@@ -792,23 +792,23 @@ async fn run_get(args: GetArgs) -> Result<()> {
                         println!("  Args: {}", args_str.join(" "));
                     }
                 }
-                if let Some(env) = transport.get("env").and_then(|v| v.as_table()) {
-                    if !env.is_empty() {
-                        println!("  Environment:");
-                        for (key, value) in env {
-                            let val_str = value.as_str().unwrap_or("***");
-                            // Mask sensitive values
-                            let masked = if key.to_lowercase().contains("key")
-                                || key.to_lowercase().contains("secret")
-                                || key.to_lowercase().contains("token")
-                                || key.to_lowercase().contains("password")
-                            {
-                                "***"
-                            } else {
-                                val_str
-                            };
-                            println!("    {key}={masked}");
-                        }
+                if let Some(env) = transport.get("env").and_then(|v| v.as_table())
+                    && !env.is_empty()
+                {
+                    println!("  Environment:");
+                    for (key, value) in env {
+                        let val_str = value.as_str().unwrap_or("***");
+                        // Mask sensitive values
+                        let masked = if key.to_lowercase().contains("key")
+                            || key.to_lowercase().contains("secret")
+                            || key.to_lowercase().contains("token")
+                            || key.to_lowercase().contains("password")
+                        {
+                            "***"
+                        } else {
+                            val_str
+                        };
+                        println!("    {key}={masked}");
                     }
                 }
             }
@@ -833,13 +833,13 @@ async fn run_get(args: GetArgs) -> Result<()> {
             .get("type")
             .and_then(|v| v.as_str())
             .unwrap_or("unknown");
-        if transport_type == "http" {
-            if let Some(url) = transport.get("url").and_then(|v| v.as_str()) {
-                println!("\nOAuth Status:");
-                match get_auth_status_for_display(&args.name, url).await {
-                    Ok(status) => println!("  {status}"),
-                    Err(_) => println!("  Unknown"),
-                }
+        if transport_type == "http"
+            && let Some(url) = transport.get("url").and_then(|v| v.as_str())
+        {
+            println!("\nOAuth Status:");
+            match get_auth_status_for_display(&args.name, url).await {
+                Ok(status) => println!("  {status}"),
+                Err(_) => println!("  Unknown"),
             }
         }
     }
@@ -868,21 +868,19 @@ async fn run_add(args: AddArgs) -> Result<()> {
     }
 
     // Validate that bearer token is not used with stdio transport
-    if let Some(ref http_args) = transport_args.streamable_http {
-        if http_args.bearer_token_env_var.is_some() {
-            if let Some(ref stdio_args) = transport_args.stdio {
-                if !stdio_args.command.is_empty() {
-                    bail!(
-                        "Error: --bearer-token-env-var is only supported for HTTP transport.\n\
+    if let Some(ref http_args) = transport_args.streamable_http
+        && http_args.bearer_token_env_var.is_some()
+        && let Some(ref stdio_args) = transport_args.stdio
+        && !stdio_args.command.is_empty()
+    {
+        bail!(
+            "Error: --bearer-token-env-var is only supported for HTTP transport.\n\
                          You cannot use bearer tokens with stdio transport (command execution).\n\n\
                          To use bearer token authentication:\n\
                          • Remove the command arguments (-- <COMMAND>)\n\
                          • Use --url instead to specify an HTTP MCP server\n\n\
                          Example: cortex mcp add {name} --url https://api.example.com --bearer-token-env-var MY_TOKEN"
-                    );
-                }
-            }
-        }
+        );
     }
 
     let cortex_home =
@@ -1220,23 +1218,22 @@ async fn run_enable(args: EnableArgs) -> Result<()> {
     let mut config: toml::Value =
         toml::from_str(&content).with_context(|| "failed to parse config")?;
 
-    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
-        if let Some(server) = mcp_servers.get_mut(&args.name) {
-            if let Some(table) = server.as_table_mut() {
-                // Check current state
-                let already_enabled = table
-                    .get("enabled")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(true);
+    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut())
+        && let Some(server) = mcp_servers.get_mut(&args.name)
+        && let Some(table) = server.as_table_mut()
+    {
+        // Check current state
+        let already_enabled = table
+            .get("enabled")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true);
 
-                if already_enabled {
-                    println!("MCP server '{}' is already enabled.", args.name);
-                    return Ok(());
-                }
-
-                table.insert("enabled".to_string(), toml::Value::Boolean(true));
-            }
+        if already_enabled {
+            println!("MCP server '{}' is already enabled.", args.name);
+            return Ok(());
         }
+
+        table.insert("enabled".to_string(), toml::Value::Boolean(true));
     }
 
     let new_content =
@@ -1273,24 +1270,23 @@ async fn run_disable(args: DisableArgs) -> Result<()> {
     let mut config: toml::Value =
         toml::from_str(&content).with_context(|| "failed to parse config")?;
 
-    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
-        if let Some(server) = mcp_servers.get_mut(&args.name) {
-            if let Some(table) = server.as_table_mut() {
-                // Check current state
-                let already_disabled = table
-                    .get("enabled")
-                    .and_then(|v| v.as_bool())
-                    .map(|v| !v)
-                    .unwrap_or(false);
+    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut())
+        && let Some(server) = mcp_servers.get_mut(&args.name)
+        && let Some(table) = server.as_table_mut()
+    {
+        // Check current state
+        let already_disabled = table
+            .get("enabled")
+            .and_then(|v| v.as_bool())
+            .map(|v| !v)
+            .unwrap_or(false);
 
-                if already_disabled {
-                    println!("MCP server '{}' is already disabled.", args.name);
-                    return Ok(());
-                }
-
-                table.insert("enabled".to_string(), toml::Value::Boolean(false));
-            }
+        if already_disabled {
+            println!("MCP server '{}' is already disabled.", args.name);
+            return Ok(());
         }
+
+        table.insert("enabled".to_string(), toml::Value::Boolean(false));
     }
 
     let new_content =
@@ -1340,10 +1336,10 @@ async fn run_rename(args: RenameArgs) -> Result<()> {
     let mut config: toml::Value =
         toml::from_str(&content).with_context(|| "failed to parse config")?;
 
-    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut()) {
-        if let Some(server_config) = mcp_servers.remove(&args.old_name) {
-            mcp_servers.insert(args.new_name.clone(), server_config);
-        }
+    if let Some(mcp_servers) = config.get_mut("mcp_servers").and_then(|v| v.as_table_mut())
+        && let Some(server_config) = mcp_servers.remove(&args.old_name)
+    {
+        mcp_servers.insert(args.new_name.clone(), server_config);
     }
 
     let new_content =

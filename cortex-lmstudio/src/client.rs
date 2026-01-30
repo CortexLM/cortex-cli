@@ -253,10 +253,10 @@ impl LMStudioClient {
                 Self::scan_models_dir(&path, models)?;
             } else if let Some(ext) = path.extension() {
                 // Common model file extensions
-                if ext == "gguf" || ext == "bin" || ext == "safetensors" {
-                    if let Some(name) = path.file_stem() {
-                        models.push(name.to_string_lossy().to_string());
-                    }
+                if (ext == "gguf" || ext == "bin" || ext == "safetensors")
+                    && let Some(name) = path.file_stem()
+                {
+                    models.push(name.to_string_lossy().to_string());
                 }
             }
         }

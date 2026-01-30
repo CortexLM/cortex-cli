@@ -253,10 +253,10 @@ impl SelectionList {
                 SelectionResult::None
             }
             KeyCode::Char(c) if self.is_searchable => {
-                if self.search_query.is_empty() {
-                    if let Some(result) = self.try_shortcut(c) {
-                        return result;
-                    }
+                if self.search_query.is_empty()
+                    && let Some(result) = self.try_shortcut(c)
+                {
+                    return result;
                 }
                 self.search_query.push(c);
                 self.apply_filter();
@@ -310,12 +310,11 @@ impl SelectionList {
 
     /// Select the current item.
     pub fn select_current(&mut self) -> SelectionResult {
-        if let Some(actual_idx) = self.selected_index() {
-            if let Some(item) = self.items.get(actual_idx) {
-                if !item.disabled {
-                    return SelectionResult::Selected(actual_idx);
-                }
-            }
+        if let Some(actual_idx) = self.selected_index()
+            && let Some(item) = self.items.get(actual_idx)
+            && !item.disabled
+        {
+            return SelectionResult::Selected(actual_idx);
         }
         SelectionResult::None
     }
@@ -338,13 +337,13 @@ impl SelectionList {
     fn try_shortcut(&mut self, c: char) -> Option<SelectionResult> {
         let lower_c = c.to_ascii_lowercase();
         for (visible_idx, &actual_idx) in self.filtered_indices.iter().enumerate() {
-            if let Some(item) = self.items.get(actual_idx) {
-                if let Some(shortcut) = item.shortcut {
-                    if shortcut.to_ascii_lowercase() == lower_c && !item.disabled {
-                        self.selected_idx = visible_idx;
-                        return Some(SelectionResult::Selected(actual_idx));
-                    }
-                }
+            if let Some(item) = self.items.get(actual_idx)
+                && let Some(shortcut) = item.shortcut
+                && shortcut.to_ascii_lowercase() == lower_c
+                && !item.disabled
+            {
+                self.selected_idx = visible_idx;
+                return Some(SelectionResult::Selected(actual_idx));
             }
         }
         None
@@ -569,21 +568,21 @@ impl SelectionList {
             buf.set_string(col, y, marker_text, marker_style);
         }
 
-        if item.disabled {
-            if let Some(reason) = &item.disabled_reason {
-                let reason_str = format!(" {}", reason);
-                let reason_x = x + width - reason_str.len() as u16 - 1;
-                if reason_x > col + 2 {
-                    buf.set_string(
-                        reason_x,
-                        y,
-                        &reason_str,
-                        Style::default()
-                            .fg(self.colors.text_muted)
-                            .bg(bg)
-                            .add_modifier(Modifier::ITALIC),
-                    );
-                }
+        if item.disabled
+            && let Some(reason) = &item.disabled_reason
+        {
+            let reason_str = format!(" {}", reason);
+            let reason_x = x + width - reason_str.len() as u16 - 1;
+            if reason_x > col + 2 {
+                buf.set_string(
+                    reason_x,
+                    y,
+                    &reason_str,
+                    Style::default()
+                        .fg(self.colors.text_muted)
+                        .bg(bg)
+                        .add_modifier(Modifier::ITALIC),
+                );
             }
         }
     }

@@ -56,20 +56,20 @@ fn normalize_host(input: &str) -> String {
     let mut host = input.trim().to_lowercase();
 
     // Strip IPv6 brackets
-    if host.starts_with('[') {
-        if let Some(end) = host.find(']') {
-            host = host[1..end].to_string();
-        }
+    if host.starts_with('[')
+        && let Some(end) = host.find(']')
+    {
+        host = host[1..end].to_string();
     }
 
     // Remove port if present (for non-IPv6)
-    if !host.contains(':') || host.matches(':').count() == 1 {
-        if let Some(colon) = host.rfind(':') {
-            // Check if what follows is a port number
-            let potential_port = &host[colon + 1..];
-            if potential_port.chars().all(|c| c.is_ascii_digit()) {
-                host = host[..colon].to_string();
-            }
+    if (!host.contains(':') || host.matches(':').count() == 1)
+        && let Some(colon) = host.rfind(':')
+    {
+        // Check if what follows is a port number
+        let potential_port = &host[colon + 1..];
+        if potential_port.chars().all(|c| c.is_ascii_digit()) {
+            host = host[..colon].to_string();
         }
     }
 

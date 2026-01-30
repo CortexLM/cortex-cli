@@ -135,10 +135,10 @@ pub struct CompactConfigArgs {
 /// Get the data directory for Cortex.
 fn get_data_dir() -> PathBuf {
     // Check environment variable override first
-    if let Ok(val) = std::env::var("CORTEX_DATA_DIR") {
-        if !val.is_empty() {
-            return PathBuf::from(val);
-        }
+    if let Ok(val) = std::env::var("CORTEX_DATA_DIR")
+        && !val.is_empty()
+    {
+        return PathBuf::from(val);
     }
 
     dirs::data_dir()
@@ -194,14 +194,14 @@ fn dir_stats(path: &PathBuf) -> (usize, u64) {
     let mut count = 0;
     let mut size = 0u64;
 
-    if path.is_dir() {
-        if let Ok(entries) = std::fs::read_dir(path) {
-            for entry in entries.flatten() {
-                if entry.path().is_file() {
-                    count += 1;
-                    if let Ok(meta) = entry.metadata() {
-                        size += meta.len();
-                    }
+    if path.is_dir()
+        && let Ok(entries) = std::fs::read_dir(path)
+    {
+        for entry in entries.flatten() {
+            if entry.path().is_file() {
+                count += 1;
+                if let Ok(meta) = entry.metadata() {
+                    size += meta.len();
                 }
             }
         }
@@ -279,16 +279,15 @@ fn count_orphaned_history(sessions_dir: &PathBuf, history_dir: &PathBuf) -> usiz
 /// Check if compaction lock is held.
 fn is_lock_held(data_dir: &PathBuf) -> bool {
     let lock_path = data_dir.join(".compaction.lock");
-    if lock_path.exists() {
-        if let Ok(metadata) = std::fs::metadata(&lock_path) {
-            if let Ok(modified) = metadata.modified() {
-                let age = std::time::SystemTime::now()
-                    .duration_since(modified)
-                    .unwrap_or_default();
-                // Lock is valid if less than 1 hour old
-                return age < std::time::Duration::from_secs(3600);
-            }
-        }
+    if lock_path.exists()
+        && let Ok(metadata) = std::fs::metadata(&lock_path)
+        && let Ok(modified) = metadata.modified()
+    {
+        let age = std::time::SystemTime::now()
+            .duration_since(modified)
+            .unwrap_or_default();
+        // Lock is valid if less than 1 hour old
+        return age < std::time::Duration::from_secs(3600);
     }
     false
 }
@@ -455,28 +454,28 @@ async fn run_compact(args: CompactRunArgs) -> Result<()> {
     println!();
     println!("Compaction completed in {}ms", stats.duration_ms);
 
-    if let Some(ref log_result) = stats.log_pruning {
-        if log_result.files_deleted > 0 || log_result.files_rotated > 0 {
-            println!();
-            println!("Log pruning:");
-            println!("  Files deleted: {}", log_result.files_deleted);
-            println!("  Bytes freed: {}", format_size(log_result.bytes_freed));
-            println!("  Files rotated: {}", log_result.files_rotated);
-        }
+    if let Some(ref log_result) = stats.log_pruning
+        && (log_result.files_deleted > 0 || log_result.files_rotated > 0)
+    {
+        println!();
+        println!("Log pruning:");
+        println!("  Files deleted: {}", log_result.files_deleted);
+        println!("  Bytes freed: {}", format_size(log_result.bytes_freed));
+        println!("  Files rotated: {}", log_result.files_rotated);
     }
 
-    if let Some(ref vacuum_result) = stats.vacuum {
-        if vacuum_result.orphaned_cleaned > 0 || vacuum_result.sessions_deleted > 0 {
-            println!();
-            println!("Database vacuum:");
-            println!("  Sessions processed: {}", vacuum_result.sessions_processed);
-            println!(
-                "  Orphaned files cleaned: {}",
-                vacuum_result.orphaned_cleaned
-            );
-            println!("  Sessions deleted: {}", vacuum_result.sessions_deleted);
-            println!("  Bytes freed: {}", format_size(vacuum_result.bytes_freed));
-        }
+    if let Some(ref vacuum_result) = stats.vacuum
+        && (vacuum_result.orphaned_cleaned > 0 || vacuum_result.sessions_deleted > 0)
+    {
+        println!();
+        println!("Database vacuum:");
+        println!("  Sessions processed: {}", vacuum_result.sessions_processed);
+        println!(
+            "  Orphaned files cleaned: {}",
+            vacuum_result.orphaned_cleaned
+        );
+        println!("  Sessions deleted: {}", vacuum_result.sessions_deleted);
+        println!("  Bytes freed: {}", format_size(vacuum_result.bytes_freed));
     }
 
     Ok(())

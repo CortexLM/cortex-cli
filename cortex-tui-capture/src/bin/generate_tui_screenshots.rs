@@ -197,12 +197,12 @@ async fn main() {
             let mut cat_counts: std::collections::HashMap<String, usize> =
                 std::collections::HashMap::new();
             for path in &result.files {
-                if let Some(parent) = path.parent() {
-                    if let Some(cat_name) = parent.file_name() {
-                        *cat_counts
-                            .entry(cat_name.to_string_lossy().to_string())
-                            .or_insert(0) += 1;
-                    }
+                if let Some(parent) = path.parent()
+                    && let Some(cat_name) = parent.file_name()
+                {
+                    *cat_counts
+                        .entry(cat_name.to_string_lossy().to_string())
+                        .or_insert(0) += 1;
                 }
             }
 

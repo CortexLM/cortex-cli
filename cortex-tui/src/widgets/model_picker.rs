@@ -16,8 +16,7 @@
 
 use crate::providers::models::{ModelInfo, get_models_for_provider, get_popular_models};
 use cortex_core::style::{
-    BORDER, BORDER_FOCUS, CYAN_PRIMARY, GREEN, ORANGE, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM,
-    TEXT_MUTED, VOID,
+    BORDER_FOCUS, CYAN_PRIMARY, GREEN, ORANGE, SURFACE_0, TEXT, TEXT_DIM, TEXT_MUTED, VOID,
 };
 use ratatui::prelude::*;
 use ratatui::widgets::{

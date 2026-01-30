@@ -1187,12 +1187,11 @@ pub fn parse_key_string(s: &str) -> Option<KeyEvent> {
 /// Parse a key code from a string.
 fn parse_key_code(s: &str) -> Option<KeyCode> {
     // Check for function keys first
-    if let Some(num) = s.strip_prefix('F').or_else(|| s.strip_prefix('f')) {
-        if let Ok(n) = num.parse::<u8>() {
-            if (1..=12).contains(&n) {
-                return Some(KeyCode::F(n));
-            }
-        }
+    if let Some(num) = s.strip_prefix('F').or_else(|| s.strip_prefix('f'))
+        && let Ok(n) = num.parse::<u8>()
+        && (1..=12).contains(&n)
+    {
+        return Some(KeyCode::F(n));
     }
 
     match s.to_lowercase().as_str() {

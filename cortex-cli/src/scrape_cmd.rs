@@ -5,7 +5,6 @@
 use anyhow::{Context, Result, bail};
 use clap::Parser;
 use cortex_engine::create_client_builder;
-use reqwest::Client;
 use scraper::{Html, Selector};
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -292,55 +291,51 @@ fn xpath_to_css_selector(xpath: &str) -> Result<String> {
         }
 
         // Handle attribute predicates [@attr='value']
-        if remaining.starts_with('[') {
-            if let Some(end) = remaining.find(']') {
-                let predicate = &remaining[1..end];
-                remaining = &remaining[end + 1..];
+        if remaining.starts_with('[')
+            && let Some(end) = remaining.find(']')
+        {
+            let predicate = &remaining[1..end];
+            remaining = &remaining[end + 1..];
 
-                // Parse @attr='value' or @attr="value"
-                if predicate.starts_with('@') {
-                    let attr_part = &predicate[1..];
-                    if let Some(eq_pos) = attr_part.find('=') {
-                        let attr_name = &attr_part[..eq_pos];
-                        let attr_value =
-                            attr_part[eq_pos + 1..].trim_matches('\'').trim_matches('"');
+            // Parse @attr='value' or @attr="value"
+            if let Some(attr_part) = predicate.strip_prefix('@') {
+                if let Some(eq_pos) = attr_part.find('=') {
+                    let attr_name = &attr_part[..eq_pos];
+                    let attr_value = attr_part[eq_pos + 1..].trim_matches('\'').trim_matches('"');
 
-                        match attr_name {
-                            "class" => {
-                                // Handle multiple classes separated by space
-                                for class in attr_value.split_whitespace() {
-                                    result.push('.');
-                                    result.push_str(class);
-                                }
-                            }
-                            "id" => {
-                                result.push('#');
-                                result.push_str(attr_value);
-                            }
-                            _ => {
-                                result.push_str(&format!("[{}=\"{}\"]", attr_name, attr_value));
+                    match attr_name {
+                        "class" => {
+                            // Handle multiple classes separated by space
+                            for class in attr_value.split_whitespace() {
+                                result.push('.');
+                                result.push_str(class);
                             }
                         }
-                    } else {
-                        // Just [@attr] without value
-                        result.push_str(&format!("[{}]", attr_part));
+                        "id" => {
+                            result.push('#');
+                            result.push_str(attr_value);
+                        }
+                        _ => {
+                            result.push_str(&format!("[{}=\"{}\"]", attr_name, attr_value));
+                        }
                     }
                 } else {
-                    // Unsupported predicate
-                    bail!(
-                        "XPath predicate '{}' is not supported. Use CSS selector instead.\n\
-                         Example: cortex scrape --selector 'div.content' URL",
-                        predicate
-                    );
+                    // Just [@attr] without value
+                    result.push_str(&format!("[{}]", attr_part));
                 }
-                continue;
+            } else {
+                // Unsupported predicate
+                bail!(
+                    "XPath predicate '{}' is not supported. Use CSS selector instead.\n\
+                         Example: cortex scrape --selector 'div.content' URL",
+                    predicate
+                );
             }
+            continue;
         }
 
         // Handle element name (until next / or [)
-        let end = remaining
-            .find(|c| c == '/' || c == '[')
-            .unwrap_or(remaining.len());
+        let end = remaining.find(['/', '[']).unwrap_or(remaining.len());
         if end > 0 {
             let tag = &remaining[..end];
             if tag != "*" {
@@ -374,6 +369,7 @@ fn get_proxy_from_env() -> Option<String> {
 }
 
 /// Add proxy context to an error message if a proxy is configured.
+#[allow(dead_code)]
 fn add_proxy_context(err: anyhow::Error) -> anyhow::Error {
     if let Some(proxy_url) = get_proxy_from_env() {
         anyhow::anyhow!("{} (via proxy {})", err, proxy_url)
@@ -421,7 +417,7 @@ fn format_http_error(response: &reqwest::Response) -> String {
     }
 
     // Handle 5xx server errors with suggestion
-    if code >= 500 && code < 600 {
+    if (500..600).contains(&code) {
         return format!(
             "HTTP error: {} {} - Server error.{} Consider retrying later.",
             code, reason, proxy_info
@@ -758,18 +754,18 @@ fn extract_main_content(document: &Html) -> String {
     ];
 
     for selector_str in content_selectors {
-        if let Ok(selector) = Selector::parse(selector_str) {
-            if let Some(element) = document.select(&selector).next() {
-                return element.html();
-            }
+        if let Ok(selector) = Selector::parse(selector_str)
+            && let Some(element) = document.select(&selector).next()
+        {
+            return element.html();
         }
     }
 
     // Fallback: get body and clean it
-    if let Ok(body_selector) = Selector::parse("body") {
-        if let Some(body) = document.select(&body_selector).next() {
-            return body.html();
-        }
+    if let Ok(body_selector) = Selector::parse("body")
+        && let Some(body) = document.select(&body_selector).next()
+    {
+        return body.html();
     }
 
     // Last resort: return the whole document
@@ -778,7 +774,7 @@ fn extract_main_content(document: &Html) -> String {
 
 /// Convert HTML to clean markdown.
 fn html_to_markdown(html: &str, no_images: bool, no_links: bool) -> String {
-    let document = Html::parse_fragment(html);
+    let _document = Html::parse_fragment(html);
     let mut output = String::new();
     let mut list_depth = 0;
     let mut in_pre = false;
@@ -1149,7 +1145,7 @@ fn process_node_to_markdown(
                                 no_images,
                                 no_links,
                             );
-                            output.push_str("\n");
+                            output.push('\n');
                         }
                         "th" | "td" => {
                             process_node_to_markdown(
@@ -1241,12 +1237,12 @@ fn clean_html(html: &str, no_images: bool, no_links: bool) -> String {
     if no_images {
         // Remove img tags
         let document = Html::parse_fragment(&cleaned);
-        let mut result = String::new();
+        let _result = String::new();
         for node in document.root_element().descendants() {
-            if let Some(element) = node.value().as_element() {
-                if element.name.local.as_ref() != "img" {
-                    // Keep non-img elements
-                }
+            if let Some(element) = node.value().as_element()
+                && element.name.local.as_ref() != "img"
+            {
+                // Keep non-img elements
             }
         }
         // Simple regex-like removal
@@ -1446,8 +1442,8 @@ fn format_xml(xml: &str) -> String {
     let mut indent_level: usize = 0;
     let mut in_tag = false;
     let mut current_tag = String::new();
-    let mut is_closing_tag = false;
-    let mut is_self_closing = false;
+    let mut is_closing_tag;
+    let mut is_self_closing;
     let mut text_content = String::new();
 
     for c in xml.chars() {
@@ -1462,8 +1458,6 @@ fn format_xml(xml: &str) -> String {
 
                 in_tag = true;
                 current_tag.clear();
-                is_closing_tag = false;
-                is_self_closing = false;
             }
             '>' => {
                 if in_tag {

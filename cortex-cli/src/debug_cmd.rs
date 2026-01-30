@@ -111,7 +111,7 @@ struct ConfigLocations {
 async fn run_config(args: ConfigArgs) -> Result<()> {
     // Use catch_unwind to handle potential panics from Config::default()
     // which can occur with malformed environment variables (#2006)
-    let config = std::panic::catch_unwind(|| cortex_engine::Config::default()).map_err(|_| {
+    let config = std::panic::catch_unwind(cortex_engine::Config::default).map_err(|_| {
         anyhow::anyhow!(
             "Failed to load configuration. This may be caused by:\n\
             - Invalid CORTEX_HOME path\n\
@@ -266,7 +266,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
             (None, None) => {
                 println!("  No config files found.");
             }
-            (Some(global), None) => {
+            (Some(_global), None) => {
                 println!("  Only global config exists.");
                 if args.json {
                     let diff_output = serde_json::json!({
@@ -277,7 +277,7 @@ async fn run_config(args: ConfigArgs) -> Result<()> {
                     println!("{}", serde_json::to_string_pretty(&diff_output)?);
                 }
             }
-            (None, Some(local)) => {
+            (None, Some(_local)) => {
                 println!("  Only local config exists.");
                 if args.json {
                     let diff_output = serde_json::json!({
@@ -525,7 +525,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
                 let stat_size = meta.len();
 
                 // For virtual filesystem files that report 0 size, try to read actual content size
-                let actual_size = if is_virtual_fs && stat_size == 0 && meta.is_file() {
+                let _actual_size = if is_virtual_fs && stat_size == 0 && meta.is_file() {
                     // Try to read the file to get actual content size
                     // Limit read to 1MB to avoid hanging on infinite streams
                     match std::fs::read(&path) {
@@ -585,7 +585,7 @@ async fn run_file(args: FileArgs) -> Result<()> {
     let mime_type = if exists && path.is_file() && special_file_type.is_none() {
         path.extension()
             .and_then(|ext| ext.to_str())
-            .map(|ext| guess_mime_type(ext))
+            .map(guess_mime_type)
     } else {
         None
     };
@@ -1519,54 +1519,52 @@ async fn run_skill(args: SkillArgs) -> Result<()> {
     let mut definition = None;
     let mut valid = false;
 
-    if let Some(ref path) = skill_path {
-        if path.exists() {
-            match std::fs::read_to_string(path) {
-                Ok(content) => {
-                    // Try YAML first, then TOML
-                    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-                    let parse_result: Result<SkillDefinition, String> = match ext {
-                        "yaml" | "yml" => serde_yaml::from_str(&content).map_err(|e| e.to_string()),
-                        "toml" => toml::from_str(&content).map_err(|e| e.to_string()),
-                        _ => {
-                            // Try YAML first, then TOML
-                            serde_yaml::from_str(&content)
-                                .map_err(|e| e.to_string())
-                                .or_else(|_| toml::from_str(&content).map_err(|e| e.to_string()))
-                        }
-                    };
+    if let Some(ref path) = skill_path
+        && path.exists()
+    {
+        match std::fs::read_to_string(path) {
+            Ok(content) => {
+                // Try YAML first, then TOML
+                let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+                let parse_result: Result<SkillDefinition, String> = match ext {
+                    "yaml" | "yml" => serde_yaml::from_str(&content).map_err(|e| e.to_string()),
+                    "toml" => toml::from_str(&content).map_err(|e| e.to_string()),
+                    _ => {
+                        // Try YAML first, then TOML
+                        serde_yaml::from_str(&content)
+                            .map_err(|e| e.to_string())
+                            .or_else(|_| toml::from_str(&content).map_err(|e| e.to_string()))
+                    }
+                };
 
-                    match parse_result {
-                        Ok(def) => {
-                            // Validate the definition
-                            if def.name.is_empty() {
-                                warnings.push("Skill name is empty".to_string());
-                            }
-                            if def.description.is_empty() {
-                                warnings.push("Skill description is empty".to_string());
-                            }
-                            if def.commands.is_empty() {
-                                warnings.push("Skill has no commands".to_string());
-                            }
-                            for cmd in &def.commands {
-                                if cmd.command.is_none() {
-                                    warnings.push(format!(
-                                        "Command '{}' has no command defined",
-                                        cmd.name
-                                    ));
-                                }
-                            }
-                            valid = errors.is_empty();
-                            definition = Some(def);
+                match parse_result {
+                    Ok(def) => {
+                        // Validate the definition
+                        if def.name.is_empty() {
+                            warnings.push("Skill name is empty".to_string());
                         }
-                        Err(e) => {
-                            errors.push(format!("Parse error: {}", e));
+                        if def.description.is_empty() {
+                            warnings.push("Skill description is empty".to_string());
                         }
+                        if def.commands.is_empty() {
+                            warnings.push("Skill has no commands".to_string());
+                        }
+                        for cmd in &def.commands {
+                            if cmd.command.is_none() {
+                                warnings
+                                    .push(format!("Command '{}' has no command defined", cmd.name));
+                            }
+                        }
+                        valid = errors.is_empty();
+                        definition = Some(def);
+                    }
+                    Err(e) => {
+                        errors.push(format!("Parse error: {}", e));
                     }
                 }
-                Err(e) => {
-                    errors.push(format!("Read error: {}", e));
-                }
+            }
+            Err(e) => {
+                errors.push(format!("Read error: {}", e));
             }
         }
     }
@@ -1850,20 +1848,20 @@ async fn run_snapshot(args: SnapshotArgs) -> Result<()> {
                 for entry in entries.flatten() {
                     let filename = entry.file_name().to_string_lossy().to_string();
                     // Match against the validated full conversation ID
-                    if filename.contains(&conversation_id_str) {
-                        if let Ok(meta) = entry.metadata() {
-                            let modified = meta
-                                .modified()
-                                .ok()
-                                .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339())
-                                .unwrap_or_else(|| "unknown".to_string());
+                    if filename.contains(&conversation_id_str)
+                        && let Ok(meta) = entry.metadata()
+                    {
+                        let modified = meta
+                            .modified()
+                            .ok()
+                            .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339())
+                            .unwrap_or_else(|| "unknown".to_string());
 
-                            snapshots.push(SnapshotInfo {
-                                id: filename,
-                                timestamp: modified,
-                                size_bytes: meta.len(),
-                            });
-                        }
+                        snapshots.push(SnapshotInfo {
+                            id: filename,
+                            timestamp: modified,
+                            size_bytes: meta.len(),
+                        });
                     }
                 }
             }
@@ -2113,10 +2111,10 @@ async fn run_paths(args: PathsArgs) -> Result<()> {
                 path_display
             };
             println!("{:<20} {:<40} {:>8}", name, path_truncated, status);
-            if let Some(size) = info.size_bytes {
-                if size > 0 {
-                    println!("{:>62}", format!("({} )", format_size(size)));
-                }
+            if let Some(size) = info.size_bytes
+                && size > 0
+            {
+                println!("{:>62}", format!("({} )", format_size(size)));
             }
         }
     }
@@ -2624,10 +2622,10 @@ fn get_available_memory() -> (Option<u64>, Option<bool>) {
         // Try cgroup v2 first (unified hierarchy)
         if let Ok(limit) = std::fs::read_to_string("/sys/fs/cgroup/memory.max") {
             let limit = limit.trim();
-            if limit != "max" {
-                if let Ok(bytes) = limit.parse::<u64>() {
-                    return (Some(bytes), Some(true));
-                }
+            if limit != "max"
+                && let Ok(bytes) = limit.parse::<u64>()
+            {
+                return (Some(bytes), Some(true));
             }
         }
 
@@ -2648,10 +2646,10 @@ fn get_available_memory() -> (Option<u64>, Option<bool>) {
             for line in meminfo.lines() {
                 if line.starts_with("MemTotal:") {
                     let parts: Vec<&str> = line.split_whitespace().collect();
-                    if parts.len() >= 2 {
-                        if let Ok(kb) = parts[1].parse::<u64>() {
-                            return (Some(kb * 1024), Some(false));
-                        }
+                    if parts.len() >= 2
+                        && let Ok(kb) = parts[1].parse::<u64>()
+                    {
+                        return (Some(kb * 1024), Some(false));
                     }
                 }
             }

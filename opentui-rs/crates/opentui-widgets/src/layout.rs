@@ -4,20 +4,15 @@
 //! and the overall layout style used by widgets.
 
 /// A dimension value that can be auto, fixed, or percentage.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum Dimension {
     /// Automatically determined by content or layout algorithm.
+    #[default]
     Auto,
     /// Fixed number of units (terminal cells).
     Points(f32),
     /// Percentage of parent's size (0.0 to 100.0).
     Percent(f32),
-}
-
-impl Default for Dimension {
-    fn default() -> Self {
-        Self::Auto
-    }
 }
 
 impl Dimension {

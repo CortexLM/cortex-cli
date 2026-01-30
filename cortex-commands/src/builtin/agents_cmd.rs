@@ -82,29 +82,27 @@ impl AgentsCommand {
         let global_dir = dirs::config_dir().map(|d| d.join("cortex/agents"));
 
         // Load from project directory
-        if let Some(ref dir) = project_dir {
-            if dir.exists() {
-                if let Ok(project_agents) = self.load_from_dir(dir) {
-                    has_project = !project_agents.is_empty();
-                    for mut agent in project_agents {
-                        agent.is_project_local = true;
-                        agents.push(agent);
-                    }
-                }
+        if let Some(ref dir) = project_dir
+            && dir.exists()
+            && let Ok(project_agents) = self.load_from_dir(dir)
+        {
+            has_project = !project_agents.is_empty();
+            for mut agent in project_agents {
+                agent.is_project_local = true;
+                agents.push(agent);
             }
         }
 
         // Load from global directory
-        if let Some(ref dir) = global_dir {
-            if dir.exists() {
-                if let Ok(global_agents) = self.load_from_dir(dir) {
-                    for agent in global_agents {
-                        // Skip if already loaded from project
-                        if !agents.iter().any(|d| d.name == agent.name) {
-                            has_global = true;
-                            agents.push(agent);
-                        }
-                    }
+        if let Some(ref dir) = global_dir
+            && dir.exists()
+            && let Ok(global_agents) = self.load_from_dir(dir)
+        {
+            for agent in global_agents {
+                // Skip if already loaded from project
+                if !agents.iter().any(|d| d.name == agent.name) {
+                    has_global = true;
+                    agents.push(agent);
                 }
             }
         }
@@ -144,10 +142,10 @@ impl AgentsCommand {
             let entry = entry?;
             let path = entry.path();
 
-            if path.extension().is_some_and(|e| e == "md") {
-                if let Ok(agent) = self.load_agent_info(&path) {
-                    agents.push(agent);
-                }
+            if path.extension().is_some_and(|e| e == "md")
+                && let Ok(agent) = self.load_agent_info(&path)
+            {
+                agents.push(agent);
             }
         }
 

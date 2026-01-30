@@ -131,24 +131,24 @@ pub async fn run_login_status(config_overrides: CliConfigOverrides) -> ! {
     let cortex_home = get_cortex_home();
 
     // Check environment variables first (CORTEX_AUTH_TOKEN and CORTEX_API_KEY)
-    if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN") {
-        if !token.is_empty() {
-            print_success(&format!(
-                "Authenticated via CORTEX_AUTH_TOKEN environment variable: {}",
-                safe_format_key(&token)
-            ));
-            std::process::exit(0);
-        }
+    if let Ok(token) = std::env::var("CORTEX_AUTH_TOKEN")
+        && !token.is_empty()
+    {
+        print_success(&format!(
+            "Authenticated via CORTEX_AUTH_TOKEN environment variable: {}",
+            safe_format_key(&token)
+        ));
+        std::process::exit(0);
     }
 
-    if let Ok(token) = std::env::var("CORTEX_API_KEY") {
-        if !token.is_empty() {
-            print_success(&format!(
-                "Authenticated via CORTEX_API_KEY environment variable: {}",
-                safe_format_key(&token)
-            ));
-            std::process::exit(0);
-        }
+    if let Ok(token) = std::env::var("CORTEX_API_KEY")
+        && !token.is_empty()
+    {
+        print_success(&format!(
+            "Authenticated via CORTEX_API_KEY environment variable: {}",
+            safe_format_key(&token)
+        ));
+        std::process::exit(0);
     }
 
     // Use load_auth_with_fallback for automatic keyring -> encrypted file -> legacy fallback

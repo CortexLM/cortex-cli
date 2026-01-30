@@ -342,13 +342,13 @@ impl OrchestrationState {
     /// Save state to a file atomically.
     pub fn save(&self, path: &Path) -> Result<(), StateError> {
         // Ensure parent directory exists
-        if let Some(parent) = path.parent() {
-            if !parent.exists() {
-                std::fs::create_dir_all(parent).map_err(|source| StateError::CreateDir {
-                    dir: parent.to_path_buf(),
-                    source,
-                })?;
-            }
+        if let Some(parent) = path.parent()
+            && !parent.exists()
+        {
+            std::fs::create_dir_all(parent).map_err(|source| StateError::CreateDir {
+                dir: parent.to_path_buf(),
+                source,
+            })?;
         }
 
         let content =

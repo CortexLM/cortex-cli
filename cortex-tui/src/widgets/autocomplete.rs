@@ -17,10 +17,7 @@
 //! ```
 
 use crate::app::{AutocompleteItem, AutocompleteState, AutocompleteTrigger};
-use cortex_core::style::{
-    BORDER, BORDER_FOCUS, CYAN_PRIMARY, SURFACE_0, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM,
-    TEXT_MUTED, VOID,
-};
+use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, SURFACE_2, TEXT, TEXT_DIM, TEXT_MUTED};
 use cortex_tui_components::borders::ROUNDED_BORDER;
 use ratatui::prelude::*;
 use ratatui::widgets::{

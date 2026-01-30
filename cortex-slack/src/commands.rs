@@ -59,17 +59,13 @@ pub struct SlashCommandPayload {
 /// Response type for slash command responses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum ResponseType {
     /// Only visible to the user who invoked the command.
+    #[default]
     Ephemeral,
     /// Visible to everyone in the channel.
     InChannel,
-}
-
-impl Default for ResponseType {
-    fn default() -> Self {
-        Self::Ephemeral
-    }
 }
 
 /// Immediate response to a slash command.

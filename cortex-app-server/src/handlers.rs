@@ -14,7 +14,6 @@ use axum::{
 };
 use futures::stream::Stream;
 use serde::{Deserialize, Serialize};
-use tokio::process::Command;
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
@@ -238,12 +237,12 @@ pub async fn write_file(
     let file_path = PathBuf::from(&path);
 
     // Create parent directories if requested and needed
-    if req.create_dirs {
-        if let Some(parent) = file_path.parent() {
-            fs::create_dir_all(parent)
-                .await
-                .map_err(|e| AppError::Internal(format!("Failed to create directories: {}", e)))?;
-        }
+    if req.create_dirs
+        && let Some(parent) = file_path.parent()
+    {
+        fs::create_dir_all(parent)
+            .await
+            .map_err(|e| AppError::Internal(format!("Failed to create directories: {}", e)))?;
     }
 
     // Write file content
@@ -306,10 +305,10 @@ pub async fn list_directory(
         }
 
         // Apply pattern filter if specified
-        if let Some(pattern) = &query.pattern {
-            if !name.contains(pattern) {
-                continue;
-            }
+        if let Some(pattern) = &query.pattern
+            && !name.contains(pattern)
+        {
+            continue;
         }
 
         let entry_metadata = entry.metadata().await.ok();

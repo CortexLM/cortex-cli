@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use fs2::FileExt;
 use serde::{Deserialize, Serialize};
-use tracing::{debug, error, info, warn};
+use tracing::{debug, info, warn};
 
 /// Stored session metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -93,8 +93,8 @@ impl SessionStorage {
         file.lock_exclusive()?;
 
         let writer = BufWriter::new(&file);
-        let result = serde_json::to_writer_pretty(writer, session)
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e));
+        let result =
+            serde_json::to_writer_pretty(writer, session).map_err(|e| std::io::Error::other(e));
 
         // Lock is automatically released when file is dropped
         file.unlock()?;
@@ -178,8 +178,7 @@ impl SessionStorage {
         // Acquire exclusive lock for writing
         file.lock_exclusive()?;
 
-        let json = serde_json::to_string(message)
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+        let json = serde_json::to_string(message).map_err(|e| std::io::Error::other(e))?;
 
         // Write using a mutable reference to the locked file
         use std::io::Write;

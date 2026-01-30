@@ -952,7 +952,7 @@ async fn run_execute(args: DagRunArgs) -> Result<()> {
         let store_path = get_dag_store_path()?;
         let store = DagStore::new(&store_path);
         let dag = scheduler.dag.read().await;
-        store.save(&id, &*dag).await?;
+        store.save(&id, &dag).await?;
         if !args.quiet {
             print_info(&format!("DAG saved with ID: {}", id));
         }
@@ -1272,7 +1272,7 @@ async fn run_resume(args: DagResumeArgs) -> Result<()> {
 
     // Save updated state
     let dag = scheduler.dag.read().await;
-    store.save(&args.id, &*dag).await?;
+    store.save(&args.id, &dag).await?;
 
     println!();
     print_execution_summary(&stats, args.format);

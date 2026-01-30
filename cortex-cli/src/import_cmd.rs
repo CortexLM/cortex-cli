@@ -300,10 +300,10 @@ fn validate_agent_references(export: &SessionExport) -> Result<Vec<String>> {
     let mut missing_agents = Vec::new();
 
     // Check the session's agent field (if the session was started with -a <agent>)
-    if let Some(ref agent_name) = export.session.agent {
-        if !local_agents.contains(agent_name) {
-            missing_agents.push(agent_name.clone());
-        }
+    if let Some(ref agent_name) = export.session.agent
+        && !local_agents.contains(agent_name)
+    {
+        missing_agents.push(agent_name.clone());
     }
 
     // Check agent_refs from the export metadata (pre-extracted @mentions)
@@ -384,31 +384,31 @@ fn validate_export_messages(messages: &[ExportMessage]) -> Result<()> {
     for (idx, message) in messages.iter().enumerate() {
         // Check for base64-encoded image data in content
         // Common pattern: "data:image/png;base64,..." or "data:image/jpeg;base64,..."
-        if let Some(data_uri_start) = message.content.find("data:image/") {
-            if let Some(base64_marker) = message.content[data_uri_start..].find(";base64,") {
-                let base64_start = data_uri_start + base64_marker + 8; // 8 = len(";base64,")
-                let remaining = &message.content[base64_start..];
+        if let Some(data_uri_start) = message.content.find("data:image/")
+            && let Some(base64_marker) = message.content[data_uri_start..].find(";base64,")
+        {
+            let base64_start = data_uri_start + base64_marker + 8; // 8 = len(";base64,")
+            let remaining = &message.content[base64_start..];
 
-                // Find end of base64 data (could end with quote, whitespace, or end of string)
-                let base64_end = remaining
-                    .find(|c: char| c == '"' || c == '\'' || c == ' ' || c == '\n' || c == ')')
-                    .unwrap_or(remaining.len());
-                let base64_data = &remaining[..base64_end];
+            // Find end of base64 data (could end with quote, whitespace, or end of string)
+            let base64_end = remaining
+                .find(['"', '\'', ' ', '\n', ')'])
+                .unwrap_or(remaining.len());
+            let base64_data = &remaining[..base64_end];
 
-                // Validate the base64 data
-                if !base64_data.is_empty() {
-                    let engine = base64::engine::general_purpose::STANDARD;
-                    if let Err(e) = engine.decode(base64_data) {
-                        bail!(
-                            "Invalid base64 encoding in message {} (role: '{}'): {}\n\
+            // Validate the base64 data
+            if !base64_data.is_empty() {
+                let engine = base64::engine::general_purpose::STANDARD;
+                if let Err(e) = engine.decode(base64_data) {
+                    bail!(
+                        "Invalid base64 encoding in message {} (role: '{}'): {}\n\
                             The image data starting at position {} has invalid base64 encoding.\n\
                             Please ensure all embedded images use valid base64 encoding.",
-                            idx + 1,
-                            message.role,
-                            e,
-                            data_uri_start
-                        );
-                    }
+                        idx + 1,
+                        message.role,
+                        e,
+                        data_uri_start
+                    );
                 }
             }
         }

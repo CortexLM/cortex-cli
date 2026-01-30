@@ -175,10 +175,10 @@ impl McpManagerModal {
                 if s.requires_auth {
                     item = item.with_disabled(true, Some("Auth required".to_string()));
                 }
-                if s.status == McpStatus::Error {
-                    if let Some(ref err) = s.error {
-                        item = item.with_description(err.clone());
-                    }
+                if s.status == McpStatus::Error
+                    && let Some(ref err) = s.error
+                {
+                    item = item.with_description(err.clone());
                 }
                 item
             })

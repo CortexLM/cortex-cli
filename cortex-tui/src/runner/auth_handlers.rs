@@ -19,7 +19,6 @@ use cortex_login::{
 };
 
 use crate::events::ToolEvent;
-use crate::interactive::builders::{AccountFlowState, build_account_selector};
 
 /// API base URL for Cortex authentication.
 const API_BASE_URL: &str = "https://api.cortex.foundation";
@@ -209,37 +208,37 @@ pub fn spawn_login_poll(device_code: String, tx: mpsc::Sender<ToolEvent>) {
             }
 
             // Handle error responses
-            if let Ok(error) = serde_json::from_str::<serde_json::Value>(&body) {
-                if let Some(err) = error.get("error").and_then(|e| e.as_str()) {
-                    match err {
-                        "authorization_pending" | "slow_down" => continue,
-                        "expired_token" => {
-                            tracing::error!("Login failed: Device code expired");
-                            let _ = tx
-                                .send(ToolEvent::Failed {
-                                    id: "login".to_string(),
-                                    name: "login".to_string(),
-                                    error: "Login failed: Device code expired. Please try again."
-                                        .to_string(),
-                                    duration: Duration::from_secs(0),
-                                })
-                                .await;
-                            return;
-                        }
-                        "access_denied" => {
-                            tracing::error!("Login failed: Access denied");
-                            let _ = tx
-                                .send(ToolEvent::Failed {
-                                    id: "login".to_string(),
-                                    name: "login".to_string(),
-                                    error: "Login failed: Access denied.".to_string(),
-                                    duration: Duration::from_secs(0),
-                                })
-                                .await;
-                            return;
-                        }
-                        _ => {}
+            if let Ok(error) = serde_json::from_str::<serde_json::Value>(&body)
+                && let Some(err) = error.get("error").and_then(|e| e.as_str())
+            {
+                match err {
+                    "authorization_pending" | "slow_down" => continue,
+                    "expired_token" => {
+                        tracing::error!("Login failed: Device code expired");
+                        let _ = tx
+                            .send(ToolEvent::Failed {
+                                id: "login".to_string(),
+                                name: "login".to_string(),
+                                error: "Login failed: Device code expired. Please try again."
+                                    .to_string(),
+                                duration: Duration::from_secs(0),
+                            })
+                            .await;
+                        return;
                     }
+                    "access_denied" => {
+                        tracing::error!("Login failed: Access denied");
+                        let _ = tx
+                            .send(ToolEvent::Failed {
+                                id: "login".to_string(),
+                                name: "login".to_string(),
+                                error: "Login failed: Access denied.".to_string(),
+                                duration: Duration::from_secs(0),
+                            })
+                            .await;
+                        return;
+                    }
+                    _ => {}
                 }
             }
         }

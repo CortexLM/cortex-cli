@@ -203,7 +203,9 @@ impl CaptureManager {
     pub fn tick(&mut self, buffer: &BufferSnapshot) {
         self.tick_counter += 1;
 
-        if self.auto_capture_interval > 0 && self.tick_counter % self.auto_capture_interval == 0 {
+        if self.auto_capture_interval > 0
+            && self.tick_counter.is_multiple_of(self.auto_capture_interval)
+        {
             let label = format!("Auto-capture at tick {}", self.tick_counter);
             self.recorder.record_frame(label, buffer);
         }

@@ -483,18 +483,18 @@ async fn list_all_sessions(
         sessions.retain(|s| &s.model == model);
     }
 
-    if let Some(from) = &query.from {
-        if let Ok(from_dt) = chrono::DateTime::parse_from_rfc3339(from) {
-            let from_ts = from_dt.timestamp();
-            sessions.retain(|s| s.created_at >= from_ts);
-        }
+    if let Some(from) = &query.from
+        && let Ok(from_dt) = chrono::DateTime::parse_from_rfc3339(from)
+    {
+        let from_ts = from_dt.timestamp();
+        sessions.retain(|s| s.created_at >= from_ts);
     }
 
-    if let Some(to) = &query.to {
-        if let Ok(to_dt) = chrono::DateTime::parse_from_rfc3339(to) {
-            let to_ts = to_dt.timestamp();
-            sessions.retain(|s| s.created_at <= to_ts);
-        }
+    if let Some(to) = &query.to
+        && let Ok(to_dt) = chrono::DateTime::parse_from_rfc3339(to)
+    {
+        let to_ts = to_dt.timestamp();
+        sessions.retain(|s| s.created_at <= to_ts);
     }
 
     // Sort
@@ -506,7 +506,7 @@ async fn list_all_sessions(
     }
 
     let total = sessions.len();
-    let total_pages = (total + query.limit - 1) / query.limit;
+    let total_pages = total.div_ceil(query.limit);
 
     // Paginate
     let start = (query.page - 1) * query.limit;
@@ -642,14 +642,14 @@ async fn export_sessions_csv(
 
 /// List all shares.
 async fn list_all_shares(
-    State(state): State<Arc<AppState>>,
+    State(_state): State<Arc<AppState>>,
     Query(query): Query<ListSharesQuery>,
 ) -> AppResult<Json<ShareListResponse>> {
     // Get all shares from the manager (assuming it's a user, we get their shares)
     // For admin, we'd need a method to get all shares regardless of user
     // For now, return what's available
 
-    let now = chrono::Utc::now().timestamp();
+    let _now = chrono::Utc::now().timestamp();
 
     // Note: In a real implementation, ShareManager would have a list_all method
     // For now, we use what's available

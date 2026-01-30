@@ -111,12 +111,11 @@ impl Skill {
 
         // Check for wildcard pattern matching
         for pattern in &self.config.allowed_tools {
-            if pattern.contains('*') {
-                if let Ok(glob) = glob::Pattern::new(&pattern.to_lowercase()) {
-                    if glob.matches(&tool.to_lowercase()) {
-                        return Ok(());
-                    }
-                }
+            if pattern.contains('*')
+                && let Ok(glob) = glob::Pattern::new(&pattern.to_lowercase())
+                && glob.matches(&tool.to_lowercase())
+            {
+                return Ok(());
             }
         }
 

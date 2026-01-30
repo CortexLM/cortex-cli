@@ -2,7 +2,7 @@
 //!
 //! Displays keyboard shortcut hints at the bottom of components/screens.
 
-use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, TEXT, TEXT_DIM};
+use cortex_core::style::{CYAN_PRIMARY, SURFACE_1, TEXT_DIM};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;

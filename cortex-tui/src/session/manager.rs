@@ -3,11 +3,11 @@
 //! `CortexSession` wraps the storage layer and provides a convenient API
 //! for managing the current session state.
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use cortex_engine::client::{FunctionCall, Message, TokenUsage, ToolCall};
 
 use super::storage::SessionStorage;
-use super::types::{SessionMeta, SessionSummary, StoredMessage, StoredToolCall, TokenUsageInfo};
+use super::types::{SessionMeta, SessionSummary, StoredMessage};
 
 // ============================================================
 // CORTEX SESSION
