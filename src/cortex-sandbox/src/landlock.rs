@@ -41,7 +41,7 @@ impl LandlockSandbox {
     }
 
     /// Apply Landlock rules for sandbox.
-    /// MATCHES CODEX install_filesystem_landlock_rules_on_current_thread() EXACTLY
+    /// Installs filesystem isolation rules on the current thread.
     pub fn apply(
         &self,
         writable_roots: &[&Path],
@@ -51,7 +51,7 @@ impl LandlockSandbox {
         let access_rw = AccessFs::from_all(abi);
         let access_ro = AccessFs::from_read(abi);
 
-        // EXACT CODEX PATTERN
+        // Create ruleset with read-only root and writable /dev/null
         let mut ruleset = Ruleset::default()
             .set_compatibility(CompatLevel::BestEffort)
             .handle_access(access_rw)?
@@ -75,8 +75,8 @@ impl LandlockSandbox {
     }
 
     /// Apply sandbox with network filtering.
-    /// MATCHES CODEX apply_sandbox_policy_to_current_thread() EXACTLY:
-    /// - Applies seccomp FIRST (if network disabled)
+    /// Applies sandbox policy to the current thread:
+    /// - Applies seccomp first (if network disabled)
     /// - Then applies Landlock
     pub fn apply_with_network_filter(
         &self,
@@ -84,7 +84,7 @@ impl LandlockSandbox {
         _read_only_roots: &[&Path],
         allow_network: bool,
     ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-        // CODEX ORDER: seccomp first, then Landlock
+        // Apply seccomp first, then Landlock (order matters for security)
         if !allow_network {
             apply_seccomp_network_filter()?;
         }
@@ -113,7 +113,7 @@ impl SandboxBackend for LandlockSandbox {
 
 /// Installs a seccomp filter that blocks outbound network access except for
 /// AF_UNIX domain sockets.
-/// MATCHES CODEX install_network_seccomp_filter_on_current_thread() EXACTLY
+/// Blocks network-related syscalls to prevent unauthorized network access.
 fn apply_seccomp_network_filter() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     use seccompiler::{
         BpfProgram, SeccompAction, SeccompCmpArgLen, SeccompCmpOp, SeccompCondition, SeccompFilter,
@@ -127,7 +127,7 @@ fn apply_seccomp_network_filter() -> Result<(), Box<dyn std::error::Error + Send
         rules.insert(nr, vec![]);
     };
 
-    // EXACT CODEX SYSCALL LIST
+    // Block network-related syscalls
     deny_syscall(libc::SYS_connect);
     deny_syscall(libc::SYS_accept);
     deny_syscall(libc::SYS_accept4);

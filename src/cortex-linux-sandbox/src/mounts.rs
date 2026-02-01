@@ -1,7 +1,7 @@
 //! Mount namespace operations.
 //!
 //! Provides bind-mount operations to make paths read-only within a new
-//! mount namespace. This is used to protect .git and .codex directories
+//! mount namespace. This is used to protect .git and .cortex directories
 //! from modification even within writable roots.
 
 use std::ffi::CString;

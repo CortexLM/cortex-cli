@@ -1,6 +1,6 @@
 //! Multi-agent collaboration system for Cortex CLI.
 //!
-//! This crate implements multi-agent collaboration features inspired by OpenAI Codex:
+//! This crate implements multi-agent collaboration features:
 //! - Agent spawning and lifecycle management
 //! - Inter-agent communication
 //! - Wait/sync mechanisms with timeout

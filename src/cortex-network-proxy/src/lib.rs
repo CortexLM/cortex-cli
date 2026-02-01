@@ -1,6 +1,6 @@
 //! Network proxy with domain filtering and SSRF protection for Cortex CLI.
 //!
-//! This crate implements a network proxy inspired by OpenAI Codex:
+//! This crate implements a network proxy with:
 //! - Domain allowlist/denylist with wildcard patterns
 //! - SSRF protection (blocks private/local IPs)
 //! - Network mode control (Full/Limited/Disabled)

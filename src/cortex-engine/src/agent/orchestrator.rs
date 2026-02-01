@@ -267,7 +267,7 @@ impl Orchestrator {
 
             // If no tool calls, check if we need to request a summary
             if tool_calls.is_empty() {
-                // OpenCode pattern: If the model finished with no text after doing tool work,
+                // If the model finished with no text after doing tool work,
                 // add a synthetic message asking for a summary and call the model one more time.
                 // This ensures we get a meaningful response instead of empty output.
                 let has_no_text = text.as_ref().map(|t| t.trim().is_empty()).unwrap_or(true);
@@ -277,7 +277,7 @@ impl Orchestrator {
                     // Mark that we've requested a summary to avoid infinite loop
                     ctx.summary_requested = true;
 
-                    // Add synthetic user message asking for summary (OpenCode pattern)
+                    // Add synthetic user message asking for summary
                     let _ = self
                         .context
                         .add_message(Message::user(
@@ -310,7 +310,7 @@ impl Orchestrator {
         }
 
         // Use the last text segment as the primary response for subagents
-        // This follows OpenCode's pattern of using findLast() for text parts
+        // Uses findLast() logic for text parts to get the final segment
         // If there's meaningful last_text_segment, prefer it; otherwise use full response
         let effective_response = if !last_text_segment.trim().is_empty() {
             // The last segment has content - use it as the response

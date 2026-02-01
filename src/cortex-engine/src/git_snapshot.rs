@@ -1,7 +1,6 @@
 //! Git-based snapshot for fast undo/redo tracking.
 //!
 //! Uses git's plumbing commands (write-tree, read-tree) for instant snapshots.
-//! Inspired by OpenCode's snapshot implementation.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

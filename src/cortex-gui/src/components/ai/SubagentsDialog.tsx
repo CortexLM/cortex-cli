@@ -1,6 +1,6 @@
 /**
  * SubagentsDialog - Manage and spawn AI sub-agents
- * Inspired by OpenCode's subagent system
+ * Subagent management dialog for viewing and controlling active subagents
  */
 
 import {

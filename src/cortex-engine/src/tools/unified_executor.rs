@@ -520,7 +520,7 @@ impl BatchToolExecutor for UnifiedBatchExecutor {
     ) -> Result<ToolResult> {
         // Prevent recursive batch calls (already handled by BatchToolHandler validation)
         // Also prevent Task from being called in batch for safety
-        // (Task is allowed in OpenCode but we're being more conservative here)
+        // (being conservative to avoid complex nesting scenarios)
 
         self.registry
             .execute_with_context(name, arguments, context.clone())

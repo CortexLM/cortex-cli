@@ -2,7 +2,7 @@
 //!
 //! Uses sandbox-exec with dynamically generated SBPL policies to provide:
 //! - Filesystem isolation with writable workspace
-//! - .git/.codex protection via require-not clauses
+//! - .git/.cortex protection via require-not clauses
 //! - Optional network blocking
 
 use std::path::PathBuf;

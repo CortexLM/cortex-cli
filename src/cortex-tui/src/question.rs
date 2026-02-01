@@ -1,6 +1,6 @@
 //! Question prompt system for interactive user input.
 //!
-//! Provides an OpenCode-style TUI for asking users questions with:
+//! Provides a TUI for asking users questions with:
 //! - Multiple choice selection (single/multi)
 //! - Custom text input ("Type your own answer")
 //! - Mouse hover and click support

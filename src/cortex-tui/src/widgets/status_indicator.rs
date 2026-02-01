@@ -1,4 +1,4 @@
-//! Minimalist status indicator widget inspired by Codex
+//! Minimalist status indicator widget
 //!
 //! Shows a spinner, animated header text with shimmer effect, elapsed time,
 //! and optional details. Used during long-running operations to provide

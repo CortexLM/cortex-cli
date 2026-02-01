@@ -1,4 +1,4 @@
-//! Adaptive colors system inspired by Codex
+//! Adaptive colors system
 //!
 //! Automatically detects terminal background and adjusts colors for optimal contrast.
 

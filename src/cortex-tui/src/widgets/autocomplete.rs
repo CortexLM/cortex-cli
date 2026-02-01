@@ -296,7 +296,7 @@ impl Widget for AutocompletePopup<'_> {
 // MENTION TYPES
 // ============================================================
 
-/// Standard mention types like OpenCode.
+/// Standard mention types for context references.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MentionType {
     /// @file - Add a file to context

@@ -633,15 +633,6 @@ pub const MODEL_PRESETS: &[ModelPreset] = &[
         supports_tools: true,
         supports_reasoning: false,
     },
-    ModelPreset {
-        id: "openai/gpt-5.2-codex",
-        name: "GPT-5.2 Codex (via Cortex) - DEFAULT",
-        provider: "cortex",
-        context_window: 256_000,
-        supports_vision: true,
-        supports_tools: true,
-        supports_reasoning: true,
-    },
     // Other Cortex models
     ModelPreset {
         id: "openai/gpt-4o",

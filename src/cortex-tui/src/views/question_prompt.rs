@@ -1,6 +1,6 @@
 //! Question Prompt View
 //!
-//! An OpenCode-style TUI for asking users questions with:
+//! A TUI for asking users questions with:
 //! - Tabs for multiple questions
 //! - Mouse hover and click support
 //! - Keyboard navigation (↑↓, 1-9, Enter, Esc)

@@ -3,7 +3,7 @@
 //! Uses the cortex-linux-sandbox wrapper binary to apply:
 //! - Landlock filesystem restrictions
 //! - Seccomp network filtering
-//! - Mount namespace for read-only .git/.codex protection
+//! - Mount namespace for read-only .git/.cortex protection
 
 use std::path::PathBuf;
 

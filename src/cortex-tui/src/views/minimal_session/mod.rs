@@ -1,6 +1,6 @@
 //! Minimalist Session View
 //!
-//! A terminal-style chat interface inspired by Codex CLI.
+//! A terminal-style chat interface for conversations.
 //! This view provides a clean, minimal UI with:
 //! - Chat history as simple terminal scrollback
 //! - Status indicator with shimmer animation

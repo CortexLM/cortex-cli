@@ -1,8 +1,7 @@
 //! Approval Overlay Widget
 //!
-//! A modal overlay widget that requests user approval for agent actions,
-//! inspired by Codex's approval overlay. Replaces the input area when
-//! approval is needed.
+//! A modal overlay widget that requests user approval for agent actions.
+//! Replaces the input area when approval is needed.
 //!
 //! ## Usage
 //!

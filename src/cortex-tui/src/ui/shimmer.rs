@@ -1,8 +1,7 @@
 //! Shimmer text effect for loading animations
 //!
 //! Creates a "shimmering" effect where a bright band moves across the text,
-//! similar to a loading skeleton or highlight sweep animation. Inspired by
-//! the Codex TUI shimmer implementation.
+//! similar to a loading skeleton or highlight sweep animation.
 
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
