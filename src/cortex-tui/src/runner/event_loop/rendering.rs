@@ -35,7 +35,7 @@ impl EventLoop {
         terminal.draw(|frame| {
             let area = frame.area();
 
-            match self.app_state.view {
+            match &self.app_state.view {
                 AppView::Session => {
                     let view = crate::views::MinimalSessionView::new(&self.app_state);
                     frame.render_widget(view, area);
@@ -60,6 +60,12 @@ impl EventLoop {
                 }
 
                 AppView::Settings | AppView::Help => {
+                    let view = crate::views::MinimalSessionView::new(&self.app_state);
+                    frame.render_widget(view, area);
+                }
+
+                AppView::SubagentConversation(_session_id) => {
+                    // Render the subagent conversation view (same as session for now)
                     let view = crate::views::MinimalSessionView::new(&self.app_state);
                     frame.render_widget(view, area);
                 }
@@ -162,12 +168,13 @@ impl EventLoop {
         let (width, height) = self.app_state.terminal_size;
         let area = Rect::new(0, 0, width, height);
 
-        match self.app_state.view {
+        match &self.app_state.view {
             AppView::Session
             | AppView::Approval
             | AppView::Questions
             | AppView::Settings
-            | AppView::Help => {
+            | AppView::Help
+            | AppView::SubagentConversation(_) => {
                 let input_height: u16 = 1;
                 let hints_height: u16 = 1;
                 let status_height: u16 = if self.app_state.streaming.is_streaming {
@@ -263,7 +270,6 @@ impl EventLoop {
             use std::cell::RefCell;
             let selected_lines: RefCell<Vec<String>> = RefCell::new(Vec::new());
 
-            let view = self.app_state.view;
             let active_modal = self.app_state.active_modal.clone();
             let card_active = self.card_handler.is_active();
 
@@ -273,7 +279,7 @@ impl EventLoop {
                 let screen_height = area.height;
 
                 // Full render
-                match view {
+                match &self.app_state.view {
                     AppView::Session => {
                         let widget = crate::views::MinimalSessionView::new(&self.app_state);
                         frame.render_widget(widget, area);
@@ -295,6 +301,10 @@ impl EventLoop {
                         }
                     }
                     AppView::Settings | AppView::Help => {
+                        let widget = crate::views::MinimalSessionView::new(&self.app_state);
+                        frame.render_widget(widget, area);
+                    }
+                    AppView::SubagentConversation(_session_id) => {
                         let widget = crate::views::MinimalSessionView::new(&self.app_state);
                         frame.render_widget(widget, area);
                     }

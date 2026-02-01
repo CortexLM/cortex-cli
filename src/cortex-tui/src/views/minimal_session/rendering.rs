@@ -20,6 +20,15 @@ use crate::views::tool_call::{ContentSegment, ToolCallDisplay, ToolStatus};
 use super::text_utils::wrap_text;
 use super::VERSION;
 
+/// Renders the "← Back to main conversation" hint when viewing a subagent.
+/// Displays in the top-left area of the screen.
+pub fn render_back_to_main_hint(area: Rect, buf: &mut Buffer, colors: &AdaptiveColors) {
+    let hint = "← Back to main (Esc)";
+    let style = Style::default().fg(colors.text_dim);
+    // Render at the start of the area with 1 character padding
+    buf.set_string(area.x + 1, area.y, hint, style);
+}
+
 /// Renders a single message to lines.
 pub fn render_message(
     msg: &Message,

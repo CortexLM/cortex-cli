@@ -88,6 +88,8 @@ pub struct AppState {
     pub message_queue: VecDeque<String>,
     /// Active subagent tasks being displayed.
     pub active_subagents: Vec<SubagentTaskDisplay>,
+    /// Currently viewed subagent session ID (for SubagentConversation view)
+    pub viewing_subagent: Option<String>,
     /// MCP servers list for management
     pub mcp_servers: Vec<crate::modal::mcp_manager::McpServerInfo>,
     /// Context files added to the session
@@ -220,6 +222,7 @@ impl AppState {
             question_hovered_tab: None,
             message_queue: VecDeque::new(),
             active_subagents: Vec::new(),
+            viewing_subagent: None,
             mcp_servers: Vec::new(),
             context_files: Vec::new(),
             log_level: String::from("info"),
@@ -299,7 +302,7 @@ impl Default for AppState {
 impl AppState {
     /// Set the current view
     pub fn set_view(&mut self, view: AppView) {
-        self.previous_view = Some(self.view);
+        self.previous_view = Some(self.view.clone());
         self.view = view;
     }
 

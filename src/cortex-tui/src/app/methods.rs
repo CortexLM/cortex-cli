@@ -457,6 +457,28 @@ impl AppState {
             .filter(|t| !t.status.is_terminal())
             .count()
     }
+
+    /// Enter subagent conversation view
+    pub fn view_subagent_conversation(&mut self, session_id: String) {
+        self.viewing_subagent = Some(session_id.clone());
+        self.set_view(AppView::SubagentConversation(session_id));
+    }
+
+    /// Return to main conversation from subagent view
+    pub fn return_to_main_conversation(&mut self) {
+        self.viewing_subagent = None;
+        self.set_view(AppView::Session);
+    }
+
+    /// Check if viewing a subagent conversation
+    pub fn is_viewing_subagent(&self) -> bool {
+        self.viewing_subagent.is_some()
+    }
+
+    /// Get the currently viewed subagent session ID
+    pub fn get_viewing_subagent(&self) -> Option<&String> {
+        self.viewing_subagent.as_ref()
+    }
 }
 
 // ============================================================================

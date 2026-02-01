@@ -5,7 +5,7 @@ use cortex_core::widgets::DisplayMode;
 pub type OperationMode = DisplayMode;
 
 /// The current view/screen being displayed
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum AppView {
     #[default]
     Session,
@@ -13,6 +13,8 @@ pub enum AppView {
     Questions,
     Settings,
     Help,
+    /// Viewing a subagent's conversation (stores the subagent session_id)
+    SubagentConversation(String),
 }
 
 /// Which UI element currently has focus
