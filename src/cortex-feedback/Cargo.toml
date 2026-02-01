@@ -13,14 +13,10 @@ cortex-protocol = { workspace = true }
 cortex-engine = { workspace = true }
 
 anyhow = { workspace = true }
-serde = { workspace = true }
 serde_json = { workspace = true }
-tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
-tokio = { workspace = true, features = ["sync"] }
 chrono = { workspace = true }
 uuid = { workspace = true }
-reqwest = { workspace = true, features = ["json"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }

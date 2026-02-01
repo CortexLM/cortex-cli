@@ -15,19 +15,10 @@ path = "src/main.rs"
 # CLI argument parsing
 clap = { version = "4", features = ["derive", "wrap_help", "string"] }
 
-# Async runtime
-tokio = { version = "1", features = ["full"] }
-
 # Error handling
 anyhow = "1"
-thiserror = "2"
-
-# Serialization
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
 
 # URL encoding for deep links
-url = "2"
 urlencoding = "2"
 
 # Path handling
@@ -36,9 +27,6 @@ dirs = "6"
 
 # Process management
 sysinfo = { version = "0.32", default-features = false, features = ["system"] }
-
-# Inter-process communication (named pipes on Windows, Unix sockets on others)
-interprocess = { version = "2.2", features = ["tokio"] }
 
 # Logging
 tracing = "0.1"

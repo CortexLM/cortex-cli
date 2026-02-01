@@ -8,7 +8,6 @@ description = "Syntax highlighting for OpenTUI"
 [dependencies]
 opentui-text = { path = "../opentui-text" }
 tree-sitter = { workspace = true }
-tree-sitter-highlight = { workspace = true }
 streaming-iterator = "0.1"
 ahash = { workspace = true }
 thiserror = { workspace = true }

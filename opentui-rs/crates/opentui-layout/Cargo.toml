@@ -6,6 +6,5 @@ license = "MIT"
 description = "Flexbox layout engine for OpenTUI"
 
 [dependencies]
-opentui-core = { path = "../opentui-core" }
 taffy = { workspace = true }
 slotmap = { workspace = true }

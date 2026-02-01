@@ -14,4 +14,3 @@ workspace = true
 
 [dependencies]
 unicode-width = { workspace = true }
-unicode-segmentation = { workspace = true }

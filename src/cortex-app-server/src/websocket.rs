@@ -110,7 +110,7 @@ async fn handle_sender(
             }
         };
 
-        if let Err(e) = sender.send(Message::Text(text)).await {
+        if let Err(e) = sender.send(Message::Text(text.into())).await {
             error!("Failed to send message: {}", e);
             break;
         }

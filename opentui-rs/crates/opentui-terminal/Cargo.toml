@@ -10,5 +10,3 @@ opentui-core = { path = "../opentui-core" }
 opentui-buffer = { path = "../opentui-buffer" }
 opentui-input = { path = "../opentui-input" }
 crossterm = { workspace = true }
-thiserror = { workspace = true }
-log = { workspace = true }

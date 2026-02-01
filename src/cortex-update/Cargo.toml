@@ -24,9 +24,6 @@ serde_json = { workspace = true }
 tokio = { workspace = true, features = ["fs", "process", "io-util"] }
 futures = { workspace = true }
 
-# Version handling
-semver = "1.0"
-
 # Date/time
 chrono = { workspace = true }
 

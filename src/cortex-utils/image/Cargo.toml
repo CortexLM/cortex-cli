@@ -15,4 +15,3 @@ workspace = true
 [dependencies]
 anyhow = { workspace = true }
 base64 = { workspace = true }
-image = { workspace = true, features = ["jpeg", "png"] }

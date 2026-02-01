@@ -8,5 +8,3 @@ description = "Double-buffered terminal rendering for OpenTUI"
 [dependencies]
 opentui-core = { path = "../opentui-core" }
 smallvec = { workspace = true }
-unicode-segmentation = { workspace = true }
-unicode-width = { workspace = true }

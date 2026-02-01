@@ -17,7 +17,6 @@ path = "src/bin/generate_tui_screenshots.rs"
 [dependencies]
 # TUI dependencies
 ratatui = { workspace = true }
-crossterm = { workspace = true }
 
 # OpenTUI buffer for rendering
 opentui-buffer = { workspace = true }
@@ -42,9 +41,6 @@ uuid = { workspace = true }
 
 # Tracing for logging
 tracing = { workspace = true }
-
-# Unicode handling
-unicode-width = { workspace = true }
 
 # Home directory detection
 dirs = { workspace = true }

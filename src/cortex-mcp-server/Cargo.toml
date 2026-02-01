@@ -15,7 +15,6 @@ workspace = true
 [dependencies]
 cortex-mcp-types = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
-serde = { workspace = true }
 serde_json = { workspace = true }
 anyhow = { workspace = true }
 tracing = { workspace = true }

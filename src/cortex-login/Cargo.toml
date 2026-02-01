@@ -9,8 +9,6 @@ description = "Login and authentication for Cortex CLI"
 workspace = true
 
 [dependencies]
-cortex-protocol = { workspace = true }
-
 anyhow = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
@@ -22,7 +20,6 @@ axum = { workspace = true, features = ["http1", "tokio", "query"] }
 base64 = { workspace = true }
 sha2 = { workspace = true }
 url = { workspace = true }
-uuid = { workspace = true }
 chrono = { workspace = true }
 dirs = { workspace = true }
 hostname = "0.4"
