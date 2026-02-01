@@ -92,16 +92,16 @@ members = [
     # CLI - Auto-Update
     "src/cortex-update",
     
-    # CLI - OpenTUI Framework
-    "opentui-rs",
-    "opentui-rs/crates/opentui-core",
-    "opentui-rs/crates/opentui-buffer",
-    "opentui-rs/crates/opentui-terminal",
-    "opentui-rs/crates/opentui-layout",
-    "opentui-rs/crates/opentui-widgets",
-    "opentui-rs/crates/opentui-input",
-    "opentui-rs/crates/opentui-text",
-    "opentui-rs/crates/opentui-syntax",
+    # CLI - Cortex TUI Framework
+    "cortex-tui-framework",
+    "cortex-tui-framework/crates/cortex-tui-core",
+    "cortex-tui-framework/crates/cortex-tui-buffer",
+    "cortex-tui-framework/crates/cortex-tui-terminal",
+    "cortex-tui-framework/crates/cortex-tui-layout",
+    "cortex-tui-framework/crates/cortex-tui-widgets",
+    "cortex-tui-framework/crates/cortex-tui-input",
+    "cortex-tui-framework/crates/cortex-tui-text",
+    "cortex-tui-framework/crates/cortex-tui-syntax",
 
     # ==========================================================================
     # Desktop Application (GUI) - Tauri
@@ -236,16 +236,16 @@ cortex-shell-snapshot = { path = "src/cortex-shell-snapshot" }
 # Integrations
 cortex-slack = { path = "src/cortex-slack" }
 
-# OpenTUI crates
-opentui = { path = "opentui-rs" }
-opentui-core = { path = "opentui-rs/crates/opentui-core" }
-opentui-buffer = { path = "opentui-rs/crates/opentui-buffer" }
-opentui-terminal = { path = "opentui-rs/crates/opentui-terminal" }
-opentui-layout = { path = "opentui-rs/crates/opentui-layout" }
-opentui-widgets = { path = "opentui-rs/crates/opentui-widgets" }
-opentui-input = { path = "opentui-rs/crates/opentui-input" }
-opentui-text = { path = "opentui-rs/crates/opentui-text" }
-opentui-syntax = { path = "opentui-rs/crates/opentui-syntax" }
+# Cortex TUI Framework crates
+cortex-tui-framework = { path = "cortex-tui-framework" }
+cortex-tui-core = { path = "cortex-tui-framework/crates/cortex-tui-core" }
+cortex-tui-buffer = { path = "cortex-tui-framework/crates/cortex-tui-buffer" }
+cortex-tui-terminal = { path = "cortex-tui-framework/crates/cortex-tui-terminal" }
+cortex-tui-layout = { path = "cortex-tui-framework/crates/cortex-tui-layout" }
+cortex-tui-widgets = { path = "cortex-tui-framework/crates/cortex-tui-widgets" }
+cortex-tui-input = { path = "cortex-tui-framework/crates/cortex-tui-input" }
+cortex-tui-text = { path = "cortex-tui-framework/crates/cortex-tui-text" }
+cortex-tui-syntax = { path = "cortex-tui-framework/crates/cortex-tui-syntax" }
 
 # CLI - Async & concurrency
 tokio-stream = "0.1"

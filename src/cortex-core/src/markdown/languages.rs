@@ -7,7 +7,7 @@
 //! - Helper functions for language detection
 
 use once_cell::sync::Lazy;
-use opentui_syntax::{Highlighter, LanguageConfig};
+use cortex_tui_syntax::{Highlighter, LanguageConfig};
 use std::sync::Arc;
 
 // ============================================================================
