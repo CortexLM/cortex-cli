@@ -5,7 +5,7 @@
 use clap::{Args, Parser, Subcommand};
 use std::path::PathBuf;
 
-use super::styles::{AFTER_HELP, BEFORE_HELP, categories, get_styles};
+use super::styles::{AFTER_HELP, BEFORE_HELP, HELP_TEMPLATE, categories, get_styles};
 use crate::acp_cmd::AcpCli;
 use crate::agent_cmd::AgentCli;
 use crate::alias_cmd::AliasCli;
@@ -115,7 +115,8 @@ pub enum ColorMode {
     subcommand_negates_reqs = true,
     override_usage = "cortex [OPTIONS] [PROMPT]\n       cortex [OPTIONS] <COMMAND> [ARGS]",
     before_help = BEFORE_HELP,
-    after_help = AFTER_HELP
+    after_help = AFTER_HELP,
+    help_template = HELP_TEMPLATE
 )]
 pub struct Cli {
     #[clap(flatten)]
@@ -229,9 +230,9 @@ pub struct InteractiveArgs {
 /// CLI subcommands.
 #[derive(Subcommand)]
 pub enum Commands {
-    /// Initialize AGENTS.md in the current directory.
-    Init(InitCommand),
-
+    // ========================================================================
+    // 🚀 Execution (order 1-9)
+    // ========================================================================
     /// Run Cortex non-interactively with advanced options
     #[command(visible_alias = "r", display_order = 1)]
     #[command(next_help_heading = categories::EXECUTION)]
@@ -242,6 +243,9 @@ pub enum Commands {
     #[command(next_help_heading = categories::EXECUTION)]
     Exec(ExecCli),
 
+    // ========================================================================
+    // 📋 Session Management (order 10-19)
+    // ========================================================================
     /// Resume a previous interactive session
     #[command(display_order = 10)]
     #[command(next_help_heading = categories::SESSION)]
@@ -267,6 +271,9 @@ pub enum Commands {
     #[command(next_help_heading = categories::SESSION)]
     Delete(DeleteCommand),
 
+    // ========================================================================
+    // 🔐 Authentication (order 20-29)
+    // ========================================================================
     /// Authenticate with Cortex API
     #[command(display_order = 20)]
     #[command(next_help_heading = categories::AUTH)]
@@ -282,6 +289,9 @@ pub enum Commands {
     #[command(next_help_heading = categories::AUTH)]
     Whoami,
 
+    // ========================================================================
+    // 🔌 Extensibility (order 30-39)
+    // ========================================================================
     /// Manage agents (list, create, show)
     #[command(display_order = 30)]
     #[command(next_help_heading = categories::EXTENSION)]
@@ -302,6 +312,9 @@ pub enum Commands {
     #[command(next_help_heading = categories::EXTENSION)]
     Acp(AcpCli),
 
+    // ========================================================================
+    // ⚙️ Configuration (order 40-49)
+    // ========================================================================
     /// Show or edit configuration
     #[command(display_order = 40)]
     #[command(next_help_heading = categories::CONFIG)]
@@ -317,6 +330,14 @@ pub enum Commands {
     #[command(next_help_heading = categories::CONFIG)]
     Features(FeaturesCommand),
 
+    /// Initialize AGENTS.md in the current directory
+    #[command(display_order = 43)]
+    #[command(next_help_heading = categories::CONFIG)]
+    Init(InitCommand),
+
+    // ========================================================================
+    // 🛠️ Utilities (order 50-59)
+    // ========================================================================
     /// GitHub integration (actions, workflows)
     #[command(visible_alias = "gh", display_order = 50)]
     #[command(next_help_heading = categories::UTILITIES)]
@@ -342,79 +363,88 @@ pub enum Commands {
     #[command(next_help_heading = categories::UTILITIES)]
     Completion(CompletionCommand),
 
-    /// Run commands within a Cortex-provided sandbox
-    #[command(visible_alias = "sb", display_order = 60)]
-    #[command(next_help_heading = categories::ADVANCED)]
-    Sandbox(SandboxArgs),
-
-    /// Run the HTTP API server (for desktop/web integration)
-    #[command(display_order = 61)]
-    #[command(next_help_heading = categories::ADVANCED)]
-    Serve(ServeCommand),
-
-    /// Discover Cortex servers on the local network
-    #[command(display_order = 62)]
-    #[command(next_help_heading = categories::ADVANCED)]
-    Servers(ServersCommand),
-
-    /// View prompt history from past sessions
-    #[command(display_order = 63)]
-    #[command(next_help_heading = categories::ADVANCED)]
-    History(HistoryCommand),
-
+    // ========================================================================
+    // 🔧 Maintenance (order 60-69)
+    // ========================================================================
     /// Check for and install updates
-    #[command(display_order = 70)]
-    #[command(next_help_heading = categories::ADVANCED)]
+    #[command(display_order = 60)]
+    #[command(next_help_heading = categories::MAINTENANCE)]
     Upgrade(UpgradeCli),
 
     /// Uninstall Cortex CLI
-    #[command(display_order = 71)]
-    #[command(next_help_heading = categories::ADVANCED)]
+    #[command(display_order = 61)]
+    #[command(next_help_heading = categories::MAINTENANCE)]
     Uninstall(UninstallCli),
 
-    /// Debug and diagnostic commands
-    #[command(display_order = 99)]
-    #[command(next_help_heading = categories::ADVANCED)]
-    Debug(DebugCli),
+    /// Data compaction and cleanup (logs, sessions, history)
+    #[command(visible_aliases = ["gc", "cleanup"], display_order = 62)]
+    #[command(next_help_heading = categories::MAINTENANCE)]
+    Compact(CompactCli),
 
-    /// Manage plugins
-    #[command(visible_alias = "plugins")]
-    Plugin(PluginCli),
+    /// Manage cache
+    #[command(display_order = 63)]
+    #[command(next_help_heading = categories::MAINTENANCE)]
+    Cache(CacheCli),
+
+    /// View application logs
+    #[command(display_order = 64)]
+    #[command(next_help_heading = categories::MAINTENANCE)]
+    Logs(LogsCli),
 
     /// Submit feedback and bug reports
-    #[command(visible_alias = "report")]
+    #[command(visible_alias = "report", display_order = 65)]
+    #[command(next_help_heading = categories::MAINTENANCE)]
     Feedback(FeedbackCli),
 
     /// Lock/protect sessions from deletion
-    #[command(visible_alias = "protect")]
+    #[command(visible_alias = "protect", display_order = 66)]
+    #[command(next_help_heading = categories::MAINTENANCE)]
     Lock(LockCli),
 
     /// Manage command aliases
-    #[command(visible_alias = "aliases")]
+    #[command(visible_alias = "aliases", display_order = 67)]
+    #[command(next_help_heading = categories::MAINTENANCE)]
     Alias(AliasCli),
 
-    /// Manage cache
-    Cache(CacheCli),
+    /// Manage plugins
+    #[command(visible_alias = "plugins", display_order = 68)]
+    #[command(next_help_heading = categories::MAINTENANCE)]
+    Plugin(PluginCli),
 
-    /// Data compaction and cleanup (logs, sessions, history)
-    #[command(visible_aliases = ["gc", "cleanup"])]
-    Compact(CompactCli),
-
-    /// View application logs
-    Logs(LogsCli),
+    // ========================================================================
+    // Hidden commands (internal/debug/advanced)
+    // ========================================================================
+    /// Debug and diagnostic commands
+    #[command(display_order = 99, hide = true)]
+    Debug(DebugCli),
 
     /// Start interactive shell/REPL mode
-    #[command(visible_aliases = ["interactive", "repl"])]
+    #[command(visible_aliases = ["interactive", "repl"], hide = true)]
     Shell(ShellCli),
 
+    /// Execute and manage task DAGs (dependency graphs)
+    #[command(visible_alias = "tasks", hide = true)]
+    Dag(DagCli),
+
+    /// Discover Cortex servers on the local network
+    #[command(hide = true)]
+    Servers(ServersCommand),
+
+    /// View prompt history from past sessions
+    #[command(hide = true)]
+    History(HistoryCommand),
+
     /// Manage workspace/project settings
-    #[command(visible_alias = "project")]
+    #[command(visible_alias = "project", hide = true)]
     Workspace(WorkspaceCli),
 
-    /// Execute and manage task DAGs (dependency graphs)
-    #[command(visible_alias = "tasks", display_order = 55)]
-    #[command(next_help_heading = categories::UTILITIES)]
-    Dag(DagCli),
+    /// Run commands within a Cortex-provided sandbox
+    #[command(visible_alias = "sb", hide = true)]
+    Sandbox(SandboxArgs),
+
+    /// Run the HTTP API server (for desktop/web integration)
+    #[command(hide = true)]
+    Serve(ServeCommand),
 }
 
 // ============================================================================
