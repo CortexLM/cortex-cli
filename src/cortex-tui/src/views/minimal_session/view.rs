@@ -630,7 +630,9 @@ impl<'a> Widget for MinimalSessionView<'a> {
         // 8. Key hints - only show when NOT in interactive mode
         if !self.app_state.is_interactive_mode() {
             let hints_area = Rect::new(area.x, next_y, area.width, hints_height);
-            let context = if is_task_running {
+            let context = if self.app_state.is_viewing_subagent() {
+                HintContext::SubagentView
+            } else if is_task_running {
                 HintContext::TaskRunning
             } else {
                 HintContext::Idle
@@ -642,6 +644,15 @@ impl<'a> Widget for MinimalSessionView<'a> {
                 hints = hints.with_thinking_budget(budget);
             }
             hints.render(hints_area, buf);
+
+            // Render "← Back to main (Esc)" hint when viewing a subagent
+            if self.app_state.is_viewing_subagent() {
+                crate::views::minimal_session::rendering::render_back_to_main_hint(
+                    hints_area,
+                    buf,
+                    &self.colors,
+                );
+            }
         }
     }
 }
