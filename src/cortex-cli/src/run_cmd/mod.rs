@@ -1,6 +1,6 @@
 //! Run command for non-interactive Cortex CLI execution.
 //!
-//! Provides a comprehensive run command similar to OpenCode's run functionality:
+//! Provides a comprehensive run command for batch execution:
 //! - `cortex run [message..]` - Execute with a message prompt
 //! - `--command` - Execute a predefined command
 //! - `--continue/-c` - Continue the last session

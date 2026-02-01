@@ -38,10 +38,6 @@ pub const MODEL_ALIASES: &[ModelAlias] = &[
         alias: "o3",
         model: "openai/o3",
     },
-    ModelAlias {
-        alias: "codex",
-        model: "openai/gpt-5.2-codex",
-    },
     // Google models
     ModelAlias {
         alias: "gemini",
@@ -103,7 +99,6 @@ mod tests {
         assert_eq!(resolve_model_alias("opus"), "anthropic/claude-opus-4.5");
         assert_eq!(resolve_model_alias("gpt4"), "openai/gpt-4o");
         assert_eq!(resolve_model_alias("haiku"), "anthropic/claude-haiku-4.5");
-        assert_eq!(resolve_model_alias("codex"), "openai/gpt-5.2-codex");
         assert_eq!(resolve_model_alias("r1"), "deepseek/deepseek-r1");
     }
 

@@ -1804,7 +1804,7 @@ export function useSearchEditor() {
     setIsOpen(true);
   };
 
-  const openCodeSearchFile = (filePath: string) => {
+  const openSearchFile = (filePath: string) => {
     setInitialQuery("");
     setInitialResults([]);
     setCodeSearchFilePath(filePath);
@@ -1832,7 +1832,7 @@ export function useSearchEditor() {
     initialResults,
     codeSearchFilePath,
     openSearchEditor,
-    openCodeSearchFile,
+    openSearchFile,
     closeSearchEditor,
     SearchEditorComponent: () => (
       <SearchEditor

@@ -81,7 +81,7 @@ impl SubagentType {
 
     /// Get the base system prompt for this subagent type (without task details).
     /// The task details should be sent as a user message, not in the system prompt.
-    /// This follows OpenCode's pattern where the task is a conversation, not configuration.
+    /// Tasks are conversational - passed as user messages rather than system configuration.
     pub fn base_system_prompt(&self) -> String {
         // Common planning instructions that all subagents must follow
         let planning_instructions = r#"
@@ -393,7 +393,7 @@ impl SubagentConfig {
     }
 
     /// Get effective timeout.
-    /// Returns None if no timeout is set (subagent runs until completion, like OpenCode).
+    /// Returns None if no timeout is set (subagent runs until completion).
     pub fn effective_timeout(&self) -> Option<Duration> {
         self.timeout
     }
@@ -420,7 +420,7 @@ impl SubagentConfig {
     }
 
     /// Build the user message containing the task.
-    /// This follows OpenCode's pattern of sending tasks as user messages.
+    /// Tasks are sent as user messages for conversational interaction.
     pub fn build_user_message(&self) -> String {
         let mut message = format!(
             "## Task\n{}\n\n## Instructions\n{}",

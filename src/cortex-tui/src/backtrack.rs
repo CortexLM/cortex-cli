@@ -1,7 +1,6 @@
 //! TUI Backtracking System
 //!
 //! Allows navigation through conversation history and rollback to previous states.
-//! Inspired by OpenAI Codex's app_backtrack.rs implementation.
 //!
 //! # Usage
 //!

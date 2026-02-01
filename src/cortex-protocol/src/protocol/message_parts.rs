@@ -16,7 +16,7 @@ use super::tokens::TokenUsage;
 // ============================================================
 
 /// Rich message part types supporting various content kinds.
-/// Based on OpenCode's message part system for comprehensive message representation.
+/// Provides comprehensive message representation for structured content.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum MessagePart {

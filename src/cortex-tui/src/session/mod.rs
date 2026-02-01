@@ -1,6 +1,6 @@
 //! Session management for Cortex TUI.
 //!
-//! This module provides local session storage and management, similar to OpenCode.
+//! This module provides local session storage and management.
 //! Sessions are stored in `~/.config/cortex/sessions/` with the following structure:
 //!
 //! ```text

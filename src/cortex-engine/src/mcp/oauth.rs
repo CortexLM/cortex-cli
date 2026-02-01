@@ -16,7 +16,7 @@ use tracing::{debug, info, warn};
 use crate::error::{CortexError, Result};
 use cortex_common::create_default_client;
 
-/// OAuth callback port - matches OpenCode's port for consistency.
+/// OAuth callback port for local redirect URI.
 pub const OAUTH_CALLBACK_PORT: u16 = 19876;
 
 /// OAuth callback path.

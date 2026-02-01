@@ -14,7 +14,7 @@ use super::core::{simplify_error_message, EventLoop};
 
 impl EventLoop {
     /// Spawns a subagent task (for Task tool).
-    /// Based on OpenCode's task.ts implementation.
+    /// Handles agent spawning, progress tracking, and result collection.
     pub(super) fn spawn_subagent(&mut self, tool_call_id: String, args: serde_json::Value) {
         tracing::info!("Spawning subagent for tool call: {}", tool_call_id);
 

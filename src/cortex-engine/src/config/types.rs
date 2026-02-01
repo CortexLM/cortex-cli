@@ -10,7 +10,7 @@ use crate::custom_command::CustomCommandConfig;
 use crate::plugin::{PluginConfigEntry, PluginSettings};
 
 /// Permission level for granular permission control.
-/// Follows OpenCode-style permission configuration.
+/// Supports three-tier allow/ask/deny permission model.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PermissionLevel {
@@ -34,7 +34,7 @@ impl std::fmt::Display for PermissionLevel {
 }
 
 /// Permission configuration structure.
-/// Supports OpenCode-style granular permission control.
+/// Supports granular permission control per operation type.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 pub struct PermissionConfig {
     /// Default permission level for edit operations.

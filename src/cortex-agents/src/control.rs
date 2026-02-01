@@ -1,7 +1,7 @@
 //! Agent control for multi-agent operations.
 //!
 //! Provides a control-plane interface for managing agent threads,
-//! inspired by OpenAI Codex's AgentControl system.
+//! handling spawning, lifecycle, and inter-agent communication.
 
 use crate::AgentInfo;
 use std::collections::HashMap;

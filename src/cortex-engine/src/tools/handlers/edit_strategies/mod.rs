@@ -1,8 +1,8 @@
 //! Edit replacement strategies for robust code editing.
 //!
-//! This module implements 8 cascading replacement strategies inspired by OpenCode's
-//! edit tool implementation. Each strategy tries progressively more flexible matching
-//! approaches to find and replace text in source code.
+//! This module implements 8 cascading replacement strategies for flexible text matching.
+//! Each strategy tries progressively more flexible matching approaches to find and
+//! replace text in source code.
 //!
 //! Strategies (in cascade order):
 //! 1. SimpleReplacer - Exact string match

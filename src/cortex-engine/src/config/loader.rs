@@ -2,7 +2,7 @@
 //!
 //! Supports multiple configuration formats:
 //! - TOML (`.toml`) - Primary format
-//! - JSON with comments (`.json`, `.jsonc`) - OpenCode-compatible format
+//! - JSON with comments (`.json`, `.jsonc`) - JSONC format
 
 use std::path::{Path, PathBuf};
 
@@ -694,7 +694,7 @@ model = "sync-model"
     #[test]
     fn test_parse_json_config() {
         let json_content = r#"{
-            // OpenCode-style config with comments
+            // JSON with comments (JSONC) config
             "model": "claude-3-opus",
             "model_provider": "anthropic"
         }"#;

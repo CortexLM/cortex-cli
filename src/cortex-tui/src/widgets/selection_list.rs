@@ -1,6 +1,6 @@
 //! Selection List Widget
 //!
-//! A reusable generic selection list component inspired by Codex's list_selection_view.
+//! A reusable generic selection list component.
 //! Supports navigation, shortcuts, search filtering, and various display modes.
 //!
 //! ## Usage

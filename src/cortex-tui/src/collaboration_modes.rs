@@ -5,8 +5,6 @@
 //! - **Code**: Default coding mode with full access
 //! - **Pair**: Interactive pair programming mode
 //! - **Execute**: Direct execution mode
-//!
-//! Inspired by OpenAI Codex's collaboration_modes.rs.
 
 use serde::{Deserialize, Serialize};
 

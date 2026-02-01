@@ -248,7 +248,7 @@ impl SubagentExecutor {
         };
 
         // Build system prompt - use base prompt WITHOUT task details
-        // Task details will be sent as user message (OpenCode pattern)
+        // Task details will be sent as user message
         let system_prompt = if let Some(ref agent) = custom_agent {
             // Use the custom agent's base system prompt
             agent.system_prompt.clone()
@@ -257,7 +257,7 @@ impl SubagentExecutor {
         };
 
         // Build user message containing the task
-        // This follows OpenCode's pattern where the task is a conversation, not system config
+        // Tasks are conversational - sent as user messages rather than system config
         let user_task_message = if let Some(ref _agent) = custom_agent {
             // For custom agents, format task with context
             let mut message = format!(
@@ -425,7 +425,7 @@ impl SubagentExecutor {
             config.working_dir.clone(),
         );
 
-        // Execute with optional timeout (like OpenCode, no timeout by default)
+        // Execute with optional timeout (no timeout by default)
         let mut turn_result = if let Some(timeout_duration) = config.effective_timeout() {
             // With timeout
             match timeout(timeout_duration, orchestrator.process_turn(&mut turn_ctx)).await {
@@ -437,7 +437,7 @@ impl SubagentExecutor {
                 }
             }
         } else {
-            // No timeout - run until completion (like OpenCode)
+            // No timeout - run until completion
             orchestrator.process_turn(&mut turn_ctx).await
         };
 
@@ -708,7 +708,7 @@ pub struct SubagentTypeInfo {
 
 /// Extract file path from tool output.
 /// Prompt used to request an explicit summary from a subagent when none was provided.
-/// This follows the Codex pattern of ensuring structured output from agents.
+/// Ensures structured output from agents for orchestrator consumption.
 const SUMMARY_REQUEST_PROMPT: &str = r#"You have completed your work but did not provide a summary. Please provide a final summary NOW using EXACTLY this format:
 
 ## Summary for Orchestrator

@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 pub struct WritableRoot {
     /// The writable root path.
     pub root: PathBuf,
-    /// Subpaths that should remain read-only (e.g., .git, .codex).
+    /// Subpaths that should remain read-only (e.g., .git, .cortex).
     pub read_only_subpaths: Vec<PathBuf>,
 }
 
@@ -24,9 +24,9 @@ impl WritableRoot {
         }
     }
 
-    /// Create a writable root with standard protected subpaths (.git, .codex, .cortex).
+    /// Create a writable root with standard protected subpaths (.git, .cortex).
     pub fn with_standard_protections(root: PathBuf) -> Self {
-        let read_only_subpaths = vec![root.join(".git"), root.join(".codex"), root.join(".cortex")];
+        let read_only_subpaths = vec![root.join(".git"), root.join(".cortex")];
         Self {
             root,
             read_only_subpaths,
@@ -212,7 +212,6 @@ impl ProtectedPaths {
         Self {
             read_only: vec![
                 workspace.join(".git"),
-                workspace.join(".codex"),
                 workspace.join(".cortex"),
             ],
             denied: vec![
@@ -253,7 +252,7 @@ mod tests {
 
         assert!(root.is_path_writable(Path::new("/workspace/src/main.rs")));
         assert!(!root.is_path_writable(Path::new("/workspace/.git/config")));
-        assert!(!root.is_path_writable(Path::new("/workspace/.codex/state")));
+        assert!(!root.is_path_writable(Path::new("/workspace/.cortex/state")));
         assert!(!root.is_path_writable(Path::new("/other/file.txt")));
     }
 

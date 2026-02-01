@@ -69,7 +69,7 @@ members = [
     "src/cortex-skills",
     "src/cortex-prompt-harness",
     
-    # CLI - Features (Phase 3 - Codex-inspired)
+    # CLI - Features (Phase 3)
     "src/cortex-collab",
     "src/cortex-network-proxy",
     "src/cortex-shell-snapshot",
@@ -228,7 +228,7 @@ cortex-ollama = { path = "src/cortex-ollama" }
 cortex-skills = { path = "src/cortex-skills" }
 cortex-prompt-harness = { path = "src/cortex-prompt-harness" }
 
-# Phase 3 - Codex-inspired crates
+# Phase 3 crates
 cortex-collab = { path = "src/cortex-collab" }
 cortex-network-proxy = { path = "src/cortex-network-proxy" }
 cortex-shell-snapshot = { path = "src/cortex-shell-snapshot" }

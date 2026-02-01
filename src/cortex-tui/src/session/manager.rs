@@ -278,7 +278,7 @@ impl CortexSession {
 
     /// Converts messages to API format for completion requests.
     /// Filters out messages with empty content (except assistant with tool_calls).
-    /// This follows the OpenCode approach of filtering empty messages before sending to providers.
+    /// Empty messages are filtered to avoid sending invalid requests to providers.
     pub fn messages_for_api(&self) -> Vec<Message> {
         self.messages
             .iter()

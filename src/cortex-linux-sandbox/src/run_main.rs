@@ -101,7 +101,6 @@ pub fn run_main() -> ! {
             root: args.sandbox_policy_cwd.clone(),
             read_only_subpaths: vec![
                 args.sandbox_policy_cwd.join(".git"),
-                args.sandbox_policy_cwd.join(".codex"),
                 args.sandbox_policy_cwd.join(".cortex"),
             ],
         }]
