@@ -367,6 +367,13 @@ impl EventLoop {
 
     /// Handle ESC key with double-tap to quit
     fn handle_esc(&mut self, terminal: &mut CortexTerminal) -> Result<()> {
+        // Priority 1: If viewing a subagent conversation, return to main conversation
+        if self.app_state.is_viewing_subagent() {
+            self.app_state.return_to_main_conversation();
+            self.render(terminal)?;
+            return Ok(());
+        }
+
         // Check if app is idle (nothing active that ESC should cancel)
         let is_idle = !self.app_state.streaming.is_streaming
             && self.app_state.pending_approval.is_none()

@@ -182,54 +182,74 @@ pub fn format_tool_summary(name: &str, args: &Value) -> String {
 
 /// Format a result summary based on tool name and output
 ///
-/// Returns a short summary like "Read 450 lines" or "Error: file not found"
+/// Returns a short summary like "↳ Read 450 lines" or "↳ Error: file not found"
+/// Uses '↳' prefix consistently across all tools for visual consistency.
 pub fn format_result_summary(name: &str, output: &str, success: bool) -> String {
     if !success {
         // Extract first line of error, truncated
         let first_line = output.lines().next().unwrap_or("unknown error");
         let truncated = truncate_str(first_line, 50);
-        return format!("Error: {truncated}");
+        return format!("↳ Error: {truncated}");
     }
 
     match name.to_lowercase().as_str() {
         "read" => {
             let line_count = output.lines().count();
-            format!("Read {line_count} lines")
+            format!("↳ Read {line_count} lines")
         }
-        "edit" => "Applied edit".to_string(),
+        "edit" | "multiedit" => "↳ Applied edit".to_string(),
+        "create" => "↳ File created".to_string(),
         "execute" | "bash" => {
             let line_count = output.lines().count();
             if line_count == 0 {
-                "Completed".to_string()
+                "↳ Completed".to_string()
             } else if line_count == 1 {
-                truncate_str(output.trim(), 60)
+                format!("↳ {}", truncate_str(output.trim(), 60))
             } else {
-                format!("{line_count} lines of output")
+                format!("↳ {line_count} lines of output")
             }
         }
         "glob" => {
             let file_count = output.lines().count();
             match file_count {
-                0 => "No matches".to_string(),
-                1 => "1 file".to_string(),
-                n => format!("{n} files"),
+                0 => "↳ No matches".to_string(),
+                1 => "↳ Found 1 file".to_string(),
+                n => format!("↳ Found {n} files"),
             }
         }
-        "websearch" | "codesearch" => {
+        "grep" => {
+            let match_count = output.lines().count();
+            match match_count {
+                0 => "↳ No matches".to_string(),
+                1 => "↳ Found 1 match".to_string(),
+                n => format!("↳ Found {n} matches"),
+            }
+        }
+        "ls" => {
+            let item_count = output.lines().count();
+            match item_count {
+                0 => "↳ Empty directory".to_string(),
+                1 => "↳ Listed 1 item".to_string(),
+                n => format!("↳ Listed {n} items"),
+            }
+        }
+        "websearch" | "codesearch" | "fetchurl" => {
             let char_count = output.len();
             if char_count > 1000 {
-                format!("Retrieved ~{} chars", char_count)
+                format!("↳ Retrieved ~{} chars", char_count)
             } else {
-                "Retrieved results".to_string()
+                "↳ Retrieved results".to_string()
             }
         }
-        "write" => "File written".to_string(),
+        "write" => "↳ File written".to_string(),
+        "todowrite" => "↳ Todos updated".to_string(),
+        "task" => "↳ Task completed".to_string(),
         _ => {
             let line_count = output.lines().count();
             if line_count == 0 {
-                "Completed".to_string()
+                "↳ Completed".to_string()
             } else {
-                format!("{line_count} lines")
+                format!("↳ {line_count} items")
             }
         }
     }
@@ -376,21 +396,49 @@ mod tests {
     fn test_format_result_summary_read() {
         let output = "line1\nline2\nline3\nline4\nline5";
         let summary = format_result_summary("read", output, true);
-        assert_eq!(summary, "Read 5 lines");
+        assert_eq!(summary, "↳ Read 5 lines");
     }
 
     #[test]
     fn test_format_result_summary_error() {
         let output = "file not found";
         let summary = format_result_summary("read", output, false);
-        assert_eq!(summary, "Error: file not found");
+        assert_eq!(summary, "↳ Error: file not found");
     }
 
     #[test]
     fn test_format_result_summary_glob() {
         let output = "file1.rs\nfile2.rs\nfile3.rs";
         let summary = format_result_summary("glob", output, true);
-        assert_eq!(summary, "3 files");
+        assert_eq!(summary, "↳ Found 3 files");
+    }
+
+    #[test]
+    fn test_format_result_summary_ls() {
+        let output = "file1.rs\nfile2.rs\ndir1";
+        let summary = format_result_summary("ls", output, true);
+        assert_eq!(summary, "↳ Listed 3 items");
+    }
+
+    #[test]
+    fn test_format_result_summary_grep() {
+        let output = "match1\nmatch2";
+        let summary = format_result_summary("grep", output, true);
+        assert_eq!(summary, "↳ Found 2 matches");
+    }
+
+    #[test]
+    fn test_format_result_summary_execute_multiline() {
+        let output = "line1\nline2\nline3";
+        let summary = format_result_summary("execute", output, true);
+        assert_eq!(summary, "↳ 3 lines of output");
+    }
+
+    #[test]
+    fn test_format_result_summary_default() {
+        let output = "item1\nitem2\nitem3\nitem4";
+        let summary = format_result_summary("unknown_tool", output, true);
+        assert_eq!(summary, "↳ 4 items");
     }
 
     #[test]

@@ -30,6 +30,8 @@ pub enum HintContext {
     Approval,
     /// Selection list is focused
     Selection,
+    /// Viewing a subagent's conversation
+    SubagentView,
 }
 
 impl HintContext {
@@ -52,6 +54,10 @@ impl HintContext {
                 ("Enter", "select"),
                 ("Esc", "close"),
                 ("/", "filter"),
+            ],
+            HintContext::SubagentView => vec![
+                ("Esc", "back to main"),
+                ("↑/↓", "scroll"),
             ],
         }
     }
