@@ -19,7 +19,6 @@ toml = { workspace = true }
 
 # Error handling
 thiserror = { workspace = true }
-anyhow = { workspace = true }
 
 # Logging
 tracing = { workspace = true }
@@ -32,12 +31,9 @@ dirs = { workspace = true }
 uuid = { workspace = true }
 chrono = { workspace = true }
 semver = "1.0"
-sha2 = { workspace = true }
-hex = { workspace = true }
 
 # WASM Runtime
 wasmtime = { version = "29", features = ["async", "component-model"] }
-wasmtime-wasi = { version = "29" }
 
 # HTTP client for plugin network access
 reqwest = { workspace = true }
@@ -45,12 +41,7 @@ reqwest = { workspace = true }
 # URL parsing
 url = { workspace = true }
 
-# File watching for hot-reload
-notify = { workspace = true }
 
-# Concurrent data structures
-dashmap = { workspace = true }
-parking_lot = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }

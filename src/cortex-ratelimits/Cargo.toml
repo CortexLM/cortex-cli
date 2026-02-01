@@ -5,8 +5,6 @@ edition = "2021"
 description = "Rate limits display for Cortex CLI"
 
 [dependencies]
-tokio = { version = "1", features = ["full"] }
+tokio = { workspace = true }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tracing = "0.1"
 chrono = { version = "0.4", features = ["serde"] }

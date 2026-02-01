@@ -23,15 +23,12 @@ cortex-protocol = { path = "../cortex-protocol" }
 cortex-common = { path = "../cortex-common" }
 
 # Web framework
-axum = { version = "0.7", features = ["ws", "multipart", "macros"] }
-axum-extra = { version = "0.9", features = ["typed-header"] }
-tower = { version = "0.4", features = ["full"] }
-tower-http = { version = "0.5", features = ["cors", "trace", "compression-gzip", "limit", "request-id"] }
+axum = { workspace = true }
+tower-http = { workspace = true }
 
 # Async
 tokio = { workspace = true, features = ["full"] }
 tokio-stream = { workspace = true }
-async-trait = { workspace = true }
 futures = { workspace = true }
 async-stream = { workspace = true }
 async-channel = { workspace = true }
@@ -58,18 +55,12 @@ clap = { workspace = true }
 # Utilities
 uuid = { workspace = true }
 chrono = { workspace = true }
-url = { workspace = true }
-bytes = { workspace = true }
 base64 = { workspace = true }
 dirs = "5"
 fs2 = "0.4"  # File locking for concurrent access
 
 # Authentication
 jsonwebtoken = "9"
-argon2 = "0.5"
-
-# Rate limiting
-governor = "0.6"
 
 # File watching
 notify = "6"

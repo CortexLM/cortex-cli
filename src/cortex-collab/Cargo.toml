@@ -18,26 +18,12 @@ tokio = { workspace = true }
 
 # Serialization
 serde = { workspace = true }
-serde_json = { workspace = true }
 
 # Error handling
-anyhow = { workspace = true }
 thiserror = { workspace = true }
-
-# Async traits
-async-trait = { workspace = true }
-
-# Logging
-tracing = { workspace = true }
 
 # Utilities
 uuid = { workspace = true }
-
-# Channels
-tokio-stream = { workspace = true }
-
-# Internal crates
-cortex-agents = { workspace = true }
 
 [dev-dependencies]
 tokio-test = { workspace = true }

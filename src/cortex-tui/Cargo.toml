@@ -20,10 +20,8 @@ cortex-tui-capture = { path = "../cortex-tui-capture" }
 # Cortex business logic
 cortex-engine = { workspace = true }
 cortex-protocol = { workspace = true }
-cortex-storage = { workspace = true }
 cortex-common = { workspace = true }
 cortex-login = { workspace = true }
-cortex-commands = { workspace = true }
 cortex-agents = { workspace = true }
 
 # TUI framework

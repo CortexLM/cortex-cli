@@ -5,8 +5,6 @@ edition = "2021"
 description = "Code review functionality for Cortex CLI"
 
 [dependencies]
-tokio = { version = "1", features = ["full", "process"] }
+tokio = { workspace = true, features = ["process"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tracing = "0.1"
 thiserror = "1"

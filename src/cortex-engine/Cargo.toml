@@ -51,11 +51,9 @@ async-stream = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 toml = { workspace = true }
-toml_edit = { workspace = true }
 
 # HTTP
 reqwest = { workspace = true, features = ["multipart"] }
-futures-util = "0.3"
 eventsource-stream = { workspace = true }
 url = { workspace = true }
 
@@ -67,8 +65,6 @@ thiserror = { workspace = true }
 tracing = { workspace = true }
 
 # Parsing
-tree-sitter = { workspace = true }
-tree-sitter-bash = { workspace = true }
 regex = { workspace = true }
 shlex = { workspace = true }
 
@@ -80,21 +76,15 @@ dunce = { workspace = true }
 which = { workspace = true }
 similar = { workspace = true }
 once_cell = { workspace = true }
-indexmap = { workspace = true }
 base64 = { workspace = true }
 sha2 = { workspace = true }
-hmac = "0.12"
-hex = "0.4"
 tempfile = { workspace = true }
-bytes = { workspace = true }
 rand = "0.8"
 urlencoding = "2.1"
 serde_yaml = "0.9"
 num_cpus = "1.16"
-notify = "6.1"
 glob = "0.3"
 walkdir = "2.5"
-ignore = "0.4"
 
 # Security - credential encryption
 # Note: keyring with linux-native is platform-specific, moved to target dependencies
