@@ -516,6 +516,9 @@ impl EventLoop {
                     "sandbox" => {
                         self.app_state.sandbox_mode = !self.app_state.sandbox_mode;
                     }
+                    "sound" => {
+                        self.app_state.sound_enabled = !self.app_state.sound_enabled;
+                    }
                     _ => {}
                 };
                 self.reopen_settings_menu();

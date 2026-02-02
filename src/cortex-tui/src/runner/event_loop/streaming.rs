@@ -429,6 +429,9 @@ impl EventLoop {
         } else {
             tracing::info!("Tools still running, will continue when they complete");
         }
+
+        // Play completion sound notification
+        crate::sound::play_response_complete(self.app_state.sound_enabled);
     }
 
     /// Handle stream error

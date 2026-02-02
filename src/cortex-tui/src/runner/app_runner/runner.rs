@@ -319,6 +319,10 @@ impl AppRunner {
     ///
     /// The TUI should appear almost instantly after trust verification and auth check.
     async fn run_direct_provider(self) -> Result<AppExitInfo> {
+        // Initialize sound system early for audio notifications
+        // This spawns a background thread for audio playback
+        crate::sound::init();
+
         // Trust verification before anything else
         let workspace = std::env::current_dir()?;
         if !is_workspace_trusted(&workspace) {
@@ -771,6 +775,10 @@ impl AppRunner {
 
     /// Run using legacy SessionBridge mode.
     async fn run_legacy_bridge(self) -> Result<AppExitInfo> {
+        // Initialize sound system early for audio notifications
+        // This spawns a background thread for audio playback
+        crate::sound::init();
+
         // Initialize terminal
         let mut terminal = CortexTerminal::with_options(self.terminal_options)?;
         terminal.set_title("Cortex")?;
