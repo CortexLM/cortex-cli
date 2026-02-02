@@ -115,11 +115,51 @@ pub use clipboard_hooks::{
 
 // UI rendering hooks
 mod ui_hooks;
-pub use ui_hooks::{UiComponent, UiRenderHook, UiRenderInput, UiRenderOutput, UiWidget};
+pub use ui_hooks::{
+    // Core UI types
+    UiComponent, UiRegion, UiRenderHook, UiRenderInput, UiRenderOutput, UiWidget,
+    // Style types
+    BorderStyle, Color, TextStyle, WidgetConstraints, WidgetSize, WidgetStyle,
+    // Theme types
+    ThemeColors, ThemeOverride, ThemeOverrideHook, ThemeOverrideInput, ThemeOverrideOutput,
+    // Widget registration
+    WidgetRegisterHook, WidgetRegisterInput, WidgetRegisterOutput,
+    // Keyboard bindings
+    KeyBinding, KeyBindingHook, KeyBindingInput, KeyBindingOutput, KeyBindingResult, KeyModifier,
+    // Layout customization
+    LayoutConfig, LayoutCustomizeHook, LayoutCustomizeInput, LayoutCustomizeOutput,
+    LayoutDirection, LayoutPanel,
+    // Modal injection
+    ModalDefinition, ModalInjectHook, ModalInjectInput, ModalInjectOutput, ModalLayer,
+    // Toast notifications
+    ToastDefinition, ToastLevel, ToastShowHook, ToastShowInput, ToastShowOutput,
+};
 
 // Focus change hooks
 mod focus_hooks;
 pub use focus_hooks::{FocusAction, FocusChangeHook, FocusChangeInput, FocusChangeOutput};
+
+// TUI event hooks
+mod tui_events;
+pub use tui_events::{
+    AnimationFrameHook, AnimationFrameInput, AnimationFrameOutput,
+    CustomEventEmitHook, CustomEventEmitInput, CustomEventEmitOutput,
+    EventInterceptHook, EventInterceptInput, EventInterceptOutput, InterceptMode,
+    MouseButton, MouseEventType, ScrollDirection, TuiEvent, TuiEventDispatchHook,
+    TuiEventDispatchInput, TuiEventDispatchOutput, TuiEventFilter, TuiEventSubscribeHook,
+    TuiEventSubscribeInput, TuiEventSubscribeOutput,
+};
+
+// Completion hooks
+mod completion_hooks;
+pub use completion_hooks::{
+    ArgumentCompletionHook, ArgumentCompletionInput, ArgumentCompletionOutput, ArgumentDefinition,
+    CompletionContext, CompletionItem, CompletionKind, CompletionProvider,
+    CompletionProviderRegisterHook, CompletionProviderRegisterInput,
+    CompletionProviderRegisterOutput, CompletionRequestHook, CompletionRequestInput,
+    CompletionRequestOutput, CompletionResolveHook, CompletionResolveInput,
+    CompletionResolveOutput,
+};
 
 // Hook registry
 mod registry;

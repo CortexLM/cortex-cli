@@ -386,6 +386,30 @@ pub enum HookType {
     // ========== UI Hooks ==========
     /// UI render customization
     UiRender,
+    /// Widget registration
+    WidgetRegister,
+    /// Keyboard binding registration
+    KeyBinding,
+    /// Theme override
+    ThemeOverride,
+    /// Layout customization
+    LayoutCustomize,
+    /// Modal injection
+    ModalInject,
+    /// Toast notification
+    ToastShow,
+
+    // ========== TUI Event Hooks ==========
+    /// TUI event subscription
+    TuiEventSubscribe,
+    /// TUI event dispatch
+    TuiEventDispatch,
+    /// Custom event emission
+    CustomEventEmit,
+    /// Event interception
+    EventIntercept,
+    /// Animation frame callback
+    AnimationFrame,
 
     // ========== Focus Hooks ==========
     /// Focus change (gained/lost)
@@ -431,6 +455,18 @@ impl std::fmt::Display for HookType {
             Self::ClipboardPaste => write!(f, "clipboard.paste"),
             // UI hooks
             Self::UiRender => write!(f, "ui.render"),
+            Self::WidgetRegister => write!(f, "ui.widget.register"),
+            Self::KeyBinding => write!(f, "ui.key.binding"),
+            Self::ThemeOverride => write!(f, "ui.theme.override"),
+            Self::LayoutCustomize => write!(f, "ui.layout.customize"),
+            Self::ModalInject => write!(f, "ui.modal.inject"),
+            Self::ToastShow => write!(f, "ui.toast.show"),
+            // TUI event hooks
+            Self::TuiEventSubscribe => write!(f, "tui.event.subscribe"),
+            Self::TuiEventDispatch => write!(f, "tui.event.dispatch"),
+            Self::CustomEventEmit => write!(f, "tui.event.custom"),
+            Self::EventIntercept => write!(f, "tui.event.intercept"),
+            Self::AnimationFrame => write!(f, "tui.animation.frame"),
             // Focus hooks
             Self::FocusChange => write!(f, "focus.change"),
         }

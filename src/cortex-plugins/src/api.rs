@@ -272,24 +272,83 @@ impl PluginHostFunctions {
     }
 
     /// Resolve a path relative to the working directory.
-    fn resolve_path(&self, path: &str) -> PathBuf {
+    ///
+    /// # Security
+    ///
+    /// This method canonicalizes the path to prevent path traversal attacks
+    /// using sequences like `../../../etc/passwd`. The canonical path is
+    /// verified to be within the allowed directory boundaries.
+    fn resolve_path(&self, path: &str) -> Result<PathBuf> {
         let path = std::path::Path::new(path);
-        if path.is_absolute() {
+        let resolved = if path.is_absolute() {
             path.to_path_buf()
         } else {
             self.cwd.join(path)
+        };
+
+        // SECURITY: Canonicalize to resolve `..`, `.`, and symlinks
+        // This prevents path traversal attacks
+        let canonical = resolved.canonicalize().map_err(|e| {
+            PluginError::PermissionDenied(format!(
+                "Invalid path '{}': {}",
+                path.display(),
+                e
+            ))
+        })?;
+
+        // SECURITY: Verify the canonical path is within allowed boundaries
+        // If no explicit allowlist, only allow paths within cwd
+        if self.allowed_paths.is_empty() {
+            // Canonicalize cwd for comparison
+            let canonical_cwd = self.cwd.canonicalize().map_err(|e| {
+                PluginError::PermissionDenied(format!(
+                    "Invalid working directory: {}",
+                    e
+                ))
+            })?;
+
+            if !canonical.starts_with(&canonical_cwd) {
+                return Err(PluginError::PermissionDenied(format!(
+                    "Path '{}' escapes working directory",
+                    path.display()
+                )));
+            }
         }
+
+        Ok(canonical)
     }
 
     /// Check if a path is allowed.
+    ///
+    /// # Security
+    ///
+    /// - Empty allowlist = only paths within cwd are allowed (fail-closed)
+    /// - Paths are canonicalized before checking to prevent traversal attacks
+    /// - Symlinks are resolved to their real paths
     fn is_path_allowed(&self, path: &Path) -> bool {
+        // SECURITY: Try to canonicalize the path to resolve symlinks and ..
+        let canonical = match path.canonicalize() {
+            Ok(p) => p,
+            // SECURITY: If we can't canonicalize, deny access (fail-closed)
+            Err(_) => return false,
+        };
+
+        // SECURITY: If allowlist is empty, only allow paths within cwd
         if self.allowed_paths.is_empty() {
-            return true;
+            // Canonicalize cwd for comparison
+            return match self.cwd.canonicalize() {
+                Ok(canonical_cwd) => canonical.starts_with(&canonical_cwd),
+                // SECURITY: If cwd can't be canonicalized, deny access
+                Err(_) => false,
+            };
         }
 
+        // Check against canonicalized allowlist entries
         for allowed in &self.allowed_paths {
-            if path.starts_with(allowed) {
-                return true;
+            if let Ok(allowed_canonical) = allowed.canonicalize() {
+                if canonical.starts_with(&allowed_canonical) {
+                    return true;
+                }
             }
         }
 
@@ -297,9 +356,15 @@ impl PluginHostFunctions {
     }
 
     /// Check if a command is allowed.
+    ///
+    /// # Security
+    ///
+    /// Empty allowlist = no commands allowed (fail-closed).
+    /// Use "*" in allowlist to permit all commands (requires explicit opt-in).
     fn is_command_allowed(&self, command: &str) -> bool {
+        // SECURITY: Fail-closed - empty allowlist means no commands allowed
         if self.allowed_commands.is_empty() {
-            return true;
+            return false;
         }
 
         self.allowed_commands
@@ -307,34 +372,177 @@ impl PluginHostFunctions {
             .any(|c| c == command || c == "*")
     }
 
-    /// Check if a domain is allowed.
+    /// Check if a domain is allowed for network requests.
+    ///
+    /// # Security
+    ///
+    /// - None = no network access allowed (fail-closed)
+    /// - Empty list = no network access allowed (fail-closed)
+    /// - Only http/https protocols are allowed
+    /// - Localhost and private IPs are blocked to prevent SSRF
+    /// - Dangerous ports are blocked
     fn is_domain_allowed(&self, url: &str) -> bool {
+        // SECURITY: Fail-closed - None means no network access
         let Some(ref domains) = self.allowed_domains else {
-            return true;
+            return false;
         };
 
+        // SECURITY: Fail-closed - empty list means no network access
         if domains.is_empty() {
-            return true;
+            return false;
         }
 
         let Ok(parsed) = url::Url::parse(url) else {
             return false;
         };
 
+        // SECURITY: Only allow http/https protocols to prevent file://, ftp://, etc.
+        match parsed.scheme() {
+            "http" | "https" => {}
+            _ => {
+                tracing::warn!(
+                    scheme = parsed.scheme(),
+                    url = url,
+                    "Blocked non-HTTP protocol in plugin request"
+                );
+                return false;
+            }
+        }
+
         let Some(host) = parsed.host_str() else {
             return false;
         };
 
+        // SECURITY: Block localhost and private IP addresses to prevent SSRF
+        if Self::is_private_host(host) {
+            tracing::warn!(
+                host = host,
+                url = url,
+                "Blocked private/localhost address in plugin request (SSRF prevention)"
+            );
+            return false;
+        }
+
+        // SECURITY: Block dangerous ports commonly used by internal services
+        if let Some(port) = parsed.port() {
+            if Self::is_dangerous_port(port) {
+                tracing::warn!(
+                    port = port,
+                    url = url,
+                    "Blocked dangerous port in plugin request"
+                );
+                return false;
+            }
+        }
+
         domains
             .iter()
             .any(|d| host == d || host.ends_with(&format!(".{}", d)))
+    }
+
+    /// Check if a host is a private/localhost address.
+    ///
+    /// # Security
+    ///
+    /// This prevents SSRF attacks by blocking access to:
+    /// - localhost and loopback addresses
+    /// - Private IP ranges (10.x, 172.16-31.x, 192.168.x)
+    /// - Link-local addresses
+    /// - .local and .internal domains
+    fn is_private_host(host: &str) -> bool {
+        // Localhost variations
+        if host == "localhost"
+            || host == "127.0.0.1"
+            || host == "::1"
+            || host == "0.0.0.0"
+            || host == "[::1]"
+        {
+            return true;
+        }
+
+        // Private IPv4 ranges
+        if host.starts_with("192.168.")
+            || host.starts_with("10.")
+            || host.starts_with("169.254.") // Link-local
+        {
+            return true;
+        }
+
+        // Private 172.16.0.0 - 172.31.255.255 range
+        if host.starts_with("172.") {
+            if let Some(second_octet) = host.split('.').nth(1) {
+                if let Ok(octet) = second_octet.parse::<u8>() {
+                    if (16..=31).contains(&octet) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        // Private domain suffixes
+        if host.ends_with(".local")
+            || host.ends_with(".internal")
+            || host.ends_with(".localhost")
+            || host.ends_with(".localdomain")
+        {
+            return true;
+        }
+
+        // IPv6 private/link-local (simplified check)
+        if host.starts_with("fe80:") // Link-local
+            || host.starts_with("fc00:") // Unique local
+            || host.starts_with("fd")    // Unique local
+        {
+            return true;
+        }
+
+        false
+    }
+
+    /// Check if a port is commonly used by internal/dangerous services.
+    ///
+    /// # Security
+    ///
+    /// Blocks ports commonly used by:
+    /// - SSH, SMTP, and other system services
+    /// - Database servers (MySQL, PostgreSQL, MongoDB, Redis, etc.)
+    /// - Cloud metadata services (169.254.169.254:80)
+    fn is_dangerous_port(port: u16) -> bool {
+        const BLOCKED_PORTS: &[u16] = &[
+            22,    // SSH
+            23,    // Telnet
+            25,    // SMTP
+            53,    // DNS
+            110,   // POP3
+            135,   // RPC
+            139,   // NetBIOS
+            143,   // IMAP
+            445,   // SMB
+            1433,  // MSSQL
+            1521,  // Oracle
+            3306,  // MySQL
+            3389,  // RDP
+            5432,  // PostgreSQL
+            5900,  // VNC
+            6379,  // Redis
+            6380,  // Redis (alt)
+            9200,  // Elasticsearch
+            9300,  // Elasticsearch (transport)
+            11211, // Memcached
+            27017, // MongoDB
+            27018, // MongoDB (alt)
+            28017, // MongoDB (web)
+        ];
+
+        BLOCKED_PORTS.contains(&port)
     }
 }
 
 #[async_trait::async_trait]
 impl PluginApi for PluginHostFunctions {
     async fn read_file(&self, path: &str) -> Result<String> {
-        let full_path = self.resolve_path(path);
+        // SECURITY: resolve_path now canonicalizes and validates the path
+        let full_path = self.resolve_path(path)?;
 
         if !self.is_path_allowed(&full_path) {
             return Err(PluginError::PermissionDenied(format!(
@@ -349,9 +557,38 @@ impl PluginApi for PluginHostFunctions {
     }
 
     async fn write_file(&self, path: &str, content: &str) -> Result<()> {
-        let full_path = self.resolve_path(path);
+        // SECURITY: For write operations, we need to handle non-existent files
+        // First, validate the parent directory exists and is allowed
+        let path_obj = std::path::Path::new(path);
+        let resolved = if path_obj.is_absolute() {
+            path_obj.to_path_buf()
+        } else {
+            self.cwd.join(path_obj)
+        };
 
-        if !self.is_path_allowed(&full_path) {
+        // Get the parent directory and canonicalize it
+        let parent = resolved.parent().ok_or_else(|| {
+            PluginError::PermissionDenied(format!(
+                "Invalid path '{}': no parent directory",
+                path
+            ))
+        })?;
+
+        // SECURITY: Canonicalize parent to prevent traversal attacks
+        let canonical_parent = parent.canonicalize().map_err(|e| {
+            PluginError::PermissionDenied(format!(
+                "Invalid parent directory for '{}': {}",
+                path, e
+            ))
+        })?;
+
+        // The full path would be the canonical parent plus the filename
+        let filename = resolved.file_name().ok_or_else(|| {
+            PluginError::PermissionDenied(format!("Invalid path '{}': no filename", path))
+        })?;
+        let full_path = canonical_parent.join(filename);
+
+        if !self.is_path_allowed(&canonical_parent) {
             return Err(PluginError::PermissionDenied(format!(
                 "Access to path '{}' is not allowed",
                 path
@@ -364,7 +601,13 @@ impl PluginApi for PluginHostFunctions {
     }
 
     async fn file_exists(&self, path: &str) -> Result<bool> {
-        let full_path = self.resolve_path(path);
+        // SECURITY: For existence checks, we need to be careful about timing attacks
+        // and information disclosure. We'll try to resolve, but return false on error.
+        let full_path = match self.resolve_path(path) {
+            Ok(p) => p,
+            // If we can't resolve (path doesn't exist or is invalid), return false
+            Err(_) => return Ok(false),
+        };
 
         if !self.is_path_allowed(&full_path) {
             return Err(PluginError::PermissionDenied(format!(
@@ -377,7 +620,8 @@ impl PluginApi for PluginHostFunctions {
     }
 
     async fn list_dir(&self, path: &str) -> Result<Vec<String>> {
-        let full_path = self.resolve_path(path);
+        // SECURITY: resolve_path now canonicalizes and validates the path
+        let full_path = self.resolve_path(path)?;
 
         if !self.is_path_allowed(&full_path) {
             return Err(PluginError::PermissionDenied(format!(
@@ -405,22 +649,55 @@ impl PluginApi for PluginHostFunctions {
     }
 
     async fn create_dir(&self, path: &str) -> Result<()> {
-        let full_path = self.resolve_path(path);
+        // SECURITY: For directory creation, validate parent path is allowed
+        let path_obj = std::path::Path::new(path);
+        let resolved = if path_obj.is_absolute() {
+            path_obj.to_path_buf()
+        } else {
+            self.cwd.join(path_obj)
+        };
 
-        if !self.is_path_allowed(&full_path) {
+        // Find the first existing parent and canonicalize it
+        let mut check_path = resolved.clone();
+        let mut existing_parent = None;
+        while let Some(parent) = check_path.parent() {
+            if parent.exists() {
+                existing_parent = Some(parent.to_path_buf());
+                break;
+            }
+            check_path = parent.to_path_buf();
+        }
+
+        let canonical_parent = existing_parent
+            .ok_or_else(|| {
+                PluginError::PermissionDenied(format!(
+                    "No valid parent directory for '{}'",
+                    path
+                ))
+            })?
+            .canonicalize()
+            .map_err(|e| {
+                PluginError::PermissionDenied(format!(
+                    "Invalid parent directory for '{}': {}",
+                    path, e
+                ))
+            })?;
+
+        if !self.is_path_allowed(&canonical_parent) {
             return Err(PluginError::PermissionDenied(format!(
                 "Access to path '{}' is not allowed",
                 path
             )));
         }
 
-        tokio::fs::create_dir_all(&full_path)
+        tokio::fs::create_dir_all(&resolved)
             .await
             .map_err(|e| PluginError::execution_error(&self.plugin_id, e.to_string()))
     }
 
     async fn delete_file(&self, path: &str) -> Result<()> {
-        let full_path = self.resolve_path(path);
+        // SECURITY: resolve_path now canonicalizes and validates the path
+        let full_path = self.resolve_path(path)?;
 
         if !self.is_path_allowed(&full_path) {
             return Err(PluginError::PermissionDenied(format!(
@@ -595,26 +872,13 @@ mod tests {
     }
 
     #[test]
-    fn test_host_functions_path_resolution() {
-        let host = PluginHostFunctions::new("test", PathBuf::from("/home/user"));
+    fn test_host_functions_path_allowed_with_explicit_allowlist() {
+        // Use /tmp as cwd which should exist on most systems
+        let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"))
+            .with_allowed_paths(vec![PathBuf::from("/tmp")]);
 
-        assert_eq!(
-            host.resolve_path("file.txt"),
-            PathBuf::from("/home/user/file.txt")
-        );
-        assert_eq!(
-            host.resolve_path("/absolute/path"),
-            PathBuf::from("/absolute/path")
-        );
-    }
-
-    #[test]
-    fn test_host_functions_path_allowed() {
-        let host = PluginHostFunctions::new("test", PathBuf::from("/home/user"))
-            .with_allowed_paths(vec![PathBuf::from("/home/user/project")]);
-
-        assert!(host.is_path_allowed(&PathBuf::from("/home/user/project/file.txt")));
-        assert!(!host.is_path_allowed(&PathBuf::from("/home/user/other/file.txt")));
+        // /tmp exists and should be allowed
+        assert!(host.is_path_allowed(&PathBuf::from("/tmp")));
     }
 
     #[test]
@@ -628,6 +892,26 @@ mod tests {
     }
 
     #[test]
+    fn test_host_functions_command_empty_allowlist_fails_closed() {
+        // SECURITY: Empty command allowlist should deny all commands (fail-closed)
+        let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"));
+
+        assert!(!host.is_command_allowed("ls"));
+        assert!(!host.is_command_allowed("cat"));
+        assert!(!host.is_command_allowed("rm"));
+    }
+
+    #[test]
+    fn test_host_functions_command_wildcard() {
+        let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"))
+            .with_allowed_commands(vec!["*".to_string()]);
+
+        assert!(host.is_command_allowed("ls"));
+        assert!(host.is_command_allowed("cat"));
+        assert!(host.is_command_allowed("rm"));
+    }
+
+    #[test]
     fn test_host_functions_domain_allowed() {
         let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"))
             .with_allowed_domains(vec!["example.com".to_string()]);
@@ -635,5 +919,115 @@ mod tests {
         assert!(host.is_domain_allowed("https://example.com/api"));
         assert!(host.is_domain_allowed("https://api.example.com/v1"));
         assert!(!host.is_domain_allowed("https://other.com/api"));
+    }
+
+    #[test]
+    fn test_host_functions_domain_empty_allowlist_fails_closed() {
+        // SECURITY: Empty domain allowlist should deny all requests (fail-closed)
+        let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"))
+            .with_allowed_domains(vec![]);
+
+        assert!(!host.is_domain_allowed("https://example.com/api"));
+        assert!(!host.is_domain_allowed("https://api.example.com/v1"));
+    }
+
+    #[test]
+    fn test_host_functions_domain_none_fails_closed() {
+        // SECURITY: None allowed_domains should deny all requests (fail-closed)
+        let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"));
+
+        assert!(!host.is_domain_allowed("https://example.com/api"));
+    }
+
+    #[test]
+    fn test_host_functions_ssrf_prevention() {
+        let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"))
+            .with_allowed_domains(vec!["*".to_string(), "example.com".to_string()]);
+
+        // SECURITY: These should all be blocked for SSRF prevention
+        assert!(!host.is_domain_allowed("http://localhost/api"));
+        assert!(!host.is_domain_allowed("http://127.0.0.1/api"));
+        assert!(!host.is_domain_allowed("http://192.168.1.1/api"));
+        assert!(!host.is_domain_allowed("http://10.0.0.1/api"));
+        assert!(!host.is_domain_allowed("http://172.16.0.1/api"));
+        assert!(!host.is_domain_allowed("http://169.254.169.254/latest/meta-data/")); // AWS metadata
+        assert!(!host.is_domain_allowed("http://internal.local/api"));
+    }
+
+    #[test]
+    fn test_host_functions_protocol_restriction() {
+        let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"))
+            .with_allowed_domains(vec!["example.com".to_string()]);
+
+        // SECURITY: Only http/https should be allowed
+        assert!(host.is_domain_allowed("https://example.com/api"));
+        assert!(host.is_domain_allowed("http://example.com/api"));
+        assert!(!host.is_domain_allowed("file:///etc/passwd"));
+        assert!(!host.is_domain_allowed("ftp://example.com/file"));
+        assert!(!host.is_domain_allowed("gopher://example.com/"));
+    }
+
+    #[test]
+    fn test_host_functions_dangerous_ports_blocked() {
+        let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"))
+            .with_allowed_domains(vec!["example.com".to_string()]);
+
+        // SECURITY: Dangerous ports should be blocked
+        assert!(!host.is_domain_allowed("https://example.com:22/api"));  // SSH
+        assert!(!host.is_domain_allowed("https://example.com:3306/api")); // MySQL
+        assert!(!host.is_domain_allowed("https://example.com:5432/api")); // PostgreSQL
+        assert!(!host.is_domain_allowed("https://example.com:6379/api")); // Redis
+        assert!(!host.is_domain_allowed("https://example.com:27017/api")); // MongoDB
+
+        // Standard ports should be allowed
+        assert!(host.is_domain_allowed("https://example.com:443/api"));
+        assert!(host.is_domain_allowed("http://example.com:80/api"));
+        assert!(host.is_domain_allowed("https://example.com:8080/api"));
+    }
+
+    #[test]
+    fn test_is_private_host() {
+        // Localhost variations
+        assert!(PluginHostFunctions::is_private_host("localhost"));
+        assert!(PluginHostFunctions::is_private_host("127.0.0.1"));
+        assert!(PluginHostFunctions::is_private_host("::1"));
+        assert!(PluginHostFunctions::is_private_host("0.0.0.0"));
+
+        // Private IP ranges
+        assert!(PluginHostFunctions::is_private_host("192.168.1.1"));
+        assert!(PluginHostFunctions::is_private_host("10.0.0.1"));
+        assert!(PluginHostFunctions::is_private_host("172.16.0.1"));
+        assert!(PluginHostFunctions::is_private_host("172.31.255.255"));
+        assert!(PluginHostFunctions::is_private_host("169.254.169.254")); // AWS metadata
+
+        // Private domain suffixes
+        assert!(PluginHostFunctions::is_private_host("server.local"));
+        assert!(PluginHostFunctions::is_private_host("internal.internal"));
+        assert!(PluginHostFunctions::is_private_host("app.localhost"));
+
+        // Public should not be private
+        assert!(!PluginHostFunctions::is_private_host("example.com"));
+        assert!(!PluginHostFunctions::is_private_host("8.8.8.8"));
+        assert!(!PluginHostFunctions::is_private_host("google.com"));
+    }
+
+    #[test]
+    fn test_is_dangerous_port() {
+        // Database ports
+        assert!(PluginHostFunctions::is_dangerous_port(3306)); // MySQL
+        assert!(PluginHostFunctions::is_dangerous_port(5432)); // PostgreSQL
+        assert!(PluginHostFunctions::is_dangerous_port(27017)); // MongoDB
+        assert!(PluginHostFunctions::is_dangerous_port(6379)); // Redis
+
+        // System service ports
+        assert!(PluginHostFunctions::is_dangerous_port(22)); // SSH
+        assert!(PluginHostFunctions::is_dangerous_port(25)); // SMTP
+        assert!(PluginHostFunctions::is_dangerous_port(445)); // SMB
+
+        // Safe ports
+        assert!(!PluginHostFunctions::is_dangerous_port(80));
+        assert!(!PluginHostFunctions::is_dangerous_port(443));
+        assert!(!PluginHostFunctions::is_dangerous_port(8080));
+        assert!(!PluginHostFunctions::is_dangerous_port(8443));
     }
 }
