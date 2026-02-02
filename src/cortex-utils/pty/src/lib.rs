@@ -29,8 +29,8 @@
 
 // Re-export core types from portable-pty for convenient access
 pub use portable_pty::{
-    Child, CommandBuilder, ExitStatus, MasterPty, PtyPair, PtySize, PtySystem, SlavePty,
-    native_pty_system,
+    native_pty_system, Child, CommandBuilder, ExitStatus, MasterPty, PtyPair, PtySize, PtySystem,
+    SlavePty,
 };
 
 /// Default terminal width in columns.

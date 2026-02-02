@@ -10,11 +10,10 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use tauri::Manager;
-use tracing::{info, warn};
+use tracing::info;
 
 /// Workspace settings stored in .cortex/settings.json or .vscode/settings.json
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

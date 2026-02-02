@@ -1,6 +1,7 @@
 //! Terminal backend abstraction and crossterm implementation.
 
 use crate::Capabilities;
+use cortex_tui_core::{Color, Error, Result, TextAttributes};
 use crossterm::{
     cursor::{Hide, MoveTo, Show},
     event::{
@@ -17,7 +18,6 @@ use crossterm::{
         LeaveAlternateScreen,
     },
 };
-use cortex_tui_core::{Color, Error, Result, TextAttributes};
 use std::io::{self, Stdout, Write};
 
 /// Trait for terminal backend implementations.

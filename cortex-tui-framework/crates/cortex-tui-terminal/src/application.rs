@@ -3,10 +3,10 @@
 use crate::backend::TerminalBackend;
 use crate::renderer::{FramePacer, Renderer};
 use crate::CrosstermBackend;
-use crossterm::event::{poll, read};
 use cortex_tui_buffer::Buffer;
 use cortex_tui_core::Result;
 use cortex_tui_input::Event;
+use crossterm::event::{poll, read};
 use std::time::{Duration, Instant};
 
 /// Application state for the event loop.

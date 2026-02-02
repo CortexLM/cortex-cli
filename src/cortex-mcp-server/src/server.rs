@@ -14,9 +14,9 @@ use tracing::{debug, error, info, warn};
 use cortex_mcp_types::{
     CallToolParams, CallToolResult, CancelledNotification, GetPromptParams, Implementation,
     InitializeParams, InitializeResult, JsonRpcError, JsonRpcNotification, JsonRpcRequest,
-    JsonRpcResponse, ListPromptsResult, ListResourcesResult, ListToolsResult, LogLevel,
-    LogMessage, ReadResourceParams, ReadResourceResult, RequestId, ServerCapabilities,
-    SetLogLevelParams, Tool, methods,
+    JsonRpcResponse, ListPromptsResult, ListResourcesResult, ListToolsResult, LogLevel, LogMessage,
+    ReadResourceParams, ReadResourceResult, RequestId, ServerCapabilities, SetLogLevelParams, Tool,
+    methods,
 };
 
 use crate::handlers::ToolHandler;

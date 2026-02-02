@@ -9,8 +9,5 @@ pub mod protocol;
 mod session;
 mod transport;
 
-pub use client::DapClient;
 pub use commands::DebuggerState;
-pub use protocol::*;
 pub use session::{DebugSession, DebugSessionConfig, DebugSessionEvent, DebugSessionState};
-pub use transport::Transport;

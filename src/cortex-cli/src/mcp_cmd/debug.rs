@@ -9,7 +9,7 @@ use std::io::Write;
 
 use super::auth::get_auth_status_for_display;
 use super::config::get_mcp_server;
-use super::macros::{safe_print, safe_println};
+use super::macros::safe_println;
 use super::types::DebugArgs;
 use super::validation::validate_server_name;
 

@@ -676,11 +676,7 @@ impl<'a> DetectionHelper<'a> {
     }
 
     /// Check for credential/secret access.
-    pub fn check_credential_access(
-        &self,
-        parsed: &ParsedCommand,
-        detection: &mut DangerDetection,
-    ) {
+    pub fn check_credential_access(&self, parsed: &ParsedCommand, detection: &mut DangerDetection) {
         let prog = parsed.program_basename.as_str();
 
         // Reading sensitive files

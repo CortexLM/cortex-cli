@@ -77,5 +77,3 @@ impl AuthManager {
         &self.store
     }
 }
-
-

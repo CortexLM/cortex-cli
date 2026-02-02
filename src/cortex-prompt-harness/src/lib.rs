@@ -365,8 +365,10 @@ impl PromptHarness {
 
     /// Notify about tools discovered from an MCP server.
     pub fn notify_mcp_tools_discovered(&mut self, server_name: &str, tool_names: &[String]) {
-        self.notifier
-            .add(AgentNotification::mcp_tools_discovered(server_name, tool_names));
+        self.notifier.add(AgentNotification::mcp_tools_discovered(
+            server_name,
+            tool_names,
+        ));
     }
 
     /// Check if there are pending notifications.

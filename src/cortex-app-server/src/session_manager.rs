@@ -655,7 +655,7 @@ pub enum SessionError {
 }
 
 /// Forward events from CLI session to WebSocket.
-async fn forward_events(
+async fn _forward_events(
     event_rx: async_channel::Receiver<Event>,
     ws_tx: mpsc::Sender<WsMessage>,
     session_id: String,

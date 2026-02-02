@@ -42,7 +42,8 @@ async fn main() {
             AUTHORIZATION,
             format!(
                 "Bearer {}",
-                std::env::var("CORTEX_API_KEY").expect("CORTEX_API_KEY environment variable required")
+                std::env::var("CORTEX_API_KEY")
+                    .expect("CORTEX_API_KEY environment variable required")
             ),
         )
         .json(&body)

@@ -1,6 +1,6 @@
 //! Handler for the `agent copy` command.
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 
 use crate::agent_cmd::cli::CopyArgs;
 use crate::agent_cmd::loader::{

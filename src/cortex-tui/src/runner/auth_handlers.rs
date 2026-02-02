@@ -103,6 +103,7 @@ pub async fn start_login_flow() -> Result<(String, String, String)> {
     struct DeviceCodeResponse {
         user_code: String,
         device_code: String,
+        #[allow(dead_code)]
         verification_uri: String,
     }
 

@@ -2,8 +2,8 @@
 
 use ratatui::text::Line;
 
-use super::helpers::hash_string;
 use super::MarkdownRenderer;
+use super::helpers::hash_string;
 
 /// Incremental markdown renderer with intelligent caching.
 ///

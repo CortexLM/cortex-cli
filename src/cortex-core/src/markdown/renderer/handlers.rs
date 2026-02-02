@@ -7,7 +7,7 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::markdown::inline::{render_blockquote_prefix, render_hr};
 use crate::markdown::list::ListContext;
-use crate::markdown::table::{render_table_simple, TableBuilder};
+use crate::markdown::table::{TableBuilder, render_table_simple};
 
 use super::helpers::{get_bullet, heading_level_to_u8};
 use super::state::RenderState;
@@ -34,11 +34,7 @@ impl<'a> RenderState<'a> {
         self.code_language = match kind {
             CodeBlockKind::Fenced(lang) => {
                 let lang = lang.to_string();
-                if lang.is_empty() {
-                    None
-                } else {
-                    Some(lang)
-                }
+                if lang.is_empty() { None } else { Some(lang) }
             }
             CodeBlockKind::Indented => None,
         };

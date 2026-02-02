@@ -113,6 +113,7 @@ impl McpServerInfo {
     }
 
     /// Formats the server info for display (legacy method).
+    #[cfg(test)]
     fn format_display(&self) -> String {
         let symbol = self.status.symbol();
         let name = &self.name;

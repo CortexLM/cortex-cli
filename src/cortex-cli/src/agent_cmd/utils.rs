@@ -2,7 +2,7 @@
 //!
 //! Contains helper functions used across the agent command module.
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 /// Validate a model name for agent creation.
 ///

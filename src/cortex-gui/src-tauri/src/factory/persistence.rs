@@ -4,7 +4,7 @@
 //! to the `.cortex/factory/` directory.
 
 use std::fs::{self, File};
-use std::io::{BufReader, BufWriter, Write};
+use std::io::{BufReader, BufWriter};
 use std::path::PathBuf;
 
 use super::types::{AgentRuntimeState, InterceptionRule, Workflow, WorkflowExport};

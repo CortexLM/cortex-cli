@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 use rusqlite::{Connection, params};
 
-use super::types::{AuditEntry, AuditEventType, AuditFilter, AuditResult, RiskLevel};
+use super::types::{AuditEntry, AuditEventType, AuditFilter, AuditResult};
 
 /// Audit logger for tracking all factory events
 pub struct AuditLogger {

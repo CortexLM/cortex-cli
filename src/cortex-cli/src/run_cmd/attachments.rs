@@ -41,8 +41,9 @@ pub async fn process_file_attachments(
             bail!("File not found: {}", file_path.display());
         }
 
-        let metadata = std::fs::metadata(&resolved_path)
-            .with_context(|| format!("Failed to read file metadata: {}", resolved_path.display()))?;
+        let metadata = std::fs::metadata(&resolved_path).with_context(|| {
+            format!("Failed to read file metadata: {}", resolved_path.display())
+        })?;
 
         // Validate file is safe to attach
         validate_file_attachment(&resolved_path, &metadata)?;

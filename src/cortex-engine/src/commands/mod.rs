@@ -16,13 +16,13 @@
 //! - /model - Change model
 //! - /cost - Show token usage and cost
 
-mod types;
-mod registry;
-mod navigation;
-mod information;
 mod configuration;
-mod development;
 mod custom;
+mod development;
+mod information;
+mod navigation;
+mod registry;
+mod types;
 
 // Re-export main types
 pub use types::{
@@ -37,14 +37,6 @@ pub use registry::CommandRegistry;
 pub use custom::DynamicCustomCommand;
 
 // Re-export individual commands for direct use if needed
-pub use navigation::{
-    ClearCommand, CompactCommand, ExitCommand, FavoriteCommand, HelpCommand, ResumeCommand,
-    RewindCommand, SessionsCommand, UndoCommand,
-};
-pub use information::{
-    AgentsCommand, ConfigCommand, CostCommand, ModelCommand, PluginsCommand, RateLimitsCommand,
-    SkillsCommand,
-};
 pub use configuration::{
     AutoCommand, CustomCommandsCommand, DelegatesCommand, ExperimentalCommand, HooksCommand,
     InstallGithubAppCommand, SpecCommand,
@@ -52,4 +44,12 @@ pub use configuration::{
 pub use development::{
     BgProcessCommand, BugCommand, DiagnosticsCommand, GhostCommand, IdeCommand, MultiEditCommand,
     ReviewCommand, ShareCommand,
+};
+pub use information::{
+    AgentsCommand, ConfigCommand, CostCommand, ModelCommand, PluginsCommand, RateLimitsCommand,
+    SkillsCommand,
+};
+pub use navigation::{
+    ClearCommand, CompactCommand, ExitCommand, FavoriteCommand, HelpCommand, ResumeCommand,
+    RewindCommand, SessionsCommand, UndoCommand,
 };

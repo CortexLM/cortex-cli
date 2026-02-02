@@ -9,7 +9,6 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader as Tokio
 use tokio::net::TcpStream;
 use tokio::process::{
     Child as TokioChild, ChildStdin as TokioChildStdin, ChildStdout as TokioChildStdout,
-    Command as TokioCommand,
 };
 
 use super::protocol::DapMessage;

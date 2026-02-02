@@ -5,8 +5,8 @@
 
 use crate::factory::types::{ExecutionState, Workflow, WorkflowNode};
 
-use super::helpers::evaluate_expression;
 use super::WorkflowExecutor;
+use super::helpers::evaluate_expression;
 
 impl WorkflowExecutor {
     /// Execute a condition node

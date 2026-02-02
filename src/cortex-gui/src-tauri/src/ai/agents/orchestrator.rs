@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use tokio::sync::{mpsc, Mutex as TokioMutex};
+use tokio::sync::{Mutex as TokioMutex, mpsc};
 use uuid::Uuid;
 
 use super::types::{
@@ -105,7 +105,7 @@ impl AgentOrchestrator {
         let tid = task.id.clone();
         agent.set_status(AgentStatus::Running);
         task.start();
-        let (ctx, mut crx) = tokio::sync::watch::channel(false);
+        let (ctx, crx) = tokio::sync::watch::channel(false);
         self.running.insert(tid.clone(), ctx);
         self.tasks.insert(tid.clone(), task);
         let (a, t, s, _p) = (

@@ -15,11 +15,13 @@ macro_rules! safe_println {
 }
 
 /// Safely prints to stdout without newline, ignoring broken pipe errors.
+#[allow(unused_macros)]
 macro_rules! safe_print {
     ($($arg:tt)*) => {
         let _ = write!(std::io::stdout(), $($arg)*);
     };
 }
 
+#[allow(unused_imports)]
 pub(crate) use safe_print;
 pub(crate) use safe_println;

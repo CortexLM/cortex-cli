@@ -5,8 +5,8 @@
 //! - `?` matches single character
 //! - Patterns like "git diff*", "rm -rf*", etc.
 
-use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 /// Permission level for a pattern.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -57,7 +57,10 @@ impl WildcardMatcher {
                     "deny" => Permission::Deny,
                     _ => Permission::Ask,
                 };
-                PermissionPattern { pattern, permission }
+                PermissionPattern {
+                    pattern,
+                    permission,
+                }
             })
             .collect();
         Self { patterns }
@@ -100,16 +103,11 @@ impl WildcardMatcher {
     fn glob_match(pattern: &str, text: &str) -> bool {
         let pattern_chars: Vec<char> = pattern.chars().collect();
         let text_chars: Vec<char> = text.chars().collect();
-        
+
         Self::glob_match_recursive(&pattern_chars, &text_chars, 0, 0)
     }
 
-    fn glob_match_recursive(
-        pattern: &[char],
-        text: &[char],
-        pi: usize,
-        ti: usize,
-    ) -> bool {
+    fn glob_match_recursive(pattern: &[char], text: &[char], pi: usize, ti: usize) -> bool {
         // If pattern is exhausted, text must be too
         if pi >= pattern.len() {
             return ti >= text.len();
@@ -167,7 +165,7 @@ impl WildcardMatcher {
 /// Default bash command patterns for safety.
 pub fn default_bash_patterns() -> WildcardMatcher {
     let mut matcher = WildcardMatcher::new();
-    
+
     // Safe commands - always allow
     matcher.add_pattern("git status*", Permission::Allow);
     matcher.add_pattern("git diff*", Permission::Allow);
@@ -188,7 +186,7 @@ pub fn default_bash_patterns() -> WildcardMatcher {
     matcher.add_pattern("date", Permission::Allow);
     matcher.add_pattern("which *", Permission::Allow);
     matcher.add_pattern("type *", Permission::Allow);
-    
+
     // Build commands - ask
     matcher.add_pattern("cargo *", Permission::Ask);
     matcher.add_pattern("npm *", Permission::Ask);
@@ -200,7 +198,7 @@ pub fn default_bash_patterns() -> WildcardMatcher {
     matcher.add_pattern("node *", Permission::Ask);
     matcher.add_pattern("make*", Permission::Ask);
     matcher.add_pattern("cmake*", Permission::Ask);
-    
+
     // Git write operations - ask
     matcher.add_pattern("git add*", Permission::Ask);
     matcher.add_pattern("git commit*", Permission::Ask);
@@ -210,7 +208,7 @@ pub fn default_bash_patterns() -> WildcardMatcher {
     matcher.add_pattern("git rebase*", Permission::Ask);
     matcher.add_pattern("git reset*", Permission::Ask);
     matcher.add_pattern("git checkout*", Permission::Ask);
-    
+
     // Dangerous commands - deny
     matcher.add_pattern("rm -rf /*", Permission::Deny);
     matcher.add_pattern("rm -rf ~*", Permission::Deny);
@@ -224,7 +222,7 @@ pub fn default_bash_patterns() -> WildcardMatcher {
     matcher.add_pattern("dd if=* of=/dev/*", Permission::Deny);
     matcher.add_pattern("mkfs*", Permission::Deny);
     matcher.add_pattern(":(){ :|:& };:*", Permission::Deny); // Fork bomb
-    
+
     matcher
 }
 
@@ -235,8 +233,14 @@ mod tests {
     #[test]
     fn test_wildcard_matching() {
         assert!(WildcardMatcher::matches_pattern("git diff*", "git diff"));
-        assert!(WildcardMatcher::matches_pattern("git diff*", "git diff --staged"));
-        assert!(WildcardMatcher::matches_pattern("git diff*", "git diff HEAD~1"));
+        assert!(WildcardMatcher::matches_pattern(
+            "git diff*",
+            "git diff --staged"
+        ));
+        assert!(WildcardMatcher::matches_pattern(
+            "git diff*",
+            "git diff HEAD~1"
+        ));
         assert!(!WildcardMatcher::matches_pattern("git diff*", "git status"));
     }
 
@@ -254,8 +258,14 @@ mod tests {
         matcher.add_pattern("git push*", Permission::Ask);
         matcher.add_pattern("rm -rf*", Permission::Deny);
 
-        assert_eq!(matcher.match_command("git diff --staged"), Some(Permission::Allow));
-        assert_eq!(matcher.match_command("git push origin main"), Some(Permission::Ask));
+        assert_eq!(
+            matcher.match_command("git diff --staged"),
+            Some(Permission::Allow)
+        );
+        assert_eq!(
+            matcher.match_command("git push origin main"),
+            Some(Permission::Ask)
+        );
         assert_eq!(matcher.match_command("rm -rf /"), Some(Permission::Deny));
         assert_eq!(matcher.match_command("unknown command"), None);
     }
@@ -263,7 +273,7 @@ mod tests {
     #[test]
     fn test_default_patterns() {
         let matcher = default_bash_patterns();
-        
+
         assert_eq!(matcher.match_command("git status"), Some(Permission::Allow));
         assert_eq!(matcher.match_command("rm -rf /"), Some(Permission::Deny));
         assert_eq!(matcher.match_command("cargo build"), Some(Permission::Ask));

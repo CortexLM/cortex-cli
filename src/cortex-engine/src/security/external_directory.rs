@@ -27,17 +27,23 @@ impl ExternalDirectoryChecker {
     /// Check if a path is external to the project.
     pub fn is_external(&self, path: &Path) -> bool {
         let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-        let root = self.project_root.canonicalize().unwrap_or_else(|_| self.project_root.clone());
-        
+        let root = self
+            .project_root
+            .canonicalize()
+            .unwrap_or_else(|_| self.project_root.clone());
+
         !path.starts_with(&root)
     }
 
     /// Check if a path is allowed (either in project or explicitly allowed).
     pub async fn is_allowed(&self, path: &Path) -> bool {
         let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-        
+
         // Check project root
-        let root = self.project_root.canonicalize().unwrap_or_else(|_| self.project_root.clone());
+        let root = self
+            .project_root
+            .canonicalize()
+            .unwrap_or_else(|_| self.project_root.clone());
         if path.starts_with(&root) {
             return true;
         }
@@ -71,8 +77,11 @@ impl ExternalDirectoryChecker {
     /// Get relative path from project root, or absolute if external.
     pub fn relative_path(&self, path: &Path) -> PathBuf {
         let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-        let root = self.project_root.canonicalize().unwrap_or_else(|_| self.project_root.clone());
-        
+        let root = self
+            .project_root
+            .canonicalize()
+            .unwrap_or_else(|_| self.project_root.clone());
+
         path.strip_prefix(&root)
             .map(|p| p.to_path_buf())
             .unwrap_or(path)
@@ -92,26 +101,26 @@ impl Clone for ExternalDirectoryChecker {
 pub fn is_external_path(path: &Path, root: &Path) -> bool {
     let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
     let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
-    
+
     !path.starts_with(&root)
 }
 
 /// Get common external directories that might need access.
 pub fn common_external_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
-    
+
     // Home directory
     if let Some(home) = dirs::home_dir() {
         // Common config locations
         dirs.push(home.join(".config"));
         dirs.push(home.join(".local"));
-        
+
         #[cfg(target_os = "macos")]
         {
             dirs.push(home.join("Library/Application Support"));
             dirs.push(home.join("Library/Preferences"));
         }
-        
+
         #[cfg(target_os = "windows")]
         {
             if let Some(app_data) = dirs::config_dir() {
@@ -119,10 +128,10 @@ pub fn common_external_dirs() -> Vec<PathBuf> {
             }
         }
     }
-    
+
     // Temp directory
     dirs.push(std::env::temp_dir());
-    
+
     dirs
 }
 
@@ -184,7 +193,7 @@ mod tests {
         std::fs::create_dir_all(&src_dir).unwrap();
         let inside = src_dir.join("main.rs");
         std::fs::write(&inside, "fn main() {}").unwrap();
-        
+
         let relative = checker.relative_path(&inside);
         let expected = PathBuf::from("src").join("main.rs");
         assert_eq!(relative, expected);

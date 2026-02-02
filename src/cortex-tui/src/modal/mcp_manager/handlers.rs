@@ -5,8 +5,7 @@
 use super::registry::{get_local_registry_entries, get_registry_server_config};
 use super::state::McpManagerModal;
 use super::types::{
-    AddHttpServerFocus, AddStdioServerFocus, McpMode, McpServerSource, McpStatus,
-    RegistryLoadState,
+    AddHttpServerFocus, AddStdioServerFocus, McpMode, McpServerSource, McpStatus, RegistryLoadState,
 };
 use crate::modal::{ModalAction, ModalResult};
 use crate::widgets::selection_list::SelectionResult;
@@ -91,7 +90,7 @@ impl McpManagerModal {
                         McpServerSource::Custom => {
                             // Go to step 2: choose transport type
                             self.mode = McpMode::ChooseTransport {
-                                source,
+                                _source: source,
                                 selected: 0,
                             };
                         }
@@ -101,7 +100,7 @@ impl McpManagerModal {
                                 selected: 0,
                                 search_query: String::new(),
                                 entries: get_local_registry_entries(),
-                                load_state: RegistryLoadState::Loaded,
+                                _load_state: RegistryLoadState::Loaded,
                             };
                         }
                     }
@@ -121,7 +120,7 @@ impl McpManagerModal {
     /// Handle key events in choose transport mode (Step 2)
     pub(crate) fn handle_choose_transport_key(&mut self, key: KeyEvent) -> ModalResult {
         if let McpMode::ChooseTransport {
-            source: _,
+            _source: _,
             ref mut selected,
         } = self.mode
         {
@@ -206,7 +205,7 @@ impl McpManagerModal {
                 KeyCode::Esc => {
                     // Go back to step 2
                     self.mode = McpMode::ChooseTransport {
-                        source: McpServerSource::Custom,
+                        _source: McpServerSource::Custom,
                         selected: 0,
                     };
                     ModalResult::Continue
@@ -268,7 +267,7 @@ impl McpManagerModal {
                 KeyCode::Esc => {
                     // Go back to step 2
                     self.mode = McpMode::ChooseTransport {
-                        source: McpServerSource::Custom,
+                        _source: McpServerSource::Custom,
                         selected: 1,
                     };
                     ModalResult::Continue
@@ -304,7 +303,7 @@ impl McpManagerModal {
             ref mut selected,
             ref mut search_query,
             ref entries,
-            load_state: _,
+            _load_state: _,
         } = self.mode
         {
             // Filter entries based on search
@@ -317,7 +316,9 @@ impl McpManagerModal {
                     .filter(|e| {
                         e.name.to_lowercase().contains(&query_lower)
                             || e.description.to_lowercase().contains(&query_lower)
-                            || e.tags.iter().any(|t| t.to_lowercase().contains(&query_lower))
+                            || e.tags
+                                .iter()
+                                .any(|t| t.to_lowercase().contains(&query_lower))
                             || e.category
                                 .as_ref()
                                 .map(|c| c.to_lowercase().contains(&query_lower))

@@ -84,11 +84,6 @@ pub fn read_rollout(path: &Path) -> Result<Vec<RolloutEntry>> {
                 line_num,
                 error_msg
             );
-            eprintln!(
-                "Warning: Session file appears to be corrupted ({} entries skipped). \
-                 Some conversation history may be missing.",
-                corrupted_count
-            );
         }
     }
 

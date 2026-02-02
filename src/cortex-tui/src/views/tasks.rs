@@ -8,7 +8,6 @@ use ratatui::widgets::{Block, Borders, Cell, Clear, Paragraph, Row, Table};
 
 use cortex_agents::background::{AgentStatus, RunningAgentInfo};
 use cortex_common::{format_duration, truncate_first_line, truncate_id_default};
-use std::time::Duration;
 
 /// View for displaying background tasks/agents.
 pub struct TasksView {
@@ -207,7 +206,7 @@ fn status_badge(status: &AgentStatus) -> Span<'static> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Instant;
+    use std::time::{Duration, Instant};
 
     fn make_test_agent(id: &str, task: &str, status: AgentStatus) -> RunningAgentInfo {
         RunningAgentInfo {

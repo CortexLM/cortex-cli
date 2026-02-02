@@ -27,7 +27,9 @@ pub mod upgrade;
 pub use commands::CommandsModal;
 pub use help::HelpModal;
 pub use login::{LoginModal, LoginState};
-pub use mcp_manager::{McpManagerModal, McpServerInfo, McpServerSource, McpStatus, McpTransportType};
+pub use mcp_manager::{
+    McpManagerModal, McpServerInfo, McpServerSource, McpStatus, McpTransportType,
+};
 pub use models::{ModelInfo, ModelsModal};
 pub use pickers::{ApprovalPickerModal, LogLevelPickerModal};
 pub use providers::{ProviderInfo, ProvidersModal, known_providers};

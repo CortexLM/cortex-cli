@@ -2,14 +2,14 @@
 
 use std::sync::Arc;
 
-use crate::Result;
-use super::types::HookResult;
+use super::chat_hooks::{ChatMessageInput, ChatMessageOutput};
+use super::permission_hooks::{PermissionAskInput, PermissionAskOutput, PermissionDecision};
 use super::registry::HookRegistry;
 use super::tool_hooks::{
     ToolExecuteAfterInput, ToolExecuteAfterOutput, ToolExecuteBeforeInput, ToolExecuteBeforeOutput,
 };
-use super::chat_hooks::{ChatMessageInput, ChatMessageOutput};
-use super::permission_hooks::{PermissionAskInput, PermissionAskOutput, PermissionDecision};
+use super::types::HookResult;
+use crate::Result;
 
 /// Dispatcher for executing hooks.
 pub struct HookDispatcher {

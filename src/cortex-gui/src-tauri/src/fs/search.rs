@@ -16,9 +16,7 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use tracing::{info, warn};
 
-use crate::fs::types::{
-    ContentSearchResponse, FileEntry, IoSemaphore, SearchMatch, SearchResult,
-};
+use crate::fs::types::{ContentSearchResponse, FileEntry, IoSemaphore, SearchMatch, SearchResult};
 use crate::fs::utils::{get_extension, should_ignore, should_skip_for_search, system_time_to_unix};
 
 // ============================================================================

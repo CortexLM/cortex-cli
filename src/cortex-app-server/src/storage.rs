@@ -5,7 +5,7 @@
 //! the same storage directory.
 
 use std::fs;
-use std::io::{BufRead, BufReader, BufWriter, Write};
+use std::io::{BufRead, BufReader, BufWriter};
 use std::path::{Path, PathBuf};
 
 use fs2::FileExt;
@@ -93,8 +93,7 @@ impl SessionStorage {
         file.lock_exclusive()?;
 
         let writer = BufWriter::new(&file);
-        let result =
-            serde_json::to_writer_pretty(writer, session).map_err(std::io::Error::other);
+        let result = serde_json::to_writer_pretty(writer, session).map_err(std::io::Error::other);
 
         // Lock is automatically released when file is dropped
         file.unlock()?;

@@ -7,18 +7,18 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::SystemTime;
-use tokio::sync::RwLock;
 use thiserror::Error;
+use tokio::sync::RwLock;
 
 /// Error types for file time tracking.
 #[derive(Debug, Error)]
 pub enum FileTimeError {
     #[error("File '{0}' must be read before editing")]
     NotRead(String),
-    
+
     #[error("File '{0}' was modified externally since last read")]
     ModifiedExternally(String),
-    
+
     #[error("Cannot get modification time for '{0}': {1}")]
     IoError(String, String),
 }
@@ -51,7 +51,7 @@ impl FileTimeTracker {
     /// Record that a file was read.
     pub async fn record_read(&self, session_id: &str, path: &Path) -> Result<(), FileTimeError> {
         let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-        
+
         let mtime = tokio::fs::metadata(&path)
             .await
             .and_then(|m| m.modified())
@@ -72,13 +72,17 @@ impl FileTimeTracker {
     }
 
     /// Assert that a file can be written (was read and not modified externally).
-    pub async fn assert_writable(&self, session_id: &str, path: &Path) -> Result<(), FileTimeError> {
+    pub async fn assert_writable(
+        &self,
+        session_id: &str,
+        path: &Path,
+    ) -> Result<(), FileTimeError> {
         let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-        
+
         // Check if file was read
         let records = self.records.read().await;
         let session_records = records.get(session_id);
-        
+
         let record = session_records
             .and_then(|r| r.get(&path))
             .ok_or_else(|| FileTimeError::NotRead(path.display().to_string()))?;
@@ -91,7 +95,9 @@ impl FileTimeTracker {
                 .map_err(|e| FileTimeError::IoError(path.display().to_string(), e.to_string()))?;
 
             if current_mtime != record.mtime_at_read {
-                return Err(FileTimeError::ModifiedExternally(path.display().to_string()));
+                return Err(FileTimeError::ModifiedExternally(
+                    path.display().to_string(),
+                ));
             }
         }
 
@@ -104,7 +110,7 @@ impl FileTimeTracker {
         F: std::future::Future<Output = T>,
     {
         let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-        
+
         // Get or create lock for this file
         let lock = {
             let mut locks = self.locks.write().await;
@@ -136,7 +142,11 @@ impl FileTimeTracker {
     }
 
     /// Get the time a file was last read.
-    pub async fn last_read_time(&self, session_id: &str, path: &Path) -> Option<std::time::Instant> {
+    pub async fn last_read_time(
+        &self,
+        session_id: &str,
+        path: &Path,
+    ) -> Option<std::time::Instant> {
         let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
         let records = self.records.read().await;
         records
@@ -163,14 +173,14 @@ pub fn global_tracker() -> &'static FileTimeTracker {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tempfile::NamedTempFile;
     use std::io::Write;
+    use tempfile::NamedTempFile;
 
     #[tokio::test]
     async fn test_read_before_write() {
         let tracker = FileTimeTracker::new();
         let session = "test-session";
-        
+
         // Create temp file
         let mut file = NamedTempFile::new().unwrap();
         writeln!(file, "test content").unwrap();
@@ -192,7 +202,7 @@ mod tests {
     async fn test_external_modification() {
         let tracker = FileTimeTracker::new();
         let session = "test-session";
-        
+
         // Create temp file
         let file = NamedTempFile::new().unwrap();
         let path = file.path().to_path_buf();
@@ -222,16 +232,20 @@ mod tests {
 
         // Two concurrent writes should be serialized
         let h1 = tokio::spawn(async move {
-            tracker.with_lock(&path, async {
-                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-                counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            }).await;
+            tracker
+                .with_lock(&path, async {
+                    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                    counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                })
+                .await;
         });
 
         let h2 = tokio::spawn(async move {
-            tracker2.with_lock(&path2, async {
-                counter2.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            }).await;
+            tracker2
+                .with_lock(&path2, async {
+                    counter2.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                })
+                .await;
         });
 
         h1.await.unwrap();

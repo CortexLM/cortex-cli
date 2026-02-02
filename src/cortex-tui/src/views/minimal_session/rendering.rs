@@ -17,8 +17,8 @@ use crate::app::{AppState, SubagentDisplayStatus, SubagentTaskDisplay};
 use crate::ui::colors::AdaptiveColors;
 use crate::views::tool_call::{ContentSegment, ToolCallDisplay, ToolStatus};
 
-use super::text_utils::wrap_text;
 use super::VERSION;
+use super::text_utils::wrap_text;
 
 /// Renders the "← Back to main conversation" hint when viewing a subagent.
 /// Displays in the top-left area of the screen.
@@ -30,11 +30,7 @@ pub fn render_back_to_main_hint(area: Rect, buf: &mut Buffer, colors: &AdaptiveC
 }
 
 /// Renders a single message to lines.
-pub fn render_message(
-    msg: &Message,
-    width: u16,
-    colors: &AdaptiveColors,
-) -> Vec<Line<'static>> {
+pub fn render_message(msg: &Message, width: u16, colors: &AdaptiveColors) -> Vec<Line<'static>> {
     let mut lines = Vec::new();
 
     // Colors for user messages
@@ -477,7 +473,9 @@ pub fn generate_welcome_lines(
         .text_color(colors.text)
         .border_color(colors.accent);
 
-    let info_cards = InfoCardPair::new(left_card, right_card).gap(2).right_width(25);
+    let info_cards = InfoCardPair::new(left_card, right_card)
+        .gap(2)
+        .right_width(25);
 
     // Generate lines from info cards
     lines.extend(info_cards.to_lines(width));
@@ -686,7 +684,7 @@ pub fn render_scroll_to_bottom_hint(area: Rect, buf: &mut Buffer, colors: &Adapt
 /// Renders the MOTD (Message of the Day) with cards layout.
 ///
 /// Layout: Main card with mascot + welcome, then two info cards below.
-pub fn render_motd(area: Rect, buf: &mut Buffer, colors: &AdaptiveColors, app_state: &AppState) {
+pub fn _render_motd(area: Rect, buf: &mut Buffer, colors: &AdaptiveColors, app_state: &AppState) {
     let card_width = 79_u16.min(area.width.saturating_sub(2));
     let welcome_card_height = 11_u16;
     let info_cards_height = 4_u16; // 2 items + 2 borders
@@ -695,7 +693,7 @@ pub fn render_motd(area: Rect, buf: &mut Buffer, colors: &AdaptiveColors, app_st
 
     // Ensure we have enough space
     if area.width < 40 || area.height < total_height {
-        render_welcome_text_centered(area, buf, colors, app_state);
+        _render_welcome_text_centered(area, buf, colors, app_state);
         return;
     }
 
@@ -739,10 +737,7 @@ pub fn render_motd(area: Rect, buf: &mut Buffer, colors: &AdaptiveColors, app_st
     );
 
     // Get info from app_state
-    let _user_email = app_state
-        .user_email
-        .as_deref()
-        .unwrap_or("user@cortex.ai");
+    let _user_email = app_state.user_email.as_deref().unwrap_or("user@cortex.ai");
     let org_name = app_state.org_name.as_deref().unwrap_or("Personal");
     let cwd = std::env::current_dir()
         .map(|p| p.display().to_string())
@@ -772,12 +767,7 @@ pub fn render_motd(area: Rect, buf: &mut Buffer, colors: &AdaptiveColors, app_st
 
 /// Renders the welcome text next to the brain (legacy).
 #[allow(dead_code)]
-pub fn render_welcome_text(
-    area: Rect,
-    buf: &mut Buffer,
-    colors: &AdaptiveColors,
-    model: &str,
-) {
+pub fn render_welcome_text(area: Rect, buf: &mut Buffer, colors: &AdaptiveColors, model: &str) {
     let accent = colors.accent;
     let text_color = colors.text;
     let dim = colors.text_dim;
@@ -813,7 +803,7 @@ pub fn render_welcome_text(
 }
 
 /// Renders welcome text centered (fallback for small terminals).
-pub fn render_welcome_text_centered(
+pub fn _render_welcome_text_centered(
     area: Rect,
     buf: &mut Buffer,
     colors: &AdaptiveColors,

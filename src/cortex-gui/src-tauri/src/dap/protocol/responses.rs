@@ -5,8 +5,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::types::{
-    Breakpoint, CompletionItem, DisassembledInstruction, Module, Scope, Source, StackFrame,
-    Thread, Variable, VariablePresentationHint,
+    Breakpoint, CompletionItem, DisassembledInstruction, Module, Scope, StackFrame, Thread,
+    Variable, VariablePresentationHint,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

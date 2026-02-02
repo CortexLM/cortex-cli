@@ -132,8 +132,8 @@ pub use dispatcher::HookDispatcher;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use async_trait::async_trait;
     use crate::Result;
+    use async_trait::async_trait;
     use std::sync::Arc;
 
     struct TestBeforeHook {

@@ -1,4 +1,8 @@
-#![allow(clippy::too_many_arguments, clippy::field_reassign_with_default, clippy::ptr_arg)]
+#![allow(
+    clippy::too_many_arguments,
+    clippy::field_reassign_with_default,
+    clippy::ptr_arg
+)]
 //! Skills system for Cortex CLI.
 //!
 //! This crate provides a complete skills framework with:

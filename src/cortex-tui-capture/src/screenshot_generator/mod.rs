@@ -32,7 +32,7 @@ mod scenarios;
 mod types;
 
 pub use generator::ScreenshotGenerator;
-pub use types::{GeneratorConfig, GeneratorResult, ScreenshotScenario, DEFAULT_OUTPUT_DIR};
+pub use types::{DEFAULT_OUTPUT_DIR, GeneratorConfig, GeneratorResult, ScreenshotScenario};
 
 use crate::types::CaptureResult;
 use std::path::PathBuf;

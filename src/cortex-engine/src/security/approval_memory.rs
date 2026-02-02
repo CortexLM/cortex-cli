@@ -2,10 +2,10 @@
 //!
 //! Remembers user decisions (allow/deny/always) for the duration of a session.
 
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;
-use serde::{Deserialize, Serialize};
 
 /// User's decision for an approval request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,7 +98,7 @@ impl ApprovalMemory {
     /// Record an approval decision.
     pub async fn record(&self, approval_type: ApprovalType, decision: ApprovalDecision) {
         let key = approval_type.key();
-        
+
         match decision {
             ApprovalDecision::Always | ApprovalDecision::Never => {
                 // Store as pattern for future matching
@@ -182,7 +182,9 @@ mod tests {
         assert!(memory.check(&approval).await.is_none());
 
         // Record allow
-        memory.record(approval.clone(), ApprovalDecision::Allow).await;
+        memory
+            .record(approval.clone(), ApprovalDecision::Allow)
+            .await;
 
         // Should remember
         assert_eq!(memory.check(&approval).await, Some(ApprovalDecision::Allow));
@@ -195,17 +197,25 @@ mod tests {
         let approval2 = ApprovalType::BashCommand("git push origin dev".to_string());
 
         // Record "always" for git push
-        memory.record(approval1.clone(), ApprovalDecision::Always).await;
+        memory
+            .record(approval1.clone(), ApprovalDecision::Always)
+            .await;
 
         // Both should match
-        assert_eq!(memory.check(&approval1).await, Some(ApprovalDecision::Always));
-        assert_eq!(memory.check(&approval2).await, Some(ApprovalDecision::Always));
+        assert_eq!(
+            memory.check(&approval1).await,
+            Some(ApprovalDecision::Always)
+        );
+        assert_eq!(
+            memory.check(&approval2).await,
+            Some(ApprovalDecision::Always)
+        );
     }
 
     #[tokio::test]
     async fn test_different_types() {
         let memory = ApprovalMemory::new();
-        
+
         let bash = ApprovalType::BashCommand("ls".to_string());
         let edit = ApprovalType::FileEdit("/tmp/test.txt".to_string());
 

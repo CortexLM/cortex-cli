@@ -25,7 +25,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use tracing::{error, info, warn};
 use uuid::Uuid;
 
-use crate::remote::{AuthMethod, SecureAuthCredentials, SecureSshCredentials};
+use crate::remote::{AuthMethod, SecureAuthCredentials};
 
 /// Output batching interval in milliseconds
 const OUTPUT_BATCH_INTERVAL_MS: u64 = 16;
@@ -515,7 +515,7 @@ impl SSHTerminalState {
             .get(session_id)
             .ok_or_else(|| format!("Session {} not found", session_id))?;
 
-        let mut session = session.lock();
+        let session = session.lock();
         {
             let channel = session.channel.clone();
             drop(session); // Release session lock temporarily

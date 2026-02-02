@@ -1,6 +1,6 @@
 //! Streaming indicator for AI response streaming with token count.
 
-use crate::animation::{interpolate_color, Pulse, Spinner, TokenCounter};
+use crate::animation::{Pulse, Spinner, TokenCounter, interpolate_color};
 use crate::style::{CYAN_PRIMARY, ELECTRIC_BLUE, TEXT, TEXT_DIM};
 use ratatui::prelude::*;
 use ratatui::widgets::Widget;

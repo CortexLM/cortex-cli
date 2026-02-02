@@ -4,7 +4,9 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 
-use cortex_core::style::{BORDER, CYAN_PRIMARY, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, YELLOW};
+use cortex_core::style::{
+    BORDER, CYAN_PRIMARY, SURFACE_0, SURFACE_1, TEXT, TEXT_DIM, TEXT_MUTED, VOID, YELLOW,
+};
 
 use super::session_action::SessionAction;
 use super::session_info::SessionInfo;
@@ -78,12 +80,7 @@ pub fn render_search_bar(search_query: &str, area: Rect, buf: &mut Buffer) {
 }
 
 /// Render a single session row.
-pub fn render_session_row(
-    session: &SessionInfo,
-    is_selected: bool,
-    area: Rect,
-    buf: &mut Buffer,
-) {
+pub fn render_session_row(session: &SessionInfo, is_selected: bool, area: Rect, buf: &mut Buffer) {
     let (bg, fg, prefix_fg) = if is_selected {
         (CYAN_PRIMARY, VOID, VOID)
     } else {

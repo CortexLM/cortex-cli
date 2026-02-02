@@ -16,4 +16,4 @@ mod variables;
 
 // Re-export public types
 pub use core::DebugSession;
-pub use types::{DebugSessionConfig, DebugSessionEvent, DebugSessionState, SessionBreakpoint};
+pub use types::{DebugSessionConfig, DebugSessionEvent, DebugSessionState};

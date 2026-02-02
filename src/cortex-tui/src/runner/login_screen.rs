@@ -95,6 +95,7 @@ enum AsyncMessage {
     DeviceCodeReceived {
         user_code: String,
         device_code: String,
+        #[allow(dead_code)]
         verification_uri: String,
     },
     DeviceCodeError(String),
@@ -114,6 +115,7 @@ pub struct LoginScreen {
     user_code: Option<String>,
     verification_uri: Option<String>,
     cortex_home: PathBuf,
+    #[allow(dead_code)]
     message: Option<String>,
     async_rx: Option<mpsc::Receiver<AsyncMessage>>,
     copied_notification: Option<Instant>,

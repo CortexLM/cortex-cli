@@ -32,9 +32,7 @@ pub use approval_memory::{ApprovalDecision, ApprovalMemory, ApprovalType, global
 
 pub use doom_loop::{DoomLoopCheck, DoomLoopConfig, HashDoomLoopDetector};
 
-pub use external_directory::{
-    ExternalDirectoryChecker, common_external_dirs, is_external_path,
-};
+pub use external_directory::{ExternalDirectoryChecker, common_external_dirs, is_external_path};
 
 pub use file_time::{FileTimeError, FileTimeTracker, global_tracker};
 

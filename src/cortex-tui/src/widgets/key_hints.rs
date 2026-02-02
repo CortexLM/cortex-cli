@@ -55,10 +55,7 @@ impl HintContext {
                 ("Esc", "close"),
                 ("/", "filter"),
             ],
-            HintContext::SubagentView => vec![
-                ("Esc", "back to main"),
-                ("↑/↓", "scroll"),
-            ],
+            HintContext::SubagentView => vec![("Esc", "back to main"), ("↑/↓", "scroll")],
         }
     }
 }
@@ -219,7 +216,7 @@ impl KeyHints {
     }
 
     /// Builds the spans for rendering (full mode for backward compatibility).
-    fn build_spans(&self) -> Vec<Span<'static>> {
+    fn _build_spans(&self) -> Vec<Span<'static>> {
         self.build_spans_with_mode(HintDisplayMode::Full)
     }
 }

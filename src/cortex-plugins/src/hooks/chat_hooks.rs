@@ -3,8 +3,8 @@
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
-use crate::Result;
 use super::types::{HookPriority, HookResult};
+use crate::Result;
 
 /// Input for chat.message hook.
 #[derive(Debug, Clone, Serialize, Deserialize)]

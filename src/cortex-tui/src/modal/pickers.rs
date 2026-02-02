@@ -12,7 +12,7 @@ use ratatui::{buffer::Buffer, layout::Rect, widgets::Widget};
 /// Modal for selecting approval mode (ask, session, always, never)
 pub struct ApprovalPickerModal {
     list: SelectionList,
-    current: Option<String>,
+    _current: Option<String>,
 }
 
 impl ApprovalPickerModal {
@@ -38,7 +38,7 @@ impl ApprovalPickerModal {
 
         Self {
             list: SelectionList::new(items),
-            current,
+            _current: current,
         }
     }
 }
@@ -88,7 +88,7 @@ impl Modal for ApprovalPickerModal {
 /// Modal for selecting log level (trace, debug, info, warn, error)
 pub struct LogLevelPickerModal {
     list: SelectionList,
-    current: Option<String>,
+    _current: Option<String>,
 }
 
 impl LogLevelPickerModal {
@@ -118,7 +118,7 @@ impl LogLevelPickerModal {
 
         Self {
             list: SelectionList::new(items),
-            current,
+            _current: current,
         }
     }
 }

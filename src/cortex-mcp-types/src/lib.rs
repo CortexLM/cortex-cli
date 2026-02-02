@@ -54,8 +54,8 @@ pub const LATEST_PROTOCOL_VERSION: &str = "2024-11-05";
 
 // JSON-RPC types
 pub use jsonrpc::{
-    ErrorCode, JsonRpcError, JsonRpcNotification, JsonRpcRequest, JsonRpcResponse, RequestId,
-    JSONRPC_VERSION,
+    ErrorCode, JSONRPC_VERSION, JsonRpcError, JsonRpcNotification, JsonRpcRequest, JsonRpcResponse,
+    RequestId,
 };
 
 // Initialization types
@@ -63,8 +63,8 @@ pub use initialization::{Implementation, InitializeParams, InitializeResult};
 
 // Capability types
 pub use capabilities::{
-    ClientCapabilities, LoggingCapability, PromptsCapability, ResourcesCapability,
-    RootsCapability, SamplingCapability, ServerCapabilities, ToolsCapability,
+    ClientCapabilities, LoggingCapability, PromptsCapability, ResourcesCapability, RootsCapability,
+    SamplingCapability, ServerCapabilities, ToolsCapability,
 };
 
 // Tool types
@@ -82,8 +82,8 @@ pub use resources::{
 
 // Prompt types
 pub use prompts::{
-    GetPromptParams, GetPromptResult, ListPromptsParams, ListPromptsResult, Prompt,
-    PromptArgument, PromptMessage, Role,
+    GetPromptParams, GetPromptResult, ListPromptsParams, ListPromptsResult, Prompt, PromptArgument,
+    PromptMessage, Role,
 };
 
 // Content types
@@ -103,5 +103,3 @@ pub use roots::{ListRootsResult, Root};
 
 // Notification types
 pub use notifications::{CancelledNotification, ProgressNotification, ProgressToken};
-
-

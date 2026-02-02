@@ -18,9 +18,9 @@ use tokio::sync::{Mutex, RwLock};
 use tracing::{error, info, warn};
 
 use cortex_mcp_types::{
-    CallToolParams, CallToolResult, InitializeParams,
-    InitializeResult, JSONRPC_VERSION, JsonRpcRequest, JsonRpcResponse, ListResourcesResult,
-    ListToolsResult, ReadResourceParams, ReadResourceResult, Resource, Tool, methods,
+    CallToolParams, CallToolResult, InitializeParams, InitializeResult, JSONRPC_VERSION,
+    JsonRpcRequest, JsonRpcResponse, ListResourcesResult, ListToolsResult, ReadResourceParams,
+    ReadResourceResult, Resource, Tool, methods,
 };
 
 use cortex_common::create_default_client;

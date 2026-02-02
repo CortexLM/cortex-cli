@@ -7,9 +7,7 @@ use tracing::info;
 
 use super::process::{get_process_on_port_impl, kill_process_by_pid, list_listening_ports_impl};
 use super::state::TerminalState;
-use super::types::{
-    CreateTerminalOptions, PortProcess, TerminalInfo, UpdateTerminalOptions,
-};
+use super::types::{CreateTerminalOptions, PortProcess, TerminalInfo, UpdateTerminalOptions};
 
 // ===== Terminal Commands =====
 

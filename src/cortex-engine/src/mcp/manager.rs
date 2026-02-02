@@ -25,7 +25,11 @@ pub enum McpLifecycleEvent {
     /// Server was added to the manager
     ServerAdded { name: String },
     /// Server was connected and tools discovered
-    ServerConnected { name: String, tool_count: usize, tool_names: Vec<String> },
+    ServerConnected {
+        name: String,
+        tool_count: usize,
+        tool_names: Vec<String>,
+    },
     /// Server was disconnected
     ServerDisconnected { name: String },
     /// Server was removed from the manager
@@ -108,7 +112,9 @@ impl McpConnectionManager {
 
     /// Remove a server.
     pub async fn remove_server(&self, name: &str) -> Result<()> {
-        self.send_event(McpLifecycleEvent::ServerRemoved { name: name.to_string() });
+        self.send_event(McpLifecycleEvent::ServerRemoved {
+            name: name.to_string(),
+        });
 
         // Disconnect if connected
         if let Some(client) = self.clients.write().await.remove(name) {
@@ -232,7 +238,9 @@ impl McpConnectionManager {
         let result = client.disconnect().await;
 
         if result.is_ok() {
-            self.send_event(McpLifecycleEvent::ServerDisconnected { name: name.to_string() });
+            self.send_event(McpLifecycleEvent::ServerDisconnected {
+                name: name.to_string(),
+            });
         }
 
         result
