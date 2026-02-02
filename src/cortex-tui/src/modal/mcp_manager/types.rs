@@ -78,6 +78,16 @@ pub enum McpTransportType {
     Http,
 }
 
+/// Registry loading state
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum RegistryLoadState {
+    #[default]
+    NotLoaded,
+    Loading,
+    Loaded,
+    Error,
+}
+
 // ============================================================================
 // MODE ENUMS
 // ============================================================================
@@ -113,6 +123,10 @@ pub enum McpMode {
     SelectFromRegistry {
         selected: usize,
         search_query: String,
+        /// Cached registry entries (if loaded)
+        entries: Vec<super::registry::RegistryEntry>,
+        /// Loading state
+        load_state: RegistryLoadState,
     },
     /// Confirming deletion
     ConfirmDelete { server_name: String },

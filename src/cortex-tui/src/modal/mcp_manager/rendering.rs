@@ -2,7 +2,7 @@
 //!
 //! Contains all rendering methods for the MCP Manager modal.
 
-use super::registry::get_registry_servers;
+use super::registry::RegistryEntry;
 use super::state::McpManagerModal;
 use super::types::{AddHttpServerFocus, AddStdioServerFocus, McpMode, McpStatus};
 use crate::modal::render_search_bar;
@@ -507,6 +507,8 @@ impl McpManagerModal {
         if let McpMode::SelectFromRegistry {
             selected,
             ref search_query,
+            ref entries,
+            load_state: _,
         } = self.mode
         {
             Clear.render(area, buf);
@@ -548,21 +550,25 @@ impl McpManagerModal {
 
             // Render server list
             let list_area = chunks[2];
-            let registry_servers = get_registry_servers();
-            let filtered: Vec<_> = if search_query.is_empty() {
-                registry_servers.iter().collect()
+            let filtered: Vec<&RegistryEntry> = if search_query.is_empty() {
+                entries.iter().collect()
             } else {
                 let query_lower = search_query.to_lowercase();
-                registry_servers
+                entries
                     .iter()
-                    .filter(|(name, desc)| {
-                        name.to_lowercase().contains(&query_lower)
-                            || desc.to_lowercase().contains(&query_lower)
+                    .filter(|e| {
+                        e.name.to_lowercase().contains(&query_lower)
+                            || e.description.to_lowercase().contains(&query_lower)
+                            || e.tags.iter().any(|t| t.to_lowercase().contains(&query_lower))
+                            || e.category
+                                .as_ref()
+                                .map(|c| c.to_lowercase().contains(&query_lower))
+                                .unwrap_or(false)
                     })
                     .collect()
             };
 
-            for (i, (name, desc)) in filtered.iter().enumerate() {
+            for (i, entry) in filtered.iter().enumerate() {
                 if i as u16 >= list_area.height {
                     break;
                 }
@@ -584,18 +590,32 @@ impl McpManagerModal {
                 } else {
                     Style::default().fg(TEXT)
                 };
-                buf.set_string(list_area.x + 3, y, name, name_style);
+                buf.set_string(list_area.x + 3, y, &entry.name, name_style);
 
-                // Description (on same line, after name)
-                let desc_x = list_area.x + 3 + name.len() as u16 + 2;
-                if desc_x < list_area.x + list_area.width {
-                    let max_desc_len = (list_area.x + list_area.width - desc_x) as usize;
-                    let truncated_desc = if desc.len() > max_desc_len {
-                        format!("{}...", &desc[..max_desc_len.saturating_sub(3)])
+                // Category indicator if available
+                let mut desc_start_x = list_area.x + 3 + entry.name.len() as u16 + 1;
+                if let Some(ref category) = entry.category {
+                    let cat_text = format!("[{}]", category);
+                    buf.set_string(desc_start_x, y, &cat_text, Style::default().fg(WARNING));
+                    desc_start_x += cat_text.len() as u16 + 1;
+                }
+
+                // Required env indicator
+                if !entry.required_env.is_empty() {
+                    let env_indicator = "●";
+                    buf.set_string(desc_start_x, y, env_indicator, Style::default().fg(WARNING));
+                    desc_start_x += 2;
+                }
+
+                // Description (on same line, after name and indicators)
+                if desc_start_x < list_area.x + list_area.width {
+                    let max_desc_len = (list_area.x + list_area.width - desc_start_x) as usize;
+                    let truncated_desc = if entry.description.len() > max_desc_len {
+                        format!("{}...", &entry.description[..max_desc_len.saturating_sub(3)])
                     } else {
-                        desc.to_string()
+                        entry.description.clone()
                     };
-                    buf.set_string(desc_x, y, &truncated_desc, Style::default().fg(TEXT_DIM));
+                    buf.set_string(desc_start_x, y, &truncated_desc, Style::default().fg(TEXT_DIM));
                 }
             }
 

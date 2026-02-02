@@ -2,10 +2,11 @@
 //!
 //! Contains all key event handling for the MCP Manager modal.
 
-use super::registry::{get_registry_server_config, get_registry_servers};
+use super::registry::{get_local_registry_entries, get_registry_server_config};
 use super::state::McpManagerModal;
 use super::types::{
     AddHttpServerFocus, AddStdioServerFocus, McpMode, McpServerSource, McpStatus,
+    RegistryLoadState,
 };
 use crate::modal::{ModalAction, ModalResult};
 use crate::widgets::selection_list::SelectionResult;
@@ -95,10 +96,12 @@ impl McpManagerModal {
                             };
                         }
                         McpServerSource::Registry => {
-                            // Go directly to registry selection
+                            // Go to registry selection with local entries preloaded
                             self.mode = McpMode::SelectFromRegistry {
                                 selected: 0,
                                 search_query: String::new(),
+                                entries: get_local_registry_entries(),
+                                load_state: RegistryLoadState::Loaded,
                             };
                         }
                     }
@@ -300,18 +303,25 @@ impl McpManagerModal {
         if let McpMode::SelectFromRegistry {
             ref mut selected,
             ref mut search_query,
+            ref entries,
+            load_state: _,
         } = self.mode
         {
-            let registry_servers = get_registry_servers();
+            // Filter entries based on search
             let filtered: Vec<_> = if search_query.is_empty() {
-                registry_servers.iter().collect()
+                entries.iter().collect()
             } else {
                 let query_lower = search_query.to_lowercase();
-                registry_servers
+                entries
                     .iter()
-                    .filter(|(name, desc)| {
-                        name.to_lowercase().contains(&query_lower)
-                            || desc.to_lowercase().contains(&query_lower)
+                    .filter(|e| {
+                        e.name.to_lowercase().contains(&query_lower)
+                            || e.description.to_lowercase().contains(&query_lower)
+                            || e.tags.iter().any(|t| t.to_lowercase().contains(&query_lower))
+                            || e.category
+                                .as_ref()
+                                .map(|c| c.to_lowercase().contains(&query_lower))
+                                .unwrap_or(false)
                     })
                     .collect()
             };
@@ -330,11 +340,10 @@ impl McpManagerModal {
                     ModalResult::Continue
                 }
                 KeyCode::Enter => {
-                    if let Some((name, _)) = filtered.get(*selected) {
-                        // For registry servers, we use predefined commands
-                        let (command, args) = get_registry_server_config(name);
+                    if let Some(entry) = filtered.get(*selected) {
+                        let (command, args) = get_registry_server_config(&entry.name);
                         return ModalResult::Action(ModalAction::AddMcpServer {
-                            name: name.to_string(),
+                            name: entry.name.clone(),
                             command,
                             args,
                         });
