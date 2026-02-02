@@ -162,7 +162,7 @@ impl SystemPromptBuilder {
 
         // Sort sections by priority and add them
         let mut sections: Vec<_> = self.sections.values().collect();
-        sections.sort_by(|a, b| b.priority.cmp(&a.priority));
+        sections.sort_by_key(|s| std::cmp::Reverse(s.priority));
 
         for section in sections {
             if section.enabled {
