@@ -195,9 +195,6 @@ jobs:
   audit:
     name: Security Audit
     runs-on: blacksmith-4vcpu-ubuntu-2404
-    # Security audit is informational - don't block CI on known vulnerabilities
-    # Issues are automatically created for any vulnerabilities found
-    continue-on-error: true
     permissions:
       contents: read
       issues: write
@@ -210,6 +207,8 @@ jobs:
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
       
+      # Known RUSTSEC advisories are configured in .cargo/audit.toml
+      # See that file for detailed explanations of each exception
       - uses: actions-rust-lang/audit@v1
         name: Audit Rust Dependencies
 
