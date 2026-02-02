@@ -120,8 +120,19 @@ pub(crate) async fn run_list(args: ListArgs) -> Result<()> {
 
 /// Run the get command.
 pub(crate) async fn run_get(args: GetArgs) -> Result<()> {
-    let server = get_mcp_server(&args.name)?
-        .ok_or_else(|| anyhow::anyhow!("No MCP server named '{}' found", args.name))?;
+    let server = match get_mcp_server(&args.name)? {
+        Some(s) => s,
+        None => {
+            let error_message = format!("No MCP server named '{}' found", args.name);
+            if args.json {
+                let error = serde_json::json!({
+                    "error": error_message
+                });
+                println!("{}", serde_json::to_string_pretty(&error)?);
+            }
+            bail!("{}", error_message);
+        }
+    };
 
     if args.json {
         let json = serde_json::to_string_pretty(&server)?;
