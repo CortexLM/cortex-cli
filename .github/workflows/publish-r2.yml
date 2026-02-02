@@ -19,6 +19,7 @@ on:
           - stable
           - beta
           - nightly
+          - dev
         default: stable
       release_notes:
         description: "Brief release notes (optional)"
@@ -181,18 +182,37 @@ jobs:
       - name: Upload assets to R2
         run: |
           VERSION="${{ inputs.version }}"
+          CHANNEL="${{ inputs.channel }}"
 
           for platform in linux-x86_64 linux-aarch64 darwin-x86_64 darwin-aarch64; do
-            echo "Uploading $platform..."
+            echo "Uploading $platform version $VERSION..."
             rclone copy "dist/$platform/cortex.tar.gz" "r2:cortex-software/assets/$platform/$VERSION/" --progress
             rclone copy "dist/$platform/cortex.tar.gz.sha256" "r2:cortex-software/assets/$platform/$VERSION/" --progress
           done
 
           # Temporarily disabled: Windows ARM64 build has LLVM/clang issues
           for platform in windows-x86_64; do
-            echo "Uploading $platform..."
+            echo "Uploading $platform version $VERSION..."
             rclone copy "dist/$platform/cortex.zip" "r2:cortex-software/assets/$platform/$VERSION/" --progress
             rclone copy "dist/$platform/cortex.zip.sha256" "r2:cortex-software/assets/$platform/$VERSION/" --progress
+          done
+
+      - name: Upload latest symlink assets to R2
+        run: |
+          CHANNEL="${{ inputs.channel }}"
+
+          # Upload to {platform}/{channel}/latest/ path for easy access to latest build
+          for platform in linux-x86_64 linux-aarch64 darwin-x86_64 darwin-aarch64; do
+            echo "Uploading $platform to $CHANNEL/latest..."
+            rclone copy "dist/$platform/cortex.tar.gz" "r2:cortex-software/assets/$platform/$CHANNEL/latest/" --progress
+            rclone copy "dist/$platform/cortex.tar.gz.sha256" "r2:cortex-software/assets/$platform/$CHANNEL/latest/" --progress
+          done
+
+          # Temporarily disabled: Windows ARM64 build has LLVM/clang issues
+          for platform in windows-x86_64; do
+            echo "Uploading $platform to $CHANNEL/latest..."
+            rclone copy "dist/$platform/cortex.zip" "r2:cortex-software/assets/$platform/$CHANNEL/latest/" --progress
+            rclone copy "dist/$platform/cortex.zip.sha256" "r2:cortex-software/assets/$platform/$CHANNEL/latest/" --progress
           done
 
       - name: Install jq
@@ -255,7 +275,7 @@ jobs:
           # Try to download existing manifest, create empty one if not found
           rclone copy "r2:cortex-software/releases/manifest.json" . 2>/dev/null || true
           if [ ! -f manifest.json ]; then
-            echo '{"stable":null,"beta":null,"nightly":null,"all_versions":[]}' > manifest.json
+            echo '{"stable":null,"beta":null,"nightly":null,"dev":null,"all_versions":[]}' > manifest.json
           fi
 
           RELEASE_JSON=$(cat release.json)
@@ -280,7 +300,12 @@ jobs:
           echo "| Channel | ${{ inputs.channel }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Source Run | [${{ inputs.release_run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ inputs.release_run_id }}) |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Download URLs" >> $GITHUB_STEP_SUMMARY
+          echo "### Versioned Download URLs" >> $GITHUB_STEP_SUMMARY
           echo "- Linux x64: https://software.cortex.foundation/v1/assets/linux-x86_64/${{ inputs.version }}/cortex.tar.gz" >> $GITHUB_STEP_SUMMARY
           echo "- macOS ARM64: https://software.cortex.foundation/v1/assets/darwin-aarch64/${{ inputs.version }}/cortex.tar.gz" >> $GITHUB_STEP_SUMMARY
           echo "- Windows x64: https://software.cortex.foundation/v1/assets/windows-x86_64/${{ inputs.version }}/cortex.zip" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Latest by Channel URLs" >> $GITHUB_STEP_SUMMARY
+          echo "- Linux x64: https://software.cortex.foundation/v1/assets/linux-x86_64/${{ inputs.channel }}/latest/cortex.tar.gz" >> $GITHUB_STEP_SUMMARY
+          echo "- macOS ARM64: https://software.cortex.foundation/v1/assets/darwin-aarch64/${{ inputs.channel }}/latest/cortex.tar.gz" >> $GITHUB_STEP_SUMMARY
+          echo "- Windows x64: https://software.cortex.foundation/v1/assets/windows-x86_64/${{ inputs.channel }}/latest/cortex.zip" >> $GITHUB_STEP_SUMMARY
