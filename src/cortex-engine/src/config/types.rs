@@ -215,10 +215,24 @@ pub struct TuiConfig {
     pub animations: bool,
     #[serde(default)]
     pub notifications: NotificationsConfig,
+    #[serde(default)]
+    pub theme: ThemeConfig,
 }
 
 fn default_animations() -> bool {
     true
+}
+
+/// Theme configuration.
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+pub struct ThemeConfig {
+    /// Theme name (e.g., "dark", "light", "ocean_dark", "monokai")
+    #[serde(default = "default_theme")]
+    pub name: String,
+}
+
+fn default_theme() -> String {
+    "dark".to_string()
 }
 
 /// Notifications configuration.

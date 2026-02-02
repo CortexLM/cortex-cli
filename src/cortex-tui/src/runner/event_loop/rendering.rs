@@ -54,7 +54,8 @@ impl EventLoop {
                     if let Some(q_state) = self.app_state.get_question_state() {
                         let question_view = QuestionPromptView::new(q_state)
                             .with_hovered_option(self.app_state.question_hovered_option)
-                            .with_hovered_tab(self.app_state.question_hovered_tab);
+                            .with_hovered_tab(self.app_state.question_hovered_tab)
+                            .with_colors(self.app_state.adaptive_colors());
                         frame.render_widget(question_view, area);
                     }
                 }
@@ -296,7 +297,8 @@ impl EventLoop {
                         if let Some(q_state) = self.app_state.get_question_state() {
                             let question_view = QuestionPromptView::new(q_state)
                                 .with_hovered_option(self.app_state.question_hovered_option)
-                                .with_hovered_tab(self.app_state.question_hovered_tab);
+                                .with_hovered_tab(self.app_state.question_hovered_tab)
+                                .with_colors(self.app_state.adaptive_colors());
                             frame.render_widget(question_view, area);
                         }
                     }

@@ -325,7 +325,19 @@ impl EventLoop {
                 self.add_system_message("New session started");
             }
             ModalAction::Custom(data) => {
-                tracing::debug!("Custom modal action: {}", data);
+                // Handle theme selection from ThemeSelectorModal
+                if let Some(theme_name) = data.strip_prefix("theme:") {
+                    self.app_state.set_theme(theme_name);
+                    // Persist theme preference to config
+                    if let Ok(mut config) = crate::providers::config::CortexConfig::load() {
+                        let _ = config.save_last_theme(theme_name);
+                    }
+                    self.app_state
+                        .toasts
+                        .success(format!("Theme changed to: {}", theme_name));
+                } else {
+                    tracing::debug!("Custom modal action: {}", data);
+                }
             }
             _ => {
                 // Handle other modal actions

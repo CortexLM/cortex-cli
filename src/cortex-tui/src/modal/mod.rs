@@ -22,6 +22,7 @@ pub mod models;
 pub mod pickers;
 pub mod providers;
 pub mod sessions;
+pub mod theme;
 pub mod upgrade;
 
 pub use commands::CommandsModal;
@@ -34,6 +35,7 @@ pub use models::{ModelInfo, ModelsModal};
 pub use pickers::{ApprovalPickerModal, LogLevelPickerModal};
 pub use providers::{ProviderInfo, ProvidersModal, known_providers};
 pub use sessions::{SessionInfo, SessionsModal};
+pub use theme::ThemeSelectorModal;
 pub use upgrade::{UpgradeModal, UpgradeState};
 
 // ============================================================================

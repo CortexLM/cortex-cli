@@ -250,6 +250,9 @@ pub enum AppEvent {
     /// The sidebar visibility was toggled.
     SidebarToggled(bool),
 
+    /// The active theme was changed.
+    ThemeChanged(String),
+
     /// Scroll position changed for a target component.
     ScrollChanged {
         /// The component that was scrolled
