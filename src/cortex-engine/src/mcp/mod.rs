@@ -10,6 +10,7 @@ pub mod client;
 pub mod manager;
 pub mod oauth;
 pub mod oauth_callback;
+pub mod registry;
 
 // OAuth exports - these are actively used by cortex-cli
 pub use oauth::{
@@ -24,6 +25,12 @@ pub use oauth_callback::{
 // Client exports
 pub use client::{ConnectionState, McpClient};
 pub use manager::{McpConnectionManager, create_qualified_name, parse_qualified_name};
+
+// Registry exports
+pub use registry::{
+    McpRegistryClient, RegistryServer, RegistryInstallConfig, StdioConfig, HttpConfig,
+    REGISTRY_URL, DEFAULT_CACHE_TTL,
+};
 
 use std::collections::HashMap;
 use std::path::PathBuf;
