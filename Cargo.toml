@@ -254,8 +254,8 @@ clap_complete = "4"
 clap_mangen = "0.2"
 
 # CLI - TUI
-ratatui = { version = "0.29", features = ["scrolling-regions", "unstable-backend-writer", "unstable-rendered-line-info", "unstable-widget-ref"] }
-crossterm = { version = "0.28", features = ["bracketed-paste", "event-stream"] }
+ratatui = { version = "0.30", features = ["scrolling-regions", "unstable-backend-writer", "unstable-rendered-line-info", "unstable-widget-ref"] }
+crossterm = { version = "0.29", features = ["bracketed-paste", "event-stream"] }
 textwrap = "0.16"
 unicode-width = "0.2"
 unicode-segmentation = "1"

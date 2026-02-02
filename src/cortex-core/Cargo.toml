@@ -16,7 +16,7 @@ crossterm = { workspace = true }
 tokio = { workspace = true, features = ["full", "sync", "time", "macros", "rt-multi-thread", "signal"] }
 unicode-width = { workspace = true }
 pulldown-cmark = { workspace = true }
-tui-textarea = "0.7"
+tui-textarea = { git = "https://github.com/phsym/tui-textarea.git", branch = "main", features = ["crossterm"] }
 anyhow = { workspace = true }
 futures = { workspace = true }
 tracing = { workspace = true }

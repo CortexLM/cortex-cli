@@ -192,6 +192,69 @@ impl MockBackend {
 }
 
 impl Backend for MockBackend {
+    type Error = io::Error;
+
+    fn clear_region(&mut self, clear_type: ratatui::backend::ClearType) -> io::Result<()> {
+        use ratatui::backend::ClearType;
+        match clear_type {
+            ClearType::All => {
+                self.buffer = RatatuiBuffer::empty(Rect::new(0, 0, self.width, self.height));
+            }
+
+            ClearType::AfterCursor => {
+                if let Some((cx, cy)) = self.cursor {
+                    for x in cx..self.width {
+                        if let Some(cell) = self.buffer.cell_mut((x, cy)) {
+                            cell.reset();
+                        }
+                    }
+                    for y in (cy + 1)..self.height {
+                        for x in 0..self.width {
+                            if let Some(cell) = self.buffer.cell_mut((x, y)) {
+                                cell.reset();
+                            }
+                        }
+                    }
+                }
+            }
+            ClearType::BeforeCursor => {
+                if let Some((cx, cy)) = self.cursor {
+                    for y in 0..cy {
+                        for x in 0..self.width {
+                            if let Some(cell) = self.buffer.cell_mut((x, y)) {
+                                cell.reset();
+                            }
+                        }
+                    }
+                    for x in 0..=cx {
+                        if let Some(cell) = self.buffer.cell_mut((x, cy)) {
+                            cell.reset();
+                        }
+                    }
+                }
+            }
+            ClearType::CurrentLine => {
+                if let Some((_, cy)) = self.cursor {
+                    for x in 0..self.width {
+                        if let Some(cell) = self.buffer.cell_mut((x, cy)) {
+                            cell.reset();
+                        }
+                    }
+                }
+            }
+            ClearType::UntilNewLine => {
+                if let Some((cx, cy)) = self.cursor {
+                    for x in cx..self.width {
+                        if let Some(cell) = self.buffer.cell_mut((x, cy)) {
+                            cell.reset();
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn draw<'a, I>(&mut self, content: I) -> io::Result<()>
     where
         I: Iterator<Item = (u16, u16, &'a ratatui::buffer::Cell)>,

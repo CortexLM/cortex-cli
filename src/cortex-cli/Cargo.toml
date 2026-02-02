@@ -67,7 +67,7 @@ thiserror = { workspace = true }
 reqwest = { workspace = true, features = ["json", "cookies"] }
 
 # For scrape command (HTML parsing)
-scraper = "0.22"
+scraper = "0.25"
 
 # For agent reference extraction from messages
 regex = { workspace = true }

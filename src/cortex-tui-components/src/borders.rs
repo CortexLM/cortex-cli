@@ -75,7 +75,7 @@ pub enum BorderStyle {
 
 impl BorderStyle {
     /// Get the border character set for this style.
-    pub fn border_set(&self) -> Option<BorderSet> {
+    pub fn border_set(&self) -> Option<BorderSet<'_>> {
         match self {
             BorderStyle::None => None,
             BorderStyle::Rounded => Some(ROUNDED_BORDER),
@@ -86,7 +86,7 @@ impl BorderStyle {
     }
 
     /// Create a ratatui Block with this border style.
-    pub fn block(&self, focused: bool) -> Block<'static> {
+    pub fn block(&self, focused: bool) -> Block<'_> {
         let border_color = if focused { BORDER_FOCUS } else { BORDER };
 
         let mut block = Block::default().border_style(Style::default().fg(border_color));
@@ -138,7 +138,7 @@ impl<'a> RoundedBorder<'a> {
     }
 
     /// Create a ratatui Block from this configuration.
-    pub fn to_block(&self) -> Block<'static> {
+    pub fn to_block(&self) -> Block<'_> {
         let border_color = if self.focused { BORDER_FOCUS } else { BORDER };
         let title_color = if self.focused { CYAN_PRIMARY } else { BORDER };
 
