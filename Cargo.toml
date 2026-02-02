@@ -99,11 +99,6 @@ members = [
     "cortex-tui-framework/crates/cortex-tui-input",
     "cortex-tui-framework/crates/cortex-tui-text",
     "cortex-tui-framework/crates/cortex-tui-syntax",
-
-    # ==========================================================================
-    # Desktop Application (GUI) - Tauri
-    # ==========================================================================
-    "src/cortex-gui/src-tauri",
 ]
 
 [workspace.package]

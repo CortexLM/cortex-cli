@@ -5,20 +5,11 @@ on:
     tags:
       - 'v*'
       - 'cli-v*'
-      - 'gui-v*'
   workflow_dispatch:
     inputs:
       version:
         description: 'Version to release (e.g., 0.1.0)'
         required: true
-      release_type:
-        description: 'Release type'
-        required: true
-        type: choice
-        options:
-          - both
-          - cli
-          - gui
 
 env:
   CARGO_TERM_COLOR: always
@@ -49,8 +40,6 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
-      build_cli: ${{ steps.version.outputs.build_cli }}
-      build_gui: ${{ steps.version.outputs.build_gui }}
       cache_key: ${{ steps.cache.outputs.key }}
     steps:
       - uses: actions/checkout@v4
@@ -65,40 +54,19 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             VERSION="${{ inputs.version }}"
-            if [ "${{ inputs.release_type }}" = "cli" ]; then
-              TAG="cli-v${VERSION}"
-              echo "build_cli=true" >> $GITHUB_OUTPUT
-              echo "build_gui=false" >> $GITHUB_OUTPUT
-            elif [ "${{ inputs.release_type }}" = "gui" ]; then
-              TAG="gui-v${VERSION}"
-              echo "build_cli=false" >> $GITHUB_OUTPUT
-              echo "build_gui=true" >> $GITHUB_OUTPUT
-            else
-              TAG="v${VERSION}"
-              echo "build_cli=true" >> $GITHUB_OUTPUT
-              echo "build_gui=true" >> $GITHUB_OUTPUT
-            fi
+            TAG="v${VERSION}"
           else
             TAG="${GITHUB_REF#refs/tags/}"
             if [[ "$TAG" == cli-v* ]]; then
               VERSION="${TAG#cli-v}"
-              echo "build_cli=true" >> $GITHUB_OUTPUT
-              echo "build_gui=false" >> $GITHUB_OUTPUT
-            elif [[ "$TAG" == gui-v* ]]; then
-              VERSION="${TAG#gui-v}"
-              echo "build_cli=false" >> $GITHUB_OUTPUT
-              echo "build_gui=true" >> $GITHUB_OUTPUT
             else
               VERSION="${TAG#v}"
-              echo "build_cli=true" >> $GITHUB_OUTPUT
-              echo "build_gui=true" >> $GITHUB_OUTPUT
             fi
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "tag=$TAG" >> $GITHUB_OUTPUT
 
       - name: Verify CLI version consistency
-        if: steps.version.outputs.build_cli == 'true'
         run: |
           CLI_RELEASE_VERSION="${{ steps.version.outputs.version }}" ./scripts/check-cli-version.sh
 
@@ -109,7 +77,6 @@ jobs:
     name: CLI ${{ matrix.artifact }}
     runs-on: ${{ matrix.runner }}
     needs: prepare
-    if: needs.prepare.outputs.build_cli == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -340,159 +307,12 @@ jobs:
           if-no-files-found: ignore
 
   # ==========================================================================
-  # Build GUI Binaries (Tauri) - 32 vCPU for compilation
-  # ==========================================================================
-  build-gui:
-    name: GUI ${{ matrix.artifact }}
-    runs-on: ${{ matrix.runner }}
-    needs: prepare
-    if: needs.prepare.outputs.build_gui == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Windows x64
-            runner: blacksmith-32vcpu-windows-2025
-            target: x86_64-pc-windows-msvc
-            artifact: cortex-gui-windows-x64
-            bundle: msi
-
-          - name: macOS x64
-            runner: macos-13
-            target: x86_64-apple-darwin
-            artifact: cortex-gui-macos-x64
-            bundle: dmg
-
-          - name: macOS ARM64
-            runner: macos-latest
-            target: aarch64-apple-darwin
-            artifact: cortex-gui-macos-arm64
-            bundle: dmg
-
-          - name: Linux x64
-            runner: blacksmith-32vcpu-ubuntu-2204
-            target: x86_64-unknown-linux-gnu
-            artifact: cortex-gui-linux-x64
-            bundle: appimage
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "pnpm"
-          cache-dependency-path: cortex-gui/pnpm-lock.yaml
-
-      - name: Install Rust nightly
-        uses: dtolnay/rust-toolchain@nightly
-        with:
-          targets: ${{ matrix.target }}
-
-      - name: Install system dependencies (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            librsvg2-dev \
-            patchelf \
-            libssl-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev
-
-      - name: Setup Rust cache (Blacksmith optimized)
-        if: contains(matrix.runner, 'blacksmith')
-        uses: useblacksmith/rust-cache@v3
-        with:
-          prefix-key: "rust-release-gui-${{ matrix.target }}"
-          shared-key: ${{ needs.prepare.outputs.cache_key }}
-          workspaces: |
-            .
-            cortex-gui/src-tauri
-
-      - name: Setup Rust cache (non-Blacksmith)
-        if: "!contains(matrix.runner, 'blacksmith')"
-        uses: Swatinem/rust-cache@v2
-        with:
-          prefix-key: "rust-release-gui-${{ matrix.target }}"
-          shared-key: ${{ needs.prepare.outputs.cache_key }}
-          workspaces: |
-            .
-            cortex-gui/src-tauri
-
-      - name: Cache pnpm (Blacksmith 4x faster cache)
-        uses: actions/cache@v4
-        with:
-          path: |
-            cortex-gui/node_modules
-            ~/.local/share/pnpm/store
-          key: pnpm-${{ matrix.runner }}-${{ hashFiles('cortex-gui/pnpm-lock.yaml') }}
-          restore-keys: |
-            pnpm-${{ matrix.runner }}-
-
-      - name: Install frontend dependencies
-        working-directory: cortex-gui
-        run: pnpm install --frozen-lockfile
-
-      - name: Build Tauri app
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          RUSTFLAGS: "-Zthreads=32"
-        with:
-          projectPath: cortex-gui
-          tauriScript: pnpm tauri
-          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
-
-      - name: Collect artifacts (Unix)
-        if: runner.os != 'Windows'
-        run: |
-          mkdir -p collected
-          BUNDLE_DIR="target/${{ matrix.target }}/release/bundle"
-          if [ ! -d "$BUNDLE_DIR" ]; then
-            BUNDLE_DIR="cortex-gui/src-tauri/target/${{ matrix.target }}/release/bundle"
-          fi
-          
-          if [ "${{ matrix.bundle }}" = "dmg" ]; then
-            find "$BUNDLE_DIR" -name "*.dmg" -exec cp {} collected/ \;
-          elif [ "${{ matrix.bundle }}" = "appimage" ]; then
-            find "$BUNDLE_DIR" -name "*.AppImage" -exec cp {} collected/ \;
-          fi
-          
-          ls -la collected/
-
-      - name: Collect artifacts (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path collected
-          $bundleDir = "target/${{ matrix.target }}/release/bundle"
-          if (-not (Test-Path $bundleDir)) {
-            $bundleDir = "cortex-gui/src-tauri/target/${{ matrix.target }}/release/bundle"
-          }
-          
-          Get-ChildItem -Path $bundleDir -Recurse -Include *.msi | Copy-Item -Destination collected/
-          Get-ChildItem collected/
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          path: collected/*
-          if-no-files-found: warn
-
-  # ==========================================================================
   # Create GitHub Release (lightweight - 4 vCPU)
   # ==========================================================================
   release:
     name: Create Release
-    needs: [prepare, build-cli, build-gui]
-    if: always() && needs.prepare.result == 'success' && (needs.build-cli.result == 'success' || needs.build-cli.result == 'skipped') && (needs.build-gui.result == 'success' || needs.build-gui.result == 'skipped')
+    needs: [prepare, build-cli]
+    if: always() && needs.prepare.result == 'success' && needs.build-cli.result == 'success'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v4
@@ -528,8 +348,6 @@ jobs:
           VERSION="${{ needs.prepare.outputs.version }}"
           if [[ "$TAG" == cli-v* ]]; then
             echo "name=Cortex CLI v${VERSION}" >> $GITHUB_OUTPUT
-          elif [[ "$TAG" == gui-v* ]]; then
-            echo "name=Cortex GUI v${VERSION}" >> $GITHUB_OUTPUT
           else
             echo "name=Cortex v${VERSION}" >> $GITHUB_OUTPUT
           fi
