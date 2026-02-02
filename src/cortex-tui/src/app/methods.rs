@@ -53,6 +53,9 @@ impl AppState {
             approval_mode: ApprovalMode::Ask,
         });
         self.set_view(AppView::Approval);
+
+        // Play approval required sound
+        crate::sound::play_approval_required(self.sound_enabled);
     }
 
     /// Approve the pending tool

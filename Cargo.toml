@@ -379,6 +379,7 @@ sysinfo = "0.32"
 hex = "0.4"
 urlencoding = "2.1"
 pin-project-lite = "0.2"
+rodio = { version = "0.19", default-features = false, features = ["wav"] }
 
 [workspace.lints.rust]
 unsafe_code = "allow"
