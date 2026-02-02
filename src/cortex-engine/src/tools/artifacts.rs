@@ -277,7 +277,7 @@ mod tests {
     #[test]
     fn test_no_truncation_below_threshold() {
         let config = ArtifactConfig {
-            artifacts_dir: tempdir().unwrap().into_path(),
+            artifacts_dir: tempdir().unwrap().keep(),
             truncate_threshold: 1000,
             truncate_lines: 10,
             enabled: true,
@@ -319,7 +319,7 @@ mod tests {
     #[test]
     fn test_disabled_config() {
         let config = ArtifactConfig {
-            artifacts_dir: tempdir().unwrap().into_path(),
+            artifacts_dir: tempdir().unwrap().keep(),
             truncate_threshold: 10,
             truncate_lines: 1,
             enabled: false,

@@ -170,6 +170,15 @@ pub fn global_tracker() -> &'static FileTimeTracker {
     GLOBAL_TRACKER.get_or_init(FileTimeTracker::new)
 }
 
+impl Clone for FileTimeTracker {
+    fn clone(&self) -> Self {
+        Self {
+            records: Arc::clone(&self.records),
+            locks: Arc::clone(&self.locks),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -250,14 +259,5 @@ mod tests {
 
         h1.await.unwrap();
         h2.await.unwrap();
-    }
-}
-
-impl Clone for FileTimeTracker {
-    fn clone(&self) -> Self {
-        Self {
-            records: Arc::clone(&self.records),
-            locks: Arc::clone(&self.locks),
-        }
     }
 }

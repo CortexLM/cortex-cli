@@ -491,7 +491,7 @@ mod tests {
         assert!(DISALLOWED_TOOLS.contains(&"Agent"));
         // Task is now allowed in batch for parallel task execution
         assert!(!DISALLOWED_TOOLS.contains(&"Task"));
-        assert!(!DISALLOWED_TOOLS.iter().any(|&t| t == "Read"));
+        assert!(!DISALLOWED_TOOLS.contains(&"Read"));
     }
 
     #[tokio::test]
