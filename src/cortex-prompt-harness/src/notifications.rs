@@ -36,6 +36,12 @@ pub enum NotificationType {
     ToolDisabled,
     /// Custom notification.
     Custom,
+    /// An MCP server was added/connected.
+    McpServerAdded,
+    /// An MCP server was removed/disconnected.
+    McpServerRemoved,
+    /// New tools were discovered from an MCP server.
+    McpToolsDiscovered,
 }
 
 impl NotificationType {
@@ -54,6 +60,9 @@ impl NotificationType {
             Self::ToolEnabled => "🔧",
             Self::ToolDisabled => "🚫",
             Self::Custom => "📢",
+            Self::McpServerAdded => "🔌",
+            Self::McpServerRemoved => "🔇",
+            Self::McpToolsDiscovered => "🛠️",
         }
     }
 
@@ -67,6 +76,7 @@ impl NotificationType {
             Self::ModelChanged | Self::EnvironmentChanged => "Environment",
             Self::ToolEnabled | Self::ToolDisabled => "Tool",
             Self::Custom => "General",
+            Self::McpServerAdded | Self::McpServerRemoved | Self::McpToolsDiscovered => "MCP",
         }
     }
 }
@@ -175,6 +185,48 @@ impl AgentNotification {
     /// Create a custom notification.
     pub fn custom(subject: &str, message: &str) -> Self {
         Self::new(NotificationType::Custom, subject, message)
+    }
+
+    /// Create an MCP server added notification.
+    pub fn mcp_server_added(server_name: &str, tool_count: usize) -> Self {
+        Self::new(
+            NotificationType::McpServerAdded,
+            server_name,
+            format!(
+                "MCP server '{}' has been connected with {} tools available.",
+                server_name, tool_count
+            ),
+        )
+    }
+
+    /// Create an MCP server removed notification.
+    pub fn mcp_server_removed(server_name: &str) -> Self {
+        Self::new(
+            NotificationType::McpServerRemoved,
+            server_name,
+            format!("MCP server '{}' has been disconnected.", server_name),
+        )
+    }
+
+    /// Create an MCP tools discovered notification with tool names.
+    pub fn mcp_tools_discovered(server_name: &str, tool_names: &[String]) -> Self {
+        let tools_preview = if tool_names.len() <= 5 {
+            tool_names.join(", ")
+        } else {
+            format!(
+                "{} and {} more",
+                tool_names[..5].join(", "),
+                tool_names.len() - 5
+            )
+        };
+        Self::new(
+            NotificationType::McpToolsDiscovered,
+            server_name,
+            format!(
+                "MCP server '{}' provides the following tools: {}",
+                server_name, tools_preview
+            ),
+        )
     }
 
     /// Get the icon for this notification.
@@ -397,5 +449,44 @@ mod tests {
         assert_eq!(NotificationType::AgentEnabled.icon(), "🟢");
         assert_eq!(NotificationType::AgentDisabled.icon(), "🔴");
         assert_eq!(NotificationType::TaskCompleted.icon(), "✅");
+    }
+
+    #[test]
+    fn test_mcp_notifications() {
+        let notification = AgentNotification::mcp_server_added("github", 5);
+        assert_eq!(
+            notification.notification_type,
+            NotificationType::McpServerAdded
+        );
+        assert!(notification.message.contains("github"));
+        assert!(notification.message.contains("5"));
+
+        let notification = AgentNotification::mcp_server_removed("github");
+        assert_eq!(
+            notification.notification_type,
+            NotificationType::McpServerRemoved
+        );
+        assert!(notification.message.contains("disconnected"));
+
+        let tools = vec!["tool1".to_string(), "tool2".to_string()];
+        let notification = AgentNotification::mcp_tools_discovered("github", &tools);
+        assert_eq!(
+            notification.notification_type,
+            NotificationType::McpToolsDiscovered
+        );
+    }
+
+    #[test]
+    fn test_mcp_notification_icons() {
+        assert_eq!(NotificationType::McpServerAdded.icon(), "🔌");
+        assert_eq!(NotificationType::McpServerRemoved.icon(), "🔇");
+        assert_eq!(NotificationType::McpToolsDiscovered.icon(), "🛠️");
+    }
+
+    #[test]
+    fn test_mcp_notification_category() {
+        assert_eq!(NotificationType::McpServerAdded.category(), "MCP");
+        assert_eq!(NotificationType::McpServerRemoved.category(), "MCP");
+        assert_eq!(NotificationType::McpToolsDiscovered.category(), "MCP");
     }
 }
