@@ -2,6 +2,12 @@
 //!
 //! This module provides the WebAssembly runtime using wasmtime
 //! for executing plugin code in a sandboxed environment.
+//!
+//! # Security
+//!
+//! The runtime includes resource limits to prevent DoS attacks:
+//! - CPU: Fuel-based limiting and epoch interruption
+//! - Memory: Maximum 16MB per plugin instance
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -14,16 +20,52 @@ use crate::manifest::PluginManifest;
 use crate::plugin::{Plugin, PluginInfo, PluginState};
 use crate::{PluginError, Result};
 
+/// Default fuel limit for WASM execution (CPU operations limit).
+/// This value allows approximately 10 million operations before exhaustion.
+const DEFAULT_FUEL_LIMIT: u64 = 10_000_000;
+
+/// Maximum memory size for a plugin instance (16MB).
+const MAX_MEMORY_SIZE: usize = 16 * 1024 * 1024;
+
+/// Maximum number of memory pages (256 pages = 16MB, each page is 64KB).
+const MAX_MEMORY_PAGES: u64 = 256;
+
+/// Maximum number of table elements.
+const MAX_TABLE_ELEMENTS: u64 = 10_000;
+
+/// Maximum number of instances per plugin.
+const MAX_INSTANCES: u32 = 10;
+
+/// Maximum number of tables per instance.
+const MAX_TABLES: u32 = 10;
+
+/// Maximum number of memories per instance.
+const MAX_MEMORIES: u32 = 1;
+
 /// WASM runtime for executing plugins.
 pub struct WasmRuntime {
     engine: Engine,
 }
 
 impl WasmRuntime {
-    /// Create a new WASM runtime.
+    /// Create a new WASM runtime with security limits.
+    ///
+    /// # Security
+    ///
+    /// The runtime is configured with:
+    /// - Fuel consumption for CPU limiting
+    /// - Epoch-based interruption for timeout handling
     pub fn new() -> Result<Self> {
         let mut config = Config::new();
         config.async_support(true);
+
+        // SECURITY: Enable fuel consumption for CPU limiting
+        // This prevents infinite loops and excessive CPU usage
+        config.consume_fuel(true);
+
+        // SECURITY: Enable epoch-based interruption for timeout handling
+        // This allows external timeout enforcement
+        config.epoch_interruption(true);
 
         let engine = Engine::new(&config)?;
 
@@ -48,11 +90,9 @@ impl WasmRuntime {
     }
 }
 
-impl Default for WasmRuntime {
-    fn default() -> Self {
-        Self::new().expect("Failed to create WASM runtime")
-    }
-}
+// NOTE: Default impl intentionally removed for WasmRuntime.
+// SECURITY: WasmRuntime::new() can fail, and using expect() in Default::default()
+// would cause a panic. Callers should explicitly handle the Result from new().
 
 /// A WASM-based plugin implementation.
 pub struct WasmPlugin {
@@ -118,13 +158,30 @@ impl WasmPlugin {
     }
 
     /// Call a WASM function with no arguments.
+    ///
+    /// # Security
+    ///
+    /// The store is configured with resource limits:
+    /// - Fuel limit: Prevents excessive CPU usage (default: 10M operations)
+    /// - Memory limit: Maximum 16MB per instance
+    /// - Table/instance limits for additional sandboxing
     pub async fn call_function(&self, name: &str) -> Result<i32> {
         let module = self
             .module
             .as_ref()
             .ok_or_else(|| PluginError::execution_error(&self.info.id, "Plugin not loaded"))?;
 
-        let mut store = Store::new(self.runtime.engine(), ());
+        // SECURITY: Create store with resource limiter
+        let mut store = Store::new(self.runtime.engine(), PluginStoreLimits::default());
+
+        // SECURITY: Set fuel limit to prevent infinite loops and excessive CPU usage
+        store
+            .set_fuel(DEFAULT_FUEL_LIMIT)
+            .map_err(|e| PluginError::execution_error(&self.info.id, format!("Failed to set fuel: {}", e)))?;
+
+        // SECURITY: Configure the store's resource limiter
+        store.limiter(|limits| limits);
+
         let instance = Instance::new(&mut store, module, &[])
             .map_err(|e| PluginError::execution_error(&self.info.id, e.to_string()))?;
 
@@ -139,6 +196,88 @@ impl WasmPlugin {
 
         func.call(&mut store, ())
             .map_err(|e| PluginError::execution_error(&self.info.id, e.to_string()))
+    }
+}
+
+/// Store limits for WASM plugin execution.
+///
+/// SECURITY: Implements wasmtime's ResourceLimiter trait to enforce
+/// memory and resource constraints on plugin execution.
+#[derive(Debug, Clone)]
+struct PluginStoreLimits {
+    /// Current memory allocated by this store.
+    memory_used: usize,
+}
+
+impl Default for PluginStoreLimits {
+    fn default() -> Self {
+        Self { memory_used: 0 }
+    }
+}
+
+impl ResourceLimiter for PluginStoreLimits {
+    /// Called when memory is being grown.
+    ///
+    /// # Security
+    ///
+    /// Enforces maximum memory limit of 16MB per plugin instance.
+    fn memory_growing(
+        &mut self,
+        current: usize,
+        desired: usize,
+        _maximum: Option<usize>,
+    ) -> anyhow::Result<bool> {
+        // SECURITY: Check if the desired memory exceeds our limit
+        if desired > MAX_MEMORY_SIZE {
+            tracing::warn!(
+                current_bytes = current,
+                desired_bytes = desired,
+                max_bytes = MAX_MEMORY_SIZE,
+                "Plugin memory request denied: exceeds maximum allowed"
+            );
+            return Ok(false);
+        }
+
+        self.memory_used = desired;
+        Ok(true)
+    }
+
+    /// Called when a table is being grown.
+    ///
+    /// # Security
+    ///
+    /// Enforces maximum table elements limit.
+    fn table_growing(
+        &mut self,
+        _current: usize,
+        desired: usize,
+        _maximum: Option<usize>,
+    ) -> anyhow::Result<bool> {
+        // SECURITY: Limit table size to prevent excessive memory usage
+        if desired as u64 > MAX_TABLE_ELEMENTS {
+            tracing::warn!(
+                desired_elements = desired,
+                max_elements = MAX_TABLE_ELEMENTS,
+                "Plugin table growth denied: exceeds maximum allowed"
+            );
+            return Ok(false);
+        }
+        Ok(true)
+    }
+
+    /// Returns the maximum number of instances.
+    fn instances(&self) -> usize {
+        MAX_INSTANCES as usize
+    }
+
+    /// Returns the maximum number of tables.
+    fn tables(&self) -> usize {
+        MAX_TABLES as usize
+    }
+
+    /// Returns the maximum number of memories.
+    fn memories(&self) -> usize {
+        MAX_MEMORIES as usize
     }
 }
 

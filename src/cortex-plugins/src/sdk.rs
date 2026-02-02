@@ -177,6 +177,14 @@ extern "C" {
 // ============================================================================
 
 fn log_message(level: i32, msg: &str) {
+    // SAFETY: FFI call to host-provided `log` function.
+    // Contract with the host runtime:
+    // 1. `log` is a valid function pointer provided by the WASM runtime during instantiation
+    // 2. The host reads the message from WASM linear memory using (ptr, len) immediately
+    // 3. The host does not retain the pointer past the call boundary
+    // 4. The host handles all memory management on its side (copies data if needed)
+    // 5. Invalid level values are handled gracefully by the host (treated as info)
+    // 6. The pointer is valid for the duration of this call (Rust string guarantee)
     unsafe {
         log(level, msg.as_ptr() as i32, msg.len() as i32);
     }
@@ -712,6 +720,14 @@ enum UiRegion {
 }
 
 fn register_widget_in_region(region: UiRegion, widget_type: &str) -> bool {
+    // SAFETY: FFI call to host-provided `register_widget` function.
+    // Contract with the host runtime:
+    // 1. `register_widget` is a valid function pointer provided by the WASM runtime
+    // 2. Arguments are passed by value (region) and by pointer+len (widget_type string)
+    // 3. The host copies the string data before this call returns
+    // 4. The host validates the region value and handles invalid values gracefully
+    // 5. Return value 0 indicates success, non-zero indicates failure
+    // 6. The widget_type pointer remains valid for the duration of this call
     unsafe {
         register_widget(
             region as i32,
@@ -722,6 +738,14 @@ fn register_widget_in_region(region: UiRegion, widget_type: &str) -> bool {
 }
 
 fn register_key(key: &str, action: &str) -> bool {
+    // SAFETY: FFI call to host-provided `register_keybinding` function.
+    // Contract with the host runtime:
+    // 1. `register_keybinding` is a valid function pointer provided by the WASM runtime
+    // 2. Both string arguments are passed as (ptr, len) pairs
+    // 3. The host copies both strings before this call returns
+    // 4. The host validates the key combination and action name
+    // 5. Return value 0 indicates success, non-zero indicates failure
+    // 6. Both pointers remain valid for the duration of this call (Rust string guarantee)
     unsafe {
         register_keybinding(
             key.as_ptr() as i32,
@@ -742,6 +766,14 @@ enum ToastLevel {
 }
 
 fn show_notification(level: ToastLevel, message: &str, duration_ms: i32) {
+    // SAFETY: FFI call to host-provided `show_toast` function.
+    // Contract with the host runtime:
+    // 1. `show_toast` is a valid function pointer provided by the WASM runtime
+    // 2. The level is passed by value and validated by the host (invalid = Info)
+    // 3. The message string is passed as (ptr, len) and copied by the host
+    // 4. duration_ms is passed by value; invalid values are clamped by host
+    // 5. The host does not retain the message pointer past this call
+    // 6. The function has no return value; failures are logged on the host side
     unsafe {
         show_toast(
             level as i32,
