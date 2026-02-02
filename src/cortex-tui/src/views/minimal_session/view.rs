@@ -52,7 +52,7 @@ impl<'a> MinimalSessionView<'a> {
     pub fn new(app_state: &'a AppState) -> Self {
         Self {
             app_state,
-            colors: AdaptiveColors::default(),
+            colors: app_state.adaptive_colors(),
         }
     }
 

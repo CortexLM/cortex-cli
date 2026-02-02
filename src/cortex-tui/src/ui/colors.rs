@@ -2,6 +2,7 @@
 //!
 //! Automatically detects terminal background and adjusts colors for optimal contrast.
 
+use cortex_core::style::ThemeColors;
 use ratatui::style::Color;
 
 /// Check if a background color is light (for theme detection)
@@ -178,6 +179,50 @@ impl AdaptiveColors {
     }
 }
 
+impl AdaptiveColors {
+    /// Create colors from a named theme (dark, light, ocean_dark, monokai)
+    pub fn from_theme_name(name: &str) -> Self {
+        let theme = ThemeColors::from_name(name);
+        Self::from_theme_colors(&theme)
+    }
+
+    /// Create AdaptiveColors from a ThemeColors instance
+    pub fn from_theme_colors(theme: &ThemeColors) -> Self {
+        // Extract background RGB for blending calculations
+        let bg = match theme.background {
+            Color::Rgb(r, g, b) => (r, g, b),
+            _ => (26, 26, 26), // fallback
+        };
+
+        let selection_rgb = blend(
+            match theme.primary {
+                Color::Rgb(r, g, b) => (r, g, b),
+                _ => (0, 255, 163),
+            },
+            bg,
+            0.3,
+        );
+
+        Self {
+            accent: theme.primary,
+            text: theme.text,
+            text_dim: theme.text_dim,
+            text_muted: theme.text_muted,
+            user_bg: theme.surface[0],
+            border: theme.border,
+            success: theme.success,
+            error: theme.error,
+            warning: theme.warning,
+            selection: Color::Rgb(selection_rgb.0, selection_rgb.1, selection_rgb.2),
+        }
+    }
+
+    /// Get available theme names
+    pub fn available_themes() -> &'static [&'static str] {
+        ThemeColors::available_themes()
+    }
+}
+
 impl Default for AdaptiveColors {
     fn default() -> Self {
         Self::from_terminal()
@@ -225,5 +270,47 @@ mod tests {
         let colors = AdaptiveColors::light_theme((255, 255, 255));
         // Light theme should have darker accent for contrast
         assert!(matches!(colors.accent, Color::Rgb(0x00, 0xA6, 0x6E)));
+    }
+
+    #[test]
+    fn test_from_theme_name() {
+        let dark_colors = AdaptiveColors::from_theme_name("dark");
+        // Dark theme should have the primary accent from ThemeColors::dark()
+        assert!(matches!(dark_colors.accent, Color::Rgb(0, 255, 163)));
+
+        let light_colors = AdaptiveColors::from_theme_name("light");
+        // Light theme should have different accent
+        assert!(matches!(light_colors.accent, Color::Rgb(0, 150, 100)));
+
+        let monokai_colors = AdaptiveColors::from_theme_name("monokai");
+        // Monokai has green accent
+        assert!(matches!(monokai_colors.accent, Color::Rgb(166, 226, 46)));
+    }
+
+    #[test]
+    fn test_from_theme_colors() {
+        use cortex_core::style::ThemeColors;
+
+        let theme = ThemeColors::ocean_dark();
+        let colors = AdaptiveColors::from_theme_colors(&theme);
+
+        // Should use theme's primary as accent
+        assert_eq!(colors.accent, theme.primary);
+        assert_eq!(colors.text, theme.text);
+        assert_eq!(colors.text_dim, theme.text_dim);
+        assert_eq!(colors.text_muted, theme.text_muted);
+        assert_eq!(colors.border, theme.border);
+        assert_eq!(colors.success, theme.success);
+        assert_eq!(colors.error, theme.error);
+        assert_eq!(colors.warning, theme.warning);
+    }
+
+    #[test]
+    fn test_available_themes() {
+        let themes = AdaptiveColors::available_themes();
+        assert!(themes.contains(&"dark"));
+        assert!(themes.contains(&"light"));
+        assert!(themes.contains(&"ocean_dark"));
+        assert!(themes.contains(&"monokai"));
     }
 }

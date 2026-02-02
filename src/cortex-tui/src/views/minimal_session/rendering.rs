@@ -10,6 +10,7 @@ use ratatui::widgets::{
     Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget, Widget,
 };
 
+use cortex_core::markdown::MarkdownTheme;
 use cortex_core::widgets::{Brain, Message, MessageRole};
 use cortex_tui_components::welcome_card::{InfoCard, InfoCardPair, ToLines, WelcomeCard};
 
@@ -29,8 +30,13 @@ pub fn render_back_to_main_hint(area: Rect, buf: &mut Buffer, colors: &AdaptiveC
     buf.set_string(area.x + 1, area.y, hint, style);
 }
 
-/// Renders a single message to lines.
-pub fn render_message(msg: &Message, width: u16, colors: &AdaptiveColors) -> Vec<Line<'static>> {
+/// Renders a single message to lines with optional markdown theme.
+pub fn render_message_with_theme(
+    msg: &Message,
+    width: u16,
+    colors: &AdaptiveColors,
+    markdown_theme: &MarkdownTheme,
+) -> Vec<Line<'static>> {
     let mut lines = Vec::new();
 
     // Colors for user messages
@@ -61,12 +67,13 @@ pub fn render_message(msg: &Message, width: u16, colors: &AdaptiveColors) -> Vec
             }
         }
         MessageRole::Assistant => {
-            // Use full markdown renderer
+            // Use full markdown renderer with theme
             use cortex_core::markdown::MarkdownRenderer;
 
-            // Create renderer with width
+            // Create renderer with width and theme
             let content_width = width.saturating_sub(4); // Leave margin
-            let renderer = MarkdownRenderer::new().with_width(content_width);
+            let renderer =
+                MarkdownRenderer::with_theme(markdown_theme.clone()).with_width(content_width);
 
             // Render markdown content
             let mut rendered_lines = renderer.render(&msg.content);
@@ -157,6 +164,16 @@ pub fn render_message(msg: &Message, width: u16, colors: &AdaptiveColors) -> Vec
     lines.push(Line::from(""));
 
     lines
+}
+
+/// Renders a single message to lines (uses default theme).
+/// For backwards compatibility - prefer render_message_with_theme when theme is available.
+pub fn render_message(
+    msg: &Message,
+    width: u16,
+    colors: &AdaptiveColors,
+) -> Vec<Line<'static>> {
+    render_message_with_theme(msg, width, colors, &MarkdownTheme::default())
 }
 
 /// Renders a single tool call with status indicator
@@ -515,8 +532,11 @@ pub fn generate_message_lines(
         &app_state.messages[..]
     };
 
+    // Get markdown theme from app state
+    let markdown_theme = &app_state.markdown_theme;
+
     for msg in messages_to_render.iter() {
-        all_lines.extend(render_message(msg, width, colors));
+        all_lines.extend(render_message_with_theme(msg, width, colors, markdown_theme));
     }
 
     // Get streaming content if any
@@ -538,7 +558,7 @@ pub fn generate_message_lines(
         for segment in sorted_segments {
             match segment {
                 ContentSegment::Text { content, .. } => {
-                    all_lines.extend(render_text_content(content, width, colors));
+                    all_lines.extend(render_text_content_with_theme(content, width, markdown_theme));
                 }
                 ContentSegment::ToolCall { tool_call_id, .. } => {
                     if let Some(call) = app_state.tool_calls.iter().find(|c| &c.id == tool_call_id)
@@ -552,7 +572,12 @@ pub fn generate_message_lines(
         if app_state.streaming.is_streaming {
             let pending_text = &app_state.pending_text_segment;
             if !pending_text.is_empty() {
-                all_lines.extend(render_streaming_content(pending_text, width, colors));
+                all_lines.extend(render_streaming_content_with_theme(
+                    pending_text,
+                    width,
+                    colors,
+                    markdown_theme,
+                ));
             }
         }
     } else if has_tool_calls {
@@ -560,14 +585,24 @@ pub fn generate_message_lines(
         sorted_calls.sort_by_key(|c| c.sequence);
 
         if let Some(ref content) = streaming_content {
-            all_lines.extend(render_streaming_content(content, width, colors));
+            all_lines.extend(render_streaming_content_with_theme(
+                content,
+                width,
+                colors,
+                markdown_theme,
+            ));
         }
 
         for call in &sorted_calls {
             all_lines.extend(render_tool_call(call, width, colors));
         }
     } else if let Some(ref content) = streaming_content {
-        all_lines.extend(render_streaming_content(content, width, colors));
+        all_lines.extend(render_streaming_content_with_theme(
+            content,
+            width,
+            colors,
+            markdown_theme,
+        ));
     }
 
     // Render active subagents
@@ -578,33 +613,46 @@ pub fn generate_message_lines(
     all_lines
 }
 
-/// Renders finalized text content (without streaming cursor).
+/// Renders finalized text content with markdown theme (without streaming cursor).
 /// Used for text segments that are already committed in content_segments.
-pub fn render_text_content(
+pub fn render_text_content_with_theme(
     content: &str,
     width: u16,
-    _colors: &AdaptiveColors,
+    markdown_theme: &MarkdownTheme,
 ) -> Vec<Line<'static>> {
     use cortex_core::markdown::MarkdownRenderer;
 
     let content_width = width.saturating_sub(4);
-    let renderer = MarkdownRenderer::new().with_width(content_width);
+    let renderer = MarkdownRenderer::with_theme(markdown_theme.clone()).with_width(content_width);
 
     // No cursor for finalized content
     renderer.render(content)
 }
 
-/// Renders streaming content with cursor.
+/// Renders finalized text content (without streaming cursor).
+/// Used for text segments that are already committed in content_segments.
+/// For backwards compatibility - prefer render_text_content_with_theme when theme is available.
+#[allow(dead_code)]
+pub fn render_text_content(
+    content: &str,
+    width: u16,
+    _colors: &AdaptiveColors,
+) -> Vec<Line<'static>> {
+    render_text_content_with_theme(content, width, &MarkdownTheme::default())
+}
+
+/// Renders streaming content with cursor and markdown theme.
 /// Used only for actively streaming content (pending_text_segment).
-pub fn render_streaming_content(
+pub fn render_streaming_content_with_theme(
     content: &str,
     width: u16,
     colors: &AdaptiveColors,
+    markdown_theme: &MarkdownTheme,
 ) -> Vec<Line<'static>> {
     use cortex_core::markdown::MarkdownRenderer;
 
     let content_width = width.saturating_sub(4);
-    let renderer = MarkdownRenderer::new().with_width(content_width);
+    let renderer = MarkdownRenderer::with_theme(markdown_theme.clone()).with_width(content_width);
     let mut rendered_lines = renderer.render(content);
 
     // Add streaming cursor to the last line
@@ -615,6 +663,18 @@ pub fn render_streaming_content(
 
     rendered_lines.push(Line::from(""));
     rendered_lines
+}
+
+/// Renders streaming content with cursor.
+/// Used only for actively streaming content (pending_text_segment).
+/// For backwards compatibility - prefer render_streaming_content_with_theme when theme is available.
+#[allow(dead_code)]
+pub fn render_streaming_content(
+    content: &str,
+    width: u16,
+    colors: &AdaptiveColors,
+) -> Vec<Line<'static>> {
+    render_streaming_content_with_theme(content, width, colors, &MarkdownTheme::default())
 }
 
 /// Renders a thin scrollbar on the right side with fade effect.

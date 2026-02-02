@@ -532,6 +532,14 @@ impl AppRunner {
         app_state.user_email = user_email;
         app_state.org_name = org_name;
 
+        // Load last used theme from config
+        if let Ok(config) = crate::providers::config::CortexConfig::load() {
+            if let Some(theme) = config.get_last_theme() {
+                app_state.set_theme(theme);
+                tracing::debug!("Loaded theme from config: {}", theme);
+            }
+        }
+
         // ====================================================================
         // BACKGROUND TASKS: Spawn non-blocking operations in parallel
         // ====================================================================
@@ -797,6 +805,14 @@ impl AppRunner {
             .with_provider(self.config.model_provider_id.clone())
             .with_terminal_size(width, height);
 
+        // Load last used theme from config
+        if let Ok(config) = crate::providers::config::CortexConfig::load() {
+            if let Some(theme) = config.get_last_theme() {
+                app_state.set_theme(theme);
+                tracing::debug!("Loaded theme from config: {}", theme);
+            }
+        }
+
         // Load session history from cortex-core
         if let Ok(sessions) = cortex_engine::list_sessions(&self.config.cortex_home) {
             use crate::app::SessionSummary;
@@ -909,10 +925,18 @@ impl AppRunner {
         tracing::debug!("Terminal size (demo): {}x{}", width, height);
 
         // Create app state for demo mode
-        let app_state = AppState::new()
+        let mut app_state = AppState::new()
             .with_model("demo-model".to_string())
             .with_provider("demo".to_string())
             .with_terminal_size(width, height);
+
+        // Load last used theme from config
+        if let Ok(config) = crate::providers::config::CortexConfig::load() {
+            if let Some(theme) = config.get_last_theme() {
+                app_state.set_theme(theme);
+                tracing::debug!("Loaded theme from config: {}", theme);
+            }
+        }
 
         // Create event loop WITHOUT session bridge
         let mut event_loop = EventLoop::new(app_state);

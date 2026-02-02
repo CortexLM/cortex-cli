@@ -64,4 +64,5 @@ pub enum ActiveModal {
     CommandPalette,
     Export,
     Fork,
+    ThemePicker,
 }

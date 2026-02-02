@@ -216,6 +216,12 @@ impl AppState {
         self.focus = FocusTarget::Modal;
     }
 
+    /// Open the theme picker modal
+    pub fn open_theme_picker(&mut self) {
+        self.active_modal = Some(ActiveModal::ThemePicker);
+        self.focus = FocusTarget::Modal;
+    }
+
     /// Open a modal
     pub fn open_modal(&mut self, modal: ActiveModal) {
         self.active_modal = Some(modal);

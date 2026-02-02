@@ -209,6 +209,12 @@ impl CommandsModal {
                 CommandCategory::Settings,
             ),
             CommandEntry::new(
+                "theme",
+                "Change Theme",
+                "Switch between color themes",
+                CommandCategory::Settings,
+            ),
+            CommandEntry::new(
                 "export",
                 "Export Session",
                 "Export the current session to a file",
@@ -596,7 +602,7 @@ mod tests {
     #[test]
     fn test_new_creates_default_commands() {
         let modal = CommandsModal::new();
-        assert_eq!(modal.commands.len(), 9);
+        assert_eq!(modal.commands.len(), 10);
         assert_eq!(modal.commands[0].name, "model");
         assert_eq!(modal.commands[0].display, "Change Model");
     }
@@ -723,13 +729,13 @@ mod tests {
     #[test]
     fn test_default_impl() {
         let modal = CommandsModal::default();
-        assert_eq!(modal.commands.len(), 9);
+        assert_eq!(modal.commands.len(), 10);
     }
 
     #[test]
     fn test_command_count() {
         let modal = CommandsModal::new();
-        assert_eq!(modal.command_count(), 9);
+        assert_eq!(modal.command_count(), 10);
     }
 
     #[test]

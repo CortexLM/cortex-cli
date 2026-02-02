@@ -133,6 +133,10 @@ pub struct CortexConfig {
     /// Last used provider (for compatibility)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_provider: Option<String>,
+
+    /// Last used theme (for persistence across sessions)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_theme: Option<String>,
 }
 
 fn default_api_url() -> String {
@@ -201,6 +205,7 @@ impl Default for CortexConfig {
             auto_save: default_auto_save(),
             last_model: None,
             last_provider: None,
+            last_theme: None,
         }
     }
 }
@@ -320,6 +325,17 @@ impl CortexConfig {
             (Some(p), Some(m)) => Some((p.as_str(), m.as_str())),
             _ => None,
         }
+    }
+
+    /// Saves the last used theme.
+    pub fn save_last_theme(&mut self, theme: &str) -> Result<()> {
+        self.last_theme = Some(theme.to_string());
+        self.save()
+    }
+
+    /// Gets the last used theme if available.
+    pub fn get_last_theme(&self) -> Option<&str> {
+        self.last_theme.as_deref()
     }
 }
 

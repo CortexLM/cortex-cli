@@ -3,6 +3,8 @@ use std::time::{Duration, Instant};
 
 use cortex_core::{
     animation::{Pulse, Spinner, Typewriter},
+    markdown::MarkdownTheme,
+    style::ThemeColors,
     widgets::{CortexInput, Message},
 };
 use uuid::Uuid;
@@ -102,6 +104,12 @@ pub struct AppState {
     pub diff_scroll: i32,
     /// Input mode (normal text input or interactive selection)
     pub input_mode: crate::interactive::InputMode,
+    /// Active theme name
+    pub active_theme: String,
+    /// Cached theme colors for quick access
+    pub theme_colors: ThemeColors,
+    /// Cached markdown theme for quick access
+    pub markdown_theme: MarkdownTheme,
     /// Compact display mode
     pub compact_mode: bool,
     /// Debug mode enabled
@@ -229,6 +237,9 @@ impl AppState {
             settings: HashMap::new(),
             diff_scroll: 0,
             input_mode: crate::interactive::InputMode::Normal,
+            active_theme: "dark".to_string(),
+            theme_colors: ThemeColors::dark(),
+            markdown_theme: MarkdownTheme::default(),
             compact_mode: false,
             debug_mode: false,
             sandbox_mode: false,
@@ -356,6 +367,18 @@ impl AppState {
         if !self.sidebar_visible && self.focus == FocusTarget::Sidebar {
             self.focus = FocusTarget::Input;
         }
+    }
+
+    /// Change the active theme
+    pub fn set_theme(&mut self, name: &str) {
+        self.active_theme = name.to_string();
+        self.theme_colors = ThemeColors::from_name(name);
+        self.markdown_theme = MarkdownTheme::from_name(name);
+    }
+
+    /// Get AdaptiveColors from the current theme
+    pub fn adaptive_colors(&self) -> crate::ui::AdaptiveColors {
+        crate::ui::AdaptiveColors::from_theme_colors(&self.theme_colors)
     }
 }
 
