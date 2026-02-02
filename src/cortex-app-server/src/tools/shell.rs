@@ -1,6 +1,6 @@
 //! Shell command execution.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
 use serde_json::{Value, json};
@@ -10,7 +10,7 @@ use super::security::{is_dangerous_command, parse_shell_command, validate_workin
 use super::types::ToolResult;
 
 /// Execute a shell command with proper sandboxing.
-pub async fn execute_shell(cwd: &PathBuf, timeout_secs: u64, args: Value) -> ToolResult {
+pub async fn execute_shell(cwd: &Path, timeout_secs: u64, args: Value) -> ToolResult {
     let command = match args.get("command") {
         Some(Value::String(cmd)) => vec![cmd.clone()],
         Some(Value::Array(arr)) => arr
@@ -29,7 +29,7 @@ pub async fn execute_shell(cwd: &PathBuf, timeout_secs: u64, args: Value) -> Too
         .or_else(|| args.get("cwd"))
         .and_then(|v| v.as_str())
         .map(PathBuf::from)
-        .unwrap_or_else(|| cwd.clone());
+        .unwrap_or_else(|| cwd.to_path_buf());
 
     let timeout = args
         .get("timeout")

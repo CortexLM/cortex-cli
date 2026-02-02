@@ -1,13 +1,13 @@
 //! Filesystem operations (read, write, edit, list).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 
 use super::types::ToolResult;
 
 /// Read file contents.
-pub async fn read_file(cwd: &PathBuf, args: Value) -> ToolResult {
+pub async fn read_file(cwd: &Path, args: Value) -> ToolResult {
     let path = match args
         .get("file_path")
         .or_else(|| args.get("path"))
@@ -75,7 +75,7 @@ pub async fn read_file(cwd: &PathBuf, args: Value) -> ToolResult {
 }
 
 /// Write content to a file.
-pub async fn write_file(cwd: &PathBuf, args: Value) -> ToolResult {
+pub async fn write_file(cwd: &Path, args: Value) -> ToolResult {
     let path = match args
         .get("file_path")
         .or_else(|| args.get("path"))
@@ -127,7 +127,7 @@ pub async fn write_file(cwd: &PathBuf, args: Value) -> ToolResult {
 }
 
 /// Edit a file by finding and replacing text.
-pub async fn edit_file(cwd: &PathBuf, args: Value) -> ToolResult {
+pub async fn edit_file(cwd: &Path, args: Value) -> ToolResult {
     let path = match args.get("file_path").and_then(|v| v.as_str()) {
         Some(p) => p,
         None => return ToolResult::error("file_path is required"),
@@ -201,7 +201,7 @@ pub async fn edit_file(cwd: &PathBuf, args: Value) -> ToolResult {
 }
 
 /// List directory contents.
-pub async fn list_dir(cwd: &PathBuf, args: Value) -> ToolResult {
+pub async fn list_dir(cwd: &Path, args: Value) -> ToolResult {
     let path = args
         .get("directory_path")
         .or_else(|| args.get("path"))
@@ -261,7 +261,7 @@ pub async fn list_dir(cwd: &PathBuf, args: Value) -> ToolResult {
 }
 
 /// Apply multiple edits to files in a single operation.
-pub async fn multi_edit(cwd: &PathBuf, args: Value) -> ToolResult {
+pub async fn multi_edit(cwd: &Path, args: Value) -> ToolResult {
     let edits = match args.get("edits").and_then(|v| v.as_array()) {
         Some(arr) => arr,
         None => return ToolResult::error("edits array is required"),
@@ -319,7 +319,7 @@ pub async fn multi_edit(cwd: &PathBuf, args: Value) -> ToolResult {
 }
 
 /// Apply a unified diff patch.
-pub async fn apply_patch(cwd: &PathBuf, args: Value) -> ToolResult {
+pub async fn apply_patch(cwd: &Path, args: Value) -> ToolResult {
     use tokio::process::Command;
 
     let patch = match args.get("patch").and_then(|v| v.as_str()) {

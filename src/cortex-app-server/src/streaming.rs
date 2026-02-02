@@ -327,9 +327,11 @@ async fn fork_cli_session(
     let new_session_id = Uuid::new_v4().to_string();
 
     // Build cortex-core Config from original
-    let mut config = CoreConfig::default();
-    config.model = model;
-    config.cwd = cwd;
+    let config = CoreConfig {
+        model,
+        cwd,
+        ..Default::default()
+    };
 
     // Create the real CLI session using fork
     let (mut session, handle) =

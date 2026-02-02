@@ -1,6 +1,6 @@
 //! Search operations (grep, glob).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use tokio::process::Command;
@@ -8,7 +8,7 @@ use tokio::process::Command;
 use super::types::ToolResult;
 
 /// Search file contents for a pattern.
-pub async fn grep(cwd: &PathBuf, args: Value) -> ToolResult {
+pub async fn grep(cwd: &Path, args: Value) -> ToolResult {
     let pattern = match args.get("pattern").and_then(|v| v.as_str()) {
         Some(p) => p,
         None => return ToolResult::error("pattern is required"),
@@ -82,7 +82,7 @@ pub async fn grep(cwd: &PathBuf, args: Value) -> ToolResult {
 }
 
 /// Find files matching glob patterns.
-pub async fn glob(cwd: &PathBuf, args: Value) -> ToolResult {
+pub async fn glob(cwd: &Path, args: Value) -> ToolResult {
     let patterns = match args.get("patterns").and_then(|v| v.as_array()) {
         Some(arr) => arr.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>(),
         None => return ToolResult::error("patterns is required (array of strings)"),

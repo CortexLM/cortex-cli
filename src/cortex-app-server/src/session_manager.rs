@@ -91,20 +91,14 @@ impl SessionManager {
         let session_id = Uuid::new_v4().to_string();
 
         // Build cortex-core Config
-        let mut config = CoreConfig::default();
-
-        // In cloud/server mode, never ask for approval - auto-approve everything
-        config.approval_policy = AskForApproval::Never;
-
-        if let Some(model) = &options.model {
-            config.model = model.clone();
-        }
-        if let Some(cwd) = &options.cwd {
-            config.cwd = cwd.clone();
-        }
-        if let Some(provider) = &options.provider {
-            config.model_provider_id = provider.clone();
-        }
+        let config = CoreConfig {
+            // In cloud/server mode, never ask for approval - auto-approve everything
+            approval_policy: AskForApproval::Never,
+            model: options.model.clone().unwrap_or_default(),
+            cwd: options.cwd.clone().unwrap_or_default(),
+            model_provider_id: options.provider.clone().unwrap_or_default(),
+            ..Default::default()
+        };
 
         // Create the real CLI session
         let (mut session, handle) =
@@ -520,10 +514,12 @@ impl SessionManager {
         let new_session_id = Uuid::new_v4().to_string();
 
         // Build cortex-core Config from original
-        let mut config = CoreConfig::default();
-        config.model = model;
-        config.cwd = cwd;
-        config.approval_policy = AskForApproval::Never;
+        let config = CoreConfig {
+            model,
+            cwd,
+            approval_policy: AskForApproval::Never,
+            ..Default::default()
+        };
 
         // Create the real CLI session using fork
         let (mut session, handle) = Session::fork(config.clone(), conversation_id, message_index)

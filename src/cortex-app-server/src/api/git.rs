@@ -30,11 +30,11 @@ pub async fn git_status(Query(query): Query<GitPathQuery>) -> AppResult<Json<Git
             let mut conflicts = vec![];
 
             for line in stdout.lines() {
-                if line.starts_with("# branch.head ") {
-                    branch = Some(line[14..].to_string());
-                } else if line.starts_with("# branch.ab ") {
+                if let Some(stripped) = line.strip_prefix("# branch.head ") {
+                    branch = Some(stripped.to_string());
+                } else if let Some(stripped) = line.strip_prefix("# branch.ab ") {
                     // Parse ahead/behind: # branch.ab +1 -2
-                    let parts: Vec<&str> = line[12..].split_whitespace().collect();
+                    let parts: Vec<&str> = stripped.split_whitespace().collect();
                     if parts.len() >= 2 {
                         ahead = parts[0].trim_start_matches('+').parse().ok();
                         behind = parts[1].trim_start_matches('-').parse().ok();
@@ -66,9 +66,9 @@ pub async fn git_status(Query(query): Query<GitPathQuery>) -> AppResult<Json<Git
                             });
                         }
                     }
-                } else if line.starts_with("? ") {
+                } else if let Some(stripped) = line.strip_prefix("? ") {
                     // Untracked: ? path
-                    let path = line[2..].to_string();
+                    let path = stripped.to_string();
                     unstaged.push(GitStatusFile {
                         path,
                         status: "untracked".to_string(),
@@ -255,10 +255,10 @@ fn parse_tracking_info(track: &str) -> (Option<u32>, Option<u32>) {
 
     for part in track.split(',') {
         let part = part.trim();
-        if part.starts_with("ahead ") {
-            ahead = part[6..].trim().parse().ok();
-        } else if part.starts_with("behind ") {
-            behind = part[7..].trim().parse().ok();
+        if let Some(stripped) = part.strip_prefix("ahead ") {
+            ahead = stripped.trim().parse().ok();
+        } else if let Some(stripped) = part.strip_prefix("behind ") {
+            behind = stripped.trim().parse().ok();
         }
     }
 
@@ -333,14 +333,14 @@ fn parse_diff_with_stats(diff: &str) -> (Vec<serde_json::Value>, usize, usize) {
                 }
             }
         } else if current_hunk.is_some() {
-            let (line_type, content) = if line.starts_with('+') {
+            let (line_type, content) = if let Some(stripped) = line.strip_prefix('+') {
                 total_additions += 1;
-                ("addition", &line[1..])
-            } else if line.starts_with('-') {
+                ("addition", stripped)
+            } else if let Some(stripped) = line.strip_prefix('-') {
                 total_deletions += 1;
-                ("deletion", &line[1..])
-            } else if line.starts_with(' ') {
-                ("context", &line[1..])
+                ("deletion", stripped)
+            } else if let Some(stripped) = line.strip_prefix(' ') {
+                ("context", stripped)
             } else {
                 ("context", line)
             };
@@ -425,30 +425,30 @@ fn parse_blame(blame: &str) -> Vec<serde_json::Value> {
                 "message": "",
             }));
         } else if let Some(ref mut commit) = current_commit {
-            if line.starts_with("author ") {
-                commit["author"] = serde_json::json!(line[7..].to_string());
-            } else if line.starts_with("author-mail ") {
+            if let Some(stripped) = line.strip_prefix("author ") {
+                commit["author"] = serde_json::json!(stripped.to_string());
+            } else if let Some(stripped) = line.strip_prefix("author-mail ") {
                 commit["email"] = serde_json::json!(
-                    line[12..]
+                    stripped
                         .trim_matches(|c| c == '<' || c == '>')
                         .to_string()
                 );
-            } else if line.starts_with("author-time ") {
-                if let Ok(timestamp) = line[12..].parse::<i64>() {
+            } else if let Some(stripped) = line.strip_prefix("author-time ") {
+                if let Ok(timestamp) = stripped.parse::<i64>() {
                     commit["date"] = serde_json::json!(
                         chrono::DateTime::from_timestamp(timestamp, 0)
                             .map(|dt| dt.to_rfc3339())
                             .unwrap_or_default()
                     );
                 }
-            } else if line.starts_with("summary ") {
-                commit["message"] = serde_json::json!(line[8..].to_string());
-            } else if line.starts_with('\t') {
+            } else if let Some(stripped) = line.strip_prefix("summary ") {
+                commit["message"] = serde_json::json!(stripped.to_string());
+            } else if let Some(stripped) = line.strip_prefix('\t') {
                 // This is the actual code line
                 if let Some(commit) = current_commit.take() {
                     result.push(serde_json::json!({
                         "lineNumber": line_number,
-                        "content": &line[1..],
+                        "content": stripped,
                         "commit": commit,
                     }));
                 }

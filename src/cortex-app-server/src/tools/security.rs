@@ -1,6 +1,6 @@
 //! Security helper functions for command execution.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Parse a shell command string into program and arguments safely.
 /// Does NOT use sh -c to prevent command injection via shell metacharacters.
@@ -173,7 +173,7 @@ pub fn is_dangerous_command(program: &str) -> bool {
 }
 
 /// Validate and resolve working directory.
-pub fn validate_working_directory(requested: &PathBuf, base: &PathBuf) -> Result<PathBuf, String> {
+pub fn validate_working_directory(requested: &Path, base: &Path) -> Result<PathBuf, String> {
     // Canonicalize paths to resolve symlinks and ..
     let base_canonical = base
         .canonicalize()
@@ -181,7 +181,7 @@ pub fn validate_working_directory(requested: &PathBuf, base: &PathBuf) -> Result
 
     // If the requested path is relative, join it with base
     let full_path = if requested.is_absolute() {
-        requested.clone()
+        requested.to_path_buf()
     } else {
         base.join(requested)
     };
