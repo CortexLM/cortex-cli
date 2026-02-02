@@ -299,7 +299,7 @@ impl Default for ForgeConfig {
 }
 
 /// Global Forge settings.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GlobalConfig {
     /// Maximum number of agents to run in parallel.
     #[serde(default = "default_max_parallel")]
@@ -316,6 +316,17 @@ pub struct GlobalConfig {
     /// Output format for results.
     #[serde(default)]
     pub output_format: OutputFormat,
+}
+
+impl Default for GlobalConfig {
+    fn default() -> Self {
+        Self {
+            max_parallel: default_max_parallel(),
+            fail_fast: false,
+            timeout_seconds: default_global_timeout(),
+            output_format: OutputFormat::default(),
+        }
+    }
 }
 
 fn default_max_parallel() -> usize {
