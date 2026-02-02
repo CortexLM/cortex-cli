@@ -16,7 +16,7 @@
 use anyhow::{Context, Result};
 use clap::Parser;
 use serde::Serialize;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Compact CLI command.
 #[derive(Debug, Parser)]
@@ -277,7 +277,7 @@ fn count_orphaned_history(sessions_dir: &PathBuf, history_dir: &PathBuf) -> usiz
 }
 
 /// Check if compaction lock is held.
-fn is_lock_held(data_dir: &PathBuf) -> bool {
+fn is_lock_held(data_dir: &Path) -> bool {
     let lock_path = data_dir.join(".compaction.lock");
     if lock_path.exists()
         && let Ok(metadata) = std::fs::metadata(&lock_path)

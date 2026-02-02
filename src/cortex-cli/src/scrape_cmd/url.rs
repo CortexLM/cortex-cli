@@ -134,11 +134,7 @@ pub fn xpath_to_css_selector(xpath: &str) -> Result<String> {
     let xpath = xpath.trim_start_matches("//").trim_start_matches('/');
 
     // Handle //* (any element)
-    let xpath = if xpath.starts_with('*') {
-        &xpath[1..]
-    } else {
-        xpath
-    };
+    let xpath = xpath.strip_prefix('*').unwrap_or(xpath);
 
     let mut result = String::new();
     let mut remaining = xpath;

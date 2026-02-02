@@ -77,9 +77,9 @@ pub fn matches_pattern(name: &str, pattern: &str) -> bool {
         // *pattern* - contains
         let inner = &pattern[1..pattern.len() - 1];
         name.contains(inner)
-    } else if pattern.starts_with('*') {
+    } else if let Some(suffix) = pattern.strip_prefix('*') {
         // *pattern - ends with
-        name.ends_with(&pattern[1..])
+        name.ends_with(suffix)
     } else if pattern.ends_with('*') {
         // pattern* - starts with
         name.starts_with(&pattern[..pattern.len() - 1])

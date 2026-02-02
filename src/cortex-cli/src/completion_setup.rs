@@ -6,7 +6,7 @@
 
 use std::fs;
 use std::io::{self, IsTerminal, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use clap_complete::Shell;
 
@@ -37,12 +37,12 @@ fn get_cortex_home() -> Option<PathBuf> {
 }
 
 /// Check if completion setup has already been offered.
-fn completion_already_offered(cortex_home: &PathBuf) -> bool {
+fn completion_already_offered(cortex_home: &Path) -> bool {
     cortex_home.join(COMPLETION_OFFERED_MARKER).exists()
 }
 
 /// Mark that completion setup has been offered.
-fn mark_completion_offered(cortex_home: &PathBuf) -> io::Result<()> {
+fn mark_completion_offered(cortex_home: &Path) -> io::Result<()> {
     // Ensure the directory exists
     fs::create_dir_all(cortex_home)?;
 

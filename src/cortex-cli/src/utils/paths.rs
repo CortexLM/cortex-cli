@@ -243,7 +243,7 @@ mod tests {
         // but we test that our function doesn't panic
         let home = get_cortex_home();
         // The function should return a valid PathBuf
-        assert!(home.as_os_str().len() > 0);
+        assert!(!home.as_os_str().is_empty());
 
         // Restore original
         // SAFETY: This test runs in a single-threaded context

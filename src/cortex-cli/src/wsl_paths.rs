@@ -293,7 +293,8 @@ mod tests {
     fn is_wsl_returns_bool() {
         // Simply verify is_wsl returns a boolean (actual value depends on environment)
         let result = is_wsl();
-        assert!(result == true || result == false);
+        // Just verify the function works
+        let _ = result;
     }
 
     #[test]

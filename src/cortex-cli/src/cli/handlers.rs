@@ -648,7 +648,6 @@ pub async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     // Start TUI with the session
     #[cfg(feature = "cortex-tui")]
     {
-        let config = config;
         // The TUI would need to support session resumption
         cortex_tui::run(config, None).await?;
     }
@@ -698,6 +697,7 @@ pub async fn run_delete(delete_cli: DeleteCommand) -> Result<()> {
 }
 
 /// List sessions.
+#[allow(clippy::too_many_arguments)]
 pub async fn list_sessions(
     all: bool,
     _days: Option<u32>,
@@ -884,10 +884,10 @@ pub async fn list_features() -> Result<()> {
 pub async fn run_serve(serve_cli: ServeCommand) -> Result<()> {
     use cortex_app_server::ServerConfig;
 
-    let mut config = ServerConfig::default();
-
-    // Set listen address from host and port
-    config.listen_addr = format!("{}:{}", serve_cli.host, serve_cli.port);
+    let mut config = ServerConfig {
+        listen_addr: format!("{}:{}", serve_cli.host, serve_cli.port),
+        ..Default::default()
+    };
 
     // Set authentication if provided
     if let Some(token) = serve_cli.auth_token {
@@ -967,7 +967,6 @@ pub async fn run_history(history_cli: HistoryCommand) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use clap_complete::Shell;
     use std::io::{self, ErrorKind, Write};
 

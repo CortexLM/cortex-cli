@@ -369,8 +369,8 @@ mod tests {
         // Initially should be false unless something panicked
         // We can't reset this, but we can verify the function works
         let has_panic = has_background_panic();
-        // Just verify we can call the function
-        assert!(has_panic == true || has_panic == false);
+        // Just verify we can call the function and it returns a valid boolean
+        let _ = has_panic;
     }
 
     #[test]

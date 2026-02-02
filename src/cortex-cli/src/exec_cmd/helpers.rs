@@ -1,6 +1,6 @@
 //! Helper functions for exec mode flags.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
@@ -59,15 +59,7 @@ pub fn read_clipboard() -> Result<String> {
 
 /// Fetch content from a URL.
 pub async fn fetch_url_content(url: &str) -> Result<String> {
-    // Use reqwest if available, otherwise fall back to curl
-    #[cfg(feature = "reqwest")]
-    {
-        let response = reqwest::get(url).await?;
-        let text = response.text().await?;
-        Ok(text)
-    }
-
-    #[cfg(not(feature = "reqwest"))]
+    // Use curl for fetching
     {
         use std::process::Command;
         let output = Command::new("curl")
@@ -85,7 +77,7 @@ pub async fn fetch_url_content(url: &str) -> Result<String> {
 }
 
 /// Get git diff from the working directory.
-pub fn get_git_diff(cwd: &PathBuf) -> Result<String> {
+pub fn get_git_diff(cwd: &Path) -> Result<String> {
     use std::process::Command;
 
     let output = Command::new("git")
@@ -109,7 +101,7 @@ pub fn get_git_diff(cwd: &PathBuf) -> Result<String> {
 
 /// Collect files matching include/exclude patterns.
 pub fn collect_files_by_pattern(
-    cwd: &PathBuf,
+    cwd: &Path,
     include_patterns: &[String],
     exclude_patterns: &[String],
 ) -> Result<String> {
@@ -323,7 +315,7 @@ mod tests {
     fn test_validate_path_environment() {
         // This test just checks that the function doesn't panic
         let warnings = validate_path_environment();
-        // Warnings may or may not be present depending on the environment
-        assert!(warnings.len() >= 0);
+        // Just verify we got a result (warnings may or may not be present)
+        let _ = warnings;
     }
 }

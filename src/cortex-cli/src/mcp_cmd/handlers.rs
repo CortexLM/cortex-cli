@@ -329,11 +329,9 @@ pub(crate) async fn run_add(args: AddArgs) -> Result<()> {
                 .ok_or_else(|| anyhow::anyhow!("command is required"))?;
 
             // Expand tilde in command path (e.g., ~/script.sh -> /home/user/script.sh) (#2452)
-            let command_bin = if command_bin_raw.starts_with("~/") {
+            let command_bin = if let Some(suffix) = command_bin_raw.strip_prefix("~/") {
                 if let Some(home) = dirs::home_dir() {
-                    home.join(&command_bin_raw[2..])
-                        .to_string_lossy()
-                        .to_string()
+                    home.join(suffix).to_string_lossy().to_string()
                 } else {
                     tracing::warn!(
                         "Could not expand ~ in command path (home directory not found): {}",
@@ -348,9 +346,9 @@ pub(crate) async fn run_add(args: AddArgs) -> Result<()> {
             // Also expand tilde in command arguments
             let command_args: Vec<String> = command_parts
                 .map(|arg| {
-                    if arg.starts_with("~/") {
+                    if let Some(suffix) = arg.strip_prefix("~/") {
                         if let Some(home) = dirs::home_dir() {
-                            home.join(&arg[2..]).to_string_lossy().to_string()
+                            home.join(suffix).to_string_lossy().to_string()
                         } else {
                             arg
                         }

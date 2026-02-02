@@ -5,7 +5,7 @@
 use anyhow::{Context, Result, bail};
 use clap::Parser;
 use std::collections::HashSet;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::styled_output::{print_info, print_success, print_warning};
 use cortex_engine::rollout::recorder::{RolloutRecorder, SessionMeta};
@@ -238,33 +238,7 @@ impl ImportCommand {
 
 /// Fetch content from a URL.
 async fn fetch_url(url: &str) -> Result<String> {
-    // Use reqwest if available, otherwise fall back to curl
-    #[cfg(feature = "reqwest")]
-    {
-        let response = reqwest::get(url).await?;
-        if !response.status().is_success() {
-            bail!("Failed to fetch URL: HTTP {}", response.status());
-        }
-
-        // Check content-type header to warn about non-JSON content
-        if let Some(content_type) = response.headers().get(reqwest::header::CONTENT_TYPE) {
-            let content_type_str = content_type.to_str().unwrap_or("");
-            if !content_type_str.contains("application/json")
-                && !content_type_str.contains("text/plain")
-                && !content_type_str.is_empty()
-            {
-                print_warning(&format!(
-                    "URL returned Content-Type '{}', expected 'application/json'.",
-                    content_type_str
-                ));
-                print_info("The import may fail if the content is not valid JSON.");
-            }
-        }
-
-        Ok(response.text().await?)
-    }
-
-    #[cfg(not(feature = "reqwest"))]
+    // Use curl for fetching
     {
         // Simple curl-based fallback
         use std::process::Command;
@@ -452,7 +426,7 @@ fn validate_export_messages(messages: &[ExportMessage]) -> Result<()> {
 }
 
 /// Convert an export message to a protocol event.
-fn message_to_event(message: &ExportMessage, turn_id: &mut u64, cwd: &PathBuf) -> Result<Event> {
+fn message_to_event(message: &ExportMessage, turn_id: &mut u64, cwd: &Path) -> Result<Event> {
     let event_msg = match message.role.as_str() {
         "user" => {
             *turn_id += 1;
@@ -475,7 +449,7 @@ fn message_to_event(message: &ExportMessage, turn_id: &mut u64, cwd: &PathBuf) -
                 call_id: message.tool_call_id.clone().unwrap_or_default(),
                 turn_id: turn_id.to_string(),
                 command: vec!["imported_tool".to_string()],
-                cwd: cwd.clone(),
+                cwd: cwd.to_path_buf(),
                 parsed_cmd: vec![ParsedCommand {
                     program: "imported_tool".to_string(),
                     args: vec![],

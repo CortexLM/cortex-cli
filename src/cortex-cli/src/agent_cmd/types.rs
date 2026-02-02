@@ -253,7 +253,7 @@ mod tests {
     #[test]
     fn test_agent_mode_clone() {
         let mode = AgentMode::Subagent;
-        let cloned = mode.clone();
+        let cloned = mode;
         assert_eq!(mode, cloned);
     }
 

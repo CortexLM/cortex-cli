@@ -53,6 +53,7 @@ pub struct InstallArgs {
     ///   - Analyze code changes for bugs, security issues, and best practices
     ///   - Suggest improvements with inline comments
     ///   - Respond to review comments and questions
+    ///
     /// Triggered by: pull_request (opened, synchronize, reopened)
     #[arg(long, default_value_t = true)]
     pub pr_review: bool,
@@ -904,8 +905,6 @@ mod tests {
 
     #[tokio::test]
     async fn test_install_accepts_valid_directory() {
-        use std::io::Write;
-
         // Create a temporary directory
         let temp_dir = std::env::temp_dir().join(format!("cortex_test_dir_{}", std::process::id()));
         std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");

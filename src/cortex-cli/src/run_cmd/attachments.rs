@@ -94,14 +94,11 @@ fn validate_file_attachment(path: &Path, metadata: &Metadata) -> Result<()> {
     // Security warning for sensitive system files (#2038)
     if is_sensitive_path(path) {
         eprintln!(
-            "{}",
-            format!(
-                "\n⚠️  SECURITY WARNING: '{}' appears to be a sensitive system file.\n\
-                 Contents will be sent to an external AI provider.\n\
-                 This file may contain passwords, keys, or other private information.\n\
-                 Press Ctrl+C to cancel, or the request will proceed.\n",
-                path.display()
-            )
+            "\n⚠️  SECURITY WARNING: '{}' appears to be a sensitive system file.\n\
+             Contents will be sent to an external AI provider.\n\
+             This file may contain passwords, keys, or other private information.\n\
+             Press Ctrl+C to cancel, or the request will proceed.\n",
+            path.display()
         );
         // Give user a moment to read the warning and cancel
         std::thread::sleep(std::time::Duration::from_secs(2));

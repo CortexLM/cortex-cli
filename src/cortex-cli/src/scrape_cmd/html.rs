@@ -547,21 +547,17 @@ pub fn remove_tags(html: &str, tag: &str) -> String {
     let mut result = html.to_string();
 
     // Handle self-closing tags (like <img />)
-    loop {
-        if let Some(start) = result.to_lowercase().find(&open_tag) {
-            if let Some(end) = result[start..].find('>') {
-                // Check if it's a self-closing tag or has content
-                let tag_end = start + end + 1;
-                let lower = result.to_lowercase();
-                if let Some(close_pos) = lower[tag_end..].find(&close_tag) {
-                    let close_end = tag_end + close_pos + close_tag.len();
-                    result = format!("{}{}", &result[..start], &result[close_end..]);
-                } else {
-                    // Self-closing tag
-                    result = format!("{}{}", &result[..start], &result[tag_end..]);
-                }
+    while let Some(start) = result.to_lowercase().find(&open_tag) {
+        if let Some(end) = result[start..].find('>') {
+            // Check if it's a self-closing tag or has content
+            let tag_end = start + end + 1;
+            let lower = result.to_lowercase();
+            if let Some(close_pos) = lower[tag_end..].find(&close_tag) {
+                let close_end = tag_end + close_pos + close_tag.len();
+                result = format!("{}{}", &result[..start], &result[close_end..]);
             } else {
-                break;
+                // Self-closing tag
+                result = format!("{}{}", &result[..start], &result[tag_end..]);
             }
         } else {
             break;

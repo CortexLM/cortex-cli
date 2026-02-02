@@ -2,7 +2,7 @@
 //!
 //! Controls what operations the agent can perform without user approval.
 
-use std::path::PathBuf;
+use std::path::Path;
 
 use clap::ValueEnum;
 use cortex_protocol::{AskForApproval, SandboxPolicy};
@@ -55,17 +55,17 @@ impl AutonomyLevel {
     }
 
     /// Convert to sandbox policy.
-    pub fn to_sandbox_policy(&self, cwd: &PathBuf) -> SandboxPolicy {
+    pub fn to_sandbox_policy(&self, cwd: &Path) -> SandboxPolicy {
         match self {
             AutonomyLevel::ReadOnly => SandboxPolicy::ReadOnly,
             AutonomyLevel::Low | AutonomyLevel::Medium => SandboxPolicy::WorkspaceWrite {
-                writable_roots: vec![cwd.clone()],
+                writable_roots: vec![cwd.to_path_buf()],
                 network_access: *self == AutonomyLevel::Medium,
                 exclude_tmpdir_env_var: false,
                 exclude_slash_tmp: false,
             },
             AutonomyLevel::High => SandboxPolicy::WorkspaceWrite {
-                writable_roots: vec![cwd.clone()],
+                writable_roots: vec![cwd.to_path_buf()],
                 network_access: true,
                 exclude_tmpdir_env_var: false,
                 exclude_slash_tmp: false,

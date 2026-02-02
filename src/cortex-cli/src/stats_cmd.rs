@@ -446,17 +446,19 @@ fn parse_session_file(path: &PathBuf) -> Result<SessionData> {
     let content = std::fs::read_to_string(path)?;
     let json: serde_json::Value = serde_json::from_str(&content)?;
 
-    let mut data = SessionData::default();
-
-    // Extract timestamp
-    data.timestamp = json
+    let timestamp = json
         .get("timestamp")
         .or_else(|| json.get("created_at"))
         .and_then(|v| v.as_str())
         .map(String::from);
 
-    // Extract model
-    data.model = json.get("model").and_then(|v| v.as_str()).map(String::from);
+    let model = json.get("model").and_then(|v| v.as_str()).map(String::from);
+
+    let mut data = SessionData {
+        timestamp,
+        model,
+        ..Default::default()
+    };
 
     // Track message IDs we've already counted tokens for to prevent double-counting
     let mut counted_message_ids: std::collections::HashSet<String> =
@@ -690,8 +692,6 @@ fn format_number(n: u64) -> String {
 fn format_cost(cost: f64) -> String {
     if cost < 0.01 {
         format!("${:.4}", cost)
-    } else if cost < 1.0 {
-        format!("${:.2}", cost)
     } else {
         format!("${:.2}", cost)
     }
