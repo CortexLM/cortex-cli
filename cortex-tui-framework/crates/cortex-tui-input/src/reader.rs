@@ -503,6 +503,15 @@ impl InputReader {
     }
 }
 
+impl<'a> IntoIterator for &'a InputReader {
+    type Item = InputResult<Event>;
+    type IntoIter = EventIterator<'a>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter()
+    }
+}
+
 /// Helper function to run a closure with terminal input configured.
 ///
 /// This function:
