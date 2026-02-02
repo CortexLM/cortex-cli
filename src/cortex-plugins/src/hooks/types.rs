@@ -74,11 +74,17 @@ impl HookPriority {
 
     // Legacy aliases for backward compatibility
     /// Alias for SYSTEM_CRITICAL (legacy name).
-    #[deprecated(since = "0.2.0", note = "Use SYSTEM_CRITICAL for system hooks or PLUGIN_HIGH for plugins")]
+    #[deprecated(
+        since = "0.2.0",
+        note = "Use SYSTEM_CRITICAL for system hooks or PLUGIN_HIGH for plugins"
+    )]
     pub const HIGHEST: Self = Self::SYSTEM_CRITICAL;
 
     /// Alias for SYSTEM_HIGH (legacy name).
-    #[deprecated(since = "0.2.0", note = "Use SYSTEM_HIGH for system hooks or PLUGIN_HIGH for plugins")]
+    #[deprecated(
+        since = "0.2.0",
+        note = "Use SYSTEM_HIGH for system hooks or PLUGIN_HIGH for plugins"
+    )]
     pub const HIGH: Self = Self::SYSTEM_HIGH;
 
     /// Get the raw priority value.

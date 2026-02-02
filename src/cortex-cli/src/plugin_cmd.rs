@@ -449,7 +449,10 @@ mod tests {
 
         assert!(json.contains("test-plugin"), "JSON should contain name");
         assert!(json.contains("1.2.3"), "JSON should contain version");
-        assert!(json.contains("A test plugin"), "JSON should contain description");
+        assert!(
+            json.contains("A test plugin"),
+            "JSON should contain description"
+        );
         assert!(json.contains("true"), "JSON should contain enabled status");
     }
 
@@ -467,7 +470,10 @@ mod tests {
 
         assert!(json.contains("minimal-plugin"), "JSON should contain name");
         assert!(json.contains("0.1.0"), "JSON should contain version");
-        assert!(json.contains("false"), "JSON should contain disabled status");
+        assert!(
+            json.contains("false"),
+            "JSON should contain disabled status"
+        );
     }
 
     #[test]
@@ -507,10 +513,22 @@ mod tests {
 
         let json = serde_json::to_string(&plugins).expect("should serialize array to JSON");
 
-        assert!(json.contains("plugin-a"), "JSON should contain first plugin name");
-        assert!(json.contains("plugin-b"), "JSON should contain second plugin name");
-        assert!(json.contains("1.0.0"), "JSON should contain first plugin version");
-        assert!(json.contains("2.0.0"), "JSON should contain second plugin version");
+        assert!(
+            json.contains("plugin-a"),
+            "JSON should contain first plugin name"
+        );
+        assert!(
+            json.contains("plugin-b"),
+            "JSON should contain second plugin name"
+        );
+        assert!(
+            json.contains("1.0.0"),
+            "JSON should contain first plugin version"
+        );
+        assert!(
+            json.contains("2.0.0"),
+            "JSON should contain second plugin version"
+        );
     }
 
     #[test]
@@ -598,7 +616,11 @@ mod tests {
         };
 
         assert_eq!(args.name, "versioned-plugin", "name should match");
-        assert_eq!(args.version, Some("1.2.3".to_string()), "version should be set");
+        assert_eq!(
+            args.version,
+            Some("1.2.3".to_string()),
+            "version should be set"
+        );
     }
 
     #[test]
@@ -711,49 +733,70 @@ mod tests {
     #[test]
     fn test_plugin_cli_command_exists() {
         let cmd = PluginCli::command();
-        assert!(cmd.get_subcommands().count() > 0, "PluginCli should have subcommands");
+        assert!(
+            cmd.get_subcommands().count() > 0,
+            "PluginCli should have subcommands"
+        );
     }
 
     #[test]
     fn test_plugin_cli_has_list_subcommand() {
         let cmd = PluginCli::command();
         let list_cmd = cmd.get_subcommands().find(|c| c.get_name() == "list");
-        assert!(list_cmd.is_some(), "PluginCli should have 'list' subcommand");
+        assert!(
+            list_cmd.is_some(),
+            "PluginCli should have 'list' subcommand"
+        );
     }
 
     #[test]
     fn test_plugin_cli_has_install_subcommand() {
         let cmd = PluginCli::command();
         let install_cmd = cmd.get_subcommands().find(|c| c.get_name() == "install");
-        assert!(install_cmd.is_some(), "PluginCli should have 'install' subcommand");
+        assert!(
+            install_cmd.is_some(),
+            "PluginCli should have 'install' subcommand"
+        );
     }
 
     #[test]
     fn test_plugin_cli_has_remove_subcommand() {
         let cmd = PluginCli::command();
         let remove_cmd = cmd.get_subcommands().find(|c| c.get_name() == "remove");
-        assert!(remove_cmd.is_some(), "PluginCli should have 'remove' subcommand");
+        assert!(
+            remove_cmd.is_some(),
+            "PluginCli should have 'remove' subcommand"
+        );
     }
 
     #[test]
     fn test_plugin_cli_has_enable_subcommand() {
         let cmd = PluginCli::command();
         let enable_cmd = cmd.get_subcommands().find(|c| c.get_name() == "enable");
-        assert!(enable_cmd.is_some(), "PluginCli should have 'enable' subcommand");
+        assert!(
+            enable_cmd.is_some(),
+            "PluginCli should have 'enable' subcommand"
+        );
     }
 
     #[test]
     fn test_plugin_cli_has_disable_subcommand() {
         let cmd = PluginCli::command();
         let disable_cmd = cmd.get_subcommands().find(|c| c.get_name() == "disable");
-        assert!(disable_cmd.is_some(), "PluginCli should have 'disable' subcommand");
+        assert!(
+            disable_cmd.is_some(),
+            "PluginCli should have 'disable' subcommand"
+        );
     }
 
     #[test]
     fn test_plugin_cli_has_show_subcommand() {
         let cmd = PluginCli::command();
         let show_cmd = cmd.get_subcommands().find(|c| c.get_name() == "show");
-        assert!(show_cmd.is_some(), "PluginCli should have 'show' subcommand");
+        assert!(
+            show_cmd.is_some(),
+            "PluginCli should have 'show' subcommand"
+        );
     }
 
     #[test]
@@ -762,7 +805,10 @@ mod tests {
         let list_cmd = cmd.get_subcommands().find(|c| c.get_name() == "list");
         if let Some(list) = list_cmd {
             let aliases: Vec<_> = list.get_visible_aliases().collect();
-            assert!(aliases.contains(&"ls"), "list command should have 'ls' alias");
+            assert!(
+                aliases.contains(&"ls"),
+                "list command should have 'ls' alias"
+            );
         }
     }
 
@@ -785,7 +831,10 @@ mod tests {
         let remove_cmd = cmd.get_subcommands().find(|c| c.get_name() == "remove");
         if let Some(remove) = remove_cmd {
             let aliases: Vec<_> = remove.get_visible_aliases().collect();
-            assert!(aliases.contains(&"rm"), "remove command should have 'rm' alias");
+            assert!(
+                aliases.contains(&"rm"),
+                "remove command should have 'rm' alias"
+            );
         }
     }
 
@@ -808,7 +857,10 @@ mod tests {
         let show_cmd = cmd.get_subcommands().find(|c| c.get_name() == "show");
         if let Some(show) = show_cmd {
             let aliases: Vec<_> = show.get_visible_aliases().collect();
-            assert!(aliases.contains(&"info"), "show command should have 'info' alias");
+            assert!(
+                aliases.contains(&"info"),
+                "show command should have 'info' alias"
+            );
         }
     }
 
@@ -844,7 +896,10 @@ mod tests {
 
         match subcmd {
             PluginSubcommand::Install(install_args) => {
-                assert_eq!(install_args.name, "test", "Install variant should contain correct args");
+                assert_eq!(
+                    install_args.name, "test",
+                    "Install variant should contain correct args"
+                );
                 assert_eq!(install_args.version, Some("1.0.0".to_string()));
                 assert!(install_args.force);
             }
@@ -862,7 +917,10 @@ mod tests {
 
         match subcmd {
             PluginSubcommand::Remove(remove_args) => {
-                assert_eq!(remove_args.name, "remove-test", "Remove variant should contain correct args");
+                assert_eq!(
+                    remove_args.name, "remove-test",
+                    "Remove variant should contain correct args"
+                );
                 assert!(remove_args.yes);
             }
             _ => panic!("Expected Remove variant"),
@@ -878,7 +936,10 @@ mod tests {
 
         match subcmd {
             PluginSubcommand::Enable(enable_args) => {
-                assert_eq!(enable_args.name, "enable-test", "Enable variant should contain correct args");
+                assert_eq!(
+                    enable_args.name, "enable-test",
+                    "Enable variant should contain correct args"
+                );
             }
             _ => panic!("Expected Enable variant"),
         }
@@ -893,7 +954,10 @@ mod tests {
 
         match subcmd {
             PluginSubcommand::Disable(disable_args) => {
-                assert_eq!(disable_args.name, "disable-test", "Disable variant should contain correct args");
+                assert_eq!(
+                    disable_args.name, "disable-test",
+                    "Disable variant should contain correct args"
+                );
             }
             _ => panic!("Expected Disable variant"),
         }
@@ -909,7 +973,10 @@ mod tests {
 
         match subcmd {
             PluginSubcommand::Show(show_args) => {
-                assert_eq!(show_args.name, "show-test", "Show variant should contain correct args");
+                assert_eq!(
+                    show_args.name, "show-test",
+                    "Show variant should contain correct args"
+                );
                 assert!(show_args.json);
             }
             _ => panic!("Expected Show variant"),
@@ -929,10 +996,22 @@ mod tests {
         };
         let debug_output = format!("{:?}", args);
 
-        assert!(debug_output.contains("PluginListArgs"), "Debug should include type name");
-        assert!(debug_output.contains("json"), "Debug should include json field");
-        assert!(debug_output.contains("enabled"), "Debug should include enabled field");
-        assert!(debug_output.contains("disabled"), "Debug should include disabled field");
+        assert!(
+            debug_output.contains("PluginListArgs"),
+            "Debug should include type name"
+        );
+        assert!(
+            debug_output.contains("json"),
+            "Debug should include json field"
+        );
+        assert!(
+            debug_output.contains("enabled"),
+            "Debug should include enabled field"
+        );
+        assert!(
+            debug_output.contains("disabled"),
+            "Debug should include disabled field"
+        );
     }
 
     #[test]
@@ -948,8 +1027,14 @@ mod tests {
             debug_output.contains("PluginInstallArgs"),
             "Debug should include type name"
         );
-        assert!(debug_output.contains("test-plugin"), "Debug should include name");
-        assert!(debug_output.contains("1.0.0"), "Debug should include version");
+        assert!(
+            debug_output.contains("test-plugin"),
+            "Debug should include name"
+        );
+        assert!(
+            debug_output.contains("1.0.0"),
+            "Debug should include version"
+        );
     }
 
     #[test]
@@ -959,8 +1044,14 @@ mod tests {
         });
         let debug_output = format!("{:?}", subcmd);
 
-        assert!(debug_output.contains("Enable"), "Debug should include variant name");
-        assert!(debug_output.contains("test"), "Debug should include contained name");
+        assert!(
+            debug_output.contains("Enable"),
+            "Debug should include variant name"
+        );
+        assert!(
+            debug_output.contains("test"),
+            "Debug should include contained name"
+        );
     }
 
     #[test]
@@ -974,7 +1065,13 @@ mod tests {
         };
         let debug_output = format!("{:?}", cli);
 
-        assert!(debug_output.contains("PluginCli"), "Debug should include type name");
-        assert!(debug_output.contains("List"), "Debug should include subcommand variant");
+        assert!(
+            debug_output.contains("PluginCli"),
+            "Debug should include type name"
+        );
+        assert!(
+            debug_output.contains("List"),
+            "Debug should include subcommand variant"
+        );
     }
 }

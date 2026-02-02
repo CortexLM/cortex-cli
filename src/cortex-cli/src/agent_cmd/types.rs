@@ -191,7 +191,10 @@ mod tests {
     #[test]
     fn test_agent_mode_from_str_valid() {
         assert_eq!("primary".parse::<AgentMode>().unwrap(), AgentMode::Primary);
-        assert_eq!("subagent".parse::<AgentMode>().unwrap(), AgentMode::Subagent);
+        assert_eq!(
+            "subagent".parse::<AgentMode>().unwrap(),
+            AgentMode::Subagent
+        );
         assert_eq!("sub".parse::<AgentMode>().unwrap(), AgentMode::Subagent);
         assert_eq!("all".parse::<AgentMode>().unwrap(), AgentMode::All);
         assert_eq!("both".parse::<AgentMode>().unwrap(), AgentMode::All);
@@ -200,7 +203,10 @@ mod tests {
     #[test]
     fn test_agent_mode_from_str_case_insensitive() {
         assert_eq!("PRIMARY".parse::<AgentMode>().unwrap(), AgentMode::Primary);
-        assert_eq!("SUBAGENT".parse::<AgentMode>().unwrap(), AgentMode::Subagent);
+        assert_eq!(
+            "SUBAGENT".parse::<AgentMode>().unwrap(),
+            AgentMode::Subagent
+        );
         assert_eq!("SUB".parse::<AgentMode>().unwrap(), AgentMode::Subagent);
         assert_eq!("ALL".parse::<AgentMode>().unwrap(), AgentMode::All);
         assert_eq!("Both".parse::<AgentMode>().unwrap(), AgentMode::All);
@@ -217,10 +223,10 @@ mod tests {
     fn test_agent_mode_serialize() {
         let json = serde_json::to_string(&AgentMode::Primary).unwrap();
         assert_eq!(json, "\"primary\"");
-        
+
         let json = serde_json::to_string(&AgentMode::Subagent).unwrap();
         assert_eq!(json, "\"subagent\"");
-        
+
         let json = serde_json::to_string(&AgentMode::All).unwrap();
         assert_eq!(json, "\"all\"");
     }
@@ -229,10 +235,10 @@ mod tests {
     fn test_agent_mode_deserialize() {
         let mode: AgentMode = serde_json::from_str("\"primary\"").unwrap();
         assert_eq!(mode, AgentMode::Primary);
-        
+
         let mode: AgentMode = serde_json::from_str("\"subagent\"").unwrap();
         assert_eq!(mode, AgentMode::Subagent);
-        
+
         let mode: AgentMode = serde_json::from_str("\"all\"").unwrap();
         assert_eq!(mode, AgentMode::All);
     }
@@ -273,10 +279,10 @@ mod tests {
     fn test_agent_source_serialize() {
         let json = serde_json::to_string(&AgentSource::Builtin).unwrap();
         assert_eq!(json, "\"builtin\"");
-        
+
         let json = serde_json::to_string(&AgentSource::Personal).unwrap();
         assert_eq!(json, "\"personal\"");
-        
+
         let json = serde_json::to_string(&AgentSource::Project).unwrap();
         assert_eq!(json, "\"project\"");
     }
@@ -285,10 +291,10 @@ mod tests {
     fn test_agent_source_deserialize() {
         let source: AgentSource = serde_json::from_str("\"builtin\"").unwrap();
         assert_eq!(source, AgentSource::Builtin);
-        
+
         let source: AgentSource = serde_json::from_str("\"personal\"").unwrap();
         assert_eq!(source, AgentSource::Personal);
-        
+
         let source: AgentSource = serde_json::from_str("\"project\"").unwrap();
         assert_eq!(source, AgentSource::Project);
     }
@@ -348,15 +354,24 @@ hidden: true
 ";
         let frontmatter: AgentFrontmatter = serde_yaml::from_str(yaml).unwrap();
         assert_eq!(frontmatter.name, "full-agent");
-        assert_eq!(frontmatter.description, Some("A fully configured agent".to_string()));
+        assert_eq!(
+            frontmatter.description,
+            Some("A fully configured agent".to_string())
+        );
         assert_eq!(frontmatter.mode, AgentMode::Subagent);
         assert_eq!(frontmatter.model, Some("gpt-4o".to_string()));
         assert_eq!(frontmatter.temperature, Some(0.7));
         assert_eq!(frontmatter.top_p, Some(0.9));
         assert_eq!(frontmatter.max_tokens, Some(4096));
-        assert_eq!(frontmatter.allowed_tools, Some(vec!["read".to_string(), "write".to_string()]));
+        assert_eq!(
+            frontmatter.allowed_tools,
+            Some(vec!["read".to_string(), "write".to_string()])
+        );
         assert_eq!(frontmatter.denied_tools, vec!["execute".to_string()]);
-        assert_eq!(frontmatter.tags, vec!["coding".to_string(), "review".to_string()]);
+        assert_eq!(
+            frontmatter.tags,
+            vec!["coding".to_string(), "review".to_string()]
+        );
         assert!(!frontmatter.can_delegate);
         assert_eq!(frontmatter.max_turns, Some(10));
         assert_eq!(frontmatter.display_name, Some("Full Agent".to_string()));
@@ -373,7 +388,10 @@ allowed-tools:
   - tool2
 "#;
         let frontmatter: AgentFrontmatter = serde_yaml::from_str(yaml).unwrap();
-        assert_eq!(frontmatter.allowed_tools, Some(vec!["tool1".to_string(), "tool2".to_string()]));
+        assert_eq!(
+            frontmatter.allowed_tools,
+            Some(vec!["tool1".to_string(), "tool2".to_string()])
+        );
     }
 
     #[test]
@@ -394,7 +412,10 @@ name: test
 display-name: Test Display Name
 "#;
         let frontmatter: AgentFrontmatter = serde_yaml::from_str(yaml).unwrap();
-        assert_eq!(frontmatter.display_name, Some("Test Display Name".to_string()));
+        assert_eq!(
+            frontmatter.display_name,
+            Some("Test Display Name".to_string())
+        );
     }
 
     #[test]
@@ -439,7 +460,7 @@ tools:
             source: AgentSource::Builtin,
             path: None,
         };
-        
+
         let json = serde_json::to_string(&info).expect("Should serialize");
         assert!(json.contains("test-agent"));
         assert!(json.contains("Test Agent"));
@@ -469,7 +490,7 @@ tools:
             "source": "project",
             "path": "/path/to/agent.md"
         }"##;
-        
+
         let info: AgentInfo = serde_json::from_str(json).expect("Should deserialize");
         assert_eq!(info.name, "deserialized-agent");
         assert!(info.display_name.is_none());
@@ -482,7 +503,10 @@ tools:
         assert_eq!(info.top_p, Some(0.95));
         assert_eq!(info.color, Some("#FF0000".to_string()));
         assert_eq!(info.model, Some("claude-sonnet".to_string()));
-        assert_eq!(info.allowed_tools, Some(vec!["read".to_string(), "write".to_string()]));
+        assert_eq!(
+            info.allowed_tools,
+            Some(vec!["read".to_string(), "write".to_string()])
+        );
         assert_eq!(info.denied_tools, vec!["delete".to_string()]);
         assert_eq!(info.max_turns, Some(15));
         assert!(!info.can_delegate);
@@ -514,7 +538,7 @@ tools:
             source: AgentSource::Personal,
             path: None,
         };
-        
+
         let json = serde_json::to_string(&info).expect("Should serialize");
         // Empty collections should be skipped
         assert!(!json.contains("\"tools\""));
@@ -549,10 +573,10 @@ tools:
             source: AgentSource::Builtin,
             path: Some(PathBuf::from("/test/path.md")),
         };
-        
+
         let json = serde_json::to_string(&original).expect("Should serialize");
         let deserialized: AgentInfo = serde_json::from_str(&json).expect("Should deserialize");
-        
+
         assert_eq!(original.name, deserialized.name);
         assert_eq!(original.display_name, deserialized.display_name);
         assert_eq!(original.description, deserialized.description);

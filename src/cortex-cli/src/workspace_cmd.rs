@@ -439,10 +439,7 @@ mod tests {
             approval_mode: Some("on-request".to_string()),
         };
 
-        assert_eq!(
-            settings.model,
-            Some("claude-sonnet-4-20250514".to_string())
-        );
+        assert_eq!(settings.model, Some("claude-sonnet-4-20250514".to_string()));
         assert_eq!(settings.sandbox_mode, Some("workspace-write".to_string()));
         assert_eq!(settings.approval_mode, Some("on-request".to_string()));
     }
@@ -533,7 +530,10 @@ mod tests {
         let result: Result<WorkspaceSettings, _> = toml::from_str(toml_str);
         // Note: By default serde does not ignore unknown fields, but the test
         // documents current behavior - if it changes, the test will catch it
-        assert!(result.is_err() || result.unwrap().model == Some("claude-sonnet-4-20250514".to_string()));
+        assert!(
+            result.is_err()
+                || result.unwrap().model == Some("claude-sonnet-4-20250514".to_string())
+        );
     }
 
     // ==========================================================================

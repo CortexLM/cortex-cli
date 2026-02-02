@@ -184,7 +184,10 @@ mod tests {
         assert_eq!(request.jsonrpc, Some("2.0".to_string()));
         assert_eq!(request.id, Some(serde_json::json!(123)));
         assert_eq!(request.method, "execute");
-        assert_eq!(request.params.get("prompt"), Some(&serde_json::json!("hello")));
+        assert_eq!(
+            request.params.get("prompt"),
+            Some(&serde_json::json!("hello"))
+        );
         assert_eq!(request.params.get("timeout"), Some(&serde_json::json!(30)));
     }
 
@@ -215,7 +218,7 @@ mod tests {
         assert_eq!(result.jsonrpc, "2.0");
         assert!(result.result.is_some());
         assert!(result.error.is_none());
-        
+
         // Check the result content
         let result_value = result.result.unwrap();
         assert_eq!(result_value.get("status"), Some(&serde_json::json!("ok")));
@@ -228,7 +231,7 @@ mod tests {
         assert_eq!(error.jsonrpc, "2.0");
         assert!(error.result.is_none());
         assert!(error.error.is_some());
-        
+
         let err = error.error.unwrap();
         assert_eq!(err.code, -32600);
         assert_eq!(err.message, "Invalid request");
@@ -237,12 +240,13 @@ mod tests {
 
     #[test]
     fn test_jsonrpc_response_notification() {
-        let notification = JsonRpcResponse::notification("message", serde_json::json!({"text": "hello"}));
+        let notification =
+            JsonRpcResponse::notification("message", serde_json::json!({"text": "hello"}));
         assert_eq!(notification.jsonrpc, "2.0");
         assert_eq!(notification.id, serde_json::Value::Null);
         assert!(notification.result.is_some());
         assert!(notification.error.is_none());
-        
+
         let result = notification.result.unwrap();
         assert_eq!(result.get("method"), Some(&serde_json::json!("message")));
         assert!(result.get("params").is_some());
@@ -259,29 +263,43 @@ mod tests {
 
     #[test]
     fn test_jsonrpc_response_result_with_null_id() {
-        let result = JsonRpcResponse::result(
-            serde_json::Value::Null,
-            serde_json::json!(true),
-        );
+        let result = JsonRpcResponse::result(serde_json::Value::Null, serde_json::json!(true));
         assert!(result.id.is_null());
     }
 
     #[test]
     fn test_jsonrpc_response_error_codes() {
         // Standard JSON-RPC error codes
-        let parse_error = JsonRpcResponse::error(serde_json::json!(null), -32700, "Parse error".to_string());
+        let parse_error =
+            JsonRpcResponse::error(serde_json::json!(null), -32700, "Parse error".to_string());
         assert_eq!(parse_error.error.as_ref().unwrap().code, -32700);
-        
-        let invalid_request = JsonRpcResponse::error(serde_json::json!(null), -32600, "Invalid Request".to_string());
+
+        let invalid_request = JsonRpcResponse::error(
+            serde_json::json!(null),
+            -32600,
+            "Invalid Request".to_string(),
+        );
         assert_eq!(invalid_request.error.as_ref().unwrap().code, -32600);
-        
-        let method_not_found = JsonRpcResponse::error(serde_json::json!(null), -32601, "Method not found".to_string());
+
+        let method_not_found = JsonRpcResponse::error(
+            serde_json::json!(null),
+            -32601,
+            "Method not found".to_string(),
+        );
         assert_eq!(method_not_found.error.as_ref().unwrap().code, -32601);
-        
-        let invalid_params = JsonRpcResponse::error(serde_json::json!(null), -32602, "Invalid params".to_string());
+
+        let invalid_params = JsonRpcResponse::error(
+            serde_json::json!(null),
+            -32602,
+            "Invalid params".to_string(),
+        );
         assert_eq!(invalid_params.error.as_ref().unwrap().code, -32602);
-        
-        let internal_error = JsonRpcResponse::error(serde_json::json!(null), -32603, "Internal error".to_string());
+
+        let internal_error = JsonRpcResponse::error(
+            serde_json::json!(null),
+            -32603,
+            "Internal error".to_string(),
+        );
         assert_eq!(internal_error.error.as_ref().unwrap().code, -32603);
     }
 
@@ -296,7 +314,7 @@ mod tests {
             message: "Server error".to_string(),
             data: None,
         };
-        
+
         let json = serde_json::to_string(&error).expect("Should serialize");
         assert!(json.contains("-32000"));
         assert!(json.contains("Server error"));
@@ -311,7 +329,7 @@ mod tests {
             message: "Server error".to_string(),
             data: Some(serde_json::json!({"details": "additional info"})),
         };
-        
+
         let json = serde_json::to_string(&error).expect("Should serialize");
         assert!(json.contains("data"));
         assert!(json.contains("additional info"));
@@ -325,7 +343,7 @@ mod tests {
     fn test_jsonrpc_response_serialization_result() {
         let response = JsonRpcResponse::result(serde_json::json!(1), serde_json::json!("success"));
         let json = serde_json::to_string(&response).expect("Should serialize");
-        
+
         assert!(json.contains("\"jsonrpc\":\"2.0\""));
         assert!(json.contains("\"id\":1"));
         assert!(json.contains("\"result\":\"success\""));
@@ -335,9 +353,10 @@ mod tests {
 
     #[test]
     fn test_jsonrpc_response_serialization_error() {
-        let response = JsonRpcResponse::error(serde_json::json!(2), -32600, "Bad request".to_string());
+        let response =
+            JsonRpcResponse::error(serde_json::json!(2), -32600, "Bad request".to_string());
         let json = serde_json::to_string(&response).expect("Should serialize");
-        
+
         assert!(json.contains("\"jsonrpc\":\"2.0\""));
         assert!(json.contains("\"id\":2"));
         assert!(json.contains("\"error\""));
@@ -353,10 +372,10 @@ mod tests {
             serde_json::json!(42),
             serde_json::json!({"key": "value", "count": 100}),
         );
-        
+
         let json = serde_json::to_string(&original).expect("Should serialize");
         let parsed: serde_json::Value = serde_json::from_str(&json).expect("Should deserialize");
-        
+
         assert_eq!(parsed["jsonrpc"], "2.0");
         assert_eq!(parsed["id"], 42);
         assert_eq!(parsed["result"]["key"], "value");
@@ -369,8 +388,15 @@ mod tests {
 
     #[test]
     fn test_jsonrpc_notification_various_methods() {
-        let methods = ["message", "message_delta", "tool_call_start", "tool_call_end", "task_complete", "error"];
-        
+        let methods = [
+            "message",
+            "message_delta",
+            "tool_call_start",
+            "tool_call_end",
+            "task_complete",
+            "error",
+        ];
+
         for method in methods {
             let notification = JsonRpcResponse::notification(method, serde_json::json!({}));
             let result = notification.result.as_ref().expect("Should have result");
@@ -388,7 +414,7 @@ mod tests {
                 "model": "gpt-4"
             }
         });
-        
+
         let notification = JsonRpcResponse::notification("message", params.clone());
         let result = notification.result.unwrap();
         assert_eq!(result["params"], params);

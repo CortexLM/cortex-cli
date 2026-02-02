@@ -767,7 +767,10 @@ mod tests {
     fn test_format_size_gigabytes() {
         assert_eq!(format_size(1024 * 1024 * 1024), "1.00 GB");
         assert_eq!(format_size(1024 * 1024 * 1024 * 2), "2.00 GB");
-        assert_eq!(format_size(1024 * 1024 * 1024 + 512 * 1024 * 1024), "1.50 GB");
+        assert_eq!(
+            format_size(1024 * 1024 * 1024 + 512 * 1024 * 1024),
+            "1.50 GB"
+        );
     }
 
     // ========================================================================
@@ -820,8 +823,11 @@ mod tests {
         // Create a file and a subdirectory
         fs::write(temp.path().join("file.txt"), "content").expect("failed to write file");
         fs::create_dir(temp.path().join("subdir")).expect("failed to create subdir");
-        fs::write(temp.path().join("subdir").join("nested.txt"), "nested content")
-            .expect("failed to write nested file");
+        fs::write(
+            temp.path().join("subdir").join("nested.txt"),
+            "nested content",
+        )
+        .expect("failed to write nested file");
 
         let (count, size) = dir_stats(&path);
 
@@ -977,10 +983,19 @@ mod tests {
 
         let json = serde_json::to_string(&status).expect("serialization should succeed");
 
-        assert!(json.contains("log_files_count"), "JSON should contain log_files_count");
+        assert!(
+            json.contains("log_files_count"),
+            "JSON should contain log_files_count"
+        );
         assert!(json.contains("10"), "JSON should contain count value");
-        assert!(json.contains("1.00 MB"), "JSON should contain human-readable size");
-        assert!(json.contains("orphaned_history_count"), "JSON should contain orphaned count");
+        assert!(
+            json.contains("1.00 MB"),
+            "JSON should contain human-readable size"
+        );
+        assert!(
+            json.contains("orphaned_history_count"),
+            "JSON should contain orphaned count"
+        );
         assert!(json.contains("lock_held"), "JSON should contain lock_held");
     }
 
@@ -1009,10 +1024,7 @@ mod tests {
         let parsed: serde_json::Value =
             serde_json::from_str(&json).expect("should parse as valid JSON");
 
-        assert_eq!(
-            parsed["log_files_count"], 0,
-            "log_files_count should be 0"
-        );
+        assert_eq!(parsed["log_files_count"], 0, "log_files_count should be 0");
         assert_eq!(parsed["lock_held"], true, "lock_held should be true");
         assert_eq!(
             parsed["log_files_size_human"], "0 B",

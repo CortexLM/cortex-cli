@@ -416,7 +416,12 @@ mod tests {
         let long_url = format!("https://example.com/{}", "a".repeat(MAX_URL_LENGTH));
         let result = validate_url(&long_url);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("exceeds maximum length"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("exceeds maximum length")
+        );
     }
 
     #[test]
@@ -430,7 +435,12 @@ mod tests {
     fn test_validate_url_invalid_scheme_ftp() {
         let result = validate_url("ftp://example.com/file");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("must start with http://"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("must start with http://")
+        );
     }
 
     #[test]
@@ -455,7 +465,12 @@ mod tests {
     fn test_validate_url_no_scheme() {
         let result = validate_url("example.com/path");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("must start with http://"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("must start with http://")
+        );
     }
 
     #[test]
@@ -542,7 +557,12 @@ mod tests {
     fn test_validate_url_control_characters() {
         let result = validate_url("https://example.com/\x01path");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("control characters"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("control characters")
+        );
     }
 
     #[test]
@@ -597,7 +617,12 @@ mod tests {
         let long_name = "A".repeat(MAX_ENV_VAR_NAME_LENGTH + 1);
         let result = validate_env_var_name(&long_name);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("exceeds maximum length"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("exceeds maximum length")
+        );
     }
 
     #[test]
@@ -610,35 +635,60 @@ mod tests {
     fn test_validate_env_var_name_starts_with_digit() {
         let result = validate_env_var_name("2ND_VAR");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("cannot start with a digit"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("cannot start with a digit")
+        );
     }
 
     #[test]
     fn test_validate_env_var_name_invalid_dash() {
         let result = validate_env_var_name("API-KEY");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("invalid characters"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("invalid characters")
+        );
     }
 
     #[test]
     fn test_validate_env_var_name_invalid_space() {
         let result = validate_env_var_name("API KEY");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("invalid characters"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("invalid characters")
+        );
     }
 
     #[test]
     fn test_validate_env_var_name_invalid_dot() {
         let result = validate_env_var_name("API.KEY");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("invalid characters"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("invalid characters")
+        );
     }
 
     #[test]
     fn test_validate_env_var_name_invalid_special_chars() {
         let result = validate_env_var_name("API$KEY");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("invalid characters"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("invalid characters")
+        );
     }
 
     // ------------------------------------------------------------------------
@@ -676,7 +726,12 @@ mod tests {
         let long_value = "x".repeat(MAX_ENV_VAR_VALUE_LENGTH + 1);
         let result = validate_env_var_value(&long_value);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("exceeds maximum length"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("exceeds maximum length")
+        );
     }
 
     #[test]
@@ -721,7 +776,12 @@ mod tests {
     fn test_validate_bearer_token_env_var_invalid_starts_digit() {
         let result = validate_bearer_token_env_var("1TOKEN");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("cannot start with a digit"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("cannot start with a digit")
+        );
     }
 
     #[test]
@@ -781,14 +841,17 @@ mod tests {
             .collect();
         let result = validate_command_args(&args);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("Too many command arguments"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("Too many command arguments")
+        );
     }
 
     #[test]
     fn test_validate_command_args_at_max() {
-        let args: Vec<String> = (0..MAX_COMMAND_ARGS)
-            .map(|i| format!("arg{}", i))
-            .collect();
+        let args: Vec<String> = (0..MAX_COMMAND_ARGS).map(|i| format!("arg{}", i)).collect();
         assert!(validate_command_args(&args).is_ok());
     }
 
@@ -798,7 +861,12 @@ mod tests {
         let args = vec!["cmd".to_string(), long_arg];
         let result = validate_command_args(&args);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("exceeds maximum length"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("exceeds maximum length")
+        );
     }
 
     #[test]
@@ -821,7 +889,12 @@ mod tests {
         let args = vec!["http://example.com/mcp".to_string()];
         let result = validate_command_args(&args);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("Remote MCP URLs are not supported"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("Remote MCP URLs are not supported")
+        );
     }
 
     #[test]
@@ -829,13 +902,22 @@ mod tests {
         let args = vec!["https://example.com/mcp".to_string()];
         let result = validate_command_args(&args);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("Remote MCP URLs are not supported"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("Remote MCP URLs are not supported")
+        );
     }
 
     #[test]
     fn test_validate_command_args_url_not_first_arg() {
         // URLs as non-first arguments are allowed (e.g., for server configuration)
-        let args = vec!["node".to_string(), "server.js".to_string(), "https://api.example.com".to_string()];
+        let args = vec![
+            "node".to_string(),
+            "server.js".to_string(),
+            "https://api.example.com".to_string(),
+        ];
         assert!(validate_command_args(&args).is_ok());
     }
 
@@ -890,7 +972,12 @@ mod tests {
         let long_name = "a".repeat(MAX_SERVER_NAME_LENGTH + 1);
         let result = validate_server_name(&long_name);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("exceeds maximum length"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("exceeds maximum length")
+        );
     }
 
     #[test]
@@ -903,35 +990,60 @@ mod tests {
     fn test_validate_server_name_starts_with_digit() {
         let result = validate_server_name("2server");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("must start with a letter or underscore"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("must start with a letter or underscore")
+        );
     }
 
     #[test]
     fn test_validate_server_name_starts_with_dash() {
         let result = validate_server_name("-server");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("must start with a letter or underscore"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("must start with a letter or underscore")
+        );
     }
 
     #[test]
     fn test_validate_server_name_invalid_space() {
         let result = validate_server_name("my server");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("invalid server name"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("invalid server name")
+        );
     }
 
     #[test]
     fn test_validate_server_name_invalid_dot() {
         let result = validate_server_name("my.server");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("invalid server name"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("invalid server name")
+        );
     }
 
     #[test]
     fn test_validate_server_name_invalid_special_chars() {
         let result = validate_server_name("my@server");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("invalid server name"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("invalid server name")
+        );
     }
 
     #[test]

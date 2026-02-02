@@ -905,8 +905,7 @@ mod tests {
     #[test]
     fn test_is_writable_by_current_user() {
         // Test with a temp file we create (should be writable)
-        let temp_file =
-            std::env::temp_dir().join(format!("test_writable_{}", std::process::id()));
+        let temp_file = std::env::temp_dir().join(format!("test_writable_{}", std::process::id()));
         std::fs::write(&temp_file, "test").expect("Failed to write temp file");
         assert!(is_writable_by_current_user(&temp_file));
         let _ = std::fs::remove_file(&temp_file);

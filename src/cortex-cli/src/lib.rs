@@ -405,43 +405,45 @@ mod tests {
     #[test]
     fn test_cleanup_lock_files_empty_dir() {
         // Create a temp directory with no lock files
-        let temp_dir = std::env::temp_dir().join(format!("test_cleanup_lock_{}", std::process::id()));
+        let temp_dir =
+            std::env::temp_dir().join(format!("test_cleanup_lock_{}", std::process::id()));
         std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");
-        
+
         cleanup_lock_files(&temp_dir);
-        
+
         // Cleanup
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
 
     #[test]
     fn test_cleanup_lock_files_removes_lock_files() {
-        let temp_dir = std::env::temp_dir().join(format!("test_cleanup_lock_remove_{}", std::process::id()));
+        let temp_dir =
+            std::env::temp_dir().join(format!("test_cleanup_lock_remove_{}", std::process::id()));
         std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");
-        
+
         // Create some lock files
         let lock_file1 = temp_dir.join("test1.lock");
         let lock_file2 = temp_dir.join("test2.lock");
         let normal_file = temp_dir.join("normal.txt");
-        
+
         std::fs::write(&lock_file1, "lock1").expect("Failed to write lock file 1");
         std::fs::write(&lock_file2, "lock2").expect("Failed to write lock file 2");
         std::fs::write(&normal_file, "normal").expect("Failed to write normal file");
-        
+
         // Verify files exist before cleanup
         assert!(lock_file1.exists());
         assert!(lock_file2.exists());
         assert!(normal_file.exists());
-        
+
         // Run cleanup
         cleanup_lock_files(&temp_dir);
-        
+
         // Lock files should be removed
         assert!(!lock_file1.exists());
         assert!(!lock_file2.exists());
         // Normal file should remain
         assert!(normal_file.exists());
-        
+
         // Cleanup
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
@@ -455,62 +457,65 @@ mod tests {
 
     #[test]
     fn test_cleanup_temp_files_removes_cortex_prefixed() {
-        let temp_dir = std::env::temp_dir().join(format!("test_cleanup_temp_{}", std::process::id()));
+        let temp_dir =
+            std::env::temp_dir().join(format!("test_cleanup_temp_{}", std::process::id()));
         std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");
-        
+
         // Create some test files
         let cortex_file = temp_dir.join("cortex-test-file.tmp");
         let dot_cortex_file = temp_dir.join(".cortex-temp");
         let other_file = temp_dir.join("other-file.txt");
-        
+
         std::fs::write(&cortex_file, "cortex").expect("Failed to write cortex file");
         std::fs::write(&dot_cortex_file, ".cortex").expect("Failed to write .cortex file");
         std::fs::write(&other_file, "other").expect("Failed to write other file");
-        
+
         // Verify files exist before cleanup
         assert!(cortex_file.exists());
         assert!(dot_cortex_file.exists());
         assert!(other_file.exists());
-        
+
         // Run cleanup
         cleanup_temp_files(&temp_dir);
-        
+
         // Cortex files should be removed
         assert!(!cortex_file.exists());
         assert!(!dot_cortex_file.exists());
         // Other file should remain
         assert!(other_file.exists());
-        
+
         // Cleanup
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
 
     #[test]
     fn test_cleanup_temp_files_removes_cortex_directories() {
-        let temp_dir = std::env::temp_dir().join(format!("test_cleanup_temp_dir_{}", std::process::id()));
+        let temp_dir =
+            std::env::temp_dir().join(format!("test_cleanup_temp_dir_{}", std::process::id()));
         std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");
-        
+
         // Create a cortex-prefixed directory with contents
         let cortex_dir = temp_dir.join("cortex-session-abc123");
         std::fs::create_dir_all(&cortex_dir).expect("Failed to create cortex dir");
-        std::fs::write(cortex_dir.join("file.txt"), "content").expect("Failed to write file in cortex dir");
-        
+        std::fs::write(cortex_dir.join("file.txt"), "content")
+            .expect("Failed to write file in cortex dir");
+
         // Create a non-cortex directory
         let other_dir = temp_dir.join("other-dir");
         std::fs::create_dir_all(&other_dir).expect("Failed to create other dir");
-        
+
         // Verify directories exist before cleanup
         assert!(cortex_dir.exists());
         assert!(other_dir.exists());
-        
+
         // Run cleanup
         cleanup_temp_files(&temp_dir);
-        
+
         // Cortex directory should be removed (including contents)
         assert!(!cortex_dir.exists());
         // Other directory should remain
         assert!(other_dir.exists());
-        
+
         // Cleanup
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
@@ -582,7 +587,11 @@ mod tests {
         let cmd = WindowsCommand {
             full_auto: true,
             config_overrides: CliConfigOverrides::default(),
-            command: vec!["powershell".to_string(), "-Command".to_string(), "Get-Process".to_string()],
+            command: vec![
+                "powershell".to_string(),
+                "-Command".to_string(),
+                "Get-Process".to_string(),
+            ],
         };
         assert!(cmd.full_auto);
         assert_eq!(cmd.command.len(), 3);
@@ -643,7 +652,11 @@ mod tests {
                 || msg.contains("No space left on device")
                 || msg.contains("ENOSPC")
                 || msg.contains("cannot spawn");
-            assert!(is_resource, "Should detect '{}' as resource limit error", msg);
+            assert!(
+                is_resource,
+                "Should detect '{}' as resource limit error",
+                msg
+            );
         }
 
         // Test non-resource-limit messages
@@ -664,7 +677,11 @@ mod tests {
                 || msg.contains("No space left on device")
                 || msg.contains("ENOSPC")
                 || msg.contains("cannot spawn");
-            assert!(!is_resource, "Should not detect '{}' as resource limit error", msg);
+            assert!(
+                !is_resource,
+                "Should not detect '{}' as resource limit error",
+                msg
+            );
         }
     }
 }

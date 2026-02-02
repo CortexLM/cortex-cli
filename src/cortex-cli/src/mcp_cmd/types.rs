@@ -502,7 +502,11 @@ mod tests {
     #[test]
     fn test_stdio_args_with_command() {
         let args = AddMcpStdioArgs {
-            command: vec!["python".to_string(), "-m".to_string(), "my_server".to_string()],
+            command: vec![
+                "python".to_string(),
+                "-m".to_string(),
+                "my_server".to_string(),
+            ],
             env: vec![],
         };
         assert_eq!(args.command.len(), 3);
@@ -521,8 +525,14 @@ mod tests {
             ],
         };
         assert_eq!(args.env.len(), 2);
-        assert!(args.env.contains(&("API_KEY".to_string(), "secret123".to_string())));
-        assert!(args.env.contains(&("DEBUG".to_string(), "true".to_string())));
+        assert!(
+            args.env
+                .contains(&("API_KEY".to_string(), "secret123".to_string()))
+        );
+        assert!(
+            args.env
+                .contains(&("DEBUG".to_string(), "true".to_string()))
+        );
     }
 
     // =========================================================================
@@ -581,10 +591,7 @@ mod tests {
             sse_url: Some("https://sse.example.com".to_string()),
             sse_bearer_token_env_var: Some("SSE_TOKEN".to_string()),
         };
-        assert_eq!(
-            args.sse_bearer_token_env_var,
-            Some("SSE_TOKEN".to_string())
-        );
+        assert_eq!(args.sse_bearer_token_env_var, Some("SSE_TOKEN".to_string()));
     }
 
     // =========================================================================

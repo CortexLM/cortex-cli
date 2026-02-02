@@ -89,7 +89,10 @@ pub enum UiComponent {
     /// Progress indicator
     Progress { operation: String },
     /// Custom component
-    Custom { component_type: String, data: serde_json::Value },
+    Custom {
+        component_type: String,
+        data: serde_json::Value,
+    },
 }
 
 // ============================================================================
@@ -357,7 +360,7 @@ pub enum UiWidget {
 }
 
 // ============================================================================
-// KEYBOARD SHORTCUT TYPES  
+// KEYBOARD SHORTCUT TYPES
 // ============================================================================
 
 /// Keyboard modifier keys
@@ -633,7 +636,11 @@ pub trait WidgetRegisterHook: Send + Sync {
     }
 
     /// Execute the hook
-    async fn execute(&self, input: &WidgetRegisterInput, output: &mut WidgetRegisterOutput) -> Result<()>;
+    async fn execute(
+        &self,
+        input: &WidgetRegisterInput,
+        output: &mut WidgetRegisterOutput,
+    ) -> Result<()>;
 }
 
 // ============================================================================
@@ -758,7 +765,11 @@ pub trait ThemeOverrideHook: Send + Sync {
     }
 
     /// Execute the hook
-    async fn execute(&self, input: &ThemeOverrideInput, output: &mut ThemeOverrideOutput) -> Result<()>;
+    async fn execute(
+        &self,
+        input: &ThemeOverrideInput,
+        output: &mut ThemeOverrideOutput,
+    ) -> Result<()>;
 }
 
 // ============================================================================
@@ -867,7 +878,11 @@ pub trait LayoutCustomizeHook: Send + Sync {
     }
 
     /// Execute the hook
-    async fn execute(&self, input: &LayoutCustomizeInput, output: &mut LayoutCustomizeOutput) -> Result<()>;
+    async fn execute(
+        &self,
+        input: &LayoutCustomizeInput,
+        output: &mut LayoutCustomizeOutput,
+    ) -> Result<()>;
 }
 
 // ============================================================================
@@ -990,7 +1005,8 @@ pub trait ModalInjectHook: Send + Sync {
     }
 
     /// Execute the hook
-    async fn execute(&self, input: &ModalInjectInput, output: &mut ModalInjectOutput) -> Result<()>;
+    async fn execute(&self, input: &ModalInjectInput, output: &mut ModalInjectOutput)
+    -> Result<()>;
 }
 
 // ============================================================================
@@ -1121,7 +1137,7 @@ mod tests {
             color: Some(Color::Named("green".to_string())),
             bg_color: None,
         });
-        
+
         assert_eq!(output.styles.get("color"), Some(&"cyan".to_string()));
         assert_eq!(output.widgets.len(), 1);
     }

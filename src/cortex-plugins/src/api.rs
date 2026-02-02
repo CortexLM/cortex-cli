@@ -289,11 +289,7 @@ impl PluginHostFunctions {
         // SECURITY: Canonicalize to resolve `..`, `.`, and symlinks
         // This prevents path traversal attacks
         let canonical = resolved.canonicalize().map_err(|e| {
-            PluginError::PermissionDenied(format!(
-                "Invalid path '{}': {}",
-                path.display(),
-                e
-            ))
+            PluginError::PermissionDenied(format!("Invalid path '{}': {}", path.display(), e))
         })?;
 
         // SECURITY: Verify the canonical path is within allowed boundaries
@@ -301,10 +297,7 @@ impl PluginHostFunctions {
         if self.allowed_paths.is_empty() {
             // Canonicalize cwd for comparison
             let canonical_cwd = self.cwd.canonicalize().map_err(|e| {
-                PluginError::PermissionDenied(format!(
-                    "Invalid working directory: {}",
-                    e
-                ))
+                PluginError::PermissionDenied(format!("Invalid working directory: {}", e))
             })?;
 
             if !canonical.starts_with(&canonical_cwd) {
@@ -461,9 +454,8 @@ impl PluginHostFunctions {
         }
 
         // Private IPv4 ranges
-        if host.starts_with("192.168.")
-            || host.starts_with("10.")
-            || host.starts_with("169.254.") // Link-local
+        if host.starts_with("192.168.") || host.starts_with("10.") || host.starts_with("169.254.")
+        // Link-local
         {
             return true;
         }
@@ -491,7 +483,8 @@ impl PluginHostFunctions {
         // IPv6 private/link-local (simplified check)
         if host.starts_with("fe80:") // Link-local
             || host.starts_with("fc00:") // Unique local
-            || host.starts_with("fd")    // Unique local
+            || host.starts_with("fd")
+        // Unique local
         {
             return true;
         }
@@ -568,18 +561,12 @@ impl PluginApi for PluginHostFunctions {
 
         // Get the parent directory and canonicalize it
         let parent = resolved.parent().ok_or_else(|| {
-            PluginError::PermissionDenied(format!(
-                "Invalid path '{}': no parent directory",
-                path
-            ))
+            PluginError::PermissionDenied(format!("Invalid path '{}': no parent directory", path))
         })?;
 
         // SECURITY: Canonicalize parent to prevent traversal attacks
         let canonical_parent = parent.canonicalize().map_err(|e| {
-            PluginError::PermissionDenied(format!(
-                "Invalid parent directory for '{}': {}",
-                path, e
-            ))
+            PluginError::PermissionDenied(format!("Invalid parent directory for '{}': {}", path, e))
         })?;
 
         // The full path would be the canonical parent plus the filename
@@ -670,10 +657,7 @@ impl PluginApi for PluginHostFunctions {
 
         let canonical_parent = existing_parent
             .ok_or_else(|| {
-                PluginError::PermissionDenied(format!(
-                    "No valid parent directory for '{}'",
-                    path
-                ))
+                PluginError::PermissionDenied(format!("No valid parent directory for '{}'", path))
             })?
             .canonicalize()
             .map_err(|e| {
@@ -924,8 +908,8 @@ mod tests {
     #[test]
     fn test_host_functions_domain_empty_allowlist_fails_closed() {
         // SECURITY: Empty domain allowlist should deny all requests (fail-closed)
-        let host = PluginHostFunctions::new("test", PathBuf::from("/tmp"))
-            .with_allowed_domains(vec![]);
+        let host =
+            PluginHostFunctions::new("test", PathBuf::from("/tmp")).with_allowed_domains(vec![]);
 
         assert!(!host.is_domain_allowed("https://example.com/api"));
         assert!(!host.is_domain_allowed("https://api.example.com/v1"));
@@ -973,7 +957,7 @@ mod tests {
             .with_allowed_domains(vec!["example.com".to_string()]);
 
         // SECURITY: Dangerous ports should be blocked
-        assert!(!host.is_domain_allowed("https://example.com:22/api"));  // SSH
+        assert!(!host.is_domain_allowed("https://example.com:22/api")); // SSH
         assert!(!host.is_domain_allowed("https://example.com:3306/api")); // MySQL
         assert!(!host.is_domain_allowed("https://example.com:5432/api")); // PostgreSQL
         assert!(!host.is_domain_allowed("https://example.com:6379/api")); // Redis

@@ -116,23 +116,56 @@ pub use clipboard_hooks::{
 // UI rendering hooks
 mod ui_hooks;
 pub use ui_hooks::{
-    // Core UI types
-    UiComponent, UiRegion, UiRenderHook, UiRenderInput, UiRenderOutput, UiWidget,
     // Style types
-    BorderStyle, Color, TextStyle, WidgetConstraints, WidgetSize, WidgetStyle,
-    // Theme types
-    ThemeColors, ThemeOverride, ThemeOverrideHook, ThemeOverrideInput, ThemeOverrideOutput,
-    // Widget registration
-    WidgetRegisterHook, WidgetRegisterInput, WidgetRegisterOutput,
+    BorderStyle,
+    Color,
     // Keyboard bindings
-    KeyBinding, KeyBindingHook, KeyBindingInput, KeyBindingOutput, KeyBindingResult, KeyModifier,
+    KeyBinding,
+    KeyBindingHook,
+    KeyBindingInput,
+    KeyBindingOutput,
+    KeyBindingResult,
+    KeyModifier,
     // Layout customization
-    LayoutConfig, LayoutCustomizeHook, LayoutCustomizeInput, LayoutCustomizeOutput,
-    LayoutDirection, LayoutPanel,
+    LayoutConfig,
+    LayoutCustomizeHook,
+    LayoutCustomizeInput,
+    LayoutCustomizeOutput,
+    LayoutDirection,
+    LayoutPanel,
     // Modal injection
-    ModalDefinition, ModalInjectHook, ModalInjectInput, ModalInjectOutput, ModalLayer,
+    ModalDefinition,
+    ModalInjectHook,
+    ModalInjectInput,
+    ModalInjectOutput,
+    ModalLayer,
+    TextStyle,
+    // Theme types
+    ThemeColors,
+    ThemeOverride,
+    ThemeOverrideHook,
+    ThemeOverrideInput,
+    ThemeOverrideOutput,
     // Toast notifications
-    ToastDefinition, ToastLevel, ToastShowHook, ToastShowInput, ToastShowOutput,
+    ToastDefinition,
+    ToastLevel,
+    ToastShowHook,
+    ToastShowInput,
+    ToastShowOutput,
+    // Core UI types
+    UiComponent,
+    UiRegion,
+    UiRenderHook,
+    UiRenderInput,
+    UiRenderOutput,
+    UiWidget,
+    WidgetConstraints,
+    // Widget registration
+    WidgetRegisterHook,
+    WidgetRegisterInput,
+    WidgetRegisterOutput,
+    WidgetSize,
+    WidgetStyle,
 };
 
 // Focus change hooks
@@ -142,12 +175,11 @@ pub use focus_hooks::{FocusAction, FocusChangeHook, FocusChangeInput, FocusChang
 // TUI event hooks
 mod tui_events;
 pub use tui_events::{
-    AnimationFrameHook, AnimationFrameInput, AnimationFrameOutput,
-    CustomEventEmitHook, CustomEventEmitInput, CustomEventEmitOutput,
-    EventInterceptHook, EventInterceptInput, EventInterceptOutput, InterceptMode,
-    MouseButton, MouseEventType, ScrollDirection, TuiEvent, TuiEventDispatchHook,
-    TuiEventDispatchInput, TuiEventDispatchOutput, TuiEventFilter, TuiEventSubscribeHook,
-    TuiEventSubscribeInput, TuiEventSubscribeOutput,
+    AnimationFrameHook, AnimationFrameInput, AnimationFrameOutput, CustomEventEmitHook,
+    CustomEventEmitInput, CustomEventEmitOutput, EventInterceptHook, EventInterceptInput,
+    EventInterceptOutput, InterceptMode, MouseButton, MouseEventType, ScrollDirection, TuiEvent,
+    TuiEventDispatchHook, TuiEventDispatchInput, TuiEventDispatchOutput, TuiEventFilter,
+    TuiEventSubscribeHook, TuiEventSubscribeInput, TuiEventSubscribeOutput,
 };
 
 // Completion hooks

@@ -375,7 +375,8 @@ mod tests {
 
     #[test]
     fn test_lock_entry_deserialization_from_json() {
-        let json = r#"{"session_id":"test123","locked_at":"2024-03-01T00:00:00Z","reason":"Test reason"}"#;
+        let json =
+            r#"{"session_id":"test123","locked_at":"2024-03-01T00:00:00Z","reason":"Test reason"}"#;
         let entry: LockEntry =
             serde_json::from_str(json).expect("Failed to deserialize LockEntry from JSON");
 

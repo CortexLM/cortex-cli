@@ -1122,8 +1122,8 @@ mod tests {
             ("/usr/bin/fish", Shell::Fish),
             ("/usr/bin/pwsh", Shell::PowerShell),
             ("/usr/bin/elvish", Shell::Elvish),
-            ("/bin/BASH", Shell::Bash),  // uppercase
-            ("/bin/ZSH", Shell::Zsh),    // uppercase
+            ("/bin/BASH", Shell::Bash), // uppercase
+            ("/bin/ZSH", Shell::Zsh),   // uppercase
         ];
 
         for (path, expected_shell) in test_cases {

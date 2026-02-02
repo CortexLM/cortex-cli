@@ -209,23 +209,43 @@ pub struct InteractiveArgs {
     pub web_search: bool,
 
     /// Maximum number of concurrent agent threads
-    #[arg(long = "max-agent-threads", value_name = "N", help_heading = "Execution")]
+    #[arg(
+        long = "max-agent-threads",
+        value_name = "N",
+        help_heading = "Execution"
+    )]
     pub max_agent_threads: Option<usize>,
 
     /// Maximum number of concurrent tool executions
-    #[arg(long = "max-tool-threads", value_name = "N", help_heading = "Execution")]
+    #[arg(
+        long = "max-tool-threads",
+        value_name = "N",
+        help_heading = "Execution"
+    )]
     pub max_tool_threads: Option<usize>,
 
     /// Timeout for shell commands in seconds
-    #[arg(long = "command-timeout", value_name = "SECONDS", help_heading = "Execution")]
+    #[arg(
+        long = "command-timeout",
+        value_name = "SECONDS",
+        help_heading = "Execution"
+    )]
     pub command_timeout: Option<u64>,
 
     /// Timeout for HTTP requests in seconds
-    #[arg(long = "http-timeout", value_name = "SECONDS", help_heading = "Execution")]
+    #[arg(
+        long = "http-timeout",
+        value_name = "SECONDS",
+        help_heading = "Execution"
+    )]
     pub http_timeout: Option<u64>,
 
     /// Disable streaming responses
-    #[arg(long = "no-streaming", default_value_t = false, help_heading = "Execution")]
+    #[arg(
+        long = "no-streaming",
+        default_value_t = false,
+        help_heading = "Execution"
+    )]
     pub no_streaming: bool,
 
     /// Set log verbosity level (error, warn, info, debug, trace)
@@ -982,21 +1002,22 @@ mod tests {
 
     #[test]
     fn test_cli_color_always() {
-        let cli =
-            Cli::try_parse_from(["cortex", "--color", "always"]).expect("should parse --color always");
+        let cli = Cli::try_parse_from(["cortex", "--color", "always"])
+            .expect("should parse --color always");
         assert_eq!(cli.color, ColorMode::Always);
     }
 
     #[test]
     fn test_cli_color_never() {
-        let cli =
-            Cli::try_parse_from(["cortex", "--color", "never"]).expect("should parse --color never");
+        let cli = Cli::try_parse_from(["cortex", "--color", "never"])
+            .expect("should parse --color never");
         assert_eq!(cli.color, ColorMode::Never);
     }
 
     #[test]
     fn test_cli_color_auto() {
-        let cli = Cli::try_parse_from(["cortex", "--color", "auto"]).expect("should parse --color auto");
+        let cli =
+            Cli::try_parse_from(["cortex", "--color", "auto"]).expect("should parse --color auto");
         assert_eq!(cli.color, ColorMode::Auto);
     }
 
@@ -1008,8 +1029,8 @@ mod tests {
 
     #[test]
     fn test_cli_model_long() {
-        let cli =
-            Cli::try_parse_from(["cortex", "--model", "claude-sonnet-4-20250514"]).expect("should parse --model");
+        let cli = Cli::try_parse_from(["cortex", "--model", "claude-sonnet-4-20250514"])
+            .expect("should parse --model");
         assert_eq!(
             cli.interactive.model,
             Some("claude-sonnet-4-20250514".to_string())
@@ -1040,8 +1061,8 @@ mod tests {
 
     #[test]
     fn test_cli_sandbox_mode() {
-        let cli = Cli::try_parse_from(["cortex", "--sandbox", "strict"])
-            .expect("should parse --sandbox");
+        let cli =
+            Cli::try_parse_from(["cortex", "--sandbox", "strict"]).expect("should parse --sandbox");
         assert_eq!(cli.interactive.sandbox_mode, Some("strict".to_string()));
     }
 
@@ -1085,7 +1106,8 @@ mod tests {
 
     #[test]
     fn test_cli_cwd_long() {
-        let cli = Cli::try_parse_from(["cortex", "--cd", "/tmp/project"]).expect("should parse --cd");
+        let cli =
+            Cli::try_parse_from(["cortex", "--cd", "/tmp/project"]).expect("should parse --cd");
         assert_eq!(cli.interactive.cwd, Some(PathBuf::from("/tmp/project")));
     }
 
@@ -1098,9 +1120,8 @@ mod tests {
 
     #[test]
     fn test_cli_add_dir_multiple() {
-        let cli =
-            Cli::try_parse_from(["cortex", "--add-dir", "/dir1", "--add-dir", "/dir2"])
-                .expect("should parse multiple --add-dir");
+        let cli = Cli::try_parse_from(["cortex", "--add-dir", "/dir1", "--add-dir", "/dir2"])
+            .expect("should parse multiple --add-dir");
         assert_eq!(
             cli.interactive.add_dir,
             vec![PathBuf::from("/dir1"), PathBuf::from("/dir2")]
@@ -1109,8 +1130,8 @@ mod tests {
 
     #[test]
     fn test_cli_image() {
-        let cli =
-            Cli::try_parse_from(["cortex", "--image", "screenshot.png"]).expect("should parse --image");
+        let cli = Cli::try_parse_from(["cortex", "--image", "screenshot.png"])
+            .expect("should parse --image");
         assert_eq!(
             cli.interactive.images,
             vec![PathBuf::from("screenshot.png")]
@@ -1119,8 +1140,7 @@ mod tests {
 
     #[test]
     fn test_cli_image_short() {
-        let cli =
-            Cli::try_parse_from(["cortex", "-i", "photo.jpg"]).expect("should parse -i");
+        let cli = Cli::try_parse_from(["cortex", "-i", "photo.jpg"]).expect("should parse -i");
         assert_eq!(cli.interactive.images, vec![PathBuf::from("photo.jpg")]);
     }
 
@@ -1146,15 +1166,14 @@ mod tests {
 
     #[test]
     fn test_cli_log_level() {
-        let cli =
-            Cli::try_parse_from(["cortex", "--log-level", "debug"]).expect("should parse --log-level");
+        let cli = Cli::try_parse_from(["cortex", "--log-level", "debug"])
+            .expect("should parse --log-level");
         assert_eq!(cli.interactive.log_level, LogLevel::Debug);
     }
 
     #[test]
     fn test_cli_log_level_short() {
-        let cli =
-            Cli::try_parse_from(["cortex", "-L", "trace"]).expect("should parse -L");
+        let cli = Cli::try_parse_from(["cortex", "-L", "trace"]).expect("should parse -L");
         assert_eq!(cli.interactive.log_level, LogLevel::Trace);
     }
 
@@ -1208,25 +1227,29 @@ mod tests {
 
     #[test]
     fn test_cli_logout_subcommand() {
-        let cli = Cli::try_parse_from(["cortex", "logout"]).expect("should parse logout subcommand");
+        let cli =
+            Cli::try_parse_from(["cortex", "logout"]).expect("should parse logout subcommand");
         assert!(matches!(cli.command, Some(Commands::Logout(_))));
     }
 
     #[test]
     fn test_cli_whoami_subcommand() {
-        let cli = Cli::try_parse_from(["cortex", "whoami"]).expect("should parse whoami subcommand");
+        let cli =
+            Cli::try_parse_from(["cortex", "whoami"]).expect("should parse whoami subcommand");
         assert!(matches!(cli.command, Some(Commands::Whoami)));
     }
 
     #[test]
     fn test_cli_config_subcommand() {
-        let cli = Cli::try_parse_from(["cortex", "config"]).expect("should parse config subcommand");
+        let cli =
+            Cli::try_parse_from(["cortex", "config"]).expect("should parse config subcommand");
         assert!(matches!(cli.command, Some(Commands::Config(_))));
     }
 
     #[test]
     fn test_cli_models_subcommand() {
-        let cli = Cli::try_parse_from(["cortex", "models"]).expect("should parse models subcommand");
+        let cli =
+            Cli::try_parse_from(["cortex", "models"]).expect("should parse models subcommand");
         assert!(matches!(cli.command, Some(Commands::Models(_))));
     }
 
@@ -1239,7 +1262,8 @@ mod tests {
 
     #[test]
     fn test_cli_resume_subcommand() {
-        let cli = Cli::try_parse_from(["cortex", "resume"]).expect("should parse resume subcommand");
+        let cli =
+            Cli::try_parse_from(["cortex", "resume"]).expect("should parse resume subcommand");
         assert!(matches!(cli.command, Some(Commands::Resume(_))));
     }
 
@@ -1267,15 +1291,16 @@ mod tests {
 
     #[test]
     fn test_cli_upgrade_subcommand() {
-        let cli = Cli::try_parse_from(["cortex", "upgrade"]).expect("should parse upgrade subcommand");
+        let cli =
+            Cli::try_parse_from(["cortex", "upgrade"]).expect("should parse upgrade subcommand");
         assert!(matches!(cli.command, Some(Commands::Upgrade(_))));
     }
 
     #[test]
     fn test_cli_agent_subcommand() {
         // Agent command requires a subcommand, so test with "list"
-        let cli =
-            Cli::try_parse_from(["cortex", "agent", "list"]).expect("should parse agent list subcommand");
+        let cli = Cli::try_parse_from(["cortex", "agent", "list"])
+            .expect("should parse agent list subcommand");
         assert!(matches!(cli.command, Some(Commands::Agent(_))));
     }
 
@@ -1344,8 +1369,8 @@ mod tests {
 
     #[test]
     fn test_login_command_sso() {
-        let cli = Cli::try_parse_from(["cortex", "login", "--sso"])
-            .expect("should parse login --sso");
+        let cli =
+            Cli::try_parse_from(["cortex", "login", "--sso"]).expect("should parse login --sso");
         if let Some(Commands::Login(login)) = cli.command {
             assert!(login.use_sso);
         } else {
@@ -1355,8 +1380,8 @@ mod tests {
 
     #[test]
     fn test_login_status_subcommand() {
-        let cli = Cli::try_parse_from(["cortex", "login", "status"])
-            .expect("should parse login status");
+        let cli =
+            Cli::try_parse_from(["cortex", "login", "status"]).expect("should parse login status");
         if let Some(Commands::Login(login)) = cli.command {
             assert!(matches!(login.action, Some(LoginSubcommand::Status)));
         } else {
@@ -1381,8 +1406,7 @@ mod tests {
 
     #[test]
     fn test_logout_command_yes() {
-        let cli =
-            Cli::try_parse_from(["cortex", "logout", "-y"]).expect("should parse logout -y");
+        let cli = Cli::try_parse_from(["cortex", "logout", "-y"]).expect("should parse logout -y");
         if let Some(Commands::Logout(logout)) = cli.command {
             assert!(logout.yes);
         } else {
@@ -1392,8 +1416,8 @@ mod tests {
 
     #[test]
     fn test_logout_command_all() {
-        let cli = Cli::try_parse_from(["cortex", "logout", "--all"])
-            .expect("should parse logout --all");
+        let cli =
+            Cli::try_parse_from(["cortex", "logout", "--all"]).expect("should parse logout --all");
         if let Some(Commands::Logout(logout)) = cli.command {
             assert!(logout.all);
         } else {
@@ -1506,8 +1530,8 @@ mod tests {
 
     #[test]
     fn test_config_command_json() {
-        let cli =
-            Cli::try_parse_from(["cortex", "config", "--json"]).expect("should parse config --json");
+        let cli = Cli::try_parse_from(["cortex", "config", "--json"])
+            .expect("should parse config --json");
         if let Some(Commands::Config(config)) = cli.command {
             assert!(config.json);
         } else {
@@ -1517,8 +1541,8 @@ mod tests {
 
     #[test]
     fn test_config_command_edit() {
-        let cli =
-            Cli::try_parse_from(["cortex", "config", "--edit"]).expect("should parse config --edit");
+        let cli = Cli::try_parse_from(["cortex", "config", "--edit"])
+            .expect("should parse config --edit");
         if let Some(Commands::Config(config)) = cli.command {
             assert!(config.edit);
         } else {
@@ -1595,8 +1619,8 @@ mod tests {
 
     #[test]
     fn test_serve_command_with_port() {
-        let cli =
-            Cli::try_parse_from(["cortex", "serve", "--port", "8080"]).expect("should parse serve --port");
+        let cli = Cli::try_parse_from(["cortex", "serve", "--port", "8080"])
+            .expect("should parse serve --port");
         if let Some(Commands::Serve(serve)) = cli.command {
             assert_eq!(serve.port, 8080);
         } else {
@@ -1675,8 +1699,7 @@ mod tests {
 
     #[test]
     fn test_init_command_force() {
-        let cli =
-            Cli::try_parse_from(["cortex", "init", "-f"]).expect("should parse init -f");
+        let cli = Cli::try_parse_from(["cortex", "init", "-f"]).expect("should parse init -f");
         if let Some(Commands::Init(init)) = cli.command {
             assert!(init.force);
         } else {
@@ -1686,8 +1709,7 @@ mod tests {
 
     #[test]
     fn test_init_command_yes() {
-        let cli =
-            Cli::try_parse_from(["cortex", "init", "-y"]).expect("should parse init -y");
+        let cli = Cli::try_parse_from(["cortex", "init", "-y"]).expect("should parse init -y");
         if let Some(Commands::Init(init)) = cli.command {
             assert!(init.yes);
         } else {
@@ -1936,8 +1958,7 @@ mod tests {
 
     #[test]
     fn test_login_token_conflicts_with_api_key() {
-        let result =
-            Cli::try_parse_from(["cortex", "login", "--token", "xyz", "--with-api-key"]);
+        let result = Cli::try_parse_from(["cortex", "login", "--token", "xyz", "--with-api-key"]);
         assert!(
             result.is_err(),
             "Should fail when --token conflicts with --with-api-key"
@@ -1972,35 +1993,36 @@ mod tests {
     #[test]
     fn test_github_alias_gh() {
         // GitHub command requires a subcommand, so test with "status"
-        let cli =
-            Cli::try_parse_from(["cortex", "gh", "status"]).expect("should parse 'gh status' alias for github");
+        let cli = Cli::try_parse_from(["cortex", "gh", "status"])
+            .expect("should parse 'gh status' alias for github");
         assert!(matches!(cli.command, Some(Commands::Github(_))));
     }
 
     #[test]
     fn test_compact_alias_gc() {
-        let cli = Cli::try_parse_from(["cortex", "gc"]).expect("should parse 'gc' alias for compact");
+        let cli =
+            Cli::try_parse_from(["cortex", "gc"]).expect("should parse 'gc' alias for compact");
         assert!(matches!(cli.command, Some(Commands::Compact(_))));
     }
 
     #[test]
     fn test_compact_alias_cleanup() {
-        let cli =
-            Cli::try_parse_from(["cortex", "cleanup"]).expect("should parse 'cleanup' alias for compact");
+        let cli = Cli::try_parse_from(["cortex", "cleanup"])
+            .expect("should parse 'cleanup' alias for compact");
         assert!(matches!(cli.command, Some(Commands::Compact(_))));
     }
 
     #[test]
     fn test_feedback_alias_report() {
-        let cli =
-            Cli::try_parse_from(["cortex", "report"]).expect("should parse 'report' alias for feedback");
+        let cli = Cli::try_parse_from(["cortex", "report"])
+            .expect("should parse 'report' alias for feedback");
         assert!(matches!(cli.command, Some(Commands::Feedback(_))));
     }
 
     #[test]
     fn test_lock_alias_protect() {
-        let cli =
-            Cli::try_parse_from(["cortex", "protect"]).expect("should parse 'protect' alias for lock");
+        let cli = Cli::try_parse_from(["cortex", "protect"])
+            .expect("should parse 'protect' alias for lock");
         assert!(matches!(cli.command, Some(Commands::Lock(_))));
     }
 
@@ -2010,8 +2032,8 @@ mod tests {
 
     #[test]
     fn test_features_list_subcommand() {
-        let cli =
-            Cli::try_parse_from(["cortex", "features", "list"]).expect("should parse features list");
+        let cli = Cli::try_parse_from(["cortex", "features", "list"])
+            .expect("should parse features list");
         if let Some(Commands::Features(features)) = cli.command {
             assert!(matches!(features.sub, FeaturesSubcommand::List));
         } else {

@@ -229,13 +229,7 @@ mod tests {
 
         // These should NOT fail with InvalidCharacters (may fail with other errors)
         let valid_char_ids = [
-            "abcdefgh",
-            "ABCDEFGH",
-            "12345678",
-            "abc12345",
-            "ABC-1234",
-            "abc_1234",
-            "a-b-c-d-",
+            "abcdefgh", "ABCDEFGH", "12345678", "abc12345", "ABC-1234", "abc_1234", "a-b-c-d-",
             "a_b_c_d_",
         ];
 

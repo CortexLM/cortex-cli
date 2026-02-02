@@ -197,7 +197,14 @@ impl Modal for ThemeSelectorModal {
                 break;
             }
             let is_selected = self.selected_index == idx;
-            self.render_theme_row(content_area.x, y, content_area.width, buf, theme, is_selected);
+            self.render_theme_row(
+                content_area.x,
+                y,
+                content_area.width,
+                buf,
+                theme,
+                is_selected,
+            );
             y += 1;
         }
 

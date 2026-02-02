@@ -355,9 +355,8 @@ mod tests {
 
     #[test]
     fn test_acp_cli_deny_tool_multiple() {
-        let cli =
-            AcpCli::try_parse_from(["acp", "--deny-tool", "execute", "--deny-tool", "shell"])
-                .expect("should parse");
+        let cli = AcpCli::try_parse_from(["acp", "--deny-tool", "execute", "--deny-tool", "shell"])
+            .expect("should parse");
 
         assert_eq!(cli.deny_tools, vec!["execute", "shell"]);
     }
@@ -444,9 +443,8 @@ mod tests {
 
     #[test]
     fn test_acp_cli_short_options_combined() {
-        let cli =
-            AcpCli::try_parse_from(["acp", "-C", "/tmp", "-p", "3000", "-m", "sonnet", "-v"])
-                .expect("should parse with short options");
+        let cli = AcpCli::try_parse_from(["acp", "-C", "/tmp", "-p", "3000", "-m", "sonnet", "-v"])
+            .expect("should parse with short options");
 
         assert_eq!(cli.cwd, Some(PathBuf::from("/tmp")));
         assert_eq!(cli.port, 3000);

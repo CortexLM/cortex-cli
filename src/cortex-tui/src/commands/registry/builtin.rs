@@ -550,8 +550,6 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         true,
     ));
 
-
-
     registry.register(CommandDef::new(
         "temperature",
         &["temp"],
@@ -582,8 +580,6 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         CommandCategory::Mcp,
         false,
     ));
-
-
 
     // ========================================
     // DEBUG COMMANDS
@@ -642,8 +638,6 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         CommandCategory::Debug,
         false,
     ));
-
-
 
     // ========================================
     // DEVELOPMENT & TOOLS COMMANDS

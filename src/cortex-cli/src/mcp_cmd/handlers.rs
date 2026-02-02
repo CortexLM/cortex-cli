@@ -741,8 +741,8 @@ pub(crate) async fn run_rename(args: RenameArgs) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::types::AddMcpStdioArgs;
+    use super::*;
 
     // ========================================================================
     // ListArgs tests
@@ -917,7 +917,10 @@ mod tests {
                 sse_transport: None,
             },
         };
-        assert!(args.allow_local, "allow_local should be settable for local dev");
+        assert!(
+            args.allow_local,
+            "allow_local should be settable for local dev"
+        );
     }
 
     // ========================================================================
@@ -961,7 +964,11 @@ mod tests {
     #[test]
     fn test_add_mcp_stdio_args_with_env_vars() {
         let args = AddMcpStdioArgs {
-            command: vec!["python".to_string(), "-m".to_string(), "myserver".to_string()],
+            command: vec![
+                "python".to_string(),
+                "-m".to_string(),
+                "myserver".to_string(),
+            ],
             env: vec![
                 ("API_KEY".to_string(), "secret123".to_string()),
                 ("DEBUG".to_string(), "true".to_string()),
@@ -983,7 +990,10 @@ mod tests {
             sse_url: Some("https://api.example.com/sse".to_string()),
             sse_bearer_token_env_var: None,
         };
-        assert_eq!(args.sse_url, Some("https://api.example.com/sse".to_string()));
+        assert_eq!(
+            args.sse_url,
+            Some("https://api.example.com/sse".to_string())
+        );
         assert!(args.sse_bearer_token_env_var.is_none());
     }
 

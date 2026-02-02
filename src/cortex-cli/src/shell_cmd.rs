@@ -233,7 +233,10 @@ mod tests {
     fn test_shell_cli_web_search_flag() {
         let cli = ShellCli::parse_from(["shell", "--search"]);
 
-        assert!(cli.web_search, "Web search should be true when --search is passed");
+        assert!(
+            cli.web_search,
+            "Web search should be true when --search is passed"
+        );
     }
 
     #[test]
@@ -329,7 +332,11 @@ mod tests {
         assert!(cli.web_search);
         assert_eq!(
             cli.prompt,
-            vec!["explain".to_string(), "this".to_string(), "code".to_string()]
+            vec![
+                "explain".to_string(),
+                "this".to_string(),
+                "code".to_string()
+            ]
         );
     }
 
@@ -355,7 +362,11 @@ mod tests {
         assert!(cli.web_search);
         assert_eq!(
             cli.prompt,
-            vec!["generate".to_string(), "unit".to_string(), "tests".to_string()]
+            vec![
+                "generate".to_string(),
+                "unit".to_string(),
+                "tests".to_string()
+            ]
         );
     }
 

@@ -440,7 +440,6 @@ impl ProviderManager {
 
         Ok(())
     }
-
 }
 
 impl Default for ProviderManager {
@@ -563,8 +562,6 @@ struct AnthropicDelta {
     text: Option<String>,
 }
 
-
-
 // =============================================================================
 // Message Conversion Helpers
 // =============================================================================
@@ -623,8 +620,6 @@ fn convert_to_anthropic_messages(messages: &[Message]) -> (Option<String>, Vec<A
 
     (system_prompt, anthropic_messages)
 }
-
-
 
 // =============================================================================
 // Provider Models

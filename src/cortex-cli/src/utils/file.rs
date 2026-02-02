@@ -267,12 +267,18 @@ mod tests {
 
     #[test]
     fn test_normalize_line_endings_no_change() {
-        assert_eq!(normalize_line_endings("hello\nworld\n".to_string()), "hello\nworld\n");
+        assert_eq!(
+            normalize_line_endings("hello\nworld\n".to_string()),
+            "hello\nworld\n"
+        );
     }
 
     #[test]
     fn test_normalize_line_endings_mixed() {
         // Mixed CRLF and LF
-        assert_eq!(normalize_line_endings("a\r\nb\nc\r\n".to_string()), "a\nb\nc\n");
+        assert_eq!(
+            normalize_line_endings("a\r\nb\nc\r\n".to_string()),
+            "a\nb\nc\n"
+        );
     }
 }

@@ -615,7 +615,9 @@ mod tests {
 
     #[test]
     fn test_model_sort_order_from_str_provider() {
-        let result: ModelSortOrder = "provider".parse().expect("parsing 'provider' should succeed");
+        let result: ModelSortOrder = "provider"
+            .parse()
+            .expect("parsing 'provider' should succeed");
         assert_eq!(result, ModelSortOrder::Provider);
     }
 
@@ -627,7 +629,9 @@ mod tests {
         let mixed: ModelSortOrder = "NaMe".parse().expect("parsing 'NaMe' should succeed");
         assert_eq!(mixed, ModelSortOrder::Name);
 
-        let caps: ModelSortOrder = "PROVIDER".parse().expect("parsing 'PROVIDER' should succeed");
+        let caps: ModelSortOrder = "PROVIDER"
+            .parse()
+            .expect("parsing 'PROVIDER' should succeed");
         assert_eq!(caps, ModelSortOrder::Provider);
     }
 
@@ -641,7 +645,10 @@ mod tests {
             err.contains("Invalid sort order"),
             "Error should mention 'Invalid sort order'"
         );
-        assert!(err.contains("invalid"), "Error should include the invalid value");
+        assert!(
+            err.contains("invalid"),
+            "Error should include the invalid value"
+        );
     }
 
     #[test]
@@ -777,7 +784,10 @@ mod tests {
         assert_eq!(cloned.provider, model.provider);
         assert_eq!(cloned.capabilities.vision, model.capabilities.vision);
         assert_eq!(cloned.input_cost_per_million, model.input_cost_per_million);
-        assert_eq!(cloned.output_cost_per_million, model.output_cost_per_million);
+        assert_eq!(
+            cloned.output_cost_per_million,
+            model.output_cost_per_million
+        );
     }
 
     // ==========================================================================
@@ -793,11 +803,11 @@ mod tests {
     #[test]
     fn test_get_available_models_has_anthropic() {
         let models = get_available_models();
-        let anthropic_models: Vec<_> = models.iter().filter(|m| m.provider == "anthropic").collect();
-        assert!(
-            !anthropic_models.is_empty(),
-            "Should have Anthropic models"
-        );
+        let anthropic_models: Vec<_> = models
+            .iter()
+            .filter(|m| m.provider == "anthropic")
+            .collect();
+        assert!(!anthropic_models.is_empty(), "Should have Anthropic models");
     }
 
     #[test]
@@ -950,8 +960,7 @@ mod tests {
     fn test_models_cli_with_provider() {
         use clap::Parser;
 
-        let cli =
-            ModelsCli::try_parse_from(["models", "openai"]).expect("parsing should succeed");
+        let cli = ModelsCli::try_parse_from(["models", "openai"]).expect("parsing should succeed");
         assert_eq!(cli.provider, Some("openai".to_string()));
     }
 
@@ -959,8 +968,7 @@ mod tests {
     fn test_models_cli_with_json_flag() {
         use clap::Parser;
 
-        let cli =
-            ModelsCli::try_parse_from(["models", "--json"]).expect("parsing should succeed");
+        let cli = ModelsCli::try_parse_from(["models", "--json"]).expect("parsing should succeed");
         assert!(cli.json);
     }
 }

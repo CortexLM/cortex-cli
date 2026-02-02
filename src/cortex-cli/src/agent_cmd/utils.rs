@@ -275,10 +275,7 @@ mod tests {
     fn test_validate_model_name_provider_model_format() {
         let result = validate_model_name("anthropic/claude-sonnet-4-20250514");
         assert!(result.is_ok());
-        assert_eq!(
-            result.unwrap(),
-            "anthropic/claude-sonnet-4-20250514"
-        );
+        assert_eq!(result.unwrap(), "anthropic/claude-sonnet-4-20250514");
     }
 
     #[test]

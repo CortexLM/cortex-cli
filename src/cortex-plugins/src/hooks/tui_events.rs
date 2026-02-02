@@ -12,8 +12,8 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-use crate::Result;
 use super::types::{HookPriority, HookResult};
+use crate::Result;
 
 // ============================================================================
 // TUI EVENT TYPES
@@ -63,14 +63,9 @@ pub enum TuiEvent {
         result: Option<String>,
     },
     /// Input focus gained
-    InputFocused {
-        input_id: String,
-    },
+    InputFocused { input_id: String },
     /// Input focus lost
-    InputBlurred {
-        input_id: String,
-        value: String,
-    },
+    InputBlurred { input_id: String, value: String },
     /// Selection changed in a list/tree
     SelectionChanged {
         component: String,
@@ -83,14 +78,9 @@ pub enum TuiEvent {
         new_theme: String,
     },
     /// Sidebar toggled
-    SidebarToggled {
-        visible: bool,
-    },
+    SidebarToggled { visible: bool },
     /// Panel collapsed/expanded
-    PanelToggled {
-        panel_id: String,
-        collapsed: bool,
-    },
+    PanelToggled { panel_id: String, collapsed: bool },
     /// Key pressed (after action mapping)
     KeyPressed {
         key: String,
@@ -567,7 +557,7 @@ mod tests {
         let output = TuiEventDispatchOutput::new()
             .stop_propagation()
             .modify("key", serde_json::json!("value"));
-        
+
         assert!(!output.propagate);
         assert!(output.modifications.contains_key("key"));
     }
@@ -583,7 +573,7 @@ mod tests {
         let output = AnimationFrameOutput::new()
             .update_widget("widget-1", serde_json::json!({"value": 50}))
             .continue_animation();
-        
+
         assert!(output.request_frame);
         assert!(output.widget_updates.contains_key("widget-1"));
     }
@@ -595,7 +585,7 @@ mod tests {
             event_name: "my-event".to_string(),
             data: serde_json::json!({"foo": "bar"}),
         };
-        
+
         if let TuiEvent::Custom { event_name, .. } = event {
             assert_eq!(event_name, "my-event");
         } else {

@@ -277,7 +277,9 @@ impl EventLoop {
                 }
             }
             ModalAction::ConfigureProvider(_provider_id) => {
-                self.app_state.toasts.warning("Please run `cortex login` to authenticate");
+                self.app_state
+                    .toasts
+                    .warning("Please run `cortex login` to authenticate");
             }
             ModalAction::ExecuteCommand(cmd) => {
                 let cmd_str = if cmd.starts_with('/') {

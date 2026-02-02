@@ -7,21 +7,21 @@ use std::sync::Arc;
 use tokio::sync::RwLock;
 
 use super::chat_hooks::ChatMessageHook;
+use super::command_hooks::{CommandExecuteAfterHook, CommandExecuteBeforeHook};
+use super::focus_hooks::FocusChangeHook;
+use super::input_hooks::InputInterceptHook;
 use super::permission_hooks::PermissionAskHook;
+use super::session_hooks::{SessionEndHook, SessionStartHook};
 use super::tool_hooks::{ToolExecuteAfterHook, ToolExecuteBeforeHook};
+use super::tui_events::{
+    AnimationFrameHook, CustomEventEmitHook, EventInterceptHook, TuiEventDispatchHook,
+    TuiEventSubscribeHook,
+};
 use super::types::HookPriority;
 use super::ui_hooks::{
-    UiRenderHook, WidgetRegisterHook, KeyBindingHook, 
-    ThemeOverrideHook, LayoutCustomizeHook, ModalInjectHook, ToastShowHook,
+    KeyBindingHook, LayoutCustomizeHook, ModalInjectHook, ThemeOverrideHook, ToastShowHook,
+    UiRenderHook, WidgetRegisterHook,
 };
-use super::tui_events::{
-    TuiEventSubscribeHook, TuiEventDispatchHook, 
-    CustomEventEmitHook, EventInterceptHook, AnimationFrameHook,
-};
-use super::command_hooks::{CommandExecuteBeforeHook, CommandExecuteAfterHook};
-use super::input_hooks::InputInterceptHook;
-use super::session_hooks::{SessionStartHook, SessionEndHook};
-use super::focus_hooks::FocusChangeHook;
 use crate::manifest::HookType;
 
 // ============================================================================
@@ -187,7 +187,7 @@ pub(crate) struct RegisteredFocusChangeHook {
 // ============================================================================
 
 /// Registry for all hook handlers.
-/// 
+///
 /// The registry maintains collections of registered hooks organized by type.
 /// All hooks are stored with their plugin ID and priority for proper ordering
 /// and cleanup when plugins are unloaded.
@@ -195,13 +195,13 @@ pub struct HookRegistry {
     // Tool hooks
     pub(crate) tool_execute_before: RwLock<Vec<RegisteredToolBeforeHook>>,
     pub(crate) tool_execute_after: RwLock<Vec<RegisteredToolAfterHook>>,
-    
+
     // Chat hooks
     pub(crate) chat_message: RwLock<Vec<RegisteredChatHook>>,
-    
+
     // Permission hooks
     pub(crate) permission_ask: RwLock<Vec<RegisteredPermissionHook>>,
-    
+
     // UI hooks
     pub(crate) ui_render: RwLock<Vec<RegisteredUiRenderHook>>,
     pub(crate) widget_register: RwLock<Vec<RegisteredWidgetRegisterHook>>,
@@ -210,25 +210,25 @@ pub struct HookRegistry {
     pub(crate) layout_customize: RwLock<Vec<RegisteredLayoutCustomizeHook>>,
     pub(crate) modal_inject: RwLock<Vec<RegisteredModalInjectHook>>,
     pub(crate) toast_show: RwLock<Vec<RegisteredToastShowHook>>,
-    
+
     // TUI event hooks
     pub(crate) tui_event_subscribe: RwLock<Vec<RegisteredTuiEventSubscribeHook>>,
     pub(crate) tui_event_dispatch: RwLock<Vec<RegisteredTuiEventDispatchHook>>,
     pub(crate) custom_event_emit: RwLock<Vec<RegisteredCustomEventEmitHook>>,
     pub(crate) event_intercept: RwLock<Vec<RegisteredEventInterceptHook>>,
     pub(crate) animation_frame: RwLock<Vec<RegisteredAnimationFrameHook>>,
-    
+
     // Command hooks
     pub(crate) command_execute_before: RwLock<Vec<RegisteredCommandBeforeHook>>,
     pub(crate) command_execute_after: RwLock<Vec<RegisteredCommandAfterHook>>,
-    
+
     // Input hooks
     pub(crate) input_intercept: RwLock<Vec<RegisteredInputInterceptHook>>,
-    
+
     // Session hooks
     pub(crate) session_start: RwLock<Vec<RegisteredSessionStartHook>>,
     pub(crate) session_end: RwLock<Vec<RegisteredSessionEndHook>>,
-    
+
     // Focus hooks
     pub(crate) focus_change: RwLock<Vec<RegisteredFocusChangeHook>>,
 }
@@ -347,7 +347,11 @@ impl HookRegistry {
     }
 
     /// Register a widget registration hook.
-    pub async fn register_widget_register(&self, plugin_id: &str, hook: Arc<dyn WidgetRegisterHook>) {
+    pub async fn register_widget_register(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn WidgetRegisterHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.widget_register.write().await;
         hooks.push(RegisteredWidgetRegisterHook {
@@ -383,7 +387,11 @@ impl HookRegistry {
     }
 
     /// Register a layout customization hook.
-    pub async fn register_layout_customize(&self, plugin_id: &str, hook: Arc<dyn LayoutCustomizeHook>) {
+    pub async fn register_layout_customize(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn LayoutCustomizeHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.layout_customize.write().await;
         hooks.push(RegisteredLayoutCustomizeHook {
@@ -423,7 +431,11 @@ impl HookRegistry {
     // ========================================================================
 
     /// Register a TUI event subscription hook.
-    pub async fn register_tui_event_subscribe(&self, plugin_id: &str, hook: Arc<dyn TuiEventSubscribeHook>) {
+    pub async fn register_tui_event_subscribe(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn TuiEventSubscribeHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.tui_event_subscribe.write().await;
         hooks.push(RegisteredTuiEventSubscribeHook {
@@ -435,7 +447,11 @@ impl HookRegistry {
     }
 
     /// Register a TUI event dispatch hook.
-    pub async fn register_tui_event_dispatch(&self, plugin_id: &str, hook: Arc<dyn TuiEventDispatchHook>) {
+    pub async fn register_tui_event_dispatch(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn TuiEventDispatchHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.tui_event_dispatch.write().await;
         hooks.push(RegisteredTuiEventDispatchHook {
@@ -447,7 +463,11 @@ impl HookRegistry {
     }
 
     /// Register a custom event emit hook.
-    pub async fn register_custom_event_emit(&self, plugin_id: &str, hook: Arc<dyn CustomEventEmitHook>) {
+    pub async fn register_custom_event_emit(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn CustomEventEmitHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.custom_event_emit.write().await;
         hooks.push(RegisteredCustomEventEmitHook {
@@ -459,7 +479,11 @@ impl HookRegistry {
     }
 
     /// Register an event intercept hook.
-    pub async fn register_event_intercept(&self, plugin_id: &str, hook: Arc<dyn EventInterceptHook>) {
+    pub async fn register_event_intercept(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn EventInterceptHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.event_intercept.write().await;
         hooks.push(RegisteredEventInterceptHook {
@@ -471,7 +495,11 @@ impl HookRegistry {
     }
 
     /// Register an animation frame hook.
-    pub async fn register_animation_frame(&self, plugin_id: &str, hook: Arc<dyn AnimationFrameHook>) {
+    pub async fn register_animation_frame(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn AnimationFrameHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.animation_frame.write().await;
         hooks.push(RegisteredAnimationFrameHook {
@@ -487,7 +515,11 @@ impl HookRegistry {
     // ========================================================================
 
     /// Register a command.execute.before hook.
-    pub async fn register_command_execute_before(&self, plugin_id: &str, hook: Arc<dyn CommandExecuteBeforeHook>) {
+    pub async fn register_command_execute_before(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn CommandExecuteBeforeHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.command_execute_before.write().await;
         hooks.push(RegisteredCommandBeforeHook {
@@ -499,7 +531,11 @@ impl HookRegistry {
     }
 
     /// Register a command.execute.after hook.
-    pub async fn register_command_execute_after(&self, plugin_id: &str, hook: Arc<dyn CommandExecuteAfterHook>) {
+    pub async fn register_command_execute_after(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn CommandExecuteAfterHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.command_execute_after.write().await;
         hooks.push(RegisteredCommandAfterHook {
@@ -515,7 +551,11 @@ impl HookRegistry {
     // ========================================================================
 
     /// Register an input intercept hook.
-    pub async fn register_input_intercept(&self, plugin_id: &str, hook: Arc<dyn InputInterceptHook>) {
+    pub async fn register_input_intercept(
+        &self,
+        plugin_id: &str,
+        hook: Arc<dyn InputInterceptHook>,
+    ) {
         let priority = hook.priority();
         let mut hooks = self.input_intercept.write().await;
         hooks.push(RegisteredInputInterceptHook {
@@ -585,19 +625,19 @@ impl HookRegistry {
             let mut hooks = self.tool_execute_after.write().await;
             hooks.retain(|h| h.plugin_id != plugin_id);
         }
-        
+
         // Chat hooks
         {
             let mut hooks = self.chat_message.write().await;
             hooks.retain(|h| h.plugin_id != plugin_id);
         }
-        
+
         // Permission hooks
         {
             let mut hooks = self.permission_ask.write().await;
             hooks.retain(|h| h.plugin_id != plugin_id);
         }
-        
+
         // UI hooks
         {
             let mut hooks = self.ui_render.write().await;
@@ -627,7 +667,7 @@ impl HookRegistry {
             let mut hooks = self.toast_show.write().await;
             hooks.retain(|h| h.plugin_id != plugin_id);
         }
-        
+
         // TUI event hooks
         {
             let mut hooks = self.tui_event_subscribe.write().await;
@@ -649,7 +689,7 @@ impl HookRegistry {
             let mut hooks = self.animation_frame.write().await;
             hooks.retain(|h| h.plugin_id != plugin_id);
         }
-        
+
         // Command hooks
         {
             let mut hooks = self.command_execute_before.write().await;
@@ -659,13 +699,13 @@ impl HookRegistry {
             let mut hooks = self.command_execute_after.write().await;
             hooks.retain(|h| h.plugin_id != plugin_id);
         }
-        
+
         // Input hooks
         {
             let mut hooks = self.input_intercept.write().await;
             hooks.retain(|h| h.plugin_id != plugin_id);
         }
-        
+
         // Session hooks
         {
             let mut hooks = self.session_start.write().await;
@@ -675,7 +715,7 @@ impl HookRegistry {
             let mut hooks = self.session_end.write().await;
             hooks.retain(|h| h.plugin_id != plugin_id);
         }
-        
+
         // Focus hooks
         {
             let mut hooks = self.focus_change.write().await;
@@ -743,7 +783,7 @@ impl HookRegistry {
     /// Get list of plugins with registered hooks.
     pub async fn registered_plugins(&self) -> Vec<String> {
         let mut plugins = std::collections::HashSet::new();
-        
+
         for h in self.tool_execute_before.read().await.iter() {
             plugins.insert(h.plugin_id.clone());
         }
@@ -810,7 +850,7 @@ impl HookRegistry {
         for h in self.focus_change.read().await.iter() {
             plugins.insert(h.plugin_id.clone());
         }
-        
+
         plugins.into_iter().collect()
     }
 }

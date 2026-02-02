@@ -65,7 +65,9 @@ impl EventLoop {
             );
 
             // Show authentication required toast notification
-            self.app_state.toasts.error("Authentication required. Please run `cortex login` to authenticate.");
+            self.app_state
+                .toasts
+                .error("Authentication required. Please run `cortex login` to authenticate.");
             return Ok(());
         }
 

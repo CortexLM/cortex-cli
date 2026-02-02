@@ -515,7 +515,11 @@ mod tests {
         use clap::Parser;
 
         let cli = LogsCli::parse_from(["logs", "-l", "error"]);
-        assert_eq!(cli.level, Some("error".to_string()), "Level should be 'error'");
+        assert_eq!(
+            cli.level,
+            Some("error".to_string()),
+            "Level should be 'error'"
+        );
     }
 
     #[test]
@@ -523,7 +527,11 @@ mod tests {
         use clap::Parser;
 
         let cli = LogsCli::parse_from(["logs", "--level", "debug"]);
-        assert_eq!(cli.level, Some("debug".to_string()), "Level should be 'debug'");
+        assert_eq!(
+            cli.level,
+            Some("debug".to_string()),
+            "Level should be 'debug'"
+        );
     }
 
     #[test]
@@ -588,7 +596,11 @@ mod tests {
 
         let cli = LogsCli::parse_from(["logs", "-n", "25", "-l", "warn", "--json"]);
         assert_eq!(cli.lines, 25, "Lines should be 25");
-        assert_eq!(cli.level, Some("warn".to_string()), "Level should be 'warn'");
+        assert_eq!(
+            cli.level,
+            Some("warn".to_string()),
+            "Level should be 'warn'"
+        );
         assert!(cli.json, "JSON should be true");
     }
 
@@ -606,7 +618,10 @@ mod tests {
         };
 
         let json = serde_json::to_string(&info).expect("serialization should succeed");
-        assert!(json.contains("test.log"), "JSON should contain the file name");
+        assert!(
+            json.contains("test.log"),
+            "JSON should contain the file name"
+        );
         assert!(json.contains("1024"), "JSON should contain size_bytes");
         assert!(json.contains("1.00 KB"), "JSON should contain size_human");
         assert!(
@@ -654,7 +669,10 @@ mod tests {
         };
 
         let json = serde_json::to_string(&info).expect("serialization should succeed");
-        assert!(json.contains("large.log"), "JSON should contain the file name");
+        assert!(
+            json.contains("large.log"),
+            "JSON should contain the file name"
+        );
         assert!(
             json.contains(&(50 * MB).to_string()),
             "JSON should contain size_bytes"

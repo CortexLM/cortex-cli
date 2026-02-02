@@ -8,8 +8,8 @@
 //! from any thread to the dedicated audio thread.
 
 use std::io::{Cursor, Write};
-use std::sync::mpsc;
 use std::sync::OnceLock;
+use std::sync::mpsc;
 use std::thread;
 
 /// Type of sound notification
@@ -79,7 +79,10 @@ pub fn init() {
 }
 
 /// Internal function to play WAV data using a stream handle
-fn play_wav_internal(handle: &rodio::OutputStreamHandle, data: &'static [u8]) -> Result<(), String> {
+fn play_wav_internal(
+    handle: &rodio::OutputStreamHandle,
+    data: &'static [u8],
+) -> Result<(), String> {
     let cursor = Cursor::new(data);
     let source = rodio::Decoder::new(cursor).map_err(|e| format!("Decoder error: {}", e))?;
     let sink = rodio::Sink::try_new(handle).map_err(|e| format!("Sink error: {}", e))?;

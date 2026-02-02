@@ -613,8 +613,7 @@ mod tests {
             .expect("Failed to write nested file");
 
         let size = dir_size(&temp.path().to_path_buf());
-        let expected_size =
-            (content_root.len() + content_sub.len() + content_nested.len()) as u64;
+        let expected_size = (content_root.len() + content_sub.len() + content_nested.len()) as u64;
         assert_eq!(size, expected_size);
     }
 

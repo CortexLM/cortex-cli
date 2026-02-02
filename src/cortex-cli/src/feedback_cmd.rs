@@ -456,10 +456,7 @@ mod tests {
         let json = serde_json::to_string(&entry).expect("serialization should succeed");
 
         assert!(json.contains("test-id-789"), "JSON should contain the id");
-        assert!(
-            json.contains("general"),
-            "JSON should contain the category"
-        );
+        assert!(json.contains("general"), "JSON should contain the category");
         assert!(
             json.contains("General feedback without session"),
             "JSON should contain the message"

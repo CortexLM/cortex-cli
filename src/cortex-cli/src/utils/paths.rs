@@ -321,12 +321,7 @@ mod tests {
     #[test]
     fn test_validate_path_safety_detects_various_traversal_patterns() {
         // Different traversal patterns
-        let patterns = [
-            "foo/../bar",
-            "...",
-            "foo/bar/../baz",
-            "./foo/../../../etc",
-        ];
+        let patterns = ["foo/../bar", "...", "foo/bar/../baz", "./foo/../../../etc"];
 
         for pattern in patterns {
             let path = Path::new(pattern);
@@ -354,7 +349,9 @@ mod tests {
     fn test_is_sensitive_path_detects_cloud_credentials() {
         assert!(is_sensitive_path(Path::new("/home/user/.aws/credentials")));
         assert!(is_sensitive_path(Path::new("/home/user/.azure/config")));
-        assert!(is_sensitive_path(Path::new("/home/user/.gcloud/credentials")));
+        assert!(is_sensitive_path(Path::new(
+            "/home/user/.gcloud/credentials"
+        )));
         assert!(is_sensitive_path(Path::new("/home/user/.kube/config")));
     }
 
@@ -384,7 +381,9 @@ mod tests {
 
     #[test]
     fn test_is_sensitive_path_returns_false_for_safe_files() {
-        assert!(!is_sensitive_path(Path::new("/home/user/documents/report.pdf")));
+        assert!(!is_sensitive_path(Path::new(
+            "/home/user/documents/report.pdf"
+        )));
         assert!(!is_sensitive_path(Path::new("/home/user/code/main.rs")));
         assert!(!is_sensitive_path(Path::new("/tmp/data.json")));
         assert!(!is_sensitive_path(Path::new("README.md")));
@@ -478,7 +477,9 @@ mod tests {
 
     #[test]
     fn test_is_sensitive_path_detects_docker_config() {
-        assert!(is_sensitive_path(Path::new("/home/user/.docker/config.json")));
+        assert!(is_sensitive_path(Path::new(
+            "/home/user/.docker/config.json"
+        )));
     }
 
     #[test]

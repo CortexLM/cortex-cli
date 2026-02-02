@@ -528,7 +528,8 @@ mod tests {
         );
 
         let json = serde_json::to_string(&config).expect("should serialize to JSON");
-        let parsed: AliasConfig = serde_json::from_str(&json).expect("should deserialize from JSON");
+        let parsed: AliasConfig =
+            serde_json::from_str(&json).expect("should deserialize from JSON");
 
         assert_eq!(parsed.aliases.len(), 1);
         let alias = parsed.aliases.get("test").expect("test alias should exist");
@@ -596,8 +597,8 @@ command = "list"
         };
 
         let json = serde_json::to_string(&alias).expect("should serialize with special chars");
-        let parsed: AliasDefinition = serde_json::from_str(&json)
-            .expect("should deserialize with special chars");
+        let parsed: AliasDefinition =
+            serde_json::from_str(&json).expect("should deserialize with special chars");
 
         assert_eq!(parsed.command, "exec --arg=\"value with spaces\" --flag");
         assert_eq!(

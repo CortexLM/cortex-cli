@@ -168,11 +168,7 @@ pub fn render_message_with_theme(
 
 /// Renders a single message to lines (uses default theme).
 /// For backwards compatibility - prefer render_message_with_theme when theme is available.
-pub fn render_message(
-    msg: &Message,
-    width: u16,
-    colors: &AdaptiveColors,
-) -> Vec<Line<'static>> {
+pub fn render_message(msg: &Message, width: u16, colors: &AdaptiveColors) -> Vec<Line<'static>> {
     render_message_with_theme(msg, width, colors, &MarkdownTheme::default())
 }
 
@@ -536,7 +532,12 @@ pub fn generate_message_lines(
     let markdown_theme = &app_state.markdown_theme;
 
     for msg in messages_to_render.iter() {
-        all_lines.extend(render_message_with_theme(msg, width, colors, markdown_theme));
+        all_lines.extend(render_message_with_theme(
+            msg,
+            width,
+            colors,
+            markdown_theme,
+        ));
     }
 
     // Get streaming content if any
@@ -558,7 +559,11 @@ pub fn generate_message_lines(
         for segment in sorted_segments {
             match segment {
                 ContentSegment::Text { content, .. } => {
-                    all_lines.extend(render_text_content_with_theme(content, width, markdown_theme));
+                    all_lines.extend(render_text_content_with_theme(
+                        content,
+                        width,
+                        markdown_theme,
+                    ));
                 }
                 ContentSegment::ToolCall { tool_call_id, .. } => {
                     if let Some(call) = app_state.tool_calls.iter().find(|c| &c.id == tool_call_id)

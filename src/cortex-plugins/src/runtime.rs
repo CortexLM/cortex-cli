@@ -175,9 +175,9 @@ impl WasmPlugin {
         let mut store = Store::new(self.runtime.engine(), PluginStoreLimits::default());
 
         // SECURITY: Set fuel limit to prevent infinite loops and excessive CPU usage
-        store
-            .set_fuel(DEFAULT_FUEL_LIMIT)
-            .map_err(|e| PluginError::execution_error(&self.info.id, format!("Failed to set fuel: {}", e)))?;
+        store.set_fuel(DEFAULT_FUEL_LIMIT).map_err(|e| {
+            PluginError::execution_error(&self.info.id, format!("Failed to set fuel: {}", e))
+        })?;
 
         // SECURITY: Configure the store's resource limiter
         store.limiter(|limits| limits);
