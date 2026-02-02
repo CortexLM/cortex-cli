@@ -1,0 +1,22 @@
+# Forge Orchestration Configuration
+
+[global]
+# Maximum parallel agent executions
+max_parallel = 4
+# Timeout for each agent in seconds
+timeout_seconds = 300
+# Stop on first failure
+fail_fast = false
+# Output format: "json", "pretty", "minimal"
+output_format = "pretty"
+
+[agents]
+# Enable/disable specific agents
+security = true
+quality = true
+aggregator = true
+
+# Agent execution order and dependencies
+[dependencies]
+# aggregator runs after security and quality complete
+aggregator = ["security", "quality"]
