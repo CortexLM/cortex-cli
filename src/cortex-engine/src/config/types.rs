@@ -6,6 +6,8 @@ use std::path::PathBuf;
 use cortex_protocol::AskForApproval;
 use serde::{Deserialize, Serialize};
 
+use super::execution::ExecutionConfig;
+use super::providers::CustomProviderConfig;
 use crate::custom_command::CustomCommandConfig;
 use crate::plugin::{PluginConfigEntry, PluginSettings};
 
@@ -114,6 +116,13 @@ pub struct ConfigToml {
     /// Example: `fast = "gpt-4-turbo"`, `coding = "claude-sonnet-4"`
     #[serde(default)]
     pub model_aliases: HashMap<String, String>,
+    /// Custom providers defined by the user.
+    /// Key is the provider ID (e.g., "my-provider"), value is the provider config.
+    #[serde(default)]
+    pub providers: HashMap<String, CustomProviderConfig>,
+    /// Execution configuration for runtime behavior.
+    #[serde(default)]
+    pub execution: ExecutionConfig,
 }
 
 /// Profile configuration - named presets.
