@@ -40,3 +40,51 @@ pub(crate) fn get_mcp_server(name: &str) -> Result<Option<toml::Value>> {
     let servers = get_mcp_servers()?;
     Ok(servers.get(name).cloned())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_load_config_does_not_panic() {
+        // load_config should not panic whether or not a config file exists
+        let result = load_config();
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_get_mcp_servers_returns_ok() {
+        // get_mcp_servers should return Ok regardless of config state
+        let result = get_mcp_servers();
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_get_mcp_server_nonexistent() {
+        // Requesting a non-existent server should return Ok(None)
+        let result = get_mcp_server("nonexistent_server_xyz_12345");
+        assert!(result.is_ok());
+        assert!(result.unwrap().is_none());
+    }
+
+    #[test]
+    fn test_get_mcp_servers_returns_map() {
+        // The result should be a map (even if empty)
+        let result = get_mcp_servers();
+        assert!(result.is_ok());
+        let servers = result.unwrap();
+        // servers is a Map<String, Value>, we can iterate over it
+        for (key, _value) in servers.iter() {
+            // Each key should be a valid string (non-empty if present)
+            assert!(!key.is_empty());
+        }
+    }
+
+    #[test]
+    fn test_get_mcp_server_with_empty_name() {
+        // Even an empty name should not cause a panic, just return None
+        let result = get_mcp_server("");
+        assert!(result.is_ok());
+        assert!(result.unwrap().is_none());
+    }
+}

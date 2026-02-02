@@ -309,3 +309,176 @@ pub fn maybe_prompt_completion_setup() {
     // Mark as offered regardless of the user's choice
     let _ = mark_completion_offered(&cortex_home);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serial_test::serial;
+
+    #[test]
+    fn test_shell_name_bash() {
+        assert_eq!(shell_name(Shell::Bash), "bash");
+    }
+
+    #[test]
+    fn test_shell_name_zsh() {
+        assert_eq!(shell_name(Shell::Zsh), "zsh");
+    }
+
+    #[test]
+    fn test_shell_name_fish() {
+        assert_eq!(shell_name(Shell::Fish), "fish");
+    }
+
+    #[test]
+    fn test_shell_name_powershell() {
+        assert_eq!(shell_name(Shell::PowerShell), "powershell");
+    }
+
+    #[test]
+    fn test_shell_name_elvish() {
+        assert_eq!(shell_name(Shell::Elvish), "elvish");
+    }
+
+    #[test]
+    #[serial]
+    fn test_detect_shell_bash() {
+        // SAFETY: Tests run serially and we restore env vars immediately
+        unsafe { std::env::set_var("SHELL", "/bin/bash") };
+        let shell = detect_shell();
+        assert_eq!(shell, Some(Shell::Bash));
+        unsafe { std::env::remove_var("SHELL") };
+    }
+
+    #[test]
+    #[serial]
+    fn test_detect_shell_zsh() {
+        // SAFETY: Tests run serially and we restore env vars immediately
+        unsafe { std::env::set_var("SHELL", "/usr/local/bin/zsh") };
+        let shell = detect_shell();
+        assert_eq!(shell, Some(Shell::Zsh));
+        unsafe { std::env::remove_var("SHELL") };
+    }
+
+    #[test]
+    #[serial]
+    fn test_detect_shell_fish() {
+        // SAFETY: Tests run serially and we restore env vars immediately
+        unsafe { std::env::set_var("SHELL", "/usr/bin/fish") };
+        let shell = detect_shell();
+        assert_eq!(shell, Some(Shell::Fish));
+        unsafe { std::env::remove_var("SHELL") };
+    }
+
+    #[test]
+    #[serial]
+    fn test_detect_shell_powershell() {
+        // SAFETY: Tests run serially and we restore env vars immediately
+        unsafe { std::env::set_var("SHELL", "/usr/bin/pwsh") };
+        let shell = detect_shell();
+        assert_eq!(shell, Some(Shell::PowerShell));
+        unsafe { std::env::remove_var("SHELL") };
+    }
+
+    #[test]
+    #[serial]
+    fn test_detect_shell_case_insensitive() {
+        // SAFETY: Tests run serially and we restore env vars immediately
+        // Test that shell detection converts to lowercase (BASH -> bash -> Shell::Bash)
+        unsafe { std::env::set_var("SHELL", "/bin/BASH") };
+        let shell = detect_shell();
+        // The function lowercases the shell name, so BASH becomes bash
+        assert_eq!(shell, Some(Shell::Bash));
+        unsafe { std::env::remove_var("SHELL") };
+    }
+
+    #[test]
+    #[serial]
+    fn test_detect_shell_elvish() {
+        // SAFETY: Tests run serially and we restore env vars immediately
+        unsafe { std::env::set_var("SHELL", "/usr/local/bin/elvish") };
+        let shell = detect_shell();
+        assert_eq!(shell, Some(Shell::Elvish));
+        unsafe { std::env::remove_var("SHELL") };
+    }
+
+    #[test]
+    #[serial]
+    fn test_detect_shell_unknown() {
+        // SAFETY: Tests run serially and we restore env vars immediately
+        unsafe { std::env::set_var("SHELL", "/bin/unknown_shell") };
+        let shell = detect_shell();
+        assert_eq!(shell, None);
+        unsafe { std::env::remove_var("SHELL") };
+    }
+
+    #[test]
+    #[serial]
+    fn test_detect_shell_no_shell_env() {
+        // SAFETY: Tests run serially and we restore env vars immediately
+        unsafe { std::env::remove_var("SHELL") };
+        let shell = detect_shell();
+        assert_eq!(shell, None);
+    }
+
+    #[test]
+    fn test_get_completion_install_path_bash() {
+        let path = get_completion_install_path(Shell::Bash);
+        assert!(path.is_some());
+        let path = path.expect("bash completion path should be available");
+        let path_str = path.to_string_lossy();
+        assert!(
+            path_str.ends_with("bash-completion/completions/cortex")
+                || path_str.ends_with(".bashrc"),
+            "bash path should end with bash-completion/completions/cortex or .bashrc"
+        );
+    }
+
+    #[test]
+    fn test_get_completion_install_path_zsh() {
+        let path = get_completion_install_path(Shell::Zsh);
+        assert!(path.is_some());
+        let path = path.expect("zsh completion path should be available");
+        let path_str = path.to_string_lossy();
+        assert!(
+            path_str.ends_with("_cortex") || path_str.ends_with(".zshrc"),
+            "zsh path should end with _cortex or .zshrc"
+        );
+    }
+
+    #[test]
+    fn test_get_completion_install_path_fish() {
+        let path = get_completion_install_path(Shell::Fish);
+        assert!(path.is_some());
+        let path = path.expect("fish completion path should be available");
+        let path_str = path.to_string_lossy();
+        assert!(
+            path_str.contains("fish/completions/cortex.fish"),
+            "fish path should contain fish/completions/cortex.fish"
+        );
+    }
+
+    #[test]
+    fn test_get_completion_install_path_powershell() {
+        let path = get_completion_install_path(Shell::PowerShell);
+        assert!(path.is_some());
+        let path = path.expect("powershell completion path should be available");
+        let path_str = path.to_string_lossy();
+        assert!(
+            path_str.contains("PowerShell") || path_str.contains("powershell"),
+            "powershell path should contain PowerShell or powershell"
+        );
+    }
+
+    #[test]
+    fn test_get_completion_install_path_elvish() {
+        let path = get_completion_install_path(Shell::Elvish);
+        assert!(path.is_some());
+        let path = path.expect("elvish completion path should be available");
+        let path_str = path.to_string_lossy();
+        assert!(
+            path_str.contains("elvish") && path_str.ends_with("cortex.elv"),
+            "elvish path should contain elvish and end with cortex.elv"
+        );
+    }
+}

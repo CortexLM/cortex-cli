@@ -435,3 +435,219 @@ async fn run_list(args: CacheListArgs) -> Result<()> {
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use tempfile::tempdir;
+
+    // =========================================================================
+    // Tests for format_size()
+    // =========================================================================
+
+    #[test]
+    fn test_format_size_bytes() {
+        assert_eq!(format_size(0), "0 B");
+        assert_eq!(format_size(1), "1 B");
+        assert_eq!(format_size(512), "512 B");
+        assert_eq!(format_size(1023), "1023 B");
+    }
+
+    #[test]
+    fn test_format_size_kilobytes() {
+        assert_eq!(format_size(1024), "1.00 KB");
+        assert_eq!(format_size(1536), "1.50 KB");
+        assert_eq!(format_size(2048), "2.00 KB");
+        assert_eq!(format_size(1024 * 1023), "1023.00 KB");
+    }
+
+    #[test]
+    fn test_format_size_megabytes() {
+        assert_eq!(format_size(1024 * 1024), "1.00 MB");
+        assert_eq!(format_size(1024 * 1024 + 512 * 1024), "1.50 MB");
+        assert_eq!(format_size(5 * 1024 * 1024), "5.00 MB");
+        assert_eq!(format_size(100 * 1024 * 1024), "100.00 MB");
+    }
+
+    #[test]
+    fn test_format_size_gigabytes() {
+        assert_eq!(format_size(1024 * 1024 * 1024), "1.00 GB");
+        assert_eq!(format_size(2 * 1024 * 1024 * 1024), "2.00 GB");
+        assert_eq!(
+            format_size(1024 * 1024 * 1024 + 512 * 1024 * 1024),
+            "1.50 GB"
+        );
+    }
+
+    #[test]
+    fn test_format_size_boundary_values() {
+        // Just below 1 KB
+        assert_eq!(format_size(1023), "1023 B");
+        // Exactly 1 KB
+        assert_eq!(format_size(1024), "1.00 KB");
+        // Just below 1 MB
+        assert_eq!(format_size(1024 * 1024 - 1), "1024.00 KB");
+        // Exactly 1 MB
+        assert_eq!(format_size(1024 * 1024), "1.00 MB");
+        // Just below 1 GB
+        assert_eq!(format_size(1024 * 1024 * 1024 - 1), "1024.00 MB");
+        // Exactly 1 GB
+        assert_eq!(format_size(1024 * 1024 * 1024), "1.00 GB");
+    }
+
+    // =========================================================================
+    // Tests for count_items()
+    // =========================================================================
+
+    #[test]
+    fn test_count_items_empty_directory() {
+        let temp = tempdir().expect("Failed to create temp directory");
+        let count = count_items(&temp.path().to_path_buf());
+        assert_eq!(count, 0);
+    }
+
+    #[test]
+    fn test_count_items_nonexistent_directory() {
+        let path = PathBuf::from("/nonexistent/path/that/does/not/exist/12345");
+        let count = count_items(&path);
+        assert_eq!(count, 0);
+    }
+
+    #[test]
+    fn test_count_items_with_files() {
+        let temp = tempdir().expect("Failed to create temp directory");
+
+        // Create files
+        fs::write(temp.path().join("file1.txt"), "content1").expect("Failed to write file1");
+        fs::write(temp.path().join("file2.txt"), "content2").expect("Failed to write file2");
+        fs::write(temp.path().join("file3.txt"), "content3").expect("Failed to write file3");
+
+        let count = count_items(&temp.path().to_path_buf());
+        assert_eq!(count, 3);
+    }
+
+    #[test]
+    fn test_count_items_with_subdirectories() {
+        let temp = tempdir().expect("Failed to create temp directory");
+
+        // Create a file and a subdirectory
+        fs::write(temp.path().join("file.txt"), "content").expect("Failed to write file");
+        fs::create_dir(temp.path().join("subdir")).expect("Failed to create subdir");
+
+        // count_items only counts immediate children, not recursively
+        let count = count_items(&temp.path().to_path_buf());
+        assert_eq!(count, 2);
+    }
+
+    #[test]
+    fn test_count_items_only_subdirectories() {
+        let temp = tempdir().expect("Failed to create temp directory");
+
+        // Create subdirectories only
+        fs::create_dir(temp.path().join("subdir1")).expect("Failed to create subdir1");
+        fs::create_dir(temp.path().join("subdir2")).expect("Failed to create subdir2");
+
+        let count = count_items(&temp.path().to_path_buf());
+        assert_eq!(count, 2);
+    }
+
+    // =========================================================================
+    // Tests for dir_size()
+    // =========================================================================
+
+    #[test]
+    fn test_dir_size_empty_directory() {
+        let temp = tempdir().expect("Failed to create temp directory");
+        let size = dir_size(&temp.path().to_path_buf());
+        assert_eq!(size, 0);
+    }
+
+    #[test]
+    fn test_dir_size_with_single_file() {
+        let temp = tempdir().expect("Failed to create temp directory");
+
+        let content = "hello world";
+        fs::write(temp.path().join("test.txt"), content).expect("Failed to write test file");
+
+        let size = dir_size(&temp.path().to_path_buf());
+        assert_eq!(size, content.len() as u64);
+    }
+
+    #[test]
+    fn test_dir_size_with_multiple_files() {
+        let temp = tempdir().expect("Failed to create temp directory");
+
+        let content1 = "hello";
+        let content2 = "world";
+        let content3 = "!";
+
+        fs::write(temp.path().join("file1.txt"), content1).expect("Failed to write file1");
+        fs::write(temp.path().join("file2.txt"), content2).expect("Failed to write file2");
+        fs::write(temp.path().join("file3.txt"), content3).expect("Failed to write file3");
+
+        let size = dir_size(&temp.path().to_path_buf());
+        let expected_size = (content1.len() + content2.len() + content3.len()) as u64;
+        assert_eq!(size, expected_size);
+    }
+
+    #[test]
+    fn test_dir_size_recursive() {
+        let temp = tempdir().expect("Failed to create temp directory");
+
+        // Create nested directory structure
+        let subdir = temp.path().join("subdir");
+        fs::create_dir(&subdir).expect("Failed to create subdir");
+
+        let nested_subdir = subdir.join("nested");
+        fs::create_dir(&nested_subdir).expect("Failed to create nested subdir");
+
+        // Create files at different levels
+        let content_root = "root file content";
+        let content_sub = "subdir file content";
+        let content_nested = "nested file content";
+
+        fs::write(temp.path().join("root.txt"), content_root).expect("Failed to write root file");
+        fs::write(subdir.join("sub.txt"), content_sub).expect("Failed to write sub file");
+        fs::write(nested_subdir.join("nested.txt"), content_nested)
+            .expect("Failed to write nested file");
+
+        let size = dir_size(&temp.path().to_path_buf());
+        let expected_size =
+            (content_root.len() + content_sub.len() + content_nested.len()) as u64;
+        assert_eq!(size, expected_size);
+    }
+
+    #[test]
+    fn test_dir_size_nonexistent_directory() {
+        let path = PathBuf::from("/nonexistent/path/that/does/not/exist/12345");
+        let size = dir_size(&path);
+        assert_eq!(size, 0);
+    }
+
+    #[test]
+    fn test_dir_size_single_file_not_directory() {
+        let temp = tempdir().expect("Failed to create temp directory");
+
+        let content = "file content for direct file test";
+        let file_path = temp.path().join("single_file.txt");
+        fs::write(&file_path, content).expect("Failed to write file");
+
+        // dir_size should handle a file path (not directory) by returning its size
+        let size = dir_size(&file_path);
+        assert_eq!(size, content.len() as u64);
+    }
+
+    #[test]
+    fn test_dir_size_empty_subdirectories() {
+        let temp = tempdir().expect("Failed to create temp directory");
+
+        // Create empty subdirectories
+        fs::create_dir(temp.path().join("empty1")).expect("Failed to create empty1");
+        fs::create_dir(temp.path().join("empty2")).expect("Failed to create empty2");
+
+        let size = dir_size(&temp.path().to_path_buf());
+        // Empty directories should contribute 0 to size
+        assert_eq!(size, 0);
+    }
+}

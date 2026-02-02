@@ -592,3 +592,375 @@ async fn run_list(
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ==========================================================================
+    // ModelSortOrder tests
+    // ==========================================================================
+
+    #[test]
+    fn test_model_sort_order_from_str_id() {
+        let result: ModelSortOrder = "id".parse().expect("parsing 'id' should succeed");
+        assert_eq!(result, ModelSortOrder::Id);
+    }
+
+    #[test]
+    fn test_model_sort_order_from_str_name() {
+        let result: ModelSortOrder = "name".parse().expect("parsing 'name' should succeed");
+        assert_eq!(result, ModelSortOrder::Name);
+    }
+
+    #[test]
+    fn test_model_sort_order_from_str_provider() {
+        let result: ModelSortOrder = "provider".parse().expect("parsing 'provider' should succeed");
+        assert_eq!(result, ModelSortOrder::Provider);
+    }
+
+    #[test]
+    fn test_model_sort_order_from_str_case_insensitive() {
+        let upper: ModelSortOrder = "ID".parse().expect("parsing 'ID' should succeed");
+        assert_eq!(upper, ModelSortOrder::Id);
+
+        let mixed: ModelSortOrder = "NaMe".parse().expect("parsing 'NaMe' should succeed");
+        assert_eq!(mixed, ModelSortOrder::Name);
+
+        let caps: ModelSortOrder = "PROVIDER".parse().expect("parsing 'PROVIDER' should succeed");
+        assert_eq!(caps, ModelSortOrder::Provider);
+    }
+
+    #[test]
+    fn test_model_sort_order_from_str_invalid() {
+        let result: Result<ModelSortOrder, String> = "invalid".parse();
+        assert!(result.is_err());
+
+        let err = result.unwrap_err();
+        assert!(
+            err.contains("Invalid sort order"),
+            "Error should mention 'Invalid sort order'"
+        );
+        assert!(err.contains("invalid"), "Error should include the invalid value");
+    }
+
+    #[test]
+    fn test_model_sort_order_default() {
+        let default = ModelSortOrder::default();
+        assert_eq!(default, ModelSortOrder::Id);
+    }
+
+    // ==========================================================================
+    // ModelCapabilities tests
+    // ==========================================================================
+
+    #[test]
+    fn test_model_capabilities_default() {
+        let caps = ModelCapabilities::default();
+        assert!(!caps.vision);
+        assert!(!caps.tools);
+        assert!(!caps.parallel_tools);
+        assert!(!caps.streaming);
+        assert!(!caps.json_mode);
+    }
+
+    #[test]
+    fn test_model_capabilities_serialization() {
+        let caps = ModelCapabilities {
+            vision: true,
+            tools: true,
+            parallel_tools: true,
+            streaming: true,
+            json_mode: true,
+        };
+
+        let json = serde_json::to_string(&caps).expect("serialization should succeed");
+        assert!(json.contains("\"vision\":true"));
+        assert!(json.contains("\"tools\":true"));
+        assert!(json.contains("\"parallel_tools\":true"));
+        assert!(json.contains("\"streaming\":true"));
+        assert!(json.contains("\"json_mode\":true"));
+    }
+
+    #[test]
+    fn test_model_capabilities_serialization_default_values() {
+        let caps = ModelCapabilities {
+            vision: false,
+            tools: false,
+            parallel_tools: false,
+            streaming: false,
+            json_mode: false,
+        };
+
+        let json = serde_json::to_string(&caps).expect("serialization should succeed");
+        assert!(json.contains("\"vision\":false"));
+        assert!(json.contains("\"tools\":false"));
+        assert!(json.contains("\"parallel_tools\":false"));
+        assert!(json.contains("\"streaming\":false"));
+        assert!(json.contains("\"json_mode\":false"));
+    }
+
+    // ==========================================================================
+    // ModelInfo tests
+    // ==========================================================================
+
+    #[test]
+    fn test_model_info_serialization_with_costs() {
+        let model = ModelInfo {
+            id: "test-model-id".to_string(),
+            name: "Test Model".to_string(),
+            provider: "test-provider".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                parallel_tools: false,
+                streaming: true,
+                json_mode: false,
+            },
+            input_cost_per_million: Some(3.0),
+            output_cost_per_million: Some(15.0),
+        };
+
+        let json = serde_json::to_string_pretty(&model).expect("serialization should succeed");
+
+        assert!(json.contains("\"id\": \"test-model-id\""));
+        assert!(json.contains("\"name\": \"Test Model\""));
+        assert!(json.contains("\"provider\": \"test-provider\""));
+        assert!(json.contains("\"input_cost_per_million\": 3.0"));
+        assert!(json.contains("\"output_cost_per_million\": 15.0"));
+    }
+
+    #[test]
+    fn test_model_info_serialization_without_costs() {
+        let model = ModelInfo {
+            id: "local-model".to_string(),
+            name: "Local Model".to_string(),
+            provider: "ollama".to_string(),
+            capabilities: ModelCapabilities::default(),
+            input_cost_per_million: None,
+            output_cost_per_million: None,
+        };
+
+        let json = serde_json::to_string(&model).expect("serialization should succeed");
+
+        // Costs should be skipped when None (skip_serializing_if)
+        assert!(
+            !json.contains("input_cost_per_million"),
+            "input_cost should be skipped when None"
+        );
+        assert!(
+            !json.contains("output_cost_per_million"),
+            "output_cost should be skipped when None"
+        );
+    }
+
+    #[test]
+    fn test_model_info_clone() {
+        let model = ModelInfo {
+            id: "clone-test".to_string(),
+            name: "Clone Test".to_string(),
+            provider: "test".to_string(),
+            capabilities: ModelCapabilities {
+                vision: true,
+                tools: true,
+                parallel_tools: true,
+                streaming: true,
+                json_mode: true,
+            },
+            input_cost_per_million: Some(1.5),
+            output_cost_per_million: Some(7.5),
+        };
+
+        let cloned = model.clone();
+        assert_eq!(cloned.id, model.id);
+        assert_eq!(cloned.name, model.name);
+        assert_eq!(cloned.provider, model.provider);
+        assert_eq!(cloned.capabilities.vision, model.capabilities.vision);
+        assert_eq!(cloned.input_cost_per_million, model.input_cost_per_million);
+        assert_eq!(cloned.output_cost_per_million, model.output_cost_per_million);
+    }
+
+    // ==========================================================================
+    // get_available_models tests
+    // ==========================================================================
+
+    #[test]
+    fn test_get_available_models_not_empty() {
+        let models = get_available_models();
+        assert!(!models.is_empty(), "Available models should not be empty");
+    }
+
+    #[test]
+    fn test_get_available_models_has_anthropic() {
+        let models = get_available_models();
+        let anthropic_models: Vec<_> = models.iter().filter(|m| m.provider == "anthropic").collect();
+        assert!(
+            !anthropic_models.is_empty(),
+            "Should have Anthropic models"
+        );
+    }
+
+    #[test]
+    fn test_get_available_models_has_openai() {
+        let models = get_available_models();
+        let openai_models: Vec<_> = models.iter().filter(|m| m.provider == "openai").collect();
+        assert!(!openai_models.is_empty(), "Should have OpenAI models");
+    }
+
+    #[test]
+    fn test_get_available_models_has_google() {
+        let models = get_available_models();
+        let google_models: Vec<_> = models.iter().filter(|m| m.provider == "google").collect();
+        assert!(!google_models.is_empty(), "Should have Google models");
+    }
+
+    #[test]
+    fn test_get_available_models_has_ollama() {
+        let models = get_available_models();
+        let ollama_models: Vec<_> = models.iter().filter(|m| m.provider == "ollama").collect();
+        assert!(!ollama_models.is_empty(), "Should have Ollama models");
+    }
+
+    #[test]
+    fn test_get_available_models_ollama_has_no_cost() {
+        let models = get_available_models();
+        for model in models.iter().filter(|m| m.provider == "ollama") {
+            assert!(
+                model.input_cost_per_million.is_none(),
+                "Ollama model {} should have no input cost",
+                model.id
+            );
+            assert!(
+                model.output_cost_per_million.is_none(),
+                "Ollama model {} should have no output cost",
+                model.id
+            );
+        }
+    }
+
+    #[test]
+    fn test_get_available_models_unique_ids() {
+        let models = get_available_models();
+        let mut seen_ids = std::collections::HashSet::new();
+
+        for model in &models {
+            assert!(
+                seen_ids.insert(&model.id),
+                "Duplicate model ID found: {}",
+                model.id
+            );
+        }
+    }
+
+    #[test]
+    fn test_get_available_models_all_have_required_fields() {
+        let models = get_available_models();
+        for model in &models {
+            assert!(!model.id.is_empty(), "Model ID should not be empty");
+            assert!(!model.name.is_empty(), "Model name should not be empty");
+            assert!(
+                !model.provider.is_empty(),
+                "Model provider should not be empty"
+            );
+        }
+    }
+
+    #[test]
+    fn test_get_available_models_o1_no_parallel_tools() {
+        let models = get_available_models();
+
+        // O1 and O1 Mini should not support parallel tools
+        for model in models.iter().filter(|m| m.id.starts_with("o1")) {
+            assert!(
+                !model.capabilities.parallel_tools,
+                "O1 model {} should not support parallel tools",
+                model.id
+            );
+        }
+    }
+
+    #[test]
+    fn test_get_available_models_claude_supports_vision() {
+        let models = get_available_models();
+
+        for model in models.iter().filter(|m| m.id.starts_with("claude")) {
+            assert!(
+                model.capabilities.vision,
+                "Claude model {} should support vision",
+                model.id
+            );
+        }
+    }
+
+    // ==========================================================================
+    // CLI argument struct tests
+    // ==========================================================================
+
+    #[test]
+    fn test_list_models_args_default_offset() {
+        use clap::Parser;
+
+        // Parse with minimal args
+        let args = ListModelsArgs::try_parse_from(["list"]).expect("parsing should succeed");
+        assert_eq!(args.offset, 0);
+        assert_eq!(args.sort, "id");
+        assert!(!args.full);
+        assert!(!args.json);
+        assert!(args.provider.is_none());
+        assert!(args.limit.is_none());
+    }
+
+    #[test]
+    fn test_list_models_args_with_options() {
+        use clap::Parser;
+
+        let args = ListModelsArgs::try_parse_from([
+            "list",
+            "--json",
+            "--limit",
+            "10",
+            "--offset",
+            "5",
+            "--sort",
+            "name",
+            "--full",
+            "anthropic",
+        ])
+        .expect("parsing should succeed");
+
+        assert!(args.json);
+        assert_eq!(args.limit, Some(10));
+        assert_eq!(args.offset, 5);
+        assert_eq!(args.sort, "name");
+        assert!(args.full);
+        assert_eq!(args.provider, Some("anthropic".to_string()));
+    }
+
+    #[test]
+    fn test_models_cli_parsing() {
+        use clap::Parser;
+
+        let cli = ModelsCli::try_parse_from(["models"]).expect("parsing should succeed");
+        assert!(cli.subcommand.is_none());
+        assert!(cli.provider.is_none());
+        assert!(!cli.json);
+    }
+
+    #[test]
+    fn test_models_cli_with_provider() {
+        use clap::Parser;
+
+        let cli =
+            ModelsCli::try_parse_from(["models", "openai"]).expect("parsing should succeed");
+        assert_eq!(cli.provider, Some("openai".to_string()));
+    }
+
+    #[test]
+    fn test_models_cli_with_json_flag() {
+        use clap::Parser;
+
+        let cli =
+            ModelsCli::try_parse_from(["models", "--json"]).expect("parsing should succeed");
+        assert!(cli.json);
+    }
+}

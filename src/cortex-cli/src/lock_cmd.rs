@@ -330,3 +330,158 @@ async fn run_check(args: LockCheckArgs) -> Result<()> {
         std::process::exit(1);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_lock_entry_serialization_with_reason() {
+        let entry = LockEntry {
+            session_id: "abc123def456".to_string(),
+            locked_at: "2024-01-15T10:30:00Z".to_string(),
+            reason: Some("Important session".to_string()),
+        };
+
+        let json = serde_json::to_string(&entry).expect("Failed to serialize LockEntry");
+        let parsed: LockEntry =
+            serde_json::from_str(&json).expect("Failed to deserialize LockEntry");
+
+        assert_eq!(parsed.session_id, "abc123def456");
+        assert_eq!(parsed.locked_at, "2024-01-15T10:30:00Z");
+        assert_eq!(parsed.reason, Some("Important session".to_string()));
+    }
+
+    #[test]
+    fn test_lock_entry_serialization_without_reason() {
+        let entry = LockEntry {
+            session_id: "xyz789".to_string(),
+            locked_at: "2024-02-20T15:45:00Z".to_string(),
+            reason: None,
+        };
+
+        let json = serde_json::to_string(&entry).expect("Failed to serialize LockEntry");
+
+        // Verify reason field is omitted when None (due to skip_serializing_if)
+        assert!(!json.contains("reason"));
+
+        let parsed: LockEntry =
+            serde_json::from_str(&json).expect("Failed to deserialize LockEntry");
+
+        assert_eq!(parsed.session_id, "xyz789");
+        assert_eq!(parsed.locked_at, "2024-02-20T15:45:00Z");
+        assert_eq!(parsed.reason, None);
+    }
+
+    #[test]
+    fn test_lock_entry_deserialization_from_json() {
+        let json = r#"{"session_id":"test123","locked_at":"2024-03-01T00:00:00Z","reason":"Test reason"}"#;
+        let entry: LockEntry =
+            serde_json::from_str(json).expect("Failed to deserialize LockEntry from JSON");
+
+        assert_eq!(entry.session_id, "test123");
+        assert_eq!(entry.locked_at, "2024-03-01T00:00:00Z");
+        assert_eq!(entry.reason, Some("Test reason".to_string()));
+    }
+
+    #[test]
+    fn test_lock_entry_deserialization_without_reason_field() {
+        let json = r#"{"session_id":"no_reason_session","locked_at":"2024-04-10T12:00:00Z"}"#;
+        let entry: LockEntry =
+            serde_json::from_str(json).expect("Failed to deserialize LockEntry without reason");
+
+        assert_eq!(entry.session_id, "no_reason_session");
+        assert_eq!(entry.locked_at, "2024-04-10T12:00:00Z");
+        assert_eq!(entry.reason, None);
+    }
+
+    #[test]
+    fn test_lock_file_default() {
+        let lock_file = LockFile::default();
+
+        assert_eq!(lock_file.version, 0);
+        assert!(lock_file.locked_sessions.is_empty());
+    }
+
+    #[test]
+    fn test_lock_file_serialization_empty() {
+        let lock_file = LockFile {
+            version: 1,
+            locked_sessions: Vec::new(),
+        };
+
+        let json = serde_json::to_string(&lock_file).expect("Failed to serialize empty LockFile");
+        let parsed: LockFile =
+            serde_json::from_str(&json).expect("Failed to deserialize empty LockFile");
+
+        assert_eq!(parsed.version, 1);
+        assert!(parsed.locked_sessions.is_empty());
+    }
+
+    #[test]
+    fn test_lock_file_serialization_with_entries() {
+        let lock_file = LockFile {
+            version: 1,
+            locked_sessions: vec![
+                LockEntry {
+                    session_id: "session_one".to_string(),
+                    locked_at: "2024-01-01T00:00:00Z".to_string(),
+                    reason: Some("First session".to_string()),
+                },
+                LockEntry {
+                    session_id: "session_two".to_string(),
+                    locked_at: "2024-01-02T00:00:00Z".to_string(),
+                    reason: None,
+                },
+            ],
+        };
+
+        let json =
+            serde_json::to_string(&lock_file).expect("Failed to serialize LockFile with entries");
+        let parsed: LockFile =
+            serde_json::from_str(&json).expect("Failed to deserialize LockFile with entries");
+
+        assert_eq!(parsed.version, 1);
+        assert_eq!(parsed.locked_sessions.len(), 2);
+        assert_eq!(parsed.locked_sessions[0].session_id, "session_one");
+        assert_eq!(
+            parsed.locked_sessions[0].reason,
+            Some("First session".to_string())
+        );
+        assert_eq!(parsed.locked_sessions[1].session_id, "session_two");
+        assert_eq!(parsed.locked_sessions[1].reason, None);
+    }
+
+    #[test]
+    fn test_lock_file_deserialization_from_json() {
+        let json = r#"{
+            "version": 2,
+            "locked_sessions": [
+                {"session_id": "sess_abc", "locked_at": "2024-05-15T08:00:00Z", "reason": "Production"}
+            ]
+        }"#;
+
+        let lock_file: LockFile =
+            serde_json::from_str(json).expect("Failed to deserialize LockFile from JSON");
+
+        assert_eq!(lock_file.version, 2);
+        assert_eq!(lock_file.locked_sessions.len(), 1);
+        assert_eq!(lock_file.locked_sessions[0].session_id, "sess_abc");
+        assert_eq!(
+            lock_file.locked_sessions[0].reason,
+            Some("Production".to_string())
+        );
+    }
+
+    #[test]
+    fn test_get_lock_file_path_returns_valid_path() {
+        let path = get_lock_file_path();
+
+        // Path should end with session_locks.json
+        assert!(path.ends_with("session_locks.json"));
+
+        // Path should include .cortex directory
+        let path_str = path.to_string_lossy();
+        assert!(path_str.contains(".cortex"));
+    }
+}

@@ -260,3 +260,349 @@ async fn run_show(args: AliasShowArgs) -> Result<()> {
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ==========================================================================
+    // AliasDefinition tests
+    // ==========================================================================
+
+    #[test]
+    fn test_alias_definition_with_description_json_roundtrip() {
+        let alias = AliasDefinition {
+            name: "q".to_string(),
+            command: "exec --output-schema".to_string(),
+            description: Some("Quick exec with schema output".to_string()),
+        };
+
+        let json = serde_json::to_string(&alias).expect("should serialize to JSON");
+        let parsed: AliasDefinition =
+            serde_json::from_str(&json).expect("should deserialize from JSON");
+
+        assert_eq!(parsed.name, "q");
+        assert_eq!(parsed.command, "exec --output-schema");
+        assert_eq!(
+            parsed.description,
+            Some("Quick exec with schema output".to_string())
+        );
+    }
+
+    #[test]
+    fn test_alias_definition_without_description_json_roundtrip() {
+        let alias = AliasDefinition {
+            name: "ls".to_string(),
+            command: "list --all".to_string(),
+            description: None,
+        };
+
+        let json = serde_json::to_string(&alias).expect("should serialize to JSON");
+        let parsed: AliasDefinition =
+            serde_json::from_str(&json).expect("should deserialize from JSON");
+
+        assert_eq!(parsed.name, "ls");
+        assert_eq!(parsed.command, "list --all");
+        assert!(parsed.description.is_none());
+    }
+
+    #[test]
+    fn test_alias_definition_skips_none_description_in_serialization() {
+        let alias = AliasDefinition {
+            name: "test".to_string(),
+            command: "run".to_string(),
+            description: None,
+        };
+
+        let json = serde_json::to_string(&alias).expect("should serialize to JSON");
+
+        // The description field should not appear in the JSON when None
+        assert!(!json.contains("description"));
+    }
+
+    #[test]
+    fn test_alias_definition_includes_description_when_present() {
+        let alias = AliasDefinition {
+            name: "test".to_string(),
+            command: "run".to_string(),
+            description: Some("A test alias".to_string()),
+        };
+
+        let json = serde_json::to_string(&alias).expect("should serialize to JSON");
+
+        assert!(json.contains("description"));
+        assert!(json.contains("A test alias"));
+    }
+
+    #[test]
+    fn test_alias_definition_clone() {
+        let original = AliasDefinition {
+            name: "original".to_string(),
+            command: "original cmd".to_string(),
+            description: Some("original desc".to_string()),
+        };
+
+        let cloned = original.clone();
+
+        assert_eq!(cloned.name, original.name);
+        assert_eq!(cloned.command, original.command);
+        assert_eq!(cloned.description, original.description);
+    }
+
+    // ==========================================================================
+    // AliasConfig tests
+    // ==========================================================================
+
+    #[test]
+    fn test_alias_config_default_is_empty() {
+        let config = AliasConfig::default();
+
+        assert!(config.aliases.is_empty());
+    }
+
+    #[test]
+    fn test_alias_config_insert_and_retrieve() {
+        let mut config = AliasConfig::default();
+
+        let alias = AliasDefinition {
+            name: "q".to_string(),
+            command: "exec --quick".to_string(),
+            description: None,
+        };
+
+        config.aliases.insert("q".to_string(), alias);
+
+        assert_eq!(config.aliases.len(), 1);
+        assert!(config.aliases.contains_key("q"));
+
+        let retrieved = config.aliases.get("q").expect("alias should exist");
+        assert_eq!(retrieved.name, "q");
+        assert_eq!(retrieved.command, "exec --quick");
+    }
+
+    #[test]
+    fn test_alias_config_multiple_aliases() {
+        let mut config = AliasConfig::default();
+
+        config.aliases.insert(
+            "q".to_string(),
+            AliasDefinition {
+                name: "q".to_string(),
+                command: "exec --quick".to_string(),
+                description: Some("Quick execution".to_string()),
+            },
+        );
+
+        config.aliases.insert(
+            "ls".to_string(),
+            AliasDefinition {
+                name: "ls".to_string(),
+                command: "list --all".to_string(),
+                description: None,
+            },
+        );
+
+        config.aliases.insert(
+            "run".to_string(),
+            AliasDefinition {
+                name: "run".to_string(),
+                command: "exec --verbose".to_string(),
+                description: Some("Run with verbose output".to_string()),
+            },
+        );
+
+        assert_eq!(config.aliases.len(), 3);
+        assert!(config.aliases.contains_key("q"));
+        assert!(config.aliases.contains_key("ls"));
+        assert!(config.aliases.contains_key("run"));
+    }
+
+    #[test]
+    fn test_alias_config_remove_alias() {
+        let mut config = AliasConfig::default();
+
+        config.aliases.insert(
+            "q".to_string(),
+            AliasDefinition {
+                name: "q".to_string(),
+                command: "exec".to_string(),
+                description: None,
+            },
+        );
+
+        assert!(config.aliases.contains_key("q"));
+
+        config.aliases.remove("q");
+
+        assert!(!config.aliases.contains_key("q"));
+        assert!(config.aliases.is_empty());
+    }
+
+    #[test]
+    fn test_alias_config_overwrite_alias() {
+        let mut config = AliasConfig::default();
+
+        config.aliases.insert(
+            "q".to_string(),
+            AliasDefinition {
+                name: "q".to_string(),
+                command: "old command".to_string(),
+                description: Some("Old description".to_string()),
+            },
+        );
+
+        config.aliases.insert(
+            "q".to_string(),
+            AliasDefinition {
+                name: "q".to_string(),
+                command: "new command".to_string(),
+                description: Some("New description".to_string()),
+            },
+        );
+
+        assert_eq!(config.aliases.len(), 1);
+        let alias = config.aliases.get("q").expect("alias should exist");
+        assert_eq!(alias.command, "new command");
+        assert_eq!(alias.description, Some("New description".to_string()));
+    }
+
+    #[test]
+    fn test_alias_config_toml_roundtrip() {
+        let mut config = AliasConfig::default();
+
+        config.aliases.insert(
+            "q".to_string(),
+            AliasDefinition {
+                name: "q".to_string(),
+                command: "exec --output-schema".to_string(),
+                description: Some("Quick exec".to_string()),
+            },
+        );
+
+        config.aliases.insert(
+            "ls".to_string(),
+            AliasDefinition {
+                name: "ls".to_string(),
+                command: "list --all".to_string(),
+                description: None,
+            },
+        );
+
+        let toml_str = toml::to_string(&config).expect("should serialize to TOML");
+        let parsed: AliasConfig = toml::from_str(&toml_str).expect("should deserialize from TOML");
+
+        assert_eq!(parsed.aliases.len(), 2);
+        assert!(parsed.aliases.contains_key("q"));
+        assert!(parsed.aliases.contains_key("ls"));
+
+        let q_alias = parsed.aliases.get("q").expect("q alias should exist");
+        assert_eq!(q_alias.command, "exec --output-schema");
+        assert_eq!(q_alias.description, Some("Quick exec".to_string()));
+
+        let ls_alias = parsed.aliases.get("ls").expect("ls alias should exist");
+        assert_eq!(ls_alias.command, "list --all");
+        assert!(ls_alias.description.is_none());
+    }
+
+    #[test]
+    fn test_alias_config_empty_toml_roundtrip() {
+        let config = AliasConfig::default();
+
+        let toml_str = toml::to_string(&config).expect("should serialize empty config to TOML");
+        let parsed: AliasConfig = toml::from_str(&toml_str).expect("should deserialize from TOML");
+
+        assert!(parsed.aliases.is_empty());
+    }
+
+    #[test]
+    fn test_alias_config_json_roundtrip() {
+        let mut config = AliasConfig::default();
+
+        config.aliases.insert(
+            "test".to_string(),
+            AliasDefinition {
+                name: "test".to_string(),
+                command: "run tests".to_string(),
+                description: Some("Run the test suite".to_string()),
+            },
+        );
+
+        let json = serde_json::to_string(&config).expect("should serialize to JSON");
+        let parsed: AliasConfig = serde_json::from_str(&json).expect("should deserialize from JSON");
+
+        assert_eq!(parsed.aliases.len(), 1);
+        let alias = parsed.aliases.get("test").expect("test alias should exist");
+        assert_eq!(alias.name, "test");
+        assert_eq!(alias.command, "run tests");
+        assert_eq!(alias.description, Some("Run the test suite".to_string()));
+    }
+
+    #[test]
+    fn test_alias_definition_deserialize_from_json_missing_optional_field() {
+        let json = r#"{"name": "q", "command": "exec"}"#;
+        let alias: AliasDefinition =
+            serde_json::from_str(json).expect("should deserialize with missing optional field");
+
+        assert_eq!(alias.name, "q");
+        assert_eq!(alias.command, "exec");
+        assert!(alias.description.is_none());
+    }
+
+    #[test]
+    fn test_alias_config_deserialize_from_toml_with_empty_aliases() {
+        let toml_str = r#"
+[aliases]
+"#;
+        let config: AliasConfig =
+            toml::from_str(toml_str).expect("should deserialize TOML with empty aliases table");
+
+        assert!(config.aliases.is_empty());
+    }
+
+    #[test]
+    fn test_alias_config_deserialize_from_toml_with_aliases() {
+        let toml_str = r#"
+[aliases.q]
+name = "q"
+command = "exec --quick"
+description = "Quick exec"
+
+[aliases.ls]
+name = "ls"
+command = "list"
+"#;
+        let config: AliasConfig =
+            toml::from_str(toml_str).expect("should deserialize TOML with aliases");
+
+        assert_eq!(config.aliases.len(), 2);
+
+        let q_alias = config.aliases.get("q").expect("q alias should exist");
+        assert_eq!(q_alias.name, "q");
+        assert_eq!(q_alias.command, "exec --quick");
+        assert_eq!(q_alias.description, Some("Quick exec".to_string()));
+
+        let ls_alias = config.aliases.get("ls").expect("ls alias should exist");
+        assert_eq!(ls_alias.name, "ls");
+        assert_eq!(ls_alias.command, "list");
+        assert!(ls_alias.description.is_none());
+    }
+
+    #[test]
+    fn test_alias_definition_special_characters_in_command() {
+        let alias = AliasDefinition {
+            name: "complex".to_string(),
+            command: "exec --arg=\"value with spaces\" --flag".to_string(),
+            description: Some("Command with special chars: <>&".to_string()),
+        };
+
+        let json = serde_json::to_string(&alias).expect("should serialize with special chars");
+        let parsed: AliasDefinition = serde_json::from_str(&json)
+            .expect("should deserialize with special chars");
+
+        assert_eq!(parsed.command, "exec --arg=\"value with spaces\" --flag");
+        assert_eq!(
+            parsed.description,
+            Some("Command with special chars: <>&".to_string())
+        );
+    }
+}
