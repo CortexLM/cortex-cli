@@ -22,10 +22,27 @@ pub async fn run_config(args: ConfigArgs) -> Result<()> {
         )
     })?;
 
-    let global_config = config.cortex_home.join("config.toml");
-    let local_config = std::env::current_dir()
+    // Check for both config.toml and config.json (Issue #3150)
+    // Cortex actually uses config.json, not config.toml
+    let global_config_json = config.cortex_home.join("config.json");
+    let global_config_toml = config.cortex_home.join("config.toml");
+    let global_config = if global_config_json.exists() {
+        global_config_json
+    } else {
+        global_config_toml
+    };
+
+    let local_config_json = std::env::current_dir()
+        .ok()
+        .map(|d| d.join(".cortex/config.json"));
+    let local_config_toml = std::env::current_dir()
         .ok()
         .map(|d| d.join(".cortex/config.toml"));
+    let local_config = if local_config_json.as_ref().is_some_and(|p| p.exists()) {
+        local_config_json
+    } else {
+        local_config_toml
+    };
 
     let resolved = ResolvedConfig {
         model: config.model.clone(),
@@ -140,14 +157,26 @@ pub async fn run_config(args: ConfigArgs) -> Result<()> {
 
     // Handle --diff flag: compare local and global configs
     if args.diff {
-        println!();
-        println!("Config Diff (Global vs Local)");
-        println!("{}", "=".repeat(50));
+        // Check for both config.json and config.toml (Issue #3150)
+        let global_json_path = config.cortex_home.join("config.json");
+        let global_toml_path = config.cortex_home.join("config.toml");
+        let global_path = if global_json_path.exists() {
+            global_json_path
+        } else {
+            global_toml_path
+        };
 
-        let global_path = config.cortex_home.join("config.toml");
-        let local_path = std::env::current_dir()
+        let local_json_path = std::env::current_dir()
+            .ok()
+            .map(|d| d.join(".cortex/config.json"));
+        let local_toml_path = std::env::current_dir()
             .ok()
             .map(|d| d.join(".cortex/config.toml"));
+        let local_path = if local_json_path.as_ref().is_some_and(|p| p.exists()) {
+            local_json_path
+        } else {
+            local_toml_path
+        };
 
         let global_content = if global_path.exists() {
             std::fs::read_to_string(&global_path).ok()
@@ -163,40 +192,67 @@ pub async fn run_config(args: ConfigArgs) -> Result<()> {
             }
         });
 
-        match (global_content.as_ref(), local_content.as_ref()) {
-            (None, None) => {
-                println!("  No config files found.");
-            }
-            (Some(_global), None) => {
-                println!("  Only global config exists.");
-                if args.json {
-                    let diff_output = serde_json::json!({
+        if args.json {
+            // Pure JSON output when --json is specified
+            let diff_output = match (global_content.as_ref(), local_content.as_ref()) {
+                (None, None) => {
+                    serde_json::json!({
+                        "global_only": false,
+                        "local_only": false,
+                        "no_configs": true,
+                        "differences": [],
+                    })
+                }
+                (Some(_global), None) => {
+                    serde_json::json!({
                         "global_only": true,
                         "local_only": false,
                         "differences": [],
-                    });
-                    println!("{}", serde_json::to_string_pretty(&diff_output)?);
+                    })
                 }
-            }
-            (None, Some(_local)) => {
-                println!("  Only local config exists.");
-                if args.json {
-                    let diff_output = serde_json::json!({
+                (None, Some(_local)) => {
+                    serde_json::json!({
                         "global_only": false,
                         "local_only": true,
                         "differences": [],
-                    });
-                    println!("{}", serde_json::to_string_pretty(&diff_output)?);
+                    })
                 }
-            }
-            (Some(global), Some(local)) => {
-                if global == local {
-                    println!("  Configs are identical.");
-                } else {
-                    let diff = compute_config_diff(global, local);
-                    if args.json {
-                        println!("{}", serde_json::to_string_pretty(&diff)?);
+                (Some(global), Some(local)) => {
+                    if global == local {
+                        serde_json::json!({
+                            "global_only": false,
+                            "local_only": false,
+                            "identical": true,
+                            "differences": [],
+                        })
                     } else {
+                        let diff = compute_config_diff(global, local);
+                        serde_json::to_value(&diff)?
+                    }
+                }
+            };
+            println!("{}", serde_json::to_string_pretty(&diff_output)?);
+        } else {
+            // Text output
+            println!();
+            println!("Config Diff (Global vs Local)");
+            println!("{}", "=".repeat(50));
+
+            match (global_content.as_ref(), local_content.as_ref()) {
+                (None, None) => {
+                    println!("  No config files found.");
+                }
+                (Some(_global), None) => {
+                    println!("  Only global config exists.");
+                }
+                (None, Some(_local)) => {
+                    println!("  Only local config exists.");
+                }
+                (Some(global), Some(local)) => {
+                    if global == local {
+                        println!("  Configs are identical.");
+                    } else {
+                        let diff = compute_config_diff(global, local);
                         println!();
                         if !diff.only_in_global.is_empty() {
                             println!("Lines only in global config:");
