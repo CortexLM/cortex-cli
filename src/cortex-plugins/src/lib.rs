@@ -236,6 +236,24 @@ pub use hooks::{
     WorkspaceChangedHook,
     WorkspaceChangedInput,
     WorkspaceChangedOutput,
+    // Completion hooks
+    CompletionKind,
+    CompletionItem,
+    CompletionContext,
+    CompletionProvider,
+    CompletionProviderRegisterHook,
+    CompletionProviderRegisterInput,
+    CompletionProviderRegisterOutput,
+    CompletionRequestHook,
+    CompletionRequestInput,
+    CompletionRequestOutput,
+    CompletionResolveHook,
+    CompletionResolveInput,
+    CompletionResolveOutput,
+    ArgumentDefinition,
+    ArgumentCompletionHook,
+    ArgumentCompletionInput,
+    ArgumentCompletionOutput,
 };
 
 // SDK re-exports
