@@ -302,8 +302,9 @@ impl RunCli {
 
                     // Add hint for auth errors
                     if is_auth_error {
-                        error_json["error"]["hint"] =
-                            serde_json::Value::String("Run 'cortex login' to authenticate".to_string());
+                        error_json["error"]["hint"] = serde_json::Value::String(
+                            "Run 'cortex login' to authenticate".to_string(),
+                        );
                     }
 
                     println!("{}", serde_json::to_string_pretty(&error_json)?);

@@ -188,10 +188,15 @@ async fn handle_login(login_cli: LoginCommand) -> Result<()> {
         login_cli.use_sso,
         login_cli.use_device_code,
         login_cli.with_api_key,
-    ].iter().filter(|&&x| x).count();
+    ]
+    .iter()
+    .filter(|&&x| x)
+    .count();
 
     if auth_methods_count > 1 {
-        bail!("Cannot specify multiple authentication methods. Choose one: --token, --sso, --device-auth, or --with-api-key.");
+        bail!(
+            "Cannot specify multiple authentication methods. Choose one: --token, --sso, --device-auth, or --with-api-key."
+        );
     }
 
     match login_cli.action {
@@ -598,6 +603,16 @@ pub async fn run_resume(resume_cli: ResumeCommand) -> Result<()> {
     let config = cortex_engine::Config::default();
 
     let id_str = match (resume_cli.session_id, resume_cli.last, resume_cli.pick) {
+        // Support "last" as SESSION_ID as documented in help text (Issue #3646)
+        (Some(id), _, _) if id.to_lowercase() == "last" => {
+            let sessions = cortex_engine::list_sessions(&config.cortex_home)?;
+            if sessions.is_empty() {
+                print_info("No sessions found to resume.");
+                return Ok(());
+            }
+            print_info("Resuming most recent session...");
+            sessions[0].id.clone()
+        }
         (Some(id), _, _) => id,
         (None, true, _) => {
             let sessions = cortex_engine::list_sessions(&config.cortex_home)?;

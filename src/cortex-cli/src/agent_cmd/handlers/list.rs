@@ -11,7 +11,9 @@ use crate::agent_cmd::utils::matches_pattern;
 pub async fn run_list(args: ListArgs) -> Result<()> {
     // Validate mutually exclusive flags
     if args.primary && args.subagents {
-        bail!("Cannot specify both --primary and --subagents. Choose one filter or use neither for all agents.");
+        bail!(
+            "Cannot specify both --primary and --subagents. Choose one filter or use neither for all agents."
+        );
     }
 
     // Handle --remote flag

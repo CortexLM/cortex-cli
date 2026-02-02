@@ -205,7 +205,9 @@ pub(crate) async fn run_logout(args: LogoutArgs) -> Result<()> {
 
     // Validate mutually exclusive flags
     if args.name.is_some() && args.all {
-        bail!("Cannot specify both --name and --all. Use --name for a specific server or --all for all servers.");
+        bail!(
+            "Cannot specify both --name and --all. Use --name for a specific server or --all for all servers."
+        );
     }
 
     if args.all {

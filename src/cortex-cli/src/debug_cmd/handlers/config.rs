@@ -22,10 +22,27 @@ pub async fn run_config(args: ConfigArgs) -> Result<()> {
         )
     })?;
 
-    let global_config = config.cortex_home.join("config.toml");
-    let local_config = std::env::current_dir()
+    // Check for both config.toml and config.json (Issue #3150)
+    // Cortex actually uses config.json, not config.toml
+    let global_config_json = config.cortex_home.join("config.json");
+    let global_config_toml = config.cortex_home.join("config.toml");
+    let global_config = if global_config_json.exists() {
+        global_config_json
+    } else {
+        global_config_toml
+    };
+
+    let local_config_json = std::env::current_dir()
+        .ok()
+        .map(|d| d.join(".cortex/config.json"));
+    let local_config_toml = std::env::current_dir()
         .ok()
         .map(|d| d.join(".cortex/config.toml"));
+    let local_config = if local_config_json.as_ref().is_some_and(|p| p.exists()) {
+        local_config_json
+    } else {
+        local_config_toml
+    };
 
     let resolved = ResolvedConfig {
         model: config.model.clone(),
@@ -140,10 +157,26 @@ pub async fn run_config(args: ConfigArgs) -> Result<()> {
 
     // Handle --diff flag: compare local and global configs
     if args.diff {
-        let global_path = config.cortex_home.join("config.toml");
-        let local_path = std::env::current_dir()
+        // Check for both config.json and config.toml (Issue #3150)
+        let global_json_path = config.cortex_home.join("config.json");
+        let global_toml_path = config.cortex_home.join("config.toml");
+        let global_path = if global_json_path.exists() {
+            global_json_path
+        } else {
+            global_toml_path
+        };
+
+        let local_json_path = std::env::current_dir()
+            .ok()
+            .map(|d| d.join(".cortex/config.json"));
+        let local_toml_path = std::env::current_dir()
             .ok()
             .map(|d| d.join(".cortex/config.toml"));
+        let local_path = if local_json_path.as_ref().is_some_and(|p| p.exists()) {
+            local_json_path
+        } else {
+            local_toml_path
+        };
 
         let global_content = if global_path.exists() {
             std::fs::read_to_string(&global_path).ok()
