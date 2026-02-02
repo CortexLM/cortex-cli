@@ -21,17 +21,17 @@ impl EventLoop {
         match action {
             MouseAction::Click { x, y, button } => {
                 // Handle interactive mode clicks
-                if self.app_state.is_interactive_mode() {
-                    if let Some((action, item_id, item_ids)) = self.handle_interactive_click(x, y) {
-                        let keep_open = self
-                            .handle_interactive_selection(action, item_id, item_ids)
-                            .await;
-                        if !keep_open {
-                            self.app_state.exit_interactive_mode();
-                        }
-                        self.render(terminal)?;
-                        return Ok(());
+                if self.app_state.is_interactive_mode()
+                    && let Some((action, item_id, item_ids)) = self.handle_interactive_click(x, y)
+                {
+                    let keep_open = self
+                        .handle_interactive_selection(action, item_id, item_ids)
+                        .await;
+                    if !keep_open {
+                        self.app_state.exit_interactive_mode();
                     }
+                    self.render(terminal)?;
+                    return Ok(());
                 }
 
                 // Handle question view clicks
@@ -100,15 +100,15 @@ impl EventLoop {
 
             MouseAction::Move { x, y } => {
                 // Handle hover effects for interactive mode
-                if self.app_state.is_interactive_mode() {
-                    if let Some(state) = self.app_state.get_interactive_state_mut() {
-                        if let Some(idx) = state.hit_test(x, y) {
-                            if state.hovered != Some(idx) {
-                                state.hovered = Some(idx);
-                            }
-                        } else if state.hovered.is_some() {
-                            state.hovered = None;
+                if self.app_state.is_interactive_mode()
+                    && let Some(state) = self.app_state.get_interactive_state_mut()
+                {
+                    if let Some(idx) = state.hit_test(x, y) {
+                        if state.hovered != Some(idx) {
+                            state.hovered = Some(idx);
                         }
+                    } else if state.hovered.is_some() {
+                        state.hovered = None;
                     }
                 }
 
@@ -189,9 +189,7 @@ impl EventLoop {
         x: u16,
         y: u16,
     ) -> Option<(crate::interactive::InteractiveAction, String, Vec<String>)> {
-        let Some(state) = self.app_state.get_interactive_state_mut() else {
-            return None;
-        };
+        let state = self.app_state.get_interactive_state_mut()?;
 
         // Check if click is on a tab first
         if let Some(tab_idx) = state.hit_test_tab(x, y) {
@@ -209,9 +207,7 @@ impl EventLoop {
         }
 
         // Hit test using stored click zones
-        let Some(idx) = state.hit_test(x, y) else {
-            return None;
-        };
+        let idx = state.hit_test(x, y)?;
 
         // Move selection to clicked item
         state.selected = idx;

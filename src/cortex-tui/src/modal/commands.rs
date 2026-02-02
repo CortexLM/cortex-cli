@@ -885,7 +885,7 @@ mod tests {
 
         // Navigate down to second command
         let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
-        modal.handle_key(down.clone());
+        modal.handle_key(down);
         let second = modal.selected_command().unwrap();
         assert_eq!(
             second.name, "export",
@@ -893,7 +893,7 @@ mod tests {
         );
 
         // Navigate down to third command
-        modal.handle_key(down.clone());
+        modal.handle_key(down);
         let third = modal.selected_command().unwrap();
         assert_eq!(
             third.name, "model",
@@ -901,7 +901,7 @@ mod tests {
         );
 
         // Navigate down to fourth command
-        modal.handle_key(down.clone());
+        modal.handle_key(down);
         let fourth = modal.selected_command().unwrap();
         assert_eq!(
             fourth.name, "settings",

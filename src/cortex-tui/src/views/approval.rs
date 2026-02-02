@@ -620,21 +620,21 @@ mod tests {
     fn test_determine_value_style() {
         // Boolean
         let style = determine_value_style("true");
-        assert_eq!(style.fg, Some(ORANGE.into()));
+        assert_eq!(style.fg, Some(ORANGE));
 
         let style = determine_value_style("false");
-        assert_eq!(style.fg, Some(ORANGE.into()));
+        assert_eq!(style.fg, Some(ORANGE));
 
         // Null
         let style = determine_value_style("null");
-        assert_eq!(style.fg, Some(RED.into()));
+        assert_eq!(style.fg, Some(RED));
 
         // Number
         let style = determine_value_style("42");
-        assert_eq!(style.fg, Some(YELLOW.into()));
+        assert_eq!(style.fg, Some(YELLOW));
 
         let style = determine_value_style("3.14");
-        assert_eq!(style.fg, Some(YELLOW.into()));
+        assert_eq!(style.fg, Some(YELLOW));
     }
 
     #[test]

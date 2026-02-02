@@ -15,10 +15,10 @@ impl EventLoop {
     /// Renders the current view to the terminal.
     pub(super) fn render(&mut self, terminal: &mut CortexTerminal) -> Result<()> {
         // Check if scrollback clear was requested
-        if self.app_state.take_pending_scrollback_clear() {
-            if let Err(e) = terminal.clear_scrollback() {
-                tracing::warn!("Failed to clear terminal scrollback: {}", e);
-            }
+        if self.app_state.take_pending_scrollback_clear()
+            && let Err(e) = terminal.clear_scrollback()
+        {
+            tracing::warn!("Failed to clear terminal scrollback: {}", e);
         }
 
         // Sync streaming content from stream controller to app state
@@ -316,12 +316,9 @@ impl EventLoop {
                 if let Some(modal) = active_modal {
                     use crate::app::ActiveModal;
                     use crate::widgets::ModelPicker;
-                    match modal {
-                        ActiveModal::ModelPicker => {
-                            let picker = ModelPicker::new(&self.app_state.model_picker);
-                            frame.render_widget(picker, area);
-                        }
-                        _ => {}
+                    if let ActiveModal::ModelPicker = modal {
+                        let picker = ModelPicker::new(&self.app_state.model_picker);
+                        frame.render_widget(picker, area);
                     }
                 }
 

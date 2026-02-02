@@ -491,7 +491,7 @@ mod tests {
 
         // Check that content was rendered
         let content: String = (0..80)
-            .map(|x| buf.get(x, 0).symbol().chars().next().unwrap_or(' '))
+            .map(|x| buf[(x, 0)].symbol().chars().next().unwrap_or(' '))
             .collect();
         assert!(content.contains("commands"));
         assert!(content.contains("help"));
@@ -506,7 +506,7 @@ mod tests {
         hints.render(area, &mut buf);
 
         let content: String = (0..80)
-            .map(|x| buf.get(x, 0).symbol().chars().next().unwrap_or(' '))
+            .map(|x| buf[(x, 0)].symbol().chars().next().unwrap_or(' '))
             .collect();
         assert!(content.contains("interrupt"));
     }
@@ -520,7 +520,7 @@ mod tests {
         hints.render(area, &mut buf);
 
         let content: String = (0..80)
-            .map(|x| buf.get(x, 0).symbol().chars().next().unwrap_or(' '))
+            .map(|x| buf[(x, 0)].symbol().chars().next().unwrap_or(' '))
             .collect();
         assert!(content.contains("approve"));
         assert!(content.contains("reject"));

@@ -83,7 +83,7 @@ mod tests {
     #[test]
     fn test_fuzzy_score_prefix_match() {
         let score = fuzzy_score("hel", "help").unwrap();
-        assert!(score >= 500 && score < 1000);
+        assert!((500..1000).contains(&score));
     }
 
     #[test]

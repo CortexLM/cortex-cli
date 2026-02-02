@@ -3,7 +3,7 @@
 //! A modal for selecting the application theme (dark, light, ocean_dark, monokai).
 
 use cortex_core::style::{CYAN_PRIMARY, SURFACE_0, TEXT, TEXT_DIM, VOID};
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
@@ -251,6 +251,7 @@ impl Modal for ThemeSelectorModal {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crossterm::event::KeyModifiers;
 
     #[test]
     fn test_theme_selector_new() {
@@ -372,7 +373,7 @@ mod tests {
 
         // Navigate to ocean_dark (index 2)
         let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
-        modal.handle_key(down.clone());
+        modal.handle_key(down);
         modal.handle_key(down);
         assert_eq!(modal.selected_theme_id(), Some("ocean_dark"));
 

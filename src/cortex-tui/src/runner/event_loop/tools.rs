@@ -368,11 +368,13 @@ impl EventLoop {
         }
 
         // Handle billing events specially
-        if name == "billing" && id == "billing" && success {
-            if let Some(data_str) = output.strip_prefix("billing:data:") {
-                self.handle_billing_data(data_str);
-                return;
-            }
+        if name == "billing"
+            && id == "billing"
+            && success
+            && let Some(data_str) = output.strip_prefix("billing:data:")
+        {
+            self.handle_billing_data(data_str);
+            return;
         }
 
         tracing::debug!(

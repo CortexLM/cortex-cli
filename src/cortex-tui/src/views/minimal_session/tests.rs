@@ -69,7 +69,7 @@ mod tests {
         let mut has_content = false;
         for y in 0..24 {
             for x in 0..80 {
-                let symbol = buf.get(x, y).symbol();
+                let symbol = buf[(x, y)].symbol();
                 if !symbol.trim().is_empty() && symbol != " " {
                     has_content = true;
                     break;

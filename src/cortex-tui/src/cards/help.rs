@@ -586,7 +586,7 @@ mod tests {
 
         // Should have fewer items
         assert!(card.filtered_items.len() < initial_count);
-        assert!(card.filtered_items.len() > 0);
+        assert!(!card.filtered_items.is_empty());
     }
 
     #[test]
