@@ -74,9 +74,13 @@ impl AutonomyLevel {
     }
 
     /// Check if a command risk level is allowed.
-    pub fn allows_risk(&self, risk: &str) -> bool {
+    ///
+    /// # Arguments
+    /// * `risk` - The risk level of the command ("low", "medium", "high")
+    /// * `command` - The actual command string to check if it's read-only
+    pub fn allows_risk(&self, risk: &str, command: &str) -> bool {
         match self {
-            AutonomyLevel::ReadOnly => risk == "low" && is_read_only_command(risk),
+            AutonomyLevel::ReadOnly => risk == "low" && is_read_only_command(command),
             AutonomyLevel::Low => risk == "low",
             AutonomyLevel::Medium => risk == "low" || risk == "medium",
             AutonomyLevel::High => true,
@@ -148,5 +152,35 @@ mod tests {
         assert!(is_read_only_command("git log --oneline"));
         assert!(!is_read_only_command("rm -rf /"));
         assert!(!is_read_only_command("git push"));
+    }
+
+    #[test]
+    fn test_allows_risk() {
+        // ReadOnly mode: only allows low-risk read-only commands
+        assert!(AutonomyLevel::ReadOnly.allows_risk("low", "cat file.txt"));
+        assert!(AutonomyLevel::ReadOnly.allows_risk("low", "ls -la"));
+        assert!(AutonomyLevel::ReadOnly.allows_risk("low", "git status"));
+        // ReadOnly should NOT allow low-risk non-read-only commands
+        assert!(!AutonomyLevel::ReadOnly.allows_risk("low", "rm file.txt"));
+        assert!(!AutonomyLevel::ReadOnly.allows_risk("low", "git push"));
+        // ReadOnly should NOT allow medium/high risk
+        assert!(!AutonomyLevel::ReadOnly.allows_risk("medium", "cat file.txt"));
+        assert!(!AutonomyLevel::ReadOnly.allows_risk("high", "cat file.txt"));
+
+        // Low mode: allows any low-risk command (regardless of command type)
+        assert!(AutonomyLevel::Low.allows_risk("low", "rm file.txt"));
+        assert!(AutonomyLevel::Low.allows_risk("low", "cat file.txt"));
+        assert!(!AutonomyLevel::Low.allows_risk("medium", "cat file.txt"));
+        assert!(!AutonomyLevel::Low.allows_risk("high", "cat file.txt"));
+
+        // Medium mode: allows low and medium risk
+        assert!(AutonomyLevel::Medium.allows_risk("low", "rm file.txt"));
+        assert!(AutonomyLevel::Medium.allows_risk("medium", "npm install"));
+        assert!(!AutonomyLevel::Medium.allows_risk("high", "git push"));
+
+        // High mode: allows everything
+        assert!(AutonomyLevel::High.allows_risk("low", "cat file.txt"));
+        assert!(AutonomyLevel::High.allows_risk("medium", "npm install"));
+        assert!(AutonomyLevel::High.allows_risk("high", "git push --force"));
     }
 }
