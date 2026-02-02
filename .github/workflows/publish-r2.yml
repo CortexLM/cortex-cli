@@ -42,11 +42,11 @@ on:
         type: string
     secrets:
       R2_ACCESS_KEY_ID:
-        required: true
+        required: false
       R2_SECRET_ACCESS_KEY:
-        required: true
+        required: false
       CLOUDFLARE_ACCOUNT_ID:
-        required: true
+        required: false
 
 env:
   BINARY_NAME: Cortex
