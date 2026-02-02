@@ -286,11 +286,6 @@ fn get_model_pricing(model: &str) -> ModelPricing {
             input_per_million: 2.0,
             output_per_million: 10.0,
         },
-        // Local/OSS (free)
-        m if m.contains("ollama") || m.contains("qwen") || m.contains("llama3") => ModelPricing {
-            input_per_million: 0.0,
-            output_per_million: 0.0,
-        },
         // Default (conservative estimate)
         _ => ModelPricing {
             input_per_million: 3.0,
@@ -319,7 +314,7 @@ fn infer_provider(model: &str) -> String {
         "openai".to_string()
     } else if model_lower.contains("gemini") {
         "google".to_string()
-    } else if model_lower.contains("llama") && !model_lower.contains("ollama") {
+    } else if model_lower.contains("llama") {
         "groq".to_string()
     } else if model_lower.contains("mistral") || model_lower.contains("codestral") {
         "mistral".to_string()
@@ -327,8 +322,8 @@ fn infer_provider(model: &str) -> String {
         "deepseek".to_string()
     } else if model_lower.contains("grok") {
         "xai".to_string()
-    } else if model_lower.contains("ollama") || model_lower.contains("qwen") {
-        "ollama".to_string()
+    } else if model_lower.contains("qwen") {
+        "deepseek".to_string() // Qwen models often available via DeepSeek
     } else {
         "unknown".to_string()
     }
@@ -735,9 +730,9 @@ mod tests {
         let cost = calculate_cost("claude-sonnet-4", 1_000_000, 1_000_000);
         assert!((cost - 18.0).abs() < 0.001);
 
-        // Free local model
-        let cost = calculate_cost("ollama:llama3", 1_000_000, 1_000_000);
-        assert_eq!(cost, 0.0);
+        // GPT-4o: $2.50/$10 per 1M
+        let cost = calculate_cost("gpt-4o", 1_000_000, 1_000_000);
+        assert!((cost - 12.5).abs() < 0.001);
     }
 
     #[test]

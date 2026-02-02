@@ -210,7 +210,7 @@ impl FormRegistry {
                 "provider",
                 vec![FormField::text("provider", "Provider Name")
                     .required()
-                    .with_placeholder("anthropic, openai, ollama...")],
+                    .with_placeholder("anthropic, openai, groq...")],
             )),
 
             "model" => Some(FormState::new(

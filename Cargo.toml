@@ -80,9 +80,6 @@ members = [
     # CLI - LM Studio Integration
     "src/cortex-lmstudio",
     
-    # CLI - Ollama Integration
-    "src/cortex-ollama",
-    
     # CLI - TUI
     "src/cortex-core",
     "src/cortex-tui",
@@ -224,7 +221,6 @@ cortex-experimental = { path = "src/cortex-experimental" }
 cortex-linux-sandbox = { path = "src/cortex-linux-sandbox" }
 cortex-windows-sandbox = { path = "src/cortex-windows-sandbox" }
 cortex-lmstudio = { path = "src/cortex-lmstudio" }
-cortex-ollama = { path = "src/cortex-ollama" }
 cortex-skills = { path = "src/cortex-skills" }
 cortex-prompt-harness = { path = "src/cortex-prompt-harness" }
 
