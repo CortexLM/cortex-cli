@@ -351,6 +351,24 @@ impl PromptHarness {
         self.notifier.add(notification);
     }
 
+    /// Notify that an MCP server has been added/connected.
+    pub fn notify_mcp_server_added(&mut self, server_name: &str, tool_count: usize) {
+        self.notifier
+            .add(AgentNotification::mcp_server_added(server_name, tool_count));
+    }
+
+    /// Notify that an MCP server has been removed/disconnected.
+    pub fn notify_mcp_server_removed(&mut self, server_name: &str) {
+        self.notifier
+            .add(AgentNotification::mcp_server_removed(server_name));
+    }
+
+    /// Notify about tools discovered from an MCP server.
+    pub fn notify_mcp_tools_discovered(&mut self, server_name: &str, tool_names: &[String]) {
+        self.notifier
+            .add(AgentNotification::mcp_tools_discovered(server_name, tool_names));
+    }
+
     /// Check if there are pending notifications.
     pub fn has_pending_notifications(&self) -> bool {
         self.notifier.has_pending()

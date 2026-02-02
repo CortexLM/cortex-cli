@@ -59,6 +59,8 @@ impl Modal for McpManagerModal {
             McpMode::SelectFromRegistry {
                 selected: _,
                 search_query,
+                entries: _,
+                load_state: _,
             } => {
                 search_query.push_str(text);
                 true
