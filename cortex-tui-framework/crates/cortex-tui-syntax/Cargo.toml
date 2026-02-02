@@ -5,6 +5,9 @@ edition = "2021"
 license = "MIT"
 description = "Syntax highlighting for Cortex TUI"
 
+[lints]
+workspace = true
+
 [dependencies]
 cortex-tui-text = { path = "../cortex-tui-text" }
 tree-sitter = { workspace = true }
