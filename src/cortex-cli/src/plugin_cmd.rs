@@ -144,6 +144,11 @@ impl PluginCli {
 }
 
 async fn run_list(args: PluginListArgs) -> Result<()> {
+    // Validate mutually exclusive flags
+    if args.enabled && args.disabled {
+        bail!("Cannot specify both --enabled and --disabled. Choose one filter or use neither for all plugins.");
+    }
+
     let plugins_dir = get_plugins_dir();
 
     if !plugins_dir.exists() {
@@ -392,6 +397,12 @@ async fn run_show(args: PluginShowArgs) -> Result<()> {
     let manifest_path = plugin_path.join("plugin.toml");
 
     if !manifest_path.exists() {
+        if args.json {
+            let error = serde_json::json!({
+                "error": format!("Plugin '{}' is not installed", args.name)
+            });
+            println!("{}", serde_json::to_string_pretty(&error)?);
+        }
         bail!("Plugin '{}' is not installed.", args.name);
     }
 
