@@ -62,10 +62,8 @@ impl EventLoop {
                 self.app_state.queued_count()
             );
 
-            // Open the authentication alert modal
-            use crate::modal::AuthAlertModal;
-            let alert = AuthAlertModal::new();
-            self.modal_stack.push(Box::new(alert));
+            // Show authentication required toast notification
+            self.app_state.toasts.error("Authentication required. Please run `cortex login` to authenticate.");
             return Ok(());
         }
 

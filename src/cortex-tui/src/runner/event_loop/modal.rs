@@ -277,9 +277,7 @@ impl EventLoop {
                 }
             }
             ModalAction::ConfigureProvider(_provider_id) => {
-                use crate::modal::AuthAlertModal;
-                let alert = AuthAlertModal::new();
-                self.modal_stack.push(Box::new(alert));
+                self.app_state.toasts.warning("Please run `cortex login` to authenticate");
             }
             ModalAction::ExecuteCommand(cmd) => {
                 let cmd_str = if cmd.starts_with('/') {

@@ -11,7 +11,7 @@ use crate::permissions::PermissionMode;
 use crate::question::QuestionState;
 use crate::selection::TextSelection;
 use crate::views::tool_call::{ContentSegment, ToolCallDisplay};
-use crate::widgets::ToastManager;
+use crate::widgets::{ToastManager, ToastPosition};
 
 use super::approval::{ApprovalState, PendingToolResult};
 use super::autocomplete::AutocompleteState;
@@ -209,7 +209,7 @@ impl AppState {
             // provider_picker removed: provider is now always "cortex"
             model_picker: crate::widgets::ModelPickerState::new(),
             text_selection: TextSelection::new(),
-            toasts: ToastManager::new(),
+            toasts: ToastManager::new().with_position(ToastPosition::BottomLeft),
             permission_mode: PermissionMode::default(),
             tool_calls: Vec::new(),
             pending_tool_results: Vec::new(),

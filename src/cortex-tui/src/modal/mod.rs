@@ -14,7 +14,6 @@ use ratatui::{
 use std::path::PathBuf;
 
 // Re-export modal implementations
-pub mod alert;
 pub mod commands;
 pub mod help;
 pub mod login;
@@ -25,7 +24,6 @@ pub mod providers;
 pub mod sessions;
 pub mod upgrade;
 
-pub use alert::{AuthAlertModal, ProviderAlertModal};
 pub use commands::CommandsModal;
 pub use help::HelpModal;
 pub use login::{LoginModal, LoginState};
