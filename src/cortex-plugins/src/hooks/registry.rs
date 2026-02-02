@@ -99,6 +99,7 @@ pub(crate) struct RegisteredModalInjectHook {
 }
 
 /// Registered hook for toast notifications.
+#[allow(dead_code)]
 pub(crate) struct RegisteredToastShowHook {
     pub plugin_id: String,
     pub hook: Arc<dyn ToastShowHook>,
@@ -106,6 +107,7 @@ pub(crate) struct RegisteredToastShowHook {
 }
 
 /// Registered hook for TUI event subscription.
+#[allow(dead_code)]
 pub(crate) struct RegisteredTuiEventSubscribeHook {
     pub plugin_id: String,
     pub hook: Arc<dyn TuiEventSubscribeHook>,
@@ -113,6 +115,7 @@ pub(crate) struct RegisteredTuiEventSubscribeHook {
 }
 
 /// Registered hook for TUI event dispatch.
+#[allow(dead_code)]
 pub(crate) struct RegisteredTuiEventDispatchHook {
     pub plugin_id: String,
     pub hook: Arc<dyn TuiEventDispatchHook>,
@@ -120,6 +123,7 @@ pub(crate) struct RegisteredTuiEventDispatchHook {
 }
 
 /// Registered hook for custom event emission.
+#[allow(dead_code)]
 pub(crate) struct RegisteredCustomEventEmitHook {
     pub plugin_id: String,
     pub hook: Arc<dyn CustomEventEmitHook>,
@@ -127,6 +131,7 @@ pub(crate) struct RegisteredCustomEventEmitHook {
 }
 
 /// Registered hook for event interception.
+#[allow(dead_code)]
 pub(crate) struct RegisteredEventInterceptHook {
     pub plugin_id: String,
     pub hook: Arc<dyn EventInterceptHook>,
@@ -134,6 +139,7 @@ pub(crate) struct RegisteredEventInterceptHook {
 }
 
 /// Registered hook for animation frames.
+#[allow(dead_code)]
 pub(crate) struct RegisteredAnimationFrameHook {
     pub plugin_id: String,
     pub hook: Arc<dyn AnimationFrameHook>,
@@ -141,6 +147,7 @@ pub(crate) struct RegisteredAnimationFrameHook {
 }
 
 /// Registered hook for command.execute.before.
+#[allow(dead_code)]
 pub(crate) struct RegisteredCommandBeforeHook {
     pub plugin_id: String,
     pub hook: Arc<dyn CommandExecuteBeforeHook>,
@@ -148,6 +155,7 @@ pub(crate) struct RegisteredCommandBeforeHook {
 }
 
 /// Registered hook for command.execute.after.
+#[allow(dead_code)]
 pub(crate) struct RegisteredCommandAfterHook {
     pub plugin_id: String,
     pub hook: Arc<dyn CommandExecuteAfterHook>,
@@ -155,6 +163,7 @@ pub(crate) struct RegisteredCommandAfterHook {
 }
 
 /// Registered hook for input interception.
+#[allow(dead_code)]
 pub(crate) struct RegisteredInputInterceptHook {
     pub plugin_id: String,
     pub hook: Arc<dyn InputInterceptHook>,
@@ -162,6 +171,7 @@ pub(crate) struct RegisteredInputInterceptHook {
 }
 
 /// Registered hook for session start.
+#[allow(dead_code)]
 pub(crate) struct RegisteredSessionStartHook {
     pub plugin_id: String,
     pub hook: Arc<dyn SessionStartHook>,
@@ -169,6 +179,7 @@ pub(crate) struct RegisteredSessionStartHook {
 }
 
 /// Registered hook for session end.
+#[allow(dead_code)]
 pub(crate) struct RegisteredSessionEndHook {
     pub plugin_id: String,
     pub hook: Arc<dyn SessionEndHook>,
@@ -176,6 +187,7 @@ pub(crate) struct RegisteredSessionEndHook {
 }
 
 /// Registered hook for focus change.
+#[allow(dead_code)]
 pub(crate) struct RegisteredFocusChangeHook {
     pub plugin_id: String,
     pub hook: Arc<dyn FocusChangeHook>,
