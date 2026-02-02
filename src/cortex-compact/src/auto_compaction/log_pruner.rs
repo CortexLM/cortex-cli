@@ -96,7 +96,7 @@ impl LogPruner {
         }
 
         // Sort by modified time (newest first) for rotation priority
-        log_files.sort_by(|a, b| b.modified.cmp(&a.modified));
+        log_files.sort_by_key(|f| std::cmp::Reverse(f.modified));
 
         // Process each log file
         for (idx, log_file) in log_files.iter().enumerate() {
