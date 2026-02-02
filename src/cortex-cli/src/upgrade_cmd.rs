@@ -3,7 +3,7 @@
 //! Uses the Cortex Software Distribution API at software.cortex.foundation
 //! to check for updates and download new versions.
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use clap::Parser;
 use cortex_engine::create_default_client;
 use std::io::{Write, stdout};
@@ -73,11 +73,7 @@ impl UpgradeCli {
                 "beta" => ReleaseChannel::Beta,
                 "nightly" => ReleaseChannel::Nightly,
                 _ => {
-                    eprintln!(
-                        "Invalid channel: {}. Use: stable, beta, or nightly",
-                        self.channel
-                    );
-                    return Ok(());
+                    bail!("Invalid channel: {}. Use: stable, beta, or nightly", self.channel);
                 }
             }
         };
