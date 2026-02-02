@@ -35,7 +35,6 @@ export function LLMSelector(props: LLMSelectorProps) {
     const groups: Record<LLMProviderType, LLMModel[]> = {
       anthropic: [],
       openai: [],
-      ollama: [],
       google: [],
       mistral: [],
       deepseek: [],
@@ -58,7 +57,6 @@ export function LLMSelector(props: LLMSelectorProps) {
     const statuses: Record<LLMProviderType, boolean> = {
       anthropic: false,
       openai: false,
-      ollama: false,
       google: false,
       mistral: false,
       deepseek: false,
@@ -75,7 +73,6 @@ export function LLMSelector(props: LLMSelectorProps) {
     const icons: Record<LLMProviderType, string> = {
       anthropic: "🤖",
       openai: "🧠",
-      ollama: "🦙",
       google: "🔷",
       mistral: "💨",
       deepseek: "🌊",

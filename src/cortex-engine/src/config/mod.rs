@@ -7,9 +7,13 @@
 //! - Environment variable overrides (`CORTEX_CONFIG`, `CORTEX_CONFIG_DIR`)
 
 mod config_discovery;
+mod execution;
 mod loader;
 mod project_config;
+mod providers;
 mod types;
+
+pub use execution::ExecutionConfig;
 
 pub use config_discovery::{
     cache_size as config_cache_size, clear_cache as clear_config_cache, find_project_root, find_up,
@@ -24,6 +28,7 @@ pub use project_config::{
     PROJECT_CONFIG_NAMES, find_project_config, get_project_config_dir, get_project_config_path,
     load_project_config, merge_configs,
 };
+pub use providers::*;
 pub use types::*;
 
 use std::collections::HashMap;
@@ -84,6 +89,8 @@ pub struct Config {
     /// Temperature for generation (0.0-2.0).
     /// CLI override takes precedence over agent default.
     pub temperature: Option<f32>,
+    /// Execution configuration for runtime behavior.
+    pub execution: ExecutionConfig,
 }
 
 impl Default for Config {
@@ -114,6 +121,7 @@ impl Default for Config {
             permission: PermissionConfig::default(),
             small_model: None, // Auto-detected based on available providers
             temperature: None,
+            execution: ExecutionConfig::default(),
         }
     }
 }
@@ -231,6 +239,7 @@ impl Config {
             small_model: toml.small_model,
             // CLI temperature override takes precedence
             temperature: overrides.temperature,
+            execution: toml.execution,
         }
     }
 }

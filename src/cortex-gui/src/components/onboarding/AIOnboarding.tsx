@@ -121,14 +121,6 @@ const PROVIDERS: ProviderInfo[] = [
     apiKeyUrl: "https://platform.deepseek.com/api_keys",
     apiKeyPlaceholder: "sk-...",
   },
-  {
-    type: "ollama",
-    name: "Ollama (Local)",
-    description: "Run models locally with full privacy",
-    icon: "🦙",
-    features: ["Fully private", "No API key needed", "Many model choices"],
-    requiresApiKey: false,
-  },
 ];
 
 // ============================================================================
@@ -635,127 +627,6 @@ function ApiKeySetupStep(props: {
 }
 
 // ============================================================================
-// Local Provider Setup Step Component
-// ============================================================================
-
-function LocalProviderSetupStep(props: {
-  provider: ProviderInfo;
-  onNext: () => void;
-  onBack: () => void;
-}) {
-  const llm = useLLM();
-  const [isChecking, setIsChecking] = createSignal(false);
-  const [connectionResult, setConnectionResult] = createSignal<"connected" | "error" | null>(null);
-
-  const checkConnection = async () => {
-    setIsChecking(true);
-    setConnectionResult(null);
-
-    try {
-      await llm.refreshProviderStatus(props.provider.type);
-      const statuses = llm.getProviderStatuses();
-      const status = statuses.find(s => s.type === props.provider.type);
-      
-      if (status?.isConnected || status?.isConfigured) {
-        setConnectionResult("connected");
-      } else {
-        setConnectionResult("error");
-      }
-    } catch {
-      setConnectionResult("error");
-    } finally {
-      setIsChecking(false);
-    }
-  };
-
-  onMount(() => {
-    checkConnection();
-  });
-
-  return (
-    <div>
-      <div class="text-center mb-6">
-        <span class="text-4xl mb-3 block">{props.provider.icon}</span>
-        <h2 class="text-xl font-bold mb-2">Set Up {props.provider.name}</h2>
-        <p class="text-foreground-muted text-sm">
-          Ollama runs locally on your machine for complete privacy
-        </p>
-      </div>
-
-      <div class="space-y-4 mb-6">
-        <div class="p-4 rounded-lg bg-background-tertiary/50 border border-border">
-          <h3 class="font-medium mb-3">Quick Setup</h3>
-          <ol class="space-y-3 text-sm">
-            <li class="flex gap-3">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs">1</span>
-              <div>
-                <p>Download Ollama from <a href="https://ollama.ai" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">ollama.ai</a></p>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs">2</span>
-              <div>
-                <p>Install and run Ollama</p>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs">3</span>
-              <div>
-                <p>Pull a model: <code class="bg-background-tertiary px-1.5 py-0.5 rounded text-xs">ollama pull llama3.2</code></p>
-              </div>
-            </li>
-          </ol>
-        </div>
-
-        <div class="flex items-center justify-between p-3 rounded-lg border border-border">
-          <div class="flex items-center gap-3">
-            <div class={`w-3 h-3 rounded-full ${
-              connectionResult() === "connected" ? "bg-green-500" :
-              connectionResult() === "error" ? "bg-red-500" :
-              "bg-foreground-muted"
-            }`} />
-            <span class="text-sm">
-              <Show when={connectionResult() === "connected"} fallback={
-                <Show when={connectionResult() === "error"} fallback="Checking connection...">
-                  Not connected
-                </Show>
-              }>
-                Ollama is running
-              </Show>
-            </span>
-          </div>
-          <button
-            onClick={checkConnection}
-            disabled={isChecking()}
-            class="text-sm text-primary hover:text-primary/80 flex items-center gap-1"
-          >
-            <Icon name="rotate" class={`w-4 h-4 ${isChecking() ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      <div class="flex gap-3">
-        <button
-          onClick={props.onBack}
-          class="flex-1 py-2.5 px-4 rounded-lg border border-border hover:bg-background-tertiary transition-colors flex items-center justify-center gap-2"
-        >
-          <Icon name="arrow-left" class="w-4 h-4" />
-          Back
-        </button>
-        <button
-          onClick={props.onNext}
-          class="flex-1 py-2.5 px-4 rounded-lg bg-primary text-white font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
-        >
-          Continue
-          <Icon name="arrow-right" class="w-4 h-4" />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// ============================================================================
 // Features Tour Step Component
 // ============================================================================
 
@@ -1057,23 +928,12 @@ export function AIOnboarding(props: AIOnboardingProps) {
             <Show when={currentStep() === "apiKey"}>
               <Show when={currentProviderInfo()}>
                 {(provider) => (
-                  <Show 
-                    when={provider().requiresApiKey} 
-                    fallback={
-                      <LocalProviderSetupStep
-                        provider={provider()}
-                        onNext={() => goToStep("features")}
-                        onBack={goBack}
-                      />
-                    }
-                  >
-                    <ApiKeySetupStep
-                      provider={provider()}
-                      onNext={() => goToStep("features")}
-                      onBack={goBack}
-                      onSkipApiKey={handleSkipApiKey}
-                    />
-                  </Show>
+                  <ApiKeySetupStep
+                    provider={provider()}
+                    onNext={() => goToStep("features")}
+                    onBack={goBack}
+                    onSkipApiKey={handleSkipApiKey}
+                  />
                 )}
               </Show>
             </Show>

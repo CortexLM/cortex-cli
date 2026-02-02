@@ -13,7 +13,6 @@ use thiserror::Error;
 pub enum AIProvider {
     OpenAI,
     Anthropic,
-    Ollama,
     Local,
     OpenRouter,
     Groq,
@@ -27,7 +26,6 @@ impl AIProvider {
         match self {
             AIProvider::OpenAI => "https://api.openai.com/v1",
             AIProvider::Anthropic => "https://api.anthropic.com/v1",
-            AIProvider::Ollama => "http://localhost:11434/api",
             AIProvider::Local => "http://localhost:8080/v1",
             AIProvider::OpenRouter => "https://openrouter.ai/api/v1",
             AIProvider::Groq => "https://api.groq.com/openai/v1",
@@ -38,7 +36,7 @@ impl AIProvider {
 
     /// Check if this provider requires an API key
     pub fn requires_api_key(&self) -> bool {
-        !matches!(self, AIProvider::Ollama | AIProvider::Local)
+        !matches!(self, AIProvider::Local)
     }
 }
 
@@ -47,7 +45,6 @@ impl std::fmt::Display for AIProvider {
         match self {
             AIProvider::OpenAI => write!(f, "OpenAI"),
             AIProvider::Anthropic => write!(f, "Anthropic"),
-            AIProvider::Ollama => write!(f, "Ollama"),
             AIProvider::Local => write!(f, "Local"),
             AIProvider::OpenRouter => write!(f, "OpenRouter"),
             AIProvider::Groq => write!(f, "Groq"),

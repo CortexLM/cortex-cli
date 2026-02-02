@@ -2,7 +2,6 @@
 //!
 //! Supports multiple embedding providers:
 //! - OpenAI (text-embedding-3-small/large)
-//! - Ollama (local models)
 //! - Local hash-based (for testing/offline)
 
 use std::collections::HashMap;
@@ -41,7 +40,7 @@ pub trait Embedder: Send + Sync + std::fmt::Debug {
 /// Embedder configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EmbedderConfig {
-    /// Provider: "openai", "ollama", "local".
+    /// Provider: "openai", "local".
     pub provider: String,
     /// Model name.
     pub model: String,
@@ -84,20 +83,6 @@ impl EmbedderConfig {
             endpoint: Some("https://api.openai.com/v1/embeddings".to_string()),
             dimensions: 1536,
             batch_size: 100,
-            cache_enabled: true,
-            cache_size: 10000,
-        }
-    }
-
-    /// Create config for Ollama.
-    pub fn ollama(model: impl Into<String>) -> Self {
-        Self {
-            provider: "ollama".to_string(),
-            model: model.into(),
-            api_key: None,
-            endpoint: Some("http://localhost:11434/api/embeddings".to_string()),
-            dimensions: 768, // nomic-embed-text default
-            batch_size: 10,
             cache_enabled: true,
             cache_size: 10000,
         }
@@ -373,107 +358,6 @@ struct OpenAIEmbeddingData {
     index: usize,
 }
 
-/// Ollama embeddings provider.
-#[derive(Debug)]
-pub struct OllamaEmbedder {
-    config: EmbedderConfig,
-    client: reqwest::Client,
-    cache: RwLock<EmbeddingCache>,
-}
-
-impl OllamaEmbedder {
-    /// Create a new Ollama embedder.
-    pub fn new(config: EmbedderConfig) -> Self {
-        Self {
-            cache: RwLock::new(EmbeddingCache::new(config.cache_size)),
-            config,
-            client: create_default_client().expect("HTTP client"),
-        }
-    }
-}
-
-#[async_trait::async_trait]
-impl Embedder for OllamaEmbedder {
-    async fn embed(&self, text: &str) -> Result<Embedding> {
-        // Check cache
-        let hash = EmbeddingCache::hash_text(text);
-        if self.config.cache_enabled {
-            let mut cache = self.cache.write().await;
-            if let Some(cached) = cache.get(hash) {
-                return Ok(cached.clone());
-            }
-        }
-
-        let endpoint = self
-            .config
-            .endpoint
-            .as_deref()
-            .unwrap_or("http://localhost:11434/api/embeddings");
-
-        let response = self
-            .client
-            .post(endpoint)
-            .json(&serde_json::json!({
-                "model": self.config.model,
-                "prompt": text
-            }))
-            .send()
-            .await
-            .map_err(CortexError::Network)?;
-
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(CortexError::Provider(format!(
-                "Ollama embedding API error {}: {}",
-                status, body
-            )));
-        }
-
-        let result: OllamaEmbeddingResponse = response
-            .json()
-            .await
-            .map_err(|e| CortexError::Provider(format!("Failed to parse response: {}", e)))?;
-
-        // Cache result
-        if self.config.cache_enabled {
-            self.cache
-                .write()
-                .await
-                .insert(hash, result.embedding.clone());
-        }
-
-        Ok(result.embedding)
-    }
-
-    async fn embed_batch(&self, texts: &[&str]) -> Result<Vec<Embedding>> {
-        // Ollama doesn't support batch, so we do sequential calls
-        let mut results = Vec::with_capacity(texts.len());
-        for text in texts {
-            results.push(self.embed(text).await?);
-        }
-        Ok(results)
-    }
-
-    fn dimensions(&self) -> usize {
-        self.config.dimensions
-    }
-
-    fn model_name(&self) -> &str {
-        &self.config.model
-    }
-
-    fn provider(&self) -> &str {
-        "ollama"
-    }
-}
-
-/// Ollama embedding response.
-#[derive(Debug, Deserialize)]
-struct OllamaEmbeddingResponse {
-    embedding: Vec<f32>,
-}
-
 /// Local hash-based embedder for testing/offline use.
 #[derive(Debug)]
 pub struct LocalEmbedder {
@@ -538,7 +422,6 @@ impl Embedder for LocalEmbedder {
 pub fn create_embedder(config: EmbedderConfig) -> Result<Arc<dyn Embedder>> {
     match config.provider.as_str() {
         "openai" => Ok(Arc::new(OpenAIEmbedder::new(config)?)),
-        "ollama" => Ok(Arc::new(OllamaEmbedder::new(config))),
         "local" | _ => Ok(Arc::new(LocalEmbedder::new(config))),
     }
 }

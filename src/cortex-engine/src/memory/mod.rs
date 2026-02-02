@@ -15,7 +15,7 @@ pub mod retriever;
 pub mod store;
 
 pub use context::{ContextAssembler, ContextConfig, RetrievedContext};
-pub use embedding::{Embedder, EmbedderConfig, LocalEmbedder, OllamaEmbedder, OpenAIEmbedder};
+pub use embedding::{Embedder, EmbedderConfig, LocalEmbedder, OpenAIEmbedder};
 pub use indexer::{CodeChunk, CodeIndexer, FileIndexer, IndexUpdate, IndexerConfig};
 pub use retriever::{Retriever, RetrieverConfig, SearchQuery, SearchResult};
 pub use store::{
@@ -89,9 +89,7 @@ impl MemorySystem {
         let store = Arc::new(MemoryStore::new(config.store.clone()).await?);
         let embedder: Arc<dyn Embedder> = match config.embedder.provider.as_str() {
             "openai" => Arc::new(OpenAIEmbedder::new(config.embedder.clone())?),
-            "ollama" => Arc::new(OllamaEmbedder::new(config.embedder.clone())),
-            "local" => Arc::new(LocalEmbedder::new(config.embedder.clone())),
-            _ => Arc::new(LocalEmbedder::new(config.embedder.clone())),
+            "local" | _ => Arc::new(LocalEmbedder::new(config.embedder.clone())),
         };
 
         let retriever = Arc::new(Retriever::new(

@@ -411,35 +411,6 @@ fn get_available_models() -> Vec<ModelInfo> {
             input_cost_per_million: Some(0.55),
             output_cost_per_million: Some(2.19),
         },
-        // Local/OSS models (Ollama) - no API cost, run locally
-        ModelInfo {
-            id: "qwen2.5-coder:32b".to_string(),
-            name: "Qwen 2.5 Coder 32B".to_string(),
-            provider: "ollama".to_string(),
-            capabilities: ModelCapabilities {
-                vision: false,
-                tools: true,
-                parallel_tools: false, // Ollama models typically don't support parallel tools
-                streaming: true,
-                json_mode: true,
-            },
-            input_cost_per_million: None, // Local model, no API cost
-            output_cost_per_million: None,
-        },
-        ModelInfo {
-            id: "llama3.3:70b".to_string(),
-            name: "Llama 3.3 70B".to_string(),
-            provider: "ollama".to_string(),
-            capabilities: ModelCapabilities {
-                vision: false,
-                tools: true,
-                parallel_tools: false, // Ollama models typically don't support parallel tools
-                streaming: true,
-                json_mode: true,
-            },
-            input_cost_per_million: None, // Local model, no API cost
-            output_cost_per_million: None,
-        },
     ]
 }
 

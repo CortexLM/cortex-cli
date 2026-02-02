@@ -1,7 +1,7 @@
 //! AI Providers - LLM provider integrations
 //!
 //! Implements unified interface for multiple LLM providers including OpenAI,
-//! Anthropic, Ollama, and others. Uses reqwest for HTTP calls with streaming support.
+//! Anthropic, and others. Uses reqwest for HTTP calls with streaming support.
 
 use super::types::{
     AIError, AIModel, AIProvider, Message, MessageRole, ProviderConfig, StreamChunk, TokenUsage,
@@ -90,20 +90,13 @@ impl ProviderManager {
             AIProvider::OpenAI
             | AIProvider::OpenRouter
             | AIProvider::Groq
-            | AIProvider::DeepSeek => {
+            | AIProvider::DeepSeek
+            | AIProvider::Local
+            | AIProvider::Mistral => {
                 self.complete_openai_compatible(messages, model, config)
                     .await
             }
             AIProvider::Anthropic => self.complete_anthropic(messages, model, config).await,
-            AIProvider::Ollama => self.complete_ollama(messages, model, config).await,
-            AIProvider::Local => {
-                self.complete_openai_compatible(messages, model, config)
-                    .await
-            }
-            AIProvider::Mistral => {
-                self.complete_openai_compatible(messages, model, config)
-                    .await
-            }
         }
     }
 
@@ -124,20 +117,13 @@ impl ProviderManager {
             AIProvider::OpenAI
             | AIProvider::OpenRouter
             | AIProvider::Groq
-            | AIProvider::DeepSeek => {
+            | AIProvider::DeepSeek
+            | AIProvider::Local
+            | AIProvider::Mistral => {
                 self.stream_openai_compatible(messages, model, config, tx)
                     .await
             }
             AIProvider::Anthropic => self.stream_anthropic(messages, model, config, tx).await,
-            AIProvider::Ollama => self.stream_ollama(messages, model, config, tx).await,
-            AIProvider::Local => {
-                self.stream_openai_compatible(messages, model, config, tx)
-                    .await
-            }
-            AIProvider::Mistral => {
-                self.stream_openai_compatible(messages, model, config, tx)
-                    .await
-            }
         }
     }
 
@@ -455,112 +441,6 @@ impl ProviderManager {
         Ok(())
     }
 
-    // =========================================================================
-    // Ollama API
-    // =========================================================================
-
-    async fn complete_ollama(
-        &self,
-        messages: Vec<Message>,
-        model: &str,
-        config: &ProviderConfig,
-    ) -> Result<String, AIError> {
-        let base_url = config.effective_base_url();
-        let url = format!("{}/chat", base_url);
-
-        let ollama_messages = convert_to_ollama_messages(&messages);
-        let request_body = OllamaRequest {
-            model: model.to_string(),
-            messages: ollama_messages,
-            stream: false,
-        };
-
-        let response = self.client.post(&url).json(&request_body).send().await?;
-
-        let status = response.status();
-
-        if !status.is_success() {
-            let error_text = response.text().await.unwrap_or_default();
-            return Err(AIError::ApiError {
-                provider: AIProvider::Ollama,
-                message: error_text,
-                status_code: Some(status.as_u16()),
-            });
-        }
-
-        let response_body: OllamaResponse = response.json().await?;
-
-        Ok(response_body.message.content)
-    }
-
-    async fn stream_ollama(
-        &self,
-        messages: Vec<Message>,
-        model: &str,
-        config: &ProviderConfig,
-        tx: mpsc::Sender<StreamChunk>,
-    ) -> Result<(), AIError> {
-        let base_url = config.effective_base_url();
-        let url = format!("{}/chat", base_url);
-
-        let ollama_messages = convert_to_ollama_messages(&messages);
-        let request_body = OllamaRequest {
-            model: model.to_string(),
-            messages: ollama_messages,
-            stream: true,
-        };
-
-        let response = self.client.post(&url).json(&request_body).send().await?;
-
-        let status = response.status();
-
-        if !status.is_success() {
-            let error_text = response.text().await.unwrap_or_default();
-            return Err(AIError::ApiError {
-                provider: AIProvider::Ollama,
-                message: error_text,
-                status_code: Some(status.as_u16()),
-            });
-        }
-
-        let mut stream = response.bytes_stream();
-        let mut buffer = String::new();
-
-        while let Some(chunk_result) = stream.next().await {
-            let chunk = chunk_result?;
-            buffer.push_str(&String::from_utf8_lossy(&chunk));
-
-            while let Some(line_end) = buffer.find('\n') {
-                let line = buffer[..line_end].trim().to_string();
-                buffer = buffer[line_end + 1..].to_string();
-
-                if line.is_empty() {
-                    continue;
-                }
-
-                if let Ok(stream_response) = serde_json::from_str::<OllamaStreamResponse>(&line) {
-                    if !stream_response.message.content.is_empty() {
-                        let chunk = StreamChunk::content(&stream_response.message.content);
-                        if tx.send(chunk).await.is_err() {
-                            return Err(AIError::ChannelError("Receiver dropped".to_string()));
-                        }
-                    }
-
-                    if stream_response.done {
-                        let usage = stream_response.eval_count.map(|eval| TokenUsage {
-                            prompt_tokens: stream_response.prompt_eval_count.unwrap_or(0),
-                            completion_tokens: eval,
-                            total_tokens: stream_response.prompt_eval_count.unwrap_or(0) + eval,
-                        });
-                        let done_chunk = StreamChunk::done(usage, Some("stop".to_string()));
-                        let _ = tx.send(done_chunk).await;
-                    }
-                }
-            }
-        }
-
-        Ok(())
-    }
 }
 
 impl Default for ProviderManager {
@@ -683,37 +563,7 @@ struct AnthropicDelta {
     text: Option<String>,
 }
 
-// =============================================================================
-// Ollama API Types
-// =============================================================================
 
-#[derive(Debug, Serialize)]
-struct OllamaRequest {
-    model: String,
-    messages: Vec<OllamaMessage>,
-    stream: bool,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct OllamaMessage {
-    role: String,
-    content: String,
-}
-
-#[derive(Debug, Deserialize)]
-struct OllamaResponse {
-    message: OllamaMessage,
-}
-
-#[derive(Debug, Deserialize)]
-struct OllamaStreamResponse {
-    message: OllamaMessage,
-    done: bool,
-    #[serde(default)]
-    prompt_eval_count: Option<u32>,
-    #[serde(default)]
-    eval_count: Option<u32>,
-}
 
 // =============================================================================
 // Message Conversion Helpers
@@ -774,26 +624,7 @@ fn convert_to_anthropic_messages(messages: &[Message]) -> (Option<String>, Vec<A
     (system_prompt, anthropic_messages)
 }
 
-fn convert_to_ollama_messages(messages: &[Message]) -> Vec<OllamaMessage> {
-    messages
-        .iter()
-        .filter_map(|msg| {
-            let role = match msg.role {
-                MessageRole::System => "system",
-                MessageRole::User => "user",
-                MessageRole::Assistant => "assistant",
-                MessageRole::Tool => return None,
-            };
 
-            let content = msg.text_content()?.to_string();
-
-            Some(OllamaMessage {
-                role: role.to_string(),
-                content,
-            })
-        })
-        .collect()
-}
 
 // =============================================================================
 // Provider Models
@@ -863,18 +694,7 @@ pub fn get_provider_models(provider: AIProvider) -> Vec<AIModel> {
             .with_max_output(4096)
             .with_vision(),
         ],
-        AIProvider::Ollama => vec![
-            AIModel::new("llama3.3", "Llama 3.3", AIProvider::Ollama).with_context_window(131072),
-            AIModel::new("llama3.2", "Llama 3.2", AIProvider::Ollama).with_context_window(131072),
-            AIModel::new("llama3.1", "Llama 3.1", AIProvider::Ollama).with_context_window(131072),
-            AIModel::new("mistral", "Mistral", AIProvider::Ollama).with_context_window(32768),
-            AIModel::new("mixtral", "Mixtral", AIProvider::Ollama).with_context_window(32768),
-            AIModel::new("codellama", "Code Llama", AIProvider::Ollama).with_context_window(16384),
-            AIModel::new("deepseek-coder-v2", "DeepSeek Coder v2", AIProvider::Ollama)
-                .with_context_window(131072),
-            AIModel::new("qwen2.5-coder", "Qwen 2.5 Coder", AIProvider::Ollama)
-                .with_context_window(131072),
-        ],
+
         AIProvider::Groq => vec![
             AIModel::new("llama-3.3-70b-versatile", "Llama 3.3 70B", AIProvider::Groq)
                 .with_context_window(131072)
