@@ -75,7 +75,9 @@ pub use agents::{
 pub use agents::aggregator::{AgentSummary, ForgeRecommendation, ForgeResponse};
 
 // Re-export config types for orchestration
-pub use config::{ConfigError, ConfigLoader, ConfigResult, ForgeConfig, GlobalConfig, OutputFormat};
+pub use config::{
+    ConfigError, ConfigLoader, ConfigResult, ForgeConfig, GlobalConfig, OutputFormat,
+};
 
 // Re-export orchestrator types
 pub use orchestrator::{

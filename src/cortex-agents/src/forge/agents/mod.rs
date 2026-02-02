@@ -145,7 +145,11 @@ pub struct RuleInfo {
 
 impl RuleInfo {
     /// Create a new rule info.
-    pub fn new(id: impl Into<String>, name: impl Into<String>, description: impl Into<String>) -> Self {
+    pub fn new(
+        id: impl Into<String>,
+        name: impl Into<String>,
+        description: impl Into<String>,
+    ) -> Self {
         Self {
             id: id.into(),
             name: name.into(),
@@ -236,7 +240,12 @@ impl Finding {
 
     /// Format finding as a human-readable string.
     pub fn format(&self) -> String {
-        let mut result = format!("{} [{}] {}", self.severity.icon(), self.rule_id, self.message);
+        let mut result = format!(
+            "{} [{}] {}",
+            self.severity.icon(),
+            self.rule_id,
+            self.message
+        );
 
         if let Some(ref file) = self.file {
             result.push_str(&format!("\n  at {}", file.display()));
@@ -332,17 +341,26 @@ impl ValidationResult {
 
     /// Check if validation passed (no errors or criticals).
     pub fn is_passed(&self) -> bool {
-        matches!(self.status, ValidationStatus::Passed | ValidationStatus::PassedWithWarnings)
+        matches!(
+            self.status,
+            ValidationStatus::Passed | ValidationStatus::PassedWithWarnings
+        )
     }
 
     /// Get all critical findings.
     pub fn critical_findings(&self) -> Vec<&Finding> {
-        self.findings.iter().filter(|f| f.severity == Severity::Critical).collect()
+        self.findings
+            .iter()
+            .filter(|f| f.severity == Severity::Critical)
+            .collect()
     }
 
     /// Get all error findings.
     pub fn error_findings(&self) -> Vec<&Finding> {
-        self.findings.iter().filter(|f| f.severity == Severity::Error).collect()
+        self.findings
+            .iter()
+            .filter(|f| f.severity == Severity::Error)
+            .collect()
     }
 }
 
@@ -482,7 +500,8 @@ impl ValidationContext {
 
     /// Add a previous result (for dependent agents).
     pub fn with_previous_result(mut self, result: ValidationResult) -> Self {
-        self.previous_results.insert(result.agent_id.clone(), result);
+        self.previous_results
+            .insert(result.agent_id.clone(), result);
         self
     }
 

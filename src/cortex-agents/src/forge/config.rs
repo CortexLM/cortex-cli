@@ -583,12 +583,13 @@ impl ConfigLoader {
             return Ok(None);
         }
 
-        let content = tokio::fs::read_to_string(&config_file)
-            .await
-            .map_err(|e| ConfigError::ReadError {
-                path: config_file.clone(),
-                source: e,
-            })?;
+        let content =
+            tokio::fs::read_to_string(&config_file)
+                .await
+                .map_err(|e| ConfigError::ReadError {
+                    path: config_file.clone(),
+                    source: e,
+                })?;
 
         let config = toml::from_str(&content).map_err(|e| ConfigError::ParseError {
             path: config_file,
@@ -630,12 +631,12 @@ impl ConfigLoader {
                     continue;
                 }
 
-                let content = tokio::fs::read_to_string(&rules_file)
-                    .await
-                    .map_err(|e| ConfigError::ReadError {
+                let content = tokio::fs::read_to_string(&rules_file).await.map_err(|e| {
+                    ConfigError::ReadError {
                         path: rules_file.clone(),
                         source: e,
-                    })?;
+                    }
+                })?;
 
                 let rules: AgentRulesFile =
                     toml::from_str(&content).map_err(|e| ConfigError::ParseError {
@@ -752,7 +753,9 @@ priority = 5
         assert!(config.global.fail_fast);
         assert_eq!(config.defaults.timeout_seconds, 180);
 
-        let security = config.get_agent("security").expect("should have security agent");
+        let security = config
+            .get_agent("security")
+            .expect("should have security agent");
         assert_eq!(security.name, "Security Scanner");
         assert_eq!(security.priority, 10);
         assert_eq!(security.depends_on, vec!["lint"]);

@@ -13,8 +13,7 @@ use tokio::fs;
 use tokio::io::AsyncBufReadExt;
 
 use super::{
-    AgentError, Finding, RuleInfo, Severity, ValidationAgent, ValidationContext,
-    ValidationResult,
+    AgentError, Finding, RuleInfo, Severity, ValidationAgent, ValidationContext, ValidationResult,
 };
 
 // ============================================================================
@@ -49,11 +48,7 @@ const SECRET_PATTERNS: &[(&str, &str)] = &[
 /// Patterns for base64-encoded or hex-encoded potential secrets.
 const ENCODED_SECRET_PATTERNS: &[&str] = &[
     // Common API key prefixes
-    "sk_live_",
-    "sk_test_",
-    "pk_live_",
-    "pk_test_",
-    "xox", // Slack tokens
+    "sk_live_", "sk_test_", "pk_live_", "pk_test_", "xox",  // Slack tokens
     "ghp_", // GitHub personal access token
     "gho_", // GitHub OAuth token
     "ghu_", // GitHub user-to-server token
@@ -64,7 +59,11 @@ const ENCODED_SECRET_PATTERNS: &[&str] = &[
 /// Known vulnerable crate patterns (simplified - in production would use advisory database).
 const VULNERABLE_CRATES: &[(&str, &str, &str)] = &[
     ("chrono", "<0.4.20", "RUSTSEC-2020-0159: Potential segfault"),
-    ("smallvec", "<0.6.14", "RUSTSEC-2019-0009: Double-free vulnerability"),
+    (
+        "smallvec",
+        "<0.6.14",
+        "RUSTSEC-2019-0009: Double-free vulnerability",
+    ),
     ("regex", "<1.5.5", "RUSTSEC-2022-0013: Denial of service"),
 ];
 
@@ -145,7 +144,8 @@ impl SecurityAgent {
 
             // Skip comments that are likely documentation
             let trimmed = line.trim();
-            if trimmed.starts_with("//") || trimmed.starts_with("///") || trimmed.starts_with("//!") {
+            if trimmed.starts_with("//") || trimmed.starts_with("///") || trimmed.starts_with("//!")
+            {
                 // Still check for actual secret values in comments
                 if !contains_suspicious_value(&line) {
                     continue;
@@ -226,10 +226,7 @@ impl SecurityAgent {
                         Finding::new(
                             rule_id,
                             severity,
-                            format!(
-                                "Vulnerable dependency: {} {} ({})",
-                                name, version, advisory
-                            ),
+                            format!("Vulnerable dependency: {} {} ({})", name, version, advisory),
                         )
                         .at_file(&cargo_lock)
                         .with_suggestion(format!("Update {} to a patched version", name)),
@@ -392,11 +389,15 @@ impl SecurityAgent {
                 && line.contains("format!")
             {
                 findings.push(
-                    Finding::new(rule_id, Severity::Error, "Potential SQL injection vulnerability")
-                        .at_file(file_path)
-                        .at_line(line_num)
-                        .with_snippet(truncate_line(&line, 80))
-                        .with_suggestion("Use parameterized queries instead of string formatting"),
+                    Finding::new(
+                        rule_id,
+                        Severity::Error,
+                        "Potential SQL injection vulnerability",
+                    )
+                    .at_file(file_path)
+                    .at_line(line_num)
+                    .with_snippet(truncate_line(&line, 80))
+                    .with_suggestion("Use parameterized queries instead of string formatting"),
                 );
             }
         }
@@ -571,7 +572,10 @@ fn looks_like_hardcoded_secret(line: &str) -> bool {
         if let Some(end_quote) = line[start_quote + 1..].find('"') {
             let value = &line[start_quote + 1..start_quote + 1 + end_quote];
             // Long alphanumeric strings are suspicious
-            if value.len() > 20 && value.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '-')
+            if value.len() > 20
+                && value
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || c == '_' || c == '-')
             {
                 return true;
             }
@@ -649,9 +653,13 @@ mod tests {
 
     #[test]
     fn test_looks_like_hardcoded_secret() {
-        assert!(!looks_like_hardcoded_secret("let api_key = env!(\"API_KEY\");"));
+        assert!(!looks_like_hardcoded_secret(
+            "let api_key = env!(\"API_KEY\");"
+        ));
         assert!(!looks_like_hardcoded_secret("api_key: \"${API_KEY}\""));
-        assert!(!looks_like_hardcoded_secret("password: \"your_password_here\""));
+        assert!(!looks_like_hardcoded_secret(
+            "password: \"your_password_here\""
+        ));
     }
 
     #[test]

@@ -260,7 +260,9 @@ impl ForgeOrchestrator {
                     // No agents running and none ready - we're stuck or done
                     let pending: Vec<_> = trackers_read
                         .iter()
-                        .filter(|(id, t)| !processed.contains(*id) && t.state == AgentState::Pending)
+                        .filter(|(id, t)| {
+                            !processed.contains(*id) && t.state == AgentState::Pending
+                        })
                         .map(|(id, _)| id.clone())
                         .collect();
 
@@ -444,7 +446,8 @@ impl ForgeOrchestrator {
             .collect();
 
         // Calculate in-degrees
-        let mut in_degree: HashMap<String, usize> = enabled.keys().map(|id| (id.clone(), 0)).collect();
+        let mut in_degree: HashMap<String, usize> =
+            enabled.keys().map(|id| (id.clone(), 0)).collect();
 
         for agent in enabled.values() {
             for dep in &agent.depends_on {
@@ -591,8 +594,16 @@ mod tests {
     fn simple_config() -> ForgeConfig {
         let mut config = ForgeConfig::new();
         config.add_agent(AgentConfig::new("lint").with_priority(10));
-        config.add_agent(AgentConfig::new("security").depends_on("lint").with_priority(5));
-        config.add_agent(AgentConfig::new("quality").depends_on("lint").with_priority(5));
+        config.add_agent(
+            AgentConfig::new("security")
+                .depends_on("lint")
+                .with_priority(5),
+        );
+        config.add_agent(
+            AgentConfig::new("quality")
+                .depends_on("lint")
+                .with_priority(5),
+        );
         config.add_agent(
             AgentConfig::new("final")
                 .depends_on("security")
@@ -795,6 +806,9 @@ mod tests {
 
         // All 4 should have run in parallel
         let max = max_concurrent.load(Ordering::SeqCst);
-        assert!(max > 1, "Expected parallel execution, got max concurrent: {max}");
+        assert!(
+            max > 1,
+            "Expected parallel execution, got max concurrent: {max}"
+        );
     }
 }

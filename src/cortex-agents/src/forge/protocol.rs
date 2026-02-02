@@ -403,9 +403,9 @@ pub struct ForgeResponse {
 impl ForgeResponse {
     /// Create a new response from agent results.
     pub fn new(results: Vec<ValidationResult>, execution_time_ms: u64) -> Self {
-        let status = results.iter().fold(ValidationStatus::Pass, |acc, r| {
-            acc.combine(r.status)
-        });
+        let status = results
+            .iter()
+            .fold(ValidationStatus::Pass, |acc, r| acc.combine(r.status));
 
         Self {
             status,
@@ -437,12 +437,10 @@ impl ForgeResponse {
 
     /// Get aggregated finding counts (errors, warnings, infos).
     pub fn total_finding_counts(&self) -> (usize, usize, usize) {
-        self.results
-            .iter()
-            .fold((0, 0, 0), |(e, w, i), r| {
-                let (re, rw, ri) = r.finding_counts();
-                (e + re, w + rw, i + ri)
-            })
+        self.results.iter().fold((0, 0, 0), |(e, w, i), r| {
+            let (re, rw, ri) = r.finding_counts();
+            (e + re, w + rw, i + ri)
+        })
     }
 
     /// Convert to JSON string.
@@ -552,10 +550,7 @@ mod tests {
 
     #[test]
     fn test_forge_response_json_roundtrip() {
-        let response = ForgeResponse::new(
-            vec![ValidationResult::pass("test")],
-            50,
-        );
+        let response = ForgeResponse::new(vec![ValidationResult::pass("test")], 50);
 
         let json = response.to_json().expect("should serialize");
         let parsed = ForgeResponse::from_json(&json).expect("should deserialize");

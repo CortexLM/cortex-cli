@@ -4,7 +4,7 @@
 //! validation runs, showing agent status, findings, and overall progress.
 
 use ratatui::prelude::*;
-use ratatui::widgets::{Block, Borders, Cell, Clear, Paragraph, Row, Table, Gauge};
+use ratatui::widgets::{Block, Borders, Cell, Clear, Gauge, Paragraph, Row, Table};
 
 use cortex_agents::forge::Severity;
 
@@ -189,7 +189,12 @@ impl ForgeView {
     }
 
     /// Updates the status of a specific agent.
-    pub fn set_agent_status(&mut self, agent_id: &str, status: AgentRunStatus, duration_ms: Option<u64>) {
+    pub fn set_agent_status(
+        &mut self,
+        agent_id: &str,
+        status: AgentRunStatus,
+        duration_ms: Option<u64>,
+    ) {
         if let Some(agent) = self.agents.iter_mut().find(|a| a.id == agent_id) {
             agent.status = status;
             agent.duration_ms = duration_ms;
@@ -314,10 +319,26 @@ impl ForgeView {
 
     /// Counts findings by severity.
     pub fn count_by_severity(&self) -> (usize, usize, usize, usize) {
-        let critical = self.findings.iter().filter(|f| f.severity == Severity::Critical).count();
-        let errors = self.findings.iter().filter(|f| f.severity == Severity::Error).count();
-        let warnings = self.findings.iter().filter(|f| f.severity == Severity::Warning).count();
-        let infos = self.findings.iter().filter(|f| f.severity == Severity::Info).count();
+        let critical = self
+            .findings
+            .iter()
+            .filter(|f| f.severity == Severity::Critical)
+            .count();
+        let errors = self
+            .findings
+            .iter()
+            .filter(|f| f.severity == Severity::Error)
+            .count();
+        let warnings = self
+            .findings
+            .iter()
+            .filter(|f| f.severity == Severity::Warning)
+            .count();
+        let infos = self
+            .findings
+            .iter()
+            .filter(|f| f.severity == Severity::Info)
+            .count();
         (critical, errors, warnings, infos)
     }
 
@@ -326,7 +347,11 @@ impl ForgeView {
         if self.agents.is_empty() {
             return 0.0;
         }
-        let completed = self.agents.iter().filter(|a| a.status.is_complete()).count();
+        let completed = self
+            .agents
+            .iter()
+            .filter(|a| a.status.is_complete())
+            .count();
         completed as f64 / self.agents.len() as f64
     }
 
@@ -349,10 +374,10 @@ impl ForgeView {
         let chunks = Layout::default()
             .direction(Direction::Vertical)
             .constraints([
-                Constraint::Length(3),  // Progress bar
+                Constraint::Length(3),      // Progress bar
                 Constraint::Percentage(40), // Agents table
-                Constraint::Min(5),     // Findings panel
-                Constraint::Length(2),  // Help text
+                Constraint::Min(5),         // Findings panel
+                Constraint::Length(2),      // Help text
             ])
             .split(inner);
 
@@ -416,7 +441,11 @@ impl ForgeView {
     /// Renders the agents table.
     fn render_agents_table(&self, frame: &mut Frame, area: Rect) {
         let is_active = self.active_panel == ForgePanel::Agents;
-        let border_color = if is_active { Color::Cyan } else { Color::DarkGray };
+        let border_color = if is_active {
+            Color::Cyan
+        } else {
+            Color::DarkGray
+        };
 
         let block = Block::default()
             .title(" Agents ")
@@ -491,7 +520,11 @@ impl ForgeView {
     /// Renders the findings panel.
     fn render_findings_panel(&self, frame: &mut Frame, area: Rect) {
         let is_active = self.active_panel == ForgePanel::Findings;
-        let border_color = if is_active { Color::Cyan } else { Color::DarkGray };
+        let border_color = if is_active {
+            Color::Cyan
+        } else {
+            Color::DarkGray
+        };
 
         let block = Block::default()
             .title(" Findings ")
@@ -525,7 +558,13 @@ impl ForgeView {
         // Build findings text with highlighting
         let mut lines: Vec<Line> = Vec::new();
 
-        for (idx, finding) in self.findings.iter().enumerate().skip(scroll_offset).take(visible_rows) {
+        for (idx, finding) in self
+            .findings
+            .iter()
+            .enumerate()
+            .skip(scroll_offset)
+            .take(visible_rows)
+        {
             let is_selected = idx == self.selected_finding && is_active;
             let bg_style = if is_selected {
                 Style::default().bg(Color::DarkGray)
@@ -558,9 +597,10 @@ impl ForgeView {
 
     /// Renders the help text.
     fn render_help_text(&self, frame: &mut Frame, area: Rect) {
-        let help_text = Paragraph::new("↑↓ Navigate  Tab: Switch panel  Enter: Details  Esc: Close")
-            .style(Style::default().fg(Color::DarkGray))
-            .alignment(Alignment::Center);
+        let help_text =
+            Paragraph::new("↑↓ Navigate  Tab: Switch panel  Enter: Details  Esc: Close")
+                .style(Style::default().fg(Color::DarkGray))
+                .alignment(Alignment::Center);
         frame.render_widget(help_text, area);
     }
 }
@@ -624,7 +664,10 @@ mod tests {
         view.set_agents(agents);
 
         assert_eq!(view.agent_count(), 2);
-        assert_eq!(view.selected_agent().map(|a| a.id.as_str()), Some("security"));
+        assert_eq!(
+            view.selected_agent().map(|a| a.id.as_str()),
+            Some("security")
+        );
     }
 
     #[test]
@@ -673,8 +716,16 @@ mod tests {
     #[test]
     fn test_forge_view_add_finding() {
         let mut view = ForgeView::new();
-        view.add_finding(FindingDisplay::new("security", Severity::Error, "Security issue"));
-        view.add_finding(FindingDisplay::new("quality", Severity::Warning, "Code smell"));
+        view.add_finding(FindingDisplay::new(
+            "security",
+            Severity::Error,
+            "Security issue",
+        ));
+        view.add_finding(FindingDisplay::new(
+            "quality",
+            Severity::Warning,
+            "Code smell",
+        ));
 
         assert_eq!(view.finding_count(), 2);
         let (critical, errors, warnings, infos) = view.count_by_severity();
@@ -691,11 +742,20 @@ mod tests {
         view.set_agents(agents);
 
         view.set_agent_status("test", AgentRunStatus::Running, None);
-        assert_eq!(view.selected_agent().map(|a| a.status), Some(AgentRunStatus::Running));
+        assert_eq!(
+            view.selected_agent().map(|a| a.status),
+            Some(AgentRunStatus::Running)
+        );
 
         view.set_agent_status("test", AgentRunStatus::Passed, Some(1500));
-        assert_eq!(view.selected_agent().map(|a| a.status), Some(AgentRunStatus::Passed));
-        assert_eq!(view.selected_agent().and_then(|a| a.duration_ms), Some(1500));
+        assert_eq!(
+            view.selected_agent().map(|a| a.status),
+            Some(AgentRunStatus::Passed)
+        );
+        assert_eq!(
+            view.selected_agent().and_then(|a| a.duration_ms),
+            Some(1500)
+        );
     }
 
     #[test]

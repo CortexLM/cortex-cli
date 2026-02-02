@@ -14,8 +14,7 @@ use tokio::fs;
 use tokio::io::AsyncBufReadExt;
 
 use super::{
-    AgentError, Finding, RuleInfo, Severity, ValidationAgent, ValidationContext,
-    ValidationResult,
+    AgentError, Finding, RuleInfo, Severity, ValidationAgent, ValidationContext, ValidationResult,
 };
 
 // ============================================================================
@@ -294,9 +293,7 @@ impl QualityAgent {
             // Check for bare .unwrap() calls (not followed by expect-like context)
             if line.contains(".unwrap()") {
                 // Check if it's in a test (heuristic: file or function name contains test)
-                let is_test_file = file_path
-                    .to_string_lossy()
-                    .contains("test")
+                let is_test_file = file_path.to_string_lossy().contains("test")
                     || file_path
                         .file_stem()
                         .map_or(false, |s| s.to_string_lossy().ends_with("_test"));
@@ -304,7 +301,9 @@ impl QualityAgent {
                 if !is_test_file {
                     // Check if the next line or same line has a comment explaining it
                     let has_context = line.contains("// ")
-                        && (line.contains("safe") || line.contains("always") || line.contains("guaranteed"));
+                        && (line.contains("safe")
+                            || line.contains("always")
+                            || line.contains("guaranteed"));
 
                     if !has_context {
                         findings.push(
@@ -342,7 +341,9 @@ impl QualityAgent {
                         .at_file(file_path)
                         .at_line(line_num)
                         .with_snippet(truncate_line(&line, 80))
-                        .with_suggestion("Handle the Result explicitly or use `_ = expr;` if intentional"),
+                        .with_suggestion(
+                            "Handle the Result explicitly or use `_ = expr;` if intentional",
+                        ),
                     );
                 }
             }
@@ -434,7 +435,9 @@ impl QualityAgent {
                         .at_file(file_path)
                         .at_line(line_num)
                         .with_snippet(truncate_line(trimmed, 80))
-                        .with_suggestion("Remove unused code or document why suppression is needed"),
+                        .with_suggestion(
+                            "Remove unused code or document why suppression is needed",
+                        ),
                 );
             }
         }

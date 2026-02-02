@@ -106,22 +106,34 @@ impl ForgeResponse {
 
     /// Get critical findings count.
     pub fn critical_count(&self) -> usize {
-        self.finding_counts.get(&Severity::Critical).copied().unwrap_or(0)
+        self.finding_counts
+            .get(&Severity::Critical)
+            .copied()
+            .unwrap_or(0)
     }
 
     /// Get error findings count.
     pub fn error_count(&self) -> usize {
-        self.finding_counts.get(&Severity::Error).copied().unwrap_or(0)
+        self.finding_counts
+            .get(&Severity::Error)
+            .copied()
+            .unwrap_or(0)
     }
 
     /// Get warning findings count.
     pub fn warning_count(&self) -> usize {
-        self.finding_counts.get(&Severity::Warning).copied().unwrap_or(0)
+        self.finding_counts
+            .get(&Severity::Warning)
+            .copied()
+            .unwrap_or(0)
     }
 
     /// Get info findings count.
     pub fn info_count(&self) -> usize {
-        self.finding_counts.get(&Severity::Info).copied().unwrap_or(0)
+        self.finding_counts
+            .get(&Severity::Info)
+            .copied()
+            .unwrap_or(0)
     }
 }
 
@@ -299,8 +311,8 @@ impl ValidationAgent for AggregatorAgent {
         result.summary = forge_response.summary.clone();
 
         // Add a meta-finding with the ForgeResponse as JSON
-        let response_json = serde_json::to_string_pretty(&forge_response)
-            .map_err(AgentError::Serialization)?;
+        let response_json =
+            serde_json::to_string_pretty(&forge_response).map_err(AgentError::Serialization)?;
 
         // Store the full response in the summary for downstream consumers
         result.summary = format!(
@@ -408,10 +420,20 @@ fn generate_detailed_report(response: &ForgeResponse, all_findings: &[Finding]) 
     // Finding counts table
     report.push_str("\n### Findings by Severity\n\n");
     report.push_str("| Severity | Count |\n|----------|-------|\n");
-    for severity in [Severity::Critical, Severity::Error, Severity::Warning, Severity::Info] {
+    for severity in [
+        Severity::Critical,
+        Severity::Error,
+        Severity::Warning,
+        Severity::Info,
+    ] {
         let count = response.finding_counts.get(&severity).copied().unwrap_or(0);
         if count > 0 {
-            report.push_str(&format!("| {} {} | {} |\n", severity.icon(), severity.name(), count));
+            report.push_str(&format!(
+                "| {} {} | {} |\n",
+                severity.icon(),
+                severity.name(),
+                count
+            ));
         }
     }
 
@@ -428,15 +450,27 @@ fn generate_detailed_report(response: &ForgeResponse, all_findings: &[Finding]) 
     if !all_findings.is_empty() {
         report.push_str("### Detailed Findings\n\n");
 
-        for severity in [Severity::Critical, Severity::Error, Severity::Warning, Severity::Info] {
+        for severity in [
+            Severity::Critical,
+            Severity::Error,
+            Severity::Warning,
+            Severity::Info,
+        ] {
             if let Some(findings) = response.findings_by_severity.get(&severity) {
                 if !findings.is_empty() {
-                    report.push_str(&format!("#### {} {} Findings\n\n", severity.icon(), severity.name()));
+                    report.push_str(&format!(
+                        "#### {} {} Findings\n\n",
+                        severity.icon(),
+                        severity.name()
+                    ));
 
                     // Limit output to first 10 findings per severity
                     let display_count = findings.len().min(10);
                     for finding in findings.iter().take(display_count) {
-                        report.push_str(&format!("- **[{}]** {}\n", finding.rule_id, finding.message));
+                        report.push_str(&format!(
+                            "- **[{}]** {}\n",
+                            finding.rule_id, finding.message
+                        ));
                         if let Some(ref file) = finding.file {
                             report.push_str(&format!("  - File: `{}`", file.display()));
                             if let Some(line) = finding.line {
@@ -497,7 +531,10 @@ mod tests {
             ValidationStatus::Failed
         );
         assert_eq!(
-            combine_status(ValidationStatus::PassedWithWarnings, ValidationStatus::Passed),
+            combine_status(
+                ValidationStatus::PassedWithWarnings,
+                ValidationStatus::Passed
+            ),
             ValidationStatus::PassedWithWarnings
         );
     }
