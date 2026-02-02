@@ -208,6 +208,26 @@ pub struct InteractiveArgs {
     #[arg(long = "search", default_value_t = false, help_heading = "Features")]
     pub web_search: bool,
 
+    /// Maximum number of concurrent agent threads
+    #[arg(long = "max-agent-threads", value_name = "N", help_heading = "Execution")]
+    pub max_agent_threads: Option<usize>,
+
+    /// Maximum number of concurrent tool executions
+    #[arg(long = "max-tool-threads", value_name = "N", help_heading = "Execution")]
+    pub max_tool_threads: Option<usize>,
+
+    /// Timeout for shell commands in seconds
+    #[arg(long = "command-timeout", value_name = "SECONDS", help_heading = "Execution")]
+    pub command_timeout: Option<u64>,
+
+    /// Timeout for HTTP requests in seconds
+    #[arg(long = "http-timeout", value_name = "SECONDS", help_heading = "Execution")]
+    pub http_timeout: Option<u64>,
+
+    /// Disable streaming responses
+    #[arg(long = "no-streaming", default_value_t = false, help_heading = "Execution")]
+    pub no_streaming: bool,
+
     /// Set log verbosity level (error, warn, info, debug, trace)
     #[arg(
         long = "log-level",
