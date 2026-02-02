@@ -7,6 +7,9 @@ description = "A high-performance terminal UI framework for Rust"
 repository = "https://github.com/example/cortex-tui-framework"
 authors = ["Cortex TUI Contributors"]
 
+[lints]
+workspace = true
+
 [dependencies]
 cortex-tui-core = { path = "crates/cortex-tui-core" }
 cortex-tui-buffer = { path = "crates/cortex-tui-buffer" }

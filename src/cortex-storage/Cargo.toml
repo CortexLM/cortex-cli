@@ -5,6 +5,9 @@ edition = "2021"
 description = "Centralized storage for Cortex - OS-aware paths and session persistence"
 license = "MIT"
 
+[lints]
+workspace = true
+
 [dependencies]
 # Path detection
 dirs = "5"

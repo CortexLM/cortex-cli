@@ -13,6 +13,9 @@ path = "src/main.rs"
 name = "cortex_linux_sandbox"
 path = "src/lib.rs"
 
+[lints]
+workspace = true
+
 [dependencies]
 # CLI parsing
 clap = { version = "4", features = ["derive"] }

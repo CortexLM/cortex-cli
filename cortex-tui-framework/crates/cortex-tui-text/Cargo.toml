@@ -5,6 +5,9 @@ edition = "2021"
 license = "MIT"
 description = "Text rendering and Unicode handling for Cortex TUI"
 
+[lints]
+workspace = true
+
 [dependencies]
 unicode-width = { workspace = true }
 unicode-segmentation = { workspace = true }

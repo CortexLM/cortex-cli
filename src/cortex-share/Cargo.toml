@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2021"
 description = "Session sharing functionality for Cortex CLI"
 
+[lints]
+workspace = true
+
 [dependencies]
 cortex-common = { path = "../cortex-common" }
 tokio = { workspace = true }

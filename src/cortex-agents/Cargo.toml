@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2021"
 description = "Multi-agent system for Cortex CLI"
 
+[lints]
+workspace = true
+
 [dependencies]
 tokio = { workspace = true }
 serde = { version = "1", features = ["derive"] }

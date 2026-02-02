@@ -9,6 +9,9 @@ description = "Auto-update system for Cortex CLI"
 name = "cortex_update"
 path = "src/lib.rs"
 
+[lints]
+workspace = true
+
 [dependencies]
 # Internal
 cortex-engine = { workspace = true }

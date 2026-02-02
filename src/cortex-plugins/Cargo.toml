@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 description = "Complete WASM-based plugin system for Cortex CLI"
 
+[lints]
+workspace = true
+
 [dependencies]
 # Async runtime
 tokio = { workspace = true }

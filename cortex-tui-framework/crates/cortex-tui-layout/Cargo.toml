@@ -5,6 +5,9 @@ edition = "2021"
 license = "MIT"
 description = "Flexbox layout engine for Cortex TUI"
 
+[lints]
+workspace = true
+
 [dependencies]
 taffy = { workspace = true }
 slotmap = { workspace = true }

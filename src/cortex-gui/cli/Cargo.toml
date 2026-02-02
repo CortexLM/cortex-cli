@@ -11,6 +11,9 @@ edition = "2021"
 name = "cortex"
 path = "src/main.rs"
 
+[lints]
+workspace = true
+
 [dependencies]
 # CLI argument parsing
 clap = { version = "4", features = ["derive", "wrap_help", "string"] }

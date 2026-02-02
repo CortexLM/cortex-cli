@@ -12,6 +12,9 @@ cast_lossless = "allow"
 float_cmp = "allow"
 missing_errors_doc = "allow"
 uninlined_format_args = "allow"
+# Include workspace-level lint allows
+unnecessary_sort_by = "allow"
+iter_without_into_iter = "allow"
 
 [dependencies]
 bitflags = { workspace = true }

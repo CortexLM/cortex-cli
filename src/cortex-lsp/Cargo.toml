@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2021"
 description = "LSP (Language Server Protocol) support for Cortex CLI"
 
+[lints]
+workspace = true
+
 [dependencies]
 # Internal
 
