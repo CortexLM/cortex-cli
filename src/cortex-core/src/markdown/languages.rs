@@ -6,8 +6,8 @@
 //! - A global default highlighter singleton
 //! - Helper functions for language detection
 
-use once_cell::sync::Lazy;
 use cortex_tui_syntax::{Highlighter, LanguageConfig};
+use once_cell::sync::Lazy;
 use std::sync::Arc;
 
 // ============================================================================

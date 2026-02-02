@@ -356,7 +356,7 @@ impl AppRunner {
 
         // Check if user is authenticated (OAuth/API key login) or has API keys configured
         // This is a fast local check - no network calls
-        let mut auth_status = match load_auth(&cortex_home, CredentialsStoreMode::default()) {
+        let auth_status = match load_auth(&cortex_home, CredentialsStoreMode::default()) {
             Ok(Some(auth)) if !auth.is_expired() => {
                 tracing::info!("User authenticated via {}", auth.mode);
                 AuthStatus::Authenticated
@@ -415,7 +415,7 @@ impl AppRunner {
                     } else {
                         tracing::warn!("Login succeeded but could not load token from keyring");
                     }
-                    auth_status = AuthStatus::Authenticated;
+                    let _auth_status = AuthStatus::Authenticated;
                 }
                 LoginResult::ContinueWithApiKey => {
                     // Show API key setup instructions and exit

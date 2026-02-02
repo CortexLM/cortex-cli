@@ -6,7 +6,7 @@ mod tests {
     use ratatui::layout::Rect;
     use ratatui::widgets::Widget;
 
-    use crate::widgets::help_browser::content::{get_help_sections, HelpContent, HelpSection};
+    use crate::widgets::help_browser::content::{HelpContent, HelpSection, get_help_sections};
     use crate::widgets::help_browser::render::HelpBrowser;
     use crate::widgets::help_browser::state::{HelpBrowserState, HelpFocus};
     use crate::widgets::help_browser::utils::wrap_text;

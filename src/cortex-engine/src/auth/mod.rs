@@ -36,7 +36,6 @@ const KEYRING_OAUTH_ACCOUNT: &str = "oauth-tokens";
 #[cfg(test)]
 mod tests {
     use super::*;
-    use secrecy::ExposeSecret;
 
     #[test]
     fn test_api_key_credential() {

@@ -183,12 +183,10 @@ async fn run_init(init_cli: InitCommand) -> Result<()> {
 /// Handle login command.
 async fn handle_login(login_cli: LoginCommand) -> Result<()> {
     match login_cli.action {
-        Some(LoginSubcommand::Status) => {
-            run_login_status(login_cli.config_overrides).await;
-        }
+        Some(LoginSubcommand::Status) => run_login_status(login_cli.config_overrides).await,
         None => {
             if let Some(token) = login_cli.token {
-                run_login_with_api_key(login_cli.config_overrides, token).await;
+                run_login_with_api_key(login_cli.config_overrides, token).await
             } else if login_cli.use_sso {
                 eprintln!("Starting enterprise SSO authentication...");
                 run_login_with_device_code(
@@ -196,28 +194,27 @@ async fn handle_login(login_cli: LoginCommand) -> Result<()> {
                     login_cli.issuer_base_url,
                     login_cli.client_id,
                 )
-                .await;
+                .await
             } else if login_cli.use_device_code {
                 run_login_with_device_code(
                     login_cli.config_overrides,
                     login_cli.issuer_base_url,
                     login_cli.client_id,
                 )
-                .await;
+                .await
             } else if login_cli.with_api_key {
                 let api_key = read_api_key_from_stdin();
-                run_login_with_api_key(login_cli.config_overrides, api_key).await;
+                run_login_with_api_key(login_cli.config_overrides, api_key).await
             } else {
                 run_login_with_device_code(
                     login_cli.config_overrides,
                     login_cli.issuer_base_url,
                     login_cli.client_id,
                 )
-                .await;
+                .await
             }
         }
     }
-    Ok(())
 }
 
 /// Handle logout command.
@@ -226,8 +223,7 @@ async fn handle_logout(logout_cli: LogoutCommand) -> Result<()> {
     if logout_cli.all {
         eprintln!("Logging out from all accounts...");
     }
-    run_logout(logout_cli.config_overrides, skip_confirmation).await;
-    Ok(())
+    run_logout(logout_cli.config_overrides, skip_confirmation).await
 }
 
 /// Handle completion command.

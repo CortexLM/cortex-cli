@@ -28,7 +28,7 @@ mod tests;
 mod utils;
 
 // Re-export all public types for backwards compatibility
-pub use content::{get_help_sections, HelpContent, HelpSection};
+pub use content::{HelpContent, HelpSection, get_help_sections};
 pub use render::HelpBrowser;
 pub use state::{HelpBrowserState, HelpFocus};
 pub use utils::wrap_text;

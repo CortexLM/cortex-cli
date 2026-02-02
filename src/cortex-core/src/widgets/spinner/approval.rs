@@ -1,6 +1,6 @@
 //! Approval indicator for awaiting user confirmation.
 
-use crate::animation::{interpolate_color, Pulse, Spinner};
+use crate::animation::{Pulse, Spinner, interpolate_color};
 use crate::style::{CYAN_PRIMARY, ELECTRIC_BLUE, TEXT};
 use ratatui::prelude::*;
 use ratatui::widgets::Widget;

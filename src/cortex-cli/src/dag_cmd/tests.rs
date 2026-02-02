@@ -81,8 +81,8 @@ fn test_dag_creation_with_cycle_detection() {
 #[tokio::test]
 async fn test_task_executor() {
     let executor = TaskExecutor::new(30, false);
-    let task = Task::new("test", "Test task")
-        .with_metadata("command", serde_json::json!("echo hello"));
+    let task =
+        Task::new("test", "Test task").with_metadata("command", serde_json::json!("echo hello"));
 
     // Note: This test requires a running shell
     let mut task_with_id = task;

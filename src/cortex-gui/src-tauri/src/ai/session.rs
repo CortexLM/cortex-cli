@@ -7,12 +7,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-use chrono;
 use cortex_engine::{Config as CoreConfig, Session, SessionHandle};
 use cortex_protocol::{
     AskForApproval, ConversationId, Event, EventMsg, Op, ReviewDecision, Submission, UserInput,
 };
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter};
 use tokio::sync::RwLock;
 use tracing::{debug, error, info, warn};
 use uuid::Uuid;

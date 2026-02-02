@@ -2,8 +2,8 @@
 
 use serde_json::{Value, json};
 
-use super::types::PluginTool;
 use super::ToolRegistry;
+use super::types::PluginTool;
 use crate::error::Result;
 use crate::tools::spec::{ToolDefinition, ToolResult};
 

@@ -139,7 +139,9 @@ impl McpRegistryClient {
         cache_ttl: Duration,
         cache_dir: Option<PathBuf>,
     ) -> Result<Self> {
-        let http_client = create_default_client().map_err(|e| anyhow::anyhow!(e)).context("Failed to create HTTP client")?;
+        let http_client = create_default_client()
+            .map_err(|e| anyhow::anyhow!(e))
+            .context("Failed to create HTTP client")?;
 
         Ok(Self {
             http_client,
@@ -306,7 +308,9 @@ impl McpRegistryClient {
             .filter(|s| {
                 s.name.to_lowercase().contains(&query_lower)
                     || s.description.to_lowercase().contains(&query_lower)
-                    || s.tags.iter().any(|t| t.to_lowercase().contains(&query_lower))
+                    || s.tags
+                        .iter()
+                        .any(|t| t.to_lowercase().contains(&query_lower))
                     || s.category
                         .as_ref()
                         .map(|c| c.to_lowercase().contains(&query_lower))
@@ -385,7 +389,11 @@ impl McpRegistryClient {
                 vendor: Some("Anthropic".to_string()),
                 homepage: Some("https://github.com/modelcontextprotocol/servers".to_string()),
                 category: Some("database".to_string()),
-                tags: vec!["database".to_string(), "sql".to_string(), "postgres".to_string()],
+                tags: vec![
+                    "database".to_string(),
+                    "sql".to_string(),
+                    "postgres".to_string(),
+                ],
                 install: RegistryInstallConfig {
                     stdio: Some(StdioConfig {
                         command: "npx".to_string(),
@@ -404,7 +412,11 @@ impl McpRegistryClient {
                 vendor: Some("Anthropic".to_string()),
                 homepage: Some("https://github.com/modelcontextprotocol/servers".to_string()),
                 category: Some("database".to_string()),
-                tags: vec!["database".to_string(), "sql".to_string(), "sqlite".to_string()],
+                tags: vec![
+                    "database".to_string(),
+                    "sql".to_string(),
+                    "sqlite".to_string(),
+                ],
                 install: RegistryInstallConfig {
                     stdio: Some(StdioConfig {
                         command: "npx".to_string(),

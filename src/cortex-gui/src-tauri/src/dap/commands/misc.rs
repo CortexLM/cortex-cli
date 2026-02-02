@@ -6,7 +6,7 @@
 use tauri::State;
 
 use super::super::protocol::{
-    CompletionItem, ExceptionInfoResponse, Module, ModulesResponse, Source, SourceResponse,
+    CompletionItem, ExceptionInfoResponse, ModulesResponse, Source, SourceResponse,
 };
 use super::state::DebuggerState;
 

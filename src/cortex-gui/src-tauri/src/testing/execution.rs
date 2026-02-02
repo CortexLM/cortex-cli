@@ -2,11 +2,9 @@
 
 use std::path::PathBuf;
 use std::process::Stdio;
-use tokio::io::{AsyncBufReadExt, BufReader};
 use tauri::{AppHandle, Emitter, Manager};
+use tokio::io::{AsyncBufReadExt, BufReader};
 use uuid::Uuid;
-
-use super::types::TestFramework;
 
 /// Run tests with the specified framework
 #[tauri::command]

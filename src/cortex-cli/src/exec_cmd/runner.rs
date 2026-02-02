@@ -9,7 +9,7 @@ use anyhow::{Context, Result, bail};
 use cortex_common::resolve_model_alias;
 use cortex_engine::Session;
 use cortex_protocol::{
-    ConversationId, Event, EventMsg, Op, SandboxPolicy, Submission, UserInput, AskForApproval,
+    AskForApproval, ConversationId, Event, EventMsg, Op, SandboxPolicy, Submission, UserInput,
 };
 
 use super::autonomy::AutonomyLevel;
@@ -18,7 +18,7 @@ use super::helpers::{
     collect_files_by_pattern, ensure_utf8_locale, fetch_url_content, get_git_diff, read_clipboard,
     validate_path_environment,
 };
-use super::jsonrpc::{event_to_jsonrpc, JsonRpcRequest, JsonRpcResponse};
+use super::jsonrpc::{JsonRpcRequest, JsonRpcResponse, event_to_jsonrpc};
 use super::output::{ExecInputFormat, ExecOutputFormat};
 
 impl ExecCli {

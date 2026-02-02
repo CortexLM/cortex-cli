@@ -40,7 +40,9 @@ mod server;
 pub use handlers::{AsyncToolHandler, FnToolHandler, ToolHandler};
 
 // Provider types
-pub use providers::{PromptProvider, ResourceProvider, StaticPromptProvider, StaticResourceProvider};
+pub use providers::{
+    PromptProvider, ResourceProvider, StaticPromptProvider, StaticResourceProvider,
+};
 
 // Server types
 pub use server::{McpServer, ServerState};

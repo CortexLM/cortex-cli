@@ -1,7 +1,6 @@
 //! File command handler.
 
 use anyhow::Result;
-use std::path::PathBuf;
 
 use crate::debug_cmd::commands::FileArgs;
 use crate::debug_cmd::types::{FileDebugOutput, FileMetadata};

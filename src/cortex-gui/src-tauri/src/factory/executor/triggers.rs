@@ -5,8 +5,8 @@
 
 use crate::factory::types::{ExecutionState, TriggerType, WorkflowNode};
 
-use super::helpers::now_ms;
 use super::WorkflowExecutor;
+use super::helpers::now_ms;
 
 impl WorkflowExecutor {
     /// Execute a trigger node

@@ -231,7 +231,11 @@ pub fn find_best_match_range(
 }
 
 /// Finds a match using surrounding context lines.
-pub fn find_context_match(content: &str, search: &str, context_lines: usize) -> Option<Range<usize>> {
+pub fn find_context_match(
+    content: &str,
+    search: &str,
+    context_lines: usize,
+) -> Option<Range<usize>> {
     let content_lines: Vec<&str> = content.lines().collect();
     let search_lines: Vec<&str> = search.lines().collect();
 

@@ -235,7 +235,7 @@ impl McpManagerModal {
     /// Render the choose transport view (Step 2)
     pub(crate) fn render_choose_transport(&self, area: Rect, buf: &mut Buffer) {
         if let McpMode::ChooseTransport {
-            source: _,
+            _source: _,
             selected,
         } = self.mode
         {
@@ -508,7 +508,7 @@ impl McpManagerModal {
             selected,
             ref search_query,
             ref entries,
-            load_state: _,
+            _load_state: _,
         } = self.mode
         {
             Clear.render(area, buf);
@@ -559,7 +559,9 @@ impl McpManagerModal {
                     .filter(|e| {
                         e.name.to_lowercase().contains(&query_lower)
                             || e.description.to_lowercase().contains(&query_lower)
-                            || e.tags.iter().any(|t| t.to_lowercase().contains(&query_lower))
+                            || e.tags
+                                .iter()
+                                .any(|t| t.to_lowercase().contains(&query_lower))
                             || e.category
                                 .as_ref()
                                 .map(|c| c.to_lowercase().contains(&query_lower))
@@ -611,11 +613,19 @@ impl McpManagerModal {
                 if desc_start_x < list_area.x + list_area.width {
                     let max_desc_len = (list_area.x + list_area.width - desc_start_x) as usize;
                     let truncated_desc = if entry.description.len() > max_desc_len {
-                        format!("{}...", &entry.description[..max_desc_len.saturating_sub(3)])
+                        format!(
+                            "{}...",
+                            &entry.description[..max_desc_len.saturating_sub(3)]
+                        )
                     } else {
                         entry.description.clone()
                     };
-                    buf.set_string(desc_start_x, y, &truncated_desc, Style::default().fg(TEXT_DIM));
+                    buf.set_string(
+                        desc_start_x,
+                        y,
+                        &truncated_desc,
+                        Style::default().fg(TEXT_DIM),
+                    );
                 }
             }
 

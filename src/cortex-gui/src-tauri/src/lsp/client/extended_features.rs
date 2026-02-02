@@ -328,11 +328,7 @@ impl LspClient {
     }
 
     /// Request inlay hints
-    pub async fn inlay_hints(
-        &self,
-        uri: &str,
-        range: Range,
-    ) -> Result<Vec<commands::InlayHint>> {
+    pub async fn inlay_hints(&self, uri: &str, range: Range) -> Result<Vec<commands::InlayHint>> {
         let lsp_params = json!({
             "textDocument": { "uri": uri },
             "range": {

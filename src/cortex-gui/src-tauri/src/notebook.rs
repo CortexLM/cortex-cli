@@ -4,11 +4,10 @@
 //! The commands bridge to the existing REPL kernel infrastructure.
 
 use crate::repl::{KernelEvent, KernelInfo, KernelManager};
-use serde::{Deserialize, Serialize};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, command};
 use tokio::sync::mpsc;
-use tracing::{info, warn};
+use tracing::info;
 
 /// Notebook-specific kernel state
 pub struct NotebookKernelState {

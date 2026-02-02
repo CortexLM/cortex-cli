@@ -5,9 +5,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use crate::Result;
-use super::types::{HookPriority, HookResult};
 use super::prompt_hooks::ContextDocument;
+use super::types::{HookPriority, HookResult};
+use crate::Result;
 
 /// Input for workspace.changed hook.
 #[derive(Debug, Clone, Serialize, Deserialize)]

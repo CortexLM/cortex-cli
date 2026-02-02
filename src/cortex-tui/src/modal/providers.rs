@@ -84,7 +84,7 @@ pub struct ProvidersModal {
     /// Selection list widget.
     list: SelectionList,
     /// Currently active provider ID.
-    current_provider: Option<String>,
+    _current_provider: Option<String>,
 }
 
 impl ProvidersModal {
@@ -124,7 +124,7 @@ impl ProvidersModal {
         Self {
             providers,
             list,
-            current_provider,
+            _current_provider: current_provider,
         }
     }
 

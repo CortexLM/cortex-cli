@@ -56,8 +56,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewWindow, WindowEvent};
-use tauri_plugin_shell::ShellExt;
-use tauri_plugin_shell::process::{CommandChild, CommandEvent};
+use tauri_plugin_shell::process::CommandChild;
 use tokio::sync::mpsc;
 use tracing::{error, info, warn};
 
@@ -142,7 +141,7 @@ use remote::RemoteManager;
 use repl::{KernelEvent, KernelInfo, KernelManager, KernelSpec};
 use toolchain::ToolchainState;
 
-const MAX_LOG_ENTRIES: usize = 500;
+const _MAX_LOG_ENTRIES: usize = 500;
 
 /// Lazy initialization wrapper for heavy state managers.
 /// Uses `OnceLock` to defer initialization until first access.
@@ -759,11 +758,11 @@ pub fn run() {
             toolchain::commands::toolchain_clear_cache,
             toolchain::commands::toolchain_get_env_for_project,
             // Formatter commands
-            formatter::formatter_format,
-            formatter::formatter_format_with,
-            formatter::formatter_detect_config,
-            formatter::formatter_check_available,
-            formatter::formatter_get_parser,
+            formatter::commands::formatter_format,
+            formatter::commands::formatter_format_with,
+            formatter::commands::formatter_detect_config,
+            formatter::commands::formatter_check_available,
+            formatter::commands::formatter_get_parser,
             // Language selector commands
             language_selector::language_detect_from_path,
             language_selector::language_detect_with_confidence,
@@ -965,17 +964,17 @@ pub fn run() {
             ssh_terminal::ssh_exec,
             ssh_terminal::ssh_close_all,
             // Settings commands
-            settings::settings_load,
-            settings::settings_save,
-            settings::settings_get,
-            settings::settings_update,
-            settings::settings_reset,
-            settings::settings_reset_section,
-            settings::settings_get_path,
-            settings::settings_export,
-            settings::settings_import,
-            settings::settings_get_extension,
-            settings::settings_set_extension,
+            settings::commands::settings_load,
+            settings::commands::settings_save,
+            settings::commands::settings_get,
+            settings::commands::settings_update,
+            settings::commands::settings_reset,
+            settings::commands::settings_reset_section,
+            settings::commands::settings_get_path,
+            settings::commands::settings_export,
+            settings::commands::settings_import,
+            settings::commands::settings_get_extension,
+            settings::commands::settings_set_extension,
             // File System commands
             fs::fs_read_file,
             fs::fs_read_file_binary,
@@ -1267,8 +1266,8 @@ pub fn run() {
             extensions::vscode::vscode_execute_command,
             extensions::vscode::vscode_get_command_palette_items,
             // Profile management commands
-            settings::profiles_save,
-            settings::profiles_load,
+            settings::profiles::profiles_save,
+            settings::profiles::profiles_load,
             // Remote port forwarding commands
             remote::commands::remote_forward_port,
             remote::commands::remote_stop_forward,

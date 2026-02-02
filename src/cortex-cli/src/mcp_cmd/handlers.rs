@@ -10,12 +10,12 @@ use std::io::{self, BufRead, Write};
 use super::auth::{get_auth_status_for_display, remove_auth_silent};
 use super::config::{get_mcp_server, get_mcp_servers};
 use super::types::{
-    AddArgs, AddMcpSseArgs, AddMcpStreamableHttpArgs, AddMcpTransportArgs, DisableArgs,
-    EnableArgs, GetArgs, ListArgs, RemoveArgs, RenameArgs,
+    AddArgs, AddMcpSseArgs, AddMcpStreamableHttpArgs, AddMcpTransportArgs, DisableArgs, EnableArgs,
+    GetArgs, ListArgs, RemoveArgs, RenameArgs,
 };
 use super::validation::{
-    validate_bearer_token_env_var, validate_command_args, validate_env_var_name,
-    validate_env_var_value, validate_server_name, validate_url, validate_url_internal, MAX_ENV_VARS,
+    MAX_ENV_VARS, validate_bearer_token_env_var, validate_command_args, validate_env_var_name,
+    validate_env_var_value, validate_server_name, validate_url, validate_url_internal,
 };
 
 /// Run the list command.

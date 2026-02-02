@@ -4,7 +4,6 @@
 //! listing, and tree traversal with parallel processing.
 
 use futures::stream::{FuturesUnordered, StreamExt};
-use parking_lot::Mutex;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::{AppHandle, Manager};
@@ -15,9 +14,11 @@ use tracing::{info, warn};
 
 use crate::fs::security::{validate_path_for_delete, validate_path_for_write};
 use crate::fs::types::{
-    CortexProject, DirectoryCache, FileEntry, FileMetadata, IoSemaphore, BATCH_SIZE,
+    BATCH_SIZE, CortexProject, DirectoryCache, FileEntry, FileMetadata, IoSemaphore,
 };
-use crate::fs::utils::{get_extension, is_hidden, parallel_sort_entries, should_ignore, system_time_to_unix};
+use crate::fs::utils::{
+    get_extension, is_hidden, parallel_sort_entries, should_ignore, system_time_to_unix,
+};
 
 // ============================================================================
 // Directory Create/Delete Operations

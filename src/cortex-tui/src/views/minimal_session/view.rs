@@ -4,7 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use ratatui::style::{Color, Modifier, Style};
+use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Widget};
 
@@ -17,8 +17,8 @@ use crate::widgets::{HintContext, KeyHints, StatusIndicator};
 
 use super::layout::LayoutManager;
 use super::rendering::{
-    generate_message_lines, generate_welcome_lines, render_message, render_motd, render_scrollbar,
-    render_scroll_to_bottom_hint, render_subagent, render_tool_call,
+    _render_motd, generate_message_lines, generate_welcome_lines, render_message,
+    render_scroll_to_bottom_hint, render_scrollbar, render_subagent, render_tool_call,
 };
 
 // Re-export for convenience
@@ -62,7 +62,7 @@ impl<'a> MinimalSessionView<'a> {
     }
 
     /// Renders a single tool call with status indicator
-    fn render_tool_call(
+    fn _render_tool_call(
         &self,
         call: &crate::views::tool_call::ToolCallDisplay,
         width: u16,
@@ -71,7 +71,7 @@ impl<'a> MinimalSessionView<'a> {
     }
 
     /// Renders a subagent task with todos in Factory-style format
-    fn render_subagent(
+    fn _render_subagent(
         &self,
         task: &crate::app::SubagentTaskDisplay,
         width: u16,
@@ -80,7 +80,7 @@ impl<'a> MinimalSessionView<'a> {
     }
 
     /// Renders the chat area with welcome cards as part of scrollable content.
-    fn render_chat_with_welcome(&self, area: Rect, buf: &mut Buffer) {
+    fn _render_chat_with_welcome(&self, area: Rect, buf: &mut Buffer) {
         if area.is_empty() {
             return;
         }
@@ -100,7 +100,7 @@ impl<'a> MinimalSessionView<'a> {
                 area.width,
                 welcome_height.min(area.height.saturating_sub(1)),
             );
-            render_motd(welcome_area, buf, &self.colors, self.app_state);
+            _render_motd(welcome_area, buf, &self.colors, self.app_state);
             return;
         }
 
@@ -110,7 +110,7 @@ impl<'a> MinimalSessionView<'a> {
         // If scrolled past welcome cards, only show messages
         if scroll_offset > 0 {
             // Render only messages (welcome cards scrolled out of view)
-            self.render_messages_only(area, buf);
+            self._render_messages_only(area, buf);
         } else {
             // Show welcome cards at top, messages below
             let welcome_area = Rect::new(
@@ -119,7 +119,7 @@ impl<'a> MinimalSessionView<'a> {
                 area.width,
                 welcome_height.min(area.height.saturating_sub(1)),
             );
-            render_motd(welcome_area, buf, &self.colors, self.app_state);
+            _render_motd(welcome_area, buf, &self.colors, self.app_state);
 
             // Render messages below welcome cards
             let messages_y = area.y + 1 + welcome_height + 1; // 1 margin + welcome + 1 gap
@@ -130,7 +130,7 @@ impl<'a> MinimalSessionView<'a> {
                     area.width,
                     area.height.saturating_sub(welcome_height + 2),
                 );
-                self.render_messages_only(messages_area, buf);
+                self._render_messages_only(messages_area, buf);
             }
         }
     }
@@ -206,22 +206,22 @@ impl<'a> MinimalSessionView<'a> {
     }
 
     /// Generates welcome card as styled lines using TUI components.
-    fn generate_welcome_lines(&self, width: u16) -> Vec<Line<'static>> {
+    fn _generate_welcome_lines(&self, width: u16) -> Vec<Line<'static>> {
         generate_welcome_lines(width, &self.colors, self.app_state)
     }
 
     /// Generates message lines for scrollable content.
-    fn generate_message_lines(&self, width: u16) -> Vec<Line<'static>> {
+    fn _generate_message_lines(&self, width: u16) -> Vec<Line<'static>> {
         generate_message_lines(width, &self.colors, self.app_state)
     }
 
     /// Renders only the chat messages (no welcome cards) - legacy function for compatibility.
-    fn render_messages_only(&self, area: Rect, buf: &mut Buffer) {
+    fn _render_messages_only(&self, area: Rect, buf: &mut Buffer) {
         if area.is_empty() || area.height == 0 {
             return;
         }
 
-        let all_lines = self.generate_message_lines(area.width);
+        let all_lines = self._generate_message_lines(area.width);
         let total_lines = all_lines.len();
         let visible_lines = area.height as usize;
 
@@ -271,16 +271,16 @@ impl<'a> MinimalSessionView<'a> {
         let dim_style = Style::default().fg(self.colors.text_dim);
 
         // Draw top border
-        buf.get_mut(area.x, area.y)
-            .set_char(border::TOP_LEFT)
-            .set_style(dim_style);
-        buf.get_mut(area.right() - 1, area.y)
-            .set_char(border::TOP_RIGHT)
-            .set_style(dim_style);
+        if let Some(cell) = buf.cell_mut((area.x, area.y)) {
+            cell.set_char(border::TOP_LEFT).set_style(dim_style);
+        }
+        if let Some(cell) = buf.cell_mut((area.right() - 1, area.y)) {
+            cell.set_char(border::TOP_RIGHT).set_style(dim_style);
+        }
         for x in (area.x + 1)..(area.right() - 1) {
-            buf.get_mut(x, area.y)
-                .set_char(border::HORIZONTAL)
-                .set_style(dim_style);
+            if let Some(cell) = buf.cell_mut((x, area.y)) {
+                cell.set_char(border::HORIZONTAL).set_style(dim_style);
+            }
         }
 
         // Show queue indicator if there are pending messages
@@ -299,25 +299,25 @@ impl<'a> MinimalSessionView<'a> {
         }
 
         // Draw bottom border
-        buf.get_mut(area.x, area.bottom() - 1)
-            .set_char(border::BOTTOM_LEFT)
-            .set_style(dim_style);
-        buf.get_mut(area.right() - 1, area.bottom() - 1)
-            .set_char(border::BOTTOM_RIGHT)
-            .set_style(dim_style);
+        if let Some(cell) = buf.cell_mut((area.x, area.bottom() - 1)) {
+            cell.set_char(border::BOTTOM_LEFT).set_style(dim_style);
+        }
+        if let Some(cell) = buf.cell_mut((area.right() - 1, area.bottom() - 1)) {
+            cell.set_char(border::BOTTOM_RIGHT).set_style(dim_style);
+        }
         for x in (area.x + 1)..(area.right() - 1) {
-            buf.get_mut(x, area.bottom() - 1)
-                .set_char(border::HORIZONTAL)
-                .set_style(dim_style);
+            if let Some(cell) = buf.cell_mut((x, area.bottom() - 1)) {
+                cell.set_char(border::HORIZONTAL).set_style(dim_style);
+            }
         }
 
         // Draw side borders
-        buf.get_mut(area.x, area.y + 1)
-            .set_char(border::VERTICAL)
-            .set_style(dim_style);
-        buf.get_mut(area.right() - 1, area.y + 1)
-            .set_char(border::VERTICAL)
-            .set_style(dim_style);
+        if let Some(cell) = buf.cell_mut((area.x, area.y + 1)) {
+            cell.set_char(border::VERTICAL).set_style(dim_style);
+        }
+        if let Some(cell) = buf.cell_mut((area.right() - 1, area.y + 1)) {
+            cell.set_char(border::VERTICAL).set_style(dim_style);
+        }
 
         // Get input text from app_state
         let input_text = self.app_state.input.text();
@@ -451,37 +451,41 @@ impl<'a> MinimalSessionView<'a> {
         let actual_height = item_count + 2; // items + top/bottom border
 
         // Draw top border with rounded corners
-        buf.get_mut(area.x, area.y)
-            .set_char('╭')
-            .set_style(border_style);
-        buf.get_mut(area.right() - 1, area.y)
-            .set_char('╮')
-            .set_style(border_style);
+        if let Some(cell) = buf.cell_mut((area.x, area.y)) {
+            cell.set_char('╭').set_style(border_style);
+        }
+        if let Some(cell) = buf.cell_mut((area.right() - 1, area.y)) {
+            cell.set_char('╮').set_style(border_style);
+        }
         for x in (area.x + 1)..(area.right() - 1) {
-            buf.get_mut(x, area.y).set_char('─').set_style(border_style);
+            if let Some(cell) = buf.cell_mut((x, area.y)) {
+                cell.set_char('─').set_style(border_style);
+            }
         }
 
         // Draw side borders (only for actual content height)
         for y in (area.y + 1)..(area.y + actual_height - 1) {
-            buf.get_mut(area.x, y).set_char('│').set_style(border_style);
-            buf.get_mut(area.right() - 1, y)
-                .set_char('│')
-                .set_style(border_style);
+            if let Some(cell) = buf.cell_mut((area.x, y)) {
+                cell.set_char('│').set_style(border_style);
+            }
+            if let Some(cell) = buf.cell_mut((area.right() - 1, y)) {
+                cell.set_char('│').set_style(border_style);
+            }
         }
 
         // Draw bottom border at actual content height (not at area.bottom)
         let bottom_y = area.y + actual_height - 1;
         if bottom_y > area.y {
-            buf.get_mut(area.x, bottom_y)
-                .set_char('╰')
-                .set_style(border_style);
-            buf.get_mut(area.right() - 1, bottom_y)
-                .set_char('╯')
-                .set_style(border_style);
+            if let Some(cell) = buf.cell_mut((area.x, bottom_y)) {
+                cell.set_char('╰').set_style(border_style);
+            }
+            if let Some(cell) = buf.cell_mut((area.right() - 1, bottom_y)) {
+                cell.set_char('╯').set_style(border_style);
+            }
             for x in (area.x + 1)..(area.right() - 1) {
-                buf.get_mut(x, bottom_y)
-                    .set_char('─')
-                    .set_style(border_style);
+                if let Some(cell) = buf.cell_mut((x, bottom_y)) {
+                    cell.set_char('─').set_style(border_style);
+                }
             }
         }
 
@@ -510,9 +514,10 @@ impl<'a> MinimalSessionView<'a> {
             // Icon
             let mut x = inner_x;
             if item.icon != '\0' {
-                buf.get_mut(x, y)
-                    .set_char(item.icon)
-                    .set_style(Style::default().fg(accent));
+                if let Some(cell) = buf.cell_mut((x, y)) {
+                    cell.set_char(item.icon)
+                        .set_style(Style::default().fg(accent));
+                }
                 x += 2;
             }
 
@@ -526,7 +531,9 @@ impl<'a> MinimalSessionView<'a> {
                 if x >= area.right() - 2 {
                     break;
                 }
-                buf.get_mut(x, y).set_char(ch).set_style(label_style);
+                if let Some(cell) = buf.cell_mut((x, y)) {
+                    cell.set_char(ch).set_style(label_style);
+                }
                 x += 1;
             }
 
@@ -539,7 +546,9 @@ impl<'a> MinimalSessionView<'a> {
                     if x >= area.right() - 2 {
                         break;
                     }
-                    buf.get_mut(x, y).set_char(ch).set_style(desc_style);
+                    if let Some(cell) = buf.cell_mut((x, y)) {
+                        cell.set_char(ch).set_style(desc_style);
+                    }
                     x += 1;
                 }
             }

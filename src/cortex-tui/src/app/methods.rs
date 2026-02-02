@@ -7,9 +7,9 @@ use crate::views::tool_call::{ContentSegment, ToolResultDisplay, ToolStatus};
 
 use super::approval::ApprovalState;
 use super::session::ActiveModal;
-use super::subagent::SubagentTaskDisplay;
-use super::types::{ApprovalMode, AppView, FocusTarget, OperationMode};
 use super::state::AppState;
+use super::subagent::SubagentTaskDisplay;
+use super::types::{AppView, ApprovalMode, FocusTarget, OperationMode};
 
 // ============================================================================
 // APPSTATE METHODS - Approval

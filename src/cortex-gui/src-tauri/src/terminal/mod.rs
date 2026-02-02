@@ -28,18 +28,7 @@ mod state;
 mod types;
 
 // Re-export public types for external use
-pub use types::{
-    CreateTerminalOptions, PortProcess, TerminalInfo, TerminalOutput, TerminalStatus,
-    UpdateTerminalOptions,
-};
+pub use types::CreateTerminalOptions;
 
 // Re-export state
 pub use state::TerminalState;
-
-// Re-export all Tauri commands for the invoke_handler
-pub use commands::{
-    get_process_on_port, kill_process_on_port, list_listening_ports, path_exists,
-    terminal_ack, terminal_close, terminal_close_all, terminal_create, terminal_detect_shells,
-    terminal_get, terminal_get_default_shell, terminal_list, terminal_resize, terminal_send_eof,
-    terminal_send_interrupt, terminal_update, terminal_write,
-};

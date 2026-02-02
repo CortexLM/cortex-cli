@@ -60,7 +60,7 @@ impl Modal for McpManagerModal {
                 selected: _,
                 search_query,
                 entries: _,
-                load_state: _,
+                _load_state: _,
             } => {
                 search_query.push_str(text);
                 true
@@ -156,14 +156,14 @@ impl Modal for McpManagerModal {
             }
             McpMode::AddStdioServer { .. } => {
                 self.mode = McpMode::ChooseTransport {
-                    source: Source::Custom,
+                    _source: Source::Custom,
                     selected: 0,
                 };
                 CancelBehavior::Handled
             }
             McpMode::AddHttpServer { .. } => {
                 self.mode = McpMode::ChooseTransport {
-                    source: Source::Custom,
+                    _source: Source::Custom,
                     selected: 1,
                 };
                 CancelBehavior::Handled

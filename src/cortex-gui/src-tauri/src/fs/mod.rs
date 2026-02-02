@@ -33,12 +33,7 @@ pub mod watcher;
 pub mod workspace_edit;
 
 // Re-export types for public use
-pub use types::{
-    CortexProject, DirectoryCache, FileChangeEvent, FileEntry, FileMetadata, FileWatcherState,
-    IoSemaphore, ContentSearchResponse, SearchMatch, SearchResult, LineEnding,
-    TextEdit, TextEditPosition, TextEditRange,
-    BATCH_SIZE, CACHE_TTL_SECS, MAX_CACHE_ENTRIES, MAX_CONCURRENT_IO,
-};
+pub use types::{DirectoryCache, FileEntry, FileWatcherState, IoSemaphore};
 
 // Re-export everything from submodules for Tauri command registration
 // Note: Tauri's #[tauri::command] macro generates internal items that need to be accessible
@@ -126,7 +121,7 @@ mod tests {
     #[test]
     fn test_parallel_sort() {
         use utils::parallel_sort_entries;
-        
+
         let mut entries = vec![
             FileEntry {
                 name: "zebra.txt".to_string(),

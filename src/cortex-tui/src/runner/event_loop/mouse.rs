@@ -68,7 +68,11 @@ impl EventLoop {
                 self.render(terminal)?;
             }
 
-            MouseAction::Drag { start, current, button: _ } => {
+            MouseAction::Drag {
+                start,
+                current,
+                button: _,
+            } => {
                 // Start text selection from start position if not already started
                 let (sx, sy) = start;
                 let (cx, cy) = current;
@@ -518,7 +522,7 @@ impl EventLoop {
             .add_pending_tool_result(tool_call_id, "Questions".to_string(), output, true);
 
         if !self.app_state.streaming.is_streaming && self.app_state.has_pending_tool_results() {
-            self.continue_with_tool_results().await;
+            let _ = self.continue_with_tool_results().await;
         }
 
         Ok(())
@@ -547,7 +551,7 @@ impl EventLoop {
         );
 
         if !self.app_state.streaming.is_streaming && self.app_state.has_pending_tool_results() {
-            self.continue_with_tool_results().await;
+            let _ = self.continue_with_tool_results().await;
         }
 
         Ok(())

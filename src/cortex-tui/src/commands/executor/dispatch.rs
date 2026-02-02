@@ -101,7 +101,7 @@ impl CommandExecutor {
             "mcp" => self.cmd_mcp(cmd),
             "mcp-tools" | "tools" | "lt" => CommandResult::OpenModal(ModalType::McpManager),
             "mcp-auth" | "auth" => CommandResult::OpenModal(ModalType::McpManager),
-            "mcp-reload" | "reload" => CommandResult::OpenModal(ModalType::McpManager),
+            "mcp-reload" => CommandResult::OpenModal(ModalType::McpManager),
             "mcp-logs" => CommandResult::OpenModal(ModalType::McpManager),
 
             // ============ DEBUG ============

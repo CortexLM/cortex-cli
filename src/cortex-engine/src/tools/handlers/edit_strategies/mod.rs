@@ -38,4 +38,4 @@ pub use strategies::{
 pub use cascade::{CascadeReplacer, CascadeResult};
 
 // Re-export legacy compatibility types
-pub use legacy::{fuzzy_replace, FuzzyMatcher, MatchError, MatchResult, Strategy};
+pub use legacy::{FuzzyMatcher, MatchError, MatchResult, Strategy, fuzzy_replace};

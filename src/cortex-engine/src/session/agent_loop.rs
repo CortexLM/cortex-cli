@@ -15,11 +15,11 @@ use crate::client::{
     CompletionRequest, Message, ResponseEvent, ToolCall, ToolDefinition as ClientToolDefinition,
 };
 use crate::error::{CortexError, Result};
-use crate::tools::context::ToolOutputChunk;
 use crate::tools::ToolContext;
+use crate::tools::context::ToolOutputChunk;
 
-use super::types::PendingToolCall;
 use super::Session;
+use super::types::PendingToolCall;
 
 impl Session {
     /// Run the main session loop, processing submissions.

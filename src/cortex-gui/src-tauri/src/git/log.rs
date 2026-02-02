@@ -3,9 +3,9 @@
 use git2::BranchType;
 use std::collections::HashMap;
 
+use super::command::git_command_with_timeout;
 use super::helpers::find_repo;
 use super::types::{BranchComparison, GitCommit};
-use super::command::git_command_with_timeout;
 use std::path::Path;
 
 // ============================================================================

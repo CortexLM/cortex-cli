@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::RwLock;
 use tracing::info;
 
-use super::connection::{set_file_permissions, SshConnection};
+use super::connection::{SshConnection, set_file_permissions};
 use super::credentials::{SecureAuthCredentials, SecureSshCredentials};
 use super::error::RemoteError;
 use super::types::{

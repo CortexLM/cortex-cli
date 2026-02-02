@@ -8,8 +8,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-use super::secure_store::SecureApiKeyStore;
 use super::SETTINGS_VERSION;
+use super::secure_store::SecureApiKeyStore;
 
 /// Editor-related settings
 #[derive(Debug, Clone, Serialize, Deserialize)]

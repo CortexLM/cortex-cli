@@ -19,10 +19,8 @@ use uuid::Uuid;
 use super::constants::{DANGEROUS_ENV_VARS, OUTPUT_BUFFER_MAX_SIZE, PTY_READ_BUFFER_SIZE};
 use super::flow_control::{FlowController, OutputBatcher};
 use super::process::kill_process_tree;
-use super::shell_integration::{inject_shell_integration, SHELL_INTEGRATION_PWSH};
-use super::types::{
-    CreateTerminalOptions, TerminalInfo, TerminalStatus, UpdateTerminalOptions,
-};
+use super::shell_integration::{SHELL_INTEGRATION_PWSH, inject_shell_integration};
+use super::types::{CreateTerminalOptions, TerminalInfo, TerminalStatus, UpdateTerminalOptions};
 
 /// Terminal state stored in Tauri app state
 #[derive(Clone)]

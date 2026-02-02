@@ -13,10 +13,12 @@ use crate::question::{QuestionRequest, QuestionState};
 use crate::session::StoredToolCall;
 use crate::views::tool_call::ToolStatus;
 
-use cortex_engine::client::{CompletionRequest, Message, ResponseEvent, ToolDefinition as ClientToolDefinition};
+use cortex_engine::client::{
+    CompletionRequest, Message, ResponseEvent, ToolDefinition as ClientToolDefinition,
+};
 use cortex_engine::streaming::StreamEvent;
 
-use super::core::{simplify_error_message, EventLoop, PendingToolCall};
+use super::core::{EventLoop, PendingToolCall, simplify_error_message};
 
 impl EventLoop {
     /// Handles message submission using the new provider system.
@@ -415,10 +417,10 @@ impl EventLoop {
         if self.running_tool_tasks.is_empty() && self.running_subagents.is_empty() {
             if self.app_state.has_pending_tool_results() {
                 tracing::info!("Calling continue_with_tool_results from StreamEvent::Done");
-                self.continue_with_tool_results().await;
+                let _ = self.continue_with_tool_results().await;
             } else if self.app_state.has_queued_messages() {
                 tracing::info!("Processing message queue");
-                self.process_message_queue().await;
+                let _ = self.process_message_queue().await;
             } else {
                 // No more work to do - full reset the prompt timer
                 tracing::info!("Conversation turn complete, full resetting streaming state");
@@ -488,7 +490,7 @@ impl EventLoop {
         self.streaming_task = None;
 
         // Even on error, check for queued messages
-        self.process_message_queue().await;
+        let _ = self.process_message_queue().await;
     }
 
     /// Handle tool call from stream

@@ -392,7 +392,7 @@ impl EventLoop {
     }
 
     /// Save provider API key to config
-    pub(super) fn save_provider_api_key(
+    pub(super) fn _save_provider_api_key(
         &self,
         provider: &str,
         api_key: &str,
@@ -460,7 +460,7 @@ impl EventLoop {
     }
 
     /// Remove MCP server from storage
-    pub(super) fn remove_mcp_server(&self, name: &str) -> anyhow::Result<()> {
+    pub(super) fn _remove_mcp_server(&self, name: &str) -> anyhow::Result<()> {
         let storage = crate::mcp_storage::McpStorage::new()?;
         storage.remove_server(name)?;
         Ok(())

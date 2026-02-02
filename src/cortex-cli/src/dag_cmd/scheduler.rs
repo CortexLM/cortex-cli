@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::{Mutex, RwLock, Semaphore};
 
-use crate::styled_output::{print_error, print_success, print_info};
+use crate::styled_output::{print_error, print_info, print_success};
 
 use super::executor::TaskExecutor;
 use super::types::{DagExecutionStats, FailureMode, TaskExecutionResult};

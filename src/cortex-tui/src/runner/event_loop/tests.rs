@@ -2,7 +2,7 @@
 
 #[cfg(test)]
 mod tests {
-    use crate::actions::{ActionContext, ActionMapper};
+    use crate::actions::ActionContext;
     use crate::app::{AppState, ApprovalMode, ApprovalState, FocusTarget};
     use crate::runner::event_loop::EventLoop;
 

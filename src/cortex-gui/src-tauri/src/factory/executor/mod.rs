@@ -13,8 +13,7 @@ pub mod types;
 use std::collections::HashMap;
 
 use crate::factory::types::{
-    ActionType, ExecutionState, ExecutionStatus, NodeExecutionResult, NodeType, Workflow,
-    WorkflowNode,
+    ExecutionState, ExecutionStatus, NodeExecutionResult, NodeType, Workflow, WorkflowNode,
 };
 
 use helpers::now_ms;

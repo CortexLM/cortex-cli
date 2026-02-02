@@ -72,7 +72,7 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, query: WsConnect
 
     // Create connection context
     let mut ctx = ConnectionContext {
-        id: connection_id.clone(),
+        _id: connection_id.clone(),
         user_id: None,
         session_id: query.session_id,
         authenticated: query.token.is_some(),
@@ -448,7 +448,7 @@ async fn handle_text_message(
 #[derive(Debug)]
 struct ConnectionContext {
     /// Connection ID.
-    id: String,
+    _id: String,
     /// User ID if authenticated.
     user_id: Option<String>,
     /// Session ID if joined.

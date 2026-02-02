@@ -1,6 +1,6 @@
 //! Command handlers for DAG operations.
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use cortex_agents::task::{DagHydrator, DagStore, TaskStatus};
 use std::collections::HashMap;
 use std::io::{self, Write};

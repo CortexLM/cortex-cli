@@ -7,9 +7,13 @@ use aes_gcm::aead::{OsRng, rand_core::RngCore};
 use anyhow::Result;
 use std::path::Path;
 
-use crate::encrypted::{delete_from_encrypted_file, load_from_encrypted_file, save_to_encrypted_file};
+use crate::encrypted::{
+    delete_from_encrypted_file, load_from_encrypted_file, save_to_encrypted_file,
+};
 use crate::keyring::{delete_from_keyring, load_from_keyring, save_to_keyring};
-use crate::legacy::{delete_from_file_legacy, get_legacy_auth_path, load_from_file_legacy, save_to_file_legacy};
+use crate::legacy::{
+    delete_from_file_legacy, get_legacy_auth_path, load_from_file_legacy, save_to_file_legacy,
+};
 use crate::types::{CredentialsStoreMode, SecureAuthData};
 
 /// Load authentication data from storage.

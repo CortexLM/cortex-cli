@@ -3,8 +3,6 @@
 //! Provides functions for killing processes and process trees,
 //! used when closing terminals and managing port conflicts.
 
-use tracing::info;
-
 /// Kill a process and all its child processes (process tree)
 /// This is important for terminals as the shell may spawn child processes
 pub fn kill_process_tree(pid: u32) -> Result<(), String> {
@@ -325,8 +323,8 @@ pub fn get_process_on_port_impl(port: u16) -> Result<Option<super::types::PortPr
 /// List all listening ports (platform-specific implementation)
 #[cfg(target_os = "windows")]
 pub fn list_listening_ports_impl() -> Result<Vec<super::types::PortProcess>, String> {
-    use std::collections::HashMap;
     use super::types::PortProcess;
+    use std::collections::HashMap;
 
     let mut processes: Vec<PortProcess> = Vec::new();
     let mut seen_ports: HashMap<u16, bool> = HashMap::new();
@@ -382,8 +380,8 @@ pub fn list_listening_ports_impl() -> Result<Vec<super::types::PortProcess>, Str
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub fn list_listening_ports_impl() -> Result<Vec<super::types::PortProcess>, String> {
-    use std::collections::HashMap;
     use super::types::PortProcess;
+    use std::collections::HashMap;
 
     let mut processes: Vec<PortProcess> = Vec::new();
     let mut seen_ports: HashMap<u16, bool> = HashMap::new();

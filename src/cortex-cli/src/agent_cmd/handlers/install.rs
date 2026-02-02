@@ -1,6 +1,6 @@
 //! Handler for the `agent install` command.
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 
 use crate::agent_cmd::cli::InstallArgs;
 use crate::agent_cmd::loader::get_agents_dir;

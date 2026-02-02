@@ -7,6 +7,5 @@ mod jupyter;
 mod kernel;
 mod types;
 
-pub use jupyter::*;
 pub use kernel::*;
 pub use types::*;

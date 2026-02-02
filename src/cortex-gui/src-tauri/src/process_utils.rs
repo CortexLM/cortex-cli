@@ -12,6 +12,7 @@ pub const CREATE_NO_WINDOW: u32 = 0x08000000;
 
 /// Create a std::process::Command that doesn't show a window on Windows
 pub fn command(program: &str) -> std::process::Command {
+    #[allow(unused_mut)]
     let mut cmd = std::process::Command::new(program);
     #[cfg(windows)]
     cmd.creation_flags(CREATE_NO_WINDOW);
@@ -20,6 +21,7 @@ pub fn command(program: &str) -> std::process::Command {
 
 /// Create a tokio::process::Command that doesn't show a window on Windows
 pub fn async_command(program: &str) -> tokio::process::Command {
+    #[allow(unused_mut)]
     let mut cmd = tokio::process::Command::new(program);
     #[cfg(windows)]
     cmd.creation_flags(CREATE_NO_WINDOW);

@@ -2,14 +2,14 @@
 //!
 //! This module contains all the mock content generators organized by category.
 
+mod input;
+mod states;
+mod tools;
 mod views;
 mod widgets;
-mod tools;
-mod states;
-mod input;
 
+pub use input::*;
+pub use states::*;
+pub use tools::*;
 pub use views::*;
 pub use widgets::*;
-pub use tools::*;
-pub use states::*;
-pub use input::*;

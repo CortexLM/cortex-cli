@@ -3,11 +3,11 @@
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
-use crate::manifest::HookType;
-use super::types::HookPriority;
-use super::tool_hooks::{ToolExecuteAfterHook, ToolExecuteBeforeHook};
 use super::chat_hooks::ChatMessageHook;
 use super::permission_hooks::PermissionAskHook;
+use super::tool_hooks::{ToolExecuteAfterHook, ToolExecuteBeforeHook};
+use super::types::HookPriority;
+use crate::manifest::HookType;
 
 /// Registered hook with metadata for tool.execute.before hook type.
 pub(crate) struct RegisteredToolBeforeHook {

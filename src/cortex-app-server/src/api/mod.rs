@@ -76,7 +76,10 @@ pub fn routes() -> Router<Arc<AppState>> {
         .route("/agents", post(agents::create_agent))
         .route("/agents/builtin", get(agents::list_builtin_agents))
         .route("/agents/import", post(agents::import_agent))
-        .route("/agents/generate-prompt", post(agents::generate_agent_prompt))
+        .route(
+            "/agents/generate-prompt",
+            post(agents::generate_agent_prompt),
+        )
         .route("/agents/:name", get(agents::get_agent))
         .route("/agents/:name", axum::routing::put(agents::update_agent))
         .route("/agents/:name", delete(agents::delete_agent))

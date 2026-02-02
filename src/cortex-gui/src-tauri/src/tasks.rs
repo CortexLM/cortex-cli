@@ -7,7 +7,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::process::Stdio;
-use tokio::process::Command;
 
 /// Task definition from tasks.json
 #[derive(Debug, Clone, Serialize, Deserialize)]

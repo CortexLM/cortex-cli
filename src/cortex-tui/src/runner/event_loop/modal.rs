@@ -575,7 +575,7 @@ impl EventLoop {
     /// Process pending actions from the card handler.
     pub(super) fn process_card_actions(&mut self) {
         let actions = self.card_handler.take_actions();
-        for action in actions {
+        for _action in actions {
             tracing::debug!("Card action received");
             // Handle card actions - implementation in the main module
         }

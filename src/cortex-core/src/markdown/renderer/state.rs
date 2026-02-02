@@ -5,7 +5,7 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 
 use crate::markdown::list::ListContext;
-use crate::markdown::table::{render_table_simple, TableBuilder};
+use crate::markdown::table::{TableBuilder, render_table_simple};
 
 use super::MarkdownRenderer;
 

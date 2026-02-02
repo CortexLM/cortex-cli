@@ -21,12 +21,6 @@ pub mod manager;
 pub mod types;
 
 // Re-export main types for backwards compatibility
-pub use commands::*;
-pub use connection::{set_file_permissions, SshConnection};
-pub use credentials::{SecureAuthCredentials, SecureSshCredentials};
-pub use error::RemoteError;
+pub use credentials::SecureAuthCredentials;
 pub use manager::RemoteManager;
-pub use types::{
-    AuthMethod, CommandResult, ConnectionInfo, ConnectionProfile, ConnectionStatus, PortForward,
-    RemoteFileEntry, RemoteFileNode,
-};
+pub use types::AuthMethod;

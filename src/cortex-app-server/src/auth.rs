@@ -100,7 +100,7 @@ pub struct AuthService {
     /// Decoding key for JWT.
     decoding_key: Option<DecodingKey>,
     /// API key hash cache.
-    api_key_hashes: RwLock<HashMap<String, String>>,
+    _api_key_hashes: RwLock<HashMap<String, String>>,
     /// Revoked tokens.
     revoked_tokens: RwLock<HashMap<String, u64>>,
 }
@@ -134,7 +134,7 @@ impl AuthService {
             config,
             encoding_key,
             decoding_key,
-            api_key_hashes: RwLock::new(HashMap::new()),
+            _api_key_hashes: RwLock::new(HashMap::new()),
             revoked_tokens: RwLock::new(HashMap::new()),
         }
     }

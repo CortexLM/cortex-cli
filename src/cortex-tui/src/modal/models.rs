@@ -117,7 +117,7 @@ pub struct ModelsModal {
     /// Selection list widget.
     list: SelectionList,
     /// Currently active model ID.
-    current_model: Option<String>,
+    _current_model: Option<String>,
     /// Provider groups for rendering (provider name -> list of model indices).
     provider_groups: Vec<(String, Vec<usize>)>,
     /// Whether to show provider headers (false if only one provider).
@@ -169,7 +169,7 @@ impl ModelsModal {
         Self {
             models,
             list,
-            current_model,
+            _current_model: current_model,
             provider_groups,
             show_provider_headers,
         }

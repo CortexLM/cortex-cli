@@ -178,9 +178,7 @@ impl DebugSession {
     }
 
     /// Get all breakpoints
-    pub async fn breakpoints(
-        &self,
-    ) -> std::collections::HashMap<String, Vec<SessionBreakpoint>> {
+    pub async fn breakpoints(&self) -> std::collections::HashMap<String, Vec<SessionBreakpoint>> {
         self.breakpoints.read().await.clone()
     }
 }

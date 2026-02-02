@@ -1,6 +1,6 @@
 //! Output handling utilities: clipboard, notifications, and formatting.
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use std::io::Write;
 
 /// Copy text to system clipboard.

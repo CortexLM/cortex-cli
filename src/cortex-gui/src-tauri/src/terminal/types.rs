@@ -2,8 +2,8 @@
 //!
 //! Contains all the data structures used by the terminal PTY system.
 
-use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 /// Information about a terminal
 #[derive(Debug, Clone, Serialize, Deserialize)]

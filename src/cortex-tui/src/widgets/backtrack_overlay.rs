@@ -33,10 +33,10 @@ const OVERLAY_WIDTH_PERCENT: u16 = 80;
 const OVERLAY_HEIGHT_PERCENT: u16 = 60;
 
 /// Maximum number of messages to show in the list.
-const MAX_VISIBLE_MESSAGES: usize = 20;
+const _MAX_VISIBLE_MESSAGES: usize = 20;
 
 /// Maximum content preview length per message.
-const MAX_CONTENT_PREVIEW: usize = 80;
+const _MAX_CONTENT_PREVIEW: usize = 80;
 
 // ============================================================
 // BACKTRACK OVERLAY

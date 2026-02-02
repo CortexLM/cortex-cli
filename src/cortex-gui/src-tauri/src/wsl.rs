@@ -11,12 +11,11 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::process::Command;
 use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 use thiserror::Error;
 use tokio::sync::RwLock;
-use tracing::{info, warn};
+use tracing::info;
 
 /// Shell-escape a path for safe use in shell commands.
 /// Uses single quotes and escapes any embedded single quotes.
@@ -271,18 +270,18 @@ impl WSLManager {
     }
 
     /// Connect to a WSL distribution
-    pub async fn connect(&self, distro_name: &str) -> Result<WSLConnectionResult, WSLError> {
+    pub async fn connect(&self, _distro_name: &str) -> Result<WSLConnectionResult, WSLError> {
         #[cfg(target_os = "windows")]
         {
             // Verify the distro exists
             let detection = Self::detect_distributions()?;
-            if !detection.distros.iter().any(|d| d.name == distro_name) {
-                return Err(WSLError::DistroNotFound(distro_name.to_string()));
+            if !detection.distros.iter().any(|d| d.name == _distro_name) {
+                return Err(WSLError::DistroNotFound(_distro_name.to_string()));
             }
 
             // Get the home directory in WSL
             let output = crate::process_utils::command("wsl")
-                .args(["-d", distro_name, "--", "echo", "$HOME"])
+                .args(["-d", _distro_name, "--", "echo", "$HOME"])
                 .output()
                 .map_err(|e| WSLError::ExecutionFailed(e.to_string()))?;
 
@@ -296,17 +295,17 @@ impl WSLManager {
             // Convert to Windows path for cross-platform access
             let wsl_path = format!(
                 "\\\\wsl$\\{}\\{}",
-                distro_name,
+                _distro_name,
                 home_path.trim_start_matches('/')
             );
 
             // Store connection
             {
                 let mut connections = self.connections.write().await;
-                connections.insert(distro_name.to_string(), wsl_path.clone());
+                connections.insert(_distro_name.to_string(), wsl_path.clone());
             }
 
-            info!("Connected to WSL distribution: {}", distro_name);
+            info!("Connected to WSL distribution: {}", _distro_name);
             Ok(WSLConnectionResult {
                 base_path: wsl_path,
             })
@@ -328,23 +327,23 @@ impl WSLManager {
 
     /// Execute a command in a WSL distribution
     pub fn execute(
-        distro_name: &str,
-        command: &str,
-        working_dir: Option<&str>,
+        _distro_name: &str,
+        _command: &str,
+        _working_dir: Option<&str>,
     ) -> Result<WSLCommandResult, WSLError> {
         #[cfg(target_os = "windows")]
         {
             let mut cmd = crate::process_utils::command("wsl");
-            cmd.args(["-d", distro_name, "--"]);
+            cmd.args(["-d", _distro_name, "--"]);
 
-            if let Some(cwd) = working_dir {
+            if let Some(cwd) = _working_dir {
                 // SECURITY: Escape the working directory path to prevent command injection
                 let escaped_cwd = shell_escape_path(cwd);
                 // NOTE: The command itself is passed as-is because it's intentionally
                 // user-provided shell code. Only the working directory is escaped.
-                cmd.args(["sh", "-c", &format!("cd {} && {}", escaped_cwd, command)]);
+                cmd.args(["sh", "-c", &format!("cd {} && {}", escaped_cwd, _command)]);
             } else {
-                cmd.args(["sh", "-c", command]);
+                cmd.args(["sh", "-c", _command]);
             }
 
             let output = cmd
@@ -365,18 +364,18 @@ impl WSLManager {
     }
 
     /// Open a folder in WSL
-    pub fn open_folder(distro_name: &str, folder_path: &str) -> Result<(), WSLError> {
+    pub fn open_folder(_distro_name: &str, _folder_path: &str) -> Result<(), WSLError> {
         #[cfg(target_os = "windows")]
         {
             // Convert WSL path to Windows UNC path if needed
-            let windows_path = if folder_path.starts_with('/') {
+            let windows_path = if _folder_path.starts_with('/') {
                 format!(
                     "\\\\wsl$\\{}{}",
-                    distro_name,
-                    folder_path.replace('/', "\\")
+                    _distro_name,
+                    _folder_path.replace('/', "\\")
                 )
             } else {
-                folder_path.to_string()
+                _folder_path.to_string()
             };
 
             // Use explorer to open the folder
@@ -385,7 +384,7 @@ impl WSLManager {
                 .spawn()
                 .map_err(|e| WSLError::ExecutionFailed(e.to_string()))?;
 
-            info!("Opened folder in WSL: {} -> {}", folder_path, windows_path);
+            info!("Opened folder in WSL: {} -> {}", _folder_path, windows_path);
             Ok(())
         }
 

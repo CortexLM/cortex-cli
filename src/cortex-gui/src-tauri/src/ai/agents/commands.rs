@@ -4,7 +4,9 @@ use tauri::{AppHandle, Emitter, State};
 use tokio::sync::mpsc;
 
 use super::orchestrator::AgentState;
-use super::types::{AgentStatus, AgentStreamChunk, AgentTask, AgentType, OrchestratorStats, SubAgent};
+use super::types::{
+    AgentStatus, AgentStreamChunk, AgentTask, AgentType, OrchestratorStats, SubAgent,
+};
 
 #[tauri::command]
 pub async fn agent_spawn(

@@ -2,7 +2,6 @@
 
 use anyhow::{Context, Result, bail};
 use std::io::{self, IsTerminal, Read, Write};
-use std::path::PathBuf;
 use std::time::Duration;
 
 use crate::styled_output::{print_success, print_warning};

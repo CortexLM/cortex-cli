@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use anyhow::Result;
-use tokio::sync::{mpsc, RwLock};
+use tokio::sync::{RwLock, mpsc};
 
 use crate::dap::client::DapClient;
 use crate::dap::protocol::{Capabilities, DapEvent, StackFrame, Thread};

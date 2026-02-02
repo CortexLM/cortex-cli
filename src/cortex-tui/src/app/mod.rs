@@ -17,5 +17,7 @@ pub use autocomplete::{AutocompleteItem, AutocompleteState};
 pub use session::{ActiveModal, SessionSummary};
 pub use state::AppState;
 pub use streaming::StreamingState;
-pub use subagent::{SubagentDisplayStatus, SubagentTaskDisplay, SubagentTodoItem, SubagentTodoStatus};
-pub use types::{ApprovalMode, AppView, AutocompleteTrigger, FocusTarget, OperationMode};
+pub use subagent::{
+    SubagentDisplayStatus, SubagentTaskDisplay, SubagentTodoItem, SubagentTodoStatus,
+};
+pub use types::{AppView, ApprovalMode, AutocompleteTrigger, FocusTarget, OperationMode};

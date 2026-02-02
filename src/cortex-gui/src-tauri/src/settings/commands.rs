@@ -15,9 +15,7 @@ use tauri::{AppHandle, Manager};
 use tracing::info;
 
 use super::secure_store::SecureApiKeyStore;
-use super::storage::{
-    ensure_settings_dir, get_settings_path, set_file_permissions, SettingsState,
-};
+use super::storage::{SettingsState, ensure_settings_dir, get_settings_path, set_file_permissions};
 use super::types::{
     AISettings, CommandPaletteSettings, CortexSettings, DebugSettings, EditorSettings,
     ExplorerSettings, ExtensionSettingsMap, FilesSettings, HttpSettings, LanguageEditorOverride,

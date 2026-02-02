@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
-use git2::build::CheckoutBuilder;
 use git2::StashApplyOptions;
 use git2::StashFlags;
+use git2::build::CheckoutBuilder;
 use tracing::info;
 
 use super::command::git_command_with_timeout;
