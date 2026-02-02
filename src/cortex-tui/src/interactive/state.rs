@@ -11,7 +11,7 @@ pub enum InputMode {
     #[default]
     Normal,
     /// Interactive selection mode.
-    Interactive(InteractiveState),
+    Interactive(Box<InteractiveState>),
 }
 
 impl InputMode {

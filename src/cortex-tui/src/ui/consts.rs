@@ -54,6 +54,7 @@ pub const SPINNER_FRAMES: &[char] = &['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', 
 /// Spinner animation frames for streaming ("breathing" pattern).
 /// Ordered by visual weight for smooth animation:
 /// - · (point) → ✢ (cross) → ✻ (thin asterisk) → ✽ (heavy asterisk)
+///
 /// Uses ping-pong pattern for fluid "breathing" effect.
 /// Soft/organic variant without pointed star (✶) for smoother curves.
 pub const STREAMING_SPINNER_FRAMES: &[char] = &[

@@ -275,10 +275,9 @@ pub fn render_tool_call(
             for err_line in result.output.lines().take(5) {
                 // Wrap long error lines
                 let wrapped = wrap_text(err_line, line_width.saturating_sub(4));
-                for (i, wrapped_line) in wrapped.iter().enumerate() {
-                    let prefix = if i == 0 { "    " } else { "    " };
+                for wrapped_line in wrapped.iter() {
                     lines.push(Line::from(vec![
-                        Span::raw(prefix.to_string()),
+                        Span::raw("    ".to_string()),
                         Span::styled(wrapped_line.clone(), Style::default().fg(colors.error)),
                     ]));
                 }
@@ -297,10 +296,9 @@ pub fn render_tool_call(
             for arg_line in args_str.lines().take(10) {
                 // Wrap long argument lines
                 let wrapped = wrap_text(arg_line, line_width.saturating_sub(4));
-                for (i, wrapped_line) in wrapped.iter().enumerate() {
-                    let prefix = if i == 0 { "    " } else { "    " };
+                for wrapped_line in wrapped.iter() {
                     lines.push(Line::from(vec![
-                        Span::raw(prefix.to_string()),
+                        Span::raw("    ".to_string()),
                         Span::styled(wrapped_line.clone(), Style::default().fg(colors.text)),
                     ]));
                 }
@@ -364,10 +362,9 @@ pub fn render_subagent(
             // Display error message with wrapping
             for err_line in error_msg.lines().take(5) {
                 let wrapped = wrap_text(err_line, line_width.saturating_sub(4));
-                for (i, wrapped_line) in wrapped.iter().enumerate() {
-                    let prefix = if i == 0 { "    " } else { "    " };
+                for wrapped_line in wrapped.iter() {
                     lines.push(Line::from(vec![
-                        Span::styled(prefix, Style::default().fg(colors.text_muted)),
+                        Span::styled("    ", Style::default().fg(colors.text_muted)),
                         Span::styled(wrapped_line.clone(), Style::default().fg(colors.error)),
                     ]));
                 }

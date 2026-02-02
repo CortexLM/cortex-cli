@@ -237,9 +237,7 @@ impl<'a> ScrollableDropdown<'a> {
 
         // Account for scrollbar space if needed
         let scrollbar_width = if self.needs_scrollbar() { 2 } else { 0 };
-        let width = (content_width + 4 + scrollbar_width) // padding + borders + scrollbar
-            .max(30)
-            .min(80);
+        let width = (content_width + 4 + scrollbar_width).clamp(30, 80); // padding + borders + scrollbar
 
         (width, height)
     }

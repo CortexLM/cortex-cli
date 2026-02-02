@@ -537,11 +537,11 @@ impl AppRunner {
         app_state.org_name = org_name;
 
         // Load last used theme from config
-        if let Ok(config) = crate::providers::config::CortexConfig::load() {
-            if let Some(theme) = config.get_last_theme() {
-                app_state.set_theme(theme);
-                tracing::debug!("Loaded theme from config: {}", theme);
-            }
+        if let Ok(config) = crate::providers::config::CortexConfig::load()
+            && let Some(theme) = config.get_last_theme()
+        {
+            app_state.set_theme(theme);
+            tracing::debug!("Loaded theme from config: {}", theme);
         }
 
         // ====================================================================
@@ -814,11 +814,11 @@ impl AppRunner {
             .with_terminal_size(width, height);
 
         // Load last used theme from config
-        if let Ok(config) = crate::providers::config::CortexConfig::load() {
-            if let Some(theme) = config.get_last_theme() {
-                app_state.set_theme(theme);
-                tracing::debug!("Loaded theme from config: {}", theme);
-            }
+        if let Ok(config) = crate::providers::config::CortexConfig::load()
+            && let Some(theme) = config.get_last_theme()
+        {
+            app_state.set_theme(theme);
+            tracing::debug!("Loaded theme from config: {}", theme);
         }
 
         // Load session history from cortex-core
@@ -939,11 +939,11 @@ impl AppRunner {
             .with_terminal_size(width, height);
 
         // Load last used theme from config
-        if let Ok(config) = crate::providers::config::CortexConfig::load() {
-            if let Some(theme) = config.get_last_theme() {
-                app_state.set_theme(theme);
-                tracing::debug!("Loaded theme from config: {}", theme);
-            }
+        if let Ok(config) = crate::providers::config::CortexConfig::load()
+            && let Some(theme) = config.get_last_theme()
+        {
+            app_state.set_theme(theme);
+            tracing::debug!("Loaded theme from config: {}", theme);
         }
 
         // Create event loop WITHOUT session bridge

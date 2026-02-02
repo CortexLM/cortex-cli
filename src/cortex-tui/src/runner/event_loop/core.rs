@@ -722,13 +722,11 @@ impl EventLoop {
                 Ok(stored_servers) => {
                     for stored in stored_servers {
                         // Convert StoredMcpServer to McpServerInfo for display
+                        // Note: All servers start as Stopped regardless of enabled flag
+                        // They need to be explicitly started to become Running
                         let server_info = crate::modal::mcp_manager::McpServerInfo {
                             name: stored.name.clone(),
-                            status: if stored.enabled {
-                                crate::modal::mcp_manager::McpStatus::Stopped
-                            } else {
-                                crate::modal::mcp_manager::McpStatus::Stopped
-                            },
+                            status: crate::modal::mcp_manager::McpStatus::Stopped,
                             tool_count: 0,
                             error: None,
                             requires_auth: stored.api_key_env_var.is_some(),

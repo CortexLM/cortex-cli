@@ -264,10 +264,8 @@ impl ActionBar {
                 (true, false) // Show everything
             } else if actions_width + spacer_width + hints_abbreviated_width <= available_width {
                 (true, true) // Show abbreviated hints
-            } else if actions_width <= available_width {
-                (false, false) // Hide hints entirely
             } else {
-                (false, false) // Will need to truncate actions too
+                (false, false) // Hide hints or truncate actions
             };
 
         let x = area.x + 1; // Small padding

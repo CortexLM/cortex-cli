@@ -267,10 +267,10 @@ impl EventLoop {
         let action = self.action_mapper.get_action(key_event, context);
 
         // Check if autocomplete is visible and handle its navigation
-        if self.app_state.autocomplete.visible {
-            if self.handle_autocomplete_key(key_event, terminal).await? {
-                return Ok(());
-            }
+        if self.app_state.autocomplete.visible
+            && self.handle_autocomplete_key(key_event, terminal).await?
+        {
+            return Ok(());
         }
 
         // Handle Copy action specially since it needs terminal access
@@ -352,12 +352,11 @@ impl EventLoop {
         // Priority 4: Double Ctrl+C to quit
         if self.app_state.handle_ctrl_c() {
             self.app_state.set_quit();
-            return Ok(());
         } else {
             self.app_state.toasts.info("Press Ctrl+C again to quit");
             self.render(terminal)?;
-            return Ok(());
         }
+        Ok(())
     }
 
     /// Handle ESC key with double-tap to quit
@@ -401,12 +400,12 @@ impl EventLoop {
             KeyCode::Up => {
                 self.app_state.autocomplete.select_prev();
                 self.render(terminal)?;
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Down => {
                 self.app_state.autocomplete.select_next();
                 self.render(terminal)?;
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Tab => {
                 // Accept completion with Tab only
@@ -439,7 +438,7 @@ impl EventLoop {
                 }
                 self.app_state.autocomplete.hide();
                 self.render(terminal)?;
-                return Ok(true);
+                Ok(true)
             }
             KeyCode::Enter => {
                 // Enter completes and immediately executes the command
@@ -468,16 +467,16 @@ impl EventLoop {
                 }
                 self.app_state.autocomplete.hide();
                 // Don't return - fall through to execute the command
-                return Ok(false);
+                Ok(false)
             }
             KeyCode::Esc => {
                 self.app_state.autocomplete.hide();
                 self.render(terminal)?;
-                return Ok(true);
+                Ok(true)
             }
             _ => {
                 // Continue to normal handling, which will update autocomplete
-                return Ok(false);
+                Ok(false)
             }
         }
     }

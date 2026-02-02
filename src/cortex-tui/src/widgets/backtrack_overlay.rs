@@ -59,12 +59,8 @@ impl<'a> BacktrackOverlay<'a> {
 
     /// Calculate the centered overlay area.
     fn calculate_area(&self, screen: Rect) -> Rect {
-        let width = (screen.width * OVERLAY_WIDTH_PERCENT / 100)
-            .min(100)
-            .max(40);
-        let height = (screen.height * OVERLAY_HEIGHT_PERCENT / 100)
-            .min(30)
-            .max(10);
+        let width = (screen.width * OVERLAY_WIDTH_PERCENT / 100).clamp(40, 100);
+        let height = (screen.height * OVERLAY_HEIGHT_PERCENT / 100).clamp(10, 30);
 
         let x = (screen.width.saturating_sub(width)) / 2;
         let y = (screen.height.saturating_sub(height)) / 2;

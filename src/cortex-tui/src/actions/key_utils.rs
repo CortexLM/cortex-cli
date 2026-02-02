@@ -14,10 +14,9 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 pub fn parse_key_string(s: &str) -> Option<KeyEvent> {
     let parts: Vec<&str> = s.split('+').collect();
     let mut modifiers = KeyModifiers::NONE;
-    let key_part;
 
-    if parts.len() == 1 {
-        key_part = parts[0];
+    let key_part = if parts.len() == 1 {
+        parts[0]
     } else {
         // Parse modifiers
         for &part in &parts[..parts.len() - 1] {
@@ -29,8 +28,8 @@ pub fn parse_key_string(s: &str) -> Option<KeyEvent> {
                 _ => return None,
             }
         }
-        key_part = parts.last()?;
-    }
+        parts.last()?
+    };
 
     let code = parse_key_code(key_part)?;
     Some(KeyEvent::new(code, modifiers))

@@ -46,7 +46,7 @@ impl ExportFormat {
     }
 
     /// Parses a format from string.
-    pub fn from_str(s: &str) -> Option<Self> {
+    pub fn parse(s: &str) -> Option<Self> {
         match s.to_lowercase().as_str() {
             "md" | "markdown" => Some(ExportFormat::Markdown),
             "json" => Some(ExportFormat::Json),
@@ -383,13 +383,13 @@ mod tests {
 
     #[test]
     fn test_format_from_str() {
-        assert_eq!(ExportFormat::from_str("md"), Some(ExportFormat::Markdown));
+        assert_eq!(ExportFormat::parse("md"), Some(ExportFormat::Markdown));
         assert_eq!(
-            ExportFormat::from_str("markdown"),
+            ExportFormat::parse("markdown"),
             Some(ExportFormat::Markdown)
         );
-        assert_eq!(ExportFormat::from_str("json"), Some(ExportFormat::Json));
-        assert_eq!(ExportFormat::from_str("txt"), Some(ExportFormat::Text));
-        assert_eq!(ExportFormat::from_str("unknown"), None);
+        assert_eq!(ExportFormat::parse("json"), Some(ExportFormat::Json));
+        assert_eq!(ExportFormat::parse("txt"), Some(ExportFormat::Text));
+        assert_eq!(ExportFormat::parse("unknown"), None);
     }
 }

@@ -22,9 +22,9 @@ impl EventLoop {
                 let text = self.app_state.input.submit();
                 if !text.is_empty() {
                     // Check for slash commands first
-                    if text.starts_with('/') {
+                    if let Some(stripped) = text.strip_prefix('/') {
                         // Check if command exists before executing
-                        let cmd_name = text[1..].split_whitespace().next().unwrap_or("");
+                        let cmd_name = stripped.split_whitespace().next().unwrap_or("");
                         if self.command_executor.registry().exists(cmd_name) {
                             // Valid command - record and execute
                             self.app_state.add_to_history(cmd_name);

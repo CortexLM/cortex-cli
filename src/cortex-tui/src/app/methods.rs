@@ -559,7 +559,7 @@ impl AppState {
 
     /// Enter interactive mode with the given state.
     pub fn enter_interactive_mode(&mut self, state: crate::interactive::InteractiveState) {
-        self.input_mode = crate::interactive::InputMode::Interactive(state);
+        self.input_mode = crate::interactive::InputMode::Interactive(Box::new(state));
     }
 
     /// Exit interactive mode and return to normal input.

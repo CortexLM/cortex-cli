@@ -110,15 +110,13 @@ pub fn build_login_selector(flow: &LoginFlowState) -> InteractiveState {
 
 /// Build interactive state for already logged in confirmation.
 pub fn build_already_logged_in_selector() -> InteractiveState {
-    let mut items = Vec::new();
-
-    items.push(InteractiveItem::new("__info__", "You are currently logged in").as_separator());
-    items.push(InteractiveItem::new("__spacer__", "").as_separator());
-    items.push(
+    let items = vec![
+        InteractiveItem::new("__info__", "You are currently logged in").as_separator(),
+        InteractiveItem::new("__spacer__", "").as_separator(),
         InteractiveItem::new("switch_account", "Login with another account")
             .with_description("Sign out and login again"),
-    );
-    items.push(InteractiveItem::new("cancel", "Cancel").with_description("Keep current session"));
+        InteractiveItem::new("cancel", "Cancel").with_description("Keep current session"),
+    ];
 
     InteractiveState::new(
         "Already Logged In",
