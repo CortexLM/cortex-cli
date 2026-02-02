@@ -148,6 +148,10 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
+    // ============================================================
+    // Tests for empty session ID
+    // ============================================================
+
     #[test]
     fn test_empty_session_id() {
         let home = PathBuf::from("/nonexistent");
@@ -155,10 +159,269 @@ mod tests {
         assert!(matches!(result, Err(SessionIdError::Empty)));
     }
 
+    // ============================================================
+    // Tests for invalid characters
+    // ============================================================
+
     #[test]
     fn test_invalid_characters() {
         let home = PathBuf::from("/nonexistent");
         let result = resolve_session_id("session id!", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidCharacters)));
+    }
+
+    #[test]
+    fn test_invalid_characters_with_space() {
+        let home = PathBuf::from("/nonexistent");
+        let result = resolve_session_id("session id", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidCharacters)));
+    }
+
+    #[test]
+    fn test_invalid_characters_with_special_chars() {
+        let home = PathBuf::from("/nonexistent");
+
+        // Test various special characters
+        let invalid_ids = [
+            "session@id",
+            "session#id",
+            "session$id",
+            "session%id",
+            "session^id",
+            "session&id",
+            "session*id",
+            "session(id",
+            "session)id",
+            "session+id",
+            "session=id",
+            "session[id",
+            "session]id",
+            "session{id",
+            "session}id",
+            "session|id",
+            "session\\id",
+            "session/id",
+            "session:id",
+            "session;id",
+            "session'id",
+            "session\"id",
+            "session<id",
+            "session>id",
+            "session,id",
+            "session.id",
+            "session?id",
+        ];
+
+        for invalid_id in invalid_ids {
+            let result = resolve_session_id(invalid_id, &home);
+            assert!(
+                matches!(result, Err(SessionIdError::InvalidCharacters)),
+                "Expected InvalidCharacters error for '{}', got {:?}",
+                invalid_id,
+                result
+            );
+        }
+    }
+
+    #[test]
+    fn test_valid_characters_alphanumeric() {
+        let home = PathBuf::from("/nonexistent");
+
+        // These should NOT fail with InvalidCharacters (may fail with other errors)
+        let valid_char_ids = [
+            "abcdefgh",
+            "ABCDEFGH",
+            "12345678",
+            "abc12345",
+            "ABC-1234",
+            "abc_1234",
+            "a-b-c-d-",
+            "a_b_c_d_",
+        ];
+
+        for valid_id in valid_char_ids {
+            let result = resolve_session_id(valid_id, &home);
+            assert!(
+                !matches!(result, Err(SessionIdError::InvalidCharacters)),
+                "Got unexpected InvalidCharacters error for '{}': {:?}",
+                valid_id,
+                result
+            );
+        }
+    }
+
+    // ============================================================
+    // Tests for invalid format (not 8 chars, not UUID)
+    // ============================================================
+
+    #[test]
+    fn test_invalid_format_too_short() {
+        let home = PathBuf::from("/nonexistent");
+        // Less than 8 chars and not a valid UUID
+        let result = resolve_session_id("abc", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidFormat(_))));
+    }
+
+    #[test]
+    fn test_invalid_format_too_long_not_uuid() {
+        let home = PathBuf::from("/nonexistent");
+        // More than 8 chars but not a valid UUID format
+        let result = resolve_session_id("abcdefghijk", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidFormat(_))));
+    }
+
+    #[test]
+    fn test_invalid_format_wrong_uuid_pattern() {
+        let home = PathBuf::from("/nonexistent");
+        // Looks like UUID but invalid format
+        let result = resolve_session_id("not-a-valid-uuid-format", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidFormat(_))));
+    }
+
+    #[test]
+    fn test_invalid_format_partial_uuid() {
+        let home = PathBuf::from("/nonexistent");
+        // Partial UUID (more than 8 chars, less than full UUID)
+        let result = resolve_session_id("550e8400-e29b", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidFormat(_))));
+    }
+
+    // ============================================================
+    // Tests for SessionIdError Display messages
+    // ============================================================
+
+    #[test]
+    fn test_session_id_error_empty_display() {
+        let error = SessionIdError::Empty;
+        let message = error.to_string();
+        assert!(message.contains("cannot be empty"));
+        assert!(message.contains("cortex sessions"));
+    }
+
+    #[test]
+    fn test_session_id_error_invalid_characters_display() {
+        let error = SessionIdError::InvalidCharacters;
+        let message = error.to_string();
+        assert!(message.contains("alphanumeric"));
+        assert!(message.contains("hyphens"));
+        assert!(message.contains("underscores"));
+    }
+
+    #[test]
+    fn test_session_id_error_not_found_display() {
+        let error = SessionIdError::NotFound("abc12345".to_string());
+        let message = error.to_string();
+        assert!(message.contains("abc12345"));
+        assert!(message.contains("No session found"));
+    }
+
+    #[test]
+    fn test_session_id_error_ambiguous_display() {
+        let error = SessionIdError::Ambiguous("abc12345".to_string(), 3);
+        let message = error.to_string();
+        assert!(message.contains("abc12345"));
+        assert!(message.contains("3 sessions"));
+        assert!(message.contains("Ambiguous"));
+    }
+
+    #[test]
+    fn test_session_id_error_invalid_format_display() {
+        let error = SessionIdError::InvalidFormat("badformat".to_string());
+        let message = error.to_string();
+        assert!(message.contains("badformat"));
+        assert!(message.contains("Invalid session ID"));
+    }
+
+    #[test]
+    fn test_session_id_error_session_not_found_display() {
+        let error = SessionIdError::SessionNotFound("550e8400".to_string());
+        let message = error.to_string();
+        assert!(message.contains("550e8400"));
+        assert!(message.contains("Session not found"));
+    }
+
+    #[test]
+    fn test_session_id_error_list_error_display() {
+        let error = SessionIdError::ListError("IO error".to_string());
+        let message = error.to_string();
+        assert!(message.contains("IO error"));
+        assert!(message.contains("Failed to list sessions"));
+    }
+
+    // ============================================================
+    // Tests for edge cases
+    // ============================================================
+
+    #[test]
+    fn test_exactly_eight_char_id() {
+        let home = PathBuf::from("/nonexistent");
+        // Exactly 8 characters - should try short ID resolution
+        let result = resolve_session_id("abcd1234", &home);
+        // This will fail with ListError or NotFound because the path doesn't exist,
+        // but it should NOT fail with InvalidFormat
+        assert!(
+            !matches!(result, Err(SessionIdError::InvalidFormat(_))),
+            "8-char ID should be treated as short ID, not invalid format"
+        );
+    }
+
+    #[test]
+    fn test_hyphen_only_id() {
+        let home = PathBuf::from("/nonexistent");
+        let result = resolve_session_id("--------", &home);
+        // Hyphens are valid characters, so this should not fail with InvalidCharacters
+        assert!(!matches!(result, Err(SessionIdError::InvalidCharacters)));
+    }
+
+    #[test]
+    fn test_underscore_only_id() {
+        let home = PathBuf::from("/nonexistent");
+        let result = resolve_session_id("________", &home);
+        // Underscores are valid characters
+        assert!(!matches!(result, Err(SessionIdError::InvalidCharacters)));
+    }
+
+    #[test]
+    fn test_mixed_case_id() {
+        let home = PathBuf::from("/nonexistent");
+        let result = resolve_session_id("AbCdEfGh", &home);
+        // Mixed case should be valid characters
+        assert!(!matches!(result, Err(SessionIdError::InvalidCharacters)));
+    }
+
+    #[test]
+    fn test_unicode_characters_rejected() {
+        let home = PathBuf::from("/nonexistent");
+        // Unicode characters should be rejected
+        let result = resolve_session_id("séssion", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidCharacters)));
+    }
+
+    #[test]
+    fn test_emoji_characters_rejected() {
+        let home = PathBuf::from("/nonexistent");
+        let result = resolve_session_id("session🎉", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidCharacters)));
+    }
+
+    #[test]
+    fn test_newline_characters_rejected() {
+        let home = PathBuf::from("/nonexistent");
+        let result = resolve_session_id("session\nid", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidCharacters)));
+    }
+
+    #[test]
+    fn test_tab_characters_rejected() {
+        let home = PathBuf::from("/nonexistent");
+        let result = resolve_session_id("session\tid", &home);
+        assert!(matches!(result, Err(SessionIdError::InvalidCharacters)));
+    }
+
+    #[test]
+    fn test_null_byte_rejected() {
+        let home = PathBuf::from("/nonexistent");
+        let result = resolve_session_id("session\0id", &home);
         assert!(matches!(result, Err(SessionIdError::InvalidCharacters)));
     }
 }

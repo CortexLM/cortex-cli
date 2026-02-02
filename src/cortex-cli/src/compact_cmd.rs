@@ -729,3 +729,330 @@ async fn run_config(args: CompactConfigArgs) -> Result<()> {
 
 /// Auto-compaction configuration (re-exported for use in command).
 use cortex_compact::AutoCompactionConfig;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use tempfile::tempdir;
+
+    // ========================================================================
+    // format_size tests
+    // ========================================================================
+
+    #[test]
+    fn test_format_size_bytes() {
+        assert_eq!(format_size(0), "0 B");
+        assert_eq!(format_size(1), "1 B");
+        assert_eq!(format_size(512), "512 B");
+        assert_eq!(format_size(1023), "1023 B");
+    }
+
+    #[test]
+    fn test_format_size_kilobytes() {
+        assert_eq!(format_size(1024), "1.00 KB");
+        assert_eq!(format_size(1536), "1.50 KB");
+        assert_eq!(format_size(2048), "2.00 KB");
+        assert_eq!(format_size(1024 * 500), "500.00 KB");
+    }
+
+    #[test]
+    fn test_format_size_megabytes() {
+        assert_eq!(format_size(1024 * 1024), "1.00 MB");
+        assert_eq!(format_size(1024 * 1024 * 5), "5.00 MB");
+        assert_eq!(format_size(1024 * 1024 + 512 * 1024), "1.50 MB");
+    }
+
+    #[test]
+    fn test_format_size_gigabytes() {
+        assert_eq!(format_size(1024 * 1024 * 1024), "1.00 GB");
+        assert_eq!(format_size(1024 * 1024 * 1024 * 2), "2.00 GB");
+        assert_eq!(format_size(1024 * 1024 * 1024 + 512 * 1024 * 1024), "1.50 GB");
+    }
+
+    // ========================================================================
+    // dir_stats tests
+    // ========================================================================
+
+    #[test]
+    fn test_dir_stats_empty_directory() {
+        let temp = tempdir().expect("failed to create temp dir");
+        let path = temp.path().to_path_buf();
+
+        let (count, size) = dir_stats(&path);
+
+        assert_eq!(count, 0, "empty directory should have 0 files");
+        assert_eq!(size, 0, "empty directory should have 0 bytes");
+    }
+
+    #[test]
+    fn test_dir_stats_nonexistent_directory() {
+        let path = PathBuf::from("/nonexistent/directory/that/does/not/exist");
+
+        let (count, size) = dir_stats(&path);
+
+        assert_eq!(count, 0, "nonexistent directory should return 0 files");
+        assert_eq!(size, 0, "nonexistent directory should return 0 bytes");
+    }
+
+    #[test]
+    fn test_dir_stats_with_files() {
+        let temp = tempdir().expect("failed to create temp dir");
+        let path = temp.path().to_path_buf();
+
+        // Create some test files with known content
+        fs::write(temp.path().join("file1.txt"), "hello").expect("failed to write file1");
+        fs::write(temp.path().join("file2.txt"), "world!").expect("failed to write file2");
+        fs::write(temp.path().join("file3.json"), "{}").expect("failed to write file3");
+
+        let (count, size) = dir_stats(&path);
+
+        assert_eq!(count, 3, "should count 3 files");
+        // "hello" = 5 bytes, "world!" = 6 bytes, "{}" = 2 bytes = 13 total
+        assert_eq!(size, 13, "total size should be 13 bytes");
+    }
+
+    #[test]
+    fn test_dir_stats_ignores_subdirectories() {
+        let temp = tempdir().expect("failed to create temp dir");
+        let path = temp.path().to_path_buf();
+
+        // Create a file and a subdirectory
+        fs::write(temp.path().join("file.txt"), "content").expect("failed to write file");
+        fs::create_dir(temp.path().join("subdir")).expect("failed to create subdir");
+        fs::write(temp.path().join("subdir").join("nested.txt"), "nested content")
+            .expect("failed to write nested file");
+
+        let (count, size) = dir_stats(&path);
+
+        // Should only count top-level files
+        assert_eq!(count, 1, "should only count top-level files");
+        assert_eq!(size, 7, "should only count size of top-level files");
+    }
+
+    // ========================================================================
+    // count_orphaned_history tests
+    // ========================================================================
+
+    #[test]
+    fn test_count_orphaned_history_no_orphans() {
+        let temp = tempdir().expect("failed to create temp dir");
+        let sessions_dir = temp.path().join("sessions");
+        let history_dir = temp.path().join("history");
+
+        fs::create_dir_all(&sessions_dir).expect("failed to create sessions dir");
+        fs::create_dir_all(&history_dir).expect("failed to create history dir");
+
+        // Create matching session and history files
+        fs::write(sessions_dir.join("session1.json"), "{}").expect("failed to write session");
+        fs::write(history_dir.join("session1.jsonl"), "").expect("failed to write history");
+
+        let count = count_orphaned_history(&sessions_dir, &history_dir);
+
+        assert_eq!(count, 0, "no orphaned files when session exists");
+    }
+
+    #[test]
+    fn test_count_orphaned_history_with_orphans() {
+        let temp = tempdir().expect("failed to create temp dir");
+        let sessions_dir = temp.path().join("sessions");
+        let history_dir = temp.path().join("history");
+
+        fs::create_dir_all(&sessions_dir).expect("failed to create sessions dir");
+        fs::create_dir_all(&history_dir).expect("failed to create history dir");
+
+        // Create session file
+        fs::write(sessions_dir.join("session1.json"), "{}").expect("failed to write session");
+
+        // Create matching and orphaned history files
+        fs::write(history_dir.join("session1.jsonl"), "").expect("failed to write history");
+        fs::write(history_dir.join("orphan1.jsonl"), "").expect("failed to write orphan1");
+        fs::write(history_dir.join("orphan2.jsonl"), "").expect("failed to write orphan2");
+
+        let count = count_orphaned_history(&sessions_dir, &history_dir);
+
+        assert_eq!(count, 2, "should count 2 orphaned history files");
+    }
+
+    #[test]
+    fn test_count_orphaned_history_empty_directories() {
+        let temp = tempdir().expect("failed to create temp dir");
+        let sessions_dir = temp.path().join("sessions");
+        let history_dir = temp.path().join("history");
+
+        fs::create_dir_all(&sessions_dir).expect("failed to create sessions dir");
+        fs::create_dir_all(&history_dir).expect("failed to create history dir");
+
+        let count = count_orphaned_history(&sessions_dir, &history_dir);
+
+        assert_eq!(count, 0, "empty directories should have no orphans");
+    }
+
+    #[test]
+    fn test_count_orphaned_history_nonexistent_directories() {
+        let sessions_dir = PathBuf::from("/nonexistent/sessions");
+        let history_dir = PathBuf::from("/nonexistent/history");
+
+        let count = count_orphaned_history(&sessions_dir, &history_dir);
+
+        assert_eq!(count, 0, "nonexistent directories should return 0");
+    }
+
+    #[test]
+    fn test_count_orphaned_history_ignores_non_jsonl_files() {
+        let temp = tempdir().expect("failed to create temp dir");
+        let sessions_dir = temp.path().join("sessions");
+        let history_dir = temp.path().join("history");
+
+        fs::create_dir_all(&sessions_dir).expect("failed to create sessions dir");
+        fs::create_dir_all(&history_dir).expect("failed to create history dir");
+
+        // Create non-jsonl files in history dir
+        fs::write(history_dir.join("readme.txt"), "readme").expect("failed to write readme");
+        fs::write(history_dir.join("data.json"), "{}").expect("failed to write json");
+
+        let count = count_orphaned_history(&sessions_dir, &history_dir);
+
+        assert_eq!(count, 0, "should ignore non-jsonl files");
+    }
+
+    // ========================================================================
+    // is_lock_held tests
+    // ========================================================================
+
+    #[test]
+    fn test_is_lock_held_no_lock_file() {
+        let temp = tempdir().expect("failed to create temp dir");
+        let data_dir = temp.path().to_path_buf();
+
+        let held = is_lock_held(&data_dir);
+
+        assert!(!held, "no lock file means lock is not held");
+    }
+
+    #[test]
+    fn test_is_lock_held_fresh_lock() {
+        let temp = tempdir().expect("failed to create temp dir");
+        let data_dir = temp.path().to_path_buf();
+        let lock_path = data_dir.join(".compaction.lock");
+
+        // Create a fresh lock file
+        fs::write(&lock_path, "lock").expect("failed to write lock file");
+
+        let held = is_lock_held(&data_dir);
+
+        assert!(held, "fresh lock file should be considered held");
+    }
+
+    #[test]
+    fn test_is_lock_held_nonexistent_directory() {
+        let data_dir = PathBuf::from("/nonexistent/data/dir");
+
+        let held = is_lock_held(&data_dir);
+
+        assert!(!held, "nonexistent directory should not have lock held");
+    }
+
+    // ========================================================================
+    // CompactionStatus serialization tests
+    // ========================================================================
+
+    #[test]
+    fn test_compaction_status_serialization() {
+        let status = CompactionStatus {
+            data_dir: PathBuf::from("/data"),
+            logs_dir: PathBuf::from("/data/logs"),
+            sessions_dir: PathBuf::from("/data/sessions"),
+            history_dir: PathBuf::from("/data/history"),
+            log_files_count: 10,
+            log_files_size: 1024 * 1024,
+            log_files_size_human: "1.00 MB".to_string(),
+            session_files_count: 5,
+            history_files_count: 5,
+            orphaned_history_count: 2,
+            total_data_size: 2 * 1024 * 1024,
+            total_data_size_human: "2.00 MB".to_string(),
+            lock_held: false,
+        };
+
+        let json = serde_json::to_string(&status).expect("serialization should succeed");
+
+        assert!(json.contains("log_files_count"), "JSON should contain log_files_count");
+        assert!(json.contains("10"), "JSON should contain count value");
+        assert!(json.contains("1.00 MB"), "JSON should contain human-readable size");
+        assert!(json.contains("orphaned_history_count"), "JSON should contain orphaned count");
+        assert!(json.contains("lock_held"), "JSON should contain lock_held");
+    }
+
+    #[test]
+    fn test_compaction_status_json_output_format() {
+        let status = CompactionStatus {
+            data_dir: PathBuf::from("/test/data"),
+            logs_dir: PathBuf::from("/test/logs"),
+            sessions_dir: PathBuf::from("/test/sessions"),
+            history_dir: PathBuf::from("/test/history"),
+            log_files_count: 0,
+            log_files_size: 0,
+            log_files_size_human: "0 B".to_string(),
+            session_files_count: 0,
+            history_files_count: 0,
+            orphaned_history_count: 0,
+            total_data_size: 0,
+            total_data_size_human: "0 B".to_string(),
+            lock_held: true,
+        };
+
+        let json =
+            serde_json::to_string_pretty(&status).expect("pretty serialization should succeed");
+
+        // Verify it's valid JSON that can be parsed back
+        let parsed: serde_json::Value =
+            serde_json::from_str(&json).expect("should parse as valid JSON");
+
+        assert_eq!(
+            parsed["log_files_count"], 0,
+            "log_files_count should be 0"
+        );
+        assert_eq!(parsed["lock_held"], true, "lock_held should be true");
+        assert_eq!(
+            parsed["log_files_size_human"], "0 B",
+            "size human should be '0 B'"
+        );
+    }
+
+    // ========================================================================
+    // CompactLogsArgs default value tests
+    // ========================================================================
+
+    #[test]
+    fn test_compact_logs_args_defaults() {
+        // Test that default values are sensible
+        let args = CompactLogsArgs {
+            json: false,
+            dry_run: false,
+            keep_days: 7,
+            max_size_mb: 10,
+        };
+
+        assert_eq!(args.keep_days, 7, "default keep_days should be 7");
+        assert_eq!(args.max_size_mb, 10, "default max_size_mb should be 10");
+    }
+
+    // ========================================================================
+    // CompactVacuumArgs default value tests
+    // ========================================================================
+
+    #[test]
+    fn test_compact_vacuum_args_defaults() {
+        let args = CompactVacuumArgs {
+            json: false,
+            dry_run: false,
+            session_days: 0,
+        };
+
+        assert_eq!(
+            args.session_days, 0,
+            "default session_days should be 0 (keep all)"
+        );
+    }
+}

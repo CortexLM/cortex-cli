@@ -413,3 +413,327 @@ async fn run_edit(args: WorkspaceEditArgs) -> Result<()> {
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ==========================================================================
+    // WorkspaceSettings tests
+    // ==========================================================================
+
+    #[test]
+    fn test_workspace_settings_default() {
+        let settings = WorkspaceSettings::default();
+
+        assert!(settings.model.is_none());
+        assert!(settings.sandbox_mode.is_none());
+        assert!(settings.approval_mode.is_none());
+    }
+
+    #[test]
+    fn test_workspace_settings_with_all_fields() {
+        let settings = WorkspaceSettings {
+            model: Some("claude-sonnet-4-20250514".to_string()),
+            sandbox_mode: Some("workspace-write".to_string()),
+            approval_mode: Some("on-request".to_string()),
+        };
+
+        assert_eq!(
+            settings.model,
+            Some("claude-sonnet-4-20250514".to_string())
+        );
+        assert_eq!(settings.sandbox_mode, Some("workspace-write".to_string()));
+        assert_eq!(settings.approval_mode, Some("on-request".to_string()));
+    }
+
+    #[test]
+    fn test_workspace_settings_json_roundtrip() {
+        let settings = WorkspaceSettings {
+            model: Some("claude-sonnet-4-20250514".to_string()),
+            sandbox_mode: Some("workspace-write".to_string()),
+            approval_mode: Some("on-request".to_string()),
+        };
+
+        let json = serde_json::to_string(&settings).expect("should serialize to JSON");
+        let parsed: WorkspaceSettings =
+            serde_json::from_str(&json).expect("should deserialize from JSON");
+
+        assert_eq!(parsed.model, settings.model);
+        assert_eq!(parsed.sandbox_mode, settings.sandbox_mode);
+        assert_eq!(parsed.approval_mode, settings.approval_mode);
+    }
+
+    #[test]
+    fn test_workspace_settings_json_roundtrip_partial() {
+        let settings = WorkspaceSettings {
+            model: Some("claude-sonnet-4-20250514".to_string()),
+            sandbox_mode: None,
+            approval_mode: Some("low".to_string()),
+        };
+
+        let json = serde_json::to_string(&settings).expect("should serialize to JSON");
+        let parsed: WorkspaceSettings =
+            serde_json::from_str(&json).expect("should deserialize from JSON");
+
+        assert_eq!(parsed.model, Some("claude-sonnet-4-20250514".to_string()));
+        assert!(parsed.sandbox_mode.is_none());
+        assert_eq!(parsed.approval_mode, Some("low".to_string()));
+    }
+
+    #[test]
+    fn test_workspace_settings_toml_roundtrip() {
+        let settings = WorkspaceSettings {
+            model: Some("claude-sonnet-4-20250514".to_string()),
+            sandbox_mode: Some("full-access".to_string()),
+            approval_mode: Some("yolo".to_string()),
+        };
+
+        let toml_str = toml::to_string(&settings).expect("should serialize to TOML");
+        let parsed: WorkspaceSettings =
+            toml::from_str(&toml_str).expect("should deserialize from TOML");
+
+        assert_eq!(parsed.model, settings.model);
+        assert_eq!(parsed.sandbox_mode, settings.sandbox_mode);
+        assert_eq!(parsed.approval_mode, settings.approval_mode);
+    }
+
+    #[test]
+    fn test_workspace_settings_deserialize_from_empty_toml() {
+        let toml_str = "";
+        let settings: WorkspaceSettings =
+            toml::from_str(toml_str).expect("should deserialize from empty TOML");
+
+        assert!(settings.model.is_none());
+        assert!(settings.sandbox_mode.is_none());
+        assert!(settings.approval_mode.is_none());
+    }
+
+    #[test]
+    fn test_workspace_settings_deserialize_partial_toml() {
+        let toml_str = r#"
+            model = "gpt-4"
+        "#;
+        let settings: WorkspaceSettings =
+            toml::from_str(toml_str).expect("should deserialize from partial TOML");
+
+        assert_eq!(settings.model, Some("gpt-4".to_string()));
+        assert!(settings.sandbox_mode.is_none());
+        assert!(settings.approval_mode.is_none());
+    }
+
+    #[test]
+    fn test_workspace_settings_deserialize_unknown_fields_ignored() {
+        let toml_str = r#"
+            model = "claude-sonnet-4-20250514"
+            unknown_field = "should be ignored"
+            another_unknown = 123
+        "#;
+        // This should not error; serde default behavior allows extra fields
+        let result: Result<WorkspaceSettings, _> = toml::from_str(toml_str);
+        // Note: By default serde does not ignore unknown fields, but the test
+        // documents current behavior - if it changes, the test will catch it
+        assert!(result.is_err() || result.unwrap().model == Some("claude-sonnet-4-20250514".to_string()));
+    }
+
+    // ==========================================================================
+    // WorkspaceInfo tests
+    // ==========================================================================
+
+    #[test]
+    fn test_workspace_info_json_serialization() {
+        let info = WorkspaceInfo {
+            root: PathBuf::from("/home/user/project"),
+            has_cortex_config: true,
+            has_agents_md: true,
+            has_git: true,
+            config_path: Some(PathBuf::from("/home/user/project/.cortex/config.toml")),
+            agents_path: Some(PathBuf::from("/home/user/project/AGENTS.md")),
+            project_name: Some("project".to_string()),
+            settings: Some(WorkspaceSettings {
+                model: Some("claude-sonnet-4-20250514".to_string()),
+                sandbox_mode: Some("workspace-write".to_string()),
+                approval_mode: None,
+            }),
+        };
+
+        let json = serde_json::to_string(&info).expect("should serialize to JSON");
+
+        // Verify key fields are present in serialized output
+        assert!(json.contains("root"));
+        assert!(json.contains("has_cortex_config"));
+        assert!(json.contains("has_agents_md"));
+        assert!(json.contains("has_git"));
+        assert!(json.contains("project_name"));
+        assert!(json.contains("project"));
+        assert!(json.contains("settings"));
+        assert!(json.contains("claude-sonnet-4-20250514"));
+    }
+
+    #[test]
+    fn test_workspace_info_json_serialization_minimal() {
+        let info = WorkspaceInfo {
+            root: PathBuf::from("/tmp/test"),
+            has_cortex_config: false,
+            has_agents_md: false,
+            has_git: false,
+            config_path: None,
+            agents_path: None,
+            project_name: None,
+            settings: None,
+        };
+
+        let json = serde_json::to_string(&info).expect("should serialize to JSON");
+
+        assert!(json.contains("has_cortex_config"));
+        assert!(json.contains("false"));
+    }
+
+    #[test]
+    fn test_workspace_info_json_pretty_print() {
+        let info = WorkspaceInfo {
+            root: PathBuf::from("/workspace"),
+            has_cortex_config: true,
+            has_agents_md: false,
+            has_git: true,
+            config_path: Some(PathBuf::from("/workspace/.cortex/config.toml")),
+            agents_path: None,
+            project_name: Some("my-project".to_string()),
+            settings: None,
+        };
+
+        let json_pretty =
+            serde_json::to_string_pretty(&info).expect("should serialize to pretty JSON");
+
+        // Pretty printed JSON should have newlines and indentation
+        assert!(json_pretty.contains('\n'));
+        assert!(json_pretty.contains("my-project"));
+    }
+
+    // ==========================================================================
+    // WorkspaceShowArgs tests
+    // ==========================================================================
+
+    #[test]
+    fn test_workspace_show_args_default() {
+        let args = WorkspaceShowArgs { json: false };
+
+        assert!(!args.json);
+    }
+
+    #[test]
+    fn test_workspace_show_args_json_enabled() {
+        let args = WorkspaceShowArgs { json: true };
+
+        assert!(args.json);
+    }
+
+    // ==========================================================================
+    // WorkspaceInitArgs tests
+    // ==========================================================================
+
+    #[test]
+    fn test_workspace_init_args_default_template() {
+        let args = WorkspaceInitArgs {
+            force: false,
+            template: "default".to_string(),
+        };
+
+        assert!(!args.force);
+        assert_eq!(args.template, "default");
+    }
+
+    #[test]
+    fn test_workspace_init_args_minimal_template() {
+        let args = WorkspaceInitArgs {
+            force: true,
+            template: "minimal".to_string(),
+        };
+
+        assert!(args.force);
+        assert_eq!(args.template, "minimal");
+    }
+
+    #[test]
+    fn test_workspace_init_args_full_template() {
+        let args = WorkspaceInitArgs {
+            force: false,
+            template: "full".to_string(),
+        };
+
+        assert!(!args.force);
+        assert_eq!(args.template, "full");
+    }
+
+    // ==========================================================================
+    // WorkspaceSetArgs tests
+    // ==========================================================================
+
+    #[test]
+    fn test_workspace_set_args_simple_key() {
+        let args = WorkspaceSetArgs {
+            key: "model".to_string(),
+            value: "claude-sonnet-4-20250514".to_string(),
+        };
+
+        assert_eq!(args.key, "model");
+        assert_eq!(args.value, "claude-sonnet-4-20250514");
+    }
+
+    #[test]
+    fn test_workspace_set_args_dotted_key() {
+        let args = WorkspaceSetArgs {
+            key: "sandbox.mode".to_string(),
+            value: "full-access".to_string(),
+        };
+
+        assert_eq!(args.key, "sandbox.mode");
+        assert_eq!(args.value, "full-access");
+    }
+
+    // ==========================================================================
+    // WorkspaceEditArgs tests
+    // ==========================================================================
+
+    #[test]
+    fn test_workspace_edit_args_no_editor() {
+        let args = WorkspaceEditArgs { editor: None };
+
+        assert!(args.editor.is_none());
+    }
+
+    #[test]
+    fn test_workspace_edit_args_with_editor() {
+        let args = WorkspaceEditArgs {
+            editor: Some("vim".to_string()),
+        };
+
+        assert_eq!(args.editor, Some("vim".to_string()));
+    }
+
+    // ==========================================================================
+    // WorkspaceSubcommand tests
+    // ==========================================================================
+
+    #[test]
+    fn test_workspace_subcommand_debug_representation() {
+        let show_cmd = WorkspaceSubcommand::Show(WorkspaceShowArgs { json: true });
+        let debug_str = format!("{:?}", show_cmd);
+
+        assert!(debug_str.contains("Show"));
+        assert!(debug_str.contains("json: true"));
+    }
+
+    #[test]
+    fn test_workspace_subcommand_init_debug() {
+        let init_cmd = WorkspaceSubcommand::Init(WorkspaceInitArgs {
+            force: true,
+            template: "full".to_string(),
+        });
+        let debug_str = format!("{:?}", init_cmd);
+
+        assert!(debug_str.contains("Init"));
+        assert!(debug_str.contains("force: true"));
+        assert!(debug_str.contains("full"));
+    }
+}

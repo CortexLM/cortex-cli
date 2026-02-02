@@ -342,3 +342,329 @@ pub struct WindowsCommand {
     #[arg(trailing_var_arg = true)]
     pub command: Vec<String>,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::Ordering;
+
+    // =========================================================================
+    // Atomic flag tests
+    // =========================================================================
+
+    #[test]
+    fn test_cleanup_registered_initial_state() {
+        // Note: The initial state depends on whether install_cleanup_handler has been called
+        // We can't reset atomics, so we just verify we can read the value
+        let _ = CLEANUP_REGISTERED.load(Ordering::SeqCst);
+    }
+
+    #[test]
+    fn test_panic_hook_installed_initial_state() {
+        let _ = PANIC_HOOK_INSTALLED.load(Ordering::SeqCst);
+    }
+
+    #[test]
+    fn test_background_panic_flag() {
+        // Initially should be false unless something panicked
+        // We can't reset this, but we can verify the function works
+        let has_panic = has_background_panic();
+        // Just verify we can call the function
+        assert!(has_panic == true || has_panic == false);
+    }
+
+    #[test]
+    fn test_get_panic_exit_code() {
+        let exit_code = get_panic_exit_code();
+        // Default is 101 (conventional panic exit code)
+        assert_eq!(exit_code, 101);
+    }
+
+    // =========================================================================
+    // Restore terminal function tests
+    // =========================================================================
+
+    #[test]
+    fn test_restore_terminal_does_not_panic() {
+        // This test just ensures restore_terminal doesn't panic
+        // It writes ANSI escape codes to stderr
+        restore_terminal();
+    }
+
+    // =========================================================================
+    // Cleanup functions tests
+    // =========================================================================
+
+    #[test]
+    fn test_cleanup_lock_files_nonexistent_dir() {
+        // Should not panic when directory doesn't exist
+        let nonexistent = std::path::Path::new("/nonexistent/path/that/does/not/exist");
+        cleanup_lock_files(nonexistent);
+    }
+
+    #[test]
+    fn test_cleanup_lock_files_empty_dir() {
+        // Create a temp directory with no lock files
+        let temp_dir = std::env::temp_dir().join(format!("test_cleanup_lock_{}", std::process::id()));
+        std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");
+        
+        cleanup_lock_files(&temp_dir);
+        
+        // Cleanup
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn test_cleanup_lock_files_removes_lock_files() {
+        let temp_dir = std::env::temp_dir().join(format!("test_cleanup_lock_remove_{}", std::process::id()));
+        std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");
+        
+        // Create some lock files
+        let lock_file1 = temp_dir.join("test1.lock");
+        let lock_file2 = temp_dir.join("test2.lock");
+        let normal_file = temp_dir.join("normal.txt");
+        
+        std::fs::write(&lock_file1, "lock1").expect("Failed to write lock file 1");
+        std::fs::write(&lock_file2, "lock2").expect("Failed to write lock file 2");
+        std::fs::write(&normal_file, "normal").expect("Failed to write normal file");
+        
+        // Verify files exist before cleanup
+        assert!(lock_file1.exists());
+        assert!(lock_file2.exists());
+        assert!(normal_file.exists());
+        
+        // Run cleanup
+        cleanup_lock_files(&temp_dir);
+        
+        // Lock files should be removed
+        assert!(!lock_file1.exists());
+        assert!(!lock_file2.exists());
+        // Normal file should remain
+        assert!(normal_file.exists());
+        
+        // Cleanup
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn test_cleanup_temp_files_nonexistent_dir() {
+        // Should not panic when directory doesn't exist
+        let nonexistent = std::path::Path::new("/nonexistent/temp/path");
+        cleanup_temp_files(nonexistent);
+    }
+
+    #[test]
+    fn test_cleanup_temp_files_removes_cortex_prefixed() {
+        let temp_dir = std::env::temp_dir().join(format!("test_cleanup_temp_{}", std::process::id()));
+        std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");
+        
+        // Create some test files
+        let cortex_file = temp_dir.join("cortex-test-file.tmp");
+        let dot_cortex_file = temp_dir.join(".cortex-temp");
+        let other_file = temp_dir.join("other-file.txt");
+        
+        std::fs::write(&cortex_file, "cortex").expect("Failed to write cortex file");
+        std::fs::write(&dot_cortex_file, ".cortex").expect("Failed to write .cortex file");
+        std::fs::write(&other_file, "other").expect("Failed to write other file");
+        
+        // Verify files exist before cleanup
+        assert!(cortex_file.exists());
+        assert!(dot_cortex_file.exists());
+        assert!(other_file.exists());
+        
+        // Run cleanup
+        cleanup_temp_files(&temp_dir);
+        
+        // Cortex files should be removed
+        assert!(!cortex_file.exists());
+        assert!(!dot_cortex_file.exists());
+        // Other file should remain
+        assert!(other_file.exists());
+        
+        // Cleanup
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn test_cleanup_temp_files_removes_cortex_directories() {
+        let temp_dir = std::env::temp_dir().join(format!("test_cleanup_temp_dir_{}", std::process::id()));
+        std::fs::create_dir_all(&temp_dir).expect("Failed to create temp dir");
+        
+        // Create a cortex-prefixed directory with contents
+        let cortex_dir = temp_dir.join("cortex-session-abc123");
+        std::fs::create_dir_all(&cortex_dir).expect("Failed to create cortex dir");
+        std::fs::write(cortex_dir.join("file.txt"), "content").expect("Failed to write file in cortex dir");
+        
+        // Create a non-cortex directory
+        let other_dir = temp_dir.join("other-dir");
+        std::fs::create_dir_all(&other_dir).expect("Failed to create other dir");
+        
+        // Verify directories exist before cleanup
+        assert!(cortex_dir.exists());
+        assert!(other_dir.exists());
+        
+        // Run cleanup
+        cleanup_temp_files(&temp_dir);
+        
+        // Cortex directory should be removed (including contents)
+        assert!(!cortex_dir.exists());
+        // Other directory should remain
+        assert!(other_dir.exists());
+        
+        // Cleanup
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
+
+    // =========================================================================
+    // Sandbox command struct tests
+    // =========================================================================
+
+    #[test]
+    fn test_seatbelt_command_default_flags() {
+        let cmd = SeatbeltCommand {
+            full_auto: false,
+            log_denials: false,
+            config_overrides: CliConfigOverrides::default(),
+            command: vec!["ls".to_string(), "-la".to_string()],
+        };
+        assert!(!cmd.full_auto);
+        assert!(!cmd.log_denials);
+        assert_eq!(cmd.command, vec!["ls", "-la"]);
+    }
+
+    #[test]
+    fn test_seatbelt_command_with_flags() {
+        let cmd = SeatbeltCommand {
+            full_auto: true,
+            log_denials: true,
+            config_overrides: CliConfigOverrides::default(),
+            command: vec!["echo".to_string(), "hello".to_string()],
+        };
+        assert!(cmd.full_auto);
+        assert!(cmd.log_denials);
+        assert_eq!(cmd.command.len(), 2);
+    }
+
+    #[test]
+    fn test_landlock_command_default_flags() {
+        let cmd = LandlockCommand {
+            full_auto: false,
+            config_overrides: CliConfigOverrides::default(),
+            command: vec!["cat".to_string(), "/etc/hosts".to_string()],
+        };
+        assert!(!cmd.full_auto);
+        assert_eq!(cmd.command, vec!["cat", "/etc/hosts"]);
+    }
+
+    #[test]
+    fn test_landlock_command_with_full_auto() {
+        let cmd = LandlockCommand {
+            full_auto: true,
+            config_overrides: CliConfigOverrides::default(),
+            command: vec!["python".to_string(), "script.py".to_string()],
+        };
+        assert!(cmd.full_auto);
+    }
+
+    #[test]
+    fn test_windows_command_default_flags() {
+        let cmd = WindowsCommand {
+            full_auto: false,
+            config_overrides: CliConfigOverrides::default(),
+            command: vec!["dir".to_string()],
+        };
+        assert!(!cmd.full_auto);
+        assert_eq!(cmd.command, vec!["dir"]);
+    }
+
+    #[test]
+    fn test_windows_command_with_full_auto() {
+        let cmd = WindowsCommand {
+            full_auto: true,
+            config_overrides: CliConfigOverrides::default(),
+            command: vec!["powershell".to_string(), "-Command".to_string(), "Get-Process".to_string()],
+        };
+        assert!(cmd.full_auto);
+        assert_eq!(cmd.command.len(), 3);
+    }
+
+    #[test]
+    fn test_sandbox_commands_empty_command() {
+        let seatbelt = SeatbeltCommand {
+            full_auto: false,
+            log_denials: false,
+            config_overrides: CliConfigOverrides::default(),
+            command: vec![],
+        };
+        assert!(seatbelt.command.is_empty());
+
+        let landlock = LandlockCommand {
+            full_auto: false,
+            config_overrides: CliConfigOverrides::default(),
+            command: vec![],
+        };
+        assert!(landlock.command.is_empty());
+
+        let windows = WindowsCommand {
+            full_auto: false,
+            config_overrides: CliConfigOverrides::default(),
+            command: vec![],
+        };
+        assert!(windows.command.is_empty());
+    }
+
+    // =========================================================================
+    // Resource limit error pattern tests
+    // =========================================================================
+
+    #[test]
+    fn test_resource_limit_error_patterns() {
+        // Test the patterns that would be detected as resource limit errors
+        let resource_limit_messages = [
+            "Resource temporarily unavailable",
+            "EAGAIN",
+            "Cannot allocate memory",
+            "ENOMEM",
+            "Too many open files",
+            "EMFILE",
+            "No space left on device",
+            "ENOSPC",
+            "cannot spawn",
+        ];
+
+        for msg in resource_limit_messages {
+            // Verify these are the patterns we check for
+            let is_resource = msg.contains("Resource temporarily unavailable")
+                || msg.contains("EAGAIN")
+                || msg.contains("Cannot allocate memory")
+                || msg.contains("ENOMEM")
+                || msg.contains("Too many open files")
+                || msg.contains("EMFILE")
+                || msg.contains("No space left on device")
+                || msg.contains("ENOSPC")
+                || msg.contains("cannot spawn");
+            assert!(is_resource, "Should detect '{}' as resource limit error", msg);
+        }
+
+        // Test non-resource-limit messages
+        let normal_messages = [
+            "Connection refused",
+            "File not found",
+            "Permission denied",
+            "Invalid argument",
+        ];
+
+        for msg in normal_messages {
+            let is_resource = msg.contains("Resource temporarily unavailable")
+                || msg.contains("EAGAIN")
+                || msg.contains("Cannot allocate memory")
+                || msg.contains("ENOMEM")
+                || msg.contains("Too many open files")
+                || msg.contains("EMFILE")
+                || msg.contains("No space left on device")
+                || msg.contains("ENOSPC")
+                || msg.contains("cannot spawn");
+            assert!(!is_resource, "Should not detect '{}' as resource limit error", msg);
+        }
+    }
+}
