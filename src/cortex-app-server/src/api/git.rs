@@ -428,11 +428,8 @@ fn parse_blame(blame: &str) -> Vec<serde_json::Value> {
             if let Some(stripped) = line.strip_prefix("author ") {
                 commit["author"] = serde_json::json!(stripped.to_string());
             } else if let Some(stripped) = line.strip_prefix("author-mail ") {
-                commit["email"] = serde_json::json!(
-                    stripped
-                        .trim_matches(|c| c == '<' || c == '>')
-                        .to_string()
-                );
+                commit["email"] =
+                    serde_json::json!(stripped.trim_matches(|c| c == '<' || c == '>').to_string());
             } else if let Some(stripped) = line.strip_prefix("author-time ") {
                 if let Ok(timestamp) = stripped.parse::<i64>() {
                     commit["date"] = serde_json::json!(

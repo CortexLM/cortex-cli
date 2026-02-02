@@ -57,6 +57,7 @@ pub(crate) struct RegisteredPermissionHook {
 }
 
 /// Registered hook with metadata for ui.render hook type.
+#[allow(dead_code)]
 pub(crate) struct RegisteredUiRenderHook {
     pub plugin_id: String,
     pub hook: Arc<dyn UiRenderHook>,
@@ -64,6 +65,7 @@ pub(crate) struct RegisteredUiRenderHook {
 }
 
 /// Registered hook for widget registration.
+#[allow(dead_code)]
 pub(crate) struct RegisteredWidgetRegisterHook {
     pub plugin_id: String,
     pub hook: Arc<dyn WidgetRegisterHook>,
@@ -71,6 +73,7 @@ pub(crate) struct RegisteredWidgetRegisterHook {
 }
 
 /// Registered hook for key binding registration.
+#[allow(dead_code)]
 pub(crate) struct RegisteredKeyBindingHook {
     pub plugin_id: String,
     pub hook: Arc<dyn KeyBindingHook>,
@@ -78,6 +81,7 @@ pub(crate) struct RegisteredKeyBindingHook {
 }
 
 /// Registered hook for theme override.
+#[allow(dead_code)]
 pub(crate) struct RegisteredThemeOverrideHook {
     pub plugin_id: String,
     pub hook: Arc<dyn ThemeOverrideHook>,
@@ -85,6 +89,7 @@ pub(crate) struct RegisteredThemeOverrideHook {
 }
 
 /// Registered hook for layout customization.
+#[allow(dead_code)]
 pub(crate) struct RegisteredLayoutCustomizeHook {
     pub plugin_id: String,
     pub hook: Arc<dyn LayoutCustomizeHook>,
@@ -92,6 +97,7 @@ pub(crate) struct RegisteredLayoutCustomizeHook {
 }
 
 /// Registered hook for modal injection.
+#[allow(dead_code)]
 pub(crate) struct RegisteredModalInjectHook {
     pub plugin_id: String,
     pub hook: Arc<dyn ModalInjectHook>,

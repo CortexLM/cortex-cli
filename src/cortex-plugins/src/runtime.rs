@@ -28,6 +28,7 @@ const DEFAULT_FUEL_LIMIT: u64 = 10_000_000;
 const MAX_MEMORY_SIZE: usize = 16 * 1024 * 1024;
 
 /// Maximum number of memory pages (256 pages = 16MB, each page is 64KB).
+#[allow(dead_code)]
 const MAX_MEMORY_PAGES: u64 = 256;
 
 /// Maximum number of table elements.

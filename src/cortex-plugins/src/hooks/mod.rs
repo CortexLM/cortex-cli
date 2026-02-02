@@ -282,7 +282,7 @@ mod tests {
             priority: HookPriority::LOW,
         });
         let hook_high = Arc::new(TestBeforeHook {
-            priority: HookPriority::HIGH,
+            priority: HookPriority::PLUGIN_HIGH,
         });
         let hook_normal = Arc::new(TestBeforeHook {
             priority: HookPriority::NORMAL,
@@ -301,7 +301,7 @@ mod tests {
 
         // Check ordering
         let hooks = registry.tool_execute_before.read().await;
-        assert_eq!(hooks[0].priority, HookPriority::HIGH);
+        assert_eq!(hooks[0].priority, HookPriority::PLUGIN_HIGH);
         assert_eq!(hooks[1].priority, HookPriority::NORMAL);
         assert_eq!(hooks[2].priority, HookPriority::LOW);
     }
