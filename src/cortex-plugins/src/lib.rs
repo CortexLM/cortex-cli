@@ -69,7 +69,7 @@ pub use events::{Event, EventBus, EventHandler, EventSubscription};
 
 // Hook system re-exports
 pub use hooks::{
-    // Prompt/AI hooks (NEW)
+    // Prompt/AI hooks
     AiResponseAfterHook,
     AiResponseAfterInput,
     AiResponseAfterOutput,
@@ -83,7 +83,7 @@ pub use hooks::{
     ChatMessageHook,
     ChatMessageInput,
     ChatMessageOutput,
-    // Clipboard hooks (NEW)
+    // Clipboard hooks
     ClipboardCopyHook,
     ClipboardCopyInput,
     ClipboardCopyOutput,
@@ -91,14 +91,14 @@ pub use hooks::{
     ClipboardPasteInput,
     ClipboardPasteOutput,
     ClipboardSource,
-    // Command hooks (NEW)
+    // Command hooks
     CommandExecuteAfterHook,
     CommandExecuteAfterInput,
     CommandExecuteAfterOutput,
     CommandExecuteBeforeHook,
     CommandExecuteBeforeInput,
     CommandExecuteBeforeOutput,
-    // Config hooks (NEW)
+    // Config hooks
     ConfigChangeAction,
     ConfigChangeSource,
     ConfigChangedHook,
@@ -106,13 +106,13 @@ pub use hooks::{
     ConfigChangedOutput,
     ContextDocument,
     ContextDocumentType,
-    // Error hooks (NEW)
+    // Error hooks
     ErrorHandleHook,
     ErrorHandleInput,
     ErrorHandleOutput,
     ErrorRecovery,
     ErrorSource,
-    // File operation hooks (NEW)
+    // File operation hooks
     FileOperation,
     FileOperationAfterHook,
     FileOperationAfterInput,
@@ -121,7 +121,7 @@ pub use hooks::{
     FileOperationBeforeInput,
     FileOperationBeforeOutput,
     FilePostAction,
-    // Focus hooks (NEW)
+    // Focus hooks
     FocusAction,
     FocusChangeHook,
     FocusChangeInput,
@@ -131,7 +131,7 @@ pub use hooks::{
     HookPriority,
     HookRegistry,
     HookResult,
-    // Input hooks (NEW)
+    // Input hooks
     InputAction,
     InputInterceptHook,
     InputInterceptInput,
@@ -143,13 +143,13 @@ pub use hooks::{
     PermissionAskInput,
     PermissionAskOutput,
     PermissionDecision,
-    // Workspace hooks (NEW)
+    // Workspace hooks
     ProjectType,
     PromptInjectHook,
     PromptInjectInput,
     PromptInjectOutput,
     QuickPickItem,
-    // Session hooks (NEW)
+    // Session hooks
     SessionEndAction,
     SessionEndHook,
     SessionEndInput,
@@ -166,52 +166,86 @@ pub use hooks::{
     ToolExecuteBeforeHook,
     ToolExecuteBeforeInput,
     ToolExecuteBeforeOutput,
-    // UI hooks (expanded)
-    BorderStyle,
+    // UI hooks - Basic
+    UiComponent,
+    UiRenderHook,
+    UiRenderInput,
+    UiRenderOutput,
+    UiWidget,
+    // UI hooks - Advanced
+    UiRegion,
     Color,
+    BorderStyle,
+    TextStyle,
+    WidgetStyle,
+    WidgetSize,
+    WidgetConstraints,
+    KeyModifier,
     KeyBinding,
+    KeyBindingResult,
     KeyBindingHook,
     KeyBindingInput,
     KeyBindingOutput,
-    KeyBindingResult,
-    KeyModifier,
-    LayoutConfig,
-    LayoutCustomizeHook,
-    LayoutCustomizeInput,
-    LayoutCustomizeOutput,
-    LayoutDirection,
-    LayoutPanel,
-    ModalDefinition,
-    ModalInjectHook,
-    ModalInjectInput,
-    ModalInjectOutput,
-    ModalLayer,
-    TextStyle,
     ThemeColors,
     ThemeOverride,
     ThemeOverrideHook,
     ThemeOverrideInput,
     ThemeOverrideOutput,
-    ToastDefinition,
-    ToastLevel,
-    ToastShowHook,
-    ToastShowInput,
-    ToastShowOutput,
-    UiComponent,
-    UiRegion,
-    UiRenderHook,
-    UiRenderInput,
-    UiRenderOutput,
-    UiWidget,
-    WidgetConstraints,
     WidgetRegisterHook,
     WidgetRegisterInput,
     WidgetRegisterOutput,
-    WidgetSize,
-    WidgetStyle,
+    LayoutDirection,
+    LayoutPanel,
+    LayoutConfig,
+    LayoutCustomizeHook,
+    LayoutCustomizeInput,
+    LayoutCustomizeOutput,
+    ModalLayer,
+    ModalDefinition,
+    ModalInjectHook,
+    ModalInjectInput,
+    ModalInjectOutput,
+    ToastLevel,
+    ToastDefinition,
+    ToastShowHook,
+    ToastShowInput,
+    ToastShowOutput,
+    // TUI event hooks
+    TuiEvent,
+    ScrollDirection,
+    MouseEventType,
+    MouseButton,
+    TuiEventFilter,
+    TuiEventSubscribeHook,
+    TuiEventSubscribeInput,
+    TuiEventSubscribeOutput,
+    TuiEventDispatchHook,
+    TuiEventDispatchInput,
+    TuiEventDispatchOutput,
+    CustomEventEmitHook,
+    CustomEventEmitInput,
+    CustomEventEmitOutput,
+    InterceptMode,
+    EventInterceptHook,
+    EventInterceptInput,
+    EventInterceptOutput,
+    AnimationFrameHook,
+    AnimationFrameInput,
+    AnimationFrameOutput,
+    // Workspace hooks
     WorkspaceChangedHook,
     WorkspaceChangedInput,
     WorkspaceChangedOutput,
+};
+
+// SDK re-exports
+pub use sdk::{
+    generate_manifest, generate_rust_code, generate_cargo_toml,
+    generate_hot_reload_config, generate_typescript_code, generate_test_utils,
+    generate_advanced_rust_code, HotReloadConfig, PluginDev,
+    MANIFEST_TEMPLATE, RUST_TEMPLATE, CARGO_TEMPLATE,
+    TYPESCRIPT_TEMPLATE, TSCONFIG_TEMPLATE, HOT_RELOAD_CONFIG,
+    TEST_UTILS_TEMPLATE, RUST_ADVANCED_TEMPLATE,
 };
 
 pub use loader::PluginLoader;
