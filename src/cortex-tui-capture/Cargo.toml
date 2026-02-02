@@ -18,9 +18,9 @@ path = "src/bin/generate_tui_screenshots.rs"
 # TUI dependencies
 ratatui = { workspace = true }
 
-# OpenTUI buffer for rendering
-opentui-buffer = { workspace = true }
-opentui-core = { workspace = true }
+# Cortex TUI buffer for rendering
+cortex-tui-buffer = { workspace = true }
+cortex-tui-core = { workspace = true }
 
 # Async runtime
 tokio = { workspace = true, features = ["full", "sync", "time", "macros", "fs"] }

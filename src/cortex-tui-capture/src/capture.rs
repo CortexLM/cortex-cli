@@ -5,8 +5,8 @@
 
 use crate::config::{CaptureConfig, StyleRendering};
 use crate::types::CapturedFrame;
-use opentui_buffer::Buffer;
-use opentui_core::{Color, Style, TextAttributes};
+use cortex_tui_buffer::Buffer;
+use cortex_tui_core::{Color, Style, TextAttributes};
 use ratatui::buffer::Buffer as RatatuiBuffer;
 use uuid::Uuid;
 
@@ -101,8 +101,8 @@ impl BufferSnapshot {
         }
     }
 
-    /// Create from an OpenTUI buffer.
-    pub fn from_opentui_buffer(buffer: &Buffer) -> Self {
+    /// Create from a Cortex TUI buffer.
+    pub fn from_cortex_tui_buffer(buffer: &Buffer) -> Self {
         let width = buffer.width();
         let height = buffer.height();
         let mut cells = Vec::with_capacity(width as usize * height as usize);
@@ -467,9 +467,9 @@ impl FrameCapture {
         self.capture_internal(label)
     }
 
-    /// Capture a frame from an OpenTUI buffer.
-    pub fn capture_opentui(&mut self, buffer: &Buffer, label: Option<&str>) -> Uuid {
-        self.buffer = BufferSnapshot::from_opentui_buffer(buffer);
+    /// Capture a frame from a Cortex TUI buffer.
+    pub fn capture_cortex_tui(&mut self, buffer: &Buffer, label: Option<&str>) -> Uuid {
+        self.buffer = BufferSnapshot::from_cortex_tui_buffer(buffer);
         self.capture_internal(label)
     }
 

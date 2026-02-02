@@ -1,7 +1,7 @@
 //! Code block rendering with syntax highlighting.
 //!
 //! This module provides rendering for fenced code blocks with:
-//! - Syntax highlighting via opentui_syntax
+//! - Syntax highlighting via cortex_tui_syntax
 //! - Bordered display with language tags
 //! - Optional line numbers
 //! - Incremental rendering for streaming content
@@ -10,7 +10,7 @@
 //!
 //! ```rust,ignore
 //! use cortex_engine::markdown::code_block::{CodeBlockRenderer, IncrementalCodeBlock};
-//! use opentui_syntax::Highlighter;
+//! use cortex_tui_syntax::Highlighter;
 //! use std::sync::Arc;
 //!
 //! let highlighter = Arc::new(Highlighter::new());
@@ -26,7 +26,7 @@
 //! let lines = block.get_lines(80);
 //! ```
 
-use opentui_syntax::{HighlightSpan, Highlighter};
+use cortex_tui_syntax::{HighlightSpan, Highlighter};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use std::sync::Arc;
@@ -344,19 +344,19 @@ impl IncrementalCodeBlock {
 // Syntax Highlighting Helpers
 // ============================================================
 
-/// Converts an opentui_syntax HighlightSpan to a ratatui Span.
+/// Converts a cortex_tui_syntax HighlightSpan to a ratatui Span.
 fn highlight_span_to_ratatui(span: &HighlightSpan) -> Span<'static> {
-    // Convert opentui_text::Style to ratatui::style::Style
+    // Convert cortex_tui_text::Style to ratatui::style::Style
     let mut style = Style::default();
 
     // Extract foreground color
     if let Some(fg) = span.style.fg {
-        style = style.fg(opentui_color_to_ratatui(fg));
+        style = style.fg(cortex_tui_color_to_ratatui(fg));
     }
 
     // Extract background color
     if let Some(bg) = span.style.bg {
-        style = style.bg(opentui_color_to_ratatui(bg));
+        style = style.bg(cortex_tui_color_to_ratatui(bg));
     }
 
     // Extract modifiers from attributes
@@ -379,10 +379,10 @@ fn highlight_span_to_ratatui(span: &HighlightSpan) -> Span<'static> {
     Span::styled(span.text.clone(), style)
 }
 
-/// Converts an opentui_text Color to a ratatui Color.
+/// Converts a cortex_tui_text Color to a ratatui Color.
 ///
-/// opentui_text::Color uses f32 values (0.0-1.0), while ratatui uses u8 (0-255).
-fn opentui_color_to_ratatui(color: opentui_text::Color) -> Color {
+/// cortex_tui_text::Color uses f32 values (0.0-1.0), while ratatui uses u8 (0-255).
+fn cortex_tui_color_to_ratatui(color: cortex_tui_text::Color) -> Color {
     let (r, g, b) = color.to_rgb_u8();
     Color::Rgb(r, g, b)
 }

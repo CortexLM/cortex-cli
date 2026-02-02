@@ -24,8 +24,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 # Markdown rendering dependencies
-opentui-syntax = { workspace = true }
-opentui-text = { workspace = true }
+cortex-tui-syntax = { workspace = true }
+cortex-tui-text = { workspace = true }
 once_cell = { workspace = true }
 ahash = { workspace = true }
 
