@@ -9,7 +9,9 @@ use tauri::{AppHandle, Manager};
 use tokio::fs;
 use tracing::info;
 
-use crate::fs::security::{validate_path_for_delete, validate_path_for_read, validate_path_for_write};
+use crate::fs::security::{
+    validate_path_for_delete, validate_path_for_read, validate_path_for_write,
+};
 use crate::fs::types::DirectoryCache;
 
 // ============================================================================

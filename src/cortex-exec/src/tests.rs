@@ -8,7 +8,6 @@
 //! 5. Real execution scenarios (npm, cargo, etc.)
 
 use super::*;
-use std::path::PathBuf;
 use std::time::Duration;
 
 /// Default timeout value in seconds for reference
@@ -140,7 +139,6 @@ mod exec_result_tests {
 }
 
 mod sandbox_detection_tests {
-    
 
     /// Tests permission error pattern detection
     #[test]
@@ -181,7 +179,6 @@ mod sandbox_detection_tests {
 }
 
 mod tailwind_scenario_tests {
-    
 
     /// Simulates commands needed to create a Tailwind project
     #[test]

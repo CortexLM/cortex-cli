@@ -2,7 +2,7 @@
 
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::content::{get_help_sections, HelpSection};
+use super::content::{HelpSection, get_help_sections};
 
 // ============================================================
 // HELP FOCUS STATE

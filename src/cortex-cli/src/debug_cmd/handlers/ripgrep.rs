@@ -1,6 +1,6 @@
 //! Ripgrep command handler.
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use std::path::PathBuf;
 
 use crate::debug_cmd::commands::RipgrepArgs;

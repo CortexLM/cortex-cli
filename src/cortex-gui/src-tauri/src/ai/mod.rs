@@ -1,7 +1,7 @@
 //! AI Module - AI core functionality for Cortex
 //!
 //! This module provides direct Tauri-to-Rust AI communication with support for
-//! multiple LLM providers (OpenAI, Anthropic, Ollama, etc.), conversation thread
+//! multiple LLM providers (OpenAI, Anthropic, etc.), conversation thread
 //! management, and streaming responses via Tauri events.
 //!
 //! # Architecture
@@ -34,13 +34,10 @@ pub use agents::{
     agent_store_load, agent_store_save, agent_store_update_stats,
 };
 pub use providers::{SharedProviderManager, create_shared_provider_manager, get_provider_models};
-pub use session::{CreateSessionOptions, SessionError, SessionInfo, SessionManager};
+pub use session::{CreateSessionOptions, SessionInfo, SessionManager};
 pub use session_commands::*;
 pub use thread::{ThreadManagerState, ThreadSummary, threads_to_summaries};
-pub use tools::{
-    AIToolsState, ToolCall, ToolDefinition, ToolResult, tools_execute, tools_execute_batch,
-    tools_get, tools_list,
-};
+pub use tools::{AIToolsState, tools_execute, tools_execute_batch, tools_get, tools_list};
 pub use types::*;
 
 use serde::{Deserialize, Serialize};

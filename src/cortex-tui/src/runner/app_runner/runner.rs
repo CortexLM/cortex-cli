@@ -319,6 +319,10 @@ impl AppRunner {
     ///
     /// The TUI should appear almost instantly after trust verification and auth check.
     async fn run_direct_provider(self) -> Result<AppExitInfo> {
+        // Initialize sound system early for audio notifications
+        // This spawns a background thread for audio playback
+        crate::sound::init();
+
         // Trust verification before anything else
         let workspace = std::env::current_dir()?;
         if !is_workspace_trusted(&workspace) {
@@ -356,7 +360,7 @@ impl AppRunner {
 
         // Check if user is authenticated (OAuth/API key login) or has API keys configured
         // This is a fast local check - no network calls
-        let mut auth_status = match load_auth(&cortex_home, CredentialsStoreMode::default()) {
+        let auth_status = match load_auth(&cortex_home, CredentialsStoreMode::default()) {
             Ok(Some(auth)) if !auth.is_expired() => {
                 tracing::info!("User authenticated via {}", auth.mode);
                 AuthStatus::Authenticated
@@ -415,7 +419,7 @@ impl AppRunner {
                     } else {
                         tracing::warn!("Login succeeded but could not load token from keyring");
                     }
-                    auth_status = AuthStatus::Authenticated;
+                    let _auth_status = AuthStatus::Authenticated;
                 }
                 LoginResult::ContinueWithApiKey => {
                     // Show API key setup instructions and exit
@@ -531,6 +535,14 @@ impl AppRunner {
         app_state.user_name = user_name;
         app_state.user_email = user_email;
         app_state.org_name = org_name;
+
+        // Load last used theme from config
+        if let Ok(config) = crate::providers::config::CortexConfig::load() {
+            if let Some(theme) = config.get_last_theme() {
+                app_state.set_theme(theme);
+                tracing::debug!("Loaded theme from config: {}", theme);
+            }
+        }
 
         // ====================================================================
         // BACKGROUND TASKS: Spawn non-blocking operations in parallel
@@ -771,6 +783,10 @@ impl AppRunner {
 
     /// Run using legacy SessionBridge mode.
     async fn run_legacy_bridge(self) -> Result<AppExitInfo> {
+        // Initialize sound system early for audio notifications
+        // This spawns a background thread for audio playback
+        crate::sound::init();
+
         // Initialize terminal
         let mut terminal = CortexTerminal::with_options(self.terminal_options)?;
         terminal.set_title("Cortex")?;
@@ -796,6 +812,14 @@ impl AppRunner {
             .with_model(self.config.model.clone())
             .with_provider(self.config.model_provider_id.clone())
             .with_terminal_size(width, height);
+
+        // Load last used theme from config
+        if let Ok(config) = crate::providers::config::CortexConfig::load() {
+            if let Some(theme) = config.get_last_theme() {
+                app_state.set_theme(theme);
+                tracing::debug!("Loaded theme from config: {}", theme);
+            }
+        }
 
         // Load session history from cortex-core
         if let Ok(sessions) = cortex_engine::list_sessions(&self.config.cortex_home) {
@@ -909,10 +933,18 @@ impl AppRunner {
         tracing::debug!("Terminal size (demo): {}x{}", width, height);
 
         // Create app state for demo mode
-        let app_state = AppState::new()
+        let mut app_state = AppState::new()
             .with_model("demo-model".to_string())
             .with_provider("demo".to_string())
             .with_terminal_size(width, height);
+
+        // Load last used theme from config
+        if let Ok(config) = crate::providers::config::CortexConfig::load() {
+            if let Some(theme) = config.get_last_theme() {
+                app_state.set_theme(theme);
+                tracing::debug!("Loaded theme from config: {}", theme);
+            }
+        }
 
         // Create event loop WITHOUT session bridge
         let mut event_loop = EventLoop::new(app_state);

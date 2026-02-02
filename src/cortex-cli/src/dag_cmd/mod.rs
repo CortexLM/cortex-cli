@@ -43,8 +43,9 @@ use anyhow::Result;
 
 // Re-export public types
 pub use args::{
-    DagCli, DagCommands, DagCreateArgs, DagDeleteArgs, DagGraphArgs, DagListArgs, DagResumeArgs,
-    DagRunArgs, DagStatusArgs, DagValidateArgs, DEFAULT_MAX_CONCURRENT, DEFAULT_TASK_TIMEOUT_SECS,
+    DEFAULT_MAX_CONCURRENT, DEFAULT_TASK_TIMEOUT_SECS, DagCli, DagCommands, DagCreateArgs,
+    DagDeleteArgs, DagGraphArgs, DagListArgs, DagResumeArgs, DagRunArgs, DagStatusArgs,
+    DagValidateArgs,
 };
 pub use types::{
     DagExecutionStats, DagOutputFormat, DagSpecInput, ExecutionStrategy, FailureMode,

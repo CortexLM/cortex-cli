@@ -3,9 +3,9 @@
 //! Detects when the agent is stuck in infinite loops of tool calls
 //! and prompts the user for intervention.
 
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
-use serde::{Deserialize, Serialize};
 
 /// Configuration for doom loop detection.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -118,14 +118,15 @@ impl HashDoomLoopDetector {
         // Clean old entries outside the window and their associated counts
         let window = Duration::from_secs(self.config.window_seconds);
         let now = Instant::now();
-        
+
         // Collect hashes of expired records to clean up counts
-        let expired_hashes: Vec<u64> = self.call_history
+        let expired_hashes: Vec<u64> = self
+            .call_history
             .iter()
             .filter(|r| now.duration_since(r.timestamp) >= window)
             .map(|r| r.hash)
             .collect();
-        
+
         // Decrement counts for expired records
         for expired_hash in expired_hashes {
             if let Some(count) = self.identical_call_counts.get_mut(&expired_hash) {
@@ -135,9 +136,10 @@ impl HashDoomLoopDetector {
                 }
             }
         }
-        
+
         // Remove expired records
-        self.call_history.retain(|r| now.duration_since(r.timestamp) < window);
+        self.call_history
+            .retain(|r| now.duration_since(r.timestamp) < window);
 
         // Record this call
         self.call_history.push(ToolCallRecord {
@@ -180,9 +182,9 @@ impl HashDoomLoopDetector {
 
     /// Hash a tool call for comparison.
     fn hash_call(tool_name: &str, params_str: &str) -> u64 {
-        use std::hash::{Hash, Hasher};
         use std::collections::hash_map::DefaultHasher;
-        
+        use std::hash::{Hash, Hasher};
+
         let mut hasher = DefaultHasher::new();
         tool_name.hash(&mut hasher);
         params_str.hash(&mut hasher);
@@ -207,10 +209,7 @@ pub enum DoomLoopCheck {
         hash: u64,
     },
     /// Too many total calls in this turn.
-    TooManyCalls {
-        count: usize,
-        max: usize,
-    },
+    TooManyCalls { count: usize, max: usize },
 }
 
 impl DoomLoopCheck {
@@ -223,20 +222,16 @@ impl DoomLoopCheck {
     pub fn message(&self) -> Option<String> {
         match self {
             DoomLoopCheck::Ok => None,
-            DoomLoopCheck::LoopDetected { tool, count, .. } => {
-                Some(format!(
-                    "Potential doom loop detected: '{}' called {} times with same parameters. \
+            DoomLoopCheck::LoopDetected { tool, count, .. } => Some(format!(
+                "Potential doom loop detected: '{}' called {} times with same parameters. \
                      The agent may be stuck. Continue?",
-                    tool, count
-                ))
-            }
-            DoomLoopCheck::TooManyCalls { count, max } => {
-                Some(format!(
-                    "Too many tool calls in this turn ({}/{}). \
+                tool, count
+            )),
+            DoomLoopCheck::TooManyCalls { count, max } => Some(format!(
+                "Too many tool calls in this turn ({}/{}). \
                      The agent may be stuck in a loop. Continue?",
-                    count, max
-                ))
-            }
+                count, max
+            )),
         }
     }
 }
@@ -255,15 +250,21 @@ mod tests {
             enabled: true,
             default_action: "ask".to_string(),
         };
-        
+
         let mut detector = HashDoomLoopDetector::with_config(config);
-        
+
         // Same call multiple times
         let params = json!({"file": "test.txt"});
-        
-        assert!(matches!(detector.record_call("read", &params), DoomLoopCheck::Ok));
-        assert!(matches!(detector.record_call("read", &params), DoomLoopCheck::Ok));
-        
+
+        assert!(matches!(
+            detector.record_call("read", &params),
+            DoomLoopCheck::Ok
+        ));
+        assert!(matches!(
+            detector.record_call("read", &params),
+            DoomLoopCheck::Ok
+        ));
+
         // Third identical call should trigger
         match detector.record_call("read", &params) {
             DoomLoopCheck::LoopDetected { tool, count, .. } => {
@@ -277,10 +278,13 @@ mod tests {
     #[test]
     fn test_different_params_no_loop() {
         let mut detector = HashDoomLoopDetector::default_config();
-        
+
         for i in 0..10 {
             let params = json!({"file": format!("test{}.txt", i)});
-            assert!(matches!(detector.record_call("read", &params), DoomLoopCheck::Ok));
+            assert!(matches!(
+                detector.record_call("read", &params),
+                DoomLoopCheck::Ok
+            ));
         }
     }
 
@@ -290,16 +294,19 @@ mod tests {
             max_identical_calls: 2,
             ..Default::default()
         };
-        
+
         let mut detector = HashDoomLoopDetector::with_config(config);
         let params = json!({"file": "test.txt"});
-        
+
         detector.record_call("read", &params);
-        
+
         if let DoomLoopCheck::LoopDetected { hash, .. } = detector.record_call("read", &params) {
             detector.allow_pattern(hash);
             // Now it should be ok
-            assert!(matches!(detector.record_call("read", &params), DoomLoopCheck::Ok));
+            assert!(matches!(
+                detector.record_call("read", &params),
+                DoomLoopCheck::Ok
+            ));
         }
     }
 }

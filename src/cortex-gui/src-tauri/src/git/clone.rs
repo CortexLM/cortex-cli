@@ -1,14 +1,14 @@
 //! Git clone operations with progress tracking.
 
+use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::process::Stdio;
 use std::time::{Duration, Instant};
-use std::io::{BufRead, BufReader};
 use tauri::Emitter;
 use tracing::info;
 
-use crate::process_utils;
 use super::types::CloneProgress;
+use crate::process_utils;
 
 // ============================================================================
 // Clone Commands

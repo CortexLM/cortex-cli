@@ -40,7 +40,7 @@ use std::path::{Path, PathBuf};
 const MAX_FILES_TO_SCAN: usize = 1000;
 
 /// Default number of results to return.
-const DEFAULT_RESULT_LIMIT: usize = 10;
+const _DEFAULT_RESULT_LIMIT: usize = 10;
 
 /// Directories to ignore during search.
 const IGNORED_DIRS: &[&str] = &[

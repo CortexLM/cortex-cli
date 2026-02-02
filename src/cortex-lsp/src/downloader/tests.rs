@@ -2,7 +2,9 @@
 
 #[cfg(test)]
 mod tests {
-    use crate::downloader::{archive::validate_path_safe, core::LspDownloader, servers, types::InstallMethod};
+    use crate::downloader::{
+        archive::validate_path_safe, core::LspDownloader, servers, types::InstallMethod,
+    };
 
     #[test]
     fn test_resolve_pattern() {

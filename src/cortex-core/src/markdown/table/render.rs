@@ -6,7 +6,7 @@ use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
 
 use super::border;
-use super::types::{Alignment, Table, TableCell, CELL_PADDING};
+use super::types::{Alignment, CELL_PADDING, Table, TableCell};
 use super::utils::{align_text, truncate_with_ellipsis};
 
 /// Renders a table to Lines with full ASCII borders.

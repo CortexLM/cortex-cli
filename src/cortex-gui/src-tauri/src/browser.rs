@@ -4,9 +4,8 @@
 //! not as separate windows.
 
 use serde::{Deserialize, Serialize};
-use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, Runtime, WebviewBuilder, WebviewUrl, command};
-use tracing::{info, warn};
+use tracing::info;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrowserWebviewInfo {
@@ -86,7 +85,7 @@ pub async fn browser_create<R: Runtime>(
     .auto_resize();
 
     // Add the webview to the main window at the specified position
-    let webview = main_window
+    let _webview = main_window
         .add_child(
             webview_builder,
             tauri::LogicalPosition::new(params.x, params.y),

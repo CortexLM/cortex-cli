@@ -238,14 +238,11 @@ mod tests {
 
         // Personal location uses the actual home directory, so this test
         // just verifies it doesn't fail unexpectedly
-        if result.is_err() {
-            // Expected if home dir doesn't exist or is not writable
-            assert!(true);
-        } else {
-            let tool_result = result.unwrap();
+        if let Ok(tool_result) = result {
             assert!(tool_result.success);
             assert!(tool_result.output.contains("Agent created successfully"));
         }
+        // else: Expected if home dir doesn't exist or is not writable
     }
 
     #[tokio::test]
@@ -320,10 +317,7 @@ mod tests {
 
         let result = handler.execute(args, &context).await;
 
-        if let Err(ref e) = result {
-            eprintln!("Error: {:?}", e);
-        }
-        assert!(result.is_ok());
+        assert!(result.is_ok(), "Error: {:?}", result.err());
 
         let tool_result = result.unwrap();
         assert!(tool_result.success);

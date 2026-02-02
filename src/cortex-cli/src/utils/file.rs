@@ -236,4 +236,43 @@ mod tests {
         assert_eq!(normalize_line_endings("a\rb\r".to_string()), "a\nb\n");
         assert_eq!(normalize_line_endings("a\nb\n".to_string()), "a\nb\n");
     }
+
+    #[test]
+    fn test_max_attachment_size_constant() {
+        assert_eq!(MAX_ATTACHMENT_SIZE, 10 * 1024 * 1024); // 10MB
+    }
+
+    #[test]
+    fn test_max_total_attachment_size_constant() {
+        assert_eq!(MAX_TOTAL_ATTACHMENT_SIZE, 50 * 1024 * 1024); // 50MB
+    }
+
+    #[test]
+    fn test_file_attachment_struct() {
+        let attachment = FileAttachment {
+            path: PathBuf::from("/test/file.txt"),
+            filename: "file.txt".to_string(),
+            mime_type: "text/plain".to_string(),
+            size: 1024,
+        };
+        assert_eq!(attachment.filename, "file.txt");
+        assert_eq!(attachment.mime_type, "text/plain");
+        assert_eq!(attachment.size, 1024);
+    }
+
+    #[test]
+    fn test_normalize_line_endings_empty() {
+        assert_eq!(normalize_line_endings("".to_string()), "");
+    }
+
+    #[test]
+    fn test_normalize_line_endings_no_change() {
+        assert_eq!(normalize_line_endings("hello\nworld\n".to_string()), "hello\nworld\n");
+    }
+
+    #[test]
+    fn test_normalize_line_endings_mixed() {
+        // Mixed CRLF and LF
+        assert_eq!(normalize_line_endings("a\r\nb\nc\r\n".to_string()), "a\nb\nc\n");
+    }
 }

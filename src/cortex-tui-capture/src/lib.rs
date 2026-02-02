@@ -95,8 +95,8 @@ pub use integration::{CaptureManager, ExportResult, QuickCapture};
 pub use mock_terminal::{MockBackend, MockTerminal};
 pub use recorder::{SessionRecorder, SessionReport, SessionStats};
 pub use screenshot_generator::{
-    generate_all_screenshots, generate_screenshots_to, GeneratorConfig, GeneratorResult,
-    ScreenshotGenerator, ScreenshotScenario, DEFAULT_OUTPUT_DIR,
+    DEFAULT_OUTPUT_DIR, GeneratorConfig, GeneratorResult, ScreenshotGenerator, ScreenshotScenario,
+    generate_all_screenshots, generate_screenshots_to,
 };
 pub use types::{ActionType, CaptureError, CaptureResult, CapturedFrame, TuiAction, TuiEvent};
 

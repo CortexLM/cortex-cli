@@ -29,13 +29,6 @@ mod variables;
 // Re-export state
 pub use state::DebuggerState;
 
-// Re-export types
-pub use types::{
-    BreakpointLocation, DataBreakpointInput, DataBreakpointResult, DebugSessionInfo,
-    DisassembleResult, EvaluateResult, ExceptionBreakpointResult, ExceptionFilterOptionInput,
-    InstructionBreakpointInput, InstructionBreakpointResult, SessionBreakpoint, SetVariableResult,
-};
-
 // Re-export session commands (using * to include hidden __cmd__ functions)
 pub use session::*;
 

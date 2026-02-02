@@ -307,7 +307,7 @@ export interface TerminalSettings {
 /**
  * Inline suggestions provider type.
  */
-export type InlineSuggestProvider = "auto" | "copilot" | "supermaven" | "openai" | "anthropic" | "ollama";
+export type InlineSuggestProvider = "auto" | "copilot" | "supermaven" | "openai" | "anthropic";
 
 /**
  * Inline suggestions configuration settings.

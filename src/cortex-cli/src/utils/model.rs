@@ -13,7 +13,7 @@ pub const KNOWN_PROVIDERS: &[&str] = &[
     "mistral",
     "xai",
     "deepseek",
-    "ollama",
+    "groq",
     "lmstudio",
     "llamacpp",
     "vllm",

@@ -3,8 +3,8 @@
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
-use crate::Result;
 use super::types::HookPriority;
+use crate::Result;
 
 /// Input for permission.ask hook.
 #[derive(Debug, Clone, Serialize, Deserialize)]

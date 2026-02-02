@@ -356,3 +356,335 @@ impl LogsCli {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // =========================================================================
+    // Tests for format_size()
+    // =========================================================================
+
+    #[test]
+    fn test_format_size_bytes() {
+        assert_eq!(format_size(0), "0 B");
+        assert_eq!(format_size(1), "1 B");
+        assert_eq!(format_size(512), "512 B");
+        assert_eq!(format_size(1023), "1023 B");
+    }
+
+    #[test]
+    fn test_format_size_kilobytes() {
+        assert_eq!(format_size(1024), "1.00 KB");
+        assert_eq!(format_size(1536), "1.50 KB");
+        assert_eq!(format_size(2048), "2.00 KB");
+        assert_eq!(format_size(10240), "10.00 KB");
+    }
+
+    #[test]
+    fn test_format_size_megabytes() {
+        const KB: u64 = 1024;
+        const MB: u64 = KB * 1024;
+        assert_eq!(format_size(MB), "1.00 MB");
+        assert_eq!(format_size(MB + 512 * KB), "1.50 MB");
+        assert_eq!(format_size(5 * MB), "5.00 MB");
+        assert_eq!(format_size(100 * MB), "100.00 MB");
+    }
+
+    #[test]
+    fn test_format_size_boundary_values() {
+        const KB: u64 = 1024;
+        const MB: u64 = KB * 1024;
+
+        // Just below 1 KB
+        assert_eq!(format_size(1023), "1023 B");
+        // Exactly 1 KB
+        assert_eq!(format_size(1024), "1.00 KB");
+        // Just below 1 MB
+        assert_eq!(format_size(MB - 1), "1024.00 KB");
+        // Exactly 1 MB
+        assert_eq!(format_size(MB), "1.00 MB");
+    }
+
+    // =========================================================================
+    // Tests for LogsCli default values
+    // =========================================================================
+
+    #[test]
+    fn test_logs_cli_default_lines() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs"]);
+        assert_eq!(cli.lines, 100, "Default lines should be 100");
+    }
+
+    #[test]
+    fn test_logs_cli_default_follow() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs"]);
+        assert!(!cli.follow, "Follow should be false by default");
+    }
+
+    #[test]
+    fn test_logs_cli_default_json() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs"]);
+        assert!(!cli.json, "JSON should be false by default");
+    }
+
+    #[test]
+    fn test_logs_cli_default_paths() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs"]);
+        assert!(!cli.paths, "Paths should be false by default");
+    }
+
+    #[test]
+    fn test_logs_cli_default_clear() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs"]);
+        assert!(!cli.clear, "Clear should be false by default");
+    }
+
+    #[test]
+    fn test_logs_cli_default_keep_days() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs"]);
+        assert_eq!(cli.keep_days, 7, "Default keep_days should be 7");
+    }
+
+    #[test]
+    fn test_logs_cli_default_level() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs"]);
+        assert!(cli.level.is_none(), "Level should be None by default");
+    }
+
+    #[test]
+    fn test_logs_cli_default_session() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs"]);
+        assert!(cli.session.is_none(), "Session should be None by default");
+    }
+
+    // =========================================================================
+    // Tests for LogsCli with custom values
+    // =========================================================================
+
+    #[test]
+    fn test_logs_cli_custom_lines_short() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "-n", "50"]);
+        assert_eq!(cli.lines, 50, "Lines should be set to 50");
+    }
+
+    #[test]
+    fn test_logs_cli_custom_lines_long() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "--lines", "200"]);
+        assert_eq!(cli.lines, 200, "Lines should be set to 200");
+    }
+
+    #[test]
+    fn test_logs_cli_follow_short() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "-f"]);
+        assert!(cli.follow, "Follow should be true when -f is passed");
+    }
+
+    #[test]
+    fn test_logs_cli_follow_long() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "--follow"]);
+        assert!(cli.follow, "Follow should be true when --follow is passed");
+    }
+
+    #[test]
+    fn test_logs_cli_level_filter_short() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "-l", "error"]);
+        assert_eq!(cli.level, Some("error".to_string()), "Level should be 'error'");
+    }
+
+    #[test]
+    fn test_logs_cli_level_filter_long() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "--level", "debug"]);
+        assert_eq!(cli.level, Some("debug".to_string()), "Level should be 'debug'");
+    }
+
+    #[test]
+    fn test_logs_cli_session_short() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "-s", "my-session-123"]);
+        assert_eq!(
+            cli.session,
+            Some("my-session-123".to_string()),
+            "Session should be set"
+        );
+    }
+
+    #[test]
+    fn test_logs_cli_session_long() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "--session", "another-session"]);
+        assert_eq!(
+            cli.session,
+            Some("another-session".to_string()),
+            "Session should be set"
+        );
+    }
+
+    #[test]
+    fn test_logs_cli_json_flag() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "--json"]);
+        assert!(cli.json, "JSON should be true when --json is passed");
+    }
+
+    #[test]
+    fn test_logs_cli_paths_flag() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "--paths"]);
+        assert!(cli.paths, "Paths should be true when --paths is passed");
+    }
+
+    #[test]
+    fn test_logs_cli_clear_flag() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "--clear"]);
+        assert!(cli.clear, "Clear should be true when --clear is passed");
+    }
+
+    #[test]
+    fn test_logs_cli_custom_keep_days() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "--keep-days", "14"]);
+        assert_eq!(cli.keep_days, 14, "Keep days should be 14");
+    }
+
+    #[test]
+    fn test_logs_cli_combined_flags() {
+        use clap::Parser;
+
+        let cli = LogsCli::parse_from(["logs", "-n", "25", "-l", "warn", "--json"]);
+        assert_eq!(cli.lines, 25, "Lines should be 25");
+        assert_eq!(cli.level, Some("warn".to_string()), "Level should be 'warn'");
+        assert!(cli.json, "JSON should be true");
+    }
+
+    // =========================================================================
+    // Tests for LogFileInfo serialization
+    // =========================================================================
+
+    #[test]
+    fn test_log_file_info_serialization() {
+        let info = LogFileInfo {
+            path: PathBuf::from("/var/log/test.log"),
+            size_bytes: 1024,
+            size_human: "1.00 KB".to_string(),
+            modified: "2024-01-15 10:30:00".to_string(),
+        };
+
+        let json = serde_json::to_string(&info).expect("serialization should succeed");
+        assert!(json.contains("test.log"), "JSON should contain the file name");
+        assert!(json.contains("1024"), "JSON should contain size_bytes");
+        assert!(json.contains("1.00 KB"), "JSON should contain size_human");
+        assert!(
+            json.contains("2024-01-15 10:30:00"),
+            "JSON should contain modified timestamp"
+        );
+    }
+
+    #[test]
+    fn test_log_file_info_serialization_fields() {
+        let info = LogFileInfo {
+            path: PathBuf::from("/logs/debug.log"),
+            size_bytes: 2048,
+            size_human: "2.00 KB".to_string(),
+            modified: "2024-06-20 14:00:00".to_string(),
+        };
+
+        let json = serde_json::to_string(&info).expect("serialization should succeed");
+        assert!(
+            json.contains("\"path\""),
+            "JSON should contain path field name"
+        );
+        assert!(
+            json.contains("\"size_bytes\""),
+            "JSON should contain size_bytes field name"
+        );
+        assert!(
+            json.contains("\"size_human\""),
+            "JSON should contain size_human field name"
+        );
+        assert!(
+            json.contains("\"modified\""),
+            "JSON should contain modified field name"
+        );
+    }
+
+    #[test]
+    fn test_log_file_info_serialization_with_large_file() {
+        const MB: u64 = 1024 * 1024;
+        let info = LogFileInfo {
+            path: PathBuf::from("/var/log/large.log"),
+            size_bytes: 50 * MB,
+            size_human: "50.00 MB".to_string(),
+            modified: "2024-12-31 23:59:59".to_string(),
+        };
+
+        let json = serde_json::to_string(&info).expect("serialization should succeed");
+        assert!(json.contains("large.log"), "JSON should contain the file name");
+        assert!(
+            json.contains(&(50 * MB).to_string()),
+            "JSON should contain size_bytes"
+        );
+        assert!(json.contains("50.00 MB"), "JSON should contain size_human");
+    }
+
+    // =========================================================================
+    // Tests for get_logs_dir()
+    // =========================================================================
+
+    #[test]
+    fn test_get_logs_dir_returns_valid_path() {
+        let logs_dir = get_logs_dir();
+        // The path should contain "cortex" and "logs" somewhere
+        let path_str = logs_dir.to_string_lossy();
+        assert!(
+            path_str.contains("cortex") && path_str.contains("logs"),
+            "Logs directory should contain 'cortex' and 'logs' in path: {}",
+            path_str
+        );
+    }
+
+    #[test]
+    fn test_get_logs_dir_is_absolute_or_relative() {
+        let logs_dir = get_logs_dir();
+        // The function should return a non-empty path
+        assert!(
+            !logs_dir.as_os_str().is_empty(),
+            "Logs directory path should not be empty"
+        );
+    }
+}

@@ -2,7 +2,10 @@
 
 use std::sync::Arc;
 
-use axum::{Json, extract::{Path, State}};
+use axum::{
+    Json,
+    extract::{Path, State},
+};
 
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
@@ -344,9 +347,7 @@ fn parse_agent_content(content: &str, _format: &str) -> AppResult<(String, Agent
 }
 
 /// Import an agent from file content.
-pub async fn import_agent(
-    Json(req): Json<ImportAgentRequest>,
-) -> AppResult<Json<AgentDefinition>> {
+pub async fn import_agent(Json(req): Json<ImportAgentRequest>) -> AppResult<Json<AgentDefinition>> {
     // Parse the content to extract name and other metadata
     let (name, agent) = parse_agent_content(&req.content, &req.format)?;
 

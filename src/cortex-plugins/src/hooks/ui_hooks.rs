@@ -12,8 +12,8 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-use crate::Result;
 use super::types::{HookPriority, HookResult};
+use crate::Result;
 
 // ============================================================================
 // UI REGION TYPES

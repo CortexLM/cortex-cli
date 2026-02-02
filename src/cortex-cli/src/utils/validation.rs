@@ -303,7 +303,7 @@ pub fn validate_model_name(model: &str) -> Result<String> {
             "mistral",
             "xai",
             "deepseek",
-            "ollama",
+            "groq",
         ];
         let provider = parts[0].to_lowercase();
         if !valid_providers.contains(&provider.as_str()) {

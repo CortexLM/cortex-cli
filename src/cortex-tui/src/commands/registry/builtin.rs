@@ -550,25 +550,7 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         true,
     ));
 
-    // NOTE: /provider and /providers are deprecated. Cortex is now a unified platform.
-    // These commands are hidden from help but still work (with deprecation warning).
-    registry.register(CommandDef::hidden(
-        "provider",
-        &["prov"],
-        "[Deprecated] Switch provider - Cortex is now a unified platform",
-        "/provider <name>",
-        CommandCategory::Model,
-        true,
-    ));
 
-    registry.register(CommandDef::hidden(
-        "providers",
-        &["lp", "list-providers"],
-        "[Deprecated] List available providers - Cortex is now a unified platform",
-        "/providers",
-        CommandCategory::Model,
-        false,
-    ));
 
     registry.register(CommandDef::new(
         "temperature",
@@ -601,44 +583,7 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         false,
     ));
 
-    // NOTE: /mcp-tools, /mcp-auth, /mcp-reload, /mcp-logs are deprecated.
-    // All MCP management is now centralized in the interactive /mcp panel.
-    // These commands are hidden but still work for backwards compatibility.
-    registry.register(CommandDef::hidden(
-        "mcp-tools",
-        &["tools", "lt"],
-        "[Deprecated] Use /mcp instead - List MCP tools",
-        "/mcp-tools [server]",
-        CommandCategory::Mcp,
-        true,
-    ));
 
-    registry.register(CommandDef::hidden(
-        "mcp-auth",
-        &["auth"],
-        "[Deprecated] Use /mcp instead - Authenticate MCP server",
-        "/mcp-auth <server>",
-        CommandCategory::Mcp,
-        true,
-    ));
-
-    registry.register(CommandDef::hidden(
-        "mcp-reload",
-        &["reload"],
-        "[Deprecated] Use /mcp instead - Reload MCP servers",
-        "/mcp-reload [server]",
-        CommandCategory::Mcp,
-        true,
-    ));
-
-    registry.register(CommandDef::hidden(
-        "mcp-logs",
-        &[],
-        "[Deprecated] Use /mcp instead - View MCP server logs",
-        "/mcp-logs [server]",
-        CommandCategory::Mcp,
-        true,
-    ));
 
     // ========================================
     // DEBUG COMMANDS
@@ -698,23 +643,7 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         false,
     ));
 
-    registry.register(CommandDef::hidden(
-        "crash",
-        &[],
-        "Test crash handler",
-        "/crash",
-        CommandCategory::Debug,
-        false,
-    ));
 
-    registry.register(CommandDef::hidden(
-        "eval",
-        &[],
-        "Evaluate expression",
-        "/eval <expr>",
-        CommandCategory::Debug,
-        true,
-    ));
 
     // ========================================
     // DEVELOPMENT & TOOLS COMMANDS

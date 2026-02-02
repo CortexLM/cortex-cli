@@ -487,7 +487,7 @@ impl FrameCapture {
             StyleRendering::Plain => self.buffer.to_ascii(&self.config),
             StyleRendering::Ansi => self.buffer.to_ansi(&self.config),
             StyleRendering::Annotated => self.buffer.to_ascii(&self.config), // Fallback to ASCII (specialized rendering not yet implemented)
-            StyleRendering::HtmlTags => self.buffer.to_ascii(&self.config),  // Fallback to ASCII (specialized rendering not yet implemented)
+            StyleRendering::HtmlTags => self.buffer.to_ascii(&self.config), // Fallback to ASCII (specialized rendering not yet implemented)
         };
 
         let mut frame = CapturedFrame::new(

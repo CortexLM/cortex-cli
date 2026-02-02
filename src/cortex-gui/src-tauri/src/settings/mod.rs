@@ -30,38 +30,5 @@ pub const SETTINGS_VERSION: u32 = 2;
 /// Keyring service name for secure settings
 pub const KEYRING_SERVICE: &str = "Cortex-desktop";
 
-// Re-export types
-pub use types::{
-    AISettings, CommandPaletteSettings, CortexSettings, DebugSettings, EditorSettings,
-    ExplorerSettings, ExtensionSettingsMap, FilesSettings, GitSettings, HttpSettings,
-    LanguageEditorOverride, ScreencastModeSettings, SearchSettings, SecuritySettings,
-    TerminalSettings, ThemeSettings, WorkbenchSettings, ZenModeSettings,
-};
-
-// Re-export secure store
-pub use secure_store::{get_api_key_internal, SecureApiKeyStore};
-
 // Re-export storage
-pub use storage::{preload_settings, SettingsState};
-
-// Re-export commands (for Tauri invoke_handler)
-// We need to re-export both the functions and the Tauri-generated __cmd__ items
-pub use commands::{
-    settings_delete_api_key, settings_export, settings_get, settings_get_api_key_exists,
-    settings_get_extension, settings_get_path, settings_import, settings_load, settings_reset,
-    settings_reset_section, settings_save, settings_set_api_key, settings_set_extension,
-    settings_update,
-};
-
-// Re-export Tauri command macro-generated items
-pub use commands::{
-    __cmd__settings_delete_api_key, __cmd__settings_export, __cmd__settings_get,
-    __cmd__settings_get_api_key_exists, __cmd__settings_get_extension, __cmd__settings_get_path,
-    __cmd__settings_import, __cmd__settings_load, __cmd__settings_reset,
-    __cmd__settings_reset_section, __cmd__settings_save, __cmd__settings_set_api_key,
-    __cmd__settings_set_extension, __cmd__settings_update,
-};
-
-// Re-export profiles commands
-pub use profiles::{profiles_load, profiles_save};
-pub use profiles::{__cmd__profiles_load, __cmd__profiles_save};
+pub use storage::{SettingsState, preload_settings};

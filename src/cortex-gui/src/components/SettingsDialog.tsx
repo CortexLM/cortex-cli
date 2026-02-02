@@ -370,7 +370,6 @@ export function SettingsDialog(props: SettingsDialogProps) {
   const [showApiKeys, setShowApiKeys] = createSignal<Record<LLMProviderType, boolean>>({
     anthropic: false,
     openai: false,
-    ollama: false,
     google: false,
     mistral: false,
     deepseek: false,
@@ -378,7 +377,6 @@ export function SettingsDialog(props: SettingsDialogProps) {
   const [apiKeyInputs, setApiKeyInputs] = createSignal<Record<LLMProviderType, string>>({
     anthropic: "",
     openai: "",
-    ollama: "",
     google: "",
     mistral: "",
     deepseek: "",
@@ -458,7 +456,6 @@ export function SettingsDialog(props: SettingsDialogProps) {
     const icons: Record<LLMProviderType, string> = {
       anthropic: "🤖",
       openai: "🧠",
-      ollama: "🦙",
       google: "🔷",
       mistral: "💨",
       deepseek: "🌊",

@@ -13,10 +13,12 @@ use crate::question::{QuestionRequest, QuestionState};
 use crate::session::StoredToolCall;
 use crate::views::tool_call::ToolStatus;
 
-use cortex_engine::client::{CompletionRequest, Message, ResponseEvent, ToolDefinition as ClientToolDefinition};
+use cortex_engine::client::{
+    CompletionRequest, Message, ResponseEvent, ToolDefinition as ClientToolDefinition,
+};
 use cortex_engine::streaming::StreamEvent;
 
-use super::core::{simplify_error_message, EventLoop, PendingToolCall};
+use super::core::{EventLoop, PendingToolCall, simplify_error_message};
 
 impl EventLoop {
     /// Handles message submission using the new provider system.
@@ -62,10 +64,8 @@ impl EventLoop {
                 self.app_state.queued_count()
             );
 
-            // Open the authentication alert modal
-            use crate::modal::AuthAlertModal;
-            let alert = AuthAlertModal::new();
-            self.modal_stack.push(Box::new(alert));
+            // Show authentication required toast notification
+            self.app_state.toasts.error("Authentication required. Please run `cortex login` to authenticate.");
             return Ok(());
         }
 
@@ -417,10 +417,10 @@ impl EventLoop {
         if self.running_tool_tasks.is_empty() && self.running_subagents.is_empty() {
             if self.app_state.has_pending_tool_results() {
                 tracing::info!("Calling continue_with_tool_results from StreamEvent::Done");
-                self.continue_with_tool_results().await;
+                let _ = self.continue_with_tool_results().await;
             } else if self.app_state.has_queued_messages() {
                 tracing::info!("Processing message queue");
-                self.process_message_queue().await;
+                let _ = self.process_message_queue().await;
             } else {
                 // No more work to do - full reset the prompt timer
                 tracing::info!("Conversation turn complete, full resetting streaming state");
@@ -429,6 +429,9 @@ impl EventLoop {
         } else {
             tracing::info!("Tools still running, will continue when they complete");
         }
+
+        // Play completion sound notification
+        crate::sound::play_response_complete(self.app_state.sound_enabled);
     }
 
     /// Handle stream error
@@ -490,7 +493,7 @@ impl EventLoop {
         self.streaming_task = None;
 
         // Even on error, check for queued messages
-        self.process_message_queue().await;
+        let _ = self.process_message_queue().await;
     }
 
     /// Handle tool call from stream

@@ -1,6 +1,6 @@
 //! Git rebase operations.
 
-use git2::{BranchType, Oid, RepositoryState, StatusOptions};
+use git2::{Oid, RepositoryState, StatusOptions};
 use std::path::Path;
 use tracing::{error, info};
 

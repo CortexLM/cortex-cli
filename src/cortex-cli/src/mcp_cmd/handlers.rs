@@ -10,12 +10,12 @@ use std::io::{self, BufRead, Write};
 use super::auth::{get_auth_status_for_display, remove_auth_silent};
 use super::config::{get_mcp_server, get_mcp_servers};
 use super::types::{
-    AddArgs, AddMcpSseArgs, AddMcpStreamableHttpArgs, AddMcpTransportArgs, DisableArgs,
-    EnableArgs, GetArgs, ListArgs, RemoveArgs, RenameArgs,
+    AddArgs, AddMcpSseArgs, AddMcpStreamableHttpArgs, AddMcpTransportArgs, DisableArgs, EnableArgs,
+    GetArgs, ListArgs, RemoveArgs, RenameArgs,
 };
 use super::validation::{
-    validate_bearer_token_env_var, validate_command_args, validate_env_var_name,
-    validate_env_var_value, validate_server_name, validate_url, validate_url_internal, MAX_ENV_VARS,
+    MAX_ENV_VARS, validate_bearer_token_env_var, validate_command_args, validate_env_var_name,
+    validate_env_var_value, validate_server_name, validate_url, validate_url_internal,
 };
 
 /// Run the list command.
@@ -737,4 +737,311 @@ pub(crate) async fn run_rename(args: RenameArgs) -> Result<()> {
     );
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::super::types::AddMcpStdioArgs;
+
+    // ========================================================================
+    // ListArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_list_args_defaults() {
+        let args = ListArgs {
+            json: false,
+            all: false,
+        };
+        assert!(!args.json, "json should default to false");
+        assert!(!args.all, "all should default to false");
+    }
+
+    #[test]
+    fn test_list_args_json_enabled() {
+        let args = ListArgs {
+            json: true,
+            all: false,
+        };
+        assert!(args.json, "json flag should be settable to true");
+    }
+
+    #[test]
+    fn test_list_args_all_enabled() {
+        let args = ListArgs {
+            json: false,
+            all: true,
+        };
+        assert!(args.all, "all flag should be settable to true");
+    }
+
+    // ========================================================================
+    // GetArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_get_args_construction() {
+        let args = GetArgs {
+            name: "test-server".to_string(),
+            json: false,
+        };
+        assert_eq!(args.name, "test-server");
+        assert!(!args.json);
+    }
+
+    #[test]
+    fn test_get_args_with_json() {
+        let args = GetArgs {
+            name: "my-mcp-server".to_string(),
+            json: true,
+        };
+        assert_eq!(args.name, "my-mcp-server");
+        assert!(args.json);
+    }
+
+    #[test]
+    fn test_get_args_empty_name() {
+        let args = GetArgs {
+            name: String::new(),
+            json: false,
+        };
+        assert!(args.name.is_empty());
+    }
+
+    // ========================================================================
+    // RemoveArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_remove_args_construction() {
+        let args = RemoveArgs {
+            name: "server-to-remove".to_string(),
+            yes: false,
+        };
+        assert_eq!(args.name, "server-to-remove");
+        assert!(!args.yes, "yes should default to false for confirmation");
+    }
+
+    #[test]
+    fn test_remove_args_with_yes() {
+        let args = RemoveArgs {
+            name: "server".to_string(),
+            yes: true,
+        };
+        assert!(args.yes, "yes flag should skip confirmation");
+    }
+
+    // ========================================================================
+    // EnableArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_enable_args_construction() {
+        let args = EnableArgs {
+            name: "my-server".to_string(),
+        };
+        assert_eq!(args.name, "my-server");
+    }
+
+    // ========================================================================
+    // DisableArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_disable_args_construction() {
+        let args = DisableArgs {
+            name: "disabled-server".to_string(),
+        };
+        assert_eq!(args.name, "disabled-server");
+    }
+
+    // ========================================================================
+    // RenameArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_rename_args_construction() {
+        let args = RenameArgs {
+            old_name: "old-name".to_string(),
+            new_name: "new-name".to_string(),
+        };
+        assert_eq!(args.old_name, "old-name");
+        assert_eq!(args.new_name, "new-name");
+    }
+
+    #[test]
+    fn test_rename_args_same_name() {
+        let args = RenameArgs {
+            old_name: "same".to_string(),
+            new_name: "same".to_string(),
+        };
+        assert_eq!(args.old_name, args.new_name);
+    }
+
+    // ========================================================================
+    // AddArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_add_args_force_flag() {
+        let args = AddArgs {
+            name: "new-server".to_string(),
+            force: true,
+            allow_local: false,
+            transport_args: AddMcpTransportArgs {
+                stdio: None,
+                streamable_http: Some(AddMcpStreamableHttpArgs {
+                    url: "https://example.com/mcp".to_string(),
+                    bearer_token_env_var: None,
+                }),
+                sse_transport: None,
+            },
+        };
+        assert!(args.force, "force flag should be settable");
+        assert!(!args.allow_local, "allow_local should default to false");
+    }
+
+    #[test]
+    fn test_add_args_allow_local_flag() {
+        let args = AddArgs {
+            name: "local-server".to_string(),
+            force: false,
+            allow_local: true,
+            transport_args: AddMcpTransportArgs {
+                stdio: None,
+                streamable_http: Some(AddMcpStreamableHttpArgs {
+                    url: "http://localhost:8080/mcp".to_string(),
+                    bearer_token_env_var: None,
+                }),
+                sse_transport: None,
+            },
+        };
+        assert!(args.allow_local, "allow_local should be settable for local dev");
+    }
+
+    // ========================================================================
+    // AddMcpStreamableHttpArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_add_mcp_http_args_url_only() {
+        let args = AddMcpStreamableHttpArgs {
+            url: "https://api.example.com/mcp".to_string(),
+            bearer_token_env_var: None,
+        };
+        assert_eq!(args.url, "https://api.example.com/mcp");
+        assert!(args.bearer_token_env_var.is_none());
+    }
+
+    #[test]
+    fn test_add_mcp_http_args_with_bearer_token() {
+        let args = AddMcpStreamableHttpArgs {
+            url: "https://api.example.com/mcp".to_string(),
+            bearer_token_env_var: Some("MY_API_TOKEN".to_string()),
+        };
+        assert_eq!(args.bearer_token_env_var, Some("MY_API_TOKEN".to_string()));
+    }
+
+    // ========================================================================
+    // AddMcpStdioArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_add_mcp_stdio_args_simple_command() {
+        let args = AddMcpStdioArgs {
+            command: vec!["npx".to_string(), "@example/server".to_string()],
+            env: vec![],
+        };
+        assert_eq!(args.command.len(), 2);
+        assert_eq!(args.command[0], "npx");
+        assert!(args.env.is_empty());
+    }
+
+    #[test]
+    fn test_add_mcp_stdio_args_with_env_vars() {
+        let args = AddMcpStdioArgs {
+            command: vec!["python".to_string(), "-m".to_string(), "myserver".to_string()],
+            env: vec![
+                ("API_KEY".to_string(), "secret123".to_string()),
+                ("DEBUG".to_string(), "true".to_string()),
+            ],
+        };
+        assert_eq!(args.command.len(), 3);
+        assert_eq!(args.env.len(), 2);
+        assert_eq!(args.env[0].0, "API_KEY");
+        assert_eq!(args.env[1].0, "DEBUG");
+    }
+
+    // ========================================================================
+    // AddMcpSseArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_add_mcp_sse_args_with_url() {
+        let args = AddMcpSseArgs {
+            sse_url: Some("https://api.example.com/sse".to_string()),
+            sse_bearer_token_env_var: None,
+        };
+        assert_eq!(args.sse_url, Some("https://api.example.com/sse".to_string()));
+        assert!(args.sse_bearer_token_env_var.is_none());
+    }
+
+    #[test]
+    fn test_add_mcp_sse_args_with_bearer_token() {
+        let args = AddMcpSseArgs {
+            sse_url: Some("https://api.example.com/sse".to_string()),
+            sse_bearer_token_env_var: Some("SSE_TOKEN".to_string()),
+        };
+        assert_eq!(args.sse_bearer_token_env_var, Some("SSE_TOKEN".to_string()));
+    }
+
+    // ========================================================================
+    // AddMcpTransportArgs tests
+    // ========================================================================
+
+    #[test]
+    fn test_transport_args_stdio_variant() {
+        let args = AddMcpTransportArgs {
+            stdio: Some(AddMcpStdioArgs {
+                command: vec!["node".to_string(), "server.js".to_string()],
+                env: vec![],
+            }),
+            streamable_http: None,
+            sse_transport: None,
+        };
+        assert!(args.stdio.is_some());
+        assert!(args.streamable_http.is_none());
+        assert!(args.sse_transport.is_none());
+    }
+
+    #[test]
+    fn test_transport_args_http_variant() {
+        let args = AddMcpTransportArgs {
+            stdio: None,
+            streamable_http: Some(AddMcpStreamableHttpArgs {
+                url: "https://example.com".to_string(),
+                bearer_token_env_var: None,
+            }),
+            sse_transport: None,
+        };
+        assert!(args.stdio.is_none());
+        assert!(args.streamable_http.is_some());
+        assert!(args.sse_transport.is_none());
+    }
+
+    #[test]
+    fn test_transport_args_sse_variant() {
+        let args = AddMcpTransportArgs {
+            stdio: None,
+            streamable_http: None,
+            sse_transport: Some(AddMcpSseArgs {
+                sse_url: Some("https://example.com/sse".to_string()),
+                sse_bearer_token_env_var: None,
+            }),
+        };
+        assert!(args.stdio.is_none());
+        assert!(args.streamable_http.is_none());
+        assert!(args.sse_transport.is_some());
+    }
 }

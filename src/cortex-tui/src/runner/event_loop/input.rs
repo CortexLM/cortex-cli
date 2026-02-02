@@ -113,8 +113,8 @@ impl EventLoop {
         } else {
             // Not streaming - check for other animation states
             // Include brain animation on welcome screen (messages empty)
-            let brain_animating = self.app_state.messages.is_empty()
-                && self.app_state.view == AppView::Session;
+            let brain_animating =
+                self.app_state.messages.is_empty() && self.app_state.view == AppView::Session;
             needs_render = self.app_state.toasts.has_visible()
                 || self.app_state.has_active_tool_calls()
                 || self.app_state.has_active_subagents()
@@ -170,10 +170,7 @@ impl EventLoop {
                             self.app_state.exit_interactive_mode();
                         }
                     }
-                    crate::interactive::InteractiveResult::FormSubmitted {
-                        action_id,
-                        values,
-                    } => {
+                    crate::interactive::InteractiveResult::FormSubmitted { action_id, values } => {
                         // Handle inline form submission
                         // Returns true if we should stay in interactive mode
                         let stay_open = self.handle_inline_form_submission(&action_id, values);
@@ -241,9 +238,7 @@ impl EventLoop {
         }
 
         // Handle Questions view input
-        if self.app_state.view == AppView::Questions
-            && self.handle_question_key(key_event).await?
-        {
+        if self.app_state.view == AppView::Questions && self.handle_question_key(key_event).await? {
             self.render(terminal)?;
             return Ok(());
         }
@@ -586,10 +581,10 @@ impl EventLoop {
     /// Handles an event from the cortex-core backend.
     ///
     /// Converts the protocol event to an application event and dispatches it.
-    pub(super) fn handle_backend_event(&mut self, event: cortex_protocol::Event) -> Result<()> {
+    pub(super) fn _handle_backend_event(&mut self, event: cortex_protocol::Event) -> Result<()> {
         // Convert to AppEvent
         if let Some(app_event) = adapt_event(event) {
-            self.handle_app_event(app_event)?;
+            self._handle_app_event(app_event)?;
         }
         Ok(())
     }
@@ -598,7 +593,7 @@ impl EventLoop {
     ///
     /// This method processes streaming events, tool events, message events,
     /// and other high-level application events converted from backend events.
-    fn handle_app_event(&mut self, event: AppEvent) -> Result<()> {
+    fn _handle_app_event(&mut self, event: AppEvent) -> Result<()> {
         match event {
             AppEvent::StreamingStarted => {
                 self.stream_controller.start_processing();

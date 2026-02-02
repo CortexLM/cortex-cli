@@ -91,7 +91,7 @@ pub struct ModelsCard {
     /// Selection list widget.
     list: SelectionList,
     /// Currently active model ID.
-    current_model: Option<String>,
+    _current_model: Option<String>,
     /// Whether a selection has been made.
     completed: bool,
 }
@@ -127,7 +127,7 @@ impl ModelsCard {
         Self {
             models,
             list,
-            current_model,
+            _current_model: current_model,
             completed: false,
         }
     }

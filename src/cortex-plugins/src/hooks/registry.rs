@@ -6,11 +6,10 @@
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
-use crate::manifest::HookType;
-use super::types::HookPriority;
-use super::tool_hooks::{ToolExecuteAfterHook, ToolExecuteBeforeHook};
 use super::chat_hooks::ChatMessageHook;
 use super::permission_hooks::PermissionAskHook;
+use super::tool_hooks::{ToolExecuteAfterHook, ToolExecuteBeforeHook};
+use super::types::HookPriority;
 use super::ui_hooks::{
     UiRenderHook, WidgetRegisterHook, KeyBindingHook, 
     ThemeOverrideHook, LayoutCustomizeHook, ModalInjectHook, ToastShowHook,
@@ -23,6 +22,7 @@ use super::command_hooks::{CommandExecuteBeforeHook, CommandExecuteAfterHook};
 use super::input_hooks::InputInterceptHook;
 use super::session_hooks::{SessionStartHook, SessionEndHook};
 use super::focus_hooks::FocusChangeHook;
+use crate::manifest::HookType;
 
 // ============================================================================
 // REGISTERED HOOK WRAPPERS

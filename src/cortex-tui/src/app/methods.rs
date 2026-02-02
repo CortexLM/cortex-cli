@@ -7,9 +7,9 @@ use crate::views::tool_call::{ContentSegment, ToolResultDisplay, ToolStatus};
 
 use super::approval::ApprovalState;
 use super::session::ActiveModal;
-use super::subagent::SubagentTaskDisplay;
-use super::types::{ApprovalMode, AppView, FocusTarget, OperationMode};
 use super::state::AppState;
+use super::subagent::SubagentTaskDisplay;
+use super::types::{AppView, ApprovalMode, FocusTarget, OperationMode};
 
 // ============================================================================
 // APPSTATE METHODS - Approval
@@ -53,6 +53,9 @@ impl AppState {
             approval_mode: ApprovalMode::Ask,
         });
         self.set_view(AppView::Approval);
+
+        // Play approval required sound
+        crate::sound::play_approval_required(self.sound_enabled);
     }
 
     /// Approve the pending tool
@@ -213,6 +216,12 @@ impl AppState {
     pub fn open_model_picker(&mut self) {
         self.model_picker.load_models(&self.provider, &self.model);
         self.active_modal = Some(ActiveModal::ModelPicker);
+        self.focus = FocusTarget::Modal;
+    }
+
+    /// Open the theme picker modal
+    pub fn open_theme_picker(&mut self) {
+        self.active_modal = Some(ActiveModal::ThemePicker);
         self.focus = FocusTarget::Modal;
     }
 

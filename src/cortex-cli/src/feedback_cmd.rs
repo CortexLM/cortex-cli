@@ -406,3 +406,174 @@ fn read_single_line() -> Result<String> {
     io::stdin().read_line(&mut input)?;
     Ok(input.trim().to_string())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_feedback_entry_serialization_with_session() {
+        let entry = FeedbackEntry {
+            id: "test-id-123".to_string(),
+            timestamp: "2024-01-01T00:00:00Z".to_string(),
+            category: "bug".to_string(),
+            message: "Test bug report message".to_string(),
+            session_id: Some("session-abc-456".to_string()),
+        };
+
+        let json = serde_json::to_string(&entry).expect("serialization should succeed");
+
+        assert!(json.contains("test-id-123"), "JSON should contain the id");
+        assert!(
+            json.contains("2024-01-01T00:00:00Z"),
+            "JSON should contain the timestamp"
+        );
+        assert!(json.contains("bug"), "JSON should contain the category");
+        assert!(
+            json.contains("Test bug report message"),
+            "JSON should contain the message"
+        );
+        assert!(
+            json.contains("session-abc-456"),
+            "JSON should contain the session_id"
+        );
+        assert!(
+            json.contains("session_id"),
+            "JSON should contain session_id field name"
+        );
+    }
+
+    #[test]
+    fn test_feedback_entry_serialization_without_session() {
+        let entry = FeedbackEntry {
+            id: "test-id-789".to_string(),
+            timestamp: "2024-06-15T12:30:00Z".to_string(),
+            category: "general".to_string(),
+            message: "General feedback without session".to_string(),
+            session_id: None,
+        };
+
+        let json = serde_json::to_string(&entry).expect("serialization should succeed");
+
+        assert!(json.contains("test-id-789"), "JSON should contain the id");
+        assert!(
+            json.contains("general"),
+            "JSON should contain the category"
+        );
+        assert!(
+            json.contains("General feedback without session"),
+            "JSON should contain the message"
+        );
+        // session_id should NOT appear when None due to skip_serializing_if
+        assert!(
+            !json.contains("session_id"),
+            "JSON should NOT contain session_id when None"
+        );
+    }
+
+    #[test]
+    fn test_feedback_entry_deserialization_with_session() {
+        let json = r#"{
+            "id": "deserialize-test-id",
+            "timestamp": "2024-03-20T10:15:30Z",
+            "category": "bad_result",
+            "message": "AI gave incorrect answer",
+            "session_id": "session-xyz-789"
+        }"#;
+
+        let entry: FeedbackEntry =
+            serde_json::from_str(json).expect("deserialization should succeed");
+
+        assert_eq!(entry.id, "deserialize-test-id");
+        assert_eq!(entry.timestamp, "2024-03-20T10:15:30Z");
+        assert_eq!(entry.category, "bad_result");
+        assert_eq!(entry.message, "AI gave incorrect answer");
+        assert_eq!(entry.session_id, Some("session-xyz-789".to_string()));
+    }
+
+    #[test]
+    fn test_feedback_entry_deserialization_without_session() {
+        let json = r#"{
+            "id": "no-session-id",
+            "timestamp": "2024-04-10T08:00:00Z",
+            "category": "good_result",
+            "message": "AI response was helpful"
+        }"#;
+
+        let entry: FeedbackEntry =
+            serde_json::from_str(json).expect("deserialization should succeed");
+
+        assert_eq!(entry.id, "no-session-id");
+        assert_eq!(entry.timestamp, "2024-04-10T08:00:00Z");
+        assert_eq!(entry.category, "good_result");
+        assert_eq!(entry.message, "AI response was helpful");
+        assert_eq!(entry.session_id, None);
+    }
+
+    #[test]
+    fn test_feedback_entry_roundtrip_with_session() {
+        let original = FeedbackEntry {
+            id: "roundtrip-test".to_string(),
+            timestamp: "2024-05-25T16:45:00Z".to_string(),
+            category: "bug".to_string(),
+            message: "Roundtrip test with special chars: é, ñ, 中文".to_string(),
+            session_id: Some("session-roundtrip".to_string()),
+        };
+
+        let json = serde_json::to_string(&original).expect("serialization should succeed");
+        let parsed: FeedbackEntry =
+            serde_json::from_str(&json).expect("deserialization should succeed");
+
+        assert_eq!(parsed.id, original.id);
+        assert_eq!(parsed.timestamp, original.timestamp);
+        assert_eq!(parsed.category, original.category);
+        assert_eq!(parsed.message, original.message);
+        assert_eq!(parsed.session_id, original.session_id);
+    }
+
+    #[test]
+    fn test_feedback_entry_roundtrip_without_session() {
+        let original = FeedbackEntry {
+            id: "roundtrip-no-session".to_string(),
+            timestamp: "2024-07-01T00:00:00Z".to_string(),
+            category: "general".to_string(),
+            message: "Roundtrip test without session".to_string(),
+            session_id: None,
+        };
+
+        let json = serde_json::to_string(&original).expect("serialization should succeed");
+        let parsed: FeedbackEntry =
+            serde_json::from_str(&json).expect("deserialization should succeed");
+
+        assert_eq!(parsed.id, original.id);
+        assert_eq!(parsed.timestamp, original.timestamp);
+        assert_eq!(parsed.category, original.category);
+        assert_eq!(parsed.message, original.message);
+        assert_eq!(parsed.session_id, original.session_id);
+    }
+
+    #[test]
+    fn test_feedback_entry_pretty_serialization() {
+        let entry = FeedbackEntry {
+            id: "pretty-test".to_string(),
+            timestamp: "2024-08-12T14:30:00Z".to_string(),
+            category: "bug".to_string(),
+            message: "Testing pretty print".to_string(),
+            session_id: Some("session-pretty".to_string()),
+        };
+
+        let pretty_json =
+            serde_json::to_string_pretty(&entry).expect("pretty serialization should succeed");
+
+        // Pretty JSON should contain newlines
+        assert!(
+            pretty_json.contains('\n'),
+            "Pretty JSON should contain newlines"
+        );
+
+        // Should still be valid and parseable
+        let parsed: FeedbackEntry =
+            serde_json::from_str(&pretty_json).expect("deserialization should succeed");
+        assert_eq!(parsed.id, entry.id);
+    }
+}

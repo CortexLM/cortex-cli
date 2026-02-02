@@ -3,7 +3,7 @@
 use git2::{BranchType, StatusOptions};
 use tracing::info;
 
-use super::cache::{cache_status, get_cached_status, MAX_STATUS_FILES};
+use super::cache::{MAX_STATUS_FILES, cache_status, get_cached_status};
 use super::helpers::{find_repo, status_to_string};
 use super::types::{
     BranchesResponse, GitBranch, GitBranchResponse, GitFile, GitHeadResponse, GitRemote,

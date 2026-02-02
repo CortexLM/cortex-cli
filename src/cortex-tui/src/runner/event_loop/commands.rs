@@ -1,5 +1,5 @@
 //! Command handling: slash commands and result processing.
-//! 
+//!
 //! This module handles the execution of slash commands and the processing
 //! of their results. Due to the large number of command handlers, they are
 //! delegated to the main event_loop module in the original monolithic file.
@@ -9,7 +9,7 @@ use anyhow::Result;
 
 use crate::app::AppView;
 use crate::commands::{CommandResult, FormRegistry, ModalType, ViewType};
-use crate::session::{CortexSession, ExportFormat, export_session, default_export_filename};
+use crate::session::{CortexSession, ExportFormat, default_export_filename, export_session};
 
 use super::core::EventLoop;
 
@@ -253,42 +253,38 @@ impl EventLoop {
                 let interactive = build_mcp_selector(&servers);
                 self.app_state.enter_interactive_mode(interactive);
             }
-            ModalType::Form(cmd_name) => {
-                match cmd_name.as_str() {
-                    "temperature" => {
-                        let interactive =
-                            crate::interactive::builders::build_temperature_selector(
-                                self.app_state.temperature,
-                            );
-                        self.app_state.enter_interactive_mode(interactive);
-                    }
-                    "scroll" => {
-                        let interactive =
-                            crate::interactive::builders::build_scroll_selector();
-                        self.app_state.enter_interactive_mode(interactive);
-                    }
-                    _ => {
-                        let registry = FormRegistry::new();
-                        if let Some(form_state) = registry.get_form(&cmd_name) {
-                            self.app_state.active_modal =
-                                Some(crate::app::ActiveModal::Form(form_state));
-                        } else {
-                            let usage = match cmd_name.as_str() {
-                                "rename" => "/rename <new name>",
-                                "remove" => "/remove <file>...",
-                                "search" => "/search <pattern>",
-                                "mention" => "/mention <file|symbol>",
-                                "tokens" => "/tokens <number>",
-                                "goto" => "/goto <message number>",
-                                "delete" => "/delete <session-id>",
-                                "eval" => "/eval <expression>",
-                                _ => &cmd_name,
-                            };
-                            self.app_state.toasts.info(format!("Usage: {}", usage));
-                        }
+            ModalType::Form(cmd_name) => match cmd_name.as_str() {
+                "temperature" => {
+                    let interactive = crate::interactive::builders::build_temperature_selector(
+                        self.app_state.temperature,
+                    );
+                    self.app_state.enter_interactive_mode(interactive);
+                }
+                "scroll" => {
+                    let interactive = crate::interactive::builders::build_scroll_selector();
+                    self.app_state.enter_interactive_mode(interactive);
+                }
+                _ => {
+                    let registry = FormRegistry::new();
+                    if let Some(form_state) = registry.get_form(&cmd_name) {
+                        self.app_state.active_modal =
+                            Some(crate::app::ActiveModal::Form(form_state));
+                    } else {
+                        let usage = match cmd_name.as_str() {
+                            "rename" => "/rename <new name>",
+                            "remove" => "/remove <file>...",
+                            "search" => "/search <pattern>",
+                            "mention" => "/mention <file|symbol>",
+                            "tokens" => "/tokens <number>",
+                            "goto" => "/goto <message number>",
+                            "delete" => "/delete <session-id>",
+                            "eval" => "/eval <expression>",
+                            _ => &cmd_name,
+                        };
+                        self.app_state.toasts.info(format!("Usage: {}", usage));
                     }
                 }
-            }
+            },
             ModalType::ApprovalPicker => {
                 let current = self.app_state.approval_mode_string();
                 let interactive =
@@ -308,8 +304,7 @@ impl EventLoop {
             }
             ModalType::ThemePicker => {
                 let current = self.app_state.settings.get("theme").map(|s| s.as_str());
-                let interactive =
-                    crate::interactive::builders::build_theme_selector(current);
+                let interactive = crate::interactive::builders::build_theme_selector(current);
                 self.app_state.enter_interactive_mode(interactive);
             }
             ModalType::Fork => {
@@ -381,7 +376,7 @@ impl EventLoop {
         // This is a stub - the full implementation is in the main event_loop module
         // For now, we handle basic commands here
         tracing::debug!("Async command: {}", cmd);
-        
+
         match cmd {
             "providers:list" => {
                 self.handle_providers_list();

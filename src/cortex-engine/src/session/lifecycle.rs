@@ -20,9 +20,9 @@ use crate::rollout::recorder::SessionMeta;
 use crate::rollout::{RolloutRecorder, SESSIONS_SUBDIR, get_rollout_path, read_rollout};
 use crate::tools::ToolRouter;
 
+use super::Session;
 use super::prompt::build_system_prompt;
 use super::types::{SessionHandle, SessionInfo, TokenCounter};
-use super::Session;
 
 impl Session {
     /// Create a new session with channels.

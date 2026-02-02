@@ -1,6 +1,6 @@
 //! Snapshot command handler.
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 
 use cortex_engine::list_sessions;
 use cortex_engine::rollout::get_rollout_path;

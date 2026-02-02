@@ -4,8 +4,8 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-use crate::Result;
 use super::types::{HookPriority, HookResult};
+use crate::Result;
 
 /// Input for input.intercept hook - intercepts user input before processing.
 #[derive(Debug, Clone, Serialize, Deserialize)]

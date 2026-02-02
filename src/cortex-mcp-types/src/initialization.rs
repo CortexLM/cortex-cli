@@ -3,8 +3,8 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::capabilities::{ClientCapabilities, ServerCapabilities};
 use crate::PROTOCOL_VERSION;
+use crate::capabilities::{ClientCapabilities, ServerCapabilities};
 
 /// Initialize request parameters.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]

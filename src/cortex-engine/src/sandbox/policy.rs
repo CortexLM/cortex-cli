@@ -210,10 +210,7 @@ impl ProtectedPaths {
     /// Get standard protected paths for a workspace.
     pub fn for_workspace(workspace: &Path) -> Self {
         Self {
-            read_only: vec![
-                workspace.join(".git"),
-                workspace.join(".cortex"),
-            ],
+            read_only: vec![workspace.join(".git"), workspace.join(".cortex")],
             denied: vec![
                 // Sensitive credential directories
                 dirs::home_dir().map(|h| h.join(".ssh")).unwrap_or_default(),

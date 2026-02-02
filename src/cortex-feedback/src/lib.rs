@@ -18,7 +18,7 @@ use tracing_subscriber::fmt::writer::MakeWriter;
 const DEFAULT_MAX_BYTES: usize = 4 * 1024 * 1024;
 
 /// Timeout for feedback upload in seconds.
-const UPLOAD_TIMEOUT_SECS: u64 = 10;
+const _UPLOAD_TIMEOUT_SECS: u64 = 10;
 
 /// Feedback collector that captures logs in a ring buffer.
 #[derive(Clone)]

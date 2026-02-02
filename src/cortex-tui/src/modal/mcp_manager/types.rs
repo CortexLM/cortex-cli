@@ -83,9 +83,9 @@ pub enum McpTransportType {
 pub enum RegistryLoadState {
     #[default]
     NotLoaded,
-    Loading,
+    _Loading,
     Loaded,
-    Error,
+    _Error,
 }
 
 // ============================================================================
@@ -103,7 +103,7 @@ pub enum McpMode {
     },
     /// Step 2: Choose transport type (stdio or HTTP)
     ChooseTransport {
-        source: McpServerSource,
+        _source: McpServerSource,
         selected: usize, // 0 = Stdio, 1 = HTTP
     },
     /// Step 3a: Adding a stdio server
@@ -126,7 +126,7 @@ pub enum McpMode {
         /// Cached registry entries (if loaded)
         entries: Vec<super::registry::RegistryEntry>,
         /// Loading state
-        load_state: RegistryLoadState,
+        _load_state: RegistryLoadState,
     },
     /// Confirming deletion
     ConfirmDelete { server_name: String },

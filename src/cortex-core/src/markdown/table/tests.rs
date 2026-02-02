@@ -5,10 +5,10 @@ mod tests {
     use ratatui::style::{Color, Style};
     use ratatui::text::Span;
 
-    use crate::markdown::table::{
-        border, render_table, render_table_simple, Alignment, Table, TableBuilder, TableCell,
-    };
     use crate::markdown::table::utils::{align_text, longest_word_width, truncate_with_ellipsis};
+    use crate::markdown::table::{
+        Alignment, Table, TableBuilder, TableCell, border, render_table, render_table_simple,
+    };
 
     #[test]
     fn test_empty_table() {

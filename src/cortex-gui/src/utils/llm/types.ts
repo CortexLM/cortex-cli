@@ -10,7 +10,6 @@
 export type LLMProviderType = 
   | "anthropic"
   | "openai"
-  | "ollama"
   | "google"
   | "mistral"
   | "deepseek";
@@ -135,7 +134,6 @@ export interface LLMProviderConfig {
 export interface LLMProviderSettings {
   anthropic?: LLMProviderConfig;
   openai?: LLMProviderConfig;
-  ollama?: LLMProviderConfig;
   google?: LLMProviderConfig;
   mistral?: LLMProviderConfig;
   deepseek?: LLMProviderConfig;

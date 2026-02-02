@@ -40,8 +40,6 @@ pub fn extract_zip_package(
     zip_path: &std::path::Path,
     target_dir: &std::path::Path,
 ) -> Result<(), String> {
-    use std::io::Read;
-
     let file = fs::File::open(zip_path).map_err(|e| format!("Failed to open zip file: {}", e))?;
 
     let mut archive =

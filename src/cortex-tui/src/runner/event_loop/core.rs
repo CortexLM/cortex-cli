@@ -22,9 +22,9 @@ use crate::runner::terminal::CortexTerminal;
 use crate::session::CortexSession;
 
 use crate::capture::TuiCapture;
+use cortex_core::EngineEvent;
 use cortex_engine::streaming::StreamEvent;
 use cortex_engine::tools::{ToolRegistry, UnifiedToolExecutor};
-use cortex_core::EngineEvent;
 
 // ============================================================================
 // ERROR MESSAGE HELPERS
@@ -91,7 +91,7 @@ pub struct EventLoop {
     pub(super) command_executor: CommandExecutor,
 
     /// Form registry for command forms.
-    pub(super) form_registry: FormRegistry,
+    pub(super) _form_registry: FormRegistry,
 
     /// Permission manager for tool approvals.
     pub(super) permission_manager: PermissionManager,
@@ -100,7 +100,8 @@ pub struct EventLoop {
     pub(super) provider_manager: Option<Arc<tokio::sync::RwLock<ProviderManager>>>,
 
     /// Subagent executor for running subagents.
-    pub(super) subagent_executor: Option<Arc<cortex_engine::tools::handlers::subagent::SubagentExecutor>>,
+    pub(super) _subagent_executor:
+        Option<Arc<cortex_engine::tools::handlers::subagent::SubagentExecutor>>,
 
     /// Whether the event loop is running.
     pub(super) running: Arc<AtomicBool>,
@@ -160,7 +161,7 @@ pub struct EventLoop {
 
     /// Undo stack for session message exchanges.
     /// Each entry is a pair of (user_message, assistant_message).
-    pub(super) undo_stack: Vec<Vec<cortex_core::widgets::Message>>,
+    pub(super) _undo_stack: Vec<Vec<cortex_core::widgets::Message>>,
 
     /// TUI capture manager for debugging (enabled via CORTEX_TUI_CAPTURE=1).
     pub(super) tui_capture: TuiCapture,
@@ -185,10 +186,10 @@ impl EventLoop {
             mouse_handler: MouseHandler::new(),
             modal_stack: ModalStack::new(),
             command_executor: CommandExecutor::new(),
-            form_registry: FormRegistry::new(),
+            _form_registry: FormRegistry::new(),
             permission_manager: PermissionManager::new(),
             provider_manager: None,
-            subagent_executor: None,
+            _subagent_executor: None,
             running: Arc::new(AtomicBool::new(false)),
             background_tasks: Vec::new(),
             last_render: Instant::now(),
@@ -208,7 +209,7 @@ impl EventLoop {
             tool_event_tx,
             tool_event_rx: Some(tool_event_rx),
             is_continuation: false,
-            undo_stack: Vec::new(),
+            _undo_stack: Vec::new(),
             tui_capture,
         }
     }

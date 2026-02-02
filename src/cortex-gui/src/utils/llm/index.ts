@@ -12,7 +12,6 @@ export { BaseLLMProvider } from "./LLMProvider";
 // Provider Implementations
 export { AnthropicProvider } from "./AnthropicProvider";
 export { OpenAIProvider } from "./OpenAIProvider";
-export { OllamaProvider } from "./OllamaProvider";
 export { GoogleAIProvider } from "./GoogleAIProvider";
 export { MistralProvider } from "./MistralProvider";
 export { DeepSeekProvider } from "./DeepSeekProvider";
@@ -20,7 +19,6 @@ export { DeepSeekProvider } from "./DeepSeekProvider";
 // Provider Factory
 import { AnthropicProvider } from "./AnthropicProvider";
 import { OpenAIProvider } from "./OpenAIProvider";
-import { OllamaProvider } from "./OllamaProvider";
 import { GoogleAIProvider } from "./GoogleAIProvider";
 import { MistralProvider } from "./MistralProvider";
 import { DeepSeekProvider } from "./DeepSeekProvider";
@@ -38,9 +36,6 @@ export function createProvider(type: LLMProviderType, config?: LLMProviderConfig
       break;
     case "openai":
       provider = new OpenAIProvider();
-      break;
-    case "ollama":
-      provider = new OllamaProvider();
       break;
     case "google":
       provider = new GoogleAIProvider();
@@ -66,7 +61,7 @@ export function createProvider(type: LLMProviderType, config?: LLMProviderConfig
  * Get all available provider types
  */
 export function getProviderTypes(): LLMProviderType[] {
-  return ["anthropic", "openai", "ollama", "google", "mistral", "deepseek"];
+  return ["anthropic", "openai", "google", "mistral", "deepseek"];
 }
 
 /**
@@ -76,7 +71,6 @@ export function getProviderDisplayName(type: LLMProviderType): string {
   const names: Record<LLMProviderType, string> = {
     anthropic: "Anthropic",
     openai: "OpenAI",
-    ollama: "Ollama",
     google: "Google AI",
     mistral: "Mistral AI",
     deepseek: "DeepSeek",
@@ -87,6 +81,6 @@ export function getProviderDisplayName(type: LLMProviderType): string {
 /**
  * Check if provider requires API key
  */
-export function providerRequiresApiKey(type: LLMProviderType): boolean {
-  return type !== "ollama";
+export function providerRequiresApiKey(_type: LLMProviderType): boolean {
+  return true;
 }

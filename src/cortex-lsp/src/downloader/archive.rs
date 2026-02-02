@@ -98,10 +98,7 @@ pub async fn extract_zip(archive_path: &Path, dest_dir: &Path) -> Result<()> {
                     if !parent.starts_with(&dest_dir) {
                         return Err(std::io::Error::new(
                             std::io::ErrorKind::InvalidInput,
-                            format!(
-                                "Parent directory would escape destination: {}",
-                                entry_name
-                            ),
+                            format!("Parent directory would escape destination: {}", entry_name),
                         ));
                     }
                     std::fs::create_dir_all(parent)?;
@@ -142,10 +139,7 @@ pub fn safe_tar_unpack<R: std::io::Read>(
                     if !parent.starts_with(dest_dir) {
                         return Err(std::io::Error::new(
                             std::io::ErrorKind::InvalidInput,
-                            format!(
-                                "Parent directory would escape destination: {}",
-                                entry_name
-                            ),
+                            format!("Parent directory would escape destination: {}", entry_name),
                         ));
                     }
                     std::fs::create_dir_all(parent)?;

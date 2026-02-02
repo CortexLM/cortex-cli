@@ -7,23 +7,23 @@ use tokio::sync::RwLock;
 
 use crate::error::Result;
 
-use super::navigation::{
-    ClearCommand, CompactCommand, ExitCommand, FavoriteCommand, HelpCommand, ResumeCommand,
-    RewindCommand, SessionsCommand, UndoCommand,
+use super::configuration::{
+    AutoCommand, CustomCommandsCommand, DelegatesCommand, ExperimentalCommand, HooksCommand,
+    InstallGithubAppCommand, SpecCommand,
+};
+use super::custom::DynamicCustomCommand;
+use super::development::{
+    BgProcessCommand, BugCommand, DiagnosticsCommand, GhostCommand, IdeCommand, MultiEditCommand,
+    ReviewCommand, ShareCommand,
 };
 use super::information::{
     AgentsCommand, ConfigCommand, CostCommand, ModelCommand, PluginsCommand, RateLimitsCommand,
     SkillsCommand,
 };
-use super::configuration::{
-    AutoCommand, CustomCommandsCommand, DelegatesCommand, ExperimentalCommand, HooksCommand,
-    InstallGithubAppCommand, SpecCommand,
+use super::navigation::{
+    ClearCommand, CompactCommand, ExitCommand, FavoriteCommand, HelpCommand, ResumeCommand,
+    RewindCommand, SessionsCommand, UndoCommand,
 };
-use super::development::{
-    BgProcessCommand, BugCommand, DiagnosticsCommand, GhostCommand, IdeCommand, MultiEditCommand,
-    ReviewCommand, ShareCommand,
-};
-use super::custom::DynamicCustomCommand;
 use super::types::{CommandContext, CommandHandler, CommandInvocation, CommandMeta, CommandResult};
 
 /// Command registry.

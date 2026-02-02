@@ -57,8 +57,6 @@ export function InlineCompletionStatusIndicator(props: InlineCompletionStatusInd
         return "GPT";
       case "anthropic":
         return "Claude";
-      case "ollama":
-        return "Ollama";
       case "auto":
         return "AI";
       default:
@@ -316,12 +314,11 @@ export function InlineCompletionSettingsPanel(props: InlineCompletionSettingsPan
     { value: "supermaven", label: "Supermaven" },
     { value: "openai", label: "OpenAI GPT" },
     { value: "anthropic", label: "Anthropic Claude" },
-    { value: "ollama", label: "Ollama (Local)" },
   ];
 
   const handleProviderChange = (provider: string) => {
     const provider_ = getInlineCompletionsProvider();
-    provider_.configure({ provider: provider as "auto" | "copilot" | "supermaven" | "openai" | "anthropic" | "ollama" });
+    provider_.configure({ provider: provider as "auto" | "copilot" | "supermaven" | "openai" | "anthropic" });
     setSettings(provider_.getSettings());
   };
 

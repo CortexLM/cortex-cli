@@ -15,17 +15,17 @@ pub struct RegistryEntry {
     /// Category
     pub category: Option<String>,
     /// Vendor
-    pub vendor: Option<String>,
+    pub _vendor: Option<String>,
     /// Tags for search
     pub tags: Vec<String>,
     /// Whether stdio transport is available
-    pub has_stdio: bool,
+    pub _has_stdio: bool,
     /// Whether HTTP transport is available
-    pub has_http: bool,
+    pub _has_http: bool,
     /// Required environment variables
     pub required_env: Vec<String>,
     /// Source (local or remote)
-    pub source: RegistrySource,
+    pub _source: RegistrySource,
 }
 
 /// Source of the registry entry
@@ -50,12 +50,12 @@ impl From<RegistryServer> for RegistryEntry {
             name: server.name,
             description: server.description,
             category: server.category,
-            vendor: server.vendor,
+            _vendor: server.vendor,
             tags: server.tags,
-            has_stdio: server.install.stdio.is_some(),
-            has_http: server.install.http.is_some(),
+            _has_stdio: server.install.stdio.is_some(),
+            _has_http: server.install.http.is_some(),
             required_env,
-            source: RegistrySource::Remote,
+            _source: RegistrySource::Remote,
         }
     }
 }
@@ -178,19 +178,19 @@ pub fn get_local_registry_entries() -> Vec<RegistryEntry> {
                 name: name.to_string(),
                 description: description.to_string(),
                 category: None,
-                vendor: None,
+                _vendor: None,
                 tags: vec![],
-                has_stdio: true,
-                has_http: false,
+                _has_stdio: true,
+                _has_http: false,
                 required_env,
-                source: RegistrySource::Local,
+                _source: RegistrySource::Local,
             }
         })
         .collect()
 }
 
 /// Convert a RegistryServer from remote to command/args for installation
-pub fn get_remote_server_config(server: &RegistryServer) -> Option<(String, Vec<String>)> {
+pub fn _get_remote_server_config(server: &RegistryServer) -> Option<(String, Vec<String>)> {
     server
         .install
         .stdio

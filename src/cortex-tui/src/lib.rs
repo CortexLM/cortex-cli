@@ -117,6 +117,9 @@ pub mod capture;
 // MCP server storage (persistent storage for MCP configurations)
 pub mod mcp_storage;
 
+// Sound notification system
+pub mod sound;
+
 // Re-export main types
 pub use actions::{ActionContext, ActionMapper, KeyAction, KeyBinding};
 pub use app::{
@@ -168,6 +171,9 @@ pub use capture::{TuiCapture, capture_enabled};
 
 // MCP storage re-exports
 pub use mcp_storage::{McpStorage, McpTransport, StoredMcpServer};
+
+// Sound notification re-exports
+pub use sound::{SoundType, play_approval_required, play_response_complete};
 
 // Re-export cortex-core for downstream users
 pub use cortex_engine;

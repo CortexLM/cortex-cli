@@ -289,3 +289,729 @@ pub struct DebugArgs {
     #[arg(long)]
     pub show_cache_info: bool,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // =========================================================================
+    // ListArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_list_args_defaults() {
+        let args = ListArgs {
+            json: false,
+            all: false,
+        };
+        assert!(!args.json, "JSON should be false by default");
+        assert!(!args.all, "All should be false by default");
+    }
+
+    #[test]
+    fn test_list_args_json_enabled() {
+        let args = ListArgs {
+            json: true,
+            all: false,
+        };
+        assert!(args.json, "JSON flag should be settable to true");
+    }
+
+    #[test]
+    fn test_list_args_all_enabled() {
+        let args = ListArgs {
+            json: false,
+            all: true,
+        };
+        assert!(args.all, "All flag should be settable to true");
+    }
+
+    #[test]
+    fn test_list_args_both_flags() {
+        let args = ListArgs {
+            json: true,
+            all: true,
+        };
+        assert!(args.json, "JSON should be true");
+        assert!(args.all, "All should be true");
+    }
+
+    // =========================================================================
+    // GetArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_get_args_construction() {
+        let args = GetArgs {
+            name: "test-server".to_string(),
+            json: false,
+        };
+        assert_eq!(args.name, "test-server");
+        assert!(!args.json);
+    }
+
+    #[test]
+    fn test_get_args_with_json() {
+        let args = GetArgs {
+            name: "my-mcp-server".to_string(),
+            json: true,
+        };
+        assert_eq!(args.name, "my-mcp-server");
+        assert!(args.json);
+    }
+
+    #[test]
+    fn test_get_args_empty_name() {
+        let args = GetArgs {
+            name: String::new(),
+            json: false,
+        };
+        assert!(args.name.is_empty());
+    }
+
+    // =========================================================================
+    // AddArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_add_args_defaults() {
+        let args = AddArgs {
+            name: "myserver".to_string(),
+            force: false,
+            allow_local: false,
+            transport_args: AddMcpTransportArgs {
+                stdio: None,
+                streamable_http: None,
+                sse_transport: None,
+            },
+        };
+        assert_eq!(args.name, "myserver");
+        assert!(!args.force, "Force should be false by default");
+        assert!(!args.allow_local, "Allow local should be false by default");
+    }
+
+    #[test]
+    fn test_add_args_with_force() {
+        let args = AddArgs {
+            name: "server".to_string(),
+            force: true,
+            allow_local: false,
+            transport_args: AddMcpTransportArgs {
+                stdio: None,
+                streamable_http: None,
+                sse_transport: None,
+            },
+        };
+        assert!(args.force, "Force should be true");
+    }
+
+    #[test]
+    fn test_add_args_with_allow_local() {
+        let args = AddArgs {
+            name: "local-server".to_string(),
+            force: false,
+            allow_local: true,
+            transport_args: AddMcpTransportArgs {
+                stdio: None,
+                streamable_http: None,
+                sse_transport: None,
+            },
+        };
+        assert!(args.allow_local, "Allow local should be true");
+    }
+
+    // =========================================================================
+    // AddMcpTransportArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_transport_args_empty() {
+        let args = AddMcpTransportArgs {
+            stdio: None,
+            streamable_http: None,
+            sse_transport: None,
+        };
+        assert!(args.stdio.is_none());
+        assert!(args.streamable_http.is_none());
+        assert!(args.sse_transport.is_none());
+    }
+
+    #[test]
+    fn test_transport_args_with_stdio() {
+        let stdio = AddMcpStdioArgs {
+            command: vec!["npx".to_string(), "@example/server".to_string()],
+            env: vec![],
+        };
+        let args = AddMcpTransportArgs {
+            stdio: Some(stdio),
+            streamable_http: None,
+            sse_transport: None,
+        };
+        assert!(args.stdio.is_some());
+        let stdio = args.stdio.unwrap();
+        assert_eq!(stdio.command.len(), 2);
+        assert_eq!(stdio.command[0], "npx");
+    }
+
+    #[test]
+    fn test_transport_args_with_http() {
+        let http = AddMcpStreamableHttpArgs {
+            url: "https://api.example.com".to_string(),
+            bearer_token_env_var: None,
+        };
+        let args = AddMcpTransportArgs {
+            stdio: None,
+            streamable_http: Some(http),
+            sse_transport: None,
+        };
+        assert!(args.streamable_http.is_some());
+        let http = args.streamable_http.unwrap();
+        assert_eq!(http.url, "https://api.example.com");
+    }
+
+    #[test]
+    fn test_transport_args_with_sse() {
+        let sse = AddMcpSseArgs {
+            sse_url: Some("https://sse.example.com".to_string()),
+            sse_bearer_token_env_var: None,
+        };
+        let args = AddMcpTransportArgs {
+            stdio: None,
+            streamable_http: None,
+            sse_transport: Some(sse),
+        };
+        assert!(args.sse_transport.is_some());
+        let sse = args.sse_transport.unwrap();
+        assert_eq!(sse.sse_url, Some("https://sse.example.com".to_string()));
+    }
+
+    // =========================================================================
+    // AddMcpStdioArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_stdio_args_empty_command() {
+        let args = AddMcpStdioArgs {
+            command: vec![],
+            env: vec![],
+        };
+        assert!(args.command.is_empty());
+        assert!(args.env.is_empty());
+    }
+
+    #[test]
+    fn test_stdio_args_with_command() {
+        let args = AddMcpStdioArgs {
+            command: vec!["python".to_string(), "-m".to_string(), "my_server".to_string()],
+            env: vec![],
+        };
+        assert_eq!(args.command.len(), 3);
+        assert_eq!(args.command[0], "python");
+        assert_eq!(args.command[1], "-m");
+        assert_eq!(args.command[2], "my_server");
+    }
+
+    #[test]
+    fn test_stdio_args_with_env_vars() {
+        let args = AddMcpStdioArgs {
+            command: vec!["server".to_string()],
+            env: vec![
+                ("API_KEY".to_string(), "secret123".to_string()),
+                ("DEBUG".to_string(), "true".to_string()),
+            ],
+        };
+        assert_eq!(args.env.len(), 2);
+        assert!(args.env.contains(&("API_KEY".to_string(), "secret123".to_string())));
+        assert!(args.env.contains(&("DEBUG".to_string(), "true".to_string())));
+    }
+
+    // =========================================================================
+    // AddMcpStreamableHttpArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_http_args_basic() {
+        let args = AddMcpStreamableHttpArgs {
+            url: "https://example.com/mcp".to_string(),
+            bearer_token_env_var: None,
+        };
+        assert_eq!(args.url, "https://example.com/mcp");
+        assert!(args.bearer_token_env_var.is_none());
+    }
+
+    #[test]
+    fn test_http_args_with_bearer_token() {
+        let args = AddMcpStreamableHttpArgs {
+            url: "https://api.example.com".to_string(),
+            bearer_token_env_var: Some("MY_TOKEN".to_string()),
+        };
+        assert_eq!(args.url, "https://api.example.com");
+        assert_eq!(args.bearer_token_env_var, Some("MY_TOKEN".to_string()));
+    }
+
+    // =========================================================================
+    // AddMcpSseArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_sse_args_empty() {
+        let args = AddMcpSseArgs {
+            sse_url: None,
+            sse_bearer_token_env_var: None,
+        };
+        assert!(args.sse_url.is_none());
+        assert!(args.sse_bearer_token_env_var.is_none());
+    }
+
+    #[test]
+    fn test_sse_args_with_url() {
+        let args = AddMcpSseArgs {
+            sse_url: Some("https://sse.example.com/events".to_string()),
+            sse_bearer_token_env_var: None,
+        };
+        assert_eq!(
+            args.sse_url,
+            Some("https://sse.example.com/events".to_string())
+        );
+    }
+
+    #[test]
+    fn test_sse_args_with_bearer_token() {
+        let args = AddMcpSseArgs {
+            sse_url: Some("https://sse.example.com".to_string()),
+            sse_bearer_token_env_var: Some("SSE_TOKEN".to_string()),
+        };
+        assert_eq!(
+            args.sse_bearer_token_env_var,
+            Some("SSE_TOKEN".to_string())
+        );
+    }
+
+    // =========================================================================
+    // RemoveArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_remove_args_construction() {
+        let args = RemoveArgs {
+            name: "server-to-remove".to_string(),
+            yes: false,
+        };
+        assert_eq!(args.name, "server-to-remove");
+        assert!(!args.yes, "yes should default to false for confirmation");
+    }
+
+    #[test]
+    fn test_remove_args_with_yes() {
+        let args = RemoveArgs {
+            name: "server".to_string(),
+            yes: true,
+        };
+        assert!(args.yes, "yes flag should skip confirmation");
+    }
+
+    // =========================================================================
+    // EnableArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_enable_args_construction() {
+        let args = EnableArgs {
+            name: "server-to-enable".to_string(),
+        };
+        assert_eq!(args.name, "server-to-enable");
+    }
+
+    #[test]
+    fn test_enable_args_empty_name() {
+        let args = EnableArgs {
+            name: String::new(),
+        };
+        assert!(args.name.is_empty());
+    }
+
+    // =========================================================================
+    // DisableArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_disable_args_construction() {
+        let args = DisableArgs {
+            name: "server-to-disable".to_string(),
+        };
+        assert_eq!(args.name, "server-to-disable");
+    }
+
+    #[test]
+    fn test_disable_args_empty_name() {
+        let args = DisableArgs {
+            name: String::new(),
+        };
+        assert!(args.name.is_empty());
+    }
+
+    // =========================================================================
+    // RenameArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_rename_args_construction() {
+        let args = RenameArgs {
+            old_name: "old-server".to_string(),
+            new_name: "new-server".to_string(),
+        };
+        assert_eq!(args.old_name, "old-server");
+        assert_eq!(args.new_name, "new-server");
+    }
+
+    #[test]
+    fn test_rename_args_same_name() {
+        let args = RenameArgs {
+            old_name: "server".to_string(),
+            new_name: "server".to_string(),
+        };
+        assert_eq!(args.old_name, args.new_name);
+    }
+
+    // =========================================================================
+    // AuthCommand tests
+    // =========================================================================
+
+    #[test]
+    fn test_auth_command_with_name_only() {
+        let cmd = AuthCommand {
+            action: None,
+            name: Some("my-server".to_string()),
+            client_id: None,
+            client_secret: None,
+        };
+        assert!(cmd.action.is_none());
+        assert_eq!(cmd.name, Some("my-server".to_string()));
+        assert!(cmd.client_id.is_none());
+        assert!(cmd.client_secret.is_none());
+    }
+
+    #[test]
+    fn test_auth_command_with_credentials() {
+        let cmd = AuthCommand {
+            action: None,
+            name: Some("server".to_string()),
+            client_id: Some("my-client-id".to_string()),
+            client_secret: Some("my-secret".to_string()),
+        };
+        assert_eq!(cmd.client_id, Some("my-client-id".to_string()));
+        assert_eq!(cmd.client_secret, Some("my-secret".to_string()));
+    }
+
+    #[test]
+    fn test_auth_command_with_list_action() {
+        let cmd = AuthCommand {
+            action: Some(AuthSubcommand::List(AuthListArgs { json: false })),
+            name: None,
+            client_id: None,
+            client_secret: None,
+        };
+        assert!(matches!(cmd.action, Some(AuthSubcommand::List(_))));
+    }
+
+    // =========================================================================
+    // AuthListArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_auth_list_args_default() {
+        let args = AuthListArgs { json: false };
+        assert!(!args.json);
+    }
+
+    #[test]
+    fn test_auth_list_args_json_enabled() {
+        let args = AuthListArgs { json: true };
+        assert!(args.json);
+    }
+
+    // =========================================================================
+    // LogoutArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_logout_args_with_name() {
+        let args = LogoutArgs {
+            name: Some("server".to_string()),
+            all: false,
+        };
+        assert_eq!(args.name, Some("server".to_string()));
+        assert!(!args.all);
+    }
+
+    #[test]
+    fn test_logout_args_with_all() {
+        let args = LogoutArgs {
+            name: None,
+            all: true,
+        };
+        assert!(args.name.is_none());
+        assert!(args.all);
+    }
+
+    #[test]
+    fn test_logout_args_both_name_and_all() {
+        let args = LogoutArgs {
+            name: Some("server".to_string()),
+            all: true,
+        };
+        assert!(args.name.is_some());
+        assert!(args.all);
+    }
+
+    // =========================================================================
+    // DebugArgs tests
+    // =========================================================================
+
+    #[test]
+    fn test_debug_args_defaults() {
+        let args = DebugArgs {
+            name: "my-server".to_string(),
+            json: false,
+            test_auth: false,
+            timeout: 30,
+            no_cache: false,
+            show_cache_info: false,
+        };
+        assert_eq!(args.name, "my-server");
+        assert!(!args.json);
+        assert!(!args.test_auth);
+        assert_eq!(args.timeout, 30, "Default timeout should be 30");
+        assert!(!args.no_cache);
+        assert!(!args.show_cache_info);
+    }
+
+    #[test]
+    fn test_debug_args_with_json() {
+        let args = DebugArgs {
+            name: "server".to_string(),
+            json: true,
+            test_auth: false,
+            timeout: 30,
+            no_cache: false,
+            show_cache_info: false,
+        };
+        assert!(args.json);
+    }
+
+    #[test]
+    fn test_debug_args_with_test_auth() {
+        let args = DebugArgs {
+            name: "server".to_string(),
+            json: false,
+            test_auth: true,
+            timeout: 30,
+            no_cache: false,
+            show_cache_info: false,
+        };
+        assert!(args.test_auth);
+    }
+
+    #[test]
+    fn test_debug_args_with_custom_timeout() {
+        let args = DebugArgs {
+            name: "server".to_string(),
+            json: false,
+            test_auth: false,
+            timeout: 120,
+            no_cache: false,
+            show_cache_info: false,
+        };
+        assert_eq!(args.timeout, 120);
+    }
+
+    #[test]
+    fn test_debug_args_with_no_cache() {
+        let args = DebugArgs {
+            name: "server".to_string(),
+            json: false,
+            test_auth: false,
+            timeout: 30,
+            no_cache: true,
+            show_cache_info: false,
+        };
+        assert!(args.no_cache);
+    }
+
+    #[test]
+    fn test_debug_args_with_show_cache_info() {
+        let args = DebugArgs {
+            name: "server".to_string(),
+            json: false,
+            test_auth: false,
+            timeout: 30,
+            no_cache: false,
+            show_cache_info: true,
+        };
+        assert!(args.show_cache_info);
+    }
+
+    #[test]
+    fn test_debug_args_all_flags_enabled() {
+        let args = DebugArgs {
+            name: "server".to_string(),
+            json: true,
+            test_auth: true,
+            timeout: 60,
+            no_cache: true,
+            show_cache_info: true,
+        };
+        assert!(args.json);
+        assert!(args.test_auth);
+        assert_eq!(args.timeout, 60);
+        assert!(args.no_cache);
+        assert!(args.show_cache_info);
+    }
+
+    // =========================================================================
+    // McpSubcommand enum variant tests
+    // =========================================================================
+
+    #[test]
+    fn test_subcommand_list_variant() {
+        let subcommand = McpSubcommand::List(ListArgs {
+            json: false,
+            all: false,
+        });
+        assert!(matches!(subcommand, McpSubcommand::List(_)));
+    }
+
+    #[test]
+    fn test_subcommand_ls_variant() {
+        let subcommand = McpSubcommand::Ls(ListArgs {
+            json: false,
+            all: false,
+        });
+        assert!(matches!(subcommand, McpSubcommand::Ls(_)));
+    }
+
+    #[test]
+    fn test_subcommand_get_variant() {
+        let subcommand = McpSubcommand::Get(GetArgs {
+            name: "server".to_string(),
+            json: false,
+        });
+        assert!(matches!(subcommand, McpSubcommand::Get(_)));
+    }
+
+    #[test]
+    fn test_subcommand_add_variant() {
+        let subcommand = McpSubcommand::Add(AddArgs {
+            name: "server".to_string(),
+            force: false,
+            allow_local: false,
+            transport_args: AddMcpTransportArgs {
+                stdio: None,
+                streamable_http: None,
+                sse_transport: None,
+            },
+        });
+        assert!(matches!(subcommand, McpSubcommand::Add(_)));
+    }
+
+    #[test]
+    fn test_subcommand_remove_variant() {
+        let subcommand = McpSubcommand::Remove(RemoveArgs {
+            name: "server".to_string(),
+            yes: false,
+        });
+        assert!(matches!(subcommand, McpSubcommand::Remove(_)));
+    }
+
+    #[test]
+    fn test_subcommand_enable_variant() {
+        let subcommand = McpSubcommand::Enable(EnableArgs {
+            name: "server".to_string(),
+        });
+        assert!(matches!(subcommand, McpSubcommand::Enable(_)));
+    }
+
+    #[test]
+    fn test_subcommand_disable_variant() {
+        let subcommand = McpSubcommand::Disable(DisableArgs {
+            name: "server".to_string(),
+        });
+        assert!(matches!(subcommand, McpSubcommand::Disable(_)));
+    }
+
+    #[test]
+    fn test_subcommand_rename_variant() {
+        let subcommand = McpSubcommand::Rename(RenameArgs {
+            old_name: "old".to_string(),
+            new_name: "new".to_string(),
+        });
+        assert!(matches!(subcommand, McpSubcommand::Rename(_)));
+    }
+
+    #[test]
+    fn test_subcommand_auth_variant() {
+        let subcommand = McpSubcommand::Auth(AuthCommand {
+            action: None,
+            name: Some("server".to_string()),
+            client_id: None,
+            client_secret: None,
+        });
+        assert!(matches!(subcommand, McpSubcommand::Auth(_)));
+    }
+
+    #[test]
+    fn test_subcommand_logout_variant() {
+        let subcommand = McpSubcommand::Logout(LogoutArgs {
+            name: Some("server".to_string()),
+            all: false,
+        });
+        assert!(matches!(subcommand, McpSubcommand::Logout(_)));
+    }
+
+    #[test]
+    fn test_subcommand_debug_variant() {
+        let subcommand = McpSubcommand::Debug(DebugArgs {
+            name: "server".to_string(),
+            json: false,
+            test_auth: false,
+            timeout: 30,
+            no_cache: false,
+            show_cache_info: false,
+        });
+        assert!(matches!(subcommand, McpSubcommand::Debug(_)));
+    }
+
+    // =========================================================================
+    // McpCli construction tests
+    // =========================================================================
+
+    #[test]
+    fn test_mcp_cli_with_list_subcommand() {
+        let cli = McpCli {
+            config_overrides: CliConfigOverrides::default(),
+            subcommand: McpSubcommand::List(ListArgs {
+                json: false,
+                all: false,
+            }),
+        };
+        assert!(matches!(cli.subcommand, McpSubcommand::List(_)));
+    }
+
+    #[test]
+    fn test_mcp_cli_with_get_subcommand() {
+        let cli = McpCli {
+            config_overrides: CliConfigOverrides::default(),
+            subcommand: McpSubcommand::Get(GetArgs {
+                name: "test-server".to_string(),
+                json: true,
+            }),
+        };
+        match cli.subcommand {
+            McpSubcommand::Get(args) => {
+                assert_eq!(args.name, "test-server");
+                assert!(args.json);
+            }
+            _ => panic!("Expected Get subcommand"),
+        }
+    }
+}

@@ -48,7 +48,9 @@ pub use cortex_tui_widgets as widgets;
 pub mod prelude {
     pub use cortex_tui_core::{Color, Point, Rect, Size, Style, TextAttributes};
     pub use cortex_tui_input::{Event, KeyCode, KeyModifiers, MouseButton, MouseEvent};
-    pub use cortex_tui_layout::{AlignContent, AlignItems, FlexDirection, FlexWrap, JustifyContent};
+    pub use cortex_tui_layout::{
+        AlignContent, AlignItems, FlexDirection, FlexWrap, JustifyContent,
+    };
     pub use cortex_tui_terminal::Application;
     pub use cortex_tui_widgets::{BoxWidget, Input, ScrollBox, TextWidget, Widget};
 }

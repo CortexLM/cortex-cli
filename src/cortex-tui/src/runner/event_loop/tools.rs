@@ -292,7 +292,8 @@ impl EventLoop {
                 success,
                 duration,
             } => {
-                self.handle_tool_completed(id, name, output, success, duration).await;
+                self.handle_tool_completed(id, name, output, success, duration)
+                    .await;
             }
 
             ToolEvent::Failed {
@@ -352,8 +353,6 @@ impl EventLoop {
         success: bool,
         duration: Duration,
     ) {
-        use crate::views::tool_call::ToolStatus;
-
         // Handle login events specially
         if name == "login" {
             if id == "login_init" && success {
@@ -412,8 +411,7 @@ impl EventLoop {
         // Force-save assistant message if stream not done
         if !self.stream_done_received && !self.pending_assistant_tool_calls.is_empty() {
             if let Some(ref mut session) = self.cortex_session {
-                let tool_calls_for_message =
-                    std::mem::take(&mut self.pending_assistant_tool_calls);
+                let tool_calls_for_message = std::mem::take(&mut self.pending_assistant_tool_calls);
                 let content = self.stream_controller.full_text();
 
                 let mut stored_msg = crate::session::StoredMessage::assistant(&content);
@@ -442,10 +440,10 @@ impl EventLoop {
         if self.running_tool_tasks.is_empty() && self.running_subagents.is_empty() {
             if self.app_state.has_pending_tool_results() {
                 tracing::info!("Calling continue_with_tool_results from ToolEvent::Completed");
-                self.continue_with_tool_results().await;
+                let _ = self.continue_with_tool_results().await;
             } else if self.app_state.has_queued_messages() {
                 tracing::info!("Processing message queue after tool completion");
-                self.process_message_queue().await;
+                let _ = self.process_message_queue().await;
             } else {
                 tracing::info!("All tools done, full resetting streaming state");
                 self.app_state.streaming.full_reset();
@@ -503,12 +501,8 @@ impl EventLoop {
         self.stream_controller.set_executing_tool(None);
         self.app_state.streaming.stop_tool_execution();
 
-        self.app_state.update_tool_result(
-            &id,
-            error.clone(),
-            false,
-            format!("Error: {}", error),
-        );
+        self.app_state
+            .update_tool_result(&id, error.clone(), false, format!("Error: {}", error));
 
         // If this is a Task tool, update subagent status to Failed
         if name == "Task" || name == "task" {
@@ -537,8 +531,7 @@ impl EventLoop {
         // Same as Completed: force-save assistant message if stream not done
         if !self.stream_done_received && !self.pending_assistant_tool_calls.is_empty() {
             if let Some(ref mut session) = self.cortex_session {
-                let tool_calls_for_message =
-                    std::mem::take(&mut self.pending_assistant_tool_calls);
+                let tool_calls_for_message = std::mem::take(&mut self.pending_assistant_tool_calls);
                 let content = self.stream_controller.full_text();
 
                 let mut stored_msg = crate::session::StoredMessage::assistant(&content);
@@ -554,9 +547,9 @@ impl EventLoop {
         // Continue agentic loop if no more tools are running
         if self.running_tool_tasks.is_empty() && self.running_subagents.is_empty() {
             if self.app_state.has_pending_tool_results() {
-                self.continue_with_tool_results().await;
+                let _ = self.continue_with_tool_results().await;
             } else if self.app_state.has_queued_messages() {
-                self.process_message_queue().await;
+                let _ = self.process_message_queue().await;
             } else {
                 self.app_state.streaming.full_reset();
             }

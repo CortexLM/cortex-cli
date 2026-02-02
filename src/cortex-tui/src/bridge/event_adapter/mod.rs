@@ -377,13 +377,12 @@ pub fn adapt_events(events: Vec<Event>) -> Vec<AppEvent> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::views::minimal_session::ChatMessage;
+    use cortex_core::widgets::chat::MessageRole;
     use cortex_protocol::{
         AgentMessageDeltaEvent, AskForApproval, ConversationId, ExecApprovalRequestEvent,
         SandboxPolicy, SessionConfiguredEvent, TaskCompleteEvent, TaskStartedEvent,
         UserMessageEvent,
     };
-    use cortex_core::widgets::chat::MessageRole;
     use std::path::PathBuf;
 
     fn make_event(msg: EventMsg) -> Event {

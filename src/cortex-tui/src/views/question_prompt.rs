@@ -27,6 +27,8 @@ pub struct QuestionPromptView<'a> {
     hovered_option: Option<usize>,
     /// Hovered tab index (from mouse)
     hovered_tab: Option<usize>,
+    /// Color palette for rendering
+    colors: AdaptiveColors,
 }
 
 impl<'a> QuestionPromptView<'a> {
@@ -35,6 +37,7 @@ impl<'a> QuestionPromptView<'a> {
             state,
             hovered_option: None,
             hovered_tab: None,
+            colors: AdaptiveColors::default(),
         }
     }
 
@@ -45,6 +48,12 @@ impl<'a> QuestionPromptView<'a> {
 
     pub fn with_hovered_tab(mut self, index: Option<usize>) -> Self {
         self.hovered_tab = index;
+        self
+    }
+
+    /// Set the colors to use for rendering
+    pub fn with_colors(mut self, colors: AdaptiveColors) -> Self {
+        self.colors = colors;
         self
     }
 
@@ -100,7 +109,7 @@ struct QuestionLayout {
 
 impl Widget for QuestionPromptView<'_> {
     fn render(self, area: Rect, buf: &mut Buffer) {
-        let colors = AdaptiveColors::from_terminal();
+        let colors = &self.colors;
         let layout = self.calculate_layout(area);
 
         // Clear the modal area
@@ -121,18 +130,18 @@ impl Widget for QuestionPromptView<'_> {
 
         // Render tabs (if multiple questions)
         if !self.state.is_single_question() {
-            self.render_tabs(&layout.tabs_area, buf, &colors);
+            self.render_tabs(&layout.tabs_area, buf, colors);
         }
 
         // Render question or confirm screen
         if self.state.on_confirm_tab {
-            self.render_confirm(&layout.title_area, &layout.options_area, buf, &colors);
+            self.render_confirm(&layout.title_area, &layout.options_area, buf, colors);
         } else {
-            self.render_question(&layout.title_area, &layout.options_area, buf, &colors);
+            self.render_question(&layout.title_area, &layout.options_area, buf, colors);
         }
 
         // Render hints
-        self.render_hints(&layout.hints_area, buf, &colors);
+        self.render_hints(&layout.hints_area, buf, colors);
     }
 }
 

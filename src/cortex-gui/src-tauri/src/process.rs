@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 use tauri::command;
-use tracing::{info, warn};
+use tracing::info;
 
 /// Process information structure
 #[derive(Debug, Clone, Serialize, Deserialize)]

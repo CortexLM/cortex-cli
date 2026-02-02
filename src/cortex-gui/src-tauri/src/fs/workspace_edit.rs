@@ -3,7 +3,7 @@
 //! This module provides support for applying workspace edits, primarily used
 //! by refactoring features like Rename Symbol.
 
-use crate::fs::types::{TextEdit, TextEditPosition, TextEditRange};
+use crate::fs::types::TextEdit;
 
 /// Apply a set of text edits to a file
 ///
@@ -111,6 +111,3 @@ pub async fn apply_workspace_edit(uri: String, edits: Vec<TextEdit>) -> Result<(
 
     Ok(())
 }
-
-// Re-export types for convenience
-pub use crate::fs::types::{TextEdit as WorkspaceTextEdit, TextEditPosition as WorkspaceTextEditPosition, TextEditRange as WorkspaceTextEditRange};

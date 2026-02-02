@@ -45,5 +45,5 @@ mod tests;
 pub use self::core::{EventLoop, PendingToolCall};
 
 // Re-export helpers that might be needed externally
-pub use self::core::simplify_error_message;
 pub use self::core::open_browser_url;
+pub use self::core::simplify_error_message;

@@ -277,9 +277,7 @@ impl EventLoop {
                 }
             }
             ModalAction::ConfigureProvider(_provider_id) => {
-                use crate::modal::AuthAlertModal;
-                let alert = AuthAlertModal::new();
-                self.modal_stack.push(Box::new(alert));
+                self.app_state.toasts.warning("Please run `cortex login` to authenticate");
             }
             ModalAction::ExecuteCommand(cmd) => {
                 let cmd_str = if cmd.starts_with('/') {
@@ -327,7 +325,19 @@ impl EventLoop {
                 self.add_system_message("New session started");
             }
             ModalAction::Custom(data) => {
-                tracing::debug!("Custom modal action: {}", data);
+                // Handle theme selection from ThemeSelectorModal
+                if let Some(theme_name) = data.strip_prefix("theme:") {
+                    self.app_state.set_theme(theme_name);
+                    // Persist theme preference to config
+                    if let Ok(mut config) = crate::providers::config::CortexConfig::load() {
+                        let _ = config.save_last_theme(theme_name);
+                    }
+                    self.app_state
+                        .toasts
+                        .success(format!("Theme changed to: {}", theme_name));
+                } else {
+                    tracing::debug!("Custom modal action: {}", data);
+                }
             }
             _ => {
                 // Handle other modal actions
@@ -516,6 +526,9 @@ impl EventLoop {
                     "sandbox" => {
                         self.app_state.sandbox_mode = !self.app_state.sandbox_mode;
                     }
+                    "sound" => {
+                        self.app_state.sound_enabled = !self.app_state.sound_enabled;
+                    }
                     _ => {}
                 };
                 self.reopen_settings_menu();
@@ -577,7 +590,7 @@ impl EventLoop {
     /// Process pending actions from the card handler.
     pub(super) fn process_card_actions(&mut self) {
         let actions = self.card_handler.take_actions();
-        for action in actions {
+        for _action in actions {
             tracing::debug!("Card action received");
             // Handle card actions - implementation in the main module
         }

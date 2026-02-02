@@ -12,8 +12,8 @@ use cortex_protocol::{
 
 use crate::client::{Message, MessageRole};
 use crate::error::Result;
-use crate::rollout::recorder::SessionMeta;
 use crate::rollout::RolloutRecorder;
+use crate::rollout::recorder::SessionMeta;
 use crate::summarization::SummarizationStrategy;
 
 use super::Session;

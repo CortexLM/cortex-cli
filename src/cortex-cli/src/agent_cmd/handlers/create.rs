@@ -1,12 +1,12 @@
 //! Handler for the `agent create` command.
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use std::io::{self, BufRead, Write};
 
 use crate::agent_cmd::cli::CreateArgs;
 use crate::agent_cmd::loader::get_agents_dir;
 use crate::agent_cmd::types::AgentMode;
-use crate::agent_cmd::utils::{validate_model_name, AVAILABLE_TOOLS, RESERVED_NAMES};
+use crate::agent_cmd::utils::{AVAILABLE_TOOLS, RESERVED_NAMES, validate_model_name};
 
 use super::generate::run_generate;
 

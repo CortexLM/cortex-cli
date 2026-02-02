@@ -6,10 +6,8 @@ use std::sync::Mutex;
 
 use tauri::{AppHandle, Manager, State};
 
-use super::storage_types::{
-    AgentHistoryEntry, AgentStoreData, CortexAgentMetadata, StoredAgent,
-};
-use super::types::{ts, AgentStatus, AgentType};
+use super::storage_types::{AgentHistoryEntry, AgentStoreData, CortexAgentMetadata, StoredAgent};
+use super::types::{AgentStatus, AgentType, ts};
 
 // ============================================================================
 // OS-Specific Agents Directory
@@ -116,7 +114,11 @@ impl AgentStoreState {
     }
 
     /// Save history to legacy file
-    pub fn save_history(&self, app: &AppHandle, history: &[AgentHistoryEntry]) -> Result<(), String> {
+    pub fn save_history(
+        &self,
+        app: &AppHandle,
+        history: &[AgentHistoryEntry],
+    ) -> Result<(), String> {
         let path = self.get_legacy_storage_path(app)?;
 
         // Ensure parent directory exists

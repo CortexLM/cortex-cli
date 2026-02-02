@@ -175,6 +175,101 @@ impl ThemeColors {
             border_focus: BORDER_FOCUS,
         }
     }
+
+    /// Dark theme (default) - cyan/green accent on dark background
+    pub fn dark() -> Self {
+        Self::ocean_cyan()
+    }
+
+    /// Light theme - darker accents on light background
+    pub fn light() -> Self {
+        Self {
+            primary: Color::Rgb(0, 150, 100),
+            secondary: Color::Rgb(0, 120, 80),
+            accent: Color::Rgb(0, 100, 70),
+            background: Color::Rgb(255, 255, 255),
+            surface: [
+                Color::Rgb(245, 245, 245),
+                Color::Rgb(235, 235, 235),
+                Color::Rgb(225, 225, 225),
+                Color::Rgb(215, 215, 215),
+            ],
+            text: Color::Rgb(30, 30, 30),
+            text_dim: Color::Rgb(100, 100, 100),
+            text_muted: Color::Rgb(150, 150, 150),
+            success: Color::Rgb(0, 150, 0),
+            warning: Color::Rgb(200, 150, 0),
+            error: Color::Rgb(200, 50, 50),
+            info: Color::Rgb(50, 100, 200),
+            border: Color::Rgb(200, 200, 200),
+            border_focus: Color::Rgb(0, 150, 100),
+        }
+    }
+
+    /// Ocean dark theme - deep blue/cyan aesthetic
+    pub fn ocean_dark() -> Self {
+        Self {
+            primary: Color::Rgb(0, 200, 200),
+            secondary: Color::Rgb(100, 200, 220),
+            accent: Color::Rgb(0, 180, 180),
+            background: Color::Rgb(10, 25, 47),
+            surface: [
+                Color::Rgb(15, 35, 60),
+                Color::Rgb(25, 50, 80),
+                Color::Rgb(35, 65, 100),
+                Color::Rgb(45, 80, 120),
+            ],
+            text: Color::Rgb(230, 240, 250),
+            text_dim: Color::Rgb(140, 170, 200),
+            text_muted: Color::Rgb(80, 110, 140),
+            success: Color::Rgb(0, 220, 180),
+            warning: Color::Rgb(255, 200, 100),
+            error: Color::Rgb(255, 100, 100),
+            info: Color::Rgb(100, 180, 255),
+            border: Color::Rgb(40, 80, 120),
+            border_focus: Color::Rgb(0, 200, 200),
+        }
+    }
+
+    /// Monokai theme - classic code editor colors
+    pub fn monokai() -> Self {
+        Self {
+            primary: Color::Rgb(166, 226, 46),
+            secondary: Color::Rgb(102, 217, 239),
+            accent: Color::Rgb(249, 38, 114),
+            background: Color::Rgb(39, 40, 34),
+            surface: [
+                Color::Rgb(45, 46, 40),
+                Color::Rgb(55, 56, 50),
+                Color::Rgb(65, 66, 60),
+                Color::Rgb(75, 76, 70),
+            ],
+            text: Color::Rgb(248, 248, 242),
+            text_dim: Color::Rgb(180, 180, 170),
+            text_muted: Color::Rgb(117, 113, 94),
+            success: Color::Rgb(166, 226, 46),
+            warning: Color::Rgb(230, 219, 116),
+            error: Color::Rgb(249, 38, 114),
+            info: Color::Rgb(102, 217, 239),
+            border: Color::Rgb(70, 71, 65),
+            border_focus: Color::Rgb(166, 226, 46),
+        }
+    }
+
+    /// Get a theme by name
+    pub fn from_name(name: &str) -> Self {
+        match name.to_lowercase().as_str() {
+            "light" => Self::light(),
+            "ocean_dark" | "ocean" => Self::ocean_dark(),
+            "monokai" => Self::monokai(),
+            "dark" | _ => Self::dark(),
+        }
+    }
+
+    /// Get all available theme names
+    pub fn available_themes() -> &'static [&'static str] {
+        &["dark", "light", "ocean_dark", "monokai"]
+    }
 }
 
 impl Default for ThemeColors {
@@ -494,5 +589,67 @@ mod tests {
         assert_eq!(RED, ERROR);
         assert_eq!(YELLOW, HIGHLIGHT);
         assert_eq!(BORDER_HIGHLIGHT, BORDER_FOCUS);
+    }
+
+    #[test]
+    fn test_theme_variants() {
+        // Test dark theme (should be same as ocean_cyan)
+        let dark = ThemeColors::dark();
+        let ocean = ThemeColors::ocean_cyan();
+        assert_eq!(dark.primary, ocean.primary);
+        assert_eq!(dark.background, ocean.background);
+
+        // Test light theme has light background
+        let light = ThemeColors::light();
+        assert_eq!(light.background, Color::Rgb(255, 255, 255));
+        assert_eq!(light.text, Color::Rgb(30, 30, 30));
+
+        // Test ocean_dark theme
+        let ocean_dark = ThemeColors::ocean_dark();
+        assert_eq!(ocean_dark.background, Color::Rgb(10, 25, 47));
+        assert_eq!(ocean_dark.primary, Color::Rgb(0, 200, 200));
+
+        // Test monokai theme
+        let monokai = ThemeColors::monokai();
+        assert_eq!(monokai.background, Color::Rgb(39, 40, 34));
+        assert_eq!(monokai.primary, Color::Rgb(166, 226, 46));
+    }
+
+    #[test]
+    fn test_theme_from_name() {
+        // Test known theme names
+        let dark = ThemeColors::from_name("dark");
+        assert_eq!(dark.primary, ThemeColors::dark().primary);
+
+        let light = ThemeColors::from_name("light");
+        assert_eq!(light.background, Color::Rgb(255, 255, 255));
+
+        let ocean_dark = ThemeColors::from_name("ocean_dark");
+        assert_eq!(ocean_dark.background, Color::Rgb(10, 25, 47));
+
+        // Test "ocean" alias for ocean_dark
+        let ocean = ThemeColors::from_name("ocean");
+        assert_eq!(ocean.background, Color::Rgb(10, 25, 47));
+
+        let monokai = ThemeColors::from_name("monokai");
+        assert_eq!(monokai.primary, Color::Rgb(166, 226, 46));
+
+        // Test case insensitivity
+        let light_upper = ThemeColors::from_name("LIGHT");
+        assert_eq!(light_upper.background, Color::Rgb(255, 255, 255));
+
+        // Test unknown theme falls back to dark
+        let unknown = ThemeColors::from_name("nonexistent");
+        assert_eq!(unknown.primary, ThemeColors::dark().primary);
+    }
+
+    #[test]
+    fn test_available_themes() {
+        let themes = ThemeColors::available_themes();
+        assert_eq!(themes.len(), 4);
+        assert!(themes.contains(&"dark"));
+        assert!(themes.contains(&"light"));
+        assert!(themes.contains(&"ocean_dark"));
+        assert!(themes.contains(&"monokai"));
     }
 }

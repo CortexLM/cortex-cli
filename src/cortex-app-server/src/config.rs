@@ -374,19 +374,12 @@ pub struct ProviderConfig {
     pub azure_api_key: Option<String>,
     /// Azure OpenAI deployment.
     pub azure_deployment: Option<String>,
-    /// Ollama base URL.
-    #[serde(default = "default_ollama_url")]
-    pub ollama_url: String,
     /// Default provider.
     #[serde(default = "default_provider")]
     pub default_provider: String,
     /// Default model.
     #[serde(default = "default_model")]
     pub default_model: String,
-}
-
-fn default_ollama_url() -> String {
-    "http://localhost:11434".to_string()
 }
 
 fn default_provider() -> String {

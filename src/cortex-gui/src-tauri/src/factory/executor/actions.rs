@@ -5,11 +5,11 @@
 
 use crate::factory::types::{ActionType, ExecutionState, WorkflowNode};
 
+use super::WorkflowExecutor;
 use super::helpers::{
     execute_ai_call, execute_http_request, execute_shell_command, execute_tool, send_notification,
     substitute_variables,
 };
-use super::WorkflowExecutor;
 
 impl WorkflowExecutor {
     /// Execute an action node - Real implementations
@@ -288,8 +288,7 @@ impl WorkflowExecutor {
 
         // Substitute variables in prompt
         let resolved_prompt = substitute_variables(prompt, &execution.variables);
-        let resolved_system =
-            system_prompt.map(|s| substitute_variables(s, &execution.variables));
+        let resolved_system = system_prompt.map(|s| substitute_variables(s, &execution.variables));
 
         // Execute AI call (uses internal AI provider)
         let response = execute_ai_call(

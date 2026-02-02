@@ -197,6 +197,16 @@ pub fn merge_configs(global: ConfigToml, project: Option<ConfigToml>) -> ConfigT
 
         // Model aliases: additive merge (project overrides global for same alias)
         model_aliases: merge_hash_maps(global.model_aliases, project.model_aliases),
+
+        // Custom providers: additive merge (project overrides global for same provider ID)
+        providers: merge_hash_maps(global.providers, project.providers),
+
+        // Execution config: project overrides global
+        execution: if project.execution != Default::default() {
+            project.execution
+        } else {
+            global.execution
+        },
     }
 }
 

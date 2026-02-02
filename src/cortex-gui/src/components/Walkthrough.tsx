@@ -382,8 +382,8 @@ To unlock these features, you need to connect an AI provider.`,
 | **Anthropic (Claude)** | Advanced reasoning, code generation |
 | **OpenAI (GPT-4)** | General purpose, function calling |
 | **Google (Gemini)** | Multimodal, long context |
-| **Ollama** | Local/private, no API key needed |
 | **DeepSeek** | Cost-effective, strong coding |
+| **Mistral** | Efficient, open-weight models |
 
 Each provider has different strengths. You can configure multiple providers!`,
       },
@@ -406,24 +406,6 @@ Each provider has different strengths. You can configure multiple providers!`,
           type: "open-settings",
           label: "Open AI Settings",
           value: "models",
-        },
-      },
-      {
-        id: "ai-local",
-        title: "Run AI Locally with Ollama",
-        description: `Want complete privacy? Run AI models locally with Ollama!
-
-**Setup steps:**
-1. Install Ollama from [ollama.ai](https://ollama.ai)
-2. Run \`ollama pull llama3.2\` in terminal
-3. In Cortex Settings, select "Ollama" as provider
-4. No API key needed!
-
-Local models run entirely on your machine - your code never leaves your computer.`,
-        action: {
-          type: "open-url",
-          label: "Visit Ollama.ai",
-          value: "https://ollama.ai",
         },
       },
       {

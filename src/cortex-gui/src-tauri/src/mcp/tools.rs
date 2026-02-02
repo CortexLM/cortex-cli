@@ -304,9 +304,6 @@ async fn capture_window_screenshot_linux<R: Runtime>(
     window: &WebviewWindow<R>,
     request: &ScreenshotRequest,
 ) -> Result<ScreenshotResponse, String> {
-    use std::io::Read;
-    use std::process::Command;
-
     // Create a temporary file for the screenshot
     let temp_dir = std::env::temp_dir();
     let temp_file = temp_dir.join(format!("cortex_screenshot_{}.png", std::process::id()));
@@ -358,10 +355,8 @@ async fn capture_window_screenshot_linux<R: Runtime>(
 #[cfg(target_os = "linux")]
 async fn capture_linux_screenshot<R: Runtime>(
     output_path: &str,
-    window: &WebviewWindow<R>,
+    _window: &WebviewWindow<R>,
 ) -> Result<(), String> {
-    use std::process::Command;
-
     // Try gnome-screenshot first (most common on GNOME desktops)
     if let Ok(status) = crate::process_utils::command("gnome-screenshot")
         .args(["-w", "-f", output_path])
@@ -510,7 +505,7 @@ async fn handle_execute_js<R: Runtime>(app: &AppHandle<R>, payload: Value) -> So
         Err(e) => return SocketResponse::error(format!("Invalid payload: {}", e)),
     };
 
-    let window = match app.get_webview_window(&request.window_label) {
+    let _window = match app.get_webview_window(&request.window_label) {
         Some(w) => w,
         None => {
             return SocketResponse::error(format!("Window not found: {}", request.window_label));

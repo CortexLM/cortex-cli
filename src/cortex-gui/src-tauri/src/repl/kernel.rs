@@ -2,14 +2,15 @@
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use serde_json;
 use tokio::sync::mpsc;
-use tracing::{error, info, warn};
+use tracing::info;
+#[cfg(windows)]
+use tracing::warn;
 
 use super::types::*;
 

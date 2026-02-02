@@ -30,7 +30,7 @@ mod wrapping;
 // Re-export public types and widgets
 pub use message_cell::MessageCell;
 pub use types::{Message, MessageRole, StyledSegment};
-pub use widget::{extract_selected_text, ChatWidget};
+pub use widget::{ChatWidget, extract_selected_text};
 
 // Re-export utility functions for internal use
 pub use parsing::parse_markdown_lite;

@@ -3,7 +3,6 @@
 //! Imports a session from a portable JSON format (exported or shared).
 
 use anyhow::{Context, Result, bail};
-use base64::Engine;
 use clap::Parser;
 use std::collections::HashSet;
 use std::path::PathBuf;

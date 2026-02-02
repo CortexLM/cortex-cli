@@ -425,3 +425,556 @@ async fn run_show(args: PluginShowArgs) -> Result<()> {
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    // ==========================================================================
+    // PluginInfo serialization tests
+    // ==========================================================================
+
+    #[test]
+    fn test_plugin_info_serialization_json() {
+        let info = PluginInfo {
+            name: "test-plugin".to_string(),
+            version: "1.2.3".to_string(),
+            description: "A test plugin".to_string(),
+            enabled: true,
+            path: PathBuf::from("/home/user/.cortex/plugins/test-plugin"),
+        };
+
+        let json = serde_json::to_string(&info).expect("should serialize to JSON");
+
+        assert!(json.contains("test-plugin"), "JSON should contain name");
+        assert!(json.contains("1.2.3"), "JSON should contain version");
+        assert!(json.contains("A test plugin"), "JSON should contain description");
+        assert!(json.contains("true"), "JSON should contain enabled status");
+    }
+
+    #[test]
+    fn test_plugin_info_serialization_with_empty_description() {
+        let info = PluginInfo {
+            name: "minimal-plugin".to_string(),
+            version: "0.1.0".to_string(),
+            description: "".to_string(),
+            enabled: false,
+            path: PathBuf::from("/plugins/minimal"),
+        };
+
+        let json = serde_json::to_string(&info).expect("should serialize to JSON");
+
+        assert!(json.contains("minimal-plugin"), "JSON should contain name");
+        assert!(json.contains("0.1.0"), "JSON should contain version");
+        assert!(json.contains("false"), "JSON should contain disabled status");
+    }
+
+    #[test]
+    fn test_plugin_info_serialization_pretty_json() {
+        let info = PluginInfo {
+            name: "pretty-plugin".to_string(),
+            version: "2.0.0".to_string(),
+            description: "Plugin for pretty output".to_string(),
+            enabled: true,
+            path: PathBuf::from("/path/to/plugin"),
+        };
+
+        let json = serde_json::to_string_pretty(&info).expect("should serialize to pretty JSON");
+
+        assert!(json.contains('\n'), "Pretty JSON should have newlines");
+        assert!(json.contains("pretty-plugin"), "JSON should contain name");
+    }
+
+    #[test]
+    fn test_plugin_info_array_serialization() {
+        let plugins = vec![
+            PluginInfo {
+                name: "plugin-a".to_string(),
+                version: "1.0.0".to_string(),
+                description: "First plugin".to_string(),
+                enabled: true,
+                path: PathBuf::from("/plugins/a"),
+            },
+            PluginInfo {
+                name: "plugin-b".to_string(),
+                version: "2.0.0".to_string(),
+                description: "Second plugin".to_string(),
+                enabled: false,
+                path: PathBuf::from("/plugins/b"),
+            },
+        ];
+
+        let json = serde_json::to_string(&plugins).expect("should serialize array to JSON");
+
+        assert!(json.contains("plugin-a"), "JSON should contain first plugin name");
+        assert!(json.contains("plugin-b"), "JSON should contain second plugin name");
+        assert!(json.contains("1.0.0"), "JSON should contain first plugin version");
+        assert!(json.contains("2.0.0"), "JSON should contain second plugin version");
+    }
+
+    #[test]
+    fn test_plugin_info_empty_array_serialization() {
+        let plugins: Vec<PluginInfo> = vec![];
+        let json = serde_json::to_string(&plugins).expect("should serialize empty array to JSON");
+        assert_eq!(json, "[]", "Empty array should serialize to []");
+    }
+
+    // ==========================================================================
+    // CLI argument parsing tests - PluginListArgs
+    // ==========================================================================
+
+    #[test]
+    fn test_plugin_list_args_default() {
+        let args = PluginListArgs {
+            json: false,
+            enabled: false,
+            disabled: false,
+        };
+
+        assert!(!args.json, "json should be false by default");
+        assert!(!args.enabled, "enabled filter should be false by default");
+        assert!(!args.disabled, "disabled filter should be false by default");
+    }
+
+    #[test]
+    fn test_plugin_list_args_json_flag() {
+        let args = PluginListArgs {
+            json: true,
+            enabled: false,
+            disabled: false,
+        };
+
+        assert!(args.json, "json flag should be true when set");
+    }
+
+    #[test]
+    fn test_plugin_list_args_enabled_filter() {
+        let args = PluginListArgs {
+            json: false,
+            enabled: true,
+            disabled: false,
+        };
+
+        assert!(args.enabled, "enabled filter should be true when set");
+        assert!(!args.disabled, "disabled filter should be false");
+    }
+
+    #[test]
+    fn test_plugin_list_args_disabled_filter() {
+        let args = PluginListArgs {
+            json: false,
+            enabled: false,
+            disabled: true,
+        };
+
+        assert!(!args.enabled, "enabled filter should be false");
+        assert!(args.disabled, "disabled filter should be true when set");
+    }
+
+    // ==========================================================================
+    // CLI argument parsing tests - PluginInstallArgs
+    // ==========================================================================
+
+    #[test]
+    fn test_plugin_install_args_minimal() {
+        let args = PluginInstallArgs {
+            name: "my-plugin".to_string(),
+            version: None,
+            force: false,
+        };
+
+        assert_eq!(args.name, "my-plugin", "name should match");
+        assert!(args.version.is_none(), "version should be None by default");
+        assert!(!args.force, "force should be false by default");
+    }
+
+    #[test]
+    fn test_plugin_install_args_with_version() {
+        let args = PluginInstallArgs {
+            name: "versioned-plugin".to_string(),
+            version: Some("1.2.3".to_string()),
+            force: false,
+        };
+
+        assert_eq!(args.name, "versioned-plugin", "name should match");
+        assert_eq!(args.version, Some("1.2.3".to_string()), "version should be set");
+    }
+
+    #[test]
+    fn test_plugin_install_args_with_force() {
+        let args = PluginInstallArgs {
+            name: "forced-plugin".to_string(),
+            version: None,
+            force: true,
+        };
+
+        assert_eq!(args.name, "forced-plugin", "name should match");
+        assert!(args.force, "force should be true when set");
+    }
+
+    #[test]
+    fn test_plugin_install_args_full() {
+        let args = PluginInstallArgs {
+            name: "full-plugin".to_string(),
+            version: Some("2.0.0-beta".to_string()),
+            force: true,
+        };
+
+        assert_eq!(args.name, "full-plugin", "name should match");
+        assert_eq!(
+            args.version,
+            Some("2.0.0-beta".to_string()),
+            "version should match"
+        );
+        assert!(args.force, "force should be true");
+    }
+
+    // ==========================================================================
+    // CLI argument parsing tests - PluginRemoveArgs
+    // ==========================================================================
+
+    #[test]
+    fn test_plugin_remove_args_minimal() {
+        let args = PluginRemoveArgs {
+            name: "remove-me".to_string(),
+            yes: false,
+        };
+
+        assert_eq!(args.name, "remove-me", "name should match");
+        assert!(!args.yes, "yes should be false by default");
+    }
+
+    #[test]
+    fn test_plugin_remove_args_with_yes() {
+        let args = PluginRemoveArgs {
+            name: "remove-confirmed".to_string(),
+            yes: true,
+        };
+
+        assert_eq!(args.name, "remove-confirmed", "name should match");
+        assert!(args.yes, "yes should be true when set");
+    }
+
+    // ==========================================================================
+    // CLI argument parsing tests - PluginEnableArgs / PluginDisableArgs
+    // ==========================================================================
+
+    #[test]
+    fn test_plugin_enable_args() {
+        let args = PluginEnableArgs {
+            name: "enable-me".to_string(),
+        };
+
+        assert_eq!(args.name, "enable-me", "name should match");
+    }
+
+    #[test]
+    fn test_plugin_disable_args() {
+        let args = PluginDisableArgs {
+            name: "disable-me".to_string(),
+        };
+
+        assert_eq!(args.name, "disable-me", "name should match");
+    }
+
+    // ==========================================================================
+    // CLI argument parsing tests - PluginShowArgs
+    // ==========================================================================
+
+    #[test]
+    fn test_plugin_show_args_minimal() {
+        let args = PluginShowArgs {
+            name: "show-me".to_string(),
+            json: false,
+        };
+
+        assert_eq!(args.name, "show-me", "name should match");
+        assert!(!args.json, "json should be false by default");
+    }
+
+    #[test]
+    fn test_plugin_show_args_with_json() {
+        let args = PluginShowArgs {
+            name: "show-json".to_string(),
+            json: true,
+        };
+
+        assert_eq!(args.name, "show-json", "name should match");
+        assert!(args.json, "json should be true when set");
+    }
+
+    // ==========================================================================
+    // PluginCli command structure tests
+    // ==========================================================================
+
+    #[test]
+    fn test_plugin_cli_command_exists() {
+        let cmd = PluginCli::command();
+        assert!(cmd.get_subcommands().count() > 0, "PluginCli should have subcommands");
+    }
+
+    #[test]
+    fn test_plugin_cli_has_list_subcommand() {
+        let cmd = PluginCli::command();
+        let list_cmd = cmd.get_subcommands().find(|c| c.get_name() == "list");
+        assert!(list_cmd.is_some(), "PluginCli should have 'list' subcommand");
+    }
+
+    #[test]
+    fn test_plugin_cli_has_install_subcommand() {
+        let cmd = PluginCli::command();
+        let install_cmd = cmd.get_subcommands().find(|c| c.get_name() == "install");
+        assert!(install_cmd.is_some(), "PluginCli should have 'install' subcommand");
+    }
+
+    #[test]
+    fn test_plugin_cli_has_remove_subcommand() {
+        let cmd = PluginCli::command();
+        let remove_cmd = cmd.get_subcommands().find(|c| c.get_name() == "remove");
+        assert!(remove_cmd.is_some(), "PluginCli should have 'remove' subcommand");
+    }
+
+    #[test]
+    fn test_plugin_cli_has_enable_subcommand() {
+        let cmd = PluginCli::command();
+        let enable_cmd = cmd.get_subcommands().find(|c| c.get_name() == "enable");
+        assert!(enable_cmd.is_some(), "PluginCli should have 'enable' subcommand");
+    }
+
+    #[test]
+    fn test_plugin_cli_has_disable_subcommand() {
+        let cmd = PluginCli::command();
+        let disable_cmd = cmd.get_subcommands().find(|c| c.get_name() == "disable");
+        assert!(disable_cmd.is_some(), "PluginCli should have 'disable' subcommand");
+    }
+
+    #[test]
+    fn test_plugin_cli_has_show_subcommand() {
+        let cmd = PluginCli::command();
+        let show_cmd = cmd.get_subcommands().find(|c| c.get_name() == "show");
+        assert!(show_cmd.is_some(), "PluginCli should have 'show' subcommand");
+    }
+
+    #[test]
+    fn test_plugin_cli_list_has_ls_alias() {
+        let cmd = PluginCli::command();
+        let list_cmd = cmd.get_subcommands().find(|c| c.get_name() == "list");
+        if let Some(list) = list_cmd {
+            let aliases: Vec<_> = list.get_visible_aliases().collect();
+            assert!(aliases.contains(&"ls"), "list command should have 'ls' alias");
+        }
+    }
+
+    #[test]
+    fn test_plugin_cli_install_has_add_alias() {
+        let cmd = PluginCli::command();
+        let install_cmd = cmd.get_subcommands().find(|c| c.get_name() == "install");
+        if let Some(install) = install_cmd {
+            let aliases: Vec<_> = install.get_visible_aliases().collect();
+            assert!(
+                aliases.contains(&"add"),
+                "install command should have 'add' alias"
+            );
+        }
+    }
+
+    #[test]
+    fn test_plugin_cli_remove_has_rm_alias() {
+        let cmd = PluginCli::command();
+        let remove_cmd = cmd.get_subcommands().find(|c| c.get_name() == "remove");
+        if let Some(remove) = remove_cmd {
+            let aliases: Vec<_> = remove.get_visible_aliases().collect();
+            assert!(aliases.contains(&"rm"), "remove command should have 'rm' alias");
+        }
+    }
+
+    #[test]
+    fn test_plugin_cli_remove_has_uninstall_alias() {
+        let cmd = PluginCli::command();
+        let remove_cmd = cmd.get_subcommands().find(|c| c.get_name() == "remove");
+        if let Some(remove) = remove_cmd {
+            let aliases: Vec<_> = remove.get_visible_aliases().collect();
+            assert!(
+                aliases.contains(&"uninstall"),
+                "remove command should have 'uninstall' alias"
+            );
+        }
+    }
+
+    #[test]
+    fn test_plugin_cli_show_has_info_alias() {
+        let cmd = PluginCli::command();
+        let show_cmd = cmd.get_subcommands().find(|c| c.get_name() == "show");
+        if let Some(show) = show_cmd {
+            let aliases: Vec<_> = show.get_visible_aliases().collect();
+            assert!(aliases.contains(&"info"), "show command should have 'info' alias");
+        }
+    }
+
+    // ==========================================================================
+    // PluginSubcommand variant tests
+    // ==========================================================================
+
+    #[test]
+    fn test_plugin_subcommand_list_variant() {
+        let args = PluginListArgs {
+            json: true,
+            enabled: false,
+            disabled: false,
+        };
+        let subcmd = PluginSubcommand::List(args);
+
+        match subcmd {
+            PluginSubcommand::List(list_args) => {
+                assert!(list_args.json, "List variant should contain correct args");
+            }
+            _ => panic!("Expected List variant"),
+        }
+    }
+
+    #[test]
+    fn test_plugin_subcommand_install_variant() {
+        let args = PluginInstallArgs {
+            name: "test".to_string(),
+            version: Some("1.0.0".to_string()),
+            force: true,
+        };
+        let subcmd = PluginSubcommand::Install(args);
+
+        match subcmd {
+            PluginSubcommand::Install(install_args) => {
+                assert_eq!(install_args.name, "test", "Install variant should contain correct args");
+                assert_eq!(install_args.version, Some("1.0.0".to_string()));
+                assert!(install_args.force);
+            }
+            _ => panic!("Expected Install variant"),
+        }
+    }
+
+    #[test]
+    fn test_plugin_subcommand_remove_variant() {
+        let args = PluginRemoveArgs {
+            name: "remove-test".to_string(),
+            yes: true,
+        };
+        let subcmd = PluginSubcommand::Remove(args);
+
+        match subcmd {
+            PluginSubcommand::Remove(remove_args) => {
+                assert_eq!(remove_args.name, "remove-test", "Remove variant should contain correct args");
+                assert!(remove_args.yes);
+            }
+            _ => panic!("Expected Remove variant"),
+        }
+    }
+
+    #[test]
+    fn test_plugin_subcommand_enable_variant() {
+        let args = PluginEnableArgs {
+            name: "enable-test".to_string(),
+        };
+        let subcmd = PluginSubcommand::Enable(args);
+
+        match subcmd {
+            PluginSubcommand::Enable(enable_args) => {
+                assert_eq!(enable_args.name, "enable-test", "Enable variant should contain correct args");
+            }
+            _ => panic!("Expected Enable variant"),
+        }
+    }
+
+    #[test]
+    fn test_plugin_subcommand_disable_variant() {
+        let args = PluginDisableArgs {
+            name: "disable-test".to_string(),
+        };
+        let subcmd = PluginSubcommand::Disable(args);
+
+        match subcmd {
+            PluginSubcommand::Disable(disable_args) => {
+                assert_eq!(disable_args.name, "disable-test", "Disable variant should contain correct args");
+            }
+            _ => panic!("Expected Disable variant"),
+        }
+    }
+
+    #[test]
+    fn test_plugin_subcommand_show_variant() {
+        let args = PluginShowArgs {
+            name: "show-test".to_string(),
+            json: true,
+        };
+        let subcmd = PluginSubcommand::Show(args);
+
+        match subcmd {
+            PluginSubcommand::Show(show_args) => {
+                assert_eq!(show_args.name, "show-test", "Show variant should contain correct args");
+                assert!(show_args.json);
+            }
+            _ => panic!("Expected Show variant"),
+        }
+    }
+
+    // ==========================================================================
+    // Debug trait tests
+    // ==========================================================================
+
+    #[test]
+    fn test_plugin_list_args_debug() {
+        let args = PluginListArgs {
+            json: true,
+            enabled: false,
+            disabled: true,
+        };
+        let debug_output = format!("{:?}", args);
+
+        assert!(debug_output.contains("PluginListArgs"), "Debug should include type name");
+        assert!(debug_output.contains("json"), "Debug should include json field");
+        assert!(debug_output.contains("enabled"), "Debug should include enabled field");
+        assert!(debug_output.contains("disabled"), "Debug should include disabled field");
+    }
+
+    #[test]
+    fn test_plugin_install_args_debug() {
+        let args = PluginInstallArgs {
+            name: "test-plugin".to_string(),
+            version: Some("1.0.0".to_string()),
+            force: true,
+        };
+        let debug_output = format!("{:?}", args);
+
+        assert!(
+            debug_output.contains("PluginInstallArgs"),
+            "Debug should include type name"
+        );
+        assert!(debug_output.contains("test-plugin"), "Debug should include name");
+        assert!(debug_output.contains("1.0.0"), "Debug should include version");
+    }
+
+    #[test]
+    fn test_plugin_subcommand_debug() {
+        let subcmd = PluginSubcommand::Enable(PluginEnableArgs {
+            name: "test".to_string(),
+        });
+        let debug_output = format!("{:?}", subcmd);
+
+        assert!(debug_output.contains("Enable"), "Debug should include variant name");
+        assert!(debug_output.contains("test"), "Debug should include contained name");
+    }
+
+    #[test]
+    fn test_plugin_cli_debug() {
+        let cli = PluginCli {
+            subcommand: PluginSubcommand::List(PluginListArgs {
+                json: false,
+                enabled: false,
+                disabled: false,
+            }),
+        };
+        let debug_output = format!("{:?}", cli);
+
+        assert!(debug_output.contains("PluginCli"), "Debug should include type name");
+        assert!(debug_output.contains("List"), "Debug should include subcommand variant");
+    }
+}

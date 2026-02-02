@@ -18,8 +18,8 @@ pub mod types;
 mod utils;
 
 // Storage backends
-pub mod keyring;
 mod encrypted;
+pub mod keyring;
 mod legacy;
 
 // High-level APIs

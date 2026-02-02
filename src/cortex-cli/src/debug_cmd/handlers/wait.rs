@@ -1,6 +1,6 @@
 //! Wait command handler.
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use cortex_engine::create_default_client;
 use std::time::Duration;
 

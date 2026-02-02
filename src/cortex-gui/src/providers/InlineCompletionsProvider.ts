@@ -25,7 +25,7 @@ import { createProvider } from "@/utils/llm";
 // ============================================================================
 
 /** Inline suggestion provider type */
-export type InlineProviderType = "copilot" | "supermaven" | "openai" | "anthropic" | "ollama" | "auto";
+export type InlineProviderType = "copilot" | "supermaven" | "openai" | "anthropic" | "auto";
 
 /** Inline completion settings */
 export interface InlineCompletionSettings {
@@ -279,7 +279,7 @@ export class InlineCompletionsProvider {
     }
 
     // Initialize LLM provider if configured
-    if (this.settings.provider === "openai" || this.settings.provider === "anthropic" || this.settings.provider === "ollama") {
+    if (this.settings.provider === "openai" || this.settings.provider === "anthropic") {
       try {
         this.llmProvider = createProvider(this.settings.provider, {
           apiKey: this.settings.apiKey,
@@ -345,7 +345,7 @@ export class InlineCompletionsProvider {
     // Specific provider requested
     if (provider === "copilot" && this.copilot?.isSignedIn()) return "copilot";
     if (provider === "supermaven" && this.supermaven?.getState().status === "ready") return "supermaven";
-    if ((provider === "openai" || provider === "anthropic" || provider === "ollama") && this.llmProvider?.isConfigured) {
+    if ((provider === "openai" || provider === "anthropic") && this.llmProvider?.isConfigured) {
       return provider;
     }
 
@@ -660,8 +660,7 @@ export class InlineCompletionsProvider {
       }
 
       case "openai":
-      case "anthropic":
-      case "ollama": {
+      case "anthropic": {
         if (this.llmProvider) {
           const result = await this.fetchLLMCompletion(
             prefix,

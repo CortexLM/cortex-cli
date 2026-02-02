@@ -14,7 +14,6 @@ use ratatui::{
 use std::path::PathBuf;
 
 // Re-export modal implementations
-pub mod alert;
 pub mod commands;
 pub mod help;
 pub mod login;
@@ -23,17 +22,20 @@ pub mod models;
 pub mod pickers;
 pub mod providers;
 pub mod sessions;
+pub mod theme;
 pub mod upgrade;
 
-pub use alert::{AuthAlertModal, ProviderAlertModal};
 pub use commands::CommandsModal;
 pub use help::HelpModal;
 pub use login::{LoginModal, LoginState};
-pub use mcp_manager::{McpManagerModal, McpServerInfo, McpServerSource, McpStatus, McpTransportType};
+pub use mcp_manager::{
+    McpManagerModal, McpServerInfo, McpServerSource, McpStatus, McpTransportType,
+};
 pub use models::{ModelInfo, ModelsModal};
 pub use pickers::{ApprovalPickerModal, LogLevelPickerModal};
 pub use providers::{ProviderInfo, ProvidersModal, known_providers};
 pub use sessions::{SessionInfo, SessionsModal};
+pub use theme::ThemeSelectorModal;
 pub use upgrade::{UpgradeModal, UpgradeState};
 
 // ============================================================================

@@ -1,6 +1,6 @@
 //! Handler for AI-powered agent generation.
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use std::io::{self, BufRead, Write};
 
 use crate::agent_cmd::cli::CreateArgs;
