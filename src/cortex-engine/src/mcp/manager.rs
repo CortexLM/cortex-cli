@@ -11,13 +11,28 @@ use std::sync::Arc;
 
 use anyhow::{Result, anyhow};
 use serde_json::Value;
-use tokio::sync::{Mutex, RwLock};
+use tokio::sync::{Mutex, RwLock, mpsc};
 use tracing::warn;
 
 use cortex_mcp_types::{CallToolResult, Resource, Tool};
 
 use super::McpServerConfig;
 use super::client::{ConnectionState, McpClient};
+
+/// MCP lifecycle event for notifications
+#[derive(Debug, Clone)]
+pub enum McpLifecycleEvent {
+    /// Server was added to the manager
+    ServerAdded { name: String },
+    /// Server was connected and tools discovered
+    ServerConnected { name: String, tool_count: usize, tool_names: Vec<String> },
+    /// Server was disconnected
+    ServerDisconnected { name: String },
+    /// Server was removed from the manager
+    ServerRemoved { name: String },
+    /// Connection failed
+    ConnectionFailed { name: String, error: String },
+}
 
 /// Delimiter used to create qualified tool names.
 const TOOL_NAME_DELIMITER: &str = "__";
@@ -33,6 +48,8 @@ pub struct McpConnectionManager {
     configs: RwLock<HashMap<String, McpServerConfig>>,
     /// Set of servers currently being started (prevents race conditions).
     starting_servers: Mutex<HashSet<String>>,
+    /// Event sender for lifecycle notifications
+    event_tx: Option<mpsc::UnboundedSender<McpLifecycleEvent>>,
 }
 
 impl Default for McpConnectionManager {
@@ -48,6 +65,29 @@ impl McpConnectionManager {
             clients: RwLock::new(HashMap::new()),
             configs: RwLock::new(HashMap::new()),
             starting_servers: Mutex::new(HashSet::new()),
+            event_tx: None,
+        }
+    }
+
+    /// Create a new connection manager with an event sender
+    pub fn with_event_sender(tx: mpsc::UnboundedSender<McpLifecycleEvent>) -> Self {
+        Self {
+            clients: RwLock::new(HashMap::new()),
+            configs: RwLock::new(HashMap::new()),
+            starting_servers: Mutex::new(HashSet::new()),
+            event_tx: Some(tx),
+        }
+    }
+
+    /// Set the event sender for lifecycle notifications
+    pub fn set_event_sender(&mut self, tx: mpsc::UnboundedSender<McpLifecycleEvent>) {
+        self.event_tx = Some(tx);
+    }
+
+    /// Helper to send an event
+    fn send_event(&self, event: McpLifecycleEvent) {
+        if let Some(ref tx) = self.event_tx {
+            let _ = tx.send(event);
         }
     }
 
@@ -61,11 +101,15 @@ impl McpConnectionManager {
 
         // Create client but don't connect yet
         let client = Arc::new(McpClient::new(config));
-        self.clients.write().await.insert(name, client);
+        self.clients.write().await.insert(name.clone(), client);
+
+        self.send_event(McpLifecycleEvent::ServerAdded { name });
     }
 
     /// Remove a server.
     pub async fn remove_server(&self, name: &str) -> Result<()> {
+        self.send_event(McpLifecycleEvent::ServerRemoved { name: name.to_string() });
+
         // Disconnect if connected
         if let Some(client) = self.clients.write().await.remove(name) {
             client.disconnect().await?;
@@ -150,6 +194,28 @@ impl McpConnectionManager {
             starting.remove(name);
         }
 
+        // Emit lifecycle event based on connection result
+        match &result {
+            Ok(()) => {
+                // After successful connect, get tools and emit event
+                if let Some(client) = self.clients.read().await.get(name).cloned() {
+                    let tools = client.tools().await;
+                    let tool_names: Vec<String> = tools.iter().map(|t| t.name.clone()).collect();
+                    self.send_event(McpLifecycleEvent::ServerConnected {
+                        name: name.to_string(),
+                        tool_count: tools.len(),
+                        tool_names,
+                    });
+                }
+            }
+            Err(e) => {
+                self.send_event(McpLifecycleEvent::ConnectionFailed {
+                    name: name.to_string(),
+                    error: e.to_string(),
+                });
+            }
+        }
+
         result
     }
 
@@ -163,7 +229,13 @@ impl McpConnectionManager {
             .cloned()
             .ok_or_else(|| anyhow!("Server not found: {}", name))?;
 
-        client.disconnect().await
+        let result = client.disconnect().await;
+
+        if result.is_ok() {
+            self.send_event(McpLifecycleEvent::ServerDisconnected { name: name.to_string() });
+        }
+
+        result
     }
 
     /// Connect to all servers.
@@ -401,5 +473,41 @@ mod tests {
 
         manager.remove_server("test").await.unwrap();
         assert!(manager.server_names().await.is_empty());
+    }
+
+    #[tokio::test]
+    async fn test_lifecycle_events() {
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        let manager = McpConnectionManager::with_event_sender(tx);
+
+        let config = McpServerConfig::new("test", "echo");
+        manager.add_server(config).await;
+
+        // Should receive ServerAdded event
+        let event = rx.try_recv();
+        assert!(matches!(event, Ok(McpLifecycleEvent::ServerAdded { name }) if name == "test"));
+
+        manager.remove_server("test").await.unwrap();
+
+        // Should receive ServerRemoved event
+        let event = rx.try_recv();
+        assert!(matches!(event, Ok(McpLifecycleEvent::ServerRemoved { name }) if name == "test"));
+    }
+
+    #[tokio::test]
+    async fn test_manager_with_event_sender() {
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let manager = McpConnectionManager::with_event_sender(tx);
+        assert!(manager.event_tx.is_some());
+    }
+
+    #[tokio::test]
+    async fn test_manager_set_event_sender() {
+        let mut manager = McpConnectionManager::new();
+        assert!(manager.event_tx.is_none());
+
+        let (tx, _rx) = mpsc::unbounded_channel();
+        manager.set_event_sender(tx);
+        assert!(manager.event_tx.is_some());
     }
 }
