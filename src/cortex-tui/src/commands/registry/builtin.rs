@@ -581,6 +581,33 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         false,
     ));
 
+    registry.register(CommandDef::new(
+        "mcp-tools",
+        &["tools", "lt"],
+        "List and manage MCP tools",
+        "/mcp-tools",
+        CommandCategory::Mcp,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "mcp-auth",
+        &["auth"],
+        "MCP authentication management",
+        "/mcp-auth",
+        CommandCategory::Mcp,
+        false,
+    ));
+
+    registry.register(CommandDef::new(
+        "mcp-reload",
+        &[],
+        "Reload MCP server configuration",
+        "/mcp-reload",
+        CommandCategory::Mcp,
+        false,
+    ));
+
     // ========================================
     // DEBUG COMMANDS
     // ========================================
@@ -785,5 +812,18 @@ pub fn register_builtin_commands(registry: &mut CommandRegistry) {
         "/custom-commands [action]",
         CommandCategory::General,
         true,
+    ));
+
+    // ========================================
+    // HIDDEN COMMANDS (for testing/debugging)
+    // ========================================
+
+    registry.register(CommandDef::hidden(
+        "crash",
+        &[],
+        "Intentionally crash the application (debug only)",
+        "/crash",
+        CommandCategory::Debug,
+        false,
     ));
 }

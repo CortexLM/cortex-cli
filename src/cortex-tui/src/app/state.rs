@@ -618,8 +618,8 @@ impl AppState {
             // Estimate lines: content length / width + 2 for spacing
             let content_len = msg.content.len();
             let width = area_width.saturating_sub(4) as usize; // Account for margins
-            if width > 0 {
-                total += (content_len / width) + 1; // At least 1 line per message
+            if let Some(lines) = content_len.checked_div(width) {
+                total += lines + 1; // At least 1 line per message
             }
             total += 2; // Blank line + some overhead
         }

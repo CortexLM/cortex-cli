@@ -411,6 +411,63 @@ fn get_available_models() -> Vec<ModelInfo> {
             input_cost_per_million: Some(0.55),
             output_cost_per_million: Some(2.19),
         },
+        // Ollama models (local)
+        ModelInfo {
+            id: "llama3.2".to_string(),
+            name: "Llama 3.2".to_string(),
+            provider: "ollama".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                parallel_tools: false,
+                streaming: true,
+                json_mode: true,
+            },
+            input_cost_per_million: None, // Local model, no API cost
+            output_cost_per_million: None,
+        },
+        ModelInfo {
+            id: "llama3.2:1b".to_string(),
+            name: "Llama 3.2 1B".to_string(),
+            provider: "ollama".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                parallel_tools: false,
+                streaming: true,
+                json_mode: true,
+            },
+            input_cost_per_million: None,
+            output_cost_per_million: None,
+        },
+        ModelInfo {
+            id: "codellama".to_string(),
+            name: "Code Llama".to_string(),
+            provider: "ollama".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: false,
+                parallel_tools: false,
+                streaming: true,
+                json_mode: false,
+            },
+            input_cost_per_million: None,
+            output_cost_per_million: None,
+        },
+        ModelInfo {
+            id: "mistral".to_string(),
+            name: "Mistral 7B".to_string(),
+            provider: "ollama".to_string(),
+            capabilities: ModelCapabilities {
+                vision: false,
+                tools: true,
+                parallel_tools: false,
+                streaming: true,
+                json_mode: true,
+            },
+            input_cost_per_million: None,
+            output_cost_per_million: None,
+        },
     ]
 }
 

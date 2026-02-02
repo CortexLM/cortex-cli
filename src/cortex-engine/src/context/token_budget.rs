@@ -179,8 +179,7 @@ impl TokenBudgetManager {
 
         if remaining > 0 {
             let count = self.allocations.len() as u32;
-            if count > 0 {
-                let extra_each = remaining / count;
+            if let Some(extra_each) = remaining.checked_div(count) {
                 for alloc in self.allocations.values_mut() {
                     alloc.budget += extra_each;
                 }

@@ -523,11 +523,10 @@ impl Timer {
             total_ms: total_ns / 1_000_000,
             min_ms: if count > 0 { min_ns / 1_000_000 } else { 0 },
             max_ms: if count > 0 { max_ns / 1_000_000 } else { 0 },
-            mean_ms: if count > 0 {
-                (total_ns / count) / 1_000_000
-            } else {
-                0
-            },
+            mean_ms: total_ns
+                .checked_div(count)
+                .map(|v| v / 1_000_000)
+                .unwrap_or(0),
         }
     }
 }
