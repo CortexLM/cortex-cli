@@ -112,7 +112,6 @@ const DEFAULT_PROVIDERS = [
   { value: "anthropic", label: "Anthropic" },
   { value: "google", label: "Google AI" },
   { value: "azure", label: "Azure OpenAI" },
-  { value: "ollama", label: "Ollama (Local)" },
 ];
 
 const DEFAULT_MODELS_BY_PROVIDER: Record<string, { value: string; label: string }[]> = {
@@ -134,11 +133,6 @@ const DEFAULT_MODELS_BY_PROVIDER: Record<string, { value: string; label: string 
   azure: [
     { value: "gpt-4", label: "GPT-4" },
     { value: "gpt-35-turbo", label: "GPT-3.5 Turbo" },
-  ],
-  ollama: [
-    { value: "llama2", label: "Llama 2" },
-    { value: "mistral", label: "Mistral" },
-    { value: "codellama", label: "Code Llama" },
   ],
 };
 

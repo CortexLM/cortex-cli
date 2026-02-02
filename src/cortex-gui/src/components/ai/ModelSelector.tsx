@@ -48,7 +48,6 @@ function ProviderIcon(props: { provider?: string; class?: string }): JSX.Element
   const labelMap: Record<string, string> = {
     anthropic: "A",
     openai: "O",
-    ollama: "L",
     google: "G",
     mistral: "M",
     deepseek: "D",
@@ -73,7 +72,6 @@ function getProviderDisplayName(provider: string): string {
   const names: Record<string, string> = {
     anthropic: "Anthropic",
     openai: "OpenAI",
-    ollama: "Ollama",
     google: "Google",
     mistral: "Mistral",
     deepseek: "DeepSeek",

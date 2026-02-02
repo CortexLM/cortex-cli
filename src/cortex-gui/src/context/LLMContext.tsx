@@ -104,7 +104,6 @@ const defaultUsage: UsageStats = {
   byProvider: {
     anthropic: { inputTokens: 0, outputTokens: 0, requests: 0 },
     openai: { inputTokens: 0, outputTokens: 0, requests: 0 },
-    ollama: { inputTokens: 0, outputTokens: 0, requests: 0 },
     google: { inputTokens: 0, outputTokens: 0, requests: 0 },
     mistral: { inputTokens: 0, outputTokens: 0, requests: 0 },
     deepseek: { inputTokens: 0, outputTokens: 0, requests: 0 },

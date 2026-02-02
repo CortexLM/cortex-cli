@@ -1,7 +1,7 @@
 //! AI Module - AI core functionality for Cortex
 //!
 //! This module provides direct Tauri-to-Rust AI communication with support for
-//! multiple LLM providers (OpenAI, Anthropic, Ollama, etc.), conversation thread
+//! multiple LLM providers (OpenAI, Anthropic, etc.), conversation thread
 //! management, and streaming responses via Tauri events.
 //!
 //! # Architecture
