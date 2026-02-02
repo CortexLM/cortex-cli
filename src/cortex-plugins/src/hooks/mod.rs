@@ -150,6 +150,17 @@ pub use tui_events::{
     TuiEventSubscribeInput, TuiEventSubscribeOutput,
 };
 
+// Completion hooks
+mod completion_hooks;
+pub use completion_hooks::{
+    ArgumentCompletionHook, ArgumentCompletionInput, ArgumentCompletionOutput, ArgumentDefinition,
+    CompletionContext, CompletionItem, CompletionKind, CompletionProvider,
+    CompletionProviderRegisterHook, CompletionProviderRegisterInput,
+    CompletionProviderRegisterOutput, CompletionRequestHook, CompletionRequestInput,
+    CompletionRequestOutput, CompletionResolveHook, CompletionResolveInput,
+    CompletionResolveOutput,
+};
+
 // Hook registry
 mod registry;
 pub use registry::HookRegistry;
